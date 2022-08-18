@@ -1,5 +1,7 @@
 ﻿using GRC.Authorization.Users;
 					using System.Collections.Generic;
+using GRC.Inspection;
+					using System.Collections.Generic;
 
 
 using System;
@@ -26,13 +28,15 @@ namespace GRC.Inspection
 		 private readonly IRepository<IncidentResponce> _incidentResponceRepository;
 		 private readonly IIncidentResponcesExcelExporter _incidentResponcesExcelExporter;
 		 private readonly IRepository<User,long> _lookup_userRepository;
+		 private readonly IRepository<Incident,int> _lookup_incidentRepository;
 		 
 
-		  public IncidentResponcesAppService(IRepository<IncidentResponce> incidentResponceRepository, IIncidentResponcesExcelExporter incidentResponcesExcelExporter , IRepository<User, long> lookup_userRepository) 
+		  public IncidentResponcesAppService(IRepository<IncidentResponce> incidentResponceRepository, IIncidentResponcesExcelExporter incidentResponcesExcelExporter , IRepository<User, long> lookup_userRepository, IRepository<Incident, int> lookup_incidentRepository) 
 		  {
 			_incidentResponceRepository = incidentResponceRepository;
 			_incidentResponcesExcelExporter = incidentResponcesExcelExporter;
 			_lookup_userRepository = lookup_userRepository;
+		_lookup_incidentRepository = lookup_incidentRepository;
 		
 		  }
 
@@ -41,6 +45,7 @@ namespace GRC.Inspection
 			
 			var filteredIncidentResponces = _incidentResponceRepository.GetAll()
 						.Include( e => e.AssignedToFk)
+						.Include( e => e.IncidentFk)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.ExternalOrganization.Contains(input.Filter) || e.RCADescription.Contains(input.Filter))
 						.WhereIf(input.MinReportableFilter != null, e => e.Reportable >= input.MinReportableFilter)
 						.WhereIf(input.MaxReportableFilter != null, e => e.Reportable <= input.MaxReportableFilter)
@@ -68,7 +73,10 @@ namespace GRC.Inspection
 						.WhereIf(input.MaxInvestigationRequiredFilter != null, e => e.InvestigationRequired <= input.MaxInvestigationRequiredFilter)
 						.WhereIf(input.MinTargetDateFilter != null, e => e.TargetDate >= input.MinTargetDateFilter)
 						.WhereIf(input.MaxTargetDateFilter != null, e => e.TargetDate <= input.MaxTargetDateFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.AssignedToFk != null && e.AssignedToFk.Name == input.UserNameFilter);
+						.WhereIf(input.MinIncidentCalculatorIdFilter != null, e => e.IncidentCalculatorId >= input.MinIncidentCalculatorIdFilter)
+						.WhereIf(input.MaxIncidentCalculatorIdFilter != null, e => e.IncidentCalculatorId <= input.MaxIncidentCalculatorIdFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.AssignedToFk != null && e.AssignedToFk.Name == input.UserNameFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.IncidentIncidentCodeFilter), e => e.IncidentFk != null && e.IncidentFk.IncidentCode == input.IncidentIncidentCodeFilter);
 
 			var pagedAndFilteredIncidentResponces = filteredIncidentResponces
                 .OrderBy(input.Sorting ?? "id asc")
@@ -77,6 +85,9 @@ namespace GRC.Inspection
 			var incidentResponces = from o in pagedAndFilteredIncidentResponces
                          join o1 in _lookup_userRepository.GetAll() on o.AssignedToId equals o1.Id into j1
                          from s1 in j1.DefaultIfEmpty()
+                         
+                         join o2 in _lookup_incidentRepository.GetAll() on o.IncidentId equals o2.Id into j2
+                         from s2 in j2.DefaultIfEmpty()
                          
                          select new GetIncidentResponceForViewDto() {
 							IncidentResponce = new IncidentResponceDto
@@ -95,9 +106,11 @@ namespace GRC.Inspection
                                 IncidentCostId = o.IncidentCostId,
                                 InvestigationRequired = o.InvestigationRequired,
                                 TargetDate = o.TargetDate,
+                                IncidentCalculatorId = o.IncidentCalculatorId,
                                 Id = o.Id
 							},
-                         	UserName = s1 == null || s1.Name == null ? "" : s1.Name.ToString()
+                         	UserName = s1 == null || s1.Name == null ? "" : s1.Name.ToString(),
+                         	IncidentIncidentCode = s2 == null || s2.IncidentCode == null ? "" : s2.IncidentCode.ToString()
 						};
 
             var totalCount = await filteredIncidentResponces.CountAsync();
@@ -119,6 +132,12 @@ namespace GRC.Inspection
                 var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.IncidentResponce.AssignedToId);
                 output.UserName = _lookupUser?.Name?.ToString();
             }
+
+		    if (output.IncidentResponce.IncidentId != null)
+            {
+                var _lookupIncident = await _lookup_incidentRepository.FirstOrDefaultAsync((int)output.IncidentResponce.IncidentId);
+                output.IncidentIncidentCode = _lookupIncident?.IncidentCode?.ToString();
+            }
 			
             return output;
          }
@@ -126,16 +145,25 @@ namespace GRC.Inspection
 		 [AbpAuthorize(AppPermissions.Pages_IncidentResponces_Edit)]
 		 public async Task<GetIncidentResponceForEditOutput> GetIncidentResponceForEdit(EntityDto input)
          {
-            var incidentResponce = await _incidentResponceRepository.FirstOrDefaultAsync(input.Id);
-           
-		    var output = new GetIncidentResponceForEditOutput {IncidentResponce = ObjectMapper.Map<CreateOrEditIncidentResponceDto>(incidentResponce)};
+			var incidentResponce = (from i in await _incidentResponceRepository.GetAllListAsync()
+									where i.IncidentId == (input.Id)
+									select i).FirstOrDefault();
 
-		    if (output.IncidentResponce.AssignedToId != null)
-            {
-                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.IncidentResponce.AssignedToId);
-                output.UserName = _lookupUser?.Name?.ToString();
-            }
-			
+			var output = new GetIncidentResponceForEditOutput {IncidentResponce = ObjectMapper.Map<CreateOrEditIncidentResponceDto>(incidentResponce)};
+			if (output.IncidentResponce != null)
+			{
+				if (output.IncidentResponce.AssignedToId != null)
+				{
+					var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.IncidentResponce.AssignedToId);
+					output.UserName = _lookupUser?.Name?.ToString();
+				}
+
+				if (output.IncidentResponce.IncidentId != null)
+				{
+					var _lookupIncident = await _lookup_incidentRepository.FirstOrDefaultAsync((int)output.IncidentResponce.IncidentId);
+					output.IncidentIncidentCode = _lookupIncident?.IncidentCode?.ToString();
+				}
+			}
             return output;
          }
 
@@ -182,6 +210,7 @@ namespace GRC.Inspection
 			
 			var filteredIncidentResponces = _incidentResponceRepository.GetAll()
 						.Include( e => e.AssignedToFk)
+						.Include( e => e.IncidentFk)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.ExternalOrganization.Contains(input.Filter) || e.RCADescription.Contains(input.Filter))
 						.WhereIf(input.MinReportableFilter != null, e => e.Reportable >= input.MinReportableFilter)
 						.WhereIf(input.MaxReportableFilter != null, e => e.Reportable <= input.MaxReportableFilter)
@@ -209,11 +238,17 @@ namespace GRC.Inspection
 						.WhereIf(input.MaxInvestigationRequiredFilter != null, e => e.InvestigationRequired <= input.MaxInvestigationRequiredFilter)
 						.WhereIf(input.MinTargetDateFilter != null, e => e.TargetDate >= input.MinTargetDateFilter)
 						.WhereIf(input.MaxTargetDateFilter != null, e => e.TargetDate <= input.MaxTargetDateFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.AssignedToFk != null && e.AssignedToFk.Name == input.UserNameFilter);
+						.WhereIf(input.MinIncidentCalculatorIdFilter != null, e => e.IncidentCalculatorId >= input.MinIncidentCalculatorIdFilter)
+						.WhereIf(input.MaxIncidentCalculatorIdFilter != null, e => e.IncidentCalculatorId <= input.MaxIncidentCalculatorIdFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.AssignedToFk != null && e.AssignedToFk.Name == input.UserNameFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.IncidentIncidentCodeFilter), e => e.IncidentFk != null && e.IncidentFk.IncidentCode == input.IncidentIncidentCodeFilter);
 
 			var query = (from o in filteredIncidentResponces
                          join o1 in _lookup_userRepository.GetAll() on o.AssignedToId equals o1.Id into j1
                          from s1 in j1.DefaultIfEmpty()
+                         
+                         join o2 in _lookup_incidentRepository.GetAll() on o.IncidentId equals o2.Id into j2
+                         from s2 in j2.DefaultIfEmpty()
                          
                          select new GetIncidentResponceForViewDto() { 
 							IncidentResponce = new IncidentResponceDto
@@ -232,9 +267,11 @@ namespace GRC.Inspection
                                 IncidentCostId = o.IncidentCostId,
                                 InvestigationRequired = o.InvestigationRequired,
                                 TargetDate = o.TargetDate,
+                                IncidentCalculatorId = o.IncidentCalculatorId,
                                 Id = o.Id
 							},
-                         	UserName = s1 == null || s1.Name == null ? "" : s1.Name.ToString()
+                         	UserName = s1 == null || s1.Name == null ? "" : s1.Name.ToString(),
+                         	IncidentIncidentCode = s2 == null || s2.IncidentCode == null ? "" : s2.IncidentCode.ToString()
 						 });
 
 
@@ -252,6 +289,17 @@ namespace GRC.Inspection
 					{
 						Id = user.Id,
 						DisplayName = user == null || user.Name == null ? "" : user.Name.ToString()
+					}).ToListAsync();
+			}
+							
+			[AbpAuthorize(AppPermissions.Pages_IncidentResponces)]
+			public async Task<List<IncidentResponceIncidentLookupTableDto>> GetAllIncidentForTableDropdown()
+			{
+				return await _lookup_incidentRepository.GetAll()
+					.Select(incident => new IncidentResponceIncidentLookupTableDto
+					{
+						Id = incident.Id,
+						DisplayName = incident == null || incident.IncidentCode == null ? "" : incident.IncidentCode.ToString()
 					}).ToListAsync();
 			}
 							

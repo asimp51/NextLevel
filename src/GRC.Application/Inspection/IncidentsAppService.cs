@@ -1,13 +1,7 @@
 ﻿using GRC.Authorization.Users;
-					using System.Collections.Generic;
 using GRC.Inspection;
-					using System.Collections.Generic;
 using GRC.Inpection;
-					using System.Collections.Generic;
 using Abp.Organizations;
-					using System.Collections.Generic;
-
-
 using System;
 using System.Linq;
 using System.Linq.Dynamic.Core;
@@ -25,6 +19,9 @@ using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
 using GRC.StoreProcedure;
 using Microsoft.Data.SqlClient;
+using Abp.Net.Mail;
+using GRC.Notifications;
+using Abp.Notifications;
 
 namespace GRC.Inspection
 {
@@ -45,11 +42,31 @@ namespace GRC.Inspection
 		 private readonly IRepository<IncidentUnsafePeople,int> _lookup_incidentUnsafePeopleRepository;
 		 private readonly IRepository<IncidentPrevention,int> _lookup_incidentPreventionRepository;
 		private readonly IStoreProcedureRepository _storeProcedureRepository;
+		private readonly IRepository<IncidentHarm> _incidentHarmRepository;
+		private readonly IRepository<IncidentInjury> _incidentInjuryRepository;
+		private readonly IRepository<InjuryNature> _injuryNatureRepository;
+		private readonly IRepository<IncidentTreatment> _incidentTreatmentRepository;
+		private readonly IRepository<IncidentInjusryBodyPart> _incidentInjusryBodyPartRepository;
+		private readonly IRepository<IncidentinjuryNature> _incidentinjuryNatureRepository;
+		private readonly IRepository<IncidentInjuryTreatment> _incidentInjuryTreatmentRepository;
+
 
 		private readonly IRepository<EnvironmentCondition, int> _lookup_incidentEnvironmentConditionRepository;
+		private readonly IRepository<IncidentUnsafeWorkplace> _incidentUnsafeWorkplaceRepository;
+		private readonly IRepository<SuggestedChange> _suggestedChangeRepository;
+		private readonly IRepository<IncidentUnsafePractice> _incidentUnsafePracticeRepository;
+		 private readonly IRepository<IncidentCollaboration> _incidentCollaborationRepository;
+		private readonly IEmailSender _emailSender;
 
-		public IncidentsAppService(IStoreProcedureRepository storeProcedureRepository,IRepository<EnvironmentCondition, int> lookup_incidentEnvironmentConditionRepository,IRepository<IncidentClassification, int> lookup_incidentClassificationRepository,IRepository<EventSubCategory, int> lookup_eventSubCategoryRepository,IRepository<Incident> incidentRepository, IIncidentsExcelExporter incidentsExcelExporter , IRepository<User, long> lookup_userRepository, IRepository<IncidentCategory, int> lookup_incidentCategoryRepository, IRepository<IncidentSubCategory, int> lookup_incidentSubCategoryRepository, IRepository<IncidentAnalysis, int> lookup_incidentAnalysisRepository, IRepository<IncidentTreatment, int> lookup_incidentTreatmentRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<IncidentUnsafeCondition, int> lookup_incidentUnsafeConditionRepository, IRepository<IncidentUnsafePeople, int> lookup_incidentUnsafePeopleRepository, IRepository<IncidentPrevention, int> lookup_incidentPreventionRepository) 
+		private readonly IUserEmailer _userEmailer;
+		private readonly IAppNotifier _appNotifier;
+		public IncidentsAppService(IRepository<IncidentInjuryTreatment> incidentInjuryTreatmentRepository,IRepository<IncidentinjuryNature> incidentinjuryNatureRepository,IAppNotifier appNotifier,IUserEmailer userEmailer,IEmailSender emailSender,IRepository<IncidentCollaboration> incidentCollaborationRepository,IRepository<IncidentUnsafePractice> incidentUnsafePracticeRepository,IRepository<SuggestedChange> suggestedChangeRepository,IRepository<IncidentUnsafeWorkplace> incidentUnsafeWorkplaceRepository,IRepository<IncidentInjusryBodyPart> incidentInjusryBodyPartRepository,IRepository<IncidentTreatment> incidentTreatmentRepository,IRepository<InjuryNature> injuryNatureRepository,IRepository<IncidentInjury> incidentInjuryRepository,IRepository<IncidentHarm> incidentHarmRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<EnvironmentCondition, int> lookup_incidentEnvironmentConditionRepository,IRepository<IncidentClassification, int> lookup_incidentClassificationRepository,IRepository<EventSubCategory, int> lookup_eventSubCategoryRepository,IRepository<Incident> incidentRepository, IIncidentsExcelExporter incidentsExcelExporter , IRepository<User, long> lookup_userRepository, IRepository<IncidentCategory, int> lookup_incidentCategoryRepository, IRepository<IncidentSubCategory, int> lookup_incidentSubCategoryRepository, IRepository<IncidentAnalysis, int> lookup_incidentAnalysisRepository, IRepository<IncidentTreatment, int> lookup_incidentTreatmentRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<IncidentUnsafeCondition, int> lookup_incidentUnsafeConditionRepository, IRepository<IncidentUnsafePeople, int> lookup_incidentUnsafePeopleRepository, IRepository<IncidentPrevention, int> lookup_incidentPreventionRepository) 
 		  {
+			_incidentInjuryTreatmentRepository = incidentInjuryTreatmentRepository;
+			_incidentinjuryNatureRepository = incidentinjuryNatureRepository;
+			_emailSender = emailSender;
+			_userEmailer = userEmailer;
+			_appNotifier = appNotifier;
 			_incidentRepository = incidentRepository;
 			_incidentsExcelExporter = incidentsExcelExporter;
 			_lookup_userRepository = lookup_userRepository;
@@ -61,10 +78,19 @@ namespace GRC.Inspection
 		_lookup_incidentUnsafeConditionRepository = lookup_incidentUnsafeConditionRepository;
 		_lookup_incidentUnsafePeopleRepository = lookup_incidentUnsafePeopleRepository;
 		_lookup_incidentPreventionRepository = lookup_incidentPreventionRepository;
-			_lookup_eventSubCategoryRepository = lookup_eventSubCategoryRepository;
+		_lookup_eventSubCategoryRepository = lookup_eventSubCategoryRepository;
 			_lookup_incidentEnvironmentConditionRepository = lookup_incidentEnvironmentConditionRepository;
 			_lookup_incidentClassificationRepository = lookup_incidentClassificationRepository;
 			_storeProcedureRepository = storeProcedureRepository;
+			_incidentHarmRepository = incidentHarmRepository;
+			_incidentInjuryRepository = incidentInjuryRepository;
+			_injuryNatureRepository = injuryNatureRepository;
+			_incidentTreatmentRepository = incidentTreatmentRepository;
+			_incidentInjusryBodyPartRepository = incidentInjusryBodyPartRepository;
+			_incidentUnsafeWorkplaceRepository = incidentUnsafeWorkplaceRepository;
+			_suggestedChangeRepository = suggestedChangeRepository;
+			_incidentUnsafePracticeRepository = incidentUnsafePracticeRepository;
+			_incidentCollaborationRepository = incidentCollaborationRepository;
 		  }
 
 		 public async Task<PagedResultDto<GetIncidentForViewDto>> GetAll(GetAllIncidentsInput input)
@@ -72,8 +98,7 @@ namespace GRC.Inspection
 			
 			var filteredIncidents = _incidentRepository.GetAll()
 						.Include( e => e.AssigneeFk)
-						.Include( e => e.IncidentCategoryFk)
-						.Include( e => e.IncidentSubCategoryFk)
+						
 						.Include( e => e.ReportedByFk)
 						.Include( e => e.EmployeeFk)
 						.Include( e => e.IncidentAnalysisFk)
@@ -139,8 +164,6 @@ namespace GRC.Inspection
 						.WhereIf(!string.IsNullOrWhiteSpace(input.PossibleCauseFilter),  e => e.PossibleCause == input.PossibleCauseFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.PossibleActionFilter),  e => e.PossibleAction == input.PossibleActionFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.AssigneeFk != null && e.AssigneeFk.Name == input.UserNameFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.IncidentCategoryCategoryNameFilter), e => e.IncidentCategoryFk != null && e.IncidentCategoryFk.CategoryName == input.IncidentCategoryCategoryNameFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.IncidentSubCategoryNameFilter), e => e.IncidentSubCategoryFk != null && e.IncidentSubCategoryFk.Name == input.IncidentSubCategoryNameFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.UserName2Filter), e => e.ReportedByFk != null && e.ReportedByFk.Name == input.UserName2Filter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.UserName3Filter), e => e.EmployeeFk != null && e.EmployeeFk.Name == input.UserName3Filter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.IncidentAnalysisNameFilter), e => e.IncidentAnalysisFk != null && e.IncidentAnalysisFk.Name == input.IncidentAnalysisNameFilter)
@@ -446,8 +469,151 @@ namespace GRC.Inspection
 			}
 
 
-			var Id = await _incidentRepository.InsertAndGetIdAsync(incident);
-			return Id;
+			var id = await _incidentRepository.InsertAndGetIdAsync(incident);
+
+			if (input.Incidentharm != null)
+			{
+				foreach (var itm in input.Incidentharm)
+				{
+					IncidentHarm incidentHarm = new IncidentHarm();
+					incidentHarm.IncidentId = id;
+					incidentHarm.HarmId = itm;
+					if (AbpSession.TenantId != null)
+					{
+						incidentHarm.TenantId = (int?)AbpSession.TenantId;
+					}
+					await _incidentHarmRepository.InsertAsync(incidentHarm);
+				}
+			}
+			if (input.UnsafeWorkplaces != null)
+			{
+				foreach (var itm in input.UnsafeWorkplaces)
+				{
+					IncidentUnsafeWorkplace incidentUnsafeWorkplace = new IncidentUnsafeWorkplace();
+					incidentUnsafeWorkplace.IncidentId = id;
+					incidentUnsafeWorkplace.IncidentUnsafeConditionId = itm;
+					if (AbpSession.TenantId != null)
+					{
+						incidentUnsafeWorkplace.TenantId = (int?)AbpSession.TenantId;
+					}
+					await _incidentUnsafeWorkplaceRepository.InsertAsync(incidentUnsafeWorkplace);
+				}
+			}
+			if (input.UnsafePractices != null)
+			{
+				foreach (var itm in input.UnsafePractices)
+				{
+					IncidentUnsafePractice incidentUnsafePractice = new IncidentUnsafePractice();
+					incidentUnsafePractice.IncidentId = id;
+					incidentUnsafePractice.IncidentUnsafePeopleId = itm;
+					if (AbpSession.TenantId != null)
+					{
+						incidentUnsafePractice.TenantId = (int?)AbpSession.TenantId;
+					}
+					await _incidentUnsafePracticeRepository.InsertAsync(incidentUnsafePractice);
+				}
+			}
+			//if (input.Prevention != null)
+			//{
+			//	foreach (var itm in input.Prevention)
+			//	{
+			//		SuggestedChange suggestedChange = new SuggestedChange();
+			//		suggestedChange.IncidentId = id;
+			//		suggestedChange. = Convert.ToInt64(itm);
+			//		if (AbpSession.TenantId != null)
+			//		{
+			//			Reviewer.TenantId = (int?)AbpSession.TenantId;
+			//		}
+			//		await _documentManagementReviewerRepository.InsertAsync(Reviewer);
+			//	}
+			//}
+			if (input.IncidentCollaborations != null)
+			{
+				foreach (var itm in input.IncidentCollaborations)
+				{
+					IncidentCollaboration incidentCollaboration = new IncidentCollaboration();
+					incidentCollaboration.IncidentId = id;
+					incidentCollaboration.UserId = Convert.ToInt64(itm);
+					if (AbpSession.TenantId != null)
+					{
+						incidentCollaboration.TenantId = (int?)AbpSession.TenantId;
+					}
+					await _incidentCollaborationRepository.InsertAsync(incidentCollaboration);
+					var user = await UserManager.GetUserByIdAsync(itm);
+					var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
+
+					//await _userEmailer.(
+					await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "An incident is reported", NotificationSeverity.Warn);
+					//MailMessage mail = new MailMessage
+					//{
+					//    Subject = "A Corective action is Rejected",
+					//    Body = "A Corective action is Rejected",
+					//    IsBodyHtml = true,
+					//    To = { user.EmailAddress },
+					//    From = new MailAddress(usermain.EmailAddress)
+					//};
+					//await _emailSender.SendAsync(mail);
+				}
+			}
+			if (input.Repeated != null)
+			{
+				foreach (var itm in input.Repeated)
+				{
+					var incidentInjury = ObjectMapper.Map<IncidentInjury>(itm);
+
+					incidentInjury.IncidentId = id;
+					if (AbpSession.TenantId != null)
+					{
+						incidentInjury.TenantId = (int?)AbpSession.TenantId;
+					}
+					var Id=await _incidentInjuryRepository.InsertAndGetIdAsync(incidentInjury);
+
+					if (itm.injuryNatureId != null)
+					{
+						foreach (var itm1 in itm.injuryNatureId)
+						{
+							IncidentinjuryNature incidentinjuryNature = new IncidentinjuryNature();
+							incidentinjuryNature.IncidentInjuryId = Id;
+							incidentinjuryNature.InjuryNatureId = itm1;
+							if (AbpSession.TenantId != null)
+							{
+								incidentinjuryNature.TenantId = (int?)AbpSession.TenantId;
+							}
+							await _incidentinjuryNatureRepository.InsertAsync(incidentinjuryNature);
+						}
+					}
+					if (itm.incidentTreatmentId != null)
+					{
+						foreach (var itm1 in itm.incidentTreatmentId)
+						{
+							IncidentInjuryTreatment incidentInjuryTreatment = new IncidentInjuryTreatment();
+							incidentInjuryTreatment.IncidentInjuryId = Id;
+							incidentInjuryTreatment.IncidentTreatmentId = itm1;
+							if (AbpSession.TenantId != null)
+							{
+								incidentInjuryTreatment.TenantId = (int?)AbpSession.TenantId;
+							}
+							await _incidentInjuryTreatmentRepository.InsertAsync(incidentInjuryTreatment);
+						}
+					}
+					if (itm.injurypart != null)
+					{
+						foreach (var itm1 in itm.injurypart)
+						{
+							IncidentInjusryBodyPart incidentInjusryBodyPart = new IncidentInjusryBodyPart();
+							incidentInjusryBodyPart.IncidentInjuryId = Id;
+							incidentInjusryBodyPart.BodyPartId = itm1;
+							if (AbpSession.TenantId != null)
+							{
+								incidentInjusryBodyPart.TenantId = (int?)AbpSession.TenantId;
+							}
+							await _incidentInjusryBodyPartRepository.InsertAsync(incidentInjusryBodyPart);
+						}
+					}
+				}
+			}
+
+			return id;
 
 		}
 
@@ -471,8 +637,7 @@ namespace GRC.Inspection
 			
 			var filteredIncidents = _incidentRepository.GetAll()
 						.Include( e => e.AssigneeFk)
-						.Include( e => e.IncidentCategoryFk)
-						.Include( e => e.IncidentSubCategoryFk)
+						
 						.Include( e => e.ReportedByFk)
 						.Include( e => e.EmployeeFk)
 						.Include( e => e.IncidentAnalysisFk)
@@ -538,8 +703,6 @@ namespace GRC.Inspection
 						.WhereIf(!string.IsNullOrWhiteSpace(input.PossibleCauseFilter),  e => e.PossibleCause == input.PossibleCauseFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.PossibleActionFilter),  e => e.PossibleAction == input.PossibleActionFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.AssigneeFk != null && e.AssigneeFk.Name == input.UserNameFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.IncidentCategoryCategoryNameFilter), e => e.IncidentCategoryFk != null && e.IncidentCategoryFk.CategoryName == input.IncidentCategoryCategoryNameFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.IncidentSubCategoryNameFilter), e => e.IncidentSubCategoryFk != null && e.IncidentSubCategoryFk.Name == input.IncidentSubCategoryNameFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.UserName2Filter), e => e.ReportedByFk != null && e.ReportedByFk.Name == input.UserName2Filter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.UserName3Filter), e => e.EmployeeFk != null && e.EmployeeFk.Name == input.UserName3Filter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.IncidentAnalysisNameFilter), e => e.IncidentAnalysisFk != null && e.IncidentAnalysisFk.Name == input.IncidentAnalysisNameFilter)

@@ -283,16 +283,16 @@
                     //    formItem.parentNode.removeChild(formItem);
                     //};
                 },
-                click: function (el) {
-                    // when an item is clicked
-                    debugger;
-                    var data = parseInt(el.getAttribute('data-creatorid'))
-                    var data1 = parseInt(el.getAttribute('data-userid'))
+                //click: function (el) {
+                //    // when an item is clicked
+                //    debugger;
+                //    var data = parseInt(el.getAttribute('data-creatorid'))
+                //    var data1 = parseInt(el.getAttribute('data-userid'))
 
-                    if (data == abp.session.userId || data1 == abp.session.userId)
-                        _createOrEditModal.open({ id: el.getAttribute('data-eid') });
+                //    if (data == abp.session.userId || data1 == abp.session.userId)
+                //        _createOrEditModal.open({ id: el.getAttribute('data-eid') });
 
-                },
+                //},
                 //context: function (el, event) {
                 //    // when an item is clicked
                 //    debugger;
@@ -512,10 +512,21 @@
         }
 
 
-        //$(document).on("click", ".deletedata", function (e) {
-        //    if($(this).val())
-        //    deleteTodolist(this.id)
-        //});
+        $(document).on("click", ".deletedata", function (e) {
+            debugger;
+            var data = parseInt($(this).attr('data-creator'))
+            if (data == abp.session.userId)
+                deleteTodolist(this.id)
+        });
+        $(document).on("click", ".editdata", function (e) {
+
+            var data = parseInt($(this).attr('data-creator'))
+            var data1 = parseInt($(this).attr('data-userid'))
+
+            if (data == abp.session.userId || data1 == abp.session.userId)
+                _createOrEditModal.open({ id: this.id });
+
+        });
 
         $('#ShowAdvancedFiltersSpan').click(function () {
             $('#ShowAdvancedFiltersSpan').hide();
@@ -680,16 +691,16 @@ var KTKanbanBoardDemo = function () {
                 //    formItem.parentNode.removeChild(formItem);
                 //};
             },
-            click: function (el) {
-                // when an item is clicked
-                debugger;
-                var data = parseInt(el.getAttribute('data-creatorid'))
-                var data1 = parseInt(el.getAttribute('data-userid'))
+            //click: function (el) {
+            //    // when an item is clicked
+            //    debugger;
+            //    var data = parseInt(el.getAttribute('data-creatorid'))
+            //    var data1 = parseInt(el.getAttribute('data-userid'))
 
-                if (data == abp.session.userId || data1 == abp.session.userId)
-                    _createOrEditModal.open({ id: el.getAttribute('data-eid') });
+            //    if (data == abp.session.userId || data1 == abp.session.userId)
+            //        _createOrEditModal.open({ id: el.getAttribute('data-eid') });
 
-            },
+            //},
             //context: function (el, event) {
             //    // when an item is clicked
             //    debugger;

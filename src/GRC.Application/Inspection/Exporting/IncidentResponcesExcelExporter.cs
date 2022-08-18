@@ -49,7 +49,9 @@ namespace GRC.Inspection.Exporting
                         L("IncidentCostId"),
                         L("InvestigationRequired"),
                         L("TargetDate"),
-                        (L("User")) + L("Name")
+                        L("IncidentCalculatorId"),
+                        (L("User")) + L("Name"),
+                        (L("Incident")) + L("IncidentCode")
                         );
 
                     AddObjects(
@@ -68,7 +70,9 @@ namespace GRC.Inspection.Exporting
                         _ => _.IncidentResponce.IncidentCostId,
                         _ => _.IncidentResponce.InvestigationRequired,
                         _ => _timeZoneConverter.Convert(_.IncidentResponce.TargetDate, _abpSession.TenantId, _abpSession.GetUserId()),
-                        _ => _.UserName
+                        _ => _.IncidentResponce.IncidentCalculatorId,
+                        _ => _.UserName,
+                        _ => _.IncidentIncidentCode
                         );
 
 					

@@ -194,7 +194,7 @@ namespace GRC.Web.Areas.App.Controllers
                                                                                select o).ToList();
             foreach (var itm in AgendaTask)
             {
-                var data = await _todolistsAppService.GetAllTodo(itm.Id.Value);
+                var data = await _todolistsAppService.GetAllTodo(itm.Id.Value,(int)GRC.Status.ModuleStatusNames.ChatModuleName.Objective);
                 var abc = data;
             }
             var TodoList = new CreateOrEditTodolistViewModel()

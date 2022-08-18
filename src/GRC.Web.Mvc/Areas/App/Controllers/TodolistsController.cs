@@ -214,6 +214,7 @@ namespace GRC.Web.Areas.App.Controllers
                     var kanban1 = new TaskKanban();
                     kanban1.id = sta.RId.ToString();
                     kanban1.creatorid = sta.Creator.ToString();
+                    kanban1.userid = sta.User.ToString();
                     var profilePicture = sta.User==null ? "/Profile/GetDefaultProfilePicture" : "/Profile/GetProfilePictureByUser?userId=" + sta.User;
                     var profilePicture1 = "/Profile/GetProfilePictureByUser?userId=" + sta.Creator;
                     var user = _userManager.GetUserById(sta.Creator.Value);
@@ -222,12 +223,20 @@ namespace GRC.Web.Areas.App.Controllers
                     {
 
                         kanban1.title = 
-                            "<div class='panel-toolbar' style='float: right;'>"+
-                    "<a href='javascript: void(0); ' class='btn btn-sm  btn-icon btn-inline-block mr-1 deletedata' title='Delete Record' data-creator="+ kanban1.creatorid + " data-id=" + kanban1.id + ">"+
-                                           "<i class='fal fa-trash'></i>"+
-                             "</a>" +
+                //            "<div class='panel-toolbar' style='float: right;'>" +
+                //                                            "<button class='btn btn-toolbar-master waves-effect waves-themed' data-toggle='dropdown' aria-expanded='false'>" +
+                //                                                "<i class='fal fa-ellipsis-v'></i>" +
+                //                                            "</button>" +
+                //                                            "<div class='dropdown-menu dropdown-menu-animated dropdown-menu-right' >" +
+                //                                                "<a href='javascript: void(0); ' class='dropdown-item mr-1 deletedata' title='Delete Record' data-creator=" + kanban1.creatorid + " id=" + kanban1.id + ">" +
+                //                           "<i class='fal fa-trash'>"+ L("Delete") + "</i></a>" +
+                //                                               "<a href='javascript: void(0); ' class='dropdown-item mr-1 editdata' title='Edit Record' data-userid=" + kanban1.userid + " data-creator=" + kanban1.creatorid + " id=" + kanban1.id + ">" +
+                //                           "<i class='fal fa-pencil'>" + L("Edit") + "</i></a>" +
+
+                //                                            "</div>" +
+                       
                     
-                "</div>" +
+                //"</div>" +
                             "<div class='d-flex align-items-center mb-2'>" +
                                    "<div class='symbol symbol-success mr-3' data-tooltip='" + user.FullName + "'>" +
                                        "<img alt='Pic' src='" + profilePicture + "' />" +
@@ -239,7 +248,19 @@ namespace GRC.Web.Areas.App.Controllers
                               (sta.Prioriy == null ? " " : sta.Prioriy ==1 ? "<span style='background: rgb(169, 255, 193); color: rgb(35, 109, 56)'>Low</span>" : sta.Prioriy == 2 ? "<span style='background: rgb(198, 217, 255); color: rgb(32, 68, 141)'>Medium</span>" : "<span style='background: rgb(251, 240, 209); color: rgb(130, 96, 18)'>High</span>") +
 
                                    "</div>" +
-                               "</div>" + "<span style='white-space: nowrap;font-size: 12px;'>Assigned By: " + user.FullName + "</span>";
+                               "</div>" + "<span style='white-space: nowrap;font-size: 12px;'>Assigned By: " + user.FullName + "</span>"+
+                               "<div class='panel-content rounded-bottom border-faded border-left-0 border-right-0 border-bottom-0 text-muted d-flex'>"+
+                                            //<span class="badge badge-info fw-400 mr-2">
+                                            //    Footer badge
+                                            //</span>
+                                            //<span class="badge badge-pill badge-success fw-400">
+                                            //    Pill badge
+                                            //</span>
+                                            "<a href='javascript: void(0); ' class='btn btn-sm  btn-icon btn-inline-block deletedata' title='Delete Record' data-creator=" + kanban1.creatorid + " id=" + kanban1.id + ">" +
+                                           "<i class='fal fa-trash'></i></a>" +
+                                            "<a href='javascript: void(0); ' class='btn btn-sm  btn-icon btn-inline-block editdata' title='Edit Record'" +(sta.User == null ? "" : "data-userid=" + kanban1.userid)+ " data-creator=" + kanban1.creatorid + " id=" + kanban1.id + ">" +
+                                           "<i class='fal fa-pencil'></i></a>" +
+                                        "</div>";
                     }
                     else
                     {
@@ -311,10 +332,7 @@ namespace GRC.Web.Areas.App.Controllers
 //                        "<button class='dropdown-item' data-action='panel-fullscreen'>" +
 //                            "Fullscreen" +
 //                        "</button>" +
-//                        "<div class='dropdown-divider m-0'></div>" +
-//                        "<button class='dropdown-item' data-action='panel-close'>" +
-//                            "Close" +
-//                        "</button>" +
+//                       
 //                    "</div>" +
 //                "</div>" +
 

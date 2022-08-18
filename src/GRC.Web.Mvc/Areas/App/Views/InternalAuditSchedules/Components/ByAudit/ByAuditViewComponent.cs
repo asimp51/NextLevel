@@ -1,6 +1,7 @@
 ﻿using Abp.Domain.Repositories;
 using ChartJSCore.Helpers;
 using ChartJSCore.Models;
+using GRC.Authorization.Users;
 using GRC.InternalAudit;
 using GRC.QMS.App.InternalAudit;
 using GRC.QMS.InternalAudit.Question;
@@ -19,9 +20,14 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.ByAudit
     {
 
         private readonly IInternalAuditSchedulesAppService _internalAuditSchedulesAppService;
-        public ByAuditViewComponent(IInternalAuditSchedulesAppService internalAuditSchedulesAppService)
+        private readonly IRepository<InternalAuditPlanAuditTeam> _internalAuditPlanAuditTeamRepository;
+        private readonly IRepository<User, long> _userRepository;
+
+        public ByAuditViewComponent(IRepository<User, long> userRepository,IRepository<InternalAuditPlanAuditTeam> internalAuditPlanAuditTeamRepository ,IInternalAuditSchedulesAppService internalAuditSchedulesAppService)
         {
             _internalAuditSchedulesAppService = internalAuditSchedulesAppService;
+            _internalAuditPlanAuditTeamRepository = internalAuditPlanAuditTeamRepository;
+            _userRepository = userRepository;
         }
         public async Task<IViewComponentResult> InvokeAsync(int auditPlanId,bool IsList,int Type)
         {
@@ -43,6 +49,11 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.ByAudit
 
 
                 }
+                var Auditor = (from u in await _userRepository.GetAllListAsync()
+                               join ur in await _internalAuditPlanAuditTeamRepository.GetAllListAsync() on u.Id equals ur.AuditTeamId
+                               where ur.InternalAuditPlanId == auditPlanId
+                               select u).ToList();
+                ViewBag.Auditor = Auditor;
             }
           
 

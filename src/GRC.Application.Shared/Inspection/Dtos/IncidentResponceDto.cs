@@ -34,8 +34,12 @@ namespace GRC.Inspection.Dtos
 
 		public DateTime? TargetDate { get; set; }
 
+		public int? IncidentCalculatorId { get; set; }
+
 
 		 public long? AssignedToId { get; set; }
+
+		 		 public int? IncidentId { get; set; }
 
 		 
     }

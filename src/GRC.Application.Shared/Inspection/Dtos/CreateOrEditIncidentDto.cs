@@ -126,9 +126,9 @@ namespace GRC.Inspection.Dtos
 		public string PossibleAction { get; set; }
 		
 		
-		 public long Assignee { get; set; }
+		 public long? Assignee { get; set; }
 		 
-		 		 public int IncidentCategoryId { get; set; }
+		 		 public int? IncidentCategoryId { get; set; }
 		 
 		 		 public int? IncidentSubCategoryId { get; set; }
 		 

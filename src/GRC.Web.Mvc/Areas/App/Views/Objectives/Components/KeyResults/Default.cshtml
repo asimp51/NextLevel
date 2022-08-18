@@ -98,7 +98,7 @@
                                         <div class="panel-body">
                                             
                                             <div class="widget-body smart-form mt-4">
-                                                @await Component.InvokeAsync(typeof(AppTodoViewComponent), new { TaskId = @itm.KeyResult.Id })
+                                                @await Component.InvokeAsync(typeof(AppTodoViewComponent), new { TaskId = @itm.KeyResult.Id, ModuleId=2 })
 
 
                                             </div>

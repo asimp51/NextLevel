@@ -16,7 +16,7 @@ namespace GRC.MRM
         Task<GetTodolistForViewDto> GetTodolistForView(int id);
 		Task<List<TodolistDto>> GetTasks();
 
-		Task<object> GetAllTodo(int TaskId);
+		Task<object> GetAllTodo(int TaskId, int ModuleId);
 
 		Task<List<dynamic>> UserListWithDepartment();
 

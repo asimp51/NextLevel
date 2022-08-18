@@ -33,34 +33,39 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         } 
        
-[AbpMvcAuthorize(AppPermissions.Pages_IncidentResponces_Create, AppPermissions.Pages_IncidentResponces_Edit)]
-			public async Task<ActionResult> CreateOrEdit(int? id)
+
+			 [AbpMvcAuthorize(AppPermissions.Pages_IncidentResponces_Create, AppPermissions.Pages_IncidentResponces_Edit)]
+			public async Task<PartialViewResult> CreateOrEditModal(int? incidentid)
 			{
 				GetIncidentResponceForEditOutput getIncidentResponceForEditOutput;
 
-				if (id.HasValue){
-					getIncidentResponceForEditOutput = await _incidentResponcesAppService.GetIncidentResponceForEdit(new EntityDto { Id = (int) id });
-				}
-				else {
-					getIncidentResponceForEditOutput = new GetIncidentResponceForEditOutput{
-						IncidentResponce = new CreateOrEditIncidentResponceDto()
-					};
+				
+					getIncidentResponceForEditOutput = await _incidentResponcesAppService.GetIncidentResponceForEdit(new EntityDto { Id = (int)incidentid });
+
+			if (getIncidentResponceForEditOutput.IncidentResponce==null) {
+				getIncidentResponceForEditOutput = new GetIncidentResponceForEditOutput
+				{
+					IncidentResponce = new CreateOrEditIncidentResponceDto()
+				};
 				getIncidentResponceForEditOutput.IncidentResponce.NotifiedDate = DateTime.Now;
 				getIncidentResponceForEditOutput.IncidentResponce.TargetDate = DateTime.Now;
-				}
+			}
+				
 
-				var viewModel = new CreateOrEditIncidentResponceViewModel()
+				var viewModel = new CreateOrEditIncidentResponceModalViewModel()
 				{
 					IncidentResponce = getIncidentResponceForEditOutput.IncidentResponce,
 					UserName = getIncidentResponceForEditOutput.UserName,
-					IncidentResponceUserList = await _incidentResponcesAppService.GetAllUserForTableDropdown(),                
+					IncidentIncidentCode = getIncidentResponceForEditOutput.IncidentIncidentCode,
+					IncidentResponceUserList = await _incidentResponcesAppService.GetAllUserForTableDropdown(),
+					IncidentResponceIncidentList = await _incidentResponcesAppService.GetAllIncidentForTableDropdown(),                
 				};
 
-				return View(viewModel);
+				return PartialView("_CreateOrEditModal", viewModel);
 			}
 			
 
-        public async Task<ActionResult> ViewIncidentResponce(int id)
+        public async Task<PartialViewResult> ViewIncidentResponceModal(int id)
         {
 			var getIncidentResponceForViewDto = await _incidentResponcesAppService.GetIncidentResponceForView(id);
 
@@ -69,9 +74,11 @@ namespace GRC.Web.Areas.App.Controllers
                 IncidentResponce = getIncidentResponceForViewDto.IncidentResponce
                 , UserName = getIncidentResponceForViewDto.UserName 
 
+                , IncidentIncidentCode = getIncidentResponceForViewDto.IncidentIncidentCode 
+
             };
 
-            return View(model);
+            return PartialView("_ViewIncidentResponceModal", model);
         }
 
 

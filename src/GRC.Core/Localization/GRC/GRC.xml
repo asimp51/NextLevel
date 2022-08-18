@@ -1,6 +1,8 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="IncidentFile">Incident file</text>
+  <texts>    <text name="IncidentCalculatorId">Incident calculator id</text>
+    <text name="IncidentIncidentCode">Incident incident code</text>
+    <text name="IncidentFile">Incident file</text>
     <text name="GRC.Inspection.IncidentFile">IncidentFile</text>
     <text name="IncidentFilesHeaderInfo">Incident files header info</text>
     <text name="CreateNewIncidentFile">Create new incident file</text>

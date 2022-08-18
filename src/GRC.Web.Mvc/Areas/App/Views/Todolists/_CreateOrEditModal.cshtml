@@ -136,7 +136,7 @@
                     <div class="tab-content py-3">
                         <div class="tab-pane fade active show" id="js_pill_border_icon-4" role="tabpanel">
                             <div id="taskManagement">
-                                @await Component.InvokeAsync(typeof(AppTodoViewComponent), new { TaskId = Model.Todolist.Id })
+                                @await Component.InvokeAsync(typeof(AppTodoViewComponent), new { TaskId = Model.Todolist.Id , ModuleId=Model.Todolist.ModuleId})
 
                             </div>
 
@@ -152,7 +152,7 @@
                                     </div>*@
                                 <div class="panel-container show" role="content">
 
-                                    @await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = @Model.Todolist.Id, ModuleId = 10 })
+                                    @await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = @Model.Todolist.Id, ModuleId = Model.Todolist.ModuleId })
 
 
                                 </div>
@@ -179,9 +179,10 @@
                                 @if (Model.IsEditMode)
                                 {
                                     <input type="hidden" name="Id" value="@Model.Todolist.Id" />
-                                    <input type="hidden" name="ParentId" value="@Model.Todolist.Id" />
 
                                 }
+                                <input type="hidden" name="ParentId" value="@Model.Todolist.MasterRecordId" />
+
                                 <input type="hidden" name="MasterRecordId" value="@Model.Todolist.MasterRecordId" />
                                 <input type="hidden" id="ModuleId" value="@Model.Todolist.ModuleId" name="ModuleId" />
                                 <div class="panel-content">
@@ -205,45 +206,45 @@
                                         </div>
                                     </div>
                                     <!--<div class="form-row">
-    <div class="col-md-6 mb-3">
-        <label class="form-label" for="ManagementReview_Department">@L("DueDate")<span class="text-danger">*</span></label>
-        <div class="input-group">
-            <div class="input-group-prepend">
-                <span class="input-group-text fs-xl">
-                    <i class="fal fa-calendar"></i>
-                </span>
-            </div>
-            <input class="form-control m-input date-picker" id="AgendaTask_TargetDate" type="text" name="dueDate" value="@(Model.Todolist.DueDate != null ? Model.Todolist.DueDate.Value.ToString("dd'/'MM'/'yyyy") : "")" />
+        <div class="col-md-6 mb-3">
+            <label class="form-label" for="ManagementReview_Department">@L("DueDate")<span class="text-danger">*</span></label>
+            <div class="input-group">
+                <div class="input-group-prepend">
+                    <span class="input-group-text fs-xl">
+                        <i class="fal fa-calendar"></i>
+                    </span>
+                </div>
+                <input class="form-control m-input date-picker" id="AgendaTask_TargetDate" type="text" name="dueDate" value="@(Model.Todolist.DueDate != null ? Model.Todolist.DueDate.Value.ToString("dd'/'MM'/'yyyy") : "")" />
 
-        </div>-->
+            </div>-->
                                     @*, @required = "required",@disabled = @Model.IsEditMode ? "disabled" : ""*@
                                     <!--<div class="invalid-feedback">
-                Please provide a Department.
+                    Please provide a Department.
+                </div>
             </div>
-        </div>
-        <div class="col-md-6 mb-3">
-            <label class="form-label" for="ManagementReview_StartTime">@L("AssignedTo")</label>
-                                            @Html.DropDownList("assignedTo", new SelectList(Model.TodolistUserList, "Id", "FullName", (Model.IsEditMode ? Model.Todolist.AssignedTo.ToString() : ""), "Department"), @L("SelectAUser"), new { @class = "form-control select2-employee" })
-        </div>
-
-    </div>
-
-    <div class="form-row">
-        <div class="col-md-6 mb-3">
-            <label class="form-label" for="ManagementReview_StartTime">@L("TaskStatus")</label>
-            @Html.DropDownList("status", new SelectList(Model.TaskStatus, "Value", "Text", (Model.IsEditMode ? Model.Todolist.Status.ToString() : "")), new { @class = "form-control status-input", @required = "required" })
-
-
-
-        </div>
-        <div class="col-md-6 mb-3">
-            <label class="form-label" for="ManagementReview_MeetingLocation">@L("TaskPriority")</label>
-            @Html.DropDownList("priority", new SelectList(Model.TaskPriority, "Value", "Text", (Model.IsEditMode ? Model.Todolist.Priority.ToString() : "")), new { @class = "form-control priority-input", @required = "required" })
-
+            <div class="col-md-6 mb-3">
+                <label class="form-label" for="ManagementReview_StartTime">@L("AssignedTo")</label>
+                                                @Html.DropDownList("assignedTo", new SelectList(Model.TodolistUserList, "Id", "FullName", (Model.IsEditMode ? Model.Todolist.AssignedTo.ToString() : ""), "Department"), @L("SelectAUser"), new { @class = "form-control select2-employee" })
+            </div>
 
         </div>
 
-    </div>-->
+        <div class="form-row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label" for="ManagementReview_StartTime">@L("TaskStatus")</label>
+                @Html.DropDownList("status", new SelectList(Model.TaskStatus, "Value", "Text", (Model.IsEditMode ? Model.Todolist.Status.ToString() : "")), new { @class = "form-control status-input", @required = "required" })
+
+
+
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="form-label" for="ManagementReview_MeetingLocation">@L("TaskPriority")</label>
+                @Html.DropDownList("priority", new SelectList(Model.TaskPriority, "Value", "Text", (Model.IsEditMode ? Model.Todolist.Priority.ToString() : "")), new { @class = "form-control priority-input", @required = "required" })
+
+
+            </div>
+
+        </div>-->
                                     <input type="hidden" name="status" value="4" />
                                     <input type="hidden" name="assignedTo" value="@Model.Todolist.AssignedTo" />
 

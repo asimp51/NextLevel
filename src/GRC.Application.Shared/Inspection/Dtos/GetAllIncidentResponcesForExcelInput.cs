@@ -47,8 +47,13 @@ namespace GRC.Inspection.Dtos
 		public DateTime? MaxTargetDateFilter { get; set; }
 		public DateTime? MinTargetDateFilter { get; set; }
 
+		public int? MaxIncidentCalculatorIdFilter { get; set; }
+		public int? MinIncidentCalculatorIdFilter { get; set; }
+
 
 		 public string UserNameFilter { get; set; }
+
+		 		 public string IncidentIncidentCodeFilter { get; set; }
 
 		 
     }

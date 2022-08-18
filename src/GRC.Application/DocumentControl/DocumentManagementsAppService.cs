@@ -261,7 +261,9 @@ namespace GRC.DocumentControl
                                               Id = o.Id,
                                               IsApproved = o.IsApproved,
                                               EffectiveDate = o.EffectiveDate,
-                                              Progress=o.Progress
+                                              Progress=o.Progress,
+                                              ApprovalDate=o.ApprovalDate
+
                                           },
                                           DisposalMethodDisposalMethodName = s1 == null || s1.DisposalMethodName == null ? "" : s1.DisposalMethodName.ToString(),
                                           DocumentTypeDocumentTypeName = s2 == null || s2.DocumentTypeName == null ? "" : s2.DocumentTypeName.ToString(),
@@ -743,9 +745,9 @@ namespace GRC.DocumentControl
         {
             return (from u in await _lookup_userRepository.GetAllListAsync()
 
-                    join oc in await _todolistRepository.GetAllListAsync() on u.Id equals oc.AssignedTo into ps2
-                    from sub in ps2.DefaultIfEmpty()
-                    where u.Id != (sub == null ? 0 : sub.AssignedTo)
+                    //join oc in await _todolistRepository.GetAllListAsync() on u.Id equals oc.AssignedTo into ps2
+                    //from sub in ps2.DefaultIfEmpty()
+                    //where u.Id != (sub == null ? 0 : sub.AssignedTo)
 
                     select new DocumentManagementUserLookupTableDto
                     {

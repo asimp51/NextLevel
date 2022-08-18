@@ -15,7 +15,11 @@
             'delete': abp.auth.hasPermission('Pages.IncidentResponces.Delete')
         };
 
-               
+         var _createOrEditModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/IncidentResponces/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/IncidentResponces/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditIncidentResponceModal'
+        });       
 
 		 var _viewIncidentResponceModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/IncidentResponces/ViewincidentResponceModal',
@@ -67,7 +71,10 @@
 					maxInvestigationRequiredFilter: $('#MaxInvestigationRequiredFilterId').val(),
 					minTargetDateFilter:  getDateFilter($('#MinTargetDateFilterId')),
 					maxTargetDateFilter:  getDateFilter($('#MaxTargetDateFilterId')),
-					userNameFilter: $('#UserNameFilterId').val()
+					minIncidentCalculatorIdFilter: $('#MinIncidentCalculatorIdFilterId').val(),
+					maxIncidentCalculatorIdFilter: $('#MaxIncidentCalculatorIdFilterId').val(),
+					userNameFilter: $('#UserNameFilterId').val(),
+					incidentIncidentCodeFilter: $('#IncidentIncidentCodeFilterId').val()
                     };
                 }
             },
@@ -86,7 +93,7 @@
 						{
                                 text: app.localize('View'),
                                 action: function (data) {
-                                    window.location="/App/IncidentResponces/ViewIncidentResponce/" + data.record.incidentResponce.id;
+                                    _viewIncidentResponceModal.open({ id: data.record.incidentResponce.id });
                                 }
                         },
 						{
@@ -95,7 +102,7 @@
                                 return _permissions.edit;
                             },
                             action: function (data) {
-                            window.location="/App/IncidentResponces/CreateOrEdit/" + data.record.incidentResponce.id;                                
+                            _createOrEditModal.open({ id: data.record.incidentResponce.id });                                
                             }
                         }, 
 						{
@@ -195,8 +202,18 @@
 					},
 					{
 						targets: 15,
+						 data: "incidentResponce.incidentCalculatorId",
+						 name: "incidentCalculatorId"   
+					},
+					{
+						targets: 16,
 						 data: "userName" ,
 						 name: "assignedToFk.name" 
+					},
+					{
+						targets: 17,
+						 data: "incidentIncidentCode" ,
+						 name: "incidentFk.incidentCode" 
 					}
             ]
         });
@@ -234,7 +251,9 @@
             $('#AdvacedAuditFiltersArea').slideUp();
         });
 
-                
+        $('#CreateNewIncidentResponceButton').click(function () {
+            _createOrEditModal.open();
+        });        
 
 		$('#ExportToExcelButton').click(function () {
             _incidentResponcesService
@@ -266,7 +285,10 @@
 					maxInvestigationRequiredFilter: $('#MaxInvestigationRequiredFilterId').val(),
 					minTargetDateFilter:  getDateFilter($('#MinTargetDateFilterId')),
 					maxTargetDateFilter:  getDateFilter($('#MaxTargetDateFilterId')),
-					userNameFilter: $('#UserNameFilterId').val()
+					minIncidentCalculatorIdFilter: $('#MinIncidentCalculatorIdFilterId').val(),
+					maxIncidentCalculatorIdFilter: $('#MaxIncidentCalculatorIdFilterId').val(),
+					userNameFilter: $('#UserNameFilterId').val(),
+					incidentIncidentCodeFilter: $('#IncidentIncidentCodeFilterId').val()
 				})
                 .done(function (result) {
                     app.downloadTempFile(result);

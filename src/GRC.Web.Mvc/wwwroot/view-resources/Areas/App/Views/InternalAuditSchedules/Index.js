@@ -46,10 +46,328 @@
             modalClass: "GetAuditReport"
         });
 
+        var _$internalAuditSchedulesTable = $('#InternalAuditSchedulesTable');
+        var _internalAuditSchedulesService = abp.services.app.internalAuditSchedules;
+
+        var dataTable = _$internalAuditSchedulesTable.DataTable({
+            paging: true,
+            serverSide: true,
+            processing: true,
+            bFilter: false,
 
 
 
-        $('.checklistClause').click(function () {
+            listAction: {
+                ajaxFunction: _internalAuditSchedulesService.getAll,
+                inputFilter: function () {
+                    return {
+                        filter: $('#InternalAuditSchedulesTableFilter').val(),
+                        identityNumFilter: $('#IdentityNumFilterId').val(),
+                        minAuditTypeIdFilter: $('#MinAuditTypeIdFilterId').val(),
+                        maxAuditTypeIdFilter: $('#MaxAuditTypeIdFilterId').val(),
+                        auditLocationFilter: $('#AuditLocationFilterId').val(),
+                        auditPurposeFilter: $('#AuditPurposeFilterId').val(),
+                        minCustomerIdFilter: $('#MinCustomerIdFilterId').val(),
+                        maxCustomerIdFilter: $('#MaxCustomerIdFilterId').val(),
+                        //    minDateFilter: getDateFilter($('#MinDateFilterId')),
+                        //    maxDateFilter: getDateFilter($('#MaxDateFilterId')),
+                        organizationNameFilter: $('#OrganizationNameFilterId').val(),
+                        minSupplierIdFilter: $('#MinSupplierIdFilterId').val(),
+                        maxSupplierIdFilter: $('#MaxSupplierIdFilterId').val()
+                    };
+                }
+            },
+            responsive: true,
+            fixedHeader: true,
+            dom:
+                /*	--- Layout Structure
+                    --- Options
+                    l	-	length changing input control
+                    f	-	filtering input
+                    t	-	The table!
+                    i	-	Table information summary
+                    p	-	pagination control
+                    r	-	processing display element
+                    B	-	buttons
+                    R	-	ColReorder
+                    S	-	Select
+
+                    --- Markup
+                    < and >				- div element
+                    <"class" and >		- div with a class
+                    <"#id" and >		- div with an ID
+                    <"#id.class" and >	- div with an ID and a class
+
+                    --- Further reading
+                    https://datatables.net/reference/option/dom
+                    --------------------------------------
+                 */
+                "<'row mb-3'<'col-sm-12 col-md-6 d-flex align-items-center justify-content-start'f><'col-sm-12 col-md-6 d-flex align-items-center justify-content-end'B>>" +
+                "<'row'<'col-sm-12'tr>>" +
+                "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
+            buttons: [
+                {
+                    extend: 'colvis',
+                    text: 'Column Visibility',
+                    titleAttr: 'Col visibility',
+                    className: 'btn-outline-default'
+                },
+                {
+                    extend: 'pdfHtml5',
+                    text: 'PDF',
+                    titleAttr: 'Generate PDF',
+                    className: 'btn-outline-danger btn-sm mr-1'
+                },
+                {
+                    extend: 'excelHtml5',
+                    text: 'Excel',
+                    titleAttr: 'Generate Excel',
+                    className: 'btn-outline-success btn-sm mr-1'
+                },
+                //{
+                //    extend: 'csvHtml5',
+                //    text: 'CSV',
+                //    titleAttr: 'Generate CSV',
+                //    className: 'btn-outline-primary btn-sm mr-1'
+                //},
+                //{
+                //    extend: 'copyHtml5',
+                //    text: 'Copy',
+                //    titleAttr: 'Copy to clipboard',
+                //    className: 'btn-outline-primary btn-sm mr-1'
+                //},
+                {
+                    extend: 'print',
+                    text: 'Print',
+                    titleAttr: 'Print Table',
+                    className: 'btn-outline-primary btn-sm'
+                }
+
+            ],
+            columnDefs: [
+                {
+
+                    width: 120,
+                    targets: 6,
+                    data: null,
+                    orderable: false,
+                    autoWidth: false,
+                    defaultContent: '',
+                    render: function (data, type, full, meta) {
+                        var link = "/App/InternalAuditPlans/CreateOrEdit/?Id=" + (full.internalAuditPlan == null ? "" : full.internalAuditPlan.id) + "&InternalAuditScheduleId=" + full.internalAuditSchedule.id;
+                        var chklink;
+                        if (data.internalAuditPlanChecklist != null && data.internalAuditPlanChecklist.type == 1) {
+                            chklink = '<a class="dropdown-item checklistClause" href="#" data-id="' + data.internalAuditSchedule.id + '" id="' + data.internalAuditPlan.id + '" >' + app.localize("ByClause") + '<i class="btn btn-outline-danger btn-xs btn-icon waves-effect waves-themed fal fa-times ml-5"></i> </a>';
+
+                        }
+                        else if (data.internalAuditPlanChecklist != null && data.internalAuditPlanChecklist.type == 2) {
+                            chklink = '<a class="dropdown-item checklistProcess" href="#" data-id="' + data.internalAuditSchedule.id + '" id="' + data.internalAuditPlan.id + '" >' + app.localize("ByProcess") + ' <i class="btn btn-outline-danger btn-xs btn-icon waves-effect waves-themed fal fa-times ml-5"></i></a>';
+
+                        }
+                        else {
+                            chklink = '<a class="dropdown-item checklistClause" href="#" id="' + (data.internalAuditPlan == null ? "" : data.internalAuditPlan.id) + '" data-id="' + data.internalAuditSchedule.id + '" >' + app.localize("ByClause") + ' <i class="btn btn-outline-danger btn-xs btn-icon waves-effect waves-themed fal fa-times ml-5"></i> </a>' +
+                                '<a class="dropdown-item checklistProcess" href="#" id="' + (data.internalAuditPlan == null ? "" : data.internalAuditPlan.id) + '" data-id="' + data.internalAuditSchedule.id + '" >' + app.localize("ByProcess") + ' <i class="btn btn-outline-danger btn-xs btn-icon waves-effect waves-themed fal fa-times ml-5"></i></a>'
+
+                        }
+                        return `
+                                         <div class='d-flex flex-row'>
+                                                    <a data-toggle='tooltip' data-placement='auto'  title='${app.localize("GotoAuditPlan")}' ${full.internalAuditSchedule.isAuditor == false ? 'href=#' : 'href=' + link}  id='${data.internalAuditSchedule.id}' class='btn btn-sm  btn-icon btn-inline-block edit' ${data.internalAuditSchedule.status == 4 || data.internalAuditSchedule.auditTypeId == 5 || data.internalAuditSchedule.auditTypeId == 6 ? "style=display:none" : "style=display:block"}><i class="flaticon-edit"></i> </a>
+<div class="btn-group" role="group" title="${app.localize("Checklist")}">
+                                                        <a class="btn btn-sm  btn-icon btn-inline-block " data-toggle="dropdown" aria-expanded="false" ${data.internalAuditSchedule.status == 4 || data.internalAuditSchedule.auditTypeId == 3 || data.internalAuditSchedule.auditTypeId == 6 || data.internalAuditSchedule.auditTypeId == 5 ? "style=display:none" : "style=display:block"} href="#" id="${data.internalAuditPlan == null ? "" : data.internalAuditPlan.id}">
+                                                            <i class="flaticon-list"></i>
+                                                        </a>
+                                                        <div data-toggle="tooltip" data-placement="auto" title="${app.localize("Checklist")}" data-original-title="${app.localize("Checklist")}" class="dropdown-menu" x-placement="bottom-start" style="position: absolute; will-change: top, left; top: 37px; left: 0px;">
+                                                           ${chklink}
+                                                        </div>
+                                                    </div>
+                                                    <a data-toggle="tooltip" data-type="${data.internalAuditPlanChecklist == null ? '' : data.internalAuditPlanChecklist.type}" data-placement="auto" title="${app.localize("GenerateReport")}" data-original-title="${app.localize("GenerateReport")}" class="btn btn-sm  btn-icon btn-inline-block jsplanreport" ${data.internalAuditSchedule.status == 4 ? "style=display:none" : "style=display:block"} data-status="${data.internalAuditSchedule.status}" id="${data.internalAuditPlan == null ? '' : data.internalAuditPlan.id}" href="#"><i class="fas fa-file-alt"></i> </a>
+                                                    <a data-toggle="tooltip" data-placement="auto" title="" data-original-title="${app.localize("Delete")}" class="btn btn-sm  btn-icon btn-inline-block jsdelete" ${(data.internalAuditSchedule.status == 4 || data.internalAuditSchedule.status >= 2) ? "style=display:none" : "style=display:block"} id="${data.internalAuditSchedule.id}" href="#"><i class="flaticon-delete"></i> </a>
+
+                                                    <a data-toggle="tooltip" data-type="${data.internalAuditPlanChecklist == null ? '' : data.internalAuditPlanChecklist.type}" data-placement="auto" title="${app.localize("Analytics")}" data-original-title="${app.localize("Analytics")}" class="btn btn-sm  btn-icon btn-inline-block jschart" ${data.internalAuditSchedule.status == 4 ? "style=display:none" : "style=display:block"} data-status="${data.internalAuditSchedule.status}" id="${data.internalAuditPlan == null ? '' : data.internalAuditPlan.id}" href="#"><i class="fal fa-analytics"></i> </a>
+                                                    <a data-toggle="tooltip" data-placement="auto" title="${app.localize("AuditFinding")}" data-original-title="${app.localize("AuditFinding")}" class="btn btn-sm  btn-icon btn-inline-block jsfinding" ${data.internalAuditSchedule.status == 4 ? "style=display:none" : "style=display:block"} data-status="${data.internalAuditSchedule.status}" id="${data.internalAuditPlan == null ? '' : data.internalAuditPlan.id}" href="#"><i class="flaticon-eye"></i> </a>
+                                                    <a  data-placement="auto" title="${app.localize("EmailReport")}" data-original-title="${app.localize("EmailReport")}" class="btn btn-sm  btn-icon btn-inline-block jsemail" ${data.internalAuditSchedule.status == 4 ? "style=display:none" : "style=display:block"} data-status="${data.internalAuditSchedule.status}"  id="${data.internalAuditPlan == null ? '' : data.internalAuditPlan.id}" href="#" data-toggle="modal" data-target="#kt_inbox_compose"><i class="fas fa-envelope"></i> </a>
+
+
+                                                </div>
+
+                                                </div>
+
+                                                </div>
+                                                </div>
+
+                                                </div>`;
+
+                    }
+
+                },
+                {
+                    'targets': 0,
+                    "class": 'details-control',
+                    "orderable": false,
+                    "data": null,
+                    "defaultContent": ''
+
+                    // 'targets': 0,
+
+                    //'render': function (data, type, row, meta) {
+                    //    if (type === 'display') {
+                    //        data = '<div class="checkbox"><input type="checkbox" class="dt-checkboxes"><label></label></div>';
+                    //    }
+
+                    //    return data;
+                    //},
+                    //'checkboxes': {
+                    //    'selectRow': true,
+                    //    'selectAllRender': '<div class="checkbox"><input type="checkbox" class="dt-checkboxes"><label></label></div>'
+                    //}
+                },
+                {
+                    targets: 1,
+                    data: "internalAuditSchedule.auditTypeId",
+                    name: "auditTypeId",
+                    render: function (data, type, full, meta) {
+                        return full.internalAuditSchedule.auditType + " (" + full.internalAuditSchedule.auditCode + ")";
+                    }
+                },
+                {
+                    targets: 2,
+                    data: "internalAuditSchedule.date",
+                    name: "date",
+                    render: function (date) {
+                        if (date) {
+                            return moment(date).format('MMMM Do YYYY');
+                        }
+                        return "";
+                    }
+
+                },
+                {
+                    targets: 3,
+                    "sortable": false,
+                    data: "organizationUnit",
+                    name: "organizationUnit"
+                },
+
+                {
+                    targets: 4,
+                    "sortable": false,
+
+                    data: "auditCriteria",
+                    name: "auditCriteria"
+                },
+                {
+                    targets: 5,
+                    data: "internalAuditSchedule.status",
+                    name: "status",
+                    render: function (data, type, full, meta) {
+                        if (full.internalAuditSchedule.status == 1) {
+                            return '<h4> <span class="badge  border-info text-info">' + app.localize("New") + '</span></h4>'
+                        }
+                        else if (full.internalAuditSchedule.status == 2) {
+                            return '<h4> <span class="badge  border-primary text-primary">' + app.localize("InPlanning") + '</span></h4>'
+                        }
+                        else if (full.internalAuditSchedule.status == 3) {
+                            return '<h4> <span class="badge  border-secondary text-secondary">' + app.localize("PlannedNotified") + '</span></h4>'
+                        }
+                        else if (full.internalAuditSchedule.status == 4) {
+                            return '<h4> <span class="badge  border-danger text-danger">' + app.localize("Cancelled") + '</span></h4>(' + full.internalAuditSchedule.cancelReason + ')'
+                        }
+                        else if (full.internalAuditSchedule.status == 5) {
+                            return '<h4> <span class="badge  border-warning text-warning">' + app.localize("InProgress") + '</span></h4>'
+                        } else if (full.internalAuditSchedule.status == 6) {
+                            return '<h4> <span class="badge  border-success text-success">' + app.localize("Completed") + '</span></h4>'
+                        }
+                    }
+                },
+                //{
+                //    targets: 5,
+                //    "sortable": false,
+                //    data: "auditCriteria",
+                //    name: "auditCriteria",
+                //    render: function (data, type, full, meta) {
+                //        if (full.internalAuditPlan == null) {
+                //            var result;
+                //            `${$.ajax({
+                //                url: abp.appPath + 'App/InternalAuditSchedules/GetCompliance/?auditPlanId=' + 0, type: "get", async: false,
+                //                success: function (response) {
+                //                    result = response;
+                //                }
+                //            })}`
+                //            return `${result}`;
+                //        }
+                //        else {
+                //            var result;
+                //            `${$.ajax({
+                //                url: abp.appPath + 'App/InternalAuditSchedules/GetCompliance/?auditPlanId=' + full.internalAuditPlan.id, type: "get", async: false,
+                //                success: function (response) {
+                //                    result = response;
+                //                }
+                //            })}`
+                //            return `${result}`;
+                //        }
+
+                //    }
+
+                //},
+
+            ]
+        });
+
+        $('#InternalAuditSchedulesTable tbody').on('click', 'tr.group-start', function () {
+            var name = $(this).data('name');
+            collapsedGroups[name] = !collapsedGroups[name];
+            dataTable.draw(false);
+        });
+
+        $('#InternalAuditSchedulesTable tbody').on('click', 'td.details-control', function () {
+            var tr = $(this).closest('tr');
+            var row = dataTable.row(tr);
+
+            if (row.child.isShown()) {
+                row.child.hide();
+                tr.removeClass('shown');
+            }
+            else {
+                if (dataTable.row('.shown').length) {
+                    $('.details-control', dataTable.row('.shown').node()).click();
+                }
+
+                row.child(format(row.data())).show();
+                tr.addClass('shown');
+
+            }
+        });
+
+
+
+        function format(rowData) {
+            debugger;
+            var id = rowData.internalAuditSchedule.id;
+
+            var div = $('<div/>')
+                .addClass('loading')
+                .text('Loading...');
+            $.ajax({
+                type: "POST",
+                url: abp.appPath + 'App/InternalAuditSchedules/GetData',
+                dataType: "html",
+                data: { id: id },
+                async: false,
+                success: function (data) {
+                    div.html(data).removeClass('loading');
+
+
+                },
+                error: function (data) {
+
+                },
+            });
+            return div;
+
+        }
+
+
+        $(document).on("click", '.checklistClause', function () {
             debugger;
             $("#clType").val(1);
             var id = this.id;

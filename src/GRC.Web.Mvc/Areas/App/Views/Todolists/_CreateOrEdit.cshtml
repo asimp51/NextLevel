@@ -24,9 +24,9 @@
                         @if (Model.IsEditMode)
                         {
                             <input type="hidden" name="Id" value="@Model.Todolist.Id" />
-                            <input type="hidden" name="ParentId" value="@Model.Todolist.Id" />
 
                         }
+                        <input type="hidden" name="ParentId" value="@Model.Todolist.MasterRecordId" />
                         <input type="hidden" name="MasterRecordId" value="@Model.Todolist.MasterRecordId" />
                         <input type="hidden" id="ModuleId" value="@Model.Todolist.ModuleId" name="ModuleId" />
                         <div class="panel-content">
@@ -42,13 +42,13 @@
                             </div>
                             <div class="form-row">
 
-                                    <div class="col-md-12 mb-3">
-                                        <label class="form-label" for="ManagementReview_MeetingType">@L("Description")</label>
-                                        <textarea class="form-control" id="AgendaTask_TaskDetail" value="@Model.Todolist.Description" type="text" name="description">@Model.Todolist.Description</textarea>
+                                <div class="col-md-12 mb-3">
+                                    <label class="form-label" for="ManagementReview_MeetingType">@L("Description")</label>
+                                    <textarea class="form-control" id="AgendaTask_TaskDetail" value="@Model.Todolist.Description" type="text" name="description">@Model.Todolist.Description</textarea>
 
 
-                                    </div>
                                 </div>
+                            </div>
                             <div class="form-row">
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label" for="ManagementReview_Department">@L("DueDate")<span class="text-danger">*</span></label>
@@ -92,16 +92,16 @@
                             </div>
 
                             @*<div class="form-row">
-                                    <div class="col-md-12 mb-3">
-                                        <label class="form-label" for="AgendaTask_FilePath">@L("Attachment")</label>
-                                        <div class="custom-file">
-                                            <input class="custom-file-input" id="AgendaTask_FilePath" value="@Model.AgendaTask.FilePath" type="file" name="FilePath" />
-                                            <label class="custom-file-label" for="customFile">Choose file</label>
-                                        </div>
+                <div class="col-md-12 mb-3">
+                    <label class="form-label" for="AgendaTask_FilePath">@L("Attachment")</label>
+                    <div class="custom-file">
+                        <input class="custom-file-input" id="AgendaTask_FilePath" value="@Model.AgendaTask.FilePath" type="file" name="FilePath" />
+                        <label class="custom-file-label" for="customFile">Choose file</label>
+                    </div>
 
 
-                                    </div>
-                                </div>*@
+                </div>
+            </div>*@
 
                         </div>
                     </form>

@@ -28,7 +28,7 @@
                             <button id="ExportToExcelButton" class="btn btn-outline-success"><i class="fa fa-file-excel"></i> @L("ExportToExcel")</button>
             @if (IsGranted(AppPermissions.Pages_IncidentResponces_Create))
                             {
-                                <a href="\App\IncidentResponces\CreateOrEdit" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewIncidentResponce")</a>                
+                                <button id="CreateNewIncidentResponceButton" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewIncidentResponce")</button>                
                             }
                         </div>
                     </div>
@@ -179,10 +179,25 @@
 										</div>
 									</div>
                             </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinIncidentCalculatorIdFilterId">@L("MinMax") @L("IncidentCalculatorId")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minIncidentCalculatorIdFilter" id="MinIncidentCalculatorIdFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxIncidentCalculatorIdFilter"  id="MaxIncidentCalculatorIdFilterId"/>
+									</div>
+                                </div>
+                            </div>
 							<div class="col-md-3">
 								<div class="form-group">
 									<label for="UserNameFilterId">(@L("User")) @L("Name")</label>
 									<input type="text" class="form-control" name="userNameFilter" id="UserNameFilterId">
+								</div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="IncidentIncidentCodeFilterId">(@L("Incident")) @L("IncidentCode")</label>
+									<input type="text" class="form-control" name="incidentIncidentCodeFilter" id="IncidentIncidentCodeFilterId">
 								</div>
                             </div>
                 </div>
@@ -211,7 +226,9 @@
 								<th>@L("IncidentCostId")</th>
 								<th>@L("InvestigationRequired")</th>
 								<th>@L("TargetDate")</th>
+								<th>@L("IncidentCalculatorId")</th>
 								<th>@L("UserName")</th>
+								<th>@L("IncidentIncidentCode")</th>
                         </tr>
                     </thead>
                 </table>

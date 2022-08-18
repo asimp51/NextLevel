@@ -62,11 +62,11 @@
                                                 <div class="col-md-6">
                                                     <div class="form-group">
                                                         @*<label class="form-label" class="form-label" for="incidentCategoryId"></label>*@
-                                                        <input type="hidden" name="incidentCategoryId" value="@Model.Incident.IncidentCategoryId" />
+                                                        <input type="hidden" name="eventCategoryId" value="@Model.Incident.IncidentCategoryId" />
                                                     </div>
                                                     <div class="form-group">
                                                         <label class="form-label" for="incidentSubCategoryId">@L("IncidentSubCategory")</label>
-                                                        @Html.DropDownList("incidentSubCategoryId", new SelectList(Model.IncidentIncidentSubCategoryList, "Id", "DisplayName", (Model.IsEditMode ? Model.Incident.IncidentSubCategoryId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control" })
+                                                        @Html.DropDownList("eventSubCategoryId", new SelectList(Model.IncidentIncidentSubCategoryList, "Id", "DisplayName", (Model.IsEditMode ? Model.Incident.IncidentSubCategoryId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control" })
                                                     </div>
                                                     <div class="form-group position-relative">
                                                         <label class="form-label" for="Incident_IncidentDate">@L("IncidentDate")</label>

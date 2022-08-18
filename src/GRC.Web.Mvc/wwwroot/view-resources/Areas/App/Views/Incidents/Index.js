@@ -23,7 +23,11 @@
 		});
 
 
-
+		var _createOrEditModal = new app.ModalManager({
+			viewUrl: abp.appPath + 'App/ProjectTypes/CreateOrEditModal',
+			scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ProjectTypes/_CreateOrEditModal.js',
+			modalClass: 'CreateOrEditProjectTypeModal'
+		});
 
 		var getDateFilter = function (element) {
 			if (element.data("DateTimePicker").date() == null) {
@@ -125,9 +129,9 @@
 						text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
 						items: [
 							{
-								text: app.localize('View'),
+								text: app.localize('Response'),
 								action: function (data) {
-									window.location = "/App/Incidents/ViewIncident/" + data.record.incident.id;
+									_createOrEditModal.open({ id: data.record.goal.id });
 								}
 							},
 							{

@@ -346,12 +346,12 @@ namespace GRC.MRM
 			}
 
 
-        public async Task<object> GetAllTodo(int TaskId)
+        public async Task<object> GetAllTodo(int TaskId ,int ModuleId)
         {
             var UserTodo = (from o in await _todolistRepository.GetAllListAsync()
 							   join o1 in await _lookup_userRepository.GetAllListAsync() on o.AssignedTo equals o1.Id into j1
 							   from s1 in j1.DefaultIfEmpty()
-							   where o.MasterRecordId== TaskId && o.ModuleId==3
+							   where o.MasterRecordId== TaskId && o.ModuleId== ModuleId
 							select new GetTodolistForViewDto()
 							   {
 								   Todolist = new TodolistDto

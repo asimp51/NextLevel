@@ -6,11 +6,11 @@ namespace GRC.Inspection.Dtos
 {
     public class IncidentDto : EntityDto
     {
-		public int Priority { get; set; }
+		public int? Priority { get; set; }
 
-		public int Status { get; set; }
+		public int? Status { get; set; }
 
-		public DateTime DueDate { get; set; }
+		public DateTime? DueDate { get; set; }
 
 		public string IncidentName { get; set; }
 
@@ -85,9 +85,9 @@ namespace GRC.Inspection.Dtos
 		public string PossibleAction { get; set; }
 
 
-		 public long Assignee { get; set; }
+		 public long? Assignee { get; set; }
 
-		 		 public int IncidentCategoryId { get; set; }
+		 		 public int? IncidentCategoryId { get; set; }
 
 		 		 public int? IncidentSubCategoryId { get; set; }
 

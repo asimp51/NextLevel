@@ -1,4 +1,5 @@
 ﻿using GRC.Authorization.Users;
+using GRC.Inspection;
 using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -41,11 +42,18 @@ namespace GRC.Inspection
 		
 		public virtual DateTime? TargetDate { get; set; }
 		
+		public virtual int? IncidentCalculatorId { get; set; }
+		
 
 		public virtual long? AssignedToId { get; set; }
 		
         [ForeignKey("AssignedToId")]
 		public User AssignedToFk { get; set; }
+		
+		public virtual int? IncidentId { get; set; }
+		
+        [ForeignKey("IncidentId")]
+		public Incident IncidentFk { get; set; }
 		
     }
 }

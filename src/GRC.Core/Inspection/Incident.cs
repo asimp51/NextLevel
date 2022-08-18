@@ -25,11 +25,11 @@ namespace GRC.Inspection
 
 		public virtual string IncidentCode { get; set; }
 
-		public virtual int Priority { get; set; }
+		public virtual int? Priority { get; set; }
 		
-		public virtual int Status { get; set; }
+		public virtual int? Status { get; set; }
 		
-		public virtual DateTime DueDate { get; set; }
+		public virtual DateTime? DueDate { get; set; }
 		
 		public virtual string IncidentName { get; set; }
 		
@@ -104,12 +104,12 @@ namespace GRC.Inspection
 		public virtual string PossibleAction { get; set; }
 		
 
-		public virtual long Assignee { get; set; }
+		public virtual long? Assignee { get; set; }
 		
         [ForeignKey("Assignee")]
 		public User AssigneeFk { get; set; }
 		
-		public virtual int IncidentCategoryId { get; set; }
+		public virtual int? IncidentCategoryId { get; set; }
 		
         [ForeignKey("IncidentCategoryId")]
 		public IncidentCategory IncidentCategoryFk { get; set; }
@@ -118,7 +118,10 @@ namespace GRC.Inspection
 		
         [ForeignKey("IncidentSubCategoryId")]
 		public IncidentSubCategory IncidentSubCategoryFk { get; set; }
-		
+		public virtual int? EventSubCategoryId { get; set; }
+		public virtual int? EventCategoryId { get; set; }
+
+
 		public virtual long? ReportedById { get; set; }
 		
         [ForeignKey("ReportedById")]

@@ -1,0 +1,108 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.IncidentResponces
+@model CreateOrEditIncidentResponceModalViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel((L("IncidentResponce"))))
+
+<div class="modal-body">
+        <div id="IncidentResponceInformationsTab">
+            <form name="IncidentResponceInformationsForm" role="form" novalidate class="form-validation">
+				@if (Model.IncidentResponce != null)
+                {
+                    <input type="hidden" name="id" value="@Model.IncidentResponce.Id" />
+                }
+						<div class="form-group">
+							<label for="assignedToId">@L("User")</label>
+							@Html.DropDownList("assignedToId", new SelectList(Model.IncidentResponceUserList,"Id","DisplayName", (Model.IncidentResponce == null ? "" : Model.IncidentResponce.AssignedToId.ToString())),@L("SelectAUser"), new { @class = "form-control"   })
+						</div>
+            
+						<div class="form-group">
+							<label for="incidentId">@L("Incident")</label>
+							@Html.DropDownList("incidentId", new SelectList(Model.IncidentResponceIncidentList,"Id","DisplayName", (Model.IncidentResponce == null ? "" : Model.IncidentResponce.IncidentId.ToString())),@L("SelectAIncident"), new { @class = "form-control"   })
+						</div>
+
+
+				
+								<div class="form-group">
+									<label for="IncidentResponce_Reportable">@L("Reportable")</label>
+									<input class="form-control m-input" id="IncidentResponce_Reportable" value="@Model.IncidentResponce.Reportable?.ToString(CultureInfo.InvariantCulture)" type="number" name="reportable"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="IncidentResponce_ExternalOrganization">@L("ExternalOrganization")</label>
+									<input class="form-control" id="IncidentResponce_ExternalOrganization" value="@Model.IncidentResponce.ExternalOrganization" type="text" name="externalOrganization"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="IncidentResponce_WhoNoified">@L("WhoNoified")</label>
+									<input class="form-control m-input" id="IncidentResponce_WhoNoified" value="@Model.IncidentResponce.WhoNoified?.ToString(CultureInfo.InvariantCulture)" type="number" name="whoNoified"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="IncidentResponce_NotifiedDate">@L("NotifiedDate")</label>
+									<input class="form-control m-input date-picker" id="IncidentResponce_NotifiedDate" type="text" name="notifiedDate" value="@Model.IncidentResponce.NotifiedDate"/>
+								</div>
+					
+								<div class="form-group">
+									<label for="IncidentResponce_PriorIncident">@L("PriorIncident")</label>
+									<input class="form-control m-input" id="IncidentResponce_PriorIncident" value="@Model.IncidentResponce.PriorIncident?.ToString(CultureInfo.InvariantCulture)" type="number" name="priorIncident"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="IncidentResponce_IncidentCondition">@L("IncidentCondition")</label>
+									<input class="form-control m-input" id="IncidentResponce_IncidentCondition" value="@Model.IncidentResponce.IncidentCondition?.ToString(CultureInfo.InvariantCulture)" type="number" name="incidentCondition"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="IncidentResponce_IncidentRisk">@L("IncidentRisk")</label>
+									<input class="form-control m-input" id="IncidentResponce_IncidentRisk" value="@Model.IncidentResponce.IncidentRisk?.ToString(CultureInfo.InvariantCulture)" type="number" name="incidentRisk"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="IncidentResponce_DirectCause">@L("DirectCause")</label>
+									<input class="form-control m-input" id="IncidentResponce_DirectCause" value="@Model.IncidentResponce.DirectCause?.ToString(CultureInfo.InvariantCulture)" type="number" name="directCause"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="IncidentResponce_RCA">@L("RCA")</label>
+									<input class="form-control m-input" id="IncidentResponce_RCA" value="@Model.IncidentResponce.RCA?.ToString(CultureInfo.InvariantCulture)" type="number" name="rca"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="IncidentResponce_RCADescription">@L("RCADescription")</label>
+									<input class="form-control" id="IncidentResponce_RCADescription" value="@Model.IncidentResponce.RCADescription" type="text" name="rcaDescription"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="IncidentResponce_LWD">@L("LWD")</label>
+									<input class="form-control m-input" id="IncidentResponce_LWD" value="@Model.IncidentResponce.LWD?.ToString(CultureInfo.InvariantCulture)" type="number" name="lwd"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="IncidentResponce_IncidentCostId">@L("IncidentCostId")</label>
+									<input class="form-control m-input" id="IncidentResponce_IncidentCostId" value="@Model.IncidentResponce.IncidentCostId?.ToString(CultureInfo.InvariantCulture)" type="number" name="incidentCostId"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="IncidentResponce_InvestigationRequired">@L("InvestigationRequired")</label>
+									<input class="form-control m-input" id="IncidentResponce_InvestigationRequired" value="@Model.IncidentResponce.InvestigationRequired?.ToString(CultureInfo.InvariantCulture)" type="number" name="investigationRequired"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="IncidentResponce_TargetDate">@L("TargetDate")</label>
+									<input class="form-control m-input date-picker" id="IncidentResponce_TargetDate" type="text" name="targetDate" value="@Model.IncidentResponce.TargetDate"/>
+								</div>
+					
+								<div class="form-group">
+									<label for="IncidentResponce_IncidentCalculatorId">@L("IncidentCalculatorId")</label>
+									<input class="form-control m-input" id="IncidentResponce_IncidentCalculatorId" value="@Model.IncidentResponce.IncidentCalculatorId?.ToString(CultureInfo.InvariantCulture)" type="number" name="incidentCalculatorId"  />
+								</div>
+					
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

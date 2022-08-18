@@ -29,8 +29,8 @@
                 @itm.Todolist.Title@*<span class="date"> @itm.Todolist.DueDate</span>*@
                 @*<strong>Ticket #1347</strong>Inbox email is being sent twice <small>(bug fix)</small> [<a href="javascript:void(0);" class="font-xs">More Details</a>] <span class="date">Nov 22, 2013</span>*@
             </p>
-            @{
-                var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + itm.Todolist.AssignedTo;
+            @{; 
+                var profilePicture = itm.Todolist.AssignedTo==null ? "/Profile/GetDefaultProfilePicture" : "/Profile/GetProfilePictureByUser?userId=" + itm.Todolist.AssignedTo;
             }
             <img src="@profilePicture" alt="me" class="profile-image-sm rounded-circle" />
 
@@ -61,7 +61,7 @@
                 </label>
             </span>
             @{
-                var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + itm.Todolist.AssignedTo;
+                var profilePicture = itm.Todolist.AssignedTo==null ? "/Profile/GetDefaultProfilePicture" : "/Profile/GetProfilePictureByUser?userId=" + itm.Todolist.AssignedTo;
             }
             <img src="@profilePicture" alt="me" class="profile-image-sm rounded-circle" />
             <p>

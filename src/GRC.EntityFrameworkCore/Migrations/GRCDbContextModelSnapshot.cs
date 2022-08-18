@@ -6496,7 +6496,7 @@ namespace GRC.Migrations
                     b.Property<long?>("AssaultUserId")
                         .HasColumnType("bigint");
 
-                    b.Property<long>("Assignee")
+                    b.Property<long?>("Assignee")
                         .HasColumnType("bigint");
 
                     b.Property<int?>("Classification")
@@ -6517,7 +6517,7 @@ namespace GRC.Migrations
                     b.Property<string>("DetailInformation")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime>("DueDate")
+                    b.Property<DateTime?>("DueDate")
                         .HasColumnType("datetime2");
 
                     b.Property<long?>("EmployeeId")
@@ -6538,13 +6538,19 @@ namespace GRC.Migrations
                     b.Property<string>("Equipment")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("EventCategoryId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("EventSubCategoryId")
+                        .HasColumnType("int");
+
                     b.Property<int?>("IncidentAnalysisId")
                         .HasColumnType("int");
 
                     b.Property<int?>("IncidentAnyWitness")
                         .HasColumnType("int");
 
-                    b.Property<int>("IncidentCategoryId")
+                    b.Property<int?>("IncidentCategoryId")
                         .HasColumnType("int");
 
                     b.Property<string>("IncidentCode")
@@ -6643,7 +6649,7 @@ namespace GRC.Migrations
                     b.Property<string>("PossibleCause")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("Priority")
+                    b.Property<int?>("Priority")
                         .HasColumnType("int");
 
                     b.Property<long?>("ReportedById")
@@ -6655,7 +6661,7 @@ namespace GRC.Migrations
                     b.Property<string>("Site")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("Status")
+                    b.Property<int?>("Status")
                         .HasColumnType("int");
 
                     b.Property<int?>("TenantId")
@@ -7419,10 +7425,16 @@ namespace GRC.Migrations
                     b.Property<string>("ExternalOrganization")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("IncidentCalculatorId")
+                        .HasColumnType("int");
+
                     b.Property<int?>("IncidentCondition")
                         .HasColumnType("int");
 
                     b.Property<int?>("IncidentCostId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("IncidentId")
                         .HasColumnType("int");
 
                     b.Property<int?>("IncidentRisk")
@@ -7470,6 +7482,8 @@ namespace GRC.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("AssignedToId");
+
+                    b.HasIndex("IncidentId");
 
                     b.HasIndex("TenantId");
 
@@ -13523,9 +13537,7 @@ namespace GRC.Migrations
 
                     b.HasOne("GRC.Authorization.Users.User", "AssigneeFk")
                         .WithMany()
-                        .HasForeignKey("Assignee")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("Assignee");
 
                     b.HasOne("GRC.Authorization.Users.User", "EmployeeFk")
                         .WithMany()
@@ -13537,9 +13549,7 @@ namespace GRC.Migrations
 
                     b.HasOne("GRC.Inspection.IncidentCategory", "IncidentCategoryFk")
                         .WithMany()
-                        .HasForeignKey("IncidentCategoryId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("IncidentCategoryId");
 
                     b.HasOne("GRC.Inspection.IncidentPrevention", "IncidentPreventionFk")
                         .WithMany()
@@ -13700,6 +13710,10 @@ namespace GRC.Migrations
                     b.HasOne("GRC.Authorization.Users.User", "AssignedToFk")
                         .WithMany()
                         .HasForeignKey("AssignedToId");
+
+                    b.HasOne("GRC.Inspection.Incident", "IncidentFk")
+                        .WithMany()
+                        .HasForeignKey("IncidentId");
                 });
 
             modelBuilder.Entity("GRC.Inspection.IncidentSubCategory", b =>
