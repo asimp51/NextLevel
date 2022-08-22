@@ -278,7 +278,7 @@
                 	<div class="dropdown action-button">\
                                            <ul class="dropdown-menu" x-placement="bottom-start" style ="position: absolute; will-change: transform; top: 0px; left: 0px; transform: translate3d(-5px, 28px, 0px);" >\
                                        <li display="'+ _permissions.edit + '"><a id="' + full.meetingAgenda.id + '" class="createag">' + app.localize('Edit') + '</a></li>\
-                                         <li display="'+ _permissions.delete + '"><a onclick="deleteMeetingAgenda(' + full.meetingAgenda + ')">' + app.localize('Delete') + '</a></li>\
+                                         <li display="'+ _permissions.delete + '"><a  class="delAgenda" id=' + full.meetingAgenda.id + '>' + app.localize('Delete') + '</a></li>\
                                         </ul >\
                                     <button class="btn btn-outline-success dropdown-toggle btn-sm waves-effect waves-themed btn-brand" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">\
                                     <i class="fa fa-cog"></i> Actions <span class="caret"></span>\
@@ -301,12 +301,12 @@
                 //        cssClass: 'btn btn-brand dropdown-toggle',
                 //        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
                 //        items: [
-                //            {
-                //                text: app.localize('View'),
-                //                action: function (data) {
-                //                    window.location = "/App/MeetingAgendas/ViewMeetingAgenda/" + data.record.meetingAgenda.id;
-                //                }
-                //            },
+                //            //{
+                //            //    text: app.localize('View'),
+                //            //    action: function (data) {
+                //            //        window.location = "/App/MeetingAgendas/ViewMeetingAgenda/" + data.record.meetingAgenda.id;
+                //            //    }
+                //            //},
                 //            {
                 //                text: app.localize('Edit'),
                 //                visible: function () {
@@ -456,7 +456,7 @@
 
         $(document).on("click", ".delAgenda", function () {
             debugger;
-            var id = $(this)[0].id;
+            var id = this.id;
             abp.message.confirm(
                 '',
                 app.localize('AreYouSure'),
@@ -476,13 +476,15 @@
 
 
         function deleteMeetingAgenda(meetingAgenda) {
+            debugger;
+
             abp.message.confirm(
                 '',
                 app.localize('AreYouSure'),
                 function (isConfirmed) {
                     if (isConfirmed) {
                         _meetingAgendasService.delete({
-                            id: meetingAgenda.id
+                            id: meetingAgenda
                         }).done(function () {
                             getMeetingAgendas(true);
                             abp.notify.success(app.localize('SuccessfullyDeleted'));
@@ -536,17 +538,17 @@
                 getMeetingAgendas();
             }
         });
-        $('.js-thead-colors a').on('click', function () {
-            var theadColor = $(this).attr("data-bg");
-            console.log(theadColor);
-            $('#MeetingAgendasTable thead').removeClassPrefix('bg-').addClass(theadColor);
-        });
+        //$('.js-thead-colors a').on('click', function () {
+        //    var theadColor = $(this).attr("data-bg");
+        //    console.log(theadColor);
+        //    $('#MeetingAgendasTable thead').removeClassPrefix('bg-').addClass(theadColor);
+        //});
 
-        ('.js-tbody-colors a').on('click', function () {
-            var theadColor = $(this).attr("data-bg");
-            console.log(theadColor);
-            $('#MeetingAgendasTable').removeClassPrefix('bg-').addClass(theadColor);
-        });
+        //('.js-tbody-colors a').on('click', function () {
+        //    var theadColor = $(this).attr("data-bg");
+        //    console.log(theadColor);
+        //    $('#MeetingAgendasTable').removeClassPrefix('bg-').addClass(theadColor);
+        //});
 
 
 

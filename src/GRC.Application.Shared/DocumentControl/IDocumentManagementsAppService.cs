@@ -36,7 +36,7 @@ namespace GRC.DocumentControl
 		Task<List<DocumentManagementOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown();
 		
 		Task<List<DocumentManagementUserLookupTableDto>> GetAllUserForTableDropdown();
-		Task<List<DocumentManagementUserLookupTableDto>> GetAllUserForDM();
+		Task<List<DocumentManagementUserLookupTableDto>> GetAllUserForDM(int Id);
 		Task<List<DocumentManagementUserLookupTableDto>> GetSelectedUserForDM(int Id);
 
 		

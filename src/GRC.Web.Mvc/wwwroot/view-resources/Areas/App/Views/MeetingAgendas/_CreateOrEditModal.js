@@ -102,47 +102,76 @@
 		  
 
         this.save = function () {
-            abp.message.confirm(
-                '',
-                app.localize('AreYouSure'),
-                function (isConfirmed) {
-                    if (isConfirmed) {
-                        
-                        if (!_$meetingAgendaInformationForm.valid()) {
-                            return;
-                        }
-                        if ($('#ltMeetingTypeId').prop('required') && $('#ltMeetingTypeId').val() == '') {
-                            abp.message.error(app.localize('{0}IsRequired', app.localize('LTMeetingType')));
-                            return;
-                        }
-                        Agenda = [];
-                        var meetingAgenda = _$meetingAgendaInformationForm.serializeFormToObject();
-                        meetingAgenda.LTMeetingTypeId = $("#ltMeetingTypeId").val();
-                        for (i in meetingAgenda.Repeated0) {
-                            var json = {};
-                            json["Id"] = meetingAgenda.Repeated0[i].id == "" ? null : meetingAgenda.Repeated0[i].id || '';
-                            json["MeetingAgenda"] = meetingAgenda.Repeated0[i].MeetingAgenda || '';
-                            json["LTMeetingTypeId"] = meetingAgenda.LTMeetingTypeId || '';
-                            Agenda.push(json);
-                        }
-
-                        meetingAgenda = Agenda,
-
-                            _modalManager.setBusy(true);
-                        _meetingAgendasService.createOrEdit(
-                            meetingAgenda
-                        ).done(function () {
-                            abp.notify.info(app.localize('SavedSuccessfully'));
-                            _modalManager.close();
-                            abp.event.trigger('app.createOrEditMeetingAgendaModalSaved');
-                        }).always(function () {
-                            _modalManager.setBusy(false);
-                        });
-                    }
+            debugger
+            var id = $("#id").val();
+            if (id != undefined) {
+                if (!_$meetingAgendaInformationForm.valid()) {
+                    return;
                 }
-            );
+                if ($('#ltMeetingTypeId').prop('required') && $('#ltMeetingTypeId').val() == '') {
+                    abp.message.error(app.localize('{0}IsRequired', app.localize('LTMeetingType')));
+                    return;
+                }
+                Agenda = [];
+                var meetingAgenda = _$meetingAgendaInformationForm.serializeFormToObject();
+              
+                Agenda.push(meetingAgenda);
+                meetingAgenda = Agenda,
 
-         
+
+                    _modalManager.setBusy(true);
+                _meetingAgendasService.createOrEdit(
+                    meetingAgenda
+                ).done(function () {
+                    abp.notify.success(app.localize('SavedSuccessfully'));
+                    _modalManager.close();
+                    abp.event.trigger('app.createOrEditMeetingAgendaModalSaved');
+                }).always(function () {
+                    _modalManager.setBusy(false);
+                });
+            }
+            else {
+                abp.message.confirm(
+                    '',
+                    app.localize('AreYouSure'),
+                    function (isConfirmed) {
+                        if (isConfirmed) {
+
+                            if (!_$meetingAgendaInformationForm.valid()) {
+                                return;
+                            }
+                            if ($('#ltMeetingTypeId').prop('required') && $('#ltMeetingTypeId').val() == '') {
+                                abp.message.error(app.localize('{0}IsRequired', app.localize('LTMeetingType')));
+                                return;
+                            }
+                            Agenda = [];
+                            var meetingAgenda = _$meetingAgendaInformationForm.serializeFormToObject();
+                            meetingAgenda.LTMeetingTypeId = $("#ltMeetingTypeId").val();
+                            for (i in meetingAgenda.Repeated0) {
+                                var json = {};
+                                json["Id"] = meetingAgenda.Repeated0[i].id == "" ? null : meetingAgenda.Repeated0[i].id || '';
+                                json["MeetingAgenda"] = meetingAgenda.Repeated0[i].MeetingAgenda || '';
+                                json["LTMeetingTypeId"] = meetingAgenda.LTMeetingTypeId || '';
+                                Agenda.push(json);
+                            }
+
+                            meetingAgenda = Agenda,
+
+                                _modalManager.setBusy(true);
+                            _meetingAgendasService.createOrEdit(
+                                meetingAgenda
+                            ).done(function () {
+                                abp.notify.info(app.localize('SavedSuccessfully'));
+                                _modalManager.close();
+                                abp.event.trigger('app.createOrEditMeetingAgendaModalSaved');
+                            }).always(function () {
+                                _modalManager.setBusy(false);
+                            });
+                        }
+                    }
+                );
+
+        }
         };
     };
 })(jQuery);

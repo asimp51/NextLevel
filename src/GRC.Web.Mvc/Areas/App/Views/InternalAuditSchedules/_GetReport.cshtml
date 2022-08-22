@@ -409,7 +409,7 @@ else if (Ischart == 3)
 {
     <div class="modal-body" id="AuditReport">
         <div class="panel-container show">
-            <div class="panel-content bg-grey">
+            <div class="panel-content">
 
                 @await Component.InvokeAsync(typeof(AuditReportViewComponent), new { auditPlanId = PlanId, Type = Type, IsReport = IsReport })
 

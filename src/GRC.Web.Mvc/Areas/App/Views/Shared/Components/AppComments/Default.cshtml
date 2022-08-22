@@ -53,7 +53,7 @@
                                                 </span>
                                             </div>
                                             <p class="mb-0">
-                                                @itm.ApplicationComments.Comment
+                                                @Html.Raw(itm.ApplicationComments.Comment)
                                             </p>
                                         </div>
                                     </div>
@@ -121,7 +121,7 @@ else if (ModuleId == 6)
                                         </span>
                                     </div>
                                     <p class="mb-0">
-                                        @itm.ApplicationComments.Comment
+                                       @Html.Raw(itm.ApplicationComments.Comment)
                                     </p>
                                 </div>
                             </div>
@@ -250,7 +250,7 @@ else
                                                     </span>
                                                 </div>
                                                 <p class="mb-0">
-                                                    @itm.ApplicationComments.Comment
+                                                    @Html.Raw(itm.ApplicationComments.Comment)
                                                 </p>
                                             </div>
                                         </div>
@@ -308,7 +308,8 @@ else
             position: 'right',
             height: '150px',
             railVisible: true,
-            alwaysVisible: false
+            alwaysVisible: false,
+        //    start:'bottom'
         });
     CKEDITOR.replace('comment', {
       plugins: 'mentions,emoji,basicstyles,undo,link,wysiwygarea,toolbar, pastefromgdocs, pastefromlibreoffice, pastefromword',

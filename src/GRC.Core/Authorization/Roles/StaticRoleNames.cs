@@ -19,6 +19,7 @@
             public const string Investigator = "Investigator";
             public const string HSEGroup = "HSE Group";
             public const string IncidentCrisisTeam = "Crisis Management Team";
+            public const string IncidentResponseTeam = "Incident Response Team";
 
 
         }

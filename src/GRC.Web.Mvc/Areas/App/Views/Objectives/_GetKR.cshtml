@@ -123,7 +123,7 @@
 
                     debugger;
                             _applicationCommentsesService.createOrEdit({
-                                comment: $("#comment").val(),
+                                comment: CKEDITOR.instances.comment.getData(),
                                 masterRecordId:$("#MasterRecordId").val(),
                                 moduleId:2,
 

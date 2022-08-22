@@ -103,7 +103,7 @@ namespace GRC.Web.Areas.App.Controllers
 			return PartialView("AddOrEdit", viewModel);
 		}
 
-		public async Task<PartialViewResult> RiskMatrixTool(int id)
+		public async Task<PartialViewResult> RiskMatrixTool(int? id)
 		{
 			var MatrixList = await _riskHazardsAppService.GetAllMatrixDropdown();
 			ViewData["Matrix"] = MatrixList.Select(x => new SelectListItem()

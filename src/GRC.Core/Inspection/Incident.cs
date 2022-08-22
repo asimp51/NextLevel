@@ -15,6 +15,7 @@ using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Abp.Domain.Entities.Auditing;
 using Abp.Domain.Entities;
+using System.Collections.Generic;
 
 namespace GRC.Inspection
 {
@@ -166,6 +167,8 @@ namespace GRC.Inspection
 		
         [ForeignKey("IncidentPreventionId")]
 		public IncidentPrevention IncidentPreventionFk { get; set; }
-		
-    }
+		public virtual List<IncidentResponce> IncidentResponces { get; set; }
+
+
+	}
 }

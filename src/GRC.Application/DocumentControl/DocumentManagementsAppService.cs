@@ -741,19 +741,18 @@ namespace GRC.DocumentControl
 					}).ToListAsync();
 			}
 
-        public async Task<List<DocumentManagementUserLookupTableDto>> GetAllUserForDM()
+        public async Task<List<DocumentManagementUserLookupTableDto>> GetAllUserForDM(int Id)
         {
             return (from u in await _lookup_userRepository.GetAllListAsync()
-
-                    //join oc in await _todolistRepository.GetAllListAsync() on u.Id equals oc.AssignedTo into ps2
-                    //from sub in ps2.DefaultIfEmpty()
-                    //where u.Id != (sub == null ? 0 : sub.AssignedTo)
-
+                    join oc in await _todolistRepository.GetAllListAsync(c => c.MasterRecordId == Id && c.ModuleId == 5) on u.Id equals oc.AssignedTo into ps2
+                    from sub in ps2.DefaultIfEmpty()
+                    where u.Id != (sub == null ? 0 : sub.AssignedTo)
                     select new DocumentManagementUserLookupTableDto
                     {
                         Id = u.Id,
                         DisplayName = u.FullName
                     }).ToList();
+
         }
 
         public async Task<List<DocumentManagementUserLookupTableDto>> GetSelectedUserForDM(int Id)

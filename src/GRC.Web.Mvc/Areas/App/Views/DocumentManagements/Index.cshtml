@@ -23,42 +23,7 @@
 
 
 
-    <div id="AdvacedAuditFiltersArea" style="display: none" class="row mb-4">
-
-        <div class="col-md-3 mb-3">
-            <label class="form-label" for="ManagementReview_StartTime">@L("Department")</label>
-            @Html.DropDownList("departmentId", new SelectList(Model.DocumentManagementOrganizationUnitList, "Id", "DisplayName"), @L("SelectPlease"), new { @class = "form-control" })
-        </div>
-        <div class="col-md-3 mb-3">
-            <label class="form-label" for="ManagementReview_StartTime">@L("DocumentType")</label>
-            @Html.DropDownList("documentTypeId", new SelectList(Model.DocumentManagementDocumentTypeList, "Id", "DisplayName"), @L("SelectPlease"), new { @class = "form-control" })
-
-        </div>
-        <div class="col-md-3 mb-3">
-            <label class="form-label" for="ManagementReview_MeetingLocation">@L("DocumentCategory")</label>
-            @Html.DropDownList("documentCategoryId", new SelectList(Model.DocumentManagementDocumentCategoryList, "Id", "DisplayName"), @L("SelectPlease"), new { @class = "js-example-basic-single js-states form-control" })
-
-
-        </div>
-
-        <div class="form-group align-items-center mt-4">
-            <div class="input-group">
-                <button id="Search" type="button" class="btn btn-sm btn-primary waves-effect waves-themed">
-                    <span class="fal fa-search mr-1"></span>
-                    Search
-                </button>
-
-            </div>
-        </div>
-
-
-    </div>
-    <div class="row mb-4">
-        <div class="col-xl-12">
-            <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
-            <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
-        </div>
-    </div>
+    
 
 <div class="row border">
     <div class="col-lg-12">
@@ -80,7 +45,42 @@
 
                                 <div class="panel-container show">
                                     <div class="panel-content">
+                                        <div id="AdvacedAuditFiltersArea" style="display: none" class="row mb-4">
 
+                                            <div class="col-md-3 mb-3">
+                                                <label class="form-label" for="ManagementReview_StartTime">@L("Department")</label>
+                                                @Html.DropDownList("departmentId", new SelectList(Model.DocumentManagementOrganizationUnitList, "Id", "DisplayName"), @L("SelectPlease"), new { @class = "form-control" })
+                                            </div>
+                                            <div class="col-md-3 mb-3">
+                                                <label class="form-label" for="ManagementReview_StartTime">@L("DocumentType")</label>
+                                                @Html.DropDownList("documentTypeId", new SelectList(Model.DocumentManagementDocumentTypeList, "Id", "DisplayName"), @L("SelectPlease"), new { @class = "form-control" })
+
+                                            </div>
+                                            <div class="col-md-3 mb-3">
+                                                <label class="form-label" for="ManagementReview_MeetingLocation">@L("DocumentCategory")</label>
+                                                @Html.DropDownList("documentCategoryId", new SelectList(Model.DocumentManagementDocumentCategoryList, "Id", "DisplayName"), @L("SelectPlease"), new { @class = "js-example-basic-single js-states form-control" })
+
+
+                                            </div>
+
+                                            <div class="form-group align-items-center mt-4">
+                                                <div class="input-group">
+                                                    <button id="Search" type="button" class="btn btn-sm btn-primary waves-effect waves-themed">
+                                                        <span class="fal fa-search mr-1"></span>
+                                                        Search
+                                                    </button>
+
+                                                </div>
+                                            </div>
+
+
+                                        </div>
+                                        <div class="row mb-4">
+                                            <div class="col-xl-12">
+                                                <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+                                                <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+                                            </div>
+                                        </div>
                                         <!-- datatable start -->
 
                                         <table id="DocumentManagementsTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100">
@@ -118,6 +118,43 @@
 
                                 <div class="panel-container show">
                                     <div class="panel-content">
+                                        <div id="AdvacedAuditFiltersArea1" style="display: none" class="row mb-4">
+
+                                            <div class="col-md-3 mb-3">
+                                                <label class="form-label" for="ManagementReview_StartTime">@L("Department")</label>
+                                                @Html.DropDownList("departmentId1", new SelectList(Model.DocumentManagementOrganizationUnitList, "Id", "DisplayName"), @L("SelectPlease"), new { @class = "form-control" })
+                                            </div>
+                                            <div class="col-md-3 mb-3">
+                                                <label class="form-label" for="ManagementReview_StartTime">@L("DocumentType")</label>
+                                                @Html.DropDownList("documentTypeId1", new SelectList(Model.DocumentManagementDocumentTypeList, "Id", "DisplayName"), @L("SelectPlease"), new { @class = "form-control" })
+
+                                            </div>
+                                            <div class="col-md-3 mb-3">
+                                                <label class="form-label" for="ManagementReview_MeetingLocation">@L("DocumentCategory")</label>
+                                                @Html.DropDownList("documentCategoryId1", new SelectList(Model.DocumentManagementDocumentCategoryList, "Id", "DisplayName"), @L("SelectPlease"), new { @class = "js-example-basic-single js-states form-control" })
+
+
+                                            </div>
+
+                                            <div class="form-group align-items-center mt-4">
+                                                <div class="input-group">
+                                                    <button id="Search1" type="button" class="btn btn-sm btn-primary waves-effect waves-themed">
+                                                        <span class="fal fa-search mr-1"></span>
+                                                        Search
+                                                    </button>
+
+                                                </div>
+                                            </div>
+
+
+                                        </div>
+                                        <div class="row mb-4">
+                                            <div class="col-xl-12">
+                                                <span id="ShowAdvancedFiltersSpan1" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+                                                <span id="HideAdvancedFiltersSpan1" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+                                            </div>
+                                        </div>
+
                                         <table id="DocumentManagementsTable1" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100">
                                             <thead>
                                                 <tr>

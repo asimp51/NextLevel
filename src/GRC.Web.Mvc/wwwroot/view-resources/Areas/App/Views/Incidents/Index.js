@@ -24,9 +24,9 @@
 
 
 		var _createOrEditModal = new app.ModalManager({
-			viewUrl: abp.appPath + 'App/ProjectTypes/CreateOrEditModal',
-			scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ProjectTypes/_CreateOrEditModal.js',
-			modalClass: 'CreateOrEditProjectTypeModal'
+			viewUrl: abp.appPath + 'App/IncidentResponces/CreateOrEditModal',
+			scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/IncidentResponces/_CreateOrEditModal.js',
+			modalClass: 'CreateOrEditIncidentResponceModal'
 		});
 
 		var getDateFilter = function (element) {
@@ -131,7 +131,17 @@
 							{
 								text: app.localize('Response'),
 								action: function (data) {
-									_createOrEditModal.open({ id: data.record.goal.id });
+									_createOrEditModal.open({ Incidentid: data.record.incident.id });
+								}
+							},
+							{
+								text: app.localize('Report'),
+								visible: function (data) {
+									if (data.record.incident.reportable != null)
+										return data.record.incident.reportable;
+								},
+								action: function (data) {
+									_createOrEditModal.open({ Incidentid: data.record.incident.id });
 								}
 							},
 							{

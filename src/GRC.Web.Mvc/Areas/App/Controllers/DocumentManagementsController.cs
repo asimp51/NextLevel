@@ -1147,7 +1147,7 @@ namespace GRC.Web.Areas.App.Controllers
 
         public async Task<PartialViewResult> SendTask(int id,string title,string description)
         {
-            ViewBag.UserList = await _documentManagementsAppService.GetAllUserForDM();
+            ViewBag.UserList = await _documentManagementsAppService.GetAllUserForDM(id);
             ViewBag.Selected = await _documentManagementsAppService.GetSelectedUserForDM(id);
 
             //var todo = (from td in _todolistRepository.GetAll()

@@ -151,9 +151,9 @@
                         minMediaTypeIdFilter: $('#MinMediaTypeIdFilterId').val(),
                         maxMediaTypeIdFilter: $('#MaxMediaTypeIdFilterId').val(),
                         disposalMethodDisposalMethodNameFilter: $('#DisposalMethodDisposalMethodNameFilterId').val(),
-                        documentTypeDocumentTypeNameFilter: $('#documentTypeId').val(),
-                        documentCategoryDocumentCategoryNameFilter: $('#documentCategoryId').val(),
-                        organizationUnitDisplayNameFilter: $('#departmentId').val(),
+                        documentTypeDocumentTypeNameFilter: $('#documentTypeId1').val(),
+                        documentCategoryDocumentCategoryNameFilter: $('#documentCategoryId1').val(),
+                        organizationUnitDisplayNameFilter: $('#departmentId1').val(),
                         userNameFilter: $('#UserNameFilterId').val(),
                         userName2Filter: $('#UserName2FilterId').val()
                     };
@@ -699,11 +699,15 @@
         function getDocumentManagements() {
             dataTable.ajax.reload();
         }
+
         function getDocumentManagements1() {
             dataTable1.ajax.reload();
         }
         $('#Search').click(function () {
             getDocumentManagements()
+        });
+        $('#Search1').click(function () {
+            getDocumentManagements1()
         });
 
         $(document).on('click', '.deletedata', function () {
@@ -739,6 +743,17 @@
             $('#HideAdvancedFiltersSpan').hide();
             $('#ShowAdvancedFiltersSpan').show();
             $('#AdvacedAuditFiltersArea').slideUp();
+        });
+        $('#ShowAdvancedFiltersSpan1').click(function () {
+            $('#ShowAdvancedFiltersSpan1').hide();
+            $('#HideAdvancedFiltersSpan1').show();
+            $('#AdvacedAuditFiltersArea1').slideDown();
+        });
+
+        $('#HideAdvancedFiltersSpan1').click(function () {
+            $('#HideAdvancedFiltersSpan1').hide();
+            $('#ShowAdvancedFiltersSpan1').show();
+            $('#AdvacedAuditFiltersArea1').slideUp();
         });
 
 

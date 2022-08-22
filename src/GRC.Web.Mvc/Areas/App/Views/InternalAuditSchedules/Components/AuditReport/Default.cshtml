@@ -255,46 +255,81 @@
                    
                     @foreach (var itm in data)
                     {
-                        int k = 1;
 
                         <div class="row mt-3">
                             <div class="col-xl-12">
-                                <div id="panel-@(i)" class="panel">
-                                    <div class="panel-hdr">
-                                        <h2>
-                                            @itm.SubCaluse
-                                        </h2>
-                                        <div class="js-easy-pie-chart color-primary-600 position-relative d-inline-flex align-items-center justify-content-center" data-percent="@itm.CPercentage" data-piesize="60" data-linewidth="5" data-linecap="round" data-scalelength="3">
-                                            <span class="js-percent d-flex align-items-center justify-content-center position-absolute fw-500 fs-xs">@itm.CPercentage</span>
+
+                                <div class="accordion" id="js_demo_accordion-6">
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <div class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-6@(itm.Id)" aria-expanded="false">
+                                                <div class="d-flex flex-row align-items-center">
+                                                   
+                                                    <div class="info-card-text">
+                                                        <div class="text-truncate text-truncate-lg">@itm.MasterTitle</div>
+                                                    </div>
+                                                </div>
+                                                <span class="ml-auto align-self-start">
+                                                    <span class="collapsed-reveal">
+                                                        <i class="fal fa-chevron-up fs-xl"></i>
+                                                    </span>
+                                                    <span class="collapsed-hidden">
+                                                        <i class="fal fa-chevron-down fs-xl"></i>
+                                                    </span>
+                                                </span>
+                                            </div>
                                         </div>
+                                        <div id="js_demo_accordion-6@(itm.Id)" class="collapse" data-parent="#js_demo_accordion-6" style="">
+                                            <div class="card-body">
+                                                <div class="accordion" id="js_demo_accordion-7">
+                                                    @foreach (var itm1 in itm.SubClasue)
+                                                    {
+                                                        int k = 1;
 
-                                    </div>
-                                    <div class="panel-container show">
-                                        <div class="panel-content">
-                                            @foreach (var itm1 in itm.Question)
-                                            {
-                                                if (itm1.Compliant == 1)
-                                                {
+                                                        <div class="card">
+                                                            <div class="card-header">
+                                                                <a href="javascript:void(0);" class="card-title px-3 py-2 collapsed" data-toggle="collapse" data-target="#js_demo_accordion-7@(itm1.SId)" aria-expanded="false">
+                                                                    @itm1.Description
+                                                                    <div class="js-easy-pie-chart color-primary-600 position-relative d-inline-flex align-items-center justify-content-center" data-percent="@itm1.CPercentage" data-piesize="60" data-linewidth="5" data-linecap="round" data-scalelength="3">
+                                                                        <span class="js-percent d-flex align-items-center justify-content-center position-absolute fw-500 fs-xs">@itm1.CPercentage</span>
+                                                                    </div>
+                                                                    <span class="ml-auto">
+                                                                        <span class="collapsed-reveal">
+                                                                            <i class="fal fa-minus fs-xl"></i>
+                                                                        </span>
+                                                                        <span class="collapsed-hidden">
+                                                                            <i class="fal fa-plus fs-xl"></i>
+                                                                        </span>
+                                                                    </span>
+                                                                </a>
+                                                            </div>
+                                                            <div id="js_demo_accordion-7@(itm1.SId)" class="collapse" data-parent="#js_demo_accordion-7" style="">
+                                                                <div class="card-body  p-3">
+                                                                    @foreach (var itm2 in itm1.Question)
+                                                                    {
+                                                                        if (itm2.Compliant == 1)
+                                                                        {
 
-                                                    <div class="panel-tag2" style="font-weight:600">
-                                                        <span>@k-</span>  @itm1.Question
-                                                        @*@if (finding.Where(c=> c.afQid==itm1.QuestionId).Count() >0)
-                                                            {*@
-                                                        <a href="javascript:void(0);" id="@itm1.QuestionId" data-Question="@itm.SubCaluse" class="btn btn-danger btn-xs btn-icon waves-effect waves-themed ml-2 add">
-                                                            <i class="fal fa-plus"></i>
-                                                        </a>
+                                                                            <div class="panel-tag2" style="font-weight:600">
+                                                                                <span>@k-</span>  @itm2.Question
+                                                                                @*@if (finding.Where(c=> c.afQid==itm1.QuestionId).Count() >0)
+                    {*@
+                                                                                <a href="javascript:void(0);" id="@itm2.QuestionId" data-Question="@itm1.Description" class="btn btn-danger btn-xs btn-icon waves-effect waves-themed ml-2 add">
+                                                                                    <i class="fal fa-plus"></i>
+                                                                                </a>
 
-                                                        @*}*@
-                                                    </div>
-                                                    <div id="P@(itm1.QuestionId)">
-                                                        @Html.Raw(itm1.Description)
-                                                    </div>
-                                                    <script>
+                                                                                @*}*@
+                                                                            </div>
+                                                                            <div id="P@(itm2.QuestionId)">
+                                                                                @Html.Raw(itm2.Description)
+                                                                            </div>
 
-                                    var Statement = document.getElementById('P@(itm1.QuestionId)');
+                                                                            <script>
+
+                                    var Statement = document.getElementById('P@(itm2.QuestionId)');
                                     Statement.setAttribute('contenteditable', true);
 
-                                    var Statement1 = CKEDITOR.inline('P@(itm1.QuestionId)', function(event1) {
+                                    var Statement1 = CKEDITOR.inline('P@(itm2.QuestionId)', function(event1) {
                                         var editor = event1.editor,
                                             element = editor.element;
 
@@ -333,32 +368,32 @@
                     ];
                                     });
 
-                                                    </script>
-                                                    k++;
+                                                                            </script>
+                                                                            k++;
 
-                                                }
-                                                else if (itm1.Compliant == 2)
-                                                {
-                                        <div class="panel-tag1" style="font-weight:600">
-                                            <span>@k-</span>  @itm1.Question
-                                            @if (finding.Where(c => c.ChecklistQuestionId == itm1.QuestionId).Count() > 0)
-                                            {
-                                                int id = finding.Where(c => c.ChecklistQuestionId == itm1.QuestionId).FirstOrDefault().Id;
-                                                <a href="javascript:void(0);" id="@id" class="btn btn-success btn-xs btn-icon waves-effect waves-themed ml-2 del">
-                                                    <i class="fal fa-trash"></i>
-                                                </a>
-                                            }
+                                                                        }
+                                                                        else if (itm2.Compliant == 2)
+                                                                        {
+                                                                            <div class="panel-tag1" style="font-weight:600">
+                                                                                <span>@k-</span>  @itm2.Question
+                                                                                @if (finding.Where(c => c.ChecklistQuestionId == itm2.QuestionId).Count() > 0)
+                                                                                {
+                                                                                    int id = finding.Where(c => c.ChecklistQuestionId == itm2.QuestionId).FirstOrDefault().Id;
+                                                                                    <a href="javascript:void(0);" id="@id" class="btn btn-success btn-xs btn-icon waves-effect waves-themed ml-2 del">
+                                                                                        <i class="fal fa-trash"></i>
+                                                                                    </a>
+                                                                                }
 
-                                        </div>
-                                                    <div id="P@(itm1.QuestionId)" >
-                                                        @Html.Raw(itm1.Description)
-                                                    </div>
-                                                    <script>
+                                                                            </div>
+                                                                            <div id="P@(itm2.QuestionId)">
+                                                                                @Html.Raw(itm2.Description)
+                                                                            </div>
+                                                                            <script>
 
-                                    var Statement = document.getElementById('P@(itm1.QuestionId)');
+                                    var Statement = document.getElementById('P@(itm2.QuestionId)');
                                     Statement.setAttribute('contenteditable', true);
 
-                                    var Statement1 = CKEDITOR.inline('P@(itm1.QuestionId)', function(event1) {
+                                    var Statement1 = CKEDITOR.inline('P@(itm2.QuestionId)', function(event1) {
                                         var editor = event1.editor,
                                             element = editor.element;
 
@@ -397,18 +432,21 @@
                     ];
                                     });
 
-                                                    </script>
-                                                    k++;
+                                                                            </script>
+                                                                            k++;
 
-                                                }
+                                                                        }
 
-                                            }
-
-
+                                                                    }
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    }
+                                                    </div>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
-
                             </div>
                         </div>
                     }
@@ -417,7 +455,7 @@
 
                 <div class="tab-pane fade" id="js_change_pill_justified-6" role="tabpanel">
                     <div id="Statement" class="mt-3">
-                        <table id="AuditFindingsTable" class="table table-bordered table-hover table-striped w-100">
+                        <table id="AuditFindingsTable" class="table table-sm table-bordered table-hover table-striped w-100">
                             <thead>
                                 <tr>
                                     <th>@L("Actions")</th>

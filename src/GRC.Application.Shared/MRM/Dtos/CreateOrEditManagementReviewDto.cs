@@ -58,11 +58,12 @@ namespace GRC.MRM.Dtos
 		public int MonitoringFrequencyId { get; set; }
 
 		public List<ManagementReviewAgendaDto> Agenda { get; set; }
-		public List<Partcipants> Participants { get; set; }
+		public List<UserLoginInfoDto> Participants { get; set; }
 
 		public List<int> Participant { get; set; }
-		
+		public string MeetingType { get; set; }
 
+		public string OrganizationUnit { get; set; }
 		public GetCurrentLoginInformationsOutput LoginInformations { get; set; }
 
 		public string GetLogoUrl(string appPath, string logoSkin)

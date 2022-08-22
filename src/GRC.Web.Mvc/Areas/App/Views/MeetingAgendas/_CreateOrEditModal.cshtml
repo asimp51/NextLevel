@@ -8,82 +8,89 @@
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditMeetingAgenda")) : L("CreateNewMeetingAgenda")))
 
 <div class="modal-body">
-        <form name="MeetingAgendaInformationsForm" role="form" novalidate class="smart-form">
-            
-                            @if (Model.IsEditMode)
-                            {
-                                <input type="hidden" name="id" value="@Model.MeetingAgenda.Id" />
-                            }
+    <form name="MeetingAgendaInformationsForm" role="form" novalidate class="smart-form">
 
-                    <div class="form-row mb-3">
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label for="CorrectiveAction_StaffSelection">@L("MeetingType")</label>
-                                @Html.DropDownList("ltMeetingTypeId", new SelectList(Model.MeetingAgendaLTMeetingTypeList, "Id", "DisplayName", (Model.IsEditMode ? Model.MeetingAgenda.LTMeetingTypeId.ToString() : "")), @L("SelectALTMeetingType"), new { @class = "form-control form-control-sm", @required = "required" })
+        @if (Model.IsEditMode)
+        {
+            <input type="hidden" id="id" name="id" value="@Model.MeetingAgenda.Id" />
+        }
 
-                            </div>
-                        </div>
+        <div class="form-row mb-3">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label for="CorrectiveAction_StaffSelection">@L("MeetingType")</label>
+                    @Html.DropDownList("ltMeetingTypeId", new SelectList(Model.MeetingAgendaLTMeetingTypeList, "Id", "DisplayName", (Model.IsEditMode ? Model.MeetingAgenda.LTMeetingTypeId.ToString() : "")), @L("SelectALTMeetingType"), new { @class = "form-control form-control-sm", @required = "required" })
 
+                </div>
+                @if (Model.IsEditMode)
+                {
+                    <div class="form-group">
+                        <label for="CorrectiveAction_StaffSelection">@L("MeetingAgenda")</label>
+                        <textarea rows="2" placeholder="Add Agenda Item" class="form-control" required id="MeetingAgenda" type="text" name="MeetingAgenda" maxlength="@GRC.MRM.MeetingAgendaConsts.MaxMeetingAgendaLength" minlength="@GRC.MRM.MeetingAgendaConsts.MinMeetingAgendaLength">@Model.MeetingAgenda.MeetingAgenda</textarea>
 
                     </div>
+                }
+
+            </div>
 
 
-                    <div id="kt_repeater_1">
-                        <label for="CorrectiveAction_StaffSelection">@L("MeetingAgenda")</label>
+        </div>
+
+        @if (!Model.IsEditMode)
+        {
+            <div id="kt_repeater_1">
+                <label for="CorrectiveAction_StaffSelection">@L("MeetingAgenda")</label>
 
 
-                            <div data-repeater-list="Repeated0">
-                                @if (Model.IsEditMode)
-                                {
-                                    @for (int j = 0; j < Model.MeetingAgendaList.Count; j++)
-                                    {
-                                        <div data-repeater-item=""   class="form-row mb-3">
-                                            <input type="hidden" name="id" value="@Model.MeetingAgendaList[j].Id" />
-                                            <div class="col-md-8">
-                                                <div class="form-group">
-                                                    <textarea rows="2" placeholder="Add Agenda Item" class="form-control" required id="MeetingAgenda" type="text" name="MeetingAgenda" maxlength="@GRC.MRM.MeetingAgendaConsts.MaxMeetingAgendaLength" minlength="@GRC.MRM.MeetingAgendaConsts.MinMeetingAgendaLength">@Model.MeetingAgendaList[j].MeetingAgenda</textarea>
+                <div data-repeater-list="Repeated0">
 
-                                                </div>
-                                            </div>
-                                            <div class="col-md-2">
-                                                <a href="javascript:;" data-repeater-delete="" id="@Model.MeetingAgendaList[j].Id" class="btn btn-lg  btn-icon btn-inline-block mr-1">
-                                                    <i class="la la-trash"></i>
-                                                </a>
-                                            </div>
+                    @*@for (int j = 0; j < Model.MeetingAgendaList.Count; j++)
+                    {
+                        <div data-repeater-item=""   class="form-row mb-3">
+                            <input type="hidden" name="id" value="@Model.MeetingAgendaList[j].Id" />
+                            <div class="col-md-8">
+                                <div class="form-group">
+                                    <textarea rows="2" placeholder="Add Agenda Item" class="form-control" required id="MeetingAgenda" type="text" name="MeetingAgenda" maxlength="@GRC.MRM.MeetingAgendaConsts.MaxMeetingAgendaLength" minlength="@GRC.MRM.MeetingAgendaConsts.MinMeetingAgendaLength">@Model.MeetingAgendaList[j].MeetingAgenda</textarea>
 
-                                        </div>
-                                    }
-                                }
-                                else
-                                {
-                                    <div data-repeater-item=""  class="form-row mb-3" >
-                                        <input type="hidden" name="id" value="" />
-                                        <div class="col-md-8">
-                                            <div class="form-group">
-                                                <textarea rows="2" placeholder="Add Agenda Item" class="form-control" required id="MeetingAgenda" type="text" name="MeetingAgenda" maxlength="@GRC.MRM.MeetingAgendaConsts.MaxMeetingAgendaLength" minlength="@GRC.MRM.MeetingAgendaConsts.MinMeetingAgendaLength"></textarea>
-
-                                            </div>
-                                        </div>
-                                        <div class="col-md-2">
-                                            <a href="javascript:;" data-repeater-delete="" class="btn btn-lg  btn-icon btn-inline-block mr-1">
-                                                <i class="la la-trash"></i>
-                                            </a>
-                                        </div>
-
-                                    </div>
-                                }
-                            </div>
-                        <div class="form-group row">
-                            <div class="col-md-4">
-                                <div data-repeater-create="" class="btn btn-lg  btn-icon btn-inline-block mr-1">
-                                    <i class="fal fa-plus-square"></i>
                                 </div>
                             </div>
+                            <div class="col-md-2">
+                                <a href="javascript:;" data-repeater-delete="" id="@Model.MeetingAgendaList[j].Id" class="btn btn-sm  btn-icon btn-inline-block mr-1">
+                                    <i class="la la-trash"></i>
+                                </a>
+                            </div>
+
+                        </div>
+                    }*@
+                
+                    <div data-repeater-item="" class="form-row mb-3">
+                        <input type="hidden" name="id" value="" />
+                        <div class="col-md-8">
+                            <div class="form-group">
+                                <textarea rows="2" placeholder="Add Agenda Item" class="form-control" required id="MeetingAgenda" type="text" name="MeetingAgenda" maxlength="@GRC.MRM.MeetingAgendaConsts.MaxMeetingAgendaLength" minlength="@GRC.MRM.MeetingAgendaConsts.MinMeetingAgendaLength"></textarea>
+
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <a href="javascript:;" data-repeater-delete="" class="btn btn-sm  btn-icon btn-inline-block mr-1">
+                                <i class="la la-trash"></i>
+                            </a>
+                        </div>
+
+                    </div>
+                    
+                </div>
+                <div class="form-group row">
+                    <div class="col-md-4">
+                        <div data-repeater-create="" class="btn btn-sm  btn-icon btn-inline-block mr-1">
+                            <i class="fal fa-plus-square"></i>
                         </div>
                     </div>
-                      
+                </div>
+            </div>
 
-                  
+        }
+
         </form>
 
 </div>

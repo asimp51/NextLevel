@@ -69,11 +69,10 @@
 
         $("#Participant").select2({
             templateResult: formatState,
-            templateSelection: formatState1
+            templateSelection: formatState
 
         });
         $('#Participant').on('select2:select', function (e) {
-            debugger
 
             var data = e.params.data;
             if ($("#IsEdit").val() == "true") {
@@ -621,7 +620,7 @@
         });
 
         $('#ViewMinutes').click(function () {
-            _ViewMinutesModal.open({ id: $("#id").val() });
+            _ViewMinutesModal.open({ id: $("#id").val(), isCreate: true });
 
         });
         //function UpdateMRMProgress(id) {

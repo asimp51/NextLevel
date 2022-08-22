@@ -175,7 +175,14 @@ namespace GRC.MRM
                 var todolist = await _todolistRepository.FirstOrDefaultAsync((int)input.Id);
                 ObjectMapper.Map(input, todolist);
 				await CurrentUnitOfWork.SaveChangesAsync();
+				if (input.Status == 4)
+				{
+					var user = await UserManager.GetUserByIdAsync(todolist.CreatorUserId.Value);
 
+					todolist.IsCompleted = true;
+					await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), todolist.Title + " (This task is completed)", NotificationSeverity.Info);
+
+				}
 				Id = input.Id.Value;
 				if (input.ModuleId == 5)
 				{

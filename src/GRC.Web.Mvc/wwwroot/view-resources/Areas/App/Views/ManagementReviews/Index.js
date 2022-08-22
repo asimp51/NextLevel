@@ -52,6 +52,7 @@
             paging: true,
             serverSide: true,
             processing: true,
+            order: [[6, "asc"]],
             //ajax: function (data, callback, settings) {
             //    debugger
 
@@ -168,7 +169,10 @@
                 {
                     targets: 6,
                     title: 'Actions',
+                    data: 'id',
                     orderable: false,
+                    autoWidth: false,
+                    defaultContent: '',
                     render: function (data, type, full, meta) {
 
                         return `
@@ -182,7 +186,7 @@
                         <a class='btn btn-sm  btn-icon btn-inline-block mr-1  renotify' href='javascript:void(0);' data-id="${full.managementReview.id}" title='Re Notify'>
                        <i class=\"fal fa-bell\"></i>
                           </a>
-                        <a class='btn btn-sm  btn-icon btn-inline-block mr-1  viewMinutes' href='javascript:void(0);' data-id="${full.managementReview.id}" title='View Minutes '><i class=\"fal fa-eye\"></i></a>
+                        <a class='btn btn-sm  btn-icon btn-inline-block mr-1  viewMinutes' href='javascript:void(0);' data-type="${full.managementReview.isCompleted}" data-id="${full.managementReview.id}" title='View Minutes '><i class=\"fal fa-eye\"></i></a>
                        
                         </div>`;
 
@@ -532,13 +536,20 @@
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ManagementReviews/MinutesView.js',
             modalClass: 'CreateOrEditReportModal'
         });
+        var _reportModal1 = new app.RightModalManager({
+            viewUrl: abp.appPath + 'App/ManagementReviews/GetAgendaReport',
+            modalClass: 'CreateOrEditReportModal'
+        });
 
         $(document).on('click', '.viewMinutes', function (e) {
             e.preventDefault()
-
+            debugger;
             var Id = $(this).attr("data-id");
-
-            _reportModal.open({ id: Id });
+            var IsCompleted = $(this).attr("data-type");
+            if (IsCompleted == "false")
+                _reportModal1.open({ id: Id });
+            else
+                _reportModal.open({ id: Id });
         });
         $(document).on('click', '.renotify', function (e) {
             e.preventDefault()

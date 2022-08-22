@@ -141,7 +141,7 @@
             'options': {
                 'width': 600,
                 'height': 300,
-                'legend': 'Implement Progress',
+                //'legend': 'Implement Progress',
                 // 'chartArea': { 'left': 15, 'top': 15, 'right': 0, 'bottom': 0 },
                 'hAxis': {
 
@@ -151,7 +151,7 @@
                 'vAxis': {
                     'title': 'Department',
                 },
-                //     'title': 'Implementaion Progress',
+               'title': 'Objectives By Department',
                 //  'pieSliceText': 'value',
                 //backgroundColor: {
                 //fill: '#f2f2f2'
@@ -214,7 +214,8 @@
             'options': {
                 'width': 300,
                 'height': 300,
-                'legend': 'Document By Category',
+                'title': 'Objectives By Level',
+
                 'chartArea': { 'left': 15, 'top': 15, 'right': 0, 'bottom': 0 },
                 'pieSliceText': 'value',
                 //backgroundColor: {
@@ -235,36 +236,7 @@
         dashboard.draw(data);
 
 
-        var options = {
-            title: 'Count By Level',        //    vAxis: { title: 'No Of Document by Category' },
-        //    hAxis: { title: 'Departments' },
-        //    seriesType: 'bars',
-            backgroundColor: {
-                fill: '#f2f2f2'
-            },
-            pieSliceText: 'value',
-            pieHole: 0.4,
-
-          //  title: 'YTD No Of Audit',
-         //   vAxis: { title: 'No Of Audits' },
-          //  hAxis: { title: 'Departments' },
-         //   seriesType: 'bars',
-           // chartArea: { left: 0, top: 0, width: "100%", height: "100%" }
-            //'width': 650,
-            //'height': 300,
-            //chartArea: {
-            //    left: 40,
-            //    width: '60%'
-            //},
-            //legend: {
-            //    position: 'top'
-            //},
-            //width: '100%'
-          //  series: { 5: { type: 'line' } }
-        };
-
-        var chart = new google.visualization.PieChart(document.getElementById('barChart5'));
-       
+        
 
 
         }

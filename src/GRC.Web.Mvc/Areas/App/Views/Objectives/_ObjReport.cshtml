@@ -25,9 +25,7 @@
                 <abbr title="Phone">P:</abbr> (123) 456-7890
             </address>*@
     </div>
-    <div class="pull-right">
-        <h1 class="font-400">@Html.Raw(Model.Description)</h1>
-    </div>
+
     <div class="clearfix"></div>
     <br>
     <br>
@@ -71,135 +69,138 @@
                 <br>
             </div>
         </div>*@
-<div class="row">
-    <div class="demo-no-mb">
-        <dl class="row">
-            <dt class="col-sm-3">@L("ObjectiveLevel")</dt>
-            <dd class="col-sm-9">  @Model.ObjectiveLevelName</dd>
-            @if (Model.IsTeam == 1)
-            {
-                <dt class="col-sm-3">@L("Department")</dt>
-                <dd class="col-sm-9"> @Model.DepartmentName.</dd>
-                <dt class="col-sm-3 text-truncate"> @L("Responsibility")</dt>
-                <dd class="col-sm-9">@Model.ResposibleName</dd>
-            }
-            @*<dt class="col-sm-3">@L("Starttime")</dt>
-            <dd class="col-sm-9"> @Model.StartTime.ToString("HH:mm")</dd>
-            <dt class="col-sm-3 text-truncate">  @L("Endtime")</dt>
-            <dd class="col-sm-9">@Model.EndTime.ToString("HH:mm").</dd>
-            <dt class="col-sm-3"> @L("Duration")</dt>
-            <dd class="col-sm-9">  @Model.EndTime.Subtract(Model.StartTime)</dd>
-            <dt class="col-sm-3">  @L("MeetinglocationOrMeetinglink")</dt>
-            <dd class="col-sm-9">    @Model.MeetingLocation</dd>*@
-        </dl>
-        @if(Model.IsTeam == 2)
-        {
     <div class="row">
-        @await Component.InvokeAsync(typeof(ObjectiveTeamListingViewComponent), new { id = Model.TeamId })
-    </div>
-        }
-    </div>
-
-    @*<div class="col-md-4">
-        <label for="ManagementReview_StartTime">@L("ObjectiveLevel"):</label>
-
-    </div>
-    <div class="col-md-8">
-        <div class="form-group">
-            @Model.ObjectiveLevelName
-        </div>
-    </div>*@
-
-</div>
-    @*@if (Model.IsTeam == 1)
-    {
-        <div class="row">
-            <div class="col-md-4">
-                <label for="ManagementReview_StartTime">@L("Department"):</label>
-
-            </div>
-            <div class="col-md-8">
-                <div class="form-group">
-                    @Model.DepartmentName
-                </div>
-            </div>
-
-        </div>
-        <div class="row">
-            <div class="col-md-4">
-                <label for="ManagementReview_StartTime">@L("Responsibility"):</label>
-            </div>
-            <div class="col-md-8">
-                <div class="form-group">
-                    @Model.ResposibleName
-                </div>
-            </div>
-
-        </div>
-    }
-    else
-    {
-        @await Component.InvokeAsync("TeamListing", new { id = Model.TeamId })
-    }*@
-    @*<div class="row">
-        <div class="col-md-4">
-            <label for="ManagementReview_StartTime">@L("Starttime"):</label>
-
-        </div>
-        <div class="col-md-8">
-            <div class="form-group">
-                @Model.FromDate.Value.ToString("HH:mm")
-            </div>
-        </div>
-
-    </div>
-    <div class="row">
-        <div class="col-md-4">
-            <label for="ManagementReview_StartTime">@L("Endtime"):</label>
-        </div>
-        <div class="col-md-8">
-            <div class="form-group">
-                @Model.ToDate.Value.ToString("HH:mm")
-            </div>
-        </div>
-
-    </div>
-    <div class="row">
-        <div class="col-md-4">
-            <label for="ManagementReview_StartTime">@L("Duration"):</label>
-        </div>
-        <div class="col-md-8">
-            <div class="form-group">
-            </div>
-        </div>
-
-    </div>
-    <div class="row">
-        <div class="col-md-4">
-            <label for="ManagementReview_StartTime">@L("MeetinglocationOrMeetinglink"):</label>
-        </div>
-        <div class="col-md-8">
-            <div class="form-group">
-
-            </div>
-        </div>
-
-    </div>*@
-    <table class="table m-0 table-sm table-striped table-light table-bordered table-hover">
-            <thead>
-                <tr>
-                    <th class=""> @L("KeyResult")</th>
-                    <th class=""> @L("ResultType")</th>
-                    <th class=""> @L("StartValue")</th>
-                    <th class=""> @L("TargetValue")</th>
-                    <th class=""> @L("AssingedTo") </th>
-                    @*<th class=""> @L("Thismeetingwillcoverthefollowingkeytopics")</th>*@
-
-                </tr>
-            </thead>
-            <tbody>
-                @if (Model.agendaTask != null)
+        <div class="demo-no-mb">
+            <dl class="row">
+                <dt class="col-sm-3">@L("ObjectiveLevel")</dt>
+                <dd class="col-sm-9">  @Model.ObjectiveLevelName</dd>
+                @if (Model.IsTeam == 1)
                 {
+                    <dt class="col-sm-3">@L("Department")</dt>
+                    <dd class="col-sm-9"> @Model.DepartmentName.</dd>
+                    <dt class="col-sm-3 text-truncate"> @L("Responsibility")</dt>
+                    <dd class="col-sm-9">@Model.ResposibleName</dd>
+                }
+                @*<dt class="col-sm-3">@L("Starttime")</dt>
+                    <dd class="col-sm-9"> @Model.StartTime.ToString("HH:mm")</dd>
+                    <dt class="col-sm-3 text-truncate">  @L("Endtime")</dt>
+                    <dd class="col-sm-9">@Model.EndTime.ToString("HH:mm").</dd>
+                    <dt class="col-sm-3"> @L("Duration")</dt>
+                    <dd class="col-sm-9">  @Model.EndTime.Subtract(Model.StartTime)</dd>
+                    <dt class="col-sm-3">  @L("MeetinglocationOrMeetinglink")</dt>
+                    <dd class="col-sm-9">    @Model.MeetingLocation</dd>*@
+            </dl>
+            @if (Model.IsTeam == 2)
+            {
+                <div class="row">
+                    @await Component.InvokeAsync(typeof(ObjectiveTeamListingViewComponent), new { id = Model.TeamId })
+                </div>
+            }
+        </div>
+
+        @*<div class="col-md-4">
+                <label for="ManagementReview_StartTime">@L("ObjectiveLevel"):</label>
+
+            </div>
+            <div class="col-md-8">
+                <div class="form-group">
+                    @Model.ObjectiveLevelName
+                </div>
+            </div>*@
+
+    </div>
+    @*@if (Model.IsTeam == 1)
+        {
+            <div class="row">
+                <div class="col-md-4">
+                    <label for="ManagementReview_StartTime">@L("Department"):</label>
+
+                </div>
+                <div class="col-md-8">
+                    <div class="form-group">
+                        @Model.DepartmentName
+                    </div>
+                </div>
+
+            </div>
+            <div class="row">
+                <div class="col-md-4">
+                    <label for="ManagementReview_StartTime">@L("Responsibility"):</label>
+                </div>
+                <div class="col-md-8">
+                    <div class="form-group">
+                        @Model.ResposibleName
+                    </div>
+                </div>
+
+            </div>
+        }
+        else
+        {
+            @await Component.InvokeAsync("TeamListing", new { id = Model.TeamId })
+        }*@
+    @*<div class="row">
+            <div class="col-md-4">
+                <label for="ManagementReview_StartTime">@L("Starttime"):</label>
+
+            </div>
+            <div class="col-md-8">
+                <div class="form-group">
+                    @Model.FromDate.Value.ToString("HH:mm")
+                </div>
+            </div>
+
+        </div>
+        <div class="row">
+            <div class="col-md-4">
+                <label for="ManagementReview_StartTime">@L("Endtime"):</label>
+            </div>
+            <div class="col-md-8">
+                <div class="form-group">
+                    @Model.ToDate.Value.ToString("HH:mm")
+                </div>
+            </div>
+
+        </div>
+        <div class="row">
+            <div class="col-md-4">
+                <label for="ManagementReview_StartTime">@L("Duration"):</label>
+            </div>
+            <div class="col-md-8">
+                <div class="form-group">
+                </div>
+            </div>
+
+        </div>
+        <div class="row">
+            <div class="col-md-4">
+                <label for="ManagementReview_StartTime">@L("MeetinglocationOrMeetinglink"):</label>
+            </div>
+            <div class="col-md-8">
+                <div class="form-group">
+
+                </div>
+            </div>
+
+        </div>*@
+    <div class="pull-left">
+        <h1 class="font-400">@Html.Raw(Model.Description)</h1>
+    </div>
+    <table class="table m-0 table-sm table-striped table-light table-bordered table-hover">
+        <thead>
+            <tr>
+                <th class=""> @L("KeyResult")</th>
+                <th class=""> @L("ResultType")</th>
+                <th class=""> @L("StartValue")</th>
+                <th class=""> @L("TargetValue")</th>
+                <th class=""> @L("AssingedTo") </th>
+                @*<th class=""> @L("Thismeetingwillcoverthefollowingkeytopics")</th>*@
+
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.agendaTask != null)
+            {
                 foreach (var itm in Model.agendaTask)
                 {
                     <tr>
@@ -224,10 +225,10 @@
                         </td>
 
                     </tr>
-                            }
-                            }
-            </tbody>
-        </table>
+                }
+            }
+        </tbody>
+    </table>
 
     <!--<div class="row">
         <div class="col-md-4">
@@ -235,8 +236,8 @@
         </div>
         <div class="col-md-8">
             <div class="form-group">-->
-                @*@Model.ParticipantsName*@
-            <!--</div>
+    @*@Model.ParticipantsName*@
+    <!--</div>
         </div>
 
     </div>-->

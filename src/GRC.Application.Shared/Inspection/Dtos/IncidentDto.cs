@@ -109,6 +109,7 @@ namespace GRC.Inspection.Dtos
 
 		 		 public int? IncidentPreventionId { get; set; }
 
-		 
-    }
+		public int? Reportable { get; set; }
+
+	}
 }

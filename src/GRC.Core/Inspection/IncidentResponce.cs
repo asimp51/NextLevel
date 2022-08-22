@@ -5,6 +5,7 @@ using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Abp.Domain.Entities.Auditing;
 using Abp.Domain.Entities;
+using System.Collections.Generic;
 
 namespace GRC.Inspection
 {
@@ -19,7 +20,16 @@ namespace GRC.Inspection
 		public virtual string ExternalOrganization { get; set; }
 		
 		public virtual int? WhoNoified { get; set; }
-		
+		public virtual int? FiveId { get; set; }
+		public virtual int? IncidentCrisisTeamId { get; set; }
+		public virtual int? IncidentResponseTeamId { get; set; }
+		public string FilePath { get; set; }
+		public virtual string FileExtension { get; set; }
+
+		public virtual string FileName { get; set; }
+
+		public virtual int? FileSize { get; set; }
+
 		public virtual DateTime? NotifiedDate { get; set; }
 		
 		public virtual int? PriorIncident { get; set; }
@@ -54,6 +64,7 @@ namespace GRC.Inspection
 		
         [ForeignKey("IncidentId")]
 		public Incident IncidentFk { get; set; }
-		
-    }
+
+
+	}
 }

@@ -7425,6 +7425,21 @@ namespace GRC.Migrations
                     b.Property<string>("ExternalOrganization")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("FileExtension")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FileName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FilePath")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("FileSize")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("FiveId")
+                        .HasColumnType("int");
+
                     b.Property<int?>("IncidentCalculatorId")
                         .HasColumnType("int");
 
@@ -7434,7 +7449,13 @@ namespace GRC.Migrations
                     b.Property<int?>("IncidentCostId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("IncidentCrisisTeamId")
+                        .HasColumnType("int");
+
                     b.Property<int?>("IncidentId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("IncidentResponseTeamId")
                         .HasColumnType("int");
 
                     b.Property<int?>("IncidentRisk")
