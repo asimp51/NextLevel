@@ -144,8 +144,8 @@ namespace GRC.InternalAudit
 				await _internalAuditScheduleRepository.InsertOrUpdateAsync(internalAuditSchedule);
 			}
 			
-			input.StartTime= DateTime.ParseExact(input.StartT, "hh:mm tt", CultureInfo.InvariantCulture).TimeOfDay;
-			input.EndTime = DateTime.ParseExact(input.EndT, "hh:mm tt", CultureInfo.InvariantCulture).TimeOfDay;
+			input.StartTime= DateTime.ParseExact(input.StartT, "HH:mm", CultureInfo.InvariantCulture).TimeOfDay;
+			input.EndTime = DateTime.ParseExact(input.EndT, "HH:mm", CultureInfo.InvariantCulture).TimeOfDay;
 
 			var internalAuditActivity = ObjectMapper.Map<InternalAuditActivity>(input);
 
@@ -300,7 +300,6 @@ namespace GRC.InternalAudit
              ObjectMapper.Map(input, internalAuditActivity);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_InternalAuditActivities_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _internalAuditActivityRepository.DeleteAsync(input.Id);

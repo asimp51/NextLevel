@@ -167,26 +167,10 @@
                 return $state;
 
             }
-            function formatState1(state) {
-                if (!state.id) {
-                    return state.text;
-                }
-                var profileId = (state.element.title == "" ? null : state.element.title)
-                var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + state.id + "&profilePictureId=" + profileId;
-                var $state = $(
-                    '<span><img class="profile-image-sm rounded-circle" /> <span></span></span>'
-                );
-
-                // Use .text() instead of HTML string concatenation to avoid script injection issues
-                $state.find("span").text(state.text);
-                $state.find("img").attr("src", profilePicture);
-
-                return $state;
-            }
 
             $(".select2").select2({
                 templateResult: formatState,
-                templateSelection: formatState1
+                templateSelection: formatState
 
             });
 
@@ -224,37 +208,22 @@
                     function (isConfirmed) {
                         if (isConfirmed) {
                             debugger;
-                            _keyResultsService.updateProgress({
-                                id: keyResult,
-                                progress: @itm.KeyResult.StartValue,
-                                // contentType: "application/json; charset=utf-8",
-                                //data: JSON.stringify({
-                                //    "Progress": data.from,
 
-                                //}),
-
+                            _keyResultsService.delete({
+                                id: keyResult
                             }).done(function (data) {
-                                //  abp.notify.info(app.localize('SavedSuccessfully'));
-                                //$("#P" + data.id).attr("data-percent", data.progress.toString());
+                                abp.notify.success(app.localize('SuccessfullyDeleted'));
                                 var dataR = $("#MasterRecordId").val();
                                 //  $("#progress" + dataR).css('width', data + "%");
-                                $("#Ob" + dataR).find("td:eq(5) > small").text("Completion with:" + data + "%");
+                                $("#Ob" + dataR).find("td:eq(6) > small").text("Completion with:" + data + "%");
 
-                                $("#Ob" + dataR).find("td:eq(5) > div > div").css('width', data + "%");
+                                $("#Ob" + dataR).find("td:eq(6) > div > div").css('width', data + "%");
                                 abp.event.trigger('app.UpdateObjective', {
                                     Progress: data,
 
                                 });
-
-                            })
-                            _keyResultsService.delete({
-                                id: keyResult
-                            }).done(function () {
-                                abp.notify.success(app.localize('SuccessfullyDeleted'));
-                                $(".details-control").trigger("click");
-
-
                             });
+                         
                         }
                     }
                 );
@@ -264,6 +233,7 @@
 
 
             if (@itm.KeyResult.UserId== abp.session.userId) {
+                debugger;
 
                 $(".P" +@itm.KeyResult.Id).ionRangeSlider({
                     type: "single",
@@ -306,9 +276,9 @@
                                         //$("#P" + data.id).attr("data-percent", data.progress.toString());
                                         var dataR = $("#MasterRecordId").val();
                             //  $("#progress" + dataR).css('width', data + "%");
-                            $("#Ob" + dataR).find("td:eq(5) > small").text("Completion with:" + data + "%");
+                            $("#Ob" + dataR).find("td:eq(6) > small").text("Completion with:" + data + "%");
 
-                            $("#Ob" + dataR).find("td:eq(5) > div > div").css('width', data + "%");
+                            $("#Ob" + dataR).find("td:eq(6) > div > div").css('width', data + "%");
                                         abp.event.trigger('app.UpdateObjective', {
                                 Progress: data,
 
@@ -337,8 +307,8 @@
             }
                     else {
                                         $(".P" +@itm.KeyResult.Id).ionRangeSlider({
-                    min:@itm.KeyResult.StartValue,
-                    max: @itm.KeyResult.TargetValue,
+                     min :@(Convert.ToDouble(itm.KeyResult.StartValue) < Convert.ToDouble(itm.KeyResult.TargetValue) ? itm.KeyResult.StartValue : itm.KeyResult.TargetValue),
+                    max :@(Convert.ToDouble(itm.KeyResult.TargetValue) < Convert.ToDouble(itm.KeyResult.StartValue) ? itm.KeyResult.StartValue : itm.KeyResult.TargetValue),
                     skin: "big",
                     from: @actualval,
                     from_min: @actualval,      // set min position for FROM handle (replace FROM to TO to change handle)

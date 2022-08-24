@@ -32,7 +32,6 @@
         });
         abp.event.on('app.RegenerateReport', function (data) {
             debugger;
-            _createReportModal.close()
             _createReportModal.open({ auditPlanid: data.auditPlanid, Ischart: data.Ischart, Type: data.Type, IsReport: data.IsReport });
         });
         var _createReportModal1 = new app.RightModalManager({
@@ -342,16 +341,16 @@
 
         function format(rowData) {
             debugger;
-            var id = rowData.internalAuditSchedule.id;
+            var id = rowData.internalAuditPlan.id;
 
             var div = $('<div/>')
                 .addClass('loading')
                 .text('Loading...');
             $.ajax({
                 type: "POST",
-                url: abp.appPath + 'App/InternalAuditSchedules/GetData',
+                url: abp.appPath + 'App/InternalAuditSchedules/GetCompliance/',
                 dataType: "html",
-                data: { id: id },
+                data: { auditPlanId: id },
                 async: false,
                 success: function (data) {
                     div.html(data).removeClass('loading');

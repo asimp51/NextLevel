@@ -22,6 +22,7 @@ using Abp.Authorization.Users;
 using GRC.Authorization.Roles;
 using Newtonsoft.Json;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
+using GRC.Web.Areas.App.Models.InternalAuditPlans;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -214,7 +215,8 @@ namespace GRC.Web.Areas.App.Controllers
 			ViewBag.Ischart = Ischart;
 			ViewBag.Type = Type;
 			ViewBag.IsReport = IsReport;
-			return PartialView("_GetReport");
+			var obj = new CreateOrEditInternalAuditPlanViewModel();
+			return PartialView("_GetReport", obj);
 		}
 
 

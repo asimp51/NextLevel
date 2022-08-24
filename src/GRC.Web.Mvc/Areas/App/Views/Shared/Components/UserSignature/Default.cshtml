@@ -16,7 +16,7 @@
                 <div class="typed">@Model.Signature</div>
                 <canvas class="pad" width="200" height="55"></canvas>
             </div>
-            <p>@Model.Name @Model.Surname<br>@DateTime.Now.ToString("MMMM, dd yyyy")</p>
+            <p>@Model.Name @Model.Surname<br>@DateTime.Now.ToString("MMMM, dd yyyy hh:mm tt")</p>
         </div>
         @section Scripts
 {
@@ -68,13 +68,12 @@ else
             <input type="hidden" name="output-2" class="output" value="">
         </div>
     </div>
-    @section Scripts
-{
+
         <script>
             $('.sigPad').signaturePad();
         </script>
 
-    }
+    
 
 
 }

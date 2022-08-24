@@ -312,55 +312,8 @@ else
         //    start:'bottom'
         });
     CKEDITOR.replace('comment', {
-      plugins: 'mentions,emoji,basicstyles,undo,link,wysiwygarea,toolbar, pastefromgdocs, pastefromlibreoffice, pastefromword',
-      contentsCss: [
-        'http://cdn.ckeditor.com/4.19.1/full-all/contents.css',
-        'https://ckeditor.com/docs/ckeditor4/4.19.1/examples/assets/mentions/contents.css'
-      ],
-      height: 100,
-      toolbar: [{
-          name: 'document',
-          items: ['Undo', 'Redo']
-        },
-        {
-          name: 'basicstyles',
-          items: ['Bold', 'Italic', 'Strike']
-        },
-        {
-          name: 'links',
-          items: ['EmojiPanel', 'Link', 'Unlink']
-        }
-      ],
-      mentions: [{
-          feed: function (options, callback) {
-              var xhr = new XMLHttpRequest();
-              debugger;
-              xhr.onreadystatechange = function () {
-                  if (xhr.readyState == 4) {
-                      if (xhr.status == 200) {
-                          debugger;
-                          var data = JSON.parse(this.responseText);
-                          callback(data.result);
-                      } else {
-                          callback([]);
-                      }
-                  }
-              }
-                        //  $.get(abp.appPath + "App/RiskMatrixes/UpdateRiskMatrixToolVC", { IsTool: false }, function (data) { $(".RiskMatrixTool").html(data); });
+        height: '100px',
 
-              xhr.open('GET', abp.appPath +'App/Users/GetUsers?name=' + encodeURIComponent(options.query));
-              xhr.send();
-          },
-          itemTemplate: '<li data-id="{id}">' +
-              '<span><img src="/Profile/GetProfilePictureByUser?userId={id}&profilePictureId={profilePictureId}" class="profile-image-sm rounded-circle" />{fullName}</span>' +
-
-            '</li>',
-          outputTemplate: '<a href="mailto:{emailAddress}">@('@'){fullName}</a><span>&nbsp;</span>',
-          minChars: 0
-        },
-
-      ],
-      removeButtons: 'PasteFromWord'
     });
 
     function dataFeed(opts, callback) {

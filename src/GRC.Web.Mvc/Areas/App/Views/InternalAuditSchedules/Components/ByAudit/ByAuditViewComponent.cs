@@ -20,12 +20,15 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.ByAudit
     {
 
         private readonly IInternalAuditSchedulesAppService _internalAuditSchedulesAppService;
+        private readonly IRepository<InternalAuditPlanAuditor> _internalAuditPlanAuditorRepository;
+
         private readonly IRepository<InternalAuditPlanAuditTeam> _internalAuditPlanAuditTeamRepository;
         private readonly IRepository<User, long> _userRepository;
 
-        public ByAuditViewComponent(IRepository<User, long> userRepository,IRepository<InternalAuditPlanAuditTeam> internalAuditPlanAuditTeamRepository ,IInternalAuditSchedulesAppService internalAuditSchedulesAppService)
+        public ByAuditViewComponent(IRepository<InternalAuditPlanAuditor> internalAuditPlanAuditorRepository,IRepository<User, long> userRepository,IRepository<InternalAuditPlanAuditTeam> internalAuditPlanAuditTeamRepository ,IInternalAuditSchedulesAppService internalAuditSchedulesAppService)
         {
             _internalAuditSchedulesAppService = internalAuditSchedulesAppService;
+            _internalAuditPlanAuditorRepository = internalAuditPlanAuditorRepository;
             _internalAuditPlanAuditTeamRepository = internalAuditPlanAuditTeamRepository;
             _userRepository = userRepository;
         }
@@ -36,6 +39,8 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.ByAudit
             ViewBag.N = 0;
             ViewData["PieChart"] = null;
             ViewBag.data = null;
+            List<User> AuditTeam = null;
+
             if (auditPlanId != 0)
             {
                 var data = await _internalAuditSchedulesAppService.GetByAudit(auditPlanId);
@@ -50,10 +55,16 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.ByAudit
 
                 }
                 var Auditor = (from u in await _userRepository.GetAllListAsync()
-                               join ur in await _internalAuditPlanAuditTeamRepository.GetAllListAsync() on u.Id equals ur.AuditTeamId
+                               join ur in await _internalAuditPlanAuditorRepository.GetAllListAsync() on u.Id equals ur.AuditorId
                                where ur.InternalAuditPlanId == auditPlanId
-                               select u).ToList();
-                ViewBag.Auditor = Auditor;
+                               select u).FirstOrDefault();
+                AuditTeam = (from o in await _userRepository.GetAllListAsync()
+                             join o1 in await _internalAuditPlanAuditTeamRepository.GetAllListAsync() on o.Id equals o1.AuditTeamId
+                             where  o1.InternalAuditPlanId == auditPlanId
+                             select o).ToList();
+                AuditTeam.Add(Auditor);
+
+                ViewBag.Auditor = AuditTeam;
             }
           
 

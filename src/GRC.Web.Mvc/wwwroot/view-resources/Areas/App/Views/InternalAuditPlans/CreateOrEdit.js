@@ -95,7 +95,7 @@
 
         $("#MemberedAuditor,#MemberedAuditTeam").select2({
             templateResult: formatState,
-            templateSelection: formatState1
+            templateSelection: formatState
 
         });
 
@@ -494,13 +494,16 @@
         });
 
         $('#saveBtn').click(function () {
+            debugger;
             save(function () {
                 if (!$('input[name=id]').val()) {//if it is create page
                     clearForm();
                 }
             });
         });
-        $(document).on('click', '.save-button', function () {
+        $(document).on('click', '.sign-button', function () {
+            $("#saveBtn").show();
+            $("#signBtn").hide();
 
             abp.event.trigger('app.GetSignature', { Id: this.id });
 
@@ -510,6 +513,20 @@
             GetSignature(data);
         });
 
+        $(document).on('click', '.save-button', function () {
+
+            abp.ui.setBusy();
+            _internalAuditPlansService.sendAndNotify({
+                id: $("#id").val(),
+                TemplateMRM: $('#templateMRM').val()
+            }).done(function () {
+                debugger;
+                abp.notify.success(app.localize('AuditplanNotified'));
+
+            }).always(function () {
+                abp.ui.clearBusy();
+            });
+        });
         function GetSignature(data) {
             debugger;
             var id = data.Id;
@@ -519,15 +536,16 @@
                 url: abp.appPath + "App/InternalAuditPlans/GetSignature",
                 type: 'POST',
                 datatype: 'html',
-                //data: { startDate: data.startDate, endDate: data.endDate, sites: data.sites, categories: data.categories },
+                data: { userId: $("#MemberedAuditor").val() },
                 success: function (data) {
                     abp.ui.clearBusy();
+                    debugger;
 
                     $("#sSig").html("");
                     $("#sSig").html(data);
-                    abp.notify.success(app.localize('AuditplanNotified'));
+                    $('#templateMRM').val($('.templateMRM').html())
 
-                    //   save();
+
                 }
 
             });

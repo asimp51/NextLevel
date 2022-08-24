@@ -107,7 +107,7 @@
             debugger
             e.stopImmediatePropagation();
             var button = $(this);
-            _createOrEditModalKr.open();
+            _createOrEditModalKr.open({MasterRecordId:$("#MasterRecordId").val(),Description: $("#Description").val()});
 
 
         });

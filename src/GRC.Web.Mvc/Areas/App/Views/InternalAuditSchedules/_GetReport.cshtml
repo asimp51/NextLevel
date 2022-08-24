@@ -6,6 +6,9 @@
 @using GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.ByClause
 @using GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.BySubClause
 @using GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
+@using GRC.Web.Areas.App.Models.InternalAuditPlans
+
+@model CreateOrEditInternalAuditPlanViewModel
 
 @section Styles
 {
@@ -21,17 +24,19 @@
 
 
 }
-@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(@Ischart == 2 ? L("AuditFindings") : @Ischart == 1 ? L("AuditAnalytics") : L("AuditReport")))
-
-
-
-
-
-@if (Ischart == 1)
+@if (!IsReport)
 {
-    <div class="modal-body">
-        <div class="panel-container show">
-            <div class="panel-content bg-grey">
+    @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(@Ischart == 2 ? L("AuditFindings") : @Ischart == 1 ? L("AuditAnalytics") : ""))
+}
+
+
+<div class="modal-body" id="AuditReport">
+    <div class="panel-container show">
+        <div class="panel-content">
+
+            @if (Ischart == 1)
+            {
+
 
                 <div class="row">
 
@@ -64,18 +69,12 @@
                 </script>
 
 
-            </div>
-        </div>
 
-    </div>
-    @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
 
-}
-else if (Ischart == 2)
-{
-    <div class="modal-body">
-        <div class="panel-container show">
-            <div class="panel-content">
+            }
+            else if (Ischart == 2)
+            {
+
 
                 <table id="AuditFindingsTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover">
                     <thead>
@@ -396,29 +395,49 @@ else if (Ischart == 2)
 
 
 
-            </div>
-        </div>
 
-    </div>
 
-    @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
+            }
 
-}
+            else if (Ischart == 3)
+            {
+                @if (IsReport)
+                {
+                    <div class="pull-left">
+                        <img src="@Model.GetLogoUrl(ApplicationPath,"")" width="150" height="55" alt="ThinkISO">
+                        @*<img src="img/logo-blacknwhite.png"  alt="invoice icon">*@
 
-else if (Ischart == 3)
-{
-    <div class="modal-body" id="AuditReport">
-        <div class="panel-container show">
-            <div class="panel-content">
-
+                        @*<address>
+                                <br>
+                                <strong>SmartAdmin, Inc.</strong>
+                                <br>
+                                231 Ajax Rd,
+                                <br>
+                                Detroit MI - 48212, USA
+                                <br>
+                                <abbr title="Phone">P:</abbr> (123) 456-7890
+                            </address>*@
+                    </div>
+                }
                 @await Component.InvokeAsync(typeof(AuditReportViewComponent), new { auditPlanId = PlanId, Type = Type, IsReport = IsReport })
 
 
-            </div>
+
+
+
+            }
+
+
         </div>
-
     </div>
-    @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithReportAndCancel.cshtml")
+    @if ((!IsReport && Ischart == 3) || (IsReport && Ischart == 3))
+    {
+        @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithReportAndCancel.cshtml")
+    }
+    else
+    {
+        @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
 
-}
+    }
+</div>
 

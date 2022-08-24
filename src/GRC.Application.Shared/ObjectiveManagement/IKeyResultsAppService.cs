@@ -18,14 +18,14 @@ namespace GRC.ObjectiveManagement
 
 		Task<GetKeyResultForEditOutput> GetKeyResultForEdit(EntityDto input);
 
-		Task CreateOrEdit(CreateOrEditKeyResultDto input);
+		Task<object> CreateOrEdit(CreateOrEditKeyResultDto input);
 		Task<object> UpdateProgress(CreateOrEditKeyResultDto input);
 
 		Task<List<dynamic>> UserListWithDepartment();
 
-		Task Delete(EntityDto input);
+		Task<object> Delete(EntityDto input);
 
-		Task<object> Update(CreateOrEditKeyResultDto input);
+	//	Task<object> Update(CreateOrEditKeyResultDto input);
 
 		Task<List<KeyResultUserLookupTableDto>> GetAllUserForTableDropdown();
 		

@@ -432,10 +432,10 @@ namespace GRC.Web.Areas.App.Controllers
             return Json(model);
         }
         [HttpPost]
-        public async Task<ViewComponentResult> GetSignature()
+        public async Task<ViewComponentResult> GetSignature(int userId)
         {
 
-            return ViewComponent("UserSignature");
+            return ViewComponent("UserSignature",new { Id = userId });
         }
         public JsonResult IsFinish(int AuditTypeId,bool IsProcess)
         {

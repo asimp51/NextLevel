@@ -96,8 +96,34 @@
                 _$keyResultInformationForm.find('input[name=userId]').val(''); 
         });
 		
+        abp.event.on('app.AddNewKeyResultModalSaved', function (data) {
+            AddKeyResults(data);
 
+        });
+        function AddKeyResults(data) {
+            _keyResultsService.updateProgress({
+                id: data.Id,
+                progress: 0,
+                // contentType: "application/json; charset=utf-8",
+                //data: JSON.stringify({
+                //    "Progress": data.from,
 
+                //}),
+
+            }).done(function (data) {
+                //  abp.notify.info(app.localize('SavedSuccessfully'));
+                //$("#P" + data.id).attr("data-percent", data.progress.toString());
+                var dataR = $("#MasterRecordId").val();
+                //  $("#progress" + dataR).css('width', data + "%");
+                $("#Ob" + dataR).find("td:eq(6) > small").text("Completion with:" + data + "%");
+
+                $("#Ob" + dataR).find("td:eq(6) > div > div").css('width', data + "%");
+                abp.event.trigger('app.UpdateObjective', {
+                    Progress: data,
+
+                });
+            })
+        }
         this.save = function () {
             if (!_$keyResultInformationForm.valid()) {
                 return;
@@ -112,15 +138,17 @@
             }
 
             var keyResult = _$keyResultInformationForm.serializeFormToObject();
-			
+            var Id = $("input[name='Id']").val();
 			 _modalManager.setBusy(true);
 			 _keyResultsService.createOrEdit(
 				keyResult
-			 ).done(function () {
-               abp.notify.info(app.localize('SavedSuccessfully'));
+             ).done(function (data) {
+                 debugger;
+               abp.notify.success(app.localize('SavedSuccessfully'));
                  _modalManager.close();
-                 $(".details-control").trigger("click");
-               abp.event.trigger('app.createOrEditKeyResultModalSaved');
+                 if (Id == undefined) {
+                     abp.event.trigger('app.AddNewKeyResultModalSaved', { Id: data });
+                 }
 			 }).always(function () {
                _modalManager.setBusy(false);
 			});

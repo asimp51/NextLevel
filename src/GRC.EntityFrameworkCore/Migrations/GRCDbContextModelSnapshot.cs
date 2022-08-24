@@ -3208,6 +3208,9 @@ namespace GRC.Migrations
                     b.Property<int?>("MediaTypeId")
                         .HasColumnType("int");
 
+                    b.Property<DateTime?>("NextReviewDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("ProcessOwner")
                         .HasColumnType("nvarchar(max)");
 
@@ -8415,6 +8418,9 @@ namespace GRC.Migrations
 
                     b.Property<int>("ManDays")
                         .HasColumnType("int");
+
+                    b.Property<DateTime?>("NotificationDate")
+                        .HasColumnType("datetime2");
 
                     b.Property<int?>("Progress")
                         .HasColumnType("int");
@@ -13733,7 +13739,7 @@ namespace GRC.Migrations
                         .HasForeignKey("AssignedToId");
 
                     b.HasOne("GRC.Inspection.Incident", "IncidentFk")
-                        .WithMany()
+                        .WithMany("IncidentResponces")
                         .HasForeignKey("IncidentId");
                 });
 

@@ -87,6 +87,7 @@ namespace GRC.DocumentControl
 
 		public virtual bool? IsApproved { get; set; }
 		public virtual DateTime? ApprovalDate { get; set; }
+		public virtual DateTime? NextReviewDate { get; set; }
 
 		public virtual List<DocumentChangeRight> DocumentChangeRights { get; set; }
 

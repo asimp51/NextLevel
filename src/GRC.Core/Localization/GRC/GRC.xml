@@ -1363,6 +1363,8 @@
     <text name="ManagementReviewMeetingLocation">Management review meeting location</text>
     <text name="PickManagementReview">Pick management review</text>
     <text name="IsNotify">Is notify</text>
+    <text name="Notify">Notify</text>
+
     <text name="ClicktoSign">Click to Sign</text>
 
     <text name="NotIsNotify">Not is notify</text>
@@ -2668,13 +2670,15 @@
     <text name="Doyouwanttocancelthismeetingandnotifytoinvitees">Do you want to cancel this meeting and notify to invitees</text>
 
     <text name="SelectChecklist">Select Checklist</text>
+    <text name="Other">Other</text>
+
     <text name="PleaseCompleteTheAudit">Please complete the audit</text>
 
     <text name="AuditPlanActivities">Audit plan activity</text>
 
     <text name="CreateAuditPlanActivityModal">Audit Activities</text>
 
-    <text name="AreYouSureToFinish">Are you sure to finish</text>
+    <text name="AreYouSureToFinish">Are you sure to finish!</text>
     <text name="AreYouSureToReplan">Are you sure to replan?</text>
     <text name="outof">out of</text>
     <text name="questionsarenotanswered">questions are not answered</text>

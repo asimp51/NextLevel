@@ -6,6 +6,7 @@ using GRC.Authorization.Users;
 using Abp.Organizations;
 using GRC.LookUps.Dtos;
 using GRC.InternalAudit;
+using GRC.Sessions.Dto;
 
 namespace GRC.Web.Areas.App.Models.InternalAuditPlans
 {
@@ -29,7 +30,18 @@ namespace GRC.Web.Areas.App.Models.InternalAuditPlans
 
         public List<long> MemberedAuditTeam { get; set; }
 
+        public GetCurrentLoginInformationsOutput LoginInformations { get; set; }
 
+        public string GetLogoUrl(string appPath, string logoSkin)
+        {
+            if (LoginInformations?.Tenant?.LogoId == null)
+            {
+                return appPath + $"Common/Images/thinkproxlogo.png";
+            }
+
+            //id parameter is used to prevent caching only.
+            return appPath + "TenantCustomization/GetLogo?tenantId=" + LoginInformations?.Tenant?.Id;
+        }
         public bool IsEditMode => InternalAuditPlan.Id.HasValue;
     }
 }

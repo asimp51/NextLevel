@@ -92,7 +92,7 @@
 
             modal.find('#InternalAuditActivity_StartTime,#InternalAuditActivity_EndTime').datetimepicker({
                 locale: abp.localization.currentLanguage.name,
-                format: "hh:mm a"
+                format: "HH:mm"
                
             });
 
@@ -357,14 +357,14 @@
                         _$internalAuditActivityInformationForm.validate();
                         $("#MemberedActivityAuditTeam").select2({
                             templateResult: formatState,
-                            templateSelection: formatState1
+                            templateSelection: formatState
 
                         });
                         $("#department").select2();
 
                         $('#InternalAuditActivity_StartTime,#InternalAuditActivity_EndTime').datetimepicker({
                             locale: abp.localization.currentLanguage.name,
-                            format: "hh:mm a"
+                            format: "HH:mm"
 
                         });
                         _modalManager.getModal().animate({

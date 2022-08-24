@@ -59,20 +59,20 @@
 
                                     <div role="group" aria-label="Group A" class="btn-group-vertical btn-group-toggle mr-2">
                                         <label class="nowrap mb-2 btn btn-outline-success waves-effect waves-themed @(Model.AuditQuestion.FindingId == 1  ? ("active") : (""))">
-                                            <input required type="radio" name="findingId" value="1" @Html.Raw(Model.AuditQuestion.FindingId == 1 ? "checked=\"checked\"" : "")>
+                                            <input required type="radio" data-label="@L("Compliant")" name="findingId" value="1" @Html.Raw(Model.AuditQuestion.FindingId == 1 ? "checked=\"checked\"" : "")>
                                             <i class="fal fa-check mr-1"></i>     @L("Compliant")
                                         </label>
                                         <label class="nowrap mb-2 btn btn-outline-danger waves-effect waves-themed @(Model.AuditQuestion.FindingId == 2  ? ("active") : (""))" style="white-space:nowrap">
-                                            <input required type="radio" name="findingId" value="2" @Html.Raw(Model.AuditQuestion.FindingId == 2 ? "checked=\"checked\"" : "")>
+                                            <input required type="radio" data-label="@L("NonCompliant")" name="findingId" value="2" @Html.Raw(Model.AuditQuestion.FindingId == 2 ? "checked=\"checked\"" : "")>
                                             <i class="fal fa-times mr-1"></i>      @L("NonCompliant")
                                         </label>
                                         <label class="nowrap mb-2 btn btn-outline-info @(Model.AuditQuestion.FindingId == 4  ? ("active") : (""))" style="white-space:nowrap">
-                                            <input required type="radio" name="findingId" value="4" @Html.Raw(Model.AuditQuestion.FindingId == 4 ? "checked=\"checked\"" : "")>
+                                            <input required type="radio" data-label="@L("NotApplicable")" name="findingId" value="4" @Html.Raw(Model.AuditQuestion.FindingId == 4 ? "checked=\"checked\"" : "")>
                                             <i class="fal fa-ban mr-1"></i>  @L("NotApplicable")
 
                                         </label>
                                         <label class="nowrap mb-2 btn btn-outline-warning1 @(Model.AuditQuestion.FindingId == 3  ? ("active") : (""))" style="white-space:nowrap">
-                                            <input required type="radio" name="findingId" value="3" @Html.Raw(Model.AuditQuestion.FindingId == 3 ? "checked=\"checked\"" : "")>
+                                            <input required type="radio" data-label="@L("NotAudited")" name="findingId" value="3" @Html.Raw(Model.AuditQuestion.FindingId == 3 ? "checked=\"checked\"" : "")>
                                             <i class="fal fa-exclamation-triangle mr-1"></i> @L("NotAudited")
                                         </label>
                                     </div>
@@ -251,8 +251,11 @@
                 if (!e) var e = window.event
                 e.cancelBubble = true;
                 if (e.stopImmediatePropagation) e.stopImmediatePropagation();
-                save();
+                var id = $("input[name='findingId']:checked").val();
+                if (id != undefined) {
+                    save(id);
 
+                }
             });
             var _createOrEditModal = new app.ModalManager({
                 viewUrl: abp.appPath + 'App/AuditFindings/CreateOrEditModal',
@@ -267,8 +270,11 @@
 
                 }
                 else {
+
                     $("#isFinding").hide();
                 }
+                CKEDITOR.instances['description'].setData($("input[name='findingId']:checked").data("label"));
+
                 save(id);
             });
 
@@ -295,7 +301,8 @@
                         total = (parseInt(obj.result.clq) - parseInt(obj.result.aq));
                         abp.message.confirm(
                             '',
-                            app.localize('AreYouSureToFinish! ' + total + 'outof' + obj.result.clq + ' questionsarenotanswered'),
+                            app.localize('AreYouSureToFinish') + " " + total + " " + app.localize('outof') + " " + obj.result.clq + " " + app.localize('questionsarenotanswered'),
+
                             function (isConfirmed) {
                                 if (isConfirmed) {
                                     _internalAuditSchedulesService.createOrEdit({

@@ -135,17 +135,20 @@ namespace GRC.ObjectiveManagement
             return output;
          }
 
-		 public async Task CreateOrEdit(CreateOrEditKeyResultDto input)
+		 public async Task<object> CreateOrEdit(CreateOrEditKeyResultDto input)
          {
+			int Id=0;
             if(input.Id == null){
-				await Create(input);
+				Id=await Create(input);
 			}
 			else{
 				await Update(input);
+				Id = input.Id.Value;
 			}
+			return Id;
          }
 
-		 protected virtual async Task Create(CreateOrEditKeyResultDto input)
+		 protected virtual async Task<int> Create(CreateOrEditKeyResultDto input)
          {
             var keyResult = ObjectMapper.Map<KeyResult>(input);
 
@@ -156,17 +159,16 @@ namespace GRC.ObjectiveManagement
 			}
 		
 
-            await _keyResultRepository.InsertAsync(keyResult);
+           return await _keyResultRepository.InsertAndGetIdAsync(keyResult);
          }
 
-		//[AbpAuthorize(AppPermissions.Pages_KeyResults_Edit)]
-		//protected virtual async Task Update(CreateOrEditKeyResultDto input)
-		//      {
-		//         var keyResult = await _keyResultRepository.FirstOrDefaultAsync((int)input.Id);
-		//          ObjectMapper.Map(input, keyResult);
-		//      }
+        protected virtual async Task Update(CreateOrEditKeyResultDto input)
+        {
+            var keyResult = await _keyResultRepository.FirstOrDefaultAsync((int)input.Id);
+            ObjectMapper.Map(input, keyResult);
+        }
 
-		public async Task<List<dynamic>> UserListWithDepartment()
+        public async Task<List<dynamic>> UserListWithDepartment()
 		{
 			var parameters = new SqlParameter[] {
 				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
@@ -175,34 +177,36 @@ namespace GRC.ObjectiveManagement
 
 
 		}
-		public async Task<object> Update(CreateOrEditKeyResultDto input)
-		{
-			var keyResult = await _keyResultRepository.FirstOrDefaultAsync((int)input.Id);
-			//if(input.ModuleId==1)
-			//         {
-			ObjectMapper.Map(input, keyResult);
-			return keyResult;
-			//}
-			//         else
-			//         {
+		//public async Task<object> Update(CreateOrEditKeyResultDto input)
+		//{
+		//	var keyResult = await _keyResultRepository.FirstOrDefaultAsync((int)input.Id);
+		//	//if(input.ModuleId==1)
+		//	//         {
+		//	ObjectMapper.Map(input, keyResult);
+		//	return keyResult;
+		//	//}
+		//	//         else
+		//	//         {
 
-			//	}
+		//	//	}
 
 
-		}
+		//}
 		public async Task<object> UpdateProgress(CreateOrEditKeyResultDto input)
 		{
 			var keyResult = await _keyResultRepository.FirstOrDefaultAsync((int)input.Id);
-			using (var unitOfWork = _unitOfWorkManager.Begin())
+			if (keyResult.Progress != 0)
 			{
-				var result = ((input.Progress - Convert.ToDecimal(keyResult.StartValue)) * 100) / (Convert.ToDecimal(keyResult.TargetValue) - Convert.ToDecimal(keyResult.StartValue));
-				keyResult.Progress = result;
-				await _keyResultRepository.InsertOrUpdateAsync(keyResult);
-				await _unitOfWorkManager.Current.SaveChangesAsync();
+				using (var unitOfWork = _unitOfWorkManager.Begin())
+				{
+					var result = ((input.Progress - Convert.ToDecimal(keyResult.StartValue)) * 100) / (Convert.ToDecimal(keyResult.TargetValue) - Convert.ToDecimal(keyResult.StartValue));
+					keyResult.Progress = result;
+					await _keyResultRepository.InsertOrUpdateAsync(keyResult);
+					await _unitOfWorkManager.Current.SaveChangesAsync();
 
-				unitOfWork.Complete();
+					unitOfWork.Complete();
+				}
 			}
-
 			var totalRecord = (from a in _objectiveRepository.GetAll()
 							   join ag in _keyResultRepository.GetAll() on a.Id equals ag.ObjectiveId
 							   where a.Id == keyResult.ObjectiveId
@@ -213,10 +217,25 @@ namespace GRC.ObjectiveManagement
 
 
 		}
-         public async Task Delete(EntityDto input)
+         public async Task<object> Delete(EntityDto input)
          {
-            await _keyResultRepository.DeleteAsync(input.Id);
-         } 
+			var keyResult = await _keyResultRepository.FirstOrDefaultAsync((int)input.Id);
+			var Id = keyResult.ObjectiveId;
+			using (var unitOfWork = _unitOfWorkManager.Begin())
+			{
+				await _keyResultRepository.DeleteAsync(input.Id);
+				await _unitOfWorkManager.Current.SaveChangesAsync();
+
+				unitOfWork.Complete();
+			}
+			var totalRecord = (from a in _objectiveRepository.GetAll()
+							   join ag in _keyResultRepository.GetAll() on a.Id equals ag.ObjectiveId
+							   where a.Id == keyResult.ObjectiveId
+							   select ag.Progress).ToList();
+			var totalProgress = Math.Round(totalRecord.Average().Value);
+
+			return totalProgress;
+		} 
 			public async Task<List<KeyResultUserLookupTableDto>> GetAllUserForTableDropdown()
 			{
 				return await _lookup_userRepository.GetAll()
