@@ -108,11 +108,32 @@
 			 _auditFindingsService.createOrEdit(
 				auditFinding
 			 ).done(function () {
-               abp.notify.info(app.localize('SavedSuccessfully'));
+                 abp.notify.info(app.localize('SavedSuccessfully'));
+                 abp.event.trigger('app.createOrEditAuditFindingModalSaved');
+
                  _modalManager.close();
                  debugger;
                  if (isReport != 3) {
-                     abp.event.trigger('app.RegenerateReport', { auditPlanid: $("#internalAuditPlanId").val(), Ischart: 3, Type: 1 });
+                     $.ajax({
+                         type: "POST",
+                         url: abp.appPath + "App/InternalAuditSchedules/GetReport",
+                         dataType: "html",
+                         data: {
+                             auditPlanid: $("#planIdf").val(),
+                             Ischart: 3,
+                             Type: $("#typef").val() ,
+                             IsReport: 'false'
+                 },
+                 success: function (data) {
+                     abp.ui.clearBusy();
+                     $("#AuditReport").html("")
+                     $("#AuditReport").html(data)
+                     $("#generatereport").hide();
+                     $("#getsignature").show();
+                     $("#print").show();
+
+                 }
+             });
                  }
 			 }).always(function () {
                _modalManager.setBusy(false);

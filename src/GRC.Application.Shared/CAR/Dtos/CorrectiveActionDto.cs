@@ -7,6 +7,7 @@ namespace GRC.CAR.Dtos
     public class CorrectiveActionDto : AuditedEntityDto
     {
 		public int? NCCategoryId { get; set; }
+		public  string CARCode { get; set; }
 
 		public string CustomerName { get; set; }
 

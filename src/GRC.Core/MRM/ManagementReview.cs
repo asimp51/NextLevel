@@ -10,8 +10,8 @@ using Abp.Domain.Entities;
 namespace GRC.MRM
 {
 	[Table("ManagementReviews")]
-    public class ManagementReview : FullAuditedEntity , IMayHaveTenant
-    {
+    public class ManagementReview : FullAuditedEntity , IMayHaveTenant, IMayHaveOrganizationUnit
+	{
 			public int? TenantId { get; set; }
 		public virtual string MRMCode { get; set; }
 

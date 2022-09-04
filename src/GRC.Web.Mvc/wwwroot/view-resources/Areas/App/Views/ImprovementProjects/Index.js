@@ -79,7 +79,7 @@
 			columnDefs: [
 				{
 					width: 120,
-					targets: 9,
+					targets: 10,
 					data: null,
 					orderable: false,
 					autoWidth: false,
@@ -147,25 +147,29 @@
 					//    'selectAllRender': '<div class="checkbox"><input type="checkbox" class="dt-checkboxes"><label></label></div>'
 					//}
 				},
-
 				{
 					targets: 1,
+					data: "improvementProject.projectCode",
+					name: "projectCode"
+				},
+				{
+					targets: 2,
 					data: "improvementProject.title",
 					name: "title"
 				},
 
 				{
-					targets: 2,
+					targets: 3,
 					data: "improvementProject.description",
 					name: "description"
 				},
 				{
-					targets: 3,
+					targets: 4,
 					data: "projectTypeName",
 					name: "projectTypeFk.name"
 				},
 				{
-					targets: 4,
+					targets: 5,
 					data: "projectSubTypeName",
 					name: "projectSubTypeFk.name"
 				},
@@ -185,7 +189,7 @@
 				//	name: "budget"
 				//},
 				{
-					targets: 5,
+					targets: 6,
 					data: "improvementProject.startDate",
 					name: "startDate",
 					render: function (startDate) {
@@ -197,7 +201,7 @@
 
 				},
 				{
-					targets: 6,
+					targets: 7,
 					data: "improvementProject.endDate",
 					name: "endDate",
 					render: function (endDate) {
@@ -226,7 +230,7 @@
 
 				//},
 				{
-					targets: 7,
+					targets: 8,
 					data: "",
 					//	render: function (userName2, type, row, meta) {
 					//		debugger;
@@ -287,7 +291,7 @@
 				//	name: "projectApproverFk.name"
 				//},
 				{
-					targets: 8,
+					targets: 9,
 					data: "organizationUnitDisplayName",
 					name: "departmentFk.displayName"
 				},

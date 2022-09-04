@@ -22,6 +22,8 @@
     bool IsReport = ViewBag.IsReport;
 
 }
+<input type="hidden" id="planIdf" value="@auditPlanId" />
+<input type="hidden" id="typef" value="@Type" />
 
 @if (!IsReport)
 {
@@ -196,14 +198,20 @@
                         <p>The audit team conducted a process-based audit focusing on significant aspects/risks/objectives required by the standard(s). The audit methods used were interviews, observation of activities and review of documentation and records. The structure of the audit was in accordance with the audit plan.</p>
                         <p>Based on the audit evidence, the audit team concludes the following:</p>
                     </div>
-                    <table class="table-sm table-bordered m-0">
+                    <table class="table-sm  m-0">
                         <tbody>
                             <tr>
                                 <td width="205">
                                     <p>Major Nonconformity(s)</p>
                                 </td>
                                 <td width="138">
-                                    <p>@finding1 </p>
+                                    <p>
+                                        <a href="javascript:void(0);" class="btn btn-danger btn-lg btn-icon position-relative ">
+                                            <span>@finding1</span>
+
+                                        </a>
+
+                                    </p>
                                 </td>
                             </tr>
                             <tr>
@@ -211,7 +219,12 @@
                                     <p>Minor Nonconformity(s)</p>
                                 </td>
                                 <td width="138">
-                                    <p>@finding2 </p>
+                                    <p>
+                                        <a href="javascript:void(0);" class="btn btn-danger btn-lg btn-icon position-relative ">
+                                            <span>@finding2</span>
+
+                                        </a>
+                                    </p>
                                 </td>
                             </tr>
                         </tbody>
@@ -230,19 +243,20 @@
 
 
 
-                    <table class="table-sm table-bordered m-0">
+                    <table class="table-sm  m-0">
                         <tbody>
 
                             @for (int j = 0; j < MainCount; j++)
                             {
                                 <tr>
-                                    <td width="205">
-                                        <p><strong>@MainClause[j] %</strong>(s)</p>
+                                    <td width="405">
+                                        <p><strong>@MainClause[j] </strong></p>
                                     </td>
                                     <td width="138">
-                                        <div class="js-easy-pie-chart color-primary-600 position-relative d-inline-flex align-items-center justify-content-center" data-percent="@MainClausePer[j]" data-piesize="60" data-linewidth="5" data-linecap="round" data-scalelength="3">
-                                            <span class="js-percent d-flex align-items-center justify-content-center position-absolute fw-500 fs-xs">@MainClausePer[j]</span>
-                                        </div>
+                                        <h5><span class="btn btn-outline-success btn-lg btn-icon position-relative js-waves-off">@MainClausePer[j]%</span></h5>
+                                        @*<div class="js-easy-pie-chart color-primary-600 position-relative d-inline-flex align-items-center justify-content-center" data-percent="@MainClausePer[j]" data-piesize="60" data-linewidth="5" data-linecap="round" data-scalelength="3">
+                                                <span class="js-percent d-flex align-items-center justify-content-center position-absolute fw-500 fs-xs">@MainClausePer[j]</span>
+                                            </div>*@
                                     </td>
                                 </tr>
 
@@ -254,7 +268,7 @@
                 </div>
 
                 <div class="tab-pane fade" id="js_change_pill_justified-5" role="tabpanel">
-                   
+
                     @foreach (var itm in data)
                     {
 
@@ -266,9 +280,9 @@
                                         <div class="card-header">
                                             <div class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-6@(itm.Id)" aria-expanded="false">
                                                 <div class="d-flex flex-row align-items-center">
-                                                   
+
                                                     <div class="info-card-text">
-                                                        <div class="text-truncate text-truncate-lg">@itm.MasterTitle</div>
+                                                        <div>@itm.MasterTitle</div>
                                                     </div>
                                                 </div>
                                                 <span class="ml-auto align-self-start">
@@ -315,7 +329,7 @@
                                                                             <div class="panel-tag2" style="font-weight:600">
                                                                                 <span>@k-</span>  @itm2.Question
                                                                                 @*@if (finding.Where(c=> c.afQid==itm1.QuestionId).Count() >0)
-                    {*@
+                                                                                    {*@
                                                                                 <a href="javascript:void(0);" id="@itm2.QuestionId" data-Question="@itm1.Description" class="btn btn-danger btn-xs btn-icon waves-effect waves-themed ml-2 add">
                                                                                     <i class="fal fa-plus"></i>
                                                                                 </a>
@@ -331,44 +345,9 @@
                                     var Statement = document.getElementById('P@(itm2.QuestionId)');
                                     Statement.setAttribute('contenteditable', true);
 
-                                    var Statement1 = CKEDITOR.inline('P@(itm2.QuestionId)', function(event1) {
-                                        var editor = event1.editor,
-                                            element = editor.element;
-
-                                        //var request = jQuery.ajax({
-                                        //    url: "/admin/cms-pages/inline-update",
-                                        //    type: "POST",
-                                        //    data: {
-                                        //        content: data,
-                                        //        content_id: content_id,
-                                        //        tpl: tpl
-                                        //    },
-                                        //    dataType: "html"
-                                        //});
-
-
-                                        editor.config.toolbarGroups = [
-                                           { name: 'basicstyles', groups:['basicstyles', 'cleanup'] },
-                        { name: 'paragraph', groups:['list', 'indent', 'blocks', 'align', 'bidi', 'paragraph'] },
-                        { name: 'styles', groups:['styles'] },
-                        { name: 'document', groups:['mode', 'document', 'doctools'] },
-                        { name: 'insert', groups:['insert'] },
-                        { name: 'ckwebspeech' },
-                        { name: 'clipboard', groups:['clipboard', 'undo'] },
-                        { name: 'editing', groups:['find', 'selection', 'spellchecker', 'editing'] },
-                        { name: 'colors', groups:['colors'] },
-                        '/',
-                        '/',
-                        '/',
-                        { name: 'forms', groups:['forms'] },
-                        '/',
-                        { name: 'links', groups:['links'] },
-                        '/',
-                        { name: 'tools', groups:['tools'] },
-                        { name: 'others', groups:['others'] },
-                        { name: 'about', groups:['about'] }
-                    ];
-                                    });
+                                                                                var Statement1 = CKEDITOR.inline('P@(itm2.QuestionId)', {
+                                                                               //     height: '100px',
+                                                                                });
 
                                                                             </script>
                                                                             k++;
@@ -395,44 +374,9 @@
                                     var Statement = document.getElementById('P@(itm2.QuestionId)');
                                     Statement.setAttribute('contenteditable', true);
 
-                                    var Statement1 = CKEDITOR.inline('P@(itm2.QuestionId)', function(event1) {
-                                        var editor = event1.editor,
-                                            element = editor.element;
-
-                                        //var request = jQuery.ajax({
-                                        //    url: "/admin/cms-pages/inline-update",
-                                        //    type: "POST",
-                                        //    data: {
-                                        //        content: data,
-                                        //        content_id: content_id,
-                                        //        tpl: tpl
-                                        //    },
-                                        //    dataType: "html"
-                                        //});
-
-
-                                        editor.config.toolbarGroups = [
-                                           { name: 'basicstyles', groups:['basicstyles', 'cleanup'] },
-                        { name: 'paragraph', groups:['list', 'indent', 'blocks', 'align', 'bidi', 'paragraph'] },
-                        { name: 'styles', groups:['styles'] },
-                        { name: 'document', groups:['mode', 'document', 'doctools'] },
-                        { name: 'insert', groups:['insert'] },
-                        { name: 'ckwebspeech' },
-                        { name: 'clipboard', groups:['clipboard', 'undo'] },
-                        { name: 'editing', groups:['find', 'selection', 'spellchecker', 'editing'] },
-                        { name: 'colors', groups:['colors'] },
-                        '/',
-                        '/',
-                        '/',
-                        { name: 'forms', groups:['forms'] },
-                        '/',
-                        { name: 'links', groups:['links'] },
-                        '/',
-                        { name: 'tools', groups:['tools'] },
-                        { name: 'others', groups:['others'] },
-                        { name: 'about', groups:['about'] }
-                    ];
-                                    });
+                                                                                var Statement1 = CKEDITOR.inline('P@(itm2.QuestionId)', {
+                                                                                    //     height: '100px',
+                                                                                });
 
                                                                             </script>
                                                                             k++;
@@ -444,7 +388,7 @@
                                                             </div>
                                                         </div>
                                                     }
-                                                    </div>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
@@ -501,7 +445,7 @@
                             </tbody>
                         </table>
                     </div>
-                   
+
 
                 </div>
 
@@ -512,14 +456,22 @@
     <script>
         $("#generatereport").show();
         $("#getsignature").hide();
-      
+
+        //$('#AuditReport').slimScroll(
+        //    {
+        //        position: 'right',
+        //        height: '600px',
+        //        railVisible: true,
+        //        alwaysVisible: false,
+        //        //    start:'bottom'
+        //    });
 
     </script>
 }
 else
 {
     <div class="panel-container show">
-        <div class="panel-content" >
+        <div class="panel-content">
 
 
             <div class="tab-content py-3">
@@ -536,14 +488,14 @@ else
                             </td>
                         </tr>
                         @*<tr>
-                            <td width="121">
-                                <strong>Address:</strong>
-                            </td>
-                            <td colspan="3" width="531">
-                                <p>Auto filled but option to change it here</p>
-                            </td>
-                        </tr>*@
-                        
+                                <td width="121">
+                                    <strong>Address:</strong>
+                                </td>
+                                <td colspan="3" width="531">
+                                    <p>Auto filled but option to change it here</p>
+                                </td>
+                            </tr>*@
+
                         <tr>
                             <td width="121">
                                 <strong>Audit Type</strong>
@@ -585,24 +537,24 @@ else
                             </td>
                         </tr>
                         @*<tr>
-                    <td width="121">
-                        <p>EAC Code:</p>
-                    </td>
-                    <td width="208">
-                        <p><em>Have these RED fields in the DB but hide them but they might be used at some time.</em></p>
-                    </td>
-                    <td width="142">
-                        <p>NACE Code:</p>
-                    </td>
-                </tr>
-                <tr>
-                    <td width="121">
-                        <p>No. of Employees:</p>
-                    </td>
-                    <td width="142">
-                        <p>No. of Shifts:</p>
-                    </td>
-                </tr>*@
+                                <td width="121">
+                                    <p>EAC Code:</p>
+                                </td>
+                                <td width="208">
+                                    <p><em>Have these RED fields in the DB but hide them but they might be used at some time.</em></p>
+                                </td>
+                                <td width="142">
+                                    <p>NACE Code:</p>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td width="121">
+                                    <p>No. of Employees:</p>
+                                </td>
+                                <td width="142">
+                                    <p>No. of Shifts:</p>
+                                </td>
+                            </tr>*@
                         <tr>
                             <td width="121">
                                 <strong>Lead auditor:</strong>
@@ -661,14 +613,19 @@ else
                     @Html.Raw(AuditDetail.InternalAuditSchedule.AuditSummary)
 
                 </div>
-                <table class="table-sm table-bordered m-0">
+                <table class="table-sm m-0">
                     <tbody>
                         <tr>
                             <td width="205">
                                 <p>Major Nonconformity(s)</p>
                             </td>
                             <td width="138">
-                                <p>@finding1 </p>
+                                <p>
+                                    <a href="javascript:void(0);" class="btn btn-danger btn-lg btn-icon position-relative ">
+                                        <span>@finding1</span>
+
+                                    </a>
+                                </p>
                             </td>
                         </tr>
                         <tr>
@@ -676,7 +633,12 @@ else
                                 <p>Minor Nonconformity(s)</p>
                             </td>
                             <td width="138">
-                                <p>@finding2 </p>
+                                <p>
+                                    <a href="javascript:void(0);" class="btn btn-danger btn-lg btn-icon position-relative ">
+                                        <span>@finding2</span>
+
+                                    </a>
+                                </p>
                             </td>
                         </tr>
                     </tbody>
@@ -692,19 +654,22 @@ else
                             </td>
                     </tbody>
                 </table>
-                <table class="table-sm table-bordered m-0">
+                <table class="table-sm  m-0">
                     <tbody>
 
                         @for (int j = 0; j < MainCount; j++)
                         {
                             <tr>
-                                <td width="205">
-                                    <p><strong>@MainClause[j] %</strong>(s)</p>
+                                <td width="405">
+
+                                    <p><strong>@MainClause[j] </strong></p>
                                 </td>
                                 <td width="138">
-                                    <div class="js-easy-pie-chart color-primary-600 position-relative d-inline-flex align-items-center justify-content-center" data-percent="@MainClausePer[j]" data-piesize="60" data-linewidth="5" data-linecap="round" data-scalelength="3">
-                                        <span class="js-percent d-flex align-items-center justify-content-center position-absolute fw-500 fs-xs">@MainClausePer[j]</span>
-                                    </div>
+                                    <h5><span class="btn btn-outline-success btn-lg btn-icon position-relative js-waves-off">@MainClausePer[j]%</span></h5>
+
+                                    @*<div class="js-easy-pie-chart color-primary-600 position-relative d-inline-flex align-items-center justify-content-center" data-percent="@MainClausePer[j]" data-piesize="60" data-linewidth="5" data-linecap="round" data-scalelength="3">
+            <span class="js-percent d-flex align-items-center justify-content-center position-absolute fw-500 fs-xs">@MainClausePer[j]</span>
+        </div>*@
                                 </td>
                             </tr>
 
@@ -724,7 +689,7 @@ else
                                         <h2>
                                             @itm.MasterTitle
                                         </h2>
-                                      
+
 
                                     </div>
                                     <div class="panel-container show">
@@ -736,15 +701,17 @@ else
                                                     <tr>
                                                         <td><p><h5>@itm1.Description</h5></p></td>
                                                         <td>
+                                                            @*<h5><span class="badge badge-success">@itm1.CPercentage %</span></h5>*@
+
                                                             <div class="js-easy-pie-chart color-primary-600 position-relative d-inline-flex align-items-center justify-content-center" data-percent="@itm1.CPercentage" data-piesize="60" data-linewidth="5" data-linecap="round" data-scalelength="3">
-                                                                <span class="js-percent d-flex align-items-center justify-content-center position-absolute fw-500 fs-xs">@itm1.CPercentage</span>
-                                                            </div>
+            <span class="js-percent d-flex align-items-center justify-content-center position-absolute fw-500 fs-xs">@itm1.CPercentage</span>
+        </div>
                                                         </td>
 
                                                     </tr>
                                                 </table>
-                                            
-                                               
+
+
                                                 @foreach (var itm2 in itm1.Question)
                                                 {
                                                     if (itm2.Compliant == 1)
@@ -828,19 +795,19 @@ else
                                     </td>
                                 </tr>
                                 @*<tr>
-                            <td width="121">
-                                <p>Document Ref.:</p>
-                            </td>
-                            <td width="210">
-                                <p>620-052</p>
-                            </td>
-                            <td width="92">
-                                <p>Issue / Rev. Status:</p>
-                            </td>
-                            <td width="235">
-                                <p>19</p>
-                            </td>
-                        </tr>*@
+                                        <td width="121">
+                                            <p>Document Ref.:</p>
+                                        </td>
+                                        <td width="210">
+                                            <p>620-052</p>
+                                        </td>
+                                        <td width="92">
+                                            <p>Issue / Rev. Status:</p>
+                                        </td>
+                                        <td width="235">
+                                            <p>19</p>
+                                        </td>
+                                    </tr>*@
                                 <tr>
                                     <td width="121">
                                         <p>Details of Nonconformity:</p>
@@ -878,15 +845,6 @@ else
     </div>
 
     <script>
-        debugger;
-        $('#AuditReport').slimScroll(
-            {
-                position: 'right',
-                height: '600px',
-                railVisible: true,
-                alwaysVisible: false,
-                //    start:'bottom'
-            });
         $("#generatereport").hide();
         $("#getsignature").show();
         $(document).on('click', '.getsignature', function (e) {
@@ -924,7 +882,7 @@ else
             });
 
         };
-        $('#print').click(function () {
+        $(document).on('click', '#print',function () {
 
             abp.ui.setBusy();
 
@@ -937,23 +895,23 @@ else
             var canvas_image_height = HTML_Height;
 
             var totalPDFPages = Math.ceil(HTML_Height / PDF_Height) - 1;
-        //    html2canvas(document.querySelector("#AuditReport")).then(canvas => {
-        //        var base64 = canvas.toDataURL('image/png');
-        //        var a = document.createElement('a');
-        //        // toDataURL defaults to png, so we need to request a jpeg, then convert for file download.
-        //        a.href = canvas.toDataURL("image/png").replace("image/png", "image/octet-stream");
-        //        a.download = 'AuditReport.png';
-        //        a.click();
-        //        _internalAuditSchedulesService.createOrEdit(
-        //            Id = $("#reportAuditId").val(),
-        //            Status= 7
+            //    html2canvas(document.querySelector("#AuditReport")).then(canvas => {
+            //        var base64 = canvas.toDataURL('image/png');
+            //        var a = document.createElement('a');
+            //        // toDataURL defaults to png, so we need to request a jpeg, then convert for file download.
+            //        a.href = canvas.toDataURL("image/png").replace("image/png", "image/octet-stream");
+            //        a.download = 'AuditReport.png';
+            //        a.click();
+            //        _internalAuditSchedulesService.createOrEdit(
+            //            Id = $("#reportAuditId").val(),
+            //            Status= 7
 
 
-        //        ).done(function () {
-                   
-               
-        //        });
-        //    });
+            //        ).done(function () {
+
+
+            //        });
+            //    });
 
             html2canvas(document.querySelector("#AuditReport"), { allowTaint: true }).then(function (canvas) {
                 canvas.getContext('2d');
@@ -973,20 +931,22 @@ else
 
                 pdf.save("AuditReport.pdf");
             });
-          
+
             _internalAuditSchedulesService.createOrEdit({
-                id=$("#reportAuditId").val(),
-                status= 7
+                id:$("#reportAuditId").val(),
+                status: 7
 
             }).done(function () {
 
 
-                });
+            });
             abp.ui.clearBusy();
 
         });
+       
+
     </script>
-    }
+}
 
 
 
@@ -1043,8 +1003,23 @@ else
     fonttitle:"Led",
     fontunits:"Led"
     }).draw();
+    $('.js-easy-pie-chart').easyPieChart({
+        barColor: '#34ba48',
+        trackColor: '#f9f9f9',
+        scaleColor: '#dfe0e0',
+        scaleLength: 5,
+        lineCap: 'round',
+        lineWidth: 3,
+        trackWidth: undefined,
+        size: 50,
+        rotate: 0, // in degrees
+        animate: {
+            duration: 1000,
+            enabled: true
+        },
+    });
+
     gauge.value = @f1;
-    document.getElementById("demo").setAttribute("data-value", 59);
     var _internalAuditSchedulesService = abp.services.app.internalAuditSchedules;
     debugger
     if ("@IsReport"=="False") {
@@ -1114,7 +1089,7 @@ else
                     abp.ui.clearBusy();
                 });
     })
-    }
+  }
     $(document).on("click", "#generatereport", function (e) {
         debugger;
         e.stopImmediatePropagation();
@@ -1142,21 +1117,6 @@ else
 
     })
 
-    $('.js-easy-pie-chart').easyPieChart({
-        barColor: '#34ba48',
-        trackColor: '#f9f9f9',
-        scaleColor: '#dfe0e0',
-        scaleLength: 5,
-        lineCap: 'round',
-        lineWidth: 3,
-        trackWidth: undefined,
-        size: 50,
-        rotate: 0, // in degrees
-        animate: {
-            duration: 1000,
-            enabled: true
-        },
-    });
 
     var instance = $('.sigPad').signaturePad({
         drawOnly: true,
@@ -1277,7 +1237,7 @@ else
 
 
 </script>
-    <script>
+<script>
                     (function () {
                         $(function () {
 
@@ -1330,13 +1290,17 @@ else
                                 }
                                 return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
                             }
-
+                            debugger;
                                                         var dataTable = _$auditFindingsTable.DataTable({
                                 paging: true,
                                 serverSide: true,
                                 processing: true,
                                                             responsive: true,
                                                             bFilter: false,
+                                                           // scrollY: 300,
+                                                           //// scrollCollapse: true,
+                                                           // deferRender: true,
+                                                           // scroller: true,
 
                                 createdRow: function (row, data, dataIndex) {
 
@@ -1452,12 +1416,12 @@ else
                                         name: "classification",
                                         render: (data, type, row, meta) => {
                                             var classification = {
-                                                1:
+                                                2:
                                                 {
                                                     'title': 'Minor NC',
                                                     'class': 'btn warning'
                                                 },
-                                                2:
+                                                1:
                                                 {
                                                     'title': 'Major NC',
                                                     'class': 'badge-success'
@@ -1509,7 +1473,9 @@ else
                             function getAuditFindings() {
                                 dataTable.ajax.reload();
                             }
-                            $(document).on('click', '.editdata', function () {
+                            $(document).on('click', '.editdata', function (e) {
+                                e.stopImmediatePropagation();
+
                                 var userId = $(this).attr("data-id");
 
                                 _createOrEditModal.open({ id: userId, isReportRefresh: 3 })
@@ -1531,7 +1497,26 @@ else
                                                 getAuditFindings(true);
                                                 abp.notify.success(app.localize('SuccessfullyDeleted'));
                                                 if (IsRefresh == 1) {
-                                                    abp.event.trigger('app.RegenerateReport', { auditPlanid: $("#internalAuditPlanId").val(), Ischart: 3, Type: 1 });
+                                                    $.ajax({
+                                                        type: "POST",
+                                                        url: abp.appPath + "App/InternalAuditSchedules/GetReport",
+                                                        dataType: "html",
+                                                        data: {
+                                                            auditPlanid: $("#planIdf").val(),
+                                                            Ischart: 3,
+                                                            Type: $("#typef").val(),
+                                                            IsReport: 'false'
+                                                        },
+                                                        success: function (data) {
+                                                            abp.ui.clearBusy();
+                                                            $("#AuditReport").html("")
+                                                            $("#AuditReport").html(data)
+                                                            $("#generatereport").hide();
+                                                            $("#getsignature").show();
+                                                            $("#print").show();
+
+                                                        }
+                                                    });
 
                                                 }
                                             });
@@ -1596,5 +1581,13 @@ else
 
 
                         });
+                         $('#AuditReportScroll').slimScroll(
+            {
+                position: 'right',
+                height: '600px',
+                railVisible: true,
+                alwaysVisible: false,
+                //    start:'bottom'
+            });
                     })();
-    </script>
+</script>

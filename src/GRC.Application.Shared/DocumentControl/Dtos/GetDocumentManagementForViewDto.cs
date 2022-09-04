@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using GRC.Authorization.Users.Dto;
+using System.Collections.Generic;
 
 namespace GRC.DocumentControl.Dtos
 {
@@ -21,6 +22,7 @@ namespace GRC.DocumentControl.Dtos
 
 		public string UserName { get; set;}
 
+		public List<UserListDto> Reviewers { get; set; }
 
 		public string UserName2 { get; set;}
 		public string UserName3 { get; set; }

@@ -258,7 +258,7 @@
             if (id == "1" || id == "2") {
                 _createOrEditModal.open({ Type: id });
             }
-
+            $("#CARId").val($("#id").val())
         });
 
         $('.viewRCA').click(function () {

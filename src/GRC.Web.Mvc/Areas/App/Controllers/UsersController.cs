@@ -77,6 +77,7 @@ namespace GRC.Web.Areas.App.Controllers
             var output = await _userAppService.GetUserForEdit(new NullableIdDto<long> { Id = id });
             var viewModel = ObjectMapper.Map<CreateOrEditUserModalViewModel>(output);
             viewModel.DesignationList = await _userAppService.GetAllDesignationForTableDropdown();
+            viewModel.DepartmentList = await _userAppService.GetAllDepartmentForTableDropdown();
             viewModel.PasswordComplexitySetting = await _passwordComplexitySettingStore.GetSettingsAsync();
 
             return PartialView("_CreateOrEditModal", viewModel);

@@ -1,146 +1,176 @@
 ﻿(function ($) {
+    Dropzone.autoDiscover = false;
+    Dropzone.options.myDropzone = false;
     app.modals.CreateIncidentModal = function () {
+        debugger;
+       
+        var _incidentsService = abp.services.app.incidents;
+
+        var _modalManager;
+        var _$incidentInformationForm = null;
+
+
+
+        this.init = function (modalManager) {
+            _modalManager = modalManager;
             debugger;
+            //  var modal = _modalManager.getModal();
+            _$incidentInformationForm = _modalManager.getModal().find('form[name=IncidentInformationsForm]');
+         
 
-            var _incidentsService = abp.services.app.incidents;
-
-            var _modalManager;
-            var _$incidentInformationForm = null;
-
-
-
-           this.init = function (modalManager) {
-                _modalManager = modalManager;
-               debugger;
-              //  var modal = _modalManager.getModal();
-                _$incidentInformationForm = _modalManager.getModal().find('form[name=IncidentInformationsForm]');
-
-           };
-
-
-
-            //this.save = function () {
-            //    if (!_$incidentInformationForm.valid()) {
-            //        return;
-            //    }
-
-            //    var incident = _$incidentInformationForm.serializeFormToObject();
-
-            //    _modalManager.setBusy(true);
-            //    _incidentsService.createOrEdit(
-            //        incident
-            //    ).done(function () {
-            //        abp.notify.info(app.localize('SavedSuccessfully'));
-            //        _modalManager.close();
-            //        abp.event.trigger('app.createOrEditIncidentModalSaved');
-            //    }).always(function () {
-            //        _modalManager.setBusy(false);
-            //    });
-            //};
-      
-
-        function save(successCallback) {
-          
-            debugger;            
-
-            var incident = _$incidentInformationForm.serializeFormToObject();
-
-            _modalManager.setBusy(true);
-            _incidentsService.createOrEdit(
-                incident
-            ).done(function () {
-                abp.notify.info(app.localize('SavedSuccessfully'));
-                _modalManager.close();
-
-                abp.event.trigger('app.createOrEditIncidentModalSaved');
-
-                if (typeof (successCallback) === 'function') {
-                    successCallback();
-                }
-            }).always(function () {
-                _modalManager.setBusy(false);
-            });
         };
 
-var KTWizard4 = function () {
-    var e, r, t;
-    return {
-        init: function () {
-            var i;
-            KTUtil.get("kt_wizard_v4"), e = $("#kt_form"), (t = new KTWizard("kt_wizard_v4", {
-                startStep: 1,
-                clickableSteps: !0
-            })).on("beforeNext", function (e) {
-                !0 !== r.form() && e.stop()
-            }), t.on("beforePrev", function (e) {
-                !0 !== r.form() && e.stop()
-            }), t.on("change", function (e) {
-                KTUtil.scrollTop()
-            }), r = e.validate({
-                ignore: ":hidden",
-                //rules: {
-                //    fname: {
-                //        required: !0
-                //    },
-                //    lname: {
-                //        required: !0
-                //    },
-                //    phone: {
-                //        required: !0
-                //    },
-                //    emaul: {
-                //        required: !0,
-                //        email: !0
-                //    },
-                //    address1: {
-                //        required: !0
-                //    },
-                //    postcode: {
-                //        required: !0
-                //    },
-                //    city: {
-                //        required: !0
-                //    },
-                //    state: {
-                //        required: !0
-                //    },
-                //    country: {
-                //        required: !0
-                //    },
-                //    ccname: {
-                //        required: !0
-                //    },
-                //    ccnumber: {
-                //        required: !0,
-                //        creditcard: !0
-                //    },
-                //    ccmonth: {
-                //        required: !0
-                //    },
-                //    ccyear: {
-                //        required: !0
-                //    },
-                //    cccvv: {
-                //        required: !0,
-                //        minlength: 2,
-                //        maxlength: 3
-                //    }
-                //},
-                //invalidHandler: function (e, r) {
-                //    KTUtil.scrollTop(), swal.fire({
-                //        title: "",
-                //        text: "There are some errors in your submission. Please correct them.",
-                //        type: "error",
-                //        confirmButtonClass: "btn btn-secondary"
-                //    })
-                //},
-                submitHandler: function (e) { }
-            }), (i = e.find('[data-ktwizard-type="action-submit"]')).on("click", function (t) {
-                t.preventDefault(), r.form() && (KTApp.progress(i), save())
+        const dropzones = []
+        $('.dropzoneI').each(function (i, el) {
+            const name = 'g_' + $(el).data('field')
+            var myDropzone = new Dropzone(el, {
+                url: "/App/Incidents/AddReportFile",
+                autoProcessQueue: false,
+                uploadMultiple: true,
+                parallelUploads: 10,
+                maxFiles: 10,
+                paramName: name,
+                addRemoveLinks: true,
+                init: function () {
+                    debugger;
+                    var thisDropzone = this;
+
+                    //Call the action method to load the images from the server
+                    if ($("#id").val() != "") {
+                        $.getJSON(abp.appPath + "App/Incidents/GetAttachments/?id=" + $("#id").val()).done(function (data) {
+                            if (data.result != '') {
+                                debugger;
+                                $.each(data.result, function (index, item) {
+                                    //// Create the mock file:
+                                    var mockFile = {
+                                        name: item.fileName,
+                                        size: item.fileSize,
+                                    };
+                                    if (el.id == "myDropzone" && item.status == 1) {
+                                        // Call the default addedfile event handler
+                                        thisDropzone.emit("addedfile", mockFile);
+
+                                        // And optionally show the thumbnail of the file:
+                                        thisDropzone.emit("thumbnail", mockFile, item.filePath);
+                                        // the following line already exists
+                                        if (thisDropzone.options.addRemoveLinks) {
+
+                                            /* NEW PART */
+                                            mockFile._openLink = el.createElement("<a class=\"dz-open\" href=\"javascript:undefined;\">Open File</a>");
+                                            mockFile._openLink.addEventListener("click", function (e) {
+                                                e.preventDefault();
+                                                e.stopPropagation();
+                                                window.open(abp.appPath + item.filePath);
+                                            });
+                                        }
+                                    }
+                                    /* END OF NEW PART */
+
+                                    // the following lines already exist
+                                    //        file._removeLink = Dropzone.createElement("<a class=\"dz-remove\" href=\"javascript:undefined;\">" + this.options.dictRemoveFile + "</a>");
+                                    //       file._removeLink.addEventListener("click", function (e) {
+                                    // If you use the maxFiles option, make sure you adjust it to the
+                                    // correct amount:
+                                    //var existingFileCount = 1; // The number of files already uploaded
+                                    //myDropzone.options.maxFiles = myDropzone.options.maxFiles - existingFileCount;
+                                });
+                            }
+                        });
+                    }
+                }
+
+
+
             })
-        }
-    }
-}();
-    KTWizard4.init()
+            dropzones.push(myDropzone)
+        })
+
+
+
+        $('#kt_repeater_1').repeater({
+            initEmpty: false,
+
+            defaultValues: {
+                'text-input': 'foo'
+            },
+
+            show: function () {
+
+                $(this).slideDown();
+            },
+
+            hide: function (deleteElement) {
+                var params = [this];
+                $(this).slideUp(deleteElement);
+
+
+
+            }
+        });
+
+        //this.save = function () {
+        //    if (!_$incidentInformationForm.valid()) {
+        //        return;
+        //    }
+
+        //    var incident = _$incidentInformationForm.serializeFormToObject();
+
+        //    _modalManager.setBusy(true);
+        //    _incidentsService.createOrEdit(
+        //        incident
+        //    ).done(function () {
+        //        abp.notify.info(app.localize('SavedSuccessfully'));
+        //        _modalManager.close();
+        //        abp.event.trigger('app.createOrEditIncidentModalSaved');
+        //    }).always(function () {
+        //        _modalManager.setBusy(false);
+        //    });
+        //};
+
+        $("#IncidentInformationsForm").submit(function (e) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            debugger;
+            if (!_$correctiveActionInformationForm.valid()) {
+                return;
+            }
+
+          
+            abp.ui.setBusy();
+
+            let Form = new FormData($('form[name=IncidentInformationsForm]')[0]);
+
+            dropzones.forEach(dropzone => {
+                let { paramName } = dropzone.options
+                dropzone.files.forEach((file, i) => {
+                    debugger;
+
+                    Form.append(paramName + '[' + i + ']', file)
+                })
+            })
+
+
+            $.ajax({
+                method: 'POST',
+                url: abp.appPath + "App/Incidents/AddFile",
+                datatype: 'Json',
+                data: Form,
+                processData: false,
+                contentType: false,
+
+            }).done(function () {
+                debugger;
+
+                abp.notify.info(app.localize('SavedSuccessfully'));
+                window.location = "/App/CorrectiveActions";
+            }).always(function () {
+                abp.ui.clearBusy();
+            });
+
+      
+            return false;
+        });
+
     };
+
 })(jQuery);

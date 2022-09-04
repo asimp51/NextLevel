@@ -7,6 +7,7 @@ namespace GRC.Improvement.Dtos
     public class ImprovementProjectDto : EntityDto
     {
 		public string Title { get; set; }
+		public  string ProjectCode { get; set; }
 
 		public string FilePath { get; set; }
 

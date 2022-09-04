@@ -19,126 +19,130 @@ using Microsoft.EntityFrameworkCore;
 namespace GRC.Inspection
 {
 	[AbpAuthorize(AppPermissions.Pages_BodyParts)]
-    public class BodyPartsAppService : GRCAppServiceBase, IBodyPartsAppService
-    {
-		 private readonly IRepository<BodyPart> _bodyPartRepository;
-		 private readonly IBodyPartsExcelExporter _bodyPartsExcelExporter;
-		 
+	public class BodyPartsAppService : GRCAppServiceBase, IBodyPartsAppService
+	{
+		private readonly IRepository<BodyPart> _bodyPartRepository;
+		private readonly IBodyPartsExcelExporter _bodyPartsExcelExporter;
 
-		  public BodyPartsAppService(IRepository<BodyPart> bodyPartRepository, IBodyPartsExcelExporter bodyPartsExcelExporter ) 
-		  {
+
+		public BodyPartsAppService(IRepository<BodyPart> bodyPartRepository, IBodyPartsExcelExporter bodyPartsExcelExporter)
+		{
 			_bodyPartRepository = bodyPartRepository;
 			_bodyPartsExcelExporter = bodyPartsExcelExporter;
-			
-		  }
 
-		 public async Task<PagedResultDto<GetBodyPartForViewDto>> GetAll(GetAllBodyPartsInput input)
-         {
-			
+		}
+
+		public async Task<PagedResultDto<GetBodyPartForViewDto>> GetAll(GetAllBodyPartsInput input)
+		{
+
 			var filteredBodyParts = _bodyPartRepository.GetAll()
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.BodyName.Contains(input.Filter))
-						.WhereIf(!string.IsNullOrWhiteSpace(input.BodyNameFilter),  e => e.BodyName == input.BodyNameFilter);
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.BodyName.Contains(input.Filter))
+						.WhereIf(!string.IsNullOrWhiteSpace(input.BodyNameFilter), e => e.BodyName == input.BodyNameFilter);
 
 			var pagedAndFilteredBodyParts = filteredBodyParts
-                .OrderBy(input.Sorting ?? "id asc")
-                .PageBy(input);
+				.OrderBy(input.Sorting ?? "id asc")
+				.PageBy(input);
 
 			var bodyParts = from o in pagedAndFilteredBodyParts
-                         select new GetBodyPartForViewDto() {
-							BodyPart = new BodyPartDto
+							select new GetBodyPartForViewDto()
 							{
-                                BodyName = o.BodyName,
-                                Id = o.Id
-							}
-						};
+								BodyPart = new BodyPartDto
+								{
+									BodyName = o.BodyName,
+									Id = o.Id
+								}
+							};
 
-            var totalCount = await filteredBodyParts.CountAsync();
+			var totalCount = await filteredBodyParts.CountAsync();
 
-            return new PagedResultDto<GetBodyPartForViewDto>(
-                totalCount,
-                await bodyParts.ToListAsync()
-            );
-         }
-		 
-		 public async Task<GetBodyPartForViewDto> GetBodyPartForView(int id)
-         {
-            var bodyPart = await _bodyPartRepository.GetAsync(id);
+			return new PagedResultDto<GetBodyPartForViewDto>(
+				totalCount,
+				await bodyParts.ToListAsync()
+			);
+		}
 
-            var output = new GetBodyPartForViewDto { BodyPart = ObjectMapper.Map<BodyPartDto>(bodyPart) };
-			
-            return output;
-         }
-		 
-		 [AbpAuthorize(AppPermissions.Pages_BodyParts_Edit)]
-		 public async Task<GetBodyPartForEditOutput> GetBodyPartForEdit(EntityDto input)
-         {
-            var bodyPart = await _bodyPartRepository.FirstOrDefaultAsync(input.Id);
-           
-		    var output = new GetBodyPartForEditOutput {BodyPart = ObjectMapper.Map<CreateOrEditBodyPartDto>(bodyPart)};
-			
-            return output;
-         }
+		public async Task<GetBodyPartForViewDto> GetBodyPartForView(int id)
+		{
+			var bodyPart = await _bodyPartRepository.GetAsync(id);
 
-		 public async Task CreateOrEdit(CreateOrEditBodyPartDto input)
-         {
-            if(input.Id == null){
+			var output = new GetBodyPartForViewDto { BodyPart = ObjectMapper.Map<BodyPartDto>(bodyPart) };
+
+			return output;
+		}
+
+		[AbpAuthorize(AppPermissions.Pages_BodyParts_Edit)]
+		public async Task<GetBodyPartForEditOutput> GetBodyPartForEdit(EntityDto input)
+		{
+			var bodyPart = await _bodyPartRepository.FirstOrDefaultAsync(input.Id);
+
+			var output = new GetBodyPartForEditOutput { BodyPart = ObjectMapper.Map<CreateOrEditBodyPartDto>(bodyPart) };
+
+			return output;
+		}
+
+		public async Task CreateOrEdit(CreateOrEditBodyPartDto input)
+		{
+			if (input.Id == null)
+			{
 				await Create(input);
 			}
-			else{
+			else
+			{
 				await Update(input);
 			}
-         }
+		}
 
-		 [AbpAuthorize(AppPermissions.Pages_BodyParts_Create)]
-		 protected virtual async Task Create(CreateOrEditBodyPartDto input)
-         {
-            var bodyPart = ObjectMapper.Map<BodyPart>(input);
+		[AbpAuthorize(AppPermissions.Pages_BodyParts_Create)]
+		protected virtual async Task Create(CreateOrEditBodyPartDto input)
+		{
+			var bodyPart = ObjectMapper.Map<BodyPart>(input);
 
-			
+
 			if (AbpSession.TenantId != null)
 			{
-				bodyPart.TenantId = (int?) AbpSession.TenantId;
+				bodyPart.TenantId = (int?)AbpSession.TenantId;
 			}
-		
 
-            await _bodyPartRepository.InsertAsync(bodyPart);
-         }
 
-		 [AbpAuthorize(AppPermissions.Pages_BodyParts_Edit)]
-		 protected virtual async Task Update(CreateOrEditBodyPartDto input)
-         {
-            var bodyPart = await _bodyPartRepository.FirstOrDefaultAsync((int)input.Id);
-             ObjectMapper.Map(input, bodyPart);
-         }
+			await _bodyPartRepository.InsertAsync(bodyPart);
+		}
 
-		 [AbpAuthorize(AppPermissions.Pages_BodyParts_Delete)]
-         public async Task Delete(EntityDto input)
-         {
-            await _bodyPartRepository.DeleteAsync(input.Id);
-         } 
+		[AbpAuthorize(AppPermissions.Pages_BodyParts_Edit)]
+		protected virtual async Task Update(CreateOrEditBodyPartDto input)
+		{
+			var bodyPart = await _bodyPartRepository.FirstOrDefaultAsync((int)input.Id);
+			ObjectMapper.Map(input, bodyPart);
+		}
+
+		[AbpAuthorize(AppPermissions.Pages_BodyParts_Delete)]
+		public async Task Delete(EntityDto input)
+		{
+			await _bodyPartRepository.DeleteAsync(input.Id);
+		}
 
 		public async Task<FileDto> GetBodyPartsToExcel(GetAllBodyPartsForExcelInput input)
-         {
-			
+		{
+
 			var filteredBodyParts = _bodyPartRepository.GetAll()
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.BodyName.Contains(input.Filter))
-						.WhereIf(!string.IsNullOrWhiteSpace(input.BodyNameFilter),  e => e.BodyName == input.BodyNameFilter);
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.BodyName.Contains(input.Filter))
+						.WhereIf(!string.IsNullOrWhiteSpace(input.BodyNameFilter), e => e.BodyName == input.BodyNameFilter);
 
 			var query = (from o in filteredBodyParts
-                         select new GetBodyPartForViewDto() { 
-							BodyPart = new BodyPartDto
-							{
-                                BodyName = o.BodyName,
-                                Id = o.Id
-							}
+						 select new GetBodyPartForViewDto()
+						 {
+							 BodyPart = new BodyPartDto
+							 {
+								 BodyName = o.BodyName,
+								 Id = o.Id
+							 }
 						 });
 
 
-            var bodyPartListDtos = await query.ToListAsync();
+			var bodyPartListDtos = await query.ToListAsync();
 
-            return _bodyPartsExcelExporter.ExportToFile(bodyPartListDtos);
-         }
+			return _bodyPartsExcelExporter.ExportToFile(bodyPartListDtos);
+		}
 
 
-    }
+	}
 }

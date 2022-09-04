@@ -60,15 +60,15 @@
             },
             columnDefs: [
                 {
-                    width: 120,
-                    targets: 0,
+                    //  width: 120,
+                    targets: 2,
                     data: null,
                     orderable: false,
                     autoWidth: false,
                     defaultContent: '',
                     rowAction: {
-                        cssClass: 'btn btn-brand dropdown-toggle',
-                        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
+                        cssClass: '',
+                        text: '<i class="fal fa-ellipsis-v"></i> <span class="caret"></span>',
                         items: [
                             {
                                 text: app.localize('View'),
@@ -98,14 +98,14 @@
                     }
                 },
                 {
-                    targets: 1,
+                    targets: 0,
                     data: "ltAuditCriteria.auditCriteriaName",
                     name: "auditCriteriaName"
                 },
 
 
                 {
-                    targets: 2,
+                    targets: 1,
                     data: "ltAuditCriteria.ltAuditTypeId",
                     name: "ltAuditTypeId",
                     render: (data, type, row, meta) => {
@@ -156,7 +156,6 @@
         });
 
         function getLTAuditCriterias() {
-            debugger
             dataTable.ajax.reload();
         }
 
@@ -366,71 +365,71 @@
 
             ],
             columnDefs: [
-                {
-                    targets: 0,
-                    title: 'Actions',
-                    orderable: false,
-                    render: function (data, type, full, meta) {
-
-                        return `
-                            <a href='javascript:void(0);' class='btn btn-sm  btn-icon btn-inline-block mr-1 deletedata' title='Delete Record' data-id="${full.checklistDetail.id}">
-                                 <i class=\"fal fa-trash\"></i>
-                             </a>
-                            <a  class='btn btn-sm  btn-icon btn-inline-block mr-1 editdata' href='/App/ChecklistDetails/CreateOrEdit/${full.checklistDetail.id}' title='Edit'>
-                                 <i class=\"fal fa-edit\"></i>
-                            </a>
-                       
-                        <a class='btn btn-sm  btn-icon btn-inline-block mr-1  viewMinutes' href='javascript:void(0);' data-id="${full.checklistDetail.id}" title='View Checklist '><i class=\"fal fa-eye\"></i></a>
-                       
-                        `;
-
-                    }
-                },
-
                 //{
-                //    width: 120,
                 //    targets: 0,
-                //    data: null,
+                //    title: 'Actions',
                 //    orderable: false,
-                //    autoWidth: false,
-                //    defaultContent: '',
-                //    rowAction: {
-                //        cssClass: 'btn btn-brand dropdown-toggle',
-                //        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
-                //        items: [
-                //            {
-                //                text: app.localize('View'),
-                //                action: function (data) {
-                //                    window.location = "/App/ChecklistDetails/ViewChecklistDetail/" + data.record.checklistDetail.id;
-                //                }
-                //            },
-                //            {
-                //                text: app.localize('Edit'),
-                //                visible: function () {
-                //                    return _permissions.edit;
-                //                },
-                //                action: function (data) {
-                //                    window.location = "/App/ChecklistDetails/CreateOrEdit/" + data.record.checklistDetail.id;
-                //                }
-                //            },
-                //            {
-                //                text: app.localize('Delete'),
-                //                visible: function () {
-                //                    return _permissions.delete;
-                //                },
-                //                action: function (data) {
-                //                    deleteChecklistDetail(data.record.checklistDetail);
-                //                }
-                //            }]
+                //    render: function (data, type, full, meta) {
+
+                //        return `
+                //            <a href='javascript:void(0);' class='btn btn-sm  btn-icon btn-inline-block mr-1 deletedata' title='Delete Record' data-id="${full.checklistDetail.id}">
+                //                 <i class=\"fal fa-trash\"></i>
+                //             </a>
+                //            <a  class='btn btn-sm  btn-icon btn-inline-block mr-1 editdata' href='/App/ChecklistDetails/CreateOrEdit/${full.checklistDetail.id}' title='Edit'>
+                //                 <i class=\"fal fa-edit\"></i>
+                //            </a>
+
+                //        <a class='btn btn-sm  btn-icon btn-inline-block mr-1  viewMinutes' href='javascript:void(0);' data-id="${full.checklistDetail.id}" title='View Checklist '><i class=\"fal fa-eye\"></i></a>
+
+                //        `;
+
                 //    }
                 //},
+
                 {
-                    targets: 1,
+                    //  width: 120,
+                    targets: 2,
+                    data: null,
+                    orderable: false,
+                    autoWidth: false,
+                    defaultContent: '',
+                    rowAction: {
+                        cssClass: '',
+                        text: '<i class="fal fa-ellipsis-v"></i> <span class="caret"></span>',
+                        items: [
+                            {
+                                text: app.localize('View'),
+                                action: function (data) {
+                                    window.location = "/App/ChecklistDetails/CreateOrEdit/" + data.record.checklistDetail.id;
+                                }
+                            },
+                            {
+                                text: app.localize('Edit'),
+                                visible: function () {
+                                    return _permissions.edit;
+                                },
+                                action: function (data) {
+                                    window.location = "/App/ChecklistDetails/CreateOrEdit/" + data.record.checklistDetail.id;
+                                }
+                            },
+                            {
+                                text: app.localize('Delete'),
+                                visible: function () {
+                                    return _permissions.delete;
+                                },
+                                action: function (data) {
+                                    deleteChecklistDetail(data.record.checklistDetail.id);
+                                }
+                            }]
+                    }
+                },
+                {
+                    targets: 0,
                     data: "checklistDetail.checklistName",
                     name: "checklistName"
                 },
                 {
-                    targets: 2,
+                    targets: 1,
                     data: "checklistDetail.description",
                     name: "description"
                 }

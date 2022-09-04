@@ -1,171 +1,365 @@
 ﻿@using System.Globalization
 @using GRC.Authorization
-@using GRC.Web.Areas.App.Models.Incidents
+@using GRC.Web.Areas.App.Models.IncidentFiles
 @using GRC.Web.Areas.App.Models.Common.Modals
 
 @using GRC.Web.Areas.App.Startup
-@model CreateOrEditIncidentViewModel
+@model CreateOrEditIncidentFileViewModel
 
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("Incident")))
 
 <div class="modal-body">
 
-    <div class="kt-container  kt-container--fluid  kt-grid__item kt-grid__item--fluid">
-        <div class="kt-wizard-v4" id="kt_wizard_v4" data-ktwizard-state="between">
-            <!--begin: Form Wizard Nav -->
-            <div class="kt-wizard-v4__nav">
-                <!--doc: Remove "kt-wizard-v4__nav-items--clickable" class and also set 'clickableSteps: false' in the JS init to disable manually clicking step titles -->
-                <div class="kt-wizard-v4__nav-items kt-wizard-v4__nav-items--clickable">
-                    <div class="kt-wizard-v4__nav-item" data-ktwizard-type="step" data-ktwizard-state="current" style="display:none">
-                        <div class="kt-wizard-v4__nav-body">
-                            <div class="kt-wizard-v4__nav-number">
-                                1
-                            </div>
-                            <div class="kt-wizard-v4__nav-label">
-                                <div class="kt-wizard-v4__nav-label-title">
-                                    What Type Of Incident
-                                </div>
-                                <div class="kt-wizard-v4__nav-label-desc">
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="kt-wizard-v4__nav-item" data-ktwizard-type="step" data-ktwizard-state="pending" style="display:none">
-                        <div class="kt-wizard-v4__nav-body">
-                            <div class="kt-wizard-v4__nav-number">
-                                2
-                            </div>
-                            <div class="kt-wizard-v4__nav-label">
-                                <div class="kt-wizard-v4__nav-label-title">
-                                    Your Address
-                                </div>
-                                <div class="kt-wizard-v4__nav-label-desc">
-                                    Setup Your Address
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="kt-wizard-v4__nav-item" data-ktwizard-type="step" data-ktwizard-state="pending" style="display:none">
-                        <div class="kt-wizard-v4__nav-body">
-                            <div class="kt-wizard-v4__nav-number">
-                                3
-                            </div>
-                            <div class="kt-wizard-v4__nav-label">
-                                <div class="kt-wizard-v4__nav-label-title">
-                                    Make Payment
-                                </div>
-                                <div class="kt-wizard-v4__nav-label-desc">
-                                    Add Payment Options
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="kt-wizard-v4__nav-item" data-ktwizard-type="step" data-ktwizard-state="pending" style="display:none">
-                        <div class="kt-wizard-v4__nav-body">
-                            <div class="kt-wizard-v4__nav-number">
-                                4
-                            </div>
-                            <div class="kt-wizard-v4__nav-label">
-                                <div class="kt-wizard-v4__nav-label-title">
-                                    Completed
-                                </div>
-                                <div class="kt-wizard-v4__nav-label-desc">
-                                    Review and Submit
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-    <!--end: Form Wizard Nav -->
+    <div class="panel-container show">
+        <div class="panel-content">
 
-                <div class="kt-portlet">
-                    <div class="kt-portlet__body kt-portlet__body--fit">
-                        <div class="kt-grid">
-                            <div class="kt-grid__item kt-grid__item--fluid kt-wizard-v4__wrapper">
-                                <!--begin: Form Wizard Form-->
+            <ul class="nav nav-tabs" role="tablist">
+                <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#js_change_pill_justified-1">@L("PositionEvidence")</a></li>
+                <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_change_pill_justified-2">@L("PeopleEvidence")</a></li>
+                <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_change_pill_justified-3">@L("PartEvidence")</a></li>
+                <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_change_pill_justified-4">@L("PaperEvidence")</a></li>
+                <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_change_pill_justified-5">@L("IncidentCosting")</a></li>
+                <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_change_pill_justified-6">@L("RouteCauseAnalysis")</a></li>
 
-                                <form name="IncidentInformationsForm" class="kt-form" id="kt_form" novalidate="novalidate">
-                                    <!--begin: Form Wizard Step 1-->
-                                    <div class="kt-wizard-v4__content" data-ktwizard-type="step-content">
-                                        <div class="kt-heading kt-heading--md">What type of issue?</div>
-                                        <div class="kt-form__section kt-form__section--first">
-                                            <div class="kt-wizard-v4__form">
-                                                <div class="form-group">
-                                                    @Html.DropDownList("incidentCategoryId", new SelectList(Model.IncidentIncidentCategoryList, "Id", "DisplayName", (Model.IsEditMode ? Model.Incident.IncidentCategoryId.ToString() : "")), @L("SelectAIncidentCategory"), new { @class = "form-control", @required = "required" })
+            </ul>
+            <form id="IncidentInformationsForm" name="IncidentInformationsForm" method="post" role="form" novalidate class="form-validation" enctype="multipart/form-data" action="~/App/Incidents/AddFile">
+                <div class="tab-content py-3">
+                    <div class="tab-pane fade show active" id="js_change_pill_justified-1" role="tabpanel">
+                        <div class="row">
+
+                            <input type="hidden" name="incidentId" value="@Model.IncidentFile.IncidentId" />
+                            <input type="hidden" id="id" name="id" value="" />
+
+                            <div class="col-md-6">
+                                <div class="card border mb-g">
+
+                                    <div class="card-body">
+
+
+
+                                        @*<label class="form-label"> Upload evidence </label>*@
+
+                                        <div class="row">
+                                            <div class="col-md-12">
+                                                <textarea class="form-control" id="Incident_ObservationSituation" value="" name="observationSituation"></textarea>
+                                            </div>
+
+
+                                        </div>
+
+
+
+
+                                    </div>
+
+
+                                </div>
+                            </div>
+
+
+
+                            <div class="col-md-6">
+                                <div class="card border mb-g">
+
+                                    <div class="card-body">
+
+                                        @*<label class="form-label"> Upload evidence </label>*@
+
+                                        <div class="row">
+                                            <div class="col-md-12">
+                                                <div class="dropzoneI needsclick" id="myDropzone1">
+                                                    <div class="dz-message needsclick">
+                                                        <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
+                                                        <span class="text-uppercase">Drop files here or click to upload.</span>
+                                                        <br>
+                                                    </div>
                                                 </div>
-                                              
+                                            </div>
 
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <!--end: Form Wizard Step 1-->
-                                    <!--begin: Form Wizard Step 2-->
-                                    <div class="kt-wizard-v4__content" data-ktwizard-type="step-content" data-ktwizard-state="current">
-                                        <div class="kt-heading kt-heading--md">What happened?</div>
-                                        <div class="kt-form__section kt-form__section--first">
-                                            <div class="kt-wizard-v4__form">
-                                                <div class="form-group">
-                                                    <textarea type="text" class="form-control" name="Comments1"></textarea>
-                                                </div>
-                                               
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <!--end: Form Wizard Step 2-->
-                                    <!--begin: Form Wizard Step 3-->
-                                    <div class="kt-wizard-v4__content" data-ktwizard-type="step-content">
-                                        <div class="kt-heading kt-heading--md">What caused it?</div>
-                                        <div class="kt-form__section kt-form__section--first">
-                                            <div class="kt-wizard-v4__form">
-                                                
-                                                        <div class="form-group">
-                                                            <textarea type="text" class="form-control" name="Comments2"></textarea>
-                                                        </div>
-                                                  
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <!--end: Form Wizard Step 3-->
-                                    <!--begin: Form Wizard Step 4-->
-                                    <div class="kt-wizard-v4__content" data-ktwizard-type="step-content">
-                                        <div class="kt-heading kt-heading--md">What needs to be done?</div>
-                                        <div class="kt-form__section kt-form__section--first">
-                                            <div class="kt-wizard-v4__form">
-                                               
-                                                        <div class="form-group">
-                                                            <textarea type="text" class="form-control" name="Comments3"></textarea>
-                                                        </div>
-                                                   
-                                            </div>
+
                                         </div>
 
+
+
                                     </div>
-                                    <!--end: Form Wizard Step 4-->
-                                    <!--begin: Form Actions -->
-                                    <div class="kt-form__actions">
-                                        <button class="btn btn-secondary btn-md btn-tall btn-wide kt-font-bold kt-font-transform-u" data-ktwizard-type="action-prev">
-                                            Previous
-                                        </button>
-                                        <button class="btn btn-success btn-md btn-tall btn-wide kt-font-bold kt-font-transform-u" data-ktwizard-type="action-submit">
-                                            Submit
-                                        </button>
-                                        <button class="btn btn-brand btn-md btn-tall btn-wide kt-font-bold kt-font-transform-u" data-ktwizard-type="action-next">
-                                            Next Step
-                                        </button>
-                                    </div>
-                                    <!--end: Form Actions -->
-                                </form>
-                                <!--end: Form Wizard Form-->
+                                </div>
+
                             </div>
+
+
+
+                        </div>
+
+                    </div>
+                    <div class="tab-pane fade" id="js_change_pill_justified-2" role="tabpanel">
+                        <div class="row">
+
+
+                            <div class="col-md-6">
+                                <div class="card border mb-g">
+
+                                    <div class="card-body">
+
+
+
+                                        @*<label class="form-label">@L("PosEvidence")</label>*@
+
+                                        <div class="row">
+                                            <div class="col-md-12">
+                                                <div id="kt_repeater_1">
+                                                    @foreach (var itm in Model.IncidentInjury)
+                                                    {
+                                                        <div data-repeater-list="Repeated" class="repeat">
+
+
+
+                                                            <div data-repeater-item="">
+                                                                <div class="row mb-4">
+                                                                    <div class="col-lg-6 col-md-12 col-sm-12">
+                                                                        <div class="form-group">
+                                                                            @Html.DropDownList("userId", new SelectList(Model.IncidentUserList, "Id", "FullName", itm.UserId.ToString()), @L("SelectAUser"), new { @class = "form-control select2-employee" })
+                                                                        </div>
+
+
+
+
+                                                                    </div>
+                                                                    <div class="col-lg-6 col-md-12 col-sm-12">
+
+
+                                                                        <div class="form-group">
+                                                                            <input class="form-control" id="IncidentInjury_EmployeeName" value="" type="text" name="employeeName" />
+                                                                        </div>
+
+
+
+                                                                    </div>
+                                                                </div>
+
+
+                                                            </div>
+                                                        </div>
+                                                    }
+                                                    <div class="form-row">
+                                                        <div class="col-md-4 mb-3">
+                                                            <div data-repeater-create="" class="deletebutton btn btn-primary">
+                                                                <i class="la la-plus"></i>Add Another
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+
+
+
+                                            </div>
+
+
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="card border mb-g">
+
+                                    <div class="card-body">
+
+                                        <div class="row">
+                                            <div class="col-md-12">
+                                                <div class="dropzoneI needsclick" id="myDropzone2">
+                                                    <div class="dz-message needsclick">
+                                                        <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
+                                                        <span class="text-uppercase">Drop files here or click to upload.</span>
+                                                        <br>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+
+                                        </div>
+
+
+
+                                    </div>
+                                </div>
+
+                            </div>
+
+
+
                         </div>
                     </div>
+                      
+
+                    <div class="tab-pane fade" id="js_change_pill_justified-3" role="tabpanel">
+                        <div class="row">
+
+
+                            <div class="col-md-6">
+                                <div class="card border mb-g">
+
+                                    <div class="card-body">
+
+
+
+                                        @*<label class="form-label"> Upload evidence </label>*@
+
+                                        <div class="row">
+                                            <div class="col-md-12">
+                                                <textarea class="form-control" id="Incident_ObservationSituation" value="" name="observationSituation"></textarea>
+                                            </div>
+
+
+                                        </div>
+
+
+
+
+                                    </div>
+
+
+                                </div>
+                            </div>
+
+
+
+                            <div class="col-md-6">
+                                <div class="card border mb-g">
+
+                                    <div class="card-body">
+
+                                        @*<label class="form-label"> Upload evidence </label>*@
+
+                                        <div class="row">
+                                            <div class="col-md-12">
+                                                <div class="dropzoneI needsclick" id="myDropzone3">
+                                                    <div class="dz-message needsclick">
+                                                        <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
+                                                        <span class="text-uppercase">Drop files here or click to upload.</span>
+                                                        <br>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+
+                                        </div>
+
+
+
+                                    </div>
+                                </div>
+
+                            </div>
+
+
+
+                        </div>
+
+                    </div>
+                    <div class="tab-pane fade" id="js_change_pill_justified-4" role="tabpanel">
+                        <div class="row">
+
+
+                            <div class="col-md-6">
+                                <div class="card border mb-g">
+
+                                    <div class="card-body">
+
+
+
+                                        @*<label class="form-label"> Upload evidence </label>*@
+
+                                        <div class="row">
+                                            <div class="col-md-12">
+                                                <textarea class="form-control" id="Incident_ObservationSituation" value="" name="observationSituation"></textarea>
+                                            </div>
+
+
+                                        </div>
+
+
+
+
+                                    </div>
+
+
+                                </div>
+                            </div>
+
+
+
+                            <div class="col-md-6">
+                                <div class="card border mb-g">
+
+                                    <div class="card-body">
+
+                                        @*<label class="form-label"> Upload evidence </label>*@
+
+                                        <div class="row">
+                                            <div class="col-md-12">
+                                                <div class="dropzoneI needsclick" id="myDropzone4">
+                                                    <div class="dz-message needsclick">
+                                                        <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
+                                                        <span class="text-uppercase">Drop files here or click to upload.</span>
+                                                        <br>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+
+                                        </div>
+
+
+
+                                    </div>
+                                </div>
+
+                            </div>
+
+
+
+                        </div>
+
+                    </div>
+
+                    <div class="tab-pane fade" id="js_change_pill_justified-5" role="tabpanel">
+
+
+                    </div>
+
+                    <div class="tab-pane fade" id="js_change_pill_justified-6" role="tabpanel">
+                        <div class="form-row mb-3">
+                         
+                            <div class="col-md-3 mt-4 viewDiv" @(Model.FiveId != null ? ("style=display:block") : ("style=display:none"))>
+                                <div class="form-group">
+                                    <button type="button" id="@Model.FiveId" class="btn btn-sm btn-outline-primary waves-effect waves-themed viewRCA">
+                                        <i class="fal fa-eye mr-1"></i>Open
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="col-md-12">
+                                <button type="button" @(Model.FiveId != null ? ("style=display:block") : ("style=display:none")) class="btn btn-sm btn-outline-primary waves-effect waves-themed mb-3 downloadRCA">
+                                    <i class="fal fa-download mr-1"></i>Download
+                                </button>
+                                <div id="WhysTables">
+
+                                    </div>
+
+
+                            </div>
+                        </div>
+
+                    </div>
+
                 </div>
-            </div>
-
-
-
+            </form>
+        </div>
     </div>
+
 </div>
 
-@*@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")*@
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

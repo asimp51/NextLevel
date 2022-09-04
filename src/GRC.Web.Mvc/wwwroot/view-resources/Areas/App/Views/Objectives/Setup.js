@@ -1,8 +1,8 @@
 ﻿(function () {
     $(function () {
 
-        var _$projectTypesTable = $('#ProjectTypesTable');
-        var _projectTypesService = abp.services.app.projectTypes;
+        var _$objectiveLevelsTable = $('#ObjectiveLevelsTable');
+        var _objectiveLevelsService = abp.services.app.objectiveLevels;
 
         $('.date-picker').datetimepicker({
             locale: abp.localization.currentLanguage.name,
@@ -10,20 +10,20 @@
         });
 
         var _permissions = {
-            create: abp.auth.hasPermission('Pages.ProjectTypes.Create'),
-            edit: abp.auth.hasPermission('Pages.ProjectTypes.Edit'),
-            'delete': abp.auth.hasPermission('Pages.ProjectTypes.Delete')
+            create: abp.auth.hasPermission('Pages.ObjectiveLevels.Create'),
+            edit: abp.auth.hasPermission('Pages.ObjectiveLevels.Edit'),
+            'delete': abp.auth.hasPermission('Pages.ObjectiveLevels.Delete')
         };
 
         var _createOrEditModal = new app.ModalManager({
-            viewUrl: abp.appPath + 'App/ProjectTypes/CreateOrEditModal',
-            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ProjectTypes/_CreateOrEditModal.js',
-            modalClass: 'CreateOrEditProjectTypeModal'
+            viewUrl: abp.appPath + 'App/ObjectiveLevels/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ObjectiveLevels/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditObjectiveLevelModal'
         });
 
-        var _viewProjectTypeModal = new app.ModalManager({
-            viewUrl: abp.appPath + 'App/ProjectTypes/ViewprojectTypeModal',
-            modalClass: 'ViewProjectTypeModal'
+        var _viewObjectiveLevelModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/ObjectiveLevels/ViewobjectiveLevelModal',
+            modalClass: 'ViewObjectiveLevelModal'
         });
 
 
@@ -36,47 +36,45 @@
             return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
         }
 
-        var dataTable = _$projectTypesTable.DataTable({
+        var dataTable = _$objectiveLevelsTable.DataTable({
             paging: true,
             serverSide: true,
             processing: true,
             bFilter: false,
 
             listAction: {
-                ajaxFunction: _projectTypesService.getAll,
+                ajaxFunction: _objectiveLevelsService.getAll,
                 inputFilter: function () {
                     return {
-                        filter: $('#ProjectTypesTableFilter').val(),
-                        nameFilter: $('#NameFilterId').val(),
-                        iconFilter: $('#IconFilterId').val()
+                        filter: $('#ObjectiveLevelsTableFilter').val()
                     };
                 }
             },
             columnDefs: [
                 {
-                    width: 120,
-                    targets: 0,
+                    //  width: 120,
+                    targets: 1,
                     data: null,
                     orderable: false,
                     autoWidth: false,
                     defaultContent: '',
                     rowAction: {
-                        cssClass: 'btn btn-brand dropdown-toggle',
-                        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
+                        cssClass: '',
+                        text: '<i class="fal fa-ellipsis-v"></i> <span class="caret"></span>',
                         items: [
-                            {
-                                text: app.localize('View'),
-                                action: function (data) {
-                                    _viewProjectTypeModal.open({ id: data.record.projectType.id });
-                                }
-                            },
+                            //{
+                            //    text: app.localize('View'),
+                            //    action: function (data) {
+                            //        _viewObjectiveLevelModal.open({ id: data.record.objectiveLevel.id });
+                            //    }
+                            //},
                             {
                                 text: app.localize('Edit'),
                                 visible: function () {
                                     return _permissions.edit;
                                 },
                                 action: function (data) {
-                                    _createOrEditModal.open({ id: data.record.projectType.id });
+                                    _createOrEditModal.open({ id: data.record.objectiveLevel.id });
                                 }
                             },
                             {
@@ -85,38 +83,33 @@
                                     return _permissions.delete;
                                 },
                                 action: function (data) {
-                                    deleteProjectType(data.record.projectType);
+                                    deleteObjectiveLevel(data.record.objectiveLevel);
                                 }
                             }]
                     }
                 },
                 {
-                    targets: 1,
-                    data: "projectType.name",
-                    name: "name"
-                },
-                //{
-                //    targets: 2,
-                //    data: "projectType.icon",
-                //    name: "icon"
-                //}
+                    targets: 0,
+                    data: "objectiveLevel.levelName",
+                    name: "levelName"
+                }
             ]
         });
 
-        function getProjectTypes() {
+        function getObjectiveLevels() {
             dataTable.ajax.reload();
         }
 
-        function deleteProjectType(projectType) {
+        function deleteObjectiveLevel(objectiveLevel) {
             abp.message.confirm(
                 '',
                 app.localize('AreYouSure'),
                 function (isConfirmed) {
                     if (isConfirmed) {
-                        _projectTypesService.delete({
-                            id: projectType.id
+                        _objectiveLevelsService.delete({
+                            id: objectiveLevel.id
                         }).done(function () {
-                            getProjectTypes(true);
+                            getObjectiveLevels(true);
                             abp.notify.success(app.localize('SuccessfullyDeleted'));
                         });
                     }
@@ -136,46 +129,54 @@
             $('#AdvacedAuditFiltersArea').slideUp();
         });
 
-        $('#CreateNewProjectTypeButton').click(function () {
+        $('#CreateNewObjectiveLevelButton').click(function () {
             _createOrEditModal.open();
         });
 
         $('#ExportToExcelButton').click(function () {
-            _projectTypesService
-                .getProjectTypesToExcel({
-                    filter: $('#ProjectTypesTableFilter').val(),
-                    nameFilter: $('#NameFilterId').val(),
-                    iconFilter: $('#IconFilterId').val()
+            _objectiveLevelsService
+                .getObjectiveLevelsToExcel({
+                    filter: $('#ObjectiveLevelsTableFilter').val()
                 })
                 .done(function (result) {
                     app.downloadTempFile(result);
                 });
         });
 
-        abp.event.on('app.createOrEditProjectTypeModalSaved', function () {
-            getProjectTypes();
+        abp.event.on('app.createOrEditObjectiveLevelModalSaved', function () {
+            getObjectiveLevels();
         });
 
-        $('#GetProjectTypesButton').click(function (e) {
+        $('#GetObjectiveLevelsButton').click(function (e) {
             e.preventDefault();
-            getProjectTypes();
+            getObjectiveLevels();
         });
 
         $(document).keypress(function (e) {
             if (e.which === 13) {
-                getProjectTypes();
+                getObjectiveLevels();
             }
         });
 
+        //$('.js-thead-colors a').on('click', function () {
+        //    var theadColor = $(this).attr("data-bg");
+        //    console.log(theadColor);
+        //    $('#LTMeetingTypesTable thead').removeClassPrefix('bg-').addClass(theadColor);
+        //});
+
+        //$('.js-tbody-colors a').on('click', function () {
+        //    var theadColor = $(this).attr("data-bg");
+        //    console.log(theadColor);
+        //    $('#LTMeetingTypesTable').removeClassPrefix('bg-').addClass(theadColor);
+        //});
+
+
+        /////////////////////////////////////////////////////////////////////////////////////////////////
 
 
 
-        ///////////////////////////// Project Sub Type/////////////////////////////////
-
-
-
-        var _$projectSubTypesTable = $('#ProjectSubTypesTable');
-        var _projectSubTypesService = abp.services.app.projectSubTypes;
+        var _$corporateObjectivesTable = $('#CorporateObjectivesTable');
+        var _corporateObjectivesService = abp.services.app.corporateObjectives;
 
         $('.date-picker').datetimepicker({
             locale: abp.localization.currentLanguage.name,
@@ -183,20 +184,16 @@
         });
 
         var _permissions = {
-            create: abp.auth.hasPermission('Pages.ProjectSubTypes.Create'),
-            edit: abp.auth.hasPermission('Pages.ProjectSubTypes.Edit'),
-            'delete': abp.auth.hasPermission('Pages.ProjectSubTypes.Delete')
+            create: abp.auth.hasPermission('Pages.CorporateObjectives.Create'),
+            edit: abp.auth.hasPermission('Pages.CorporateObjectives.Edit'),
+            'delete': abp.auth.hasPermission('Pages.CorporateObjectives.Delete')
         };
 
-        var _createOrEditModal1 = new app.ModalManager({
-            viewUrl: abp.appPath + 'App/ProjectSubTypes/CreateOrEditModal',
-            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ProjectSubTypes/_CreateOrEditModal.js',
-            modalClass: 'CreateOrEditProjectSubTypeModal'
-        });
 
-        var _viewProjectSubTypeModal = new app.ModalManager({
-            viewUrl: abp.appPath + 'App/ProjectSubTypes/ViewprojectSubTypeModal',
-            modalClass: 'ViewProjectSubTypeModal'
+
+        var _viewCorporateObjectiveModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/CorporateObjectives/ViewcorporateObjectiveModal',
+            modalClass: 'ViewCorporateObjectiveModal'
         });
 
 
@@ -209,87 +206,102 @@
             return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
         }
 
-        var dataTable1 = _$projectSubTypesTable.DataTable({
+
+        var _createOrEditModalAg = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/CorporateObjectives/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/CorporateObjectives/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditCorporateObjectivesModal'
+        });
+
+
+        var dataTable1 = _$corporateObjectivesTable.DataTable({
             paging: true,
             serverSide: true,
             processing: true,
             bFilter: false,
 
             listAction: {
-                ajaxFunction: _projectSubTypesService.getAll,
+                ajaxFunction: _corporateObjectivesService.getAll,
                 inputFilter: function () {
                     return {
-                        filter: $('#ProjectSubTypesTableFilter').val(),
-                        nameFilter: $('#NameFilterId').val(),
-                        projectTypeNameFilter: $('#ProjectTypeNameFilterId').val()
+                        filter: $('#CorporateObjectivesTableFilter').val(),
+                        objectiveFilter: $('#ObjectiveFilterId').val()
                     };
                 }
             },
             columnDefs: [
                 {
                     width: 120,
-                    targets: 0,
+                    targets: 1,
                     data: null,
                     orderable: false,
                     autoWidth: false,
                     defaultContent: '',
-                    rowAction: {
-                        cssClass: 'btn btn-brand dropdown-toggle',
-                        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
-                        items: [
-                            {
-                                text: app.localize('View'),
-                                action: function (data) {
-                                    _viewProjectSubTypeModal.open({ id: data.record.projectSubType.id });
-                                }
-                            },
-                            {
-                                text: app.localize('Edit'),
-                                visible: function () {
-                                    return _permissions.edit;
-                                },
-                                action: function (data) {
-                                    _createOrEditModal.open({ id: data.record.projectSubType.id });
-                                }
-                            },
-                            {
-                                text: app.localize('Delete'),
-                                visible: function () {
-                                    return _permissions.delete;
-                                },
-                                action: function (data) {
-                                    deleteProjectSubType(data.record.projectSubType);
-                                }
-                            }]
-                    }
+                    //    rowAction: {
+                    //        cssClass: 'btn btn-brand dropdown-toggle',
+                    //        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
+                    //        items: [
+                    //            {
+                    //                text: app.localize('View'),
+                    //                action: function (data) {
+                    //                    window.location = "/App/CorporateObjectives/ViewCorporateObjective/" + data.record.corporateObjective.id;
+                    //                }
+                    //            },
+                    //            {
+                    //                text: app.localize('Edit'),
+                    //                visible: function () {
+                    //                    return _permissions.edit;
+                    //                },
+                    //                action: function (data) {
+                    //                    window.location = "/App/CorporateObjectives/CreateOrEdit/" + data.record.corporateObjective.id;
+                    //                }
+                    //            },
+                    //            {
+                    //                text: app.localize('Delete'),
+                    //                visible: function () {
+                    //                    return _permissions.delete;
+                    //                },
+                    //                action: function (data) {
+                    //                    deleteCorporateObjective(data.record.corporateObjective);
+                    //                }
+                    //            }]
+                    //    }
+                    render: function (data, type, full, meta) {
+                        return '\
+                	<div class="dropdown action-button">\
+                                           <ul class="dropdown-menu" x-placement="bottom-start" style ="position: absolute; will-change: transform; top: 0px; left: 0px; transform: translate3d(-5px, 28px, 0px);" >\
+                                       <li display="'+ _permissions.edit + '"><a id="' + full.corporateObjective.id + '" class="createob">' + app.localize('Edit') + '</a></li>\
+                                        </ul >\
+                                    <button class="btn btn-outline-success dropdown-toggle btn-sm waves-effect waves-themed btn-brand" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">\
+                                    <i class="fa fa-cog"></i> Actions <span class="caret"></span>\
+                                       </button></div >\
+                ';
+                    },
+
+
                 },
                 {
-                    targets: 1,
-                    data: "projectSubType.name",
-                    name: "name"
-                },
-                {
-                    targets: 2,
-                    data: "projectTypeName",
-                    name: "projectTypeFk.name"
+                    targets: 0,
+                    data: "corporateObjective.objective",
+                    name: "objective"
                 }
             ]
         });
 
-        function getProjectSubTypes() {
+        function getCorporateObjectives() {
             dataTable1.ajax.reload();
         }
 
-        function deleteProjectSubType(projectSubType) {
+        function deleteCorporateObjective(corporateObjective) {
             abp.message.confirm(
                 '',
                 app.localize('AreYouSure'),
                 function (isConfirmed) {
                     if (isConfirmed) {
-                        _projectSubTypesService.delete({
-                            id: projectSubType.id
+                        _corporateObjectivesService.delete({
+                            id: corporateObjective.id
                         }).done(function () {
-                            getProjectSubTypes(true);
+                            getCorporateObjectives(true);
                             abp.notify.success(app.localize('SuccessfullyDeleted'));
                         });
                     }
@@ -309,208 +321,60 @@
             $('#AdvacedAuditFiltersArea').slideUp();
         });
 
-        $('#CreateNewProjectSubTypeButton').click(function () {
-            _createOrEditModal1.open();
-        });
+
 
         $('#ExportToExcelButton').click(function () {
-            _projectSubTypesService
-                .getProjectSubTypesToExcel({
-                    filter: $('#ProjectSubTypesTableFilter').val(),
-                    nameFilter: $('#NameFilterId').val(),
-                    projectTypeNameFilter: $('#ProjectTypeNameFilterId').val()
+            _corporateObjectivesService
+                .getCorporateObjectivesToExcel({
+                    filter: $('#CorporateObjectivesTableFilter').val(),
+                    objectiveFilter: $('#ObjectiveFilterId').val()
                 })
                 .done(function (result) {
                     app.downloadTempFile(result);
                 });
         });
 
-        abp.event.on('app.createOrEditProjectSubTypeModalSaved', function () {
-            getProjectSubTypes();
+        abp.event.on('app.createOrEditCorporateObjectiveModalSaved', function () {
+            getCorporateObjectives();
         });
 
-        $('#GetProjectSubTypesButton').click(function (e) {
+        $('#GetCorporateObjectivesButton').click(function (e) {
             e.preventDefault();
-            getProjectSubTypes();
+            getCorporateObjectives();
         });
 
         $(document).keypress(function (e) {
             if (e.which === 13) {
-                getProjectSubTypes();
+                getCorporateObjectives();
             }
         });
 
 
 
-        ///////////////////////////// Goals ///////////////////////////////////////
-
-
-
-        var _$goalsTable = $('#GoalsTable');
-        var _goalsService = abp.services.app.goals;
-
-        $('.date-picker').datetimepicker({
-            locale: abp.localization.currentLanguage.name,
-            format: 'L'
-        });
-
-        var _permissions = {
-            create: abp.auth.hasPermission('Pages.Goals.Create'),
-            edit: abp.auth.hasPermission('Pages.Goals.Edit'),
-            'delete': abp.auth.hasPermission('Pages.Goals.Delete')
-        };
-
-        var _createOrEditModal2 = new app.ModalManager({
-            viewUrl: abp.appPath + 'App/Goals/CreateOrEditModal',
-            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Goals/_CreateOrEditModal.js',
-            modalClass: 'CreateOrEditGoalModal'
-        });
-
-        var _viewGoalModal = new app.ModalManager({
-            viewUrl: abp.appPath + 'App/Goals/ViewgoalModal',
-            modalClass: 'ViewGoalModal'
+        $(document).on("click", ".createob", function () {
+            debugger;
+            _createOrEditModalAg.open({ id: this.id });
         });
 
 
 
 
-        var getDateFilter = function (element) {
-            if (element.data("DateTimePicker").date() == null) {
-                return null;
-            }
-            return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
-        }
+        //$('.js-thead-colors a').on('click', function () {
+        //    var theadColor = $(this).attr("data-bg");
+        //    console.log(theadColor);
+        //    $('#MeetingAgendasTable thead').removeClassPrefix('bg-').addClass(theadColor);
+        //});
 
-        var dataTable2 = _$goalsTable.DataTable({
-            paging: true,
-            serverSide: true,
-            processing: true,
-            bFilter: false,
+        //('.js-tbody-colors a').on('click', function () {
+        //    var theadColor = $(this).attr("data-bg");
+        //    console.log(theadColor);
+        //    $('#MeetingAgendasTable').removeClassPrefix('bg-').addClass(theadColor);
+        //});
 
-            listAction: {
-                ajaxFunction: _goalsService.getAll,
-                inputFilter: function () {
-                    return {
-                        filter: $('#GoalsTableFilter').val(),
-                        nameFilter: $('#NameFilterId').val(),
-                        descriptionFilter: $('#DescriptionFilterId').val()
-                    };
-                }
-            },
-            columnDefs: [
-                {
-                    width: 120,
-                    targets: 0,
-                    data: null,
-                    orderable: false,
-                    autoWidth: false,
-                    defaultContent: '',
-                    rowAction: {
-                        cssClass: 'btn btn-brand dropdown-toggle',
-                        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
-                        items: [
-                            {
-                                text: app.localize('View'),
-                                action: function (data) {
-                                    _viewGoalModal.open({ id: data.record.goal.id });
-                                }
-                            },
-                            {
-                                text: app.localize('Edit'),
-                                visible: function () {
-                                    return _permissions.edit;
-                                },
-                                action: function (data) {
-                                    _createOrEditModal.open({ id: data.record.goal.id });
-                                }
-                            },
-                            {
-                                text: app.localize('Delete'),
-                                visible: function () {
-                                    return _permissions.delete;
-                                },
-                                action: function (data) {
-                                    deleteGoal(data.record.goal);
-                                }
-                            }]
-                    }
-                },
-                {
-                    targets: 1,
-                    data: "goal.name",
-                    name: "name"
-                },
-                {
-                    targets: 2,
-                    data: "goal.description",
-                    name: "description"
-                }
-            ]
-        });
 
-        function getGoals() {
-            dataTable2.ajax.reload();
-        }
 
-        function deleteGoal(goal) {
-            abp.message.confirm(
-                '',
-                app.localize('AreYouSure'),
-                function (isConfirmed) {
-                    if (isConfirmed) {
-                        _goalsService.delete({
-                            id: goal.id
-                        }).done(function () {
-                            getGoals(true);
-                            abp.notify.success(app.localize('SuccessfullyDeleted'));
-                        });
-                    }
-                }
-            );
-        }
 
-        $('#ShowAdvancedFiltersSpan').click(function () {
-            $('#ShowAdvancedFiltersSpan').hide();
-            $('#HideAdvancedFiltersSpan').show();
-            $('#AdvacedAuditFiltersArea').slideDown();
-        });
 
-        $('#HideAdvancedFiltersSpan').click(function () {
-            $('#HideAdvancedFiltersSpan').hide();
-            $('#ShowAdvancedFiltersSpan').show();
-            $('#AdvacedAuditFiltersArea').slideUp();
-        });
-
-        $('#CreateNewGoalButton').click(function () {
-            _createOrEditModal2.open();
-        });
-
-        $('#ExportToExcelButton').click(function () {
-            _goalsService
-                .getGoalsToExcel({
-                    filter: $('#GoalsTableFilter').val(),
-                    nameFilter: $('#NameFilterId').val(),
-                    descriptionFilter: $('#DescriptionFilterId').val()
-                })
-                .done(function (result) {
-                    app.downloadTempFile(result);
-                });
-        });
-
-        abp.event.on('app.createOrEditGoalModalSaved', function () {
-            getGoals();
-        });
-
-        $('#GetGoalsButton').click(function (e) {
-            e.preventDefault();
-            getGoals();
-        });
-
-        $(document).keypress(function (e) {
-            if (e.which === 13) {
-                getGoals();
-            }
-        });
 
 
 

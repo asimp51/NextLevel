@@ -14,8 +14,9 @@ namespace GRC.RiskManagement.Dtos
 		public virtual DateTime? NextRiskDate { get; set; }
 
 		public string Description { get; set; }
-		
-		
+		public string RiskCode { get; set; }
+
+
 		public int? RiskType { get; set; }
 		
 		

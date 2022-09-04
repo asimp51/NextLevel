@@ -133,7 +133,9 @@ namespace GRC.Improvement
                          select new GetImprovementProjectForViewDto() {
 							ImprovementProject = new ImprovementProjectDto
 							{
-                                Title = o.Title,
+								ProjectCode=o.ProjectCode,
+
+								Title = o.Title,
                                 FilePath = o.FilePath,
                                 Description = o.Description,
                                 Status = o.Status,

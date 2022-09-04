@@ -20,7 +20,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.CAR
 {
-	[AbpAuthorize(AppPermissions.Pages_CorrectiveActionFiles)]
     public class CorrectiveActionFilesAppService : GRCAppServiceBase, ICorrectiveActionFilesAppService
     {
 		 private readonly IRepository<CorrectiveActionFile> _correctiveActionFileRepository;
@@ -88,7 +87,6 @@ namespace GRC.CAR
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_CorrectiveActionFiles_Edit)]
 		 public async Task<GetCorrectiveActionFileForEditOutput> GetCorrectiveActionFileForEdit(EntityDto input)
          {
             var correctiveActionFile = await _correctiveActionFileRepository.FirstOrDefaultAsync(input.Id);
@@ -114,7 +112,6 @@ namespace GRC.CAR
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_CorrectiveActionFiles_Create)]
 		 protected virtual async Task Create(CreateOrEditCorrectiveActionFileDto input)
          {
             var correctiveActionFile = ObjectMapper.Map<CorrectiveActionFile>(input);
@@ -129,14 +126,12 @@ namespace GRC.CAR
             await _correctiveActionFileRepository.InsertAsync(correctiveActionFile);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_CorrectiveActionFiles_Edit)]
 		 protected virtual async Task Update(CreateOrEditCorrectiveActionFileDto input)
          {
             var correctiveActionFile = await _correctiveActionFileRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, correctiveActionFile);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_CorrectiveActionFiles_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _correctiveActionFileRepository.DeleteAsync(input.Id);

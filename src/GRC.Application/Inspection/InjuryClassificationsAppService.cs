@@ -18,7 +18,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.Inspection
 {
-	[AbpAuthorize(AppPermissions.Pages_InjuryClassifications)]
     public class InjuryClassificationsAppService : GRCAppServiceBase, IInjuryClassificationsAppService
     {
 		 private readonly IRepository<InjuryClassification> _injuryClassificationRepository;
@@ -71,7 +70,6 @@ namespace GRC.Inspection
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_InjuryClassifications_Edit)]
 		 public async Task<GetInjuryClassificationForEditOutput> GetInjuryClassificationForEdit(EntityDto input)
          {
             var injuryClassification = await _injuryClassificationRepository.FirstOrDefaultAsync(input.Id);
@@ -91,7 +89,6 @@ namespace GRC.Inspection
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_InjuryClassifications_Create)]
 		 protected virtual async Task Create(CreateOrEditInjuryClassificationDto input)
          {
             var injuryClassification = ObjectMapper.Map<InjuryClassification>(input);
@@ -106,14 +103,12 @@ namespace GRC.Inspection
             await _injuryClassificationRepository.InsertAsync(injuryClassification);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_InjuryClassifications_Edit)]
 		 protected virtual async Task Update(CreateOrEditInjuryClassificationDto input)
          {
             var injuryClassification = await _injuryClassificationRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, injuryClassification);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_InjuryClassifications_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _injuryClassificationRepository.DeleteAsync(input.Id);

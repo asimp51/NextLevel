@@ -19,9 +19,10 @@ namespace GRC.RiskManagement.Dtos
 
 		public DateTime? MaxDueDateFilter { get; set; }
 		public DateTime? MinDueDateFilter { get; set; }
+		public DateTime? CreationTime { get; set; }
 
 
-		 public string OrganizationUnitDisplayNameFilter { get; set; }
+		public string OrganizationUnitDisplayNameFilter { get; set; }
 
 		 
     }

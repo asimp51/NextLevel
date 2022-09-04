@@ -112,6 +112,12 @@
                             <div class="tab-pane fade active show" id="js_pill_border_icon-1" role="tabpanel" aria-labelledby="v-pills-home-tab">
                                 <div class="row mb-3">
                                     <div class="col-md-3">
+                                        <label class="form-label"> @L("CARCode")* </label>
+                                        <div class="form-group">
+                                            <input class="form-control form-control-sm" id="CorrectiveAction_CARCode" placeholder="CAR ID" required value="@Model.CorrectiveAction.CARCode" type="text" name="carCode" />
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
                                         <label class="form-label"> @L("NCSource")* </label>
                                         <div class="form-group">
                                             @Html.DropDownList("ncSourceId", new SelectList(Model.Source, "Value", "Text", (Model.IsEditMode ? Model.CorrectiveAction.NCSourceId.ToString() : "")), @L("SelectANCSource"), new { @class = "form-control select2-multiple js-hide-search", @required = "required" })

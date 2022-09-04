@@ -18,7 +18,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.Inspection
 {
-	[AbpAuthorize(AppPermissions.Pages_EventSubCategories)]
     public class EventSubCategoriesAppService : GRCAppServiceBase, IEventSubCategoriesAppService
     {
 		 private readonly IRepository<EventSubCategory> _eventSubCategoryRepository;
@@ -72,7 +71,6 @@ namespace GRC.Inspection
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_EventSubCategories_Edit)]
 		 public async Task<GetEventSubCategoryForEditOutput> GetEventSubCategoryForEdit(EntityDto input)
          {
             var eventSubCategory = await _eventSubCategoryRepository.FirstOrDefaultAsync(input.Id);
@@ -92,7 +90,6 @@ namespace GRC.Inspection
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_EventSubCategories_Create)]
 		 protected virtual async Task Create(CreateOrEditEventSubCategoryDto input)
          {
             var eventSubCategory = ObjectMapper.Map<EventSubCategory>(input);
@@ -107,14 +104,12 @@ namespace GRC.Inspection
             await _eventSubCategoryRepository.InsertAsync(eventSubCategory);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_EventSubCategories_Edit)]
 		 protected virtual async Task Update(CreateOrEditEventSubCategoryDto input)
          {
             var eventSubCategory = await _eventSubCategoryRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, eventSubCategory);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_EventSubCategories_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _eventSubCategoryRepository.DeleteAsync(input.Id);

@@ -228,7 +228,7 @@ namespace GRC.Web.Areas.App.Controllers
                         DocumentTypeId = getDocumentManagementForEditOutput1.DocumentManagement.DocumentTypeId,
                         DocumentVersion = getDocumentManagementForEditOutput1.DocumentManagement.DocumentVersion,
                         DocumentName = getDocumentManagementForEditOutput1.DocumentManagement.DocumentName,
-                        DepartmentId = getDocumentManagementForEditOutput1.DocumentManagement.DepartmentId,
+                        OrganizationUnitId = getDocumentManagementForEditOutput1.DocumentManagement.OrganizationUnitId,
                         DocumentCode = getDocumentManagementForEditOutput1.DocumentManagement.DocumentCode,
                         FileName = getDocumentManagementForEditOutput1.DocumentManagement.FileName,
                         FilePath = getDocumentManagementForEditOutput1.DocumentManagement.FilePath.Replace("Approved Documents", "Draft Documents"),
@@ -906,12 +906,12 @@ namespace GRC.Web.Areas.App.Controllers
                 getDocumentManagementForEditOutput = await _documentManagementsAppService.GetDocumentManagementForEdit(new EntityDto { Id = (int)id });
 
 
-                MemberedViewer = (from o in _documentViewRightRepository.GetAllList()
-                                  where o.DocumentManagementId == id
-                                  select o.UserId).ToList();
-                MemberedEditor = (from o in _documentChangeRightRepository.GetAllList()
-                                  where o.DocumentManagementId == id
-                                  select o.UserId).ToList();
+                //MemberedViewer = (from o in _documentViewRightRepository.GetAllList()
+                //                  where o.DocumentManagementId == id
+                //                  select o.UserId).ToList();
+                //MemberedEditor = (from o in _documentChangeRightRepository.GetAllList()
+                //                  where o.DocumentManagementId == id
+                //                  select o.UserId).ToList();
                 MemberedReviewer = (from o in _documentManagementReviewerRepository.GetAllList()
                                     where o.DocumentManagementId == id
                                     select o.ReviewerId).ToList();
@@ -941,9 +941,9 @@ namespace GRC.Web.Areas.App.Controllers
                 DocumentManagementDocumentCategoryList = await _documentManagementsAppService.GetAllDocumentCategoryForTableDropdown(),
                 DocumentManagementOrganizationUnitList = await _documentManagementsAppService.GetAllOrganizationUnitForTableDropdown(),
                 DocumentManagementUserList = await _documentManagementsAppService.UserListWithDepartment(),
-                MemberedEditor = MemberedEditor,
+             //   MemberedEditor = MemberedEditor,
                 MemberedReviewer = MemberedReviewer,
-                MemberedViewer = MemberedViewer,
+             //   MemberedViewer = MemberedViewer,
                 LoginUserName = Username
             };
 
@@ -1030,9 +1030,12 @@ namespace GRC.Web.Areas.App.Controllers
             {
                 Syncfusion.DocIO.DLS.WordDocument document = new Syncfusion.DocIO.DLS.WordDocument();
                 //Adds a section and a paragraph to the document
+                string html = "<?xml version='1.0' encoding='utf-8'?><!DOCTYPE html PUBLIC '-//W3C//DTD XHTML 1.1//EN'><html xmlns='http://www.w3.org/1999/xhtml'><head><meta http-equiv='Content-Type' content='application/xhtml+xml; charset=utf-8' /></head><body>" +
+                    obj.DocumentFreeStyle +
+                    "</body></html>";
                 document.EnsureMinimal();
                 //Appends text to the last paragraph of the document
-                document.LastParagraph.AppendText(obj.DocumentFreeStyle);
+                document.LastParagraph.AppendText(html);
                 MemoryStream stream = new MemoryStream();
                 //Saves the Word document to MemoryStream
                 document.Save(stream, Syncfusion.DocIO.FormatType.Docx);
@@ -1396,7 +1399,25 @@ namespace GRC.Web.Areas.App.Controllers
                 //// Add your code to get files from database
                 var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant, "DocumentManagement", getDocumentManagementForEditOutput.OrganizationUnitDisplayName, getDocumentManagementForEditOutput.DocumentCategoryDocumentCategoryName, saveSettings.FileName);
                 FileStream outputStream = new FileStream(dir, FileMode.Create);
-                workbook.SaveAs(outputStream);
+              Syncfusion.DocIO.DLS.WordDocument document = new Syncfusion.DocIO.DLS.WordDocument(outputStream, Syncfusion.DocIO.FormatType.Docx);
+            //Iterates into all the revisions in Word document
+            //for (int i = document.Revisions.Count - 1; i >= 0; i--)
+            //{
+            //    //Checks the author of current revision and accepts it.
+            //    if (document.Revisions[i].Author == getDocumentManagementForEditOutput.UserName)
+            //        document.Revisions[i].Accept();
+            //    //Resets to last item when accept the moving related revisions.
+            //    if (i > document.Revisions.Count - 1)
+            //        i = document.Revisions.Count;
+
+            //    if (document.Revisions[i].Author == getDocumentManagementForEditOutput.UserName)
+            //        document.Revisions[i].Reject();
+            //    //Resets to last item when reject the moving related revisions.
+            //    if (i > document.Revisions.Count - 1)
+            //        i = document.Revisions.Count;
+            //}
+
+            workbook.SaveAs(outputStream);
                 workbook.Close();
                 outputStream.Dispose();
                 

@@ -13,8 +13,8 @@ using Abp.Domain.Entities;
 namespace GRC.CAR
 {
 	[Table("CorrectiveActions")]
-    public class CorrectiveAction : FullAuditedEntity , IMayHaveTenant
-    {
+    public class CorrectiveAction : FullAuditedEntity , IMayHaveTenant, IMayHaveOrganizationUnit
+	{
 			public int? TenantId { get; set; }
 
 		public virtual string CARCode { get; set; }

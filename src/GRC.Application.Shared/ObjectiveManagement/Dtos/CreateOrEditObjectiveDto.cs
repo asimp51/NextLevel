@@ -12,8 +12,9 @@ namespace GRC.ObjectiveManagement.Dtos
     {
 
 		public string Description { get; set; }
-		
-		
+		public  string ObjectiveCode { get; set; }
+
+
 		public bool IsArchieve { get; set; }
 
 

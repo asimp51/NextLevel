@@ -16,8 +16,8 @@ namespace GRC.DocumentControl
 {
 	[Table("DocumentManagements")]
     [Audited]
-    public class DocumentManagement : FullAuditedEntity , IMayHaveTenant
-    {
+    public class DocumentManagement : FullAuditedEntity , IMayHaveTenant, IMayHaveOrganizationUnit
+	{
 			public int? TenantId { get; set; }
 			
 
@@ -70,10 +70,10 @@ namespace GRC.DocumentControl
         [ForeignKey("DocumentCategoryId")]
 		public DocumentCategory DocumentCategoryFk { get; set; }
 		
-		public virtual long? DepartmentId { get; set; }
+		public virtual long? OrganizationUnitId { get; set; }
 		
         [ForeignKey("DepartmentId")]
-		public OrganizationUnit DepartmentFk { get; set; }
+		public OrganizationUnit OrganizationUnitFk { get; set; }
 		
 		public virtual long? Author { get; set; }
 		

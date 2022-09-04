@@ -10,6 +10,10 @@ using GRC.Authorization.Roles;
 using GRC.MultiTenancy;
 using GRC.Authorization.Users;
 using GRC.RiskManagement;
+using GRC.InternalAudit;
+using GRC.QMS.InternalAudit.Question;
+using GRC.CAR;
+using GRC.Inspection;
 
 namespace GRC.EntityHistory
 {
@@ -27,6 +31,14 @@ namespace GRC.EntityHistory
             typeof(ApplicationComments),
             typeof(KeyResult),
             typeof(Todolist),
+            typeof(InternalAuditSchedule),
+            typeof(InternalAuditPlan),
+            typeof(InternalAuditActivity),
+            typeof(AuditFinding),
+            typeof(AuditQuestion),
+            typeof(CorrectiveAction),
+            typeof(Incident),
+            typeof(ManagementReview),
             typeof(OrganizationUnit), typeof(Role), typeof(Tenant)
         };
 
@@ -40,6 +52,14 @@ namespace GRC.EntityHistory
             typeof(ApplicationComments),
             typeof(KeyResult),
             typeof(Todolist),
+             typeof(InternalAuditSchedule),
+            typeof(InternalAuditPlan),
+            typeof(InternalAuditActivity),
+            typeof(AuditFinding),
+            typeof(AuditQuestion),
+            typeof(CorrectiveAction),
+            typeof(Incident),
+            typeof(ManagementReview),
             typeof(OrganizationUnit), typeof(Role),typeof(User)
         };
 

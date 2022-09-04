@@ -36,6 +36,8 @@ namespace GRC.Web.Areas.App.Models.Incidents
 		public string IncidentPreventionName { get; set;}
 
 		public List<dynamic> IncidentUserList { get; set; }
+		public List<IncidentUserLookupTableDto> IncidentUserReportList { get; set; }
+
 
 		public List<IncidentUserLookupTableDto> IncidentHarm = new List<IncidentUserLookupTableDto>
 {

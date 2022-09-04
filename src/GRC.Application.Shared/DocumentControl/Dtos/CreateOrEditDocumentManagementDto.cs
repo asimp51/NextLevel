@@ -38,8 +38,9 @@ namespace GRC.DocumentControl.Dtos
 
 
 		public DateTime? EffectiveDate { get; set; }
-		
-		
+
+		public DateTime? NextReviewDate { get; set; }
+
 		public int DocumentTemplateType { get; set; }
 		public virtual string Purpose { get; set; }
 		public virtual string AssociatedRecord { get; set; }
@@ -58,7 +59,7 @@ namespace GRC.DocumentControl.Dtos
 		public int? DocumentCategoryId { get; set; }
 		public string DocumentCategoryName { get; set; }
 
-		public long? DepartmentId { get; set; }
+		public long? OrganizationUnitId { get; set; }
 		public string DepartmentName { get; set; }
 
 		public long? Author { get; set; }

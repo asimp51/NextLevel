@@ -160,92 +160,123 @@
                 }
             },
             columnDefs: [
+                //{
+                //    targets: 8,
+                //    title: 'Actions',
+                //    orderable: false,
+                //    render: function (data, type, full, meta) {
+                //        var rev = full.documentReviewersName.split(',');
+                //        const toNumbers = rev.map((i) => Number(i));
+                //        //if ((toNumbers.indexOf(abp.session.userId) > -1)) {
+                //        //    alert("hello")
+                //        //}
+                //        if (full.documentManagement.isApproved == null && (($.inArray(abp.session.userId, toNumbers) != -1) || full.documentManagement.approver == abp.session.userId || full.documentManagement.author == abp.session.userId) && full.documentManagement.creatorUserId != abp.session.userId) {
+                //            return `
+
+                //            <a  class='btn btn-sm  btn-icon btn-inline-block mr-1 editdata' href='/App/DocumentManagements/CreateOrEdit/${full.documentManagement.id}' title='Go to Document'>
+                //                 <i class=\"fal fa-edit\"></i>
+                //            </a>
+
+
+                //        `;
+                //        }
+                //        else if (full.documentManagement.creatorUserId == abp.session.userId) {
+                //            return `
+                //            <a href='javascript:void(0);' class='btn btn-sm  btn-icon btn-inline-block mr-1 deletedata' title='Delete Record' data-id="${full.documentManagement.id}">
+                //                 <i class=\"fal fa-trash\"></i>
+                //             </a>
+                //            <a  class='btn btn-sm  btn-icon btn-inline-block mr-1 editdata' href='/App/DocumentManagements/CreateOrEdit/${full.documentManagement.id}' title='Go to Document'>
+                //                 <i class=\"fal fa-edit\"></i>
+                //            </a>
+
+
+                //        `;
+                //        }
+                //        else {
+                //            return "";
+                //        }
+                //    }
+                //},
                 {
+                    //   width: 120,
                     targets: 8,
-                    title: 'Actions',
+                    data: null,
                     orderable: false,
-                    render: function (data, type, full, meta) {
-                        var rev = full.documentReviewersName.split(',');
-                        const toNumbers = rev.map((i) => Number(i));
-                        //if ((toNumbers.indexOf(abp.session.userId) > -1)) {
-                        //    alert("hello")
-                        //}
-                        if (full.documentManagement.isApproved == null && (($.inArray(abp.session.userId, toNumbers) != -1) || full.documentManagement.approver == abp.session.userId || full.documentManagement.author == abp.session.userId) && full.documentManagement.creatorUserId != abp.session.userId) {
-                            return `
-                          
-                            <a  class='btn btn-sm  btn-icon btn-inline-block mr-1 editdata' href='/App/DocumentManagements/CreateOrEdit/${full.documentManagement.id}' title='Go to Document'>
-                                 <i class=\"fal fa-edit\"></i>
-                            </a>
-                        
-                       
-                        `;
-                        }
-                        else if (full.documentManagement.creatorUserId == abp.session.userId) {
-                            return `
-                            <a href='javascript:void(0);' class='btn btn-sm  btn-icon btn-inline-block mr-1 deletedata' title='Delete Record' data-id="${full.documentManagement.id}">
-                                 <i class=\"fal fa-trash\"></i>
-                             </a>
-                            <a  class='btn btn-sm  btn-icon btn-inline-block mr-1 editdata' href='/App/DocumentManagements/CreateOrEdit/${full.documentManagement.id}' title='Go to Document'>
-                                 <i class=\"fal fa-edit\"></i>
-                            </a>
-                        
-                       
-                        `;
-                        }
-                        else {
-                            return "";
-                        }
+                    autoWidth: false,
+                    defaultContent: '',
+                    rowAction: {
+                        cssClass: '',
+                        text: '<i class="fal fa-ellipsis-v"></i> <span class="caret"></span>',
+                        items: [
+
+                            {
+                                text: app.localize('Edit'),
+                                visible: function (full) {
+                                    debugger;
+                                    var rev = full.record.documentReviewersName.split(',');
+                                    const toNumbers = rev.map((i) => Number(i));
+                                    //if ((toNumbers.indexOf(abp.session.userId) > -1)) {
+                                    //    alert("hello")
+                                    //}
+                                    if (full.record.documentManagement.isApproved == null && (($.inArray(abp.session.userId, toNumbers) != -1) || full.record.documentManagement.approver == abp.session.userId || full.record.documentManagement.author == abp.session.userId) && full.record.documentManagement.creatorUserId != abp.session.userId) {
+                                        return true
+                                    }
+                                    else if (full.record.documentManagement.creatorUserId == abp.session.userId) {
+                                        return true
+                                    }
+                                    else {
+                                        return false;
+                                    }
+
+                                },
+
+                                action: function (data) {
+                                    {
+
+                                        window.location = "/App/DocumentManagements/CreateOrEdit/" + data.record.documentManagement.id;
+
+
+                                    }
+                                },
+                            },
+
+                            {
+                                text: app.localize('History'),
+                                visible: function () {
+                                    return entityHistoryIsEnabled();
+                                },
+                                action: function (data) {
+                                    _entityTypeHistoryModal.open({
+                                        entityTypeFullName: _entityTypeFullName,
+                                        entityId: data.record.documentManagement.id
+                                    });
+                                }
+                            },
+                            {
+                                text: app.localize('Delete'),
+                                visible: function (full) {
+                                    debugger;
+                                    var rev = full.record.documentReviewersName.split(',');
+                                    const toNumbers = rev.map((i) => Number(i));
+                                    //if ((toNumbers.indexOf(abp.session.userId) > -1)) {
+                                    //    alert("hello")
+                                    //}
+                                    if (full.record.documentManagement.isApproved == null && (($.inArray(abp.session.userId, toNumbers) != -1) || full.record.documentManagement.approver == abp.session.userId || full.record.documentManagement.author == abp.session.userId) && full.record.documentManagement.creatorUserId != abp.session.userId) {
+                                        return false
+                                    }
+                                    else if (full.record.documentManagement.creatorUserId == abp.session.userId) {
+                                        return true
+                                    }
+                                    else {
+                                        return false;
+                                    }
+                                },
+                                action: function (data) {
+                                    deleteDocumentManagement(data.record.documentManagement);
+                                }
+                            }]
                     }
                 },
-                //          {
-                //              width: 120,
-                //              targets: 6,
-                //              data: null,
-                //              orderable: false,
-                //              autoWidth: false,
-                //              defaultContent: '',
-                //              rowAction: {
-                //                  cssClass: 'btn btn-brand dropdown-toggle',
-                //                  text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
-                //                  items: [
-                //{
-                //                          text: app.localize('View'),
-                //                          action: function (data) {
-                //                              window.location="/App/DocumentManagements/ViewDocumentManagement/" + data.record.documentManagement.id;
-                //                          }
-                //                  },
-                //{
-                //                      text: app.localize('Edit'),
-                //                      visible: function () {
-                //                          return _permissions.edit;
-                //                      },
-                //                      action: function (data) {
-                //                      window.location="/App/DocumentManagements/CreateOrEdit/" + data.record.documentManagement.id;                                
-                //                      }
-                //                  },
-                //                  {
-                //                      text: app.localize('History'),
-                //                      visible: function () {
-                //                          return entityHistoryIsEnabled();
-                //                      },
-                //                      action: function (data) {
-                //                          _entityTypeHistoryModal.open({
-                //                              entityTypeFullName: _entityTypeFullName,
-                //                              entityId: data.record.documentManagement.id
-                //                          });
-                //                      }
-                //}, 
-                //{
-                //                      text: app.localize('Delete'),
-                //                      visible: function () {
-                //                          return _permissions.delete;
-                //                      },
-                //                      action: function (data) {
-                //                          deleteDocumentManagement(data.record.documentManagement);
-                //                      }
-                //                  }]
-                //              }
-                //          },
                 {
                     targets: 0,
                     data: "documentTypeDocumentTypeName",
@@ -270,7 +301,7 @@
                 },
                 {
                     targets: 4,
-                    data: "UserName2",
+                    data: "userName2",
                     render: function (userName, type, row, meta) {
                         var $container = $("<span/>");
                         var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.documentManagement.approver;

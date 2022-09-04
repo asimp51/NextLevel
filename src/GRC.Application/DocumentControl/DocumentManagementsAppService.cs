@@ -28,6 +28,7 @@ using GRC.StoreProcedure;
 using Abp.Authorization.Users;
 using GRC.Authorization.Roles;
 using GRC.MRM;
+using GRC.Authorization.Users.Dto;
 
 namespace GRC.DocumentControl
 {
@@ -82,7 +83,7 @@ namespace GRC.DocumentControl
 						.Include( e => e.DisposalMethodFk)
 						.Include( e => e.DocumentTypeFk)
 						.Include( e => e.DocumentCategoryFk)
-						.Include( e => e.DepartmentFk)
+						.Include( e => e.OrganizationUnitFk)
 						.Include( e => e.AuthorFk)
 						.Include( e => e.ApproverFk)
                         .Include(e=>e.DocumentManagementReviewers)
@@ -98,7 +99,7 @@ namespace GRC.DocumentControl
 						.WhereIf(!string.IsNullOrWhiteSpace(input.DisposalMethodDisposalMethodNameFilter), e => e.DisposalMethodFk != null && e.DisposalMethodFk.DisposalMethodName == input.DisposalMethodDisposalMethodNameFilter)
 						.WhereIf(input.DocumentTypeDocumentTypeNameFilter!=null, e =>  e.DocumentTypeId == input.DocumentTypeDocumentTypeNameFilter)
 						.WhereIf( input.DocumentCategoryDocumentCategoryNameFilter != null, e => e.DocumentCategoryId == input.DocumentCategoryDocumentCategoryNameFilter)
-						.WhereIf( input.OrganizationUnitDisplayNameFilter != null, e =>  e.DepartmentId == input.OrganizationUnitDisplayNameFilter)
+						.WhereIf( input.OrganizationUnitDisplayNameFilter != null, e =>  e.OrganizationUnitId == input.OrganizationUnitDisplayNameFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.AuthorFk != null && e.AuthorFk.Name == input.UserNameFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.UserName2Filter), e => e.ApproverFk != null && e.ApproverFk.Name == input.UserName2Filter)
                                                 .Where(c => c.IsApproved != true);
@@ -118,7 +119,7 @@ namespace GRC.DocumentControl
                          join o3 in _lookup_documentCategoryRepository.GetAll() on o.DocumentCategoryId equals o3.Id into j3
                          from s3 in j3.DefaultIfEmpty()
                          
-                         join o4 in _lookup_organizationUnitRepository.GetAll() on o.DepartmentId equals o4.Id into j4
+                         join o4 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o4.Id into j4
                          from s4 in j4.DefaultIfEmpty()
                          
                          join o5 in _lookup_userRepository.GetAll() on o.Author equals o5.Id into j5
@@ -131,8 +132,9 @@ namespace GRC.DocumentControl
                                       from s7 in j7.DefaultIfEmpty()
 
                                       let Reviewer = (from o7 in _documentManagementReviewerRepository.GetAll()
+                                                      join o51 in _lookup_userRepository.GetAll() on o7.ReviewerId equals o51.Id 
                                                       where o.Id == o7.DocumentManagementId
-                                                      select o7.ReviewerId).ToList()
+                                                      select o51).ToList()
                                       
 
                                       select new GetDocumentManagementForViewDto() {
@@ -164,8 +166,8 @@ namespace GRC.DocumentControl
                          	UserName2 = s6 == null || s6.FullName == null ? "" : s6.FullName.ToString(),
                             UserName3 = s7 == null || s7.FullName == null ? "" : s7.FullName.ToString(),
                             DocumentReviewersName = string.Join(",", Reviewer),
-                             ReviewerIds = (from u in _documentManagementReviewerRepository.GetAll() where u.DocumentManagementId == o.Id select u.ReviewerId).ToList()
-
+                             ReviewerIds = (from u in _documentManagementReviewerRepository.GetAll() where u.DocumentManagementId == o.Id select u.ReviewerId).ToList(),
+                              Reviewers=ObjectMapper.Map<List<UserListDto>>(Reviewer)
 
                                       };
 
@@ -186,7 +188,7 @@ namespace GRC.DocumentControl
                         .Include(e => e.DisposalMethodFk)
                         .Include(e => e.DocumentTypeFk)
                         .Include(e => e.DocumentCategoryFk)
-                        .Include(e => e.DepartmentFk)
+                        .Include(e => e.OrganizationUnitFk)
                         .Include(e => e.AuthorFk)
                         .Include(e => e.ApproverFk)
                         .Include(e=>e.DocumentViewRights)
@@ -222,7 +224,7 @@ namespace GRC.DocumentControl
                                       join o3 in _lookup_documentCategoryRepository.GetAll() on o.DocumentCategoryId equals o3.Id into j3
                                       from s3 in j3.DefaultIfEmpty()
 
-                                      join o4 in _lookup_organizationUnitRepository.GetAll() on o.DepartmentId equals o4.Id into j4
+                                      join o4 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o4.Id into j4
                                       from s4 in j4.DefaultIfEmpty()
 
                                       join o5 in _lookup_userRepository.GetAll() on o.Author equals o5.Id into j5
@@ -355,9 +357,9 @@ namespace GRC.DocumentControl
                 output.DocumentCategoryDocumentCategoryName = _lookupDocumentCategory?.DocumentCategoryName?.ToString();
             }
 
-		    if (output.DocumentManagement.DepartmentId != null)
+		    if (output.DocumentManagement.OrganizationUnitId != null)
             {
-                var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.DocumentManagement.DepartmentId);
+                var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.DocumentManagement.OrganizationUnitId);
                 output.OrganizationUnitDisplayName = _lookupOrganizationUnit?.DisplayName?.ToString();
             }
 
@@ -460,6 +462,8 @@ namespace GRC.DocumentControl
             documentManagement.IsApproved = true;
             documentManagement.ApprovalDate = DateTime.Now;
             documentManagement.EffectiveDate = input.EffectiveDate;
+            documentManagement.NextReviewDate = input.NextReviewDate;
+
             documentManagement.FilePath = "/wwwroot/Clients/" + tenant + "/Document Management/Approved Documents/" + getDocumentManagementForEditOutput.OrganizationUnitDisplayName + "/" + getDocumentManagementForEditOutput.DocumentTypeDocumentTypeName;
 
             await _documentManagementRepository.UpdateAsync(documentManagement);
@@ -538,35 +542,35 @@ namespace GRC.DocumentControl
                     await _documentManagementReviewerRepository.InsertAsync(Reviewer);
                 }
             }
-            if (input.ViewAndChangeRights != null)
-            { 
-                foreach (var itm in input.ViewAndChangeRights)
-                {
-                    DocumentChangeRight Changer = new DocumentChangeRight();
-                    Changer.DocumentManagementId = id;
-                    Changer.UserId = Convert.ToInt64(itm);
-                    if (AbpSession.TenantId != null)
-                    {
-                        Changer.TenantId = (int?)AbpSession.TenantId;
-                    }
-                    await _documentChangeRightRepository.InsertAsync(Changer);
-                }
-        }
-            if (input.ViewAndChangeRights != null)
-            {
-                foreach (var itm in input.viewRights)
-                {
-                    DocumentViewRight Viewer = new DocumentViewRight();
-                    Viewer.DocumentManagementId = id;
-                    Viewer.UserId = Convert.ToInt64(itm); ;
-                    if (AbpSession.TenantId != null)
-                    {
-                        Viewer.TenantId = (int?)AbpSession.TenantId;
-                    }
-                    await _documentViewRightRepository.InsertAsync(Viewer);
+        //    if (input.ViewAndChangeRights != null)
+        //    { 
+        //        foreach (var itm in input.ViewAndChangeRights)
+        //        {
+        //            DocumentChangeRight Changer = new DocumentChangeRight();
+        //            Changer.DocumentManagementId = id;
+        //            Changer.UserId = Convert.ToInt64(itm);
+        //            if (AbpSession.TenantId != null)
+        //            {
+        //                Changer.TenantId = (int?)AbpSession.TenantId;
+        //            }
+        //            await _documentChangeRightRepository.InsertAsync(Changer);
+        //        }
+        //}
+        //    if (input.viewRights != null)
+        //    {
+        //        foreach (var itm in input.viewRights)
+        //        {
+        //            DocumentViewRight Viewer = new DocumentViewRight();
+        //            Viewer.DocumentManagementId = id;
+        //            Viewer.UserId = Convert.ToInt64(itm); ;
+        //            if (AbpSession.TenantId != null)
+        //            {
+        //                Viewer.TenantId = (int?)AbpSession.TenantId;
+        //            }
+        //            await _documentViewRightRepository.InsertAsync(Viewer);
 
-                }
-            }
+        //        }
+        //    }
         }
 
 		 [AbpAuthorize(AppPermissions.Pages_DocumentManagements_Edit)]
@@ -622,7 +626,7 @@ namespace GRC.DocumentControl
 						.Include( e => e.DisposalMethodFk)
 						.Include( e => e.DocumentTypeFk)
 						.Include( e => e.DocumentCategoryFk)
-						.Include( e => e.DepartmentFk)
+						.Include( e => e.OrganizationUnitFk)
 						.Include( e => e.AuthorFk)
 						.Include( e => e.ApproverFk)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.DocumentName.Contains(input.Filter) || e.DocumentFreeStyle.Contains(input.Filter) || e.FilePath.Contains(input.Filter) || e.RecordLocation.Contains(input.Filter) || e.FolderPath.Contains(input.Filter))
@@ -637,7 +641,7 @@ namespace GRC.DocumentControl
 						.WhereIf(!string.IsNullOrWhiteSpace(input.DisposalMethodDisposalMethodNameFilter), e => e.DisposalMethodFk != null && e.DisposalMethodFk.DisposalMethodName == input.DisposalMethodDisposalMethodNameFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.DocumentTypeDocumentTypeNameFilter), e => e.DocumentTypeFk != null && e.DocumentTypeFk.DocumentTypeName == input.DocumentTypeDocumentTypeNameFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.DocumentCategoryDocumentCategoryNameFilter), e => e.DocumentCategoryFk != null && e.DocumentCategoryFk.DocumentCategoryName == input.DocumentCategoryDocumentCategoryNameFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.DepartmentFk != null && e.DepartmentFk.DisplayName == input.OrganizationUnitDisplayNameFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.AuthorFk != null && e.AuthorFk.Name == input.UserNameFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.UserName2Filter), e => e.ApproverFk != null && e.ApproverFk.Name == input.UserName2Filter);
 
@@ -651,7 +655,7 @@ namespace GRC.DocumentControl
                          join o3 in _lookup_documentCategoryRepository.GetAll() on o.DocumentCategoryId equals o3.Id into j3
                          from s3 in j3.DefaultIfEmpty()
                          
-                         join o4 in _lookup_organizationUnitRepository.GetAll() on o.DepartmentId equals o4.Id into j4
+                         join o4 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o4.Id into j4
                          from s4 in j4.DefaultIfEmpty()
                          
                          join o5 in _lookup_userRepository.GetAll() on o.Author equals o5.Id into j5

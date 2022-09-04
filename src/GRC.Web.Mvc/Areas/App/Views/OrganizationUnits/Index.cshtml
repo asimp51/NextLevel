@@ -74,17 +74,17 @@
                                             </ul>
                                             <div class="tab-content mt-3">
                                                 <div class="tab-pane active" id="MembersTab">
-                                                    @if (IsGranted(AppPermissions.Pages_Administration_OrganizationUnits_ManageMembers))
+                                                    @*@if (IsGranted(AppPermissions.Pages_Administration_OrganizationUnits_ManageMembers))
                                                     {
                                                         <button type="button" id="AddUserToOuButton" class="btn btn-sm btn-primary float-right mb-3" style="display: none">
                                                             <i class="la la-plus"></i> @L("AddMember")
                                                         </button>
-                                                    }
+                                                    }*@
                                                     <div id="OuMembersTable" style="display: none">
                                                         <table class="organization-members-table display table table-sm table-bordered table-hover table-striped w-100 dt-responsive nowrap">
                                                             <thead>
                                                                 <tr>
-                                                                    <th>@L("Delete")</th>
+                                                                    @*<th>@L("Delete")</th>*@
                                                                     <th>@L("UserName")</th>
                                                                     <th>@L("AddedTime")</th>
                                                                 </tr>

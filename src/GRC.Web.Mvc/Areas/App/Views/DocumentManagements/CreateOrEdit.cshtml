@@ -42,6 +42,7 @@ string fileExt = System.IO.Path.GetExtension(Model.DocumentManagement.FileName);
                                                     var documenteditorElement = document.getElementById("container");
                                                     documenteditorElement.style.height = "600px";
                                                     documenteditorElement.style.width = "100%";
+
                                                     documenteditor = documenteditorElement.ej2_instances[0].documentEditor;
                                                     //  documenteditorElement.ej2_instances[0].serviceUrl = abp.appPath + 'api/DocumentEditor/';
                                                     //var ajax = new ej.base.Ajax(abp.appPath + 'api/documenteditor/', 'Post', true);
@@ -534,8 +535,8 @@ string fileExt = System.IO.Path.GetExtension(Model.DocumentManagement.FileName);
             <ul class="nav nav-pills" role="tablist">
                 <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#js_pill_border_icon-1"><span class="mr-1">1. </span>@L("DOCUMENTINFORMATION")</a></li>
                 <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-2"><span class="mr-1">2. </span>@L("REVIEWAPPROVALWORKFLOW")</a></li>
-                <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-3"><span class="mr-1">3. </span>@L("RIGHTSADMINISTRATION")</a></li>
-                <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-7"><span class="mr-1">4. </span>@L("Document")</a></li>
+                @*<li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-3"><span class="mr-1">3. </span>@L("RIGHTSADMINISTRATION")</a></li>*@
+                <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-7"><span class="mr-1">3. </span>@L("Document")</a></li>
 
             </ul>
 
@@ -551,7 +552,7 @@ string fileExt = System.IO.Path.GetExtension(Model.DocumentManagement.FileName);
                                 <div class="form-group">
 
                                     <label class="form-label">@L("Department")*</label>
-                                    @Html.DropDownList("departmentId", new SelectList(Model.DocumentManagementOrganizationUnitList, "Id", "DisplayName", ((Model.IsEditMode || IsMOC) ? Model.DocumentManagement.DepartmentId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control", @required = "required" })
+                                    @Html.DropDownList("organizationUnitId", new SelectList(Model.DocumentManagementOrganizationUnitList, "Id", "DisplayName", ((Model.IsEditMode || IsMOC) ? Model.DocumentManagement.OrganizationUnitId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control", @required = "required" })
                                 </div>
                             </div>
                             <div class="col-md-3 mt-3">
@@ -625,12 +626,25 @@ string fileExt = System.IO.Path.GetExtension(Model.DocumentManagement.FileName);
 
                                     </select>
                                 </div>
-                            </div>
-                            <div class="col-md-3 mt-3">
+
                                 <div class="form-group">
 
                                     <label class="">@L("DocumentManagement_Approver")*</label>
-                                    @Html.DropDownList("approver", new SelectList(Model.DocumentManagementUserList, "Id", "FullName", (Model.IsEditMode ? Model.DocumentManagement.Approver.ToString() : ""),"Department"), @L("SelectAUser"), new { @class = "form-control", @required = "required" })
+                                    @Html.DropDownList("approver", new SelectList(Model.DocumentManagementUserList, "Id", "FullName", (Model.IsEditMode ? Model.DocumentManagement.Approver.ToString() : ""), "Department"), @L("SelectAUser"), new { @class = "form-control", @required = "required" })
+                                </div>
+
+                                <div class="form-group">
+
+                                    <label>@L("DocumentController")*</label>
+
+                                    @Html.DropDownList("author", new SelectList(Model.DocumentManagementControllerList, "Id", "DisplayName", (Model.IsEditMode ? Model.DocumentManagement.Author.ToString() : "")), @L("SelectAUser"), new { @class = "form-control", @required = "required" })
+                                </div>
+                            </div>
+                            @*<div class="col-md-3 mt-3">
+                                <div class="form-group">
+
+                                    <label class="">@L("DocumentManagement_Approver")*</label>
+                                    @Html.DropDownList("approver", new SelectList(Model.DocumentManagementUserList, "Id", "FullName", (Model.IsEditMode ? Model.DocumentManagement.Approver.ToString() : ""), "Department"), @L("SelectAUser"), new { @class = "form-control", @required = "required" })
                                 </div>
                             </div>
                             <div class="col-md-3 mt-3">
@@ -640,7 +654,7 @@ string fileExt = System.IO.Path.GetExtension(Model.DocumentManagement.FileName);
 
                                     @Html.DropDownList("author", new SelectList(Model.DocumentManagementControllerList, "Id", "DisplayName", (Model.IsEditMode ? Model.DocumentManagement.Author.ToString() : "")), @L("SelectAUser"), new { @class = "form-control", @required = "required" })
                                 </div>
-                            </div>
+                            </div>*@
 
 
 
@@ -1280,7 +1294,7 @@ string fileExt = System.IO.Path.GetExtension(Model.DocumentManagement.FileName);
 
                                                                 <div id='documenteditor_titlebar' class="e-de-ctn-title"></div>
                                                                 @*enableRtl=true locale='ar-AE'*@
-                                                                <ejs-documenteditorcontainer enableTrackChanges=true serviceUrl='/api/DocumentEditor/' id="container" enableToolbar=true height="590px"></ejs-documenteditorcontainer>
+                                                                <ejs-documenteditorcontainer  serviceUrl='/api/DocumentEditor/' id="container" showPropertiesPane="false"  height="590px"></ejs-documenteditorcontainer>
                                                             </div>
                                                         </div>
                                                     </div>
@@ -1380,7 +1394,7 @@ string fileExt = System.IO.Path.GetExtension(Model.DocumentManagement.FileName);
                                                             @*}*@
                                                             <div id='documenteditor_titlebar' class="e-de-ctn-title"></div>
                                                             @*enableRtl=true locale='ar-AE'*@
-                                                            <ejs-documenteditorcontainer enableTrackChanges=true serviceUrl='/api/DocumentEditor/' id="container" enableToolbar=true height="590px"></ejs-documenteditorcontainer>
+                                                            <ejs-documenteditorcontainer  serviceUrl='/api/DocumentEditor/' id="container" showPropertiesPane="false"  height="590px"></ejs-documenteditorcontainer>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -1436,7 +1450,7 @@ string fileExt = System.IO.Path.GetExtension(Model.DocumentManagement.FileName);
                                                             <div class="form-group">
 
                                                                 <label class="form-label">@L("Department")*</label>
-                                                                @Html.DropDownList("departmentId", new SelectList(Model.DocumentManagementOrganizationUnitList, "Id", "DisplayName", ((Model.IsEditMode || IsMOC) ? Model.DocumentManagement.DepartmentId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control", @required = "required" })
+                                                                @Html.DropDownList("organizationUnitId", new SelectList(Model.DocumentManagementOrganizationUnitList, "Id", "DisplayName", ((Model.IsEditMode || IsMOC) ? Model.DocumentManagement.OrganizationUnitId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control", @required = "required" })
                                                             </div>
                                                         </div>
                                                         <div class="col-md-6 mt-3">

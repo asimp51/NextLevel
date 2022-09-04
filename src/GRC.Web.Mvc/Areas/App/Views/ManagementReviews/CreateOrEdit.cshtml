@@ -66,7 +66,14 @@
                                 <input type="hidden" id="agendatitle" />
                                 <input type="hidden" id="agendaNoteId" />
                                 <input type="hidden" id="Signature" name="signature" value="@Model.ManagementReview.Signature" />
+                                <div class="form-row">
 
+                                    <div class="col-md-3 mb-3">
+                                        <label class="form-label" for="validationCustom01">@L("MRMCode") <span class="text-danger">*</span> </label>
+                                        <input type="text" class="form-control form-control-sm" name="mRMCode" id="mRMCode" value="@Model.ManagementReview.MRMCode" placeholder="@L("MRMCode")" required>
+                                       
+                                    </div>
+                                </div>
                                 <div class="form-row">
 
                                     <div class="col-md-6 mb-3">
@@ -155,8 +162,8 @@
                                                         var profileId = @flag.ProfilePictureId;
                                                         <option value="@flag.Id" selected="selected" title="@flag.ProfilePictureId">
                                                             @*<span>
-                                                            <img height="50" width="50" src="@Url.Action("GetProfilePictureByUser", "Profile", new { userId = @flag.Id })" alt="me" class="online" />
-                                                        </span>*@
+                                        <img height="50" width="50" src="@Url.Action("GetProfilePictureByUser", "Profile", new { userId = @flag.Id })" alt="me" class="online" />
+                                    </span>*@
                                                             @flag.FullName
                                                         </option>
                                                     }
@@ -164,8 +171,8 @@
                                                     {
                                                         <option value="@flag.Id" title="@flag.ProfilePictureId">
                                                             @*<span>
-                                                            <img height="50" width="50" src="@Url.Action("GetProfilePictureByUser", "Profile", new { userId = @flag.Id })" alt="me" class="online" />
-                                                        </span>*@
+                                        <img height="50" width="50" src="@Url.Action("GetProfilePictureByUser", "Profile", new { userId = @flag.Id })" alt="me" class="online" />
+                                    </span>*@
                                                             @flag.FullName
                                                         </option>
 
@@ -187,8 +194,8 @@
                                                         {
                                                             <option value="@flag.Id" selected="selected" title="@flag.ProfilePictureId">
                                                                 @*<span>
-                                                                <img height="50" width="50" src="@Url.Action("GetProfilePictureByUser", "Profile", new { userId = @flag.Id })" alt="me" class="online" />
-                                                            </span>*@
+                                            <img height="50" width="50" src="@Url.Action("GetProfilePictureByUser", "Profile", new { userId = @flag.Id })" alt="me" class="online" />
+                                        </span>*@
                                                                 @flag.FullName
                                                             </option>
                                                         }
@@ -198,8 +205,8 @@
                                                             {
                                                                 <option value="@flag.Id" title="@flag.ProfilePictureId">
                                                                     @*<span>
-                                                                    <img height="50" width="50" src="@Url.Action("GetProfilePictureByUser", "Profile", new { userId = @flag.Id })" alt="me" class="online" />
-                                                                </span>*@
+                                                <img height="50" width="50" src="@Url.Action("GetProfilePictureByUser", "Profile", new { userId = @flag.Id })" alt="me" class="online" />
+                                            </span>*@
                                                                     @flag.FullName
                                                                 </option>
                                                             }
@@ -210,11 +217,11 @@
                                                 }
                                             </select>
                                             @*<div class="col-lg-2">
-                                            <div class="progress vertical bottom">
-                                                <div class="progress-bar bg-color-teal" data-transitiongoal="@Model.ManagementReview.Progress" aria-valuenow="@Model.ManagementReview.Progress" style="height: @Model.ManagementReview.Progress%;">@Model.ManagementReview.Progress%</div>
-                                            </div>
+                        <div class="progress vertical bottom">
+                            <div class="progress-bar bg-color-teal" data-transitiongoal="@Model.ManagementReview.Progress" aria-valuenow="@Model.ManagementReview.Progress" style="height: @Model.ManagementReview.Progress%;">@Model.ManagementReview.Progress%</div>
+                        </div>
 
-                                        </div>*@
+                    </div>*@
                                         }
 
 
@@ -238,7 +245,7 @@
                                 @*<div class="panel-content float-right">
 
 
-                            </div>*@
+        </div>*@
                             </div>
                             <div class="">
                                 @if (!Model.ManagementReview.IsCompleted && Model.IsEditMode)

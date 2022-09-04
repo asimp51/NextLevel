@@ -42,6 +42,8 @@
     <Compile Remove="Migrations\20220508134214_Regenerated_LinkedObjective8464.Designer.cs" />
     <Compile Remove="Migrations\20220522195256_addprogressinDm.cs" />
     <Compile Remove="Migrations\20220522195256_addprogressinDm.Designer.cs" />
+    <Compile Remove="Migrations\20220830075131_changeDMDeptToOUFK.cs" />
+    <Compile Remove="Migrations\20220830075131_changeDMDeptToOUFK.Designer.cs" />
   </ItemGroup>
   
   <ItemGroup>

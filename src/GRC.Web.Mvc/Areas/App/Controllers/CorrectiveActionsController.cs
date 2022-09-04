@@ -565,7 +565,7 @@ namespace GRC.Web.Areas.App.Controllers
         public string FileExtention { get; set; }
         public int? Status { get; set; }
 
-        public int? FileSize { get; set; }
+        public decimal? FileSize { get; set; }
 
     }
 }

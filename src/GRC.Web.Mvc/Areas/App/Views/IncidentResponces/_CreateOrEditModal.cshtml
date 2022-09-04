@@ -11,14 +11,15 @@
             <form name="IncidentResponceInformationsForm" role="form" novalidate class="form-validation">
                 @if (Model.IncidentResponce != null)
                 {
-                <input type="hidden" name="id" value="@Model.IncidentResponce.Id" />
+                    <input type="hidden" name="id" value="@Model.IncidentResponce.Id" />
                 }
                 <input type="hidden" name="incidentId" value="@Model.IncidentResponce.IncidentId" />
+                <input id="FiveId" value="@Model.IncidentResponce.FiveId" type="hidden" name="fiveId" />
 
                 @*<div class="form-group">
-                    <label for="assignedToId">@L("User")</label>
-                    @Html.DropDownList("assignedToId", new SelectList(Model.IncidentResponceUserList,"Id","DisplayName", (Model.IncidentResponce == null ? "" : Model.IncidentResponce.AssignedToId.ToString())),@L("SelectAUser"), new { @class = "form-control"   })
-                </div>*@
+            <label for="assignedToId">@L("User")</label>
+            @Html.DropDownList("assignedToId", new SelectList(Model.IncidentResponceUserList,"Id","DisplayName", (Model.IncidentResponce == null ? "" : Model.IncidentResponce.AssignedToId.ToString())),@L("SelectAUser"), new { @class = "form-control"   })
+        </div>*@
 
                 <div class="row">
                     <div class="col-md-12">
@@ -26,11 +27,11 @@
                             <label class="form-label" for="IncidentResponce_Reportable">@L("Reportable")</label>
                             <div class="frame-wrap">
                                 <div class="custom-control custom-radio custom-control-inline">
-                                    <input type="radio" class="custom-control-input" id="IncidentResponce_Reportable1" name="reportable">
+                                    <input type="radio" class="custom-control-input" id="IncidentResponce_Reportable1" name="reportable" value="1">
                                     <label class="custom-control-label" for="IncidentResponce_Reportable1">@L("Yes")</label>
                                 </div>
                                 <div class="custom-control custom-radio custom-control-inline">
-                                    <input type="radio" class="custom-control-input" id="IncidentResponce_Reportable2" name="reportable">
+                                    <input type="radio" class="custom-control-input" id="IncidentResponce_Reportable2" name="reportable" value="2">
                                     <label class="custom-control-label" for="IncidentResponce_Reportable2">@L("No")</label>
                                 </div>
 
@@ -114,8 +115,8 @@
                 </div>
 
                 @*<div class="panel-tag">
-                    Add an optional header and/or footer within a card.
-                </div>*@
+            Add an optional header and/or footer within a card.
+        </div>*@
 
                 <div class="row">
                     <div class="col-md-12">
@@ -123,11 +124,11 @@
                             <label class="form-label" for="IncidentResponce_DirectCause">@L("DirectCause")</label>
                             <div class="frame-wrap">
                                 <div class="custom-control custom-radio custom-control-inline">
-                                    <input type="radio" class="custom-control-input" id="IncidentResponce_DirectCause1" name="directCause">
+                                    <input type="radio" class="custom-control-input" id="IncidentResponce_DirectCause1" name="directCause" value="1">
                                     <label class="custom-control-label" for="IncidentResponce_DirectCause1">@L("Yes")</label>
                                 </div>
                                 <div class="custom-control custom-radio custom-control-inline">
-                                    <input type="radio" class="custom-control-input" id="IncidentResponce_DirectCause2" name="directCause">
+                                    <input type="radio" class="custom-control-input" id="IncidentResponce_DirectCause2" name="directCause" value="2">
                                     <label class="custom-control-label" for="IncidentResponce_DirectCause2">@L("No")</label>
                                 </div>
 
@@ -143,11 +144,11 @@
                             <label class="form-label" for="IncidentResponce_RCA">@L("RCA")</label>
                             <div class="frame-wrap">
                                 <div class="custom-control custom-radio custom-control-inline">
-                                    <input type="radio" class="custom-control-input" id="IncidentResponce_RCA1" name="rca">
+                                    <input type="radio" class="custom-control-input" id="IncidentResponce_RCA1" name="rca" value="1">
                                     <label class="custom-control-label" for="IncidentResponce_RCA1">@L("Yes")</label>
                                 </div>
                                 <div class="custom-control custom-radio custom-control-inline">
-                                    <input type="radio" class="custom-control-input" id="IncidentResponce_RCA2" name="rca">
+                                    <input type="radio" class="custom-control-input" id="IncidentResponce_RCA2" name="rca" value="2">
                                     <label class="custom-control-label" for="IncidentResponce_RCA2">@L("No")</label>
                                 </div>
 
@@ -176,11 +177,11 @@
                             <label class="form-label" for="IncidentResponce_IncidentCostId">@L("IncidentCostId")</label>
                             <div class="frame-wrap">
                                 <div class="custom-control custom-radio custom-control-inline">
-                                    <input type="radio" class="custom-control-input" id="IncidentResponce_IncidentCostId1" name="incidentCostId">
+                                    <input type="radio" class="custom-control-input" id="IncidentResponce_IncidentCostId1" name="incidentCostId" value="1">
                                     <label class="custom-control-label" for="IncidentResponce_IncidentCostId1">@L("Yes")</label>
                                 </div>
                                 <div class="custom-control custom-radio custom-control-inline">
-                                    <input type="radio" class="custom-control-input" id="IncidentResponce_IncidentCostId2" name="incidentCostId">
+                                    <input type="radio" class="custom-control-input" id="IncidentResponce_IncidentCostId2" name="incidentCostId" value="2">
                                     <label class="custom-control-label" for="IncidentResponce_IncidentCostId2">@L("No")</label>
                                 </div>
 
@@ -197,11 +198,11 @@
                             <label class="form-label" for="IncidentResponce_InvestigationRequired">@L("InvestigationRequired")</label>
                             <div class="frame-wrap">
                                 <div class="custom-control custom-radio custom-control-inline">
-                                    <input type="radio" class="custom-control-input" id="IncidentResponce_InvestigationRequired1" name="investigationRequired">
+                                    <input type="radio" class="custom-control-input" id="IncidentResponce_InvestigationRequired1" name="investigationRequired" value="1">
                                     <label class="custom-control-label" for="IncidentResponce_InvestigationRequired1">@L("Yes")</label>
                                 </div>
                                 <div class="custom-control custom-radio custom-control-inline">
-                                    <input type="radio" class="custom-control-input" id="IncidentResponce_InvestigationRequired2" name="investigationRequired">
+                                    <input type="radio" class="custom-control-input" id="IncidentResponce_InvestigationRequired2" name="investigationRequired" value="2">
                                     <label class="custom-control-label" for="IncidentResponce_InvestigationRequired2">@L("No")</label>
                                 </div>
 
@@ -212,7 +213,7 @@
                 </div>
 
                 <div class="row">
-                   
+
 
                     <div class="col-md-6">
                         <label for="IncidentResponce_WhoNoified">@L("WhoNoified")</label>
@@ -226,13 +227,13 @@
 
                 </div>
                 @*<div class="form-group">
-                   
-                </div>*@
+
+        </div>*@
 
                 @*<div class="form-group">
-                    <label for="IncidentResponce_IncidentCalculatorId">@L("IncidentCalculatorId")</label>
-                    <input class="form-control m-input" id="IncidentResponce_IncidentCalculatorId" value="@Model.IncidentResponce.IncidentCalculatorId?.ToString(CultureInfo.InvariantCulture)" type="number" name="incidentCalculatorId" />
-                </div>*@
+            <label for="IncidentResponce_IncidentCalculatorId">@L("IncidentCalculatorId")</label>
+            <input class="form-control m-input" id="IncidentResponce_IncidentCalculatorId" value="@Model.IncidentResponce.IncidentCalculatorId?.ToString(CultureInfo.InvariantCulture)" type="number" name="incidentCalculatorId" />
+        </div>*@
 
 
             </form>

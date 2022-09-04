@@ -12,8 +12,8 @@ using System.Collections.Generic;
 namespace GRC.ObjectiveManagement
 {
 	[Table("Objectives")]
-    public class Objective : FullAuditedEntity , IMayHaveTenant
-    {
+    public class Objective : FullAuditedEntity , IMayHaveTenant, IMayHaveOrganizationUnit
+	{
 			public int? TenantId { get; set; }
 		public virtual string ObjectiveCode { get; set; }
 

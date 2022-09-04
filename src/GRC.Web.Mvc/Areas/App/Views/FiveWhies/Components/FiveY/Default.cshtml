@@ -30,13 +30,13 @@
                         <div data-repeater-item="">
                             <input type="hidden" id="WhyId" name="WhyId" value="@itm.Id" />
                             <div class="form-row">
-                                <div class="col-md-8 mb-3">
+                                <div class="col-md-12 mb-3">
                                     <div class="form-group">
                                         <div class="input-group">
                                             <div class="input-group-prepend">
                                                 <span class="input-group-text bg-transparent border-right-0 py-1 px-3">
                                                     <span class="icon-stack fs-xxl">
-                                                        <i class="base-7 icon-stack-3x color-primary-500"></i>
+                                                        <i class="base-5 icon-stack-3x color-primary-500"></i>
                                                         <span id="increment" name="increment" class="icon-stack-1x text-white">@i</span>
                                                     </span>
                                                 </span>
@@ -48,7 +48,7 @@
                                                     <strong><i class="fal fa-trash-alt"></i></strong>
                                                 </a>
                                                 <a class="btn btn-outline-default waves-effect waves-themed addWhy" href="#" id="@itm.Id-@itm.ParentId">
-                                                    @L("WhyThisHappend")
+                                                    @L("Why")
                                                 </a>
 
 
@@ -70,13 +70,13 @@
                     <div data-repeater-item="">
                         <input type="hidden" id="WhyId" name="WhyId" />
                         <div class="form-row">
-                            <div class="col-md-8 mb-3">
+                            <div class="col-md-12 mb-3">
                                 <div class="form-group">
                                     <div class="input-group">
                                         <div class="input-group-prepend">
                                             <span class="input-group-text bg-transparent border-right-0 py-1 px-3">
                                                 <span class="icon-stack fs-xxl">
-                                                    <i class="base-7 icon-stack-3x color-primary-500"></i>
+                                                    <i class="base-5 icon-stack-3x color-primary-500"></i>
                                                     <span id="increment" name="increment" class="icon-stack-1x text-white">1</span>
                                                 </span>
                                             </span>
@@ -87,7 +87,7 @@
                                                 <strong><i class="fal fa-trash-alt"></i></strong>
                                             </a>
                                             <a class="btn btn-outline-default waves-effect waves-themed addNote" style="display:none" href="#" id="">
-                                                <i class="fal fa-sticky-note"></i>                                             @L("WhyThisHappend")
+                                                <i class="fal fa-sticky-note"></i>                                             @L("Why")
 
                                             </a>
 
@@ -126,13 +126,13 @@
                 <div data-repeater-item="">
                     <input type="hidden" id="WhyId" name="WhyId" />
                     <div class="form-row">
-                        <div class="col-md-8 mb-3">
+                        <div class="col-md-12 mb-3">
                             <div class="form-group">
                                 <div class="input-group">
                                     <div class="input-group-prepend">
                                         <span class="input-group-text bg-transparent border-right-0 py-1 px-3">
                                             <span class="icon-stack fs-xxl">
-                                                <i class="base-7 icon-stack-3x color-primary-500"></i>
+                                                <i class="base-5 icon-stack-3x color-primary-500"></i>
                                                 <span id="increment" name="increment" class="icon-stack-1x text-white">1</span>
                                             </span>
                                         </span>
@@ -143,7 +143,7 @@
                                             <strong><i class="fal fa-trash-alt"></i></strong>
                                         </a>
                                         <a class="btn btn-outline-default waves-effect waves-themed addNote" style="display:none" href="#" id="">
-                                            <i class="fal fa-sticky-note"></i>                                             @L("WhyThisHappend")
+                                            <i class="fal fa-sticky-note"></i>                                             @L("Why")
 
                                         </a>
 
@@ -177,7 +177,7 @@ else
 
             <div data-repeater-list="Repeated" class="repeat">
 
-                <label class="form-label" for="MeetingAgenda_MeetingAgenda">@L("Cause")</label>
+                <label class="form-label" for="MeetingAgenda_MeetingAgenda">@L("PrimaryCause")</label>
 
                 @if (Fivey.Count > 0)
 
@@ -194,7 +194,7 @@ else
                                             <div class="input-group-prepend">
                                                 <span class="input-group-text bg-transparent border-right-0 py-1 px-3">
                                                     <span class="icon-stack fs-xxl">
-                                                        <i class="base-7 icon-stack-3x color-primary-500"></i>
+                                                        <i class="base-5 icon-stack-3x color-primary-500"></i>
                                                         <span id="increment" name="increment" class="icon-stack-1x text-white">@i</span>
                                                     </span>
                                                 </span>
@@ -234,7 +234,7 @@ else
                                         <div class="input-group-prepend">
                                             <span class="input-group-text bg-transparent border-right-0 py-1 px-3">
                                                 <span class="icon-stack fs-xxl">
-                                                    <i class="base-7 icon-stack-3x color-primary-500"></i>
+                                                    <i class="base-5 icon-stack-3x color-primary-500"></i>
                                                     <span id="increment" name="increment" class="icon-stack-1x text-white">1</span>
                                                 </span>
                                             </span>
@@ -279,7 +279,7 @@ else
             <div data-repeater-list="Repeated" class="repeat">
 
 
-                <label class="form-label" for="MeetingAgenda_MeetingAgenda">@L("Cause")</label>
+                <label class="form-label" for="MeetingAgenda_MeetingAgenda">@L("PrimaryCause")</label>
 
                 <div data-repeater-item="">
                     <input type="hidden" id="WhyId" name="WhyId" />
@@ -290,7 +290,7 @@ else
                                     <div class="input-group-prepend">
                                         <span class="input-group-text bg-transparent border-right-0 py-1 px-3">
                                             <span class="icon-stack fs-xxl">
-                                                <i class="base-7 icon-stack-3x color-primary-500"></i>
+                                                <i class="base-5 icon-stack-3x color-primary-500"></i>
                                                 <span id="increment" name="increment" class="icon-stack-1x text-white">1</span>
                                             </span>
                                         </span>

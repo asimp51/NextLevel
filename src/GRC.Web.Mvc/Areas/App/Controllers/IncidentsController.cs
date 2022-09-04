@@ -16,6 +16,8 @@ using Microsoft.Extensions.Hosting;
 using System.IO;
 using Abp.Runtime.Session;
 using System.Linq;
+using Abp.Domain.Repositories;
+using GRC.Web.Areas.App.Models.IncidentFiles;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -28,14 +30,20 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly TenantManager _tenantManager;
         private readonly IHostEnvironment _env;
         private readonly IIncidentFilesAppService _incidentFilesAppService;
+        private readonly IRepository<IncidentFile> _incidentFileRepository;
+        private readonly IRepository<IncidentInjury> _incidentInjuryRepository;
+        private readonly IRepository<IncidentResponce> _incidentResponceRepository;
 
-        public IncidentsController(IIncidentFilesAppService incidentFilesAppService,TenantManager tenantManager, UserManager userManager, IHostEnvironment env, IIncidentsAppService incidentsAppService)
+        public IncidentsController(IRepository<IncidentResponce> incidentResponceRepository,IRepository<IncidentInjury> incidentInjuryRepository,IRepository<IncidentFile> incidentFileRepository,IIncidentFilesAppService incidentFilesAppService,TenantManager tenantManager, UserManager userManager, IHostEnvironment env, IIncidentsAppService incidentsAppService)
         {
             _incidentsAppService = incidentsAppService;
             _env = env;
             _userManager = userManager;
             _tenantManager = tenantManager;
             _incidentFilesAppService = incidentFilesAppService;
+            _incidentFileRepository = incidentFileRepository;
+            _incidentInjuryRepository = incidentInjuryRepository;
+            _incidentResponceRepository = incidentResponceRepository;
         }
 
         public ActionResult Index()
@@ -205,6 +213,98 @@ namespace GRC.Web.Areas.App.Controllers
             return Json(true);
         }
 
+
+        //public async Task<ActionResult> AddReportFile(List<CreateOrEditIncidentFileDto> obj)
+        //{
+
+
+        //    ///////////////////   Non AjaxBased      /////////////////
+        //    //var uniqueFileName = GetUniqueFileName(items.FileUpload.FileName);
+        //    //var dir = Path.Combine(_env.ContentRootPath, "Images");
+        //    //if (!Directory.Exists(dir))
+        //    //{
+        //    //    Directory.CreateDirectory(dir);
+        //    //}
+        //    //var filePath = Path.Combine(dir, uniqueFileName);
+        //    //await items.FileUpload.CopyToAsync(new FileStream(filePath, FileMode.Create));
+
+
+
+
+        //    ////////////////////// AjaxBased ///////////////////////////////
+        //    var Username = _userManager.FindByIdAsync(AbpSession.GetUserId().ToString()).Result.FullName;
+
+        //    string tenant = "Next Level";
+
+        //    if (AbpSession.TenantId != null)
+        //    {
+        //        tenant = _tenantManager.GetByIdAsync(AbpSession.GetTenantId()).Result.TenancyName;
+        //    }
+
+        //    string filePath = string.Empty;
+        //    string DirPath = "/Clients/" + tenant + "/Incident/" + obj.in + "/";
+        //    string DirPathWithFileName = string.Empty;
+        //    string fileName = string.Empty;
+        //    string fileExt = string.Empty;
+        //    var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant, "Incident\\" + id);
+
+        //    if (Request.Form.Files.Count > 0)
+        //    {
+        //        CreateOrEditIncidentFileDto IncidentFile = new CreateOrEditIncidentFileDto();
+        //        IncidentFile.IncidentId = (int)id;
+        //        // IncidentFile.StatusName = obj.StatusName;
+        //        IncidentFile.Status = obj.Status;
+
+        //        var file = Request.Form.Files.First();
+        //        var uniqueFileName = GetUniqueFileName(file.FileName);
+
+        //        IncidentFile.FilePath = DirPath + uniqueFileName;
+        //        DirPathWithFileName = Path.Combine(DirPath, uniqueFileName);
+        //        IncidentFile.FileName = Path.GetFileName(DirPathWithFileName);
+        //        IncidentFile.FileExtension = Path.GetExtension(DirPathWithFileName);
+        //        if (!Directory.Exists(dir))
+        //        {
+        //            Directory.CreateDirectory(dir);
+        //        }
+        //        filePath = Path.Combine(dir, uniqueFileName);
+        //        //  fileName = Path.GetFileNameWithoutExtension(file.FileName);
+        //        //  fileExt = Path.GetExtension(file.FileName);
+        //        await file.CopyToAsync(new FileStream(filePath, FileMode.Create));
+        //        IncidentFile.FileSize = (int)new System.IO.FileInfo(filePath).Length;
+
+        //        await _incidentFilesAppService.CreateOrEdit(IncidentFile);
+        //    }
+
+        //    return Json(true);
+        //}
+
+        public ActionResult GetAttachments(int? id)
+        {
+            var data = (from caf in _incidentFileRepository.GetAll()
+                        where caf.IncidentId == id
+                        select caf).ToList();
+            //Get the images list from repository
+            var attachmentsList = new List<AttachmentsModel>();
+            foreach (var itm in data)
+            {
+                attachmentsList.Add(new AttachmentsModel
+                {
+                    AttachmentID = itm.Id,
+                    FileName = itm.FileName,
+                    FileSize = itm.FileSize,
+                    FileExtention = itm.FileExtension,
+                    FilePath = itm.FilePath,
+                    Status = itm.Status
+                });
+
+            }
+
+
+
+            return Json(attachmentsList);
+        }
+
+
         private string GetUniqueFileName(string fileName)
         {
             fileName = Path.GetFileName(fileName);
@@ -250,6 +350,42 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         }
 
+        public async Task<PartialViewResult> CreateOrEditModal(int? id)
+        {
+            var incidentInjury = ObjectMapper.Map<List<IncidentInjuryDto>>((from ii in _incidentInjuryRepository.GetAll()
+                                                                   where ii.IncidentId == id
+                                                                   select ii).ToList());
+            var FiveId = (from ir in _incidentResponceRepository.GetAll()
+                          where ir.IncidentId == id
+                          select ir.FiveId).FirstOrDefault();
+            GetIncidentFileForEditOutput getIncidentFileForEditOutput;
+
+            if (id.HasValue)
+            {
+                getIncidentFileForEditOutput = await _incidentFilesAppService.GetIncidentFileForEdit(new EntityDto { Id = (int)id });
+            }
+            else
+            {
+                getIncidentFileForEditOutput = new GetIncidentFileForEditOutput
+                {
+                    IncidentFile = new CreateOrEditIncidentFileDto()
+                };
+            }
+
+            var viewModel = new CreateOrEditIncidentFileViewModel()
+            {
+                IncidentFile = getIncidentFileForEditOutput.IncidentFile,
+                IncidentIncidentName = getIncidentFileForEditOutput.IncidentIncidentName,
+                IncidentFileIncidentList = await _incidentFilesAppService.GetAllIncidentForTableDropdown(),
+                IncidentInjury = incidentInjury,
+                FiveId= FiveId,
+                IncidentUserList = await _incidentsAppService.UserListWithDepartment(),
+            };
+
+
+
+            return PartialView("CreateModal", viewModel);
+        }
 
     }
 }

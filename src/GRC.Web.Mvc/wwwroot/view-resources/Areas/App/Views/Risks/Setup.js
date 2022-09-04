@@ -54,22 +54,22 @@
             },
             columnDefs: [
                 {
-                    width: 120,
-                    targets: 0,
+                    //  width: 120,
+                    targets: 1,
                     data: null,
                     orderable: false,
                     autoWidth: false,
                     defaultContent: '',
                     rowAction: {
-                        cssClass: 'btn btn-brand dropdown-toggle',
-                        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
+                        cssClass: '',
+                        text: '<i class="fal fa-ellipsis-v"></i> <span class="caret"></span>',
                         items: [
-                            {
-                                text: app.localize('View'),
-                                action: function (data) {
-                                    _viewRiskTypeModal.open({ id: data.record.riskType.id });
-                                }
-                            },
+                            //{
+                            //    text: app.localize('View'),
+                            //    action: function (data) {
+                            //        _viewRiskTypeModal.open({ id: data.record.riskType.id });
+                            //    }
+                            //},
                             {
                                 text: app.localize('Edit'),
                                 visible: function () {
@@ -91,7 +91,7 @@
                     }
                 },
                 {
-                    targets: 1,
+                    targets: 0,
                     data: "riskType.title",
                     name: "title"
                 },
@@ -223,22 +223,23 @@
             },
             columnDefs: [
                 {
-                    width: 120,
-                    targets: 0,
+                    // width: 120,
+                    targets: 1,
+
                     data: null,
                     orderable: false,
                     autoWidth: false,
                     defaultContent: '',
                     rowAction: {
-                        cssClass: 'btn btn-brand dropdown-toggle',
-                        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
+                        cssClass: '',
+                        text: '<i class="fal fa-ellipsis-v"></i> <span class="caret"></span>',
                         items: [
-                            {
-                                text: app.localize('View'),
-                                action: function (data) {
-                                    _viewRiskImpactModal.open({ id: data.record.riskImpact.id });
-                                }
-                            },
+                            //{
+                            //    text: app.localize('View'),
+                            //    action: function (data) {
+                            //        _viewRiskImpactModal.open({ id: data.record.riskImpact.id });
+                            //    }
+                            //},
                             {
                                 text: app.localize('Edit'),
                                 visible: function () {
@@ -260,7 +261,7 @@
                     }
                 },
                 {
-                    targets: 1,
+                    targets: 0,
                     data: "riskImpact.title",
                     name: "title"
                 },

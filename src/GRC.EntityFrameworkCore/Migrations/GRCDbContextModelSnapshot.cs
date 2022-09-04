@@ -1862,6 +1862,9 @@ namespace GRC.Migrations
                         .HasColumnType("nvarchar(256)")
                         .HasMaxLength(256);
 
+                    b.Property<long?>("OrganizationUnitId")
+                        .HasColumnType("bigint");
+
                     b.Property<string>("Password")
                         .IsRequired()
                         .HasColumnType("nvarchar(128)")
@@ -1919,6 +1922,8 @@ namespace GRC.Migrations
                     b.HasIndex("DesignationId");
 
                     b.HasIndex("LastModifierUserId");
+
+                    b.HasIndex("OrganizationUnitId");
 
                     b.HasIndex("TenantId", "NormalizedEmailAddress");
 
@@ -2788,10 +2793,19 @@ namespace GRC.Migrations
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("datetime2");
 
+                    b.Property<int>("MasterRecordId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Message")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)")
                         .HasMaxLength(4096);
+
+                    b.Property<int>("ModuleId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ModuleName")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("ReadState")
                         .HasColumnType("int");
@@ -3210,6 +3224,9 @@ namespace GRC.Migrations
 
                     b.Property<DateTime?>("NextReviewDate")
                         .HasColumnType("datetime2");
+
+                    b.Property<long?>("OrganizationUnitId")
+                        .HasColumnType("bigint");
 
                     b.Property<string>("ProcessOwner")
                         .HasColumnType("nvarchar(max)");
@@ -6688,11 +6705,7 @@ namespace GRC.Migrations
 
                     b.HasIndex("IncidentAnalysisId");
 
-                    b.HasIndex("IncidentCategoryId");
-
                     b.HasIndex("IncidentPreventionId");
-
-                    b.HasIndex("IncidentSubCategoryId");
 
                     b.HasIndex("IncidentTreatmentId");
 
@@ -12456,6 +12469,9 @@ namespace GRC.Migrations
                     b.Property<string>("BaseRiskRatingName")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("Code")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("ContigencyPlan")
                         .HasColumnType("nvarchar(max)");
 
@@ -12473,6 +12489,9 @@ namespace GRC.Migrations
 
                     b.Property<string>("Description")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("DueDate")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("ExistingControls")
                         .HasColumnType("nvarchar(max)");
@@ -12540,6 +12559,9 @@ namespace GRC.Migrations
                     b.Property<int?>("RiskImpactId")
                         .HasColumnType("int");
 
+                    b.Property<long?>("RiskOwner")
+                        .HasColumnType("bigint");
+
                     b.Property<int?>("RiskTypeId")
                         .HasColumnType("int");
 
@@ -12556,6 +12578,8 @@ namespace GRC.Migrations
                     b.HasIndex("RiskActivityId");
 
                     b.HasIndex("RiskImpactId");
+
+                    b.HasIndex("RiskOwner");
 
                     b.HasIndex("RiskTypeId");
 
@@ -13152,6 +13176,10 @@ namespace GRC.Migrations
                     b.HasOne("GRC.Authorization.Users.User", "LastModifierUser")
                         .WithMany()
                         .HasForeignKey("LastModifierUserId");
+
+                    b.HasOne("Abp.Organizations.OrganizationUnit", "OrganizationUnitFK")
+                        .WithMany()
+                        .HasForeignKey("OrganizationUnitId");
                 });
 
             modelBuilder.Entity("GRC.CAR.CorrectiveAction", b =>
@@ -13343,7 +13371,7 @@ namespace GRC.Migrations
                         .WithMany()
                         .HasForeignKey("Author");
 
-                    b.HasOne("Abp.Organizations.OrganizationUnit", "DepartmentFk")
+                    b.HasOne("Abp.Organizations.OrganizationUnit", "OrganizationUnitFk")
                         .WithMany()
                         .HasForeignKey("DepartmentId");
 
@@ -13574,17 +13602,9 @@ namespace GRC.Migrations
                         .WithMany()
                         .HasForeignKey("IncidentAnalysisId");
 
-                    b.HasOne("GRC.Inspection.IncidentCategory", "IncidentCategoryFk")
-                        .WithMany()
-                        .HasForeignKey("IncidentCategoryId");
-
                     b.HasOne("GRC.Inspection.IncidentPrevention", "IncidentPreventionFk")
                         .WithMany()
                         .HasForeignKey("IncidentPreventionId");
-
-                    b.HasOne("GRC.Inspection.IncidentSubCategory", "IncidentSubCategoryFk")
-                        .WithMany()
-                        .HasForeignKey("IncidentSubCategoryId");
 
                     b.HasOne("GRC.Inspection.IncidentTreatment", "IncidentTreatmentFk")
                         .WithMany()
@@ -14198,6 +14218,10 @@ namespace GRC.Migrations
                     b.HasOne("GRC.RiskManagement.RiskImpact", "RiskImpactFk")
                         .WithMany()
                         .HasForeignKey("RiskImpactId");
+
+                    b.HasOne("GRC.Authorization.Users.User", "UserFk")
+                        .WithMany()
+                        .HasForeignKey("RiskOwner");
 
                     b.HasOne("GRC.RiskManagement.RiskType", "RiskTypeFk")
                         .WithMany()

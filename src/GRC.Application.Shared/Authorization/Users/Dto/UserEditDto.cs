@@ -14,6 +14,8 @@ namespace GRC.Authorization.Users.Dto
         public long? Id { get; set; }
 
         public int? DesignationId { get; set; }
+        public long? OrganizationUnitId { get; set; }
+
 
         [Required]
         [StringLength(AbpUserBase.MaxNameLength)]

@@ -123,6 +123,7 @@ namespace GRC.ObjectiveManagement
 							 select new GetObjectiveForViewDto() {
 								 Objective = new ObjectiveDto
 								 {
+									 ObjectiveCode=o.ObjectiveCode,
 									 Description = StripHTML(o.Description),
 									 IsArchieve = o.IsArchieve,
 									 Score = o.Score,

@@ -14,7 +14,11 @@ namespace GRC.Chat
         public const int MaxMessageLength = 4 * 1024; //4KB
 
         public long UserId { get; set; }
+        public int MasterRecordId { get; set; }
 
+        public string ModuleName { get; set; }
+
+        public int ModuleId { get; set; }
         public int? TenantId { get; set; }
 
         public long TargetUserId { get; set; }

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Abp.Application.Services.Dto;
 using Abp.Domain.Entities;
 using Abp.Domain.Entities.Auditing;
+using Abp.Organizations;
 using GRC.LookUps.Dtos;
 
 namespace GRC.Authorization.Users.Dto
@@ -15,6 +16,7 @@ namespace GRC.Authorization.Users.Dto
 
         public string UserName { get; set; }
         public string Designation { get; set; }
+        public string Department { get; set; }
 
         public string EmailAddress { get; set; }
 
@@ -24,6 +26,8 @@ namespace GRC.Authorization.Users.Dto
 
         public bool IsEmailConfirmed { get; set; }
         public LTDesignationDto LTDesignationFk { get; set; }
+
+        public OrganizationUnit OrganizationUnitFk { get; set; }
 
         public List<UserListRoleDto> Roles { get; set; }
 

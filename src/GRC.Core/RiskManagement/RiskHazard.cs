@@ -9,6 +9,7 @@ using Abp.Domain.Entities;
 using GRC.MOC;
 using System.Collections.Generic;
 using GRC.MRM;
+using GRC.Authorization.Users;
 
 namespace GRC.RiskManagement
 {
@@ -48,7 +49,8 @@ namespace GRC.RiskManagement
 		public virtual int? LKId { get; set; }
 		public virtual int? BaseMatrixScore { get; set; }
 		public virtual int? ResidualMatrixScore { get; set; }
-
+		public virtual DateTime? DueDate { get; set; }
+		public virtual string Code { get; set; }
 
 		public virtual string ContigencyPlan { get; set; }
 		
@@ -70,7 +72,12 @@ namespace GRC.RiskManagement
 		
         [ForeignKey("RiskTypeId")]
 		public RiskType RiskTypeFk { get; set; }
-		
+
+		public virtual long? RiskOwner { get; set; }
+
+		[ForeignKey("RiskOwner")]
+		public User UserFk { get; set; }
+
 		public virtual int? RiskActivityId { get; set; }
 		
         [ForeignKey("RiskActivityId")]

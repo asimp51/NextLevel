@@ -474,10 +474,23 @@ namespace GRC.Authorization.Users
                     DisplayName = designation == null || designation.DesignationTitle == null ? "" : designation.DesignationTitle.ToString()
                 }).ToListAsync();
         }
+
+        public async Task<List<DepartmentLookupTableDto>> GetAllDepartmentForTableDropdown()
+        {
+            return await _organizationUnitRepository.GetAll()
+                .Select(department => new DepartmentLookupTableDto
+                {
+                    Id = department.Id,
+                    DisplayName = department == null || department.DisplayName == null ? "" : department.DisplayName.ToString()
+                }).ToListAsync();
+        }
+
+
         private IQueryable<User> GetUsersFilteredQuery(IGetUsersInput input)
         {
             var query = UserManager.Users
                 .Include(e=>e.LTDesignationFk)
+                .Include(e=>e.OrganizationUnitFK)
                 .WhereIf(input.Role.HasValue, u => u.Roles.Any(r => r.RoleId == input.Role.Value))
                 .WhereIf(input.OnlyLockedUsers, u => u.LockoutEndDateUtc.HasValue && u.LockoutEndDateUtc.Value > DateTime.UtcNow)
                 .WhereIf(
@@ -487,7 +500,8 @@ namespace GRC.Authorization.Users
                         u.Surname.Contains(input.Filter) ||
                         u.UserName.Contains(input.Filter) ||
                         u.EmailAddress.Contains(input.Filter) ||
-                        u.LTDesignationFk.DesignationTitle.Contains(input.Filter)
+                        u.LTDesignationFk.DesignationTitle.Contains(input.Filter)||
+                        u.OrganizationUnitFK.DisplayName.Contains(input.Filter)
                 );
 
             if (input.Permissions != null && input.Permissions.Any(p => !p.IsNullOrWhiteSpace()))

@@ -166,32 +166,32 @@
             ],
 
             columnDefs: [
-                {
-                    targets: 6,
-                    title: 'Actions',
-                    data: 'id',
-                    orderable: false,
-                    autoWidth: false,
-                    defaultContent: '',
-                    render: function (data, type, full, meta) {
+                //{
+                //    targets: 7,
+                //    title: 'Actions',
+                //    data: 'id',
+                //   orderable: false,
+                //   autoWidth: false,
+                //   defaultContent: '',
+                //    render: function (data, type, full, meta) {
 
-                        return `
-                            <div class='d-flex'>
-                            <a href='javascript:void(0);' class='btn btn-sm  btn-icon btn-inline-block mr-1 deletedata' title='Delete Record' data-id="${full.managementReview.id}">
-                                 <i class=\"fal fa-trash\"></i>
-                             </a>
-                            <a  class='btn btn-sm  btn-icon btn-inline-block mr-1 editdata' href='/App/ManagementReviews/CreateOrEdit/${full.managementReview.id}' title='Go to Meeting'>
-                                 <i class=\"fal fa-edit\"></i>
-                            </a>
-                        <a class='btn btn-sm  btn-icon btn-inline-block mr-1  renotify' href='javascript:void(0);' data-id="${full.managementReview.id}" title='Re Notify'>
-                       <i class=\"fal fa-bell\"></i>
-                          </a>
-                        <a class='btn btn-sm  btn-icon btn-inline-block mr-1  viewMinutes' href='javascript:void(0);' data-type="${full.managementReview.isCompleted}" data-id="${full.managementReview.id}" title='View Minutes '><i class=\"fal fa-eye\"></i></a>
-                       
-                        </div>`;
+                //        return `
+                //            <div class='d-flex'>
+                //            <a href='javascript:void(0);' class='btn btn-sm  btn-icon btn-inline-block mr-1 deletedata' title='Delete Record' data-id="${full.managementReview.id}">
+                //                 <i class=\"fal fa-trash\"></i>
+                //             </a>
+                //            <a  class='btn btn-sm  btn-icon btn-inline-block mr-1 editdata' href='/App/ManagementReviews/CreateOrEdit/${full.managementReview.id}' title='Go to Meeting'>
+                //                 <i class=\"fal fa-edit\"></i>
+                //            </a>
+                //        <a class='btn btn-sm  btn-icon btn-inline-block mr-1  renotify' href='javascript:void(0);' data-id="${full.managementReview.id}" title='Re Notify'>
+                //       <i class=\"fal fa-bell\"></i>
+                //          </a>
+                //        <a class='btn btn-sm  btn-icon btn-inline-block mr-1  viewMinutes' href='javascript:void(0);' data-type="${full.managementReview.isCompleted}" data-id="${full.managementReview.id}" title='View Minutes '><i class=\"fal fa-eye\"></i></a>
 
-                    }
-                },
+                //        </div>`;
+
+                //    }
+                //},
                 //<div class='dropdown d-inline-block' >
                 //    <a href='#' class='btn btn-sm btn-outline-primary btn-icon' data-toggle='dropdown' aria - expanded='true' title = 'More options' >
                 //      <i class=\"fal fa-plus\"></i></a > <div class='dropdown-menu'>
@@ -199,75 +199,92 @@
                 //    <a class='dropdown-item viewMinutes' href='javascript:void(0);' data-id="${full.managementReview.id}">View Minutes</a>
                 //</div>
                 //      </div >
-                //{
-                //    width: 120,
-                //    targets: 6,
-                //    data: null,
-                //    orderable: false,
-                //    autoWidth: false,
-                //    defaultContent: '',
-                //    rowAction: {
-                //        cssClass: 'btn btn-brand dropdown-toggle',
-                //        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
-                //        items: [
-                //            //{
-                //            //                          text: app.localize('View'),
-                //            //                          action: function (data) {
-                //            //                              window.location="/App/ManagementReviews/ViewManagementReview/" + data.record.managementReview.id;
-                //            //                          }
-                //            //                  },
-                //            {
-                //                text: app.localize('Gotomeeting'),
-                //                visible: function () {
-                //                    return _permissions.edit;
-                //                },
-                //                action: function (data) {
-                //                    window.location = "/App/ManagementReviews/CreateOrEdit/" + data.record.managementReview.id;
-                //                }
-                //            },
-                //            {
-                //                text: app.localize('ViewMinutes'),
-                //                visible: function () {
-                //                    return _permissions.delete;
-                //                }
-                //            },
-                //            {
-                //                text: app.localize('Renotify'),
-                //                visible: function () {
-                //                    return _permissions.delete;
-                //                }
+                {
+                    //  width: 120,
+                    targets: 7,
+                    data: null,
+                    orderable: false,
+                    autoWidth: false,
+                    defaultContent: '',
+                    rowAction: {
+                        cssClass: '',
+                        text: '<i class="fal fa-ellipsis-v"></i> <span class="caret"></span>',
+                        items: [
+                            //{
+                            //                          text: app.localize('View'),
+                            //                          action: function (data) {
+                            //                              window.location="/App/ManagementReviews/ViewManagementReview/" + data.record.managementReview.id;
+                            //                          }
+                            //                  },
+                            {
+                                text: app.localize('Gotomeeting'),
+                                visible: function () {
+                                    return _permissions.edit;
+                                },
+                                action: function (data) {
+                                    window.location = "/App/ManagementReviews/CreateOrEdit/" + data.record.managementReview.id;
+                                }
+                            },
+                            {
+                                text: app.localize('ViewMinutes'),
+                                //visible: function () {
+                                //    return _permissions.delete;
+                                //},
+                                action: function (data) {
+                                    var Id = data.record.managementReview.id;
+                                    var IsCompleted = data.record.managementReview.isCompleted;
+                                    if (IsCompleted == "false")
+                                        _reportModal1.open({ id: Id });
+                                    else
+                                        _reportModal.open({ id: Id });
+                                }
+                            },
+                            {
+                                text: app.localize('Renotify'),
+                                //visible: function () {
+                                //    return _permissions.delete;
+                                //},
+                                action: function (data) {
+                                    abp.notify.success(app.localize('NotificationHasBeenSent'));
 
-                //            },
-                //            {
-                //                text: app.localize('Cancel'),
-                //                visible: function () {
-                //                    return _permissions.delete;
-                //                },
-                //                action: function (data) {
-                //                    deleteManagementReview(data.record.managementReview);
-                //                }
-                //            }
+                                }
 
-                //        ]
-                //    }
-                //},
+                            },
+                            {
+                                text: app.localize('Cancel'),
+                                visible: function () {
+                                    return _permissions.delete;
+                                },
+                                action: function (data) {
+                                    deleteManagementReview(data.record.managementReview.id);
+                                }
+                            }
+
+                        ]
+                    }
+                },
                 {
                     targets: 0,
+                    data: "managementReview.mrmCode",
+                    name: "mrmCode"
+                },
+                {
+                    targets: 1,
                     data: "organizationUnitDisplayName",
                     name: "organizationUnitFk.displayName"
                 },
                 {
-                    targets: 1,
+                    targets: 2,
                     data: "ltMeetingTypeMeetingTypeName",
                     name: "meetingTypeFk.meetingTypeName"
                 },
                 {
-                    targets: 2,
+                    targets: 3,
                     data: "managementReview.meetingLocation",
                     name: "meetingLocation"
                 },
                 {
-                    targets: 3,
+                    targets: 4,
                     data: "managementReview.startTime",
                     name: "startTime",
                     render: function (startTime) {
@@ -299,7 +316,7 @@
                 //    name: "monitoringFrequencyFk.frequencyName"
                 //},
                 {
-                    targets: 4,
+                    targets: 5,
                     data: "managementReview.isNotify",
                     name: "isNotify",
                     render: function (isNotify) {
@@ -311,7 +328,7 @@
 
                 },
                 {
-                    targets: 5,
+                    targets: 6,
                     data: "managementReview.isCompleted",
                     name: "isCompleted",
                     render: function (isCompleted) {

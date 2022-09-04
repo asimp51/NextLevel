@@ -11,6 +11,8 @@ namespace GRC.CAR.Dtos
 		public int? NCCategoryId { get; set; }
 
 		public long? MRId { get; set; }
+		public  string CARCode { get; set; }
+
 		public int? FiveId { get; set; }
 		
 

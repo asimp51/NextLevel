@@ -299,6 +299,7 @@ namespace GRC.CAR
                          select new GetCorrectiveActionForViewDto() {
 							CorrectiveAction = new CorrectiveActionDto
 							{
+                                CARCode=o.CARCode,
                                 NCCategoryId = o.NCCategoryId,
                                 CustomerName = o.CustomerName,
                                 CustomerId = o.CustomerId,

@@ -215,9 +215,9 @@
                                 abp.notify.success(app.localize('SuccessfullyDeleted'));
                                 var dataR = $("#MasterRecordId").val();
                                 //  $("#progress" + dataR).css('width', data + "%");
-                                $("#Ob" + dataR).find("td:eq(6) > small").text("Completion with:" + data + "%");
+                                $("#Ob" + dataR).find("td:eq(7) > small").text("Completion with:" + data + "%");
 
-                                $("#Ob" + dataR).find("td:eq(6) > div > div").css('width', data + "%");
+                                $("#Ob" + dataR).find("td:eq(7) > div > div").css('width', data + "%");
                                 abp.event.trigger('app.UpdateObjective', {
                                     Progress: data,
 
@@ -276,9 +276,9 @@
                                         //$("#P" + data.id).attr("data-percent", data.progress.toString());
                                         var dataR = $("#MasterRecordId").val();
                             //  $("#progress" + dataR).css('width', data + "%");
-                            $("#Ob" + dataR).find("td:eq(6) > small").text("Completion with:" + data + "%");
+                            $("#Ob" + dataR).find("td:eq(7) > small").text("Completion with:" + data + "%");
 
-                            $("#Ob" + dataR).find("td:eq(6) > div > div").css('width', data + "%");
+                            $("#Ob" + dataR).find("td:eq(7) > div > div").css('width', data + "%");
                                         abp.event.trigger('app.UpdateObjective', {
                                 Progress: data,
 

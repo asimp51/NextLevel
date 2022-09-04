@@ -27,7 +27,7 @@
 
             }
 
-            <input type="hidden" id="CARId" value="" />
+            <input type="hidden" id="CARId" name="carId" value="" />
             <input type="hidden" id="Code" name="code" value="@Model.FiveWhy.Code" />
             <input type="hidden" id="Color" name="color" value="@Model.FiveWhy.Color" />
 
@@ -36,7 +36,7 @@
 
 
             <div class="form-group">
-                <label class="form-label" for="FiveWhy_Question">@(Type==1 ? (L("Problem")) : L("Effect"))</label>
+                <label class="form-label" for="FiveWhy_Question">@(Type==1 ? (L("Problem")) : L("ProblemStatement"))</label>
                 <div class="input-group">
                     <input class="form-control" id="FiveWhy_Question" value="@Model.FiveWhy.Question" type="text" name="question" required />
                     <div class="input-group-append">

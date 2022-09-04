@@ -10,8 +10,9 @@ namespace GRC.Inspection.Dtos
     {
 
 		public int Priority { get; set; }
-		
-		
+
+		public  string IncidentCode { get; set; }
+
 		public int Status { get; set; }
 		
 		

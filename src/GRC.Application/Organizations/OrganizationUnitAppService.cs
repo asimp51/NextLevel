@@ -12,6 +12,7 @@ using System.Linq.Dynamic.Core;
 using Abp.Extensions;
 using Microsoft.EntityFrameworkCore;
 using GRC.Authorization.Roles;
+using GRC.Authorization.Users;
 
 namespace GRC.Organizations
 {
@@ -23,26 +24,29 @@ namespace GRC.Organizations
         private readonly IRepository<UserOrganizationUnit, long> _userOrganizationUnitRepository;
         private readonly IRepository<OrganizationUnitRole, long> _organizationUnitRoleRepository;
         private readonly RoleManager _roleManager;
+        private readonly IRepository<User, long> _userRepository;
 
         public OrganizationUnitAppService(
             OrganizationUnitManager organizationUnitManager,
             IRepository<OrganizationUnit, long> organizationUnitRepository,
             IRepository<UserOrganizationUnit, long> userOrganizationUnitRepository,
             RoleManager roleManager,
-            IRepository<OrganizationUnitRole, long> organizationUnitRoleRepository)
+            IRepository<OrganizationUnitRole, long> organizationUnitRoleRepository,
+            IRepository<User, long> userRepository)
         {
             _organizationUnitManager = organizationUnitManager;
             _organizationUnitRepository = organizationUnitRepository;
             _userOrganizationUnitRepository = userOrganizationUnitRepository;
             _roleManager = roleManager;
             _organizationUnitRoleRepository = organizationUnitRoleRepository;
+            _userRepository = userRepository;
         }
 
         public async Task<ListResultDto<OrganizationUnitDto>> GetOrganizationUnits()
         {
             var organizationUnits = await _organizationUnitRepository.GetAllListAsync();
 
-            var organizationUnitMemberCounts = await _userOrganizationUnitRepository.GetAll()
+            var organizationUnitMemberCounts = await _userRepository.GetAll()
                 .GroupBy(x => x.OrganizationUnitId)
                 .Select(groupedUsers => new
                 {
@@ -70,13 +74,11 @@ namespace GRC.Organizations
 
         public async Task<PagedResultDto<OrganizationUnitUserListDto>> GetOrganizationUnitUsers(GetOrganizationUnitUsersInput input)
         {
-            var query = from ouUser in _userOrganizationUnitRepository.GetAll()
-                        join ou in _organizationUnitRepository.GetAll() on ouUser.OrganizationUnitId equals ou.Id
-                        join user in UserManager.Users on ouUser.UserId equals user.Id
-                        where ouUser.OrganizationUnitId == input.Id
+            var query = from ou in _organizationUnitRepository.GetAll()
+                        join user in UserManager.Users on ou.Id equals user.OrganizationUnitId
+                        where user.OrganizationUnitId == input.Id
                         select new
                         {
-                            ouUser,
                             user
                         };
 
@@ -88,7 +90,7 @@ namespace GRC.Organizations
                 items.Select(item =>
                 {
                     var organizationUnitUserDto = ObjectMapper.Map<OrganizationUnitUserListDto>(item.user);
-                    organizationUnitUserDto.AddedTime = item.ouUser.CreationTime;
+                    organizationUnitUserDto.AddedTime = item.user.CreationTime;
                     return organizationUnitUserDto;
                 }).ToList());
         }

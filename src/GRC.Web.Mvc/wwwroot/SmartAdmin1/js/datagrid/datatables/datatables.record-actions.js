@@ -32,11 +32,13 @@
     var _createButtonDropdown = function (record, field) {
         var $container = $('<div/>')
             .addClass('dropdown')
-            .addClass('action-button');
+            .addClass('action-button')
+            .addClass('panel-toolbar');
+
 
         var $dropdownButton = $('<button/>')
             .html(typeof field.text === "function" ? field.text(record) : field.text)
-            .addClass('btn btn-outline-success dropdown-toggle btn-sm waves-effect waves-themed')
+            .addClass('btn btn-toolbar-master dropdown-toggle btn-sm waves-effect waves-themed')
             .attr('data-toggle', 'dropdown')
             .attr('aria-haspopup', 'true')
             .attr('aria-expanded', 'false');

@@ -220,7 +220,7 @@
                 traditional: true,
                 async: false,
                 // contentType: "application/json; charset=utf-8",
-                data: { Assignedto: $("#assignedTo1").val(), Status: $("#status").val(), Priority: $("#priority").val() },
+                data: { Assignedto: $("#assignedTo1").val(), Status: $("#status").val(), Priority: $("#priority").val(), From: $("#From").val(), To: $("#To").val(), MyTask: $("#MyTask").val() },
                 success: function (data) {
                     debugger;
                     abp.ui.clearBusy();

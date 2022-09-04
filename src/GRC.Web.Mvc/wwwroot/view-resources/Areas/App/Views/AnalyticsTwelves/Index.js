@@ -60,15 +60,15 @@
             },
             columnDefs: [
                 {
-                    width: 120,
-                    targets: 0,
+                    // width: 120,
+                    targets: 4,
                     data: null,
                     orderable: false,
                     autoWidth: false,
                     defaultContent: '',
                     rowAction: {
-                        cssClass: 'btn btn-brand dropdown-toggle',
-                        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
+                        cssClass: '',
+                        text: '<i class="fal fa-ellipsis-v"></i> <span class="caret"></span>',
                         items: [
                             {
                                 text: app.localize('ViewReport'),
@@ -97,12 +97,12 @@
                     }
                 },
                 {
-                    targets: 1,
+                    targets: 0,
                     data: "analyticsTwelve.title",
                     name: "title"
                 },
                 {
-                    targets: 2,
+                    targets: 1,
                     data: "analyticsTwelve.description",
                     name: "description"
                 },
@@ -136,7 +136,7 @@
                 //	 name: "period"   
                 //},
                 {
-                    targets: 3,
+                    targets: 2,
                     data: "userName",
                     name: "userFk.name",
                     render: function (userName, type, row, meta) {
@@ -159,7 +159,7 @@
 
                 },
                 {
-                    targets: 4,
+                    targets: 3,
                     data: "organizationUnitDisplayName",
                     name: "organizationUnitFk.displayName"
                 },

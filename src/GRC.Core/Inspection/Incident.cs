@@ -112,13 +112,9 @@ namespace GRC.Inspection
 		
 		public virtual int? IncidentCategoryId { get; set; }
 		
-        [ForeignKey("IncidentCategoryId")]
-		public IncidentCategory IncidentCategoryFk { get; set; }
 		
 		public virtual int? IncidentSubCategoryId { get; set; }
 		
-        [ForeignKey("IncidentSubCategoryId")]
-		public IncidentSubCategory IncidentSubCategoryFk { get; set; }
 		public virtual int? EventSubCategoryId { get; set; }
 		public virtual int? EventCategoryId { get; set; }
 

@@ -14,8 +14,9 @@ namespace GRC.Improvement.Dtos
 
 		[Required]
 		public string Title { get; set; }
-		
-		
+
+		public string ProjectCode { get; set; }
+
 		public string FilePath { get; set; }
 		
 		

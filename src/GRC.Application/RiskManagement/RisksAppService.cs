@@ -75,7 +75,8 @@ namespace GRC.RiskManagement
                          select new GetRiskForViewDto() {
 							Risk = new RiskDto
 							{
-                                Title = o.Title,
+								RiskCode=o.RiskCode,
+								Title = o.Title,
                                 Description = o.Description,
                                 RiskType = o.RiskType,
                                 RiskScope = o.RiskScope,

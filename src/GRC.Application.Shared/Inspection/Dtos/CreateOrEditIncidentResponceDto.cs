@@ -9,8 +9,9 @@ namespace GRC.Inspection.Dtos
     {
 
 		public int? Reportable { get; set; }
-		
-		
+
+		public  int? FiveId { get; set; }
+
 		public string ExternalOrganization { get; set; }
 		
 		

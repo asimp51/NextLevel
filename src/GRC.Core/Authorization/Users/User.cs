@@ -1,9 +1,11 @@
-﻿using System;
+﻿
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
 using Abp.Auditing;
 using Abp.Authorization.Users;
 using Abp.Extensions;
+using Abp.Organizations;
 using Abp.Timing;
 using GRC.LookUps;
 
@@ -42,6 +44,11 @@ namespace GRC.Authorization.Users
         public virtual bool? ActivateLogin { get; set; }
 
         public override string FullName => Name + " " + Surname;
+
+        public long? OrganizationUnitId { get; set; }
+
+        [ForeignKey("OrganizationUnitId")]
+        public OrganizationUnit OrganizationUnitFK { get; set; }
 
         public User()
         {

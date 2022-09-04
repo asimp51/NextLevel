@@ -52,11 +52,62 @@ using GRC.Storage;
 
 using static Abp.Zero.Configuration.AbpZeroSettingNames;
 using GRC.Organizations;
+using Abp.Runtime.Session;
+using System.Linq;
+using System;
+using Microsoft.EntityFrameworkCore.Metadata;
+using System.Linq.Expressions;
 
 namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+
+        //public IPrincipalAccessor PrincipalAccessor { get; set; }
+
+        //protected virtual int? CurrentOUId => GetCurrentUsersOuIdOrNull();
+
+        public GRCDbContext(DbContextOptions<GRCDbContext> options)
+            : base(options)
+        {
+
+        }
+
+        //protected virtual int? GetCurrentUsersOuIdOrNull()
+        //{
+        //    var userOuClaim = PrincipalAccessor.Principal?.Claims.FirstOrDefault(c => c.Type == "Application_OrganizationUnitId");
+        //    if (string.IsNullOrEmpty(userOuClaim?.Value))
+        //    {
+        //        return null;
+        //    }
+
+        //    return Convert.ToInt32(userOuClaim.Value);
+        //}
+
+        //protected override bool ShouldFilterEntity<TEntity>(IMutableEntityType entityType)
+        //{
+        //    if (typeof(IMayHaveOrganizationUnit).IsAssignableFrom(typeof(TEntity)))
+        //    {
+        //        return true;
+        //    }
+
+        //    return base.ShouldFilterEntity<TEntity>(entityType);
+        //}
+
+        //protected override Expression<Func<TEntity, bool>> CreateFilterExpression<TEntity>()
+        //{
+        //    var expression = base.CreateFilterExpression<TEntity>();
+
+        //    if (typeof(IMayHaveOrganizationUnit).IsAssignableFrom(typeof(TEntity)))
+        //    {
+        //        Expression<Func<TEntity, bool>> mayHaveOUFilter = e => ((IMayHaveOrganizationUnit)e).OrganizationUnitId == CurrentOUId || (((IMayHaveOrganizationUnit)e).OrganizationUnitId == CurrentOUId) == IsOUFilterEnabled;
+        //        expression = expression == null ? mayHaveOUFilter : CombineExpressions(expression, mayHaveOUFilter);
+        //    }
+
+        //    return expression;
+        //}
+        //protected virtual bool IsOUFilterEnabled => CurrentUnitOfWorkProvider?.Current?.IsFilterEnabled("MayHaveOrganizationUnit") == true;
+
         public virtual DbSet<IncidentFile> IncidentFiles { get; set; }
 
         public virtual DbSet<RiskMatrix> RiskMatrixes { get; set; }
@@ -673,191 +724,12 @@ namespace GRC.EntityFrameworkCore
 
         public virtual DbSet<UserDelegation> UserDelegations { get; set; }
 
-        public GRCDbContext(DbContextOptions<GRCDbContext> options)
-            : base(options)
-        {
-
-        }
+      
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
 
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-          
-
-
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-
-           
-           
-           
-           
-           
-           
-           
-           
-           
            
             modelBuilder.Entity<IncidentFile>(i =>
             {

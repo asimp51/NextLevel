@@ -58,11 +58,12 @@ namespace GRC.Inspection
 		 private readonly IRepository<IncidentCollaboration> _incidentCollaborationRepository;
 		private readonly IEmailSender _emailSender;
 		private readonly IRepository<IncidentResponce> _incidentResponceRepository;
+		private readonly IRepository<EventSubCategory> _eventSubCategoryRepository;
 
 
 		private readonly IUserEmailer _userEmailer;
 		private readonly IAppNotifier _appNotifier;
-		public IncidentsAppService(IRepository<IncidentResponce> incidentResponceRepository,IRepository<IncidentInjuryTreatment> incidentInjuryTreatmentRepository,IRepository<IncidentinjuryNature> incidentinjuryNatureRepository,IAppNotifier appNotifier,IUserEmailer userEmailer,IEmailSender emailSender,IRepository<IncidentCollaboration> incidentCollaborationRepository,IRepository<IncidentUnsafePractice> incidentUnsafePracticeRepository,IRepository<SuggestedChange> suggestedChangeRepository,IRepository<IncidentUnsafeWorkplace> incidentUnsafeWorkplaceRepository,IRepository<IncidentInjusryBodyPart> incidentInjusryBodyPartRepository,IRepository<IncidentTreatment> incidentTreatmentRepository,IRepository<InjuryNature> injuryNatureRepository,IRepository<IncidentInjury> incidentInjuryRepository,IRepository<IncidentHarm> incidentHarmRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<EnvironmentCondition, int> lookup_incidentEnvironmentConditionRepository,IRepository<IncidentClassification, int> lookup_incidentClassificationRepository,IRepository<EventSubCategory, int> lookup_eventSubCategoryRepository,IRepository<Incident> incidentRepository, IIncidentsExcelExporter incidentsExcelExporter , IRepository<User, long> lookup_userRepository, IRepository<IncidentCategory, int> lookup_incidentCategoryRepository, IRepository<IncidentSubCategory, int> lookup_incidentSubCategoryRepository, IRepository<IncidentAnalysis, int> lookup_incidentAnalysisRepository, IRepository<IncidentTreatment, int> lookup_incidentTreatmentRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<IncidentUnsafeCondition, int> lookup_incidentUnsafeConditionRepository, IRepository<IncidentUnsafePeople, int> lookup_incidentUnsafePeopleRepository, IRepository<IncidentPrevention, int> lookup_incidentPreventionRepository) 
+		public IncidentsAppService(IRepository<EventSubCategory> eventSubCategoryRepository,IRepository<IncidentResponce> incidentResponceRepository,IRepository<IncidentInjuryTreatment> incidentInjuryTreatmentRepository,IRepository<IncidentinjuryNature> incidentinjuryNatureRepository,IAppNotifier appNotifier,IUserEmailer userEmailer,IEmailSender emailSender,IRepository<IncidentCollaboration> incidentCollaborationRepository,IRepository<IncidentUnsafePractice> incidentUnsafePracticeRepository,IRepository<SuggestedChange> suggestedChangeRepository,IRepository<IncidentUnsafeWorkplace> incidentUnsafeWorkplaceRepository,IRepository<IncidentInjusryBodyPart> incidentInjusryBodyPartRepository,IRepository<IncidentTreatment> incidentTreatmentRepository,IRepository<InjuryNature> injuryNatureRepository,IRepository<IncidentInjury> incidentInjuryRepository,IRepository<IncidentHarm> incidentHarmRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<EnvironmentCondition, int> lookup_incidentEnvironmentConditionRepository,IRepository<IncidentClassification, int> lookup_incidentClassificationRepository,IRepository<EventSubCategory, int> lookup_eventSubCategoryRepository,IRepository<Incident> incidentRepository, IIncidentsExcelExporter incidentsExcelExporter , IRepository<User, long> lookup_userRepository, IRepository<IncidentCategory, int> lookup_incidentCategoryRepository, IRepository<IncidentSubCategory, int> lookup_incidentSubCategoryRepository, IRepository<IncidentAnalysis, int> lookup_incidentAnalysisRepository, IRepository<IncidentTreatment, int> lookup_incidentTreatmentRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<IncidentUnsafeCondition, int> lookup_incidentUnsafeConditionRepository, IRepository<IncidentUnsafePeople, int> lookup_incidentUnsafePeopleRepository, IRepository<IncidentPrevention, int> lookup_incidentPreventionRepository) 
 		  {
 			_incidentInjuryTreatmentRepository = incidentInjuryTreatmentRepository;
 			_incidentinjuryNatureRepository = incidentinjuryNatureRepository;
@@ -94,6 +95,8 @@ namespace GRC.Inspection
 			_incidentUnsafePracticeRepository = incidentUnsafePracticeRepository;
 			_incidentCollaborationRepository = incidentCollaborationRepository;
 			_incidentResponceRepository = incidentResponceRepository;
+			_eventSubCategoryRepository = eventSubCategoryRepository;
+
 		  }
 
 		 public async Task<PagedResultDto<GetIncidentForViewDto>> GetAll(GetAllIncidentsInput input)
@@ -111,7 +114,6 @@ namespace GRC.Inspection
 						.Include( e => e.IncidentUnsafeConditionFk)
 						.Include( e => e.IncidentUnsafePeopleFk)
 						.Include( e => e.IncidentPreventionFk)
-						.Include(e => e.IncidentSubCategoryFk)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.IncidentName.Contains(input.Filter) || e.IncidentDescription.Contains(input.Filter) || e.NameReportedby.Contains(input.Filter) || e.Location.Contains(input.Filter) || e.Latitude.Contains(input.Filter) || e.Longitude.Contains(input.Filter) || e.Shift.Contains(input.Filter) || e.EmployeeName.Contains(input.Filter) || e.DetailInformation.Contains(input.Filter) || e.Site.Contains(input.Filter) || e.ObservationSituation.Contains(input.Filter) || e.ObservationInvolved.Contains(input.Filter) || e.ObservationLocation.Contains(input.Filter) || e.ObservationShift.Contains(input.Filter) || e.ObservationWintnessName.Contains(input.Filter) || e.Activities.Contains(input.Filter) || e.Equipment.Contains(input.Filter) || e.WhatHappend.Contains(input.Filter) || e.IncidentNotifiedName.Contains(input.Filter) || e.IncidentWitnessName.Contains(input.Filter) || e.PoliceDescription.Contains(input.Filter) || e.PossibleCause.Contains(input.Filter) || e.PossibleAction.Contains(input.Filter))
 						.WhereIf(input.MinPriorityFilter != null, e => e.Priority >= input.MinPriorityFilter)
 						.WhereIf(input.MaxPriorityFilter != null, e => e.Priority <= input.MaxPriorityFilter)
@@ -189,7 +191,7 @@ namespace GRC.Inspection
                          join o2 in _lookup_incidentCategoryRepository.GetAll() on o.IncidentCategoryId equals o2.Id into j2
                          from s2 in j2.DefaultIfEmpty()
                          
-                         join o3 in _lookup_incidentSubCategoryRepository.GetAll() on o.IncidentSubCategoryId equals o3.Id into j3
+                         join o3 in _eventSubCategoryRepository.GetAll() on o.IncidentSubCategoryId equals o3.Id into j3
                          from s3 in j3.DefaultIfEmpty()
                          
                          join o4 in _lookup_userRepository.GetAll() on o.ReportedById equals o4.Id into j4
@@ -225,7 +227,10 @@ namespace GRC.Inspection
 							select new GetIncidentForViewDto() {
 							Incident = new IncidentDto
 							{
-                                Priority = o.Priority,
+								IncidentCode=o.IncidentCode,
+								IncidentCategoryId=o.IncidentCategoryId,
+								IncidentSubCategoryId=o.IncidentSubCategoryId,
+								Priority = o.Priority,
                                 Status = o.Status,
                                 DueDate = o.DueDate,
                                 IncidentName = o.IncidentName,
@@ -269,7 +274,7 @@ namespace GRC.Inspection
 							},
                          	UserName = s1 == null || s1.Name == null ? "" : s1.Name.ToString(),
                          	IncidentCategoryCategoryName = s2 == null || s2.CategoryName == null ? "" : s2.CategoryName.ToString(),
-                         	IncidentSubCategoryName = s3 == null || s3.Name == null ? "" : s3.Name.ToString(),
+                         	IncidentSubCategoryName = s3 == null || s3.SubCategory == null ? "" : s3.SubCategory.ToString(),
                          	UserName2 = s4 == null || s4.Name == null ? "" : s4.Name.ToString(),
                          	UserName3 = s5 == null || s5.Name == null ? "" : s5.Name.ToString(),
                          	IncidentAnalysisName = s6 == null || s6.Name == null ? "" : s6.Name.ToString(),
@@ -576,9 +581,9 @@ namespace GRC.Inspection
 					}
 					var Id=await _incidentInjuryRepository.InsertAndGetIdAsync(incidentInjury);
 
-					if (itm.injuryNatureId != null)
+					if (itm.injuryNature != null)
 					{
-						foreach (var itm1 in itm.injuryNatureId)
+						foreach (var itm1 in itm.injuryNature)
 						{
 							IncidentinjuryNature incidentinjuryNature = new IncidentinjuryNature();
 							incidentinjuryNature.IncidentInjuryId = Id;
@@ -590,9 +595,9 @@ namespace GRC.Inspection
 							await _incidentinjuryNatureRepository.InsertAsync(incidentinjuryNature);
 						}
 					}
-					if (itm.incidentTreatmentId != null)
+					if (itm.incidentTreatment != null)
 					{
-						foreach (var itm1 in itm.incidentTreatmentId)
+						foreach (var itm1 in itm.incidentTreatment)
 						{
 							IncidentInjuryTreatment incidentInjuryTreatment = new IncidentInjuryTreatment();
 							incidentInjuryTreatment.IncidentInjuryId = Id;
@@ -826,12 +831,13 @@ namespace GRC.Inspection
 			[AbpAuthorize(AppPermissions.Pages_Incidents)]
 			public async Task<List<IncidentUserLookupTableDto>> GetAllUserForTableDropdown()
 			{
-				return await _lookup_userRepository.GetAll()
-					.Select(user => new IncidentUserLookupTableDto
-					{
-						Id = user.Id,
-						DisplayName = user == null || user.FullName == null ? "" : user.FullName.ToString()
-					}).ToListAsync();
+				return await (from u in  _lookup_userRepository.GetAll()
+						join i in  _incidentInjuryRepository.GetAll() on u.Id equals i.UserId
+						select new IncidentUserLookupTableDto
+						{
+							Id = u.Id,
+							DisplayName = u.FullName
+						}).ToListAsync();
 			}
 
 

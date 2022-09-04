@@ -58,8 +58,19 @@
                 _$incidentResponceInformationForm.find('input[name=incidentIncidentCode]').val(''); 
                 _$incidentResponceInformationForm.find('input[name=incidentId]').val(''); 
         });
-		
-
+        var _createOrEditModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/FiveWhies/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/FiveWhies/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditFiveWhyModal'
+        });
+        $('input:radio[name="rca"]').on('change', function (e) {
+            e.stopImmediatePropagation();
+            var id = this.value;
+            if (id == 1) {
+                _createOrEditModal.open({ Type: id });
+            }
+          
+        });
 
         this.save = function () {
             if (!_$incidentResponceInformationForm.valid()) {

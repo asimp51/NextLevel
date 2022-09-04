@@ -53,18 +53,15 @@
             },
             columnDefs: [
                 {
-                    width: 120,
-                    targets: 0,
+                    //  width: 120,
+                    targets: 1,
                     data: null,
                     orderable: false,
                     autoWidth: false,
-                    searching: false,
-                    bFilter: false,
-
                     defaultContent: '',
                     rowAction: {
-                        cssClass: 'btn btn-brand dropdown-toggle',
-                        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
+                        cssClass: '',
+                        text: '<i class="fal fa-ellipsis-v"></i> <span class="caret"></span>',
                         items: [
                             {
                                 text: app.localize('View'),
@@ -93,7 +90,7 @@
                     }
                 },
                 {
-                    targets: 1,
+                    targets: 0,
                     data: "ltMeetingType.meetingTypeName",
                     name: "meetingTypeName"
                 }
@@ -267,67 +264,65 @@
                     data: "ltMeetingTypeMeetingTypeName",
                     name: "ltMeetingTypeFk.meetingTypeName"
                 },
-                {
-                    // width: 120, 
-                    targets: 2,
-                    data: "meetingAgenda.id",
-                    name: "id",
-                    orderable: false,
-                    render: function (data, type, full, meta) {
-                        return '\
-                	<div class="dropdown action-button">\
-                                           <ul class="dropdown-menu" x-placement="bottom-start" style ="position: absolute; will-change: transform; top: 0px; left: 0px; transform: translate3d(-5px, 28px, 0px);" >\
-                                       <li display="'+ _permissions.edit + '"><a id="' + full.meetingAgenda.id + '" class="createag">' + app.localize('Edit') + '</a></li>\
-                                         <li display="'+ _permissions.delete + '"><a  class="delAgenda" id=' + full.meetingAgenda.id + '>' + app.localize('Delete') + '</a></li>\
-                                        </ul >\
-                                    <button class="btn btn-outline-success dropdown-toggle btn-sm waves-effect waves-themed btn-brand" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">\
-                                    <i class="fa fa-cog"></i> Actions <span class="caret"></span>\
-                                       </button></div >\
-                ';
-                    },
-
-                },
-
                 //{
-                //    width: 120,
+                //    // width: 120, 
                 //    targets: 2,
-                //    data: null,
+                //    data: "meetingAgenda.id",
+                //    name: "id",
                 //    orderable: false,
-                //    autoWidth: false,
-                //    filter: false,
-                //    defaultContent: '',
-                //    visible: true,
-                //    rowAction: {
-                //        cssClass: 'btn btn-brand dropdown-toggle',
-                //        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
-                //        items: [
-                //            //{
-                //            //    text: app.localize('View'),
-                //            //    action: function (data) {
-                //            //        window.location = "/App/MeetingAgendas/ViewMeetingAgenda/" + data.record.meetingAgenda.id;
-                //            //    }
-                //            //},
-                //            {
-                //                text: app.localize('Edit'),
-                //                visible: function () {
-                //                    return _permissions.edit;
-                //                },
-                //                action: function (data) {
-                //                    _createOrEditModalAg.open({ id: data.record.meetingAgenda.id });
+                //    render: function (data, type, full, meta) {
+                //        return '\
+                //	<div class="dropdown action-button">\
+                //                           <ul class="dropdown-menu" x-placement="bottom-start" style ="position: absolute; will-change: transform; top: 0px; left: 0px; transform: translate3d(-5px, 28px, 0px);" >\
+                //                       <li display="'+ _permissions.edit + '"><a id="' + full.meetingAgenda.id + '" class="createag">' + app.localize('Edit') + '</a></li>\
+                //                         <li display="'+ _permissions.delete + '"><a  class="delAgenda" id=' + full.meetingAgenda.id + '>' + app.localize('Delete') + '</a></li>\
+                //                        </ul >\
+                //                    <button class="btn btn-outline-success dropdown-toggle btn-sm waves-effect waves-themed btn-brand" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">\
+                //                    <i class="fa fa-cog"></i> Actions <span class="caret"></span>\
+                //                       </button></div >\
+                //';
+                //    },
 
-                //                }
-                //            },
-                //            {
-                //                text: app.localize('Delete'),
-                //                visible: function () {
-                //                    return _permissions.delete;
-                //                },
-                //                action: function (data) {
-                //                    deleteMeetingAgenda(data.record.meetingAgenda);
-                //                }
-                //            }]
-                //    }
                 //},
+
+                {
+                    //  width: 120,
+                    targets: 2,
+                    data: null,
+                    orderable: false,
+                    autoWidth: false,
+                    defaultContent: '',
+                    rowAction: {
+                        cssClass: '',
+                        text: '<i class="fal fa-ellipsis-v"></i> <span class="caret"></span>',
+                        items: [
+                            //{
+                            //    text: app.localize('View'),
+                            //    action: function (data) {
+                            //        window.location = "/App/MeetingAgendas/ViewMeetingAgenda/" + data.record.meetingAgenda.id;
+                            //    }
+                            //},
+                            {
+                                text: app.localize('Edit'),
+                                visible: function () {
+                                    return _permissions.edit;
+                                },
+                                action: function (data) {
+                                    _createOrEditModalAg.open({ id: data.record.meetingAgenda.id });
+
+                                }
+                            },
+                            {
+                                text: app.localize('Delete'),
+                                visible: function () {
+                                    return _permissions.delete;
+                                },
+                                action: function (data) {
+                                    deleteMeetingAgenda(data.record.meetingAgenda.id);
+                                }
+                            }]
+                    }
+                },
 
             ]
         });

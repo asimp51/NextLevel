@@ -10,8 +10,8 @@ using GRC.Authorization.Users;
 namespace GRC.RiskManagement
 {
 	[Table("Risks")]
-    public class Risk : FullAuditedEntity , IMayHaveTenant
-    {
+    public class Risk : FullAuditedEntity , IMayHaveTenant, IMayHaveOrganizationUnit
+	{
 			public int? TenantId { get; set; }
 
 		public virtual string RiskCode { get; set; }

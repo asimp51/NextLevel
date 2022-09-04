@@ -9,7 +9,7 @@
 {
     <script abp-src="/view-resources/Areas/App/Views/Todolists/CreateOrEdit.js" asp-append-version="true"></script>
 }
-<h5 class="todo-group-title"><i class="fa fa-warning"></i> Sub Tasks</h5>
+<h5 class="todo-group-title"><i class="fa fa-warning"></i> @L("MyTasks")</h5>
 <ul id="sortable2" class="todo ui-sortable">
     @if (Model.Count() > 0)
     {

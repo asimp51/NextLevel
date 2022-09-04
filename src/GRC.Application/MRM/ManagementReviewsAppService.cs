@@ -129,7 +129,9 @@ namespace GRC.MRM
 									{
 										ManagementReview = new ManagementReviewDto
 										{
-											Objective=o.Objective,
+
+											MRMCode=o.MRMCode,
+											Objective =o.Objective,
 											StartTime = o.StartTime,
 											MeetingLocation = o.MeetingLocation,
 											EndTime = o.EndTime,

@@ -1,4 +1,5 @@
 ﻿(function () {
+
 	$(function () {
 
 		var _$incidentsTable = $('#IncidentsTable');
@@ -27,6 +28,11 @@
 			viewUrl: abp.appPath + 'App/IncidentResponces/CreateOrEditModal',
 			scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/IncidentResponces/_CreateOrEditModal.js',
 			modalClass: 'CreateOrEditIncidentResponceModal'
+		});
+		var _createOrEditModal1 = new app.XLModalManager({
+			viewUrl: abp.appPath + 'App/Incidents/CreateOrEditModal',
+			scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Incidents/_CreateModal.js',
+			modalClass: 'CreateIncidentModal'
 		});
 
 		var getDateFilter = function (element) {
@@ -136,12 +142,13 @@
 							},
 							{
 								text: app.localize('Report'),
-								visible: function (data) {
-									if (data.record.incident.reportable != null)
-										return data.record.incident.reportable;
-								},
+								//visible: function (data) {
+								//	debugger;
+								//	if (data.record.incident.reportable!=null)
+								//		return data.record.incident.reportable;
+								//},
 								action: function (data) {
-									_createOrEditModal.open({ Incidentid: data.record.incident.id });
+									_createOrEditModal1.open({ id: data.record.incident.id });
 								}
 							},
 							{
@@ -166,18 +173,52 @@
 				},
 				{
 					targets: 1,
-					data: "incident.priority",
-					name: "priority"
+					data: "incident.incidentCode",
+					name: "incidentCode"
 				},
 				{
 					targets: 2,
-					data: "incident.status",
-					name: "status"
+					data: "incident.incidentCategoryId",
+					name: "incidentCategoryId",
+					render: (data, type, row, meta) => {
+						var Category = {
+							1:
+							{
+								'title': 'Accident',
+								'class': 'badge-warning'
+							},
+							2:
+							{
+								'title': 'Near Miss',
+								'class': 'badge-success'
+							},
+							3:
+							{
+								'title': 'Observation',
+								'class': 'badge-warning'
+							},
+
+
+						};
+						if (typeof Category[data] === 'undefined') {
+							return data;
+						}
+						return '<span>' + Category[data].title + '</span>';
+
+
+					}
+
 				},
 				{
 					targets: 3,
-					data: "incident.dueDate",
-					name: "dueDate",
+					data: "incidentSubCategoryName",
+					name: "incidentSubCategoryName",
+
+				},
+				{
+					targets: 4,
+					data: "incident.IncidentDate",
+					name: "incidentDate",
 					render: function (dueDate) {
 						if (dueDate) {
 							return moment(dueDate).format('L');
@@ -187,14 +228,14 @@
 
 				},
 				{
-					targets: 4,
-					data: "incident.incidentName",
-					name: "incidentName"
+					targets: 5,
+					data: "incident.shift",
+					name: "shift"
 				},
 				{
-					targets: 5,
-					data: "incident.incidentDescription",
-					name: "incidentDescription"
+					targets: 6,
+					data: "incident.site",
+					name: "site"
 				},
 				//{
 				//	targets: 6,

@@ -132,64 +132,67 @@
 
             ],
             columnDefs: [
+                //                {
+                //                    targets: 5,
+                //                    title: 'Actions',
+                //                    orderable: false,
+                //                    render: function (data, type, full, meta) {
+
+                //                        return `
+                //                            <div class='d-flex'>
+                //                            <a href='javascript:void(0);' class='btn btn-sm  btn-icon btn-inline-block mr-1 deletedata' title='Delete Record' data-id="${full.risk.id}">
+                //                                 <i class=\"fal fa-trash\"></i>
+                //                             </a>
+                //                            <a  class='btn btn-sm  btn-icon btn-inline-block mr-1 editdata' href='/App/Risks/CreateOrEdit/${full.risk.id}' title='Go to Risk'>
+                //                                 <i class=\"fal fa-edit\"></i>
+                //                            </a>
+                //<a class="btn btn-sm btn-icon btn-inline-block mr-1 rpt" href="#"  id="${full.risk.id}"   title="Print"><span><i class="fal fa-print"></i></span></a>
+
+                //                        </div>`;
+
+                //                    }
+                //                },
+
                 {
-                    targets: 4,
-                    title: 'Actions',
+                    // width: 120,
+                    targets: 5,
+                    data: null,
                     orderable: false,
-                    render: function (data, type, full, meta) {
+                    autoWidth: false,
+                    defaultContent: '',
+                    rowAction: {
+                        cssClass: '',
+                        text: '<i class="fal fa-ellipsis-v"></i> <span class="caret"></span>',
+                        items: [
 
-                        return `
-                            <div class='d-flex'>
-                            <a href='javascript:void(0);' class='btn btn-sm  btn-icon btn-inline-block mr-1 deletedata' title='Delete Record' data-id="${full.risk.id}">
-                                 <i class=\"fal fa-trash\"></i>
-                             </a>
-                            <a  class='btn btn-sm  btn-icon btn-inline-block mr-1 editdata' href='/App/Risks/CreateOrEdit/${full.risk.id}' title='Go to Risk'>
-                                 <i class=\"fal fa-edit\"></i>
-                            </a>
-<a class="btn btn-sm btn-icon btn-inline-block mr-1 rpt" href="#"  id="${full.risk.id}"   title="Print"><span><i class="fal fa-print"></i></span></a>
-                       
-                        </div>`;
+                            {
+                                text: app.localize('Edit'),
+                                visible: function () {
+                                    return _permissions.edit;
+                                },
+                                action: function (data) {
+                                    window.location = "/App/Risks/CreateOrEdit/" + data.record.risk.id;
+                                }
+                            },
+                            {
+                                text: app.localize('Delete'),
+                                visible: function () {
+                                    return _permissions.delete;
+                                },
+                                action: function (data) {
+                                    deleteRisk(data.record.risk.id);
+                                }
+                            },
+                            {
+                                text: app.localize('Report'),
+                                action: function (data) {
+                                    _viewRiskModal.open({ Id: data.record.risk.id });
 
+                                }
+                            },
+                        ]
                     }
                 },
-
-                //           {
-                //               width: 120,
-                //               targets: 0,
-                //               data: null,
-                //               orderable: false,
-                //               autoWidth: false,
-                //               defaultContent: '',
-                //               rowAction: {
-                //                   cssClass: 'btn btn-brand dropdown-toggle',
-                //                   text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
-                //                   items: [
-                //	//{
-                // //                          text: app.localize('View'),
-                // //                          action: function (data) {
-                // //                              window.location="/App/Risks/ViewRisk/" + data.record.risk.id;
-                // //                          }
-                // //                  },
-                //	{
-                //                       text: app.localize('Edit'),
-                //                       visible: function () {
-                //                           return _permissions.edit;
-                //                       },
-                //                       action: function (data) {
-                //                       window.location="/App/Risks/CreateOrEdit/" + data.record.risk.id;                                
-                //                       }
-                //                   }, 
-                //	{
-                //                       text: app.localize('Delete'),
-                //                       visible: function () {
-                //                           return _permissions.delete;
-                //                       },
-                //                       action: function (data) {
-                //                           deleteRisk(data.record.risk);
-                //                       }
-                //                   }]
-                //               }
-                //           },
                 {
                     'targets': 0,
                     "class": 'details-control',
@@ -213,6 +216,11 @@
                 },
                 {
                     targets: 1,
+                    data: "risk.riskCode",
+                    name: "riskCode"
+                },
+                {
+                    targets: 2,
                     data: "risk.title",
                     name: "title"
                 },
@@ -244,13 +252,14 @@
 
                 //},
                 {
-                    targets: 2,
+                    targets: 3,
                     data: "organizationUnitDisplayName",
                     name: "organizationUnitFk.displayName"
                 },
                 {
-                    targets: 3,
+                    targets: 4,
                     data: "risk.creationTime",
+                    name: "creationTime",
                     render: function (creationTime) {
                         return moment(creationTime).format('L');
                     }

@@ -128,7 +128,7 @@ namespace GRC.Web.Areas.App.Controllers
 
         [HttpPost]
         //    [AbpAllowAnonymous]
-        public async Task<ActionResult> GetTasks(int? Assignedto, int? Status, int? Priority,int FilterBy)
+        public async Task<ActionResult> GetTasks(int? Assignedto, int? Status, int? Priority,DateTime? From,DateTime? To,bool? MyTask)
         {
             //  var TaskStatusList = _todoStatusRepository.GetAll();
             //        var viewModel = (from at in _todoStatusRepository.GetAll()
@@ -166,6 +166,7 @@ namespace GRC.Web.Areas.App.Controllers
                              select new {
                                  Title = tl == null ? string.Empty : tl.Title,
                                  DueDate = tl == null ? string.Empty : tl.DueDate == null ? "" : tl.DueDate.Value.ToString("dd/MM/yyyy"),
+                                 CreationDate= tl ==null ?  DateTime.Now : tl.CreationTime ,
                                  RId = tl == null ? 0 : tl.Id,
                                  Creator = tl == null ? null : tl.CreatorUserId == null ? null : tl.CreatorUserId,
                                  Assignee= tl == null ? null : tl.AssignedToFk == null ? null : String.Format("{0}{1}",tl.AssignedToFk.Name[0], tl.AssignedToFk.Surname[0]),
@@ -189,6 +190,21 @@ namespace GRC.Web.Areas.App.Controllers
                 viewModel = viewModel.Where(c => c.Prioriy == Priority).AsQueryable();
 
             }
+            if (From != null)
+            {
+                viewModel = viewModel.Where(c => c.CreationDate >= From).AsQueryable();
+
+            }
+            if (To != null)
+            {
+                viewModel = viewModel.Where(c => c.CreationDate <= To).AsQueryable();
+
+            }
+            if (MyTask != null)
+            {
+                viewModel = viewModel.Where(c => c.User == AbpSession.UserId).AsQueryable();
+
+            }
             var data = viewModel.GroupBy(x => new { x.StatusName, x.Id });
             var Datakanban = new List<TaskKanban>();
 
@@ -199,7 +215,7 @@ namespace GRC.Web.Areas.App.Controllers
                 kanban.id = itm.Id.ToString();
                 kanban.title1 = itm.StatusName;
                 kanban.title = (itm.StatusName == "New" ? itm.StatusName + "<span class='badge bg-primary-500 ml-2'>"+ viewModel.Where(c => c.StatusName == "New").Count() + "</span>" : itm.StatusName == "In Progress" ? itm.StatusName + "<span class='badge bg-primary-500 ml-2'>" + viewModel.Where(c => c.StatusName == "In Progress").Count() + "</span>" : itm.StatusName == "On Hold" ? itm.StatusName + "<span class='badge bg-primary-500 ml-2'>" + viewModel.Where(c => c.StatusName == "On Hold").Count() + "</span>" : itm.StatusName == "Overdue" ? itm.StatusName + "<span class='badge bg-primary-500 ml-2'>" + viewModel.Where(c => c.StatusName == "Overdue").Count() + "</span>" : itm.StatusName + "<span class='badge bg-primary-500 ml-2'>" + viewModel.Where(c => c.StatusName == "Completed").Count() + "</span>");
-                kanban.@class = (itm.StatusName == "New" ? "light-primary" : itm.StatusName == "In Progress" ? "light-danger" : itm.StatusName == "On Hold" ? "light-dark" :  itm.StatusName == "Overdue" ? "light-warning" : "light-success");
+                kanban.@class = (itm.StatusName == "New" ? "light-primary" : itm.StatusName == "In Progress" ? "light-warning" : itm.StatusName == "On Hold" ? "light-dark" :  itm.StatusName == "Overdue" ? "light-danger" : "light-success");
                 Datakanban.Add(kanban);
 
             }

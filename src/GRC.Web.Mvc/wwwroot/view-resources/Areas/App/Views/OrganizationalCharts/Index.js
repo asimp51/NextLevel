@@ -54,13 +54,16 @@
             var totalPDFPages = Math.ceil(HTML_Height / PDF_Height) - 1;
 
 
-            html2canvas(document.querySelector(".google-visualization-orgchart-table"), { allowTaint: true }).then(function (canvas) {
+            html2canvas(document.querySelector(".google-visualization-orgchart-table"), {
+                allowTaint: true,
+                taintTest: false,
+            }).then(function (canvas) {
                 canvas.getContext('2d');
 
                 console.log(canvas.height + "  " + canvas.width);
 
 
-                var imgData = canvas.toDataURL("image/jpeg", 1.0);
+                var imgData = canvas.toDataURL("image/jpeg");
                 var pdf = new jsPDF('p', 'pt', [PDF_Width, PDF_Height]);
                 pdf.addImage(imgData, 'JPG', top_left_margin, top_left_margin, canvas_image_width, canvas_image_height);
 

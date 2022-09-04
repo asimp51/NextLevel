@@ -11,6 +11,8 @@
     <text name="IncidentFiles">Incident files</text>
     <text name="GRC.RiskManagement.RiskMatrix">RiskMatrix</text>
     <text name="IsDefault">Default</text>
+    <text name="Sendforcommunication">Send for communication</text>
+
     <text name="RiskMatrixesHeaderInfo">Risk matrixes header info</text>
     <text name="CreateNewRiskMatrix">Create new risk matrics</text>
     <text name="EditRiskMatrix">Edit risk matrics</text>
@@ -565,14 +567,20 @@
     <text name="DeleteHSECategory">Delete h s e category</text>
     <text name="HSECategories">HSE Categories</text>
     <text name="FiveWhy">Five why</text>
+    <text name="Why">Why</text>
+    <text name="ReportDescription">Report Description</text>
+    <text name="ReportTitle">Report Title</text>
+
+
     <text name="GRC.CAR.FiveWhy">FiveWhy</text>
     <text name="FiveWhiesHeaderInfo">Five whies header info</text>
-    <text name="CreateNewFiveWhy">Create New 5 Yhys</text>
+    <text name="CreateNewFiveWhy">Lets analyze the problem using 5 whys analysis</text>
     <text name="EditFishbone">Edit Fishbone</text>
     <text name="CreateNewFishbone">Create New Fishbone</text>
-    <text name="EditFiveWhy">Edit 5 Whys</text>
+    <text name="EditFiveWhy">Lets analyze the problem using 5 whys analysis</text>
     <text name="CreateRiskRegister">Create Risk Register</text>
     <text name="LinkedSelectedObjectives">Link selected objectives</text>
+    <text name="ProblemStatement">Problem / Effect</text>
 
     <text name="DeleteFiveWhy">Delete five why</text>
     <text name="FiveWhies">Five whies</text>
@@ -580,9 +588,9 @@
     <text name="5WhysAnalysis">5 Whys analysis</text>
 
     <text name="SubTasks">Sub Tasks</text>
-    <text name="AddSubTask">Add Sub Task</text>
+    <text name="AddSubTask">Add My Task</text>
 
-    <text name="CARList">CAR List</text>
+    <text name="CARList">CA List</text>
 
     <text name="GRC.CAR.5Why">5Why</text>
     <text name="Questions">Questions</text>
@@ -821,14 +829,14 @@
     <text name="UploadDraftDocument">Upload Draft Document</text>
     <text name="CreatedBy">Created By</text>
     <text name="LastModifiedBy">Last Modified By</text>
-    <text name="DOCUMENTINFORMATION">DOCUMENT INFORMATION</text>
+    <text name="DOCUMENTINFORMATION">Document Information</text>
     <text name="SelectADocumentType">Select Document Type</text>
     <text name="DocumentCode">Document Code</text>
     <text name="DocumentCurrentVersion">Document Current Version</text>
     <text name="SelectADocumentCategory">Select Document Category</text>
     <text name="PleaseSelect">Please Select....</text>
-    <text name="REVIEWAPPROVALWORKFLOW">REVIEW &#38; APPROVAL WORKFLOW</text>
-    <text name="RIGHTSADMINISTRATION">RIGHTS ADMINISTRATION</text>
+    <text name="REVIEWAPPROVALWORKFLOW">Review &#38; Approval Workflow</text>
+    <text name="RIGHTSADMINISTRATION">Rights Administration</text>
     <text name="ViewRights">View Rights</text>
     <text name="ViewAndChangeRights">View And Change Rights</text>
 
@@ -836,7 +844,7 @@
     <text name="CommunicatedToIncident">This incident will be communicated to</text>
 
     <text name="CommunicatedTo">Once implemented changes to be communicated to</text>
-    <text name="Effective">Effective and this CAR is closed</text>
+    <text name="Effective">Effective and this CA is closed</text>
     <text name="NotEffective">Not Effective,comments added and sent back to</text>
     <text name="ActionVerfied">Effectiveness of action verified by</text>
 
@@ -875,11 +883,11 @@
     <text name="NotApproved">Not Approved</text>
     <text name="SelectAMethod">Select a Method</text>
 
-    <text name="ByCARClassification">By CAR Classification</text>
+    <text name="ByCARClassification">By CA Classification</text>
     <text name="ByCatogory">By Catogory</text>
     <text name="BySource">By Source</text>
-    <text name="NoOfCARByDepartment">No Of CAR By Department</text>
-    <text name="NoOfCARByStatus">No Of CAR By Status</text>
+    <text name="NoOfCARByDepartment">No Of CA By Department</text>
+    <text name="NoOfCARByStatus">No Of CA By Status</text>
 
     <text name="NotIsEffective">Not is effective</text>
     <text name="ActionSignature">Action signature</text>
@@ -888,7 +896,7 @@
     <text name="EditCorrectiveAction">Edit corrective action</text>
     <text name="DeleteCorrectiveAction">Delete corrective action</text>
     <text name="CorrectiveActions">Corrective Actions</text>
-        <text name="CorrectiveActionsManagement">CAR Management</text>
+        <text name="CorrectiveActionsManagement">CA Management</text>
 
     <text name="NCSourceName">Source</text>
     <text name="PickNCSource">Pick n c source</text>
@@ -910,7 +918,7 @@
     <text name="RCADateRange">R c a date range</text>
     <text name="CorrectiveActionDateRange">Corrective action date range</text>
 
-    <text name="CAR">CAR</text>
+    <text name="CAR">CA</text>
     <text name="NCSource">Source</text>
     <text name="GRC.CAR.NCSource">Source</text>
     <text name="NCSourcesHeaderInfo">N c sources header info</text>
@@ -925,15 +933,17 @@
     <text name="MyMeetings">My Meetings</text>
     <text name="RiskMatrix">Risk Matrix</text>
     <text name="RiskMatrixTool">Risk Matrix Tool</text>
-    <text name="Hazard">Hazard / Potential Threat</text>
-    <text name="Activities">Activity / Process / Source / Situation / Event/ Incident</text>
+    <text name="Hazard">Risk</text>
+    <text name="MyTasks">My Task(s)</text>
+
+    <text name="Activities">Activity / Process / Source / Situation / Event/ Incident / Hazard / Potential Threat</text>
     <text name="SetupYourProject">Setup Your Project</text>
 
     <text name="SetupYourObjectives">Setup Your Objectives</text>
     <text name="SelectObjective">Select Objective(s)</text>
 
-    <text name="AddHazard">Add Hazard / Potential Threat</text>
-    <text name="EditHazard">Edit Hazard / Potential Threat</text>
+    <text name="AddHazard">Add Risk</text>
+    <text name="EditHazard">Edit Risk</text>
 
     <text name="EmployeeManagement">Employee Management</text>
     <text name="TrainingManagement">Training Management</text>
@@ -1047,17 +1057,17 @@
     <text name="AuditChartYTD">YTD Chart (Audit Management)</text>
     <text name="AuditCount">Stats Count (Audit Management)</text>
     <text name="ByAuditFindingClassificationChart">By Finding Classification Chart (Audit)</text>
-    <text name="ByCARCategoryChart">By Category Chart (CAR Management)</text>
-    <text name="ByCARCountBySource">Count By Source (CAR Management)</text>
-    <text name="ByCARCountByStatus">Count By Status (CAR Management)</text>
-    <text name="ByCARSourceChart">By Source Chart (CAR Management)</text>
+    <text name="ByCARCategoryChart">By Category Chart (CA Management)</text>
+    <text name="ByCARCountBySource">Count By Source (CA Management)</text>
+    <text name="ByCARCountByStatus">Count By Status (CA Management)</text>
+    <text name="ByCARSourceChart">By Source Chart (CA Management)</text>
     
-    <text name="CARIssuanceByMonth">Issuance By Month (CAR Management)</text>
-    <text name="CARIssuanceByMonthByDepartment">Issuance By Month By Department Chart (CAR Management)</text>
-    <text name="CARStatusByDepartmentChart">Status By Department Chart (CAR Management)</text>
+    <text name="CARIssuanceByMonth">Issuance By Month (CA Management)</text>
+    <text name="CARIssuanceByMonthByDepartment">Issuance By Month By Department Chart (CA Management)</text>
+    <text name="CARStatusByDepartmentChart">Status By Department Chart (CA Management)</text>
 
-    <text name="CARByDepartmentChart">By Department Chart (CAR Management)</text>
-    <text name="CARCategoryByDepartmentChart">Category By Department Chart (CAR Management)</text>
+    <text name="CARByDepartmentChart">By Department Chart (CA Management)</text>
+    <text name="CARCategoryByDepartmentChart">Category By Department Chart (CA Management)</text>
     <text name="DMCategoryByDepartmentChart">Category By Department Chart (Document Management)</text>
     <text name="DMTypeByDepartmentChart">Type By Department Chart (Document Management)</text>
     <text name="MRMByDepartmentChart">By Department Chart (Meetings)</text>
@@ -2323,7 +2333,9 @@
     <text name="Signhere">Click here to sign</text>
     <text name="Clear">Clear</text>
     <text name="Effect">Effect</text>
+    <text name="PrimaryCause">Primary Cause / Factor(s)</text>
     <text name="Cause">Cause</text>
+
 
     <text name="CARInvestigationReason">Investigation / Primary reason(s) that the non-conformance occured</text>
 
@@ -2331,7 +2343,7 @@
     <text name="CARReviewVerification">Review And Verification of Containment / Correction</text>
     <text name="CARNote"> Note : Any additional actions needed must be noted in the comments in communication tab</text>
 
-    <text name="CheckReassign">Check to re-assign the workflow master control of this CAR to</text>
+    <text name="CheckReassign">Check to re-assign the workflow master control of this CA to</text>
 
     <text name="CARReviewAndVerification">Review and Verification of Containment/ Correction</text>
     <text name="CARInvestigiation">Investigation / Cause Analysis and Proposed Corrective Action</text>
@@ -2604,6 +2616,12 @@
     <text name="MeetingsStats">Meetings Stats</text>
     <text name="Planned">Planned</text>
     <text name="AuditCode">Audit ID</text>
+    <text name="ObjectiveCode">Objective ID</text>
+    <text name="ProjectCode">Project ID</text>
+    <text name="MRMCode">Meeting ID</text>
+    <text name="IncidentCode">Incident ID</text>
+    <text name="RiskCode">Risk ID</text>
+    <text name="CARCode">CA ID</text>
 
     <text name="InPlanning">In Planning</text>
     <text name="InProgress">In Progress</text>
@@ -2685,11 +2703,19 @@
 
     <text name="AuditplanOrChecklistNotExist">Auditplan Or Checklist not exist</text>
 
-    <text name="CancellationReason">Cancellation Reason</text>
+    <text name="CancellationReason">Cancellation reason</text>
 
     <text name="OrganizationName">Organization Name</text>
     <text name="SupplierId">Supplier id</text>
-    <text name="Plan">Plan</text>
+    <text name="PositionEvidence">Position Evidence</text>
+    <text name="PeopleEvidence">People Evidence</text>
+    <text name="PartEvidence">Part Evidence</text>
+    <text name="PaperEvidence">Paper Evidence</text>
+    <text name="IncidentCosting">Incident Costing</text>
+    <text name="RouteCauseAnalysis">Root Cause Analysis</text>
+
+    <text name="GiveTheReason">Give the reason</text>
+    <text name="OverallCompliance">Overall Compliance</text>
 
     <text name="SelectLeadAuditor">Select Lead Auditor</text>
 
@@ -2874,7 +2900,7 @@
     <text name="EditingRole">Editing role</text>
     <text name="CreatingNewRole">Creating new role</text>
     <text name="DeletingRole">Deleting role</text>
-    <text name="CreationTime">Creation time</text>
+    <text name="CreationTime">Creation Date</text>
     <text name="SearchWithThreeDot">Search...</text>
     <text name="ResetSpecialPermissions">Reset special permissions</text>
     <text name="SavingWithThreeDot">Saving...</text>
@@ -3078,7 +3104,7 @@
     <text name="LookingForSpaVersion">Looking for Single-Page Application Version?</text>
     <text name="ThisLanguageAlreadyExists">This language already exists!</text>
     <text name="OrganizationUnitsHeaderInfo">Use Department to organize users and entities</text>
-    <text name="OrganizationTree">Deparment tree</text>
+    <text name="OrganizationTree">Department tree</text>
     <text name="Members">Members</text>
     <text name="SelectAnOrganizationUnitToSeeMembers">Select an department to see members.</text>
     <text name="OrganizationUnitDeleteWarningMessage">Are you sure to delete department {0}?</text>
@@ -3995,7 +4021,7 @@
     <text name="Manuals">Manuals</text>
     <text name="DraftDocuments">Draft Documents</text>
     <text name="MasterDocumentsList">Master Documents List</text>
-    <text name="MasterTemplateList">Master Format /Template List</text>
+    <text name="MasterTemplateList">Document Archieve</text>
 
     <text name="Analytics">Analytics</text>
     <text name="EmailReport">Email Report</text>

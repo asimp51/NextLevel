@@ -11,10 +11,14 @@ namespace GRC.Web.Areas.App.Models.IncidentFiles
 
 	   		public string IncidentIncidentName { get; set;}
 
+        public int? FiveId { get; set; }
 
-       public List<IncidentFileIncidentLookupTableDto> IncidentFileIncidentList { get; set;}
+        public List<IncidentFileIncidentLookupTableDto> IncidentFileIncidentList { get; set;}
 
+        public List<dynamic> IncidentUserList { get; set; }
 
-	   public bool IsEditMode => IncidentFile.Id.HasValue;
+        public List<IncidentInjuryDto> IncidentInjury { get; set; }
+
+        public bool IsEditMode => IncidentFile.Id.HasValue;
     }
 }

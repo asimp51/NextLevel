@@ -11,6 +11,7 @@ namespace GRC.ObjectiveManagement.Dtos
 		public virtual bool IsLinked { get; set; }
 		public virtual bool Favorite { get; set; }
 		public bool IsArchieve { get; set; }
+		public  string ObjectiveCode { get; set; }
 
 		public string Score { get; set; }
 
