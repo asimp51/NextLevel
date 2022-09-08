@@ -12,8 +12,8 @@ namespace GRC.Web.Areas.App.Models.RiskHazards
     {
        public CreateOrEditRiskHazardDto RiskHazard { get; set; }
         public List<CreateOrEditRiskHazardDto> RiskHazards { get; set; }
-        //public List<dynamic> Participant { get; set; }
-        public List<User> Participant { get; set; }
+        public List<dynamic> Participant { get; set; }
+        //public List<User> Participant { get; set; }
 
         public string RiskImpactTitle { get; set;}
         public int? RiskActivityId { get; set; }
@@ -23,7 +23,7 @@ namespace GRC.Web.Areas.App.Models.RiskHazards
 		public string RiskActivityActivity { get; set;}
 
 
-       public List<RiskHazardRiskImpactLookupTableDto> RiskHazardRiskImpactList { get; set;}
+        public List<RiskHazardRiskImpactLookupTableDto> RiskHazardRiskImpactList { get; set;}
 
 public List<RiskHazardRiskTypeLookupTableDto> RiskHazardRiskTypeList { get; set;}
 

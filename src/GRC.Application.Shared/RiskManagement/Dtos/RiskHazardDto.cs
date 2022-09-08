@@ -37,6 +37,8 @@ namespace GRC.RiskManagement.Dtos
 		public int? IsResidualRiskAcceptable { get; set; }
 
 		public int? BaseMatrixScore { get; set; }
+		public long? RiskOwner { get; set; }
+		public  bool? TaskAssigned { get; set; }
 
 		public int? ResidualMatrixScore { get; set; }
 		public int? RiskImpactId { get; set; }
@@ -50,6 +52,8 @@ namespace GRC.RiskManagement.Dtos
 		public RiskImpactDto RiskImpactFk { get; set; }
 
 		public virtual List<RiskMitigationDto> RiskMitigations { get; set; }
+		public virtual List<RiskControlDto> RiskControls { get; set; }
+
 		public virtual List<RiskHazardResponsibiltyDto> RiskHazardResponsibilties { get; set; }
 
 		public virtual List<TodolistDto> Todolists { get; set; }

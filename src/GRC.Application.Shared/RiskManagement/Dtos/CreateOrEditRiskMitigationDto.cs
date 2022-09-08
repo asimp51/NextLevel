@@ -15,7 +15,8 @@ namespace GRC.RiskManagement.Dtos
 		
 		
 		 public int? RiskHazardId { get; set; }
-		 
-		 
-    }
+		public bool? TaskAssigned { get; set; }
+
+
+	}
 }

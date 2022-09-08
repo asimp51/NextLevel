@@ -150,7 +150,7 @@
                 success: function (data) {
                     $("#5Whys").html("");
                     $("#5Whys").html(data);
-                    abp.event.trigger('app.GetFiveWhy', { Type: $("#Type").val() });
+                   // abp.event.trigger('app.GetFiveWhy', { Type: $("#Type").val() });
 
                     $('#kt_repeater_1').repeater({
                         initEmpty: false,
@@ -302,7 +302,7 @@
                  }
                  
                  abp.event.trigger('app.createOrEditFiveWhy', { Id: data }); 
-                 abp.event.trigger('app.GetFiveWhy', { Type: $("#rcaMethod").val() });
+               //  abp.event.trigger('app.GetFiveWhy', { Type: $("#rcaMethod").val() });
 			 }).always(function () {
                _modalManager.setBusy(false);
 			});

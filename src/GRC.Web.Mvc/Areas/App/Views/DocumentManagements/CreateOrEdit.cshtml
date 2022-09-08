@@ -1432,7 +1432,7 @@ string fileExt = System.IO.Path.GetExtension(Model.DocumentManagement.FileName);
                                 <div class="tab-pane fade" id="js_pill_border_icon-2" role="tabpanel">
 
                                     <div class="chat-panel">
-                                        @await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = Model.DocumentManagement.Id, ModuleId = 6, Approver = Model.DocumentManagement.Approver, Controller = Model.DocumentManagement.Author, CreatorId = Model.DocumentManagement.CreatorUserId })
+                                        @await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = Model.DocumentManagement.Id, ModuleId = 6, Approver = Model.DocumentManagement.Approver, DocController = Model.DocumentManagement.Author, CreatorId = Model.DocumentManagement.CreatorUserId })
                                     </div>
 
                                 </div>

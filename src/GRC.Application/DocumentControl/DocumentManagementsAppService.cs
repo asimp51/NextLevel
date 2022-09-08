@@ -109,33 +109,36 @@ namespace GRC.DocumentControl
                 .OrderBy(input.Sorting ?? "id asc")
                 .PageBy(input);
 
-			var documentManagements = from o in pagedAndFilteredDocumentManagements
-                         join o1 in _lookup_disposalMethodRepository.GetAll() on o.DisposalMethodId equals o1.Id into j1
-                         from s1 in j1.DefaultIfEmpty()
-                         
-                         join o2 in _lookup_documentTypeRepository.GetAll() on o.DocumentTypeId equals o2.Id into j2
-                         from s2 in j2.DefaultIfEmpty()
-                         
-                         join o3 in _lookup_documentCategoryRepository.GetAll() on o.DocumentCategoryId equals o3.Id into j3
-                         from s3 in j3.DefaultIfEmpty()
-                         
-                         join o4 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o4.Id into j4
-                         from s4 in j4.DefaultIfEmpty()
-                         
-                         join o5 in _lookup_userRepository.GetAll() on o.Author equals o5.Id into j5
-                         from s5 in j5.DefaultIfEmpty()
-                         
-                         join o6 in _lookup_userRepository.GetAll() on o.Approver equals o6.Id into j6
-                         from s6 in j6.DefaultIfEmpty()
+            var documentManagements = from o in pagedAndFilteredDocumentManagements
+                                      join o1 in _lookup_disposalMethodRepository.GetAll() on o.DisposalMethodId equals o1.Id into j1
+                                      from s1 in j1.DefaultIfEmpty()
+
+                                      join o2 in _lookup_documentTypeRepository.GetAll() on o.DocumentTypeId equals o2.Id into j2
+                                      from s2 in j2.DefaultIfEmpty()
+
+                                      join o3 in _lookup_documentCategoryRepository.GetAll() on o.DocumentCategoryId equals o3.Id into j3
+                                      from s3 in j3.DefaultIfEmpty()
+
+                                      join o4 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o4.Id into j4
+                                      from s4 in j4.DefaultIfEmpty()
+
+                                      join o5 in _lookup_userRepository.GetAll() on o.Author equals o5.Id into j5
+                                      from s5 in j5.DefaultIfEmpty()
+
+                                      join o6 in _lookup_userRepository.GetAll() on o.Approver equals o6.Id into j6
+                                      from s6 in j6.DefaultIfEmpty()
 
                                       join o7 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o7.Id into j7
                                       from s7 in j7.DefaultIfEmpty()
 
                                       let Reviewer = (from o7 in _documentManagementReviewerRepository.GetAll()
-                                                      join o51 in _lookup_userRepository.GetAll() on o7.ReviewerId equals o51.Id 
+                                                      join o51 in _lookup_userRepository.GetAll() on o7.ReviewerId equals o51.Id
                                                       where o.Id == o7.DocumentManagementId
                                                       select o51).ToList()
-                                      
+
+                                      let Reviewers = (from o7 in _documentManagementReviewerRepository.GetAll()
+                                                       where o.Id == o7.DocumentManagementId
+                                                       select o7.ReviewerId).ToList()
 
                                       select new GetDocumentManagementForViewDto() {
 							DocumentManagement = new DocumentManagementDto
@@ -165,7 +168,7 @@ namespace GRC.DocumentControl
                          	UserName = s5 == null || s5.FullName == null ? "" : s5.FullName.ToString(),
                          	UserName2 = s6 == null || s6.FullName == null ? "" : s6.FullName.ToString(),
                             UserName3 = s7 == null || s7.FullName == null ? "" : s7.FullName.ToString(),
-                            DocumentReviewersName = string.Join(",", Reviewer),
+                            DocumentReviewersName = string.Join(",", Reviewers),
                              ReviewerIds = (from u in _documentManagementReviewerRepository.GetAll() where u.DocumentManagementId == o.Id select u.ReviewerId).ToList(),
                               Reviewers=ObjectMapper.Map<List<UserListDto>>(Reviewer)
 
@@ -748,7 +751,7 @@ namespace GRC.DocumentControl
         public async Task<List<DocumentManagementUserLookupTableDto>> GetAllUserForDM(int Id)
         {
             return (from u in await _lookup_userRepository.GetAllListAsync()
-                    join oc in await _todolistRepository.GetAllListAsync(c => c.MasterRecordId == Id && c.ModuleId == 5) on u.Id equals oc.AssignedTo into ps2
+                    join oc in await _todolistRepository.GetAllListAsync(c => c.MasterRecordId == Id && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document) on u.Id equals oc.AssignedTo into ps2
                     from sub in ps2.DefaultIfEmpty()
                     where u.Id != (sub == null ? 0 : sub.AssignedTo)
                     select new DocumentManagementUserLookupTableDto
@@ -765,7 +768,7 @@ namespace GRC.DocumentControl
 
                     join oc in await _todolistRepository.GetAllListAsync() on u.Id equals oc.AssignedTo into ps2
                     from sub in ps2.DefaultIfEmpty()
-                    where u.Id == (sub == null ? 0 : sub.AssignedTo) && sub.MasterRecordId==Id && sub.ModuleId==5
+                    where u.Id == (sub == null ? 0 : sub.AssignedTo) && sub.MasterRecordId==Id && sub.ModuleId== (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document
 
                     select new DocumentManagementUserLookupTableDto
                     {

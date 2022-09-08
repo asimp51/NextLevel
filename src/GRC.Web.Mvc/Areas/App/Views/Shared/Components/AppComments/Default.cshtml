@@ -156,7 +156,7 @@ else if (ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document)
         </div>
     </div>
 </div>
-    @if ((MemberedReviewers.Where(c => c.IsReviewed == true).Count() != MemberedReviewers.Count()) && MemberedReviewers.Where(c => c.ReviewerId == AbpSession.UserId).Count() != 0)
+    @if ((MemberedReviewers.Where(c => c.IsReviewed == true).Count() != MemberedReviewers.Count()) && MemberedReviewers.Where(c => c.ReviewerId == AbpSession.UserId && c.IsReviewed==true).Count() == 0)
     {
         <div class="card-footer text-muted py-2">
             <button class="btn btn-xs btn-outline-success ml-auto waves-effect waves-themed approve">
@@ -167,7 +167,7 @@ else if (ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document)
             </button>
         </div>
     }
-    else if ((ViewBag.CreatorId != AbpSession.UserId || ViewBag.Approver == ViewBag.CreatorId) && ViewBag.Approver == AbpSession.UserId)   /*&& (MemberedReviewers.Where(c => c.IsReviewed == true).Count() == MemberedReviewers.Count())*/
+    else if (ViewBag.Approver == AbpSession.UserId && (MemberedReviewers.Where(c => c.IsReviewed == true).Count() == MemberedReviewers.Count()))   /*&& (MemberedReviewers.Where(c => c.IsReviewed == true).Count() == MemberedReviewers.Count())*/
     {
         <div class="card-footer text-muted py-2">
             <button class="btn btn-sm btn-outline-success ml-auto waves-effect waves-themed approver">

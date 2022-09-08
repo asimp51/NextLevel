@@ -775,7 +775,7 @@
                 url: abp.appPath + 'App/Objectives/UpdateTodoVC',
                 dataType: "html",
                 // contentType: "application/json; charset=utf-8",
-                data: { TaskId: data.TaskId },
+                data: { TaskId: data.TaskId, ModuleId: 2 },
                 success: function (data) {
                     debugger;
                     $(".smart-form").html("");

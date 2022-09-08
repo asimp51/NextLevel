@@ -1,200 +1,204 @@
-﻿@using GRC.Web.Areas.App.Models.Risks
-@using Abp.Timing
+﻿@using Abp.Timing
 @using Abp.Configuration
 @using Abp.Extensions
 @using System.Globalization
 @using GRC.Common.Dtos
-@model RiskViewModel
 
 @{
     var table = ViewBag.Html;
     var IsList = ViewBag.IsList;
     var IsTree = ViewBag.IsTree;
+   
+
 
 }
 @if (IsTree)
 {
-<ol class="dd-list">
-    @if (Model.Risks.Count > 0)
-    {
-        foreach (var itm in Model.Risks)
+    @using GRC.Web.Areas.App.Models.Risks
+
+    @model RiskViewModel
+
+    <ol class="dd-list">
+        @if (Model.Risks.Count > 0)
         {
-            <li class="dd-item" data-id="@itm.Id">
-                <div class="dd-handle1">
-                    <div class="row">
-                        <div class="col-md-11">
-                            @itm.Title
-                            @*<em class="pull-right badge badge-secondary">
-                                @if (itm. == 1)
-                                {
-                                    @itm.ObjectivePeriod
-                                }
-                                else
-                                {
-                                    @itm.FromDate.Value.ToString("D") @itm.ToDate.Value.ToString("D")
-                                }
-                            </em>*@
-                        </div>
-                        @*<div class="col-md-3">
-                            <div class="progress progress-striped active no-margin">
-                                @if (itm.Progress < 30 || itm.Progress == null)
-                                {
-                                    <div class="progress-bar progress-bar-animated progress-bar-striped bg-danger" role="progressbar" style="width:@(itm.Progress)%">@itm.Progress%</div>
-                                }
-                                else if (itm.Progress > 30 && itm.Progress < 70)
-                                {
-                                    <div class="progress-bar progress-bar-animated progress-bar-striped bg-warning" role="progressbar" style="width:@(itm.Progress)%">@itm.Progress%</div>
-
-                                }
-                                else
-                                {
-                                    <div class="progress-bar progress-bar-animated progress-bar-striped bg-success" role="progressbar" style="width:@(itm.Progress)%">@itm.Progress%</div>
-
-                                }
+            foreach (var itm in Model.Risks)
+            {
+                <li class="dd-item" data-id="@itm.Id">
+                    <div class="dd-handle1">
+                        <div class="row">
+                            <div class="col-md-11">
+                                @itm.Title
+                                @*<em class="pull-right badge badge-secondary">
+                                        @if (itm. == 1)
+                                        {
+                                            @itm.ObjectivePeriod
+                                        }
+                                        else
+                                        {
+                                            @itm.FromDate.Value.ToString("D") @itm.ToDate.Value.ToString("D")
+                                        }
+                                    </em>*@
                             </div>
-                        </div>*@
-                        <div class="col-md-1">
-                            @*<h5 class="m-0">
-                                    <span class="badge badge-pill badge-danger fw-400 l-h-n">
-                                        @itm.KeyResults.Count()
-                                    </span>
-                                </h5>*@
-                            <div class="panel-toolbar pull-right">
-                                <button class="btn btn-toolbar-master waves-effect waves-themed" data-toggle="dropdown">
-                                    <i class="fal fa-ellipsis-v"></i>
-                                </button>
-                                <div class="dropdown-menu dropdown-menu-animated dropdown-menu-right">
-                                    <button class="dropdown-item" data-action="panel-collapse">
-                                        Collapse
+                            @*<div class="col-md-3">
+                                    <div class="progress progress-striped active no-margin">
+                                        @if (itm.Progress < 30 || itm.Progress == null)
+                                        {
+                                            <div class="progress-bar progress-bar-animated progress-bar-striped bg-danger" role="progressbar" style="width:@(itm.Progress)%">@itm.Progress%</div>
+                                        }
+                                        else if (itm.Progress > 30 && itm.Progress < 70)
+                                        {
+                                            <div class="progress-bar progress-bar-animated progress-bar-striped bg-warning" role="progressbar" style="width:@(itm.Progress)%">@itm.Progress%</div>
+
+                                        }
+                                        else
+                                        {
+                                            <div class="progress-bar progress-bar-animated progress-bar-striped bg-success" role="progressbar" style="width:@(itm.Progress)%">@itm.Progress%</div>
+
+                                        }
+                                    </div>
+                                </div>*@
+                            <div class="col-md-1">
+                                @*<h5 class="m-0">
+                                        <span class="badge badge-pill badge-danger fw-400 l-h-n">
+                                            @itm.KeyResults.Count()
+                                        </span>
+                                    </h5>*@
+                                <div class="panel-toolbar pull-right">
+                                    <button class="btn btn-toolbar-master waves-effect waves-themed" data-toggle="dropdown">
+                                        <i class="fal fa-ellipsis-v"></i>
                                     </button>
-                                    <button class="dropdown-item" data-action="panel-fullscreen">
-                                        Fullscreen
-                                    </button>
-                                    <div class="dropdown-divider m-0"></div>
-                                    <button class="dropdown-item" data-action="panel-close">
-                                        Close
-                                    </button>
+                                    <div class="dropdown-menu dropdown-menu-animated dropdown-menu-right">
+                                        <button class="dropdown-item" data-action="panel-collapse">
+                                            Collapse
+                                        </button>
+                                        <button class="dropdown-item" data-action="panel-fullscreen">
+                                            Fullscreen
+                                        </button>
+                                        <div class="dropdown-divider m-0"></div>
+                                        <button class="dropdown-item" data-action="panel-close">
+                                            Close
+                                        </button>
+                                    </div>
                                 </div>
-                            </div>
 
+                            </div>
                         </div>
                     </div>
-                </div>
-                @foreach (var itm1 in itm.RiskActivities)
-                {
-                    <ol class="dd-list">
-                        <li class="dd-item" data-id="@itm1.Id">
-                            <div class="dd-handle1">
-                                <div class="row">
-                                    <div class="col-md-8">
-                                        <span class="font-xs text-muted">@itm1.Activity</span>
+                    @foreach (var itm1 in itm.RiskActivities)
+                    {
+                        <ol class="dd-list">
+                            <li class="dd-item" data-id="@itm1.Id">
+                                <div class="dd-handle1">
+                                    <div class="row">
+                                        <div class="col-md-8">
+                                            <span class="font-xs text-muted">@itm1.Activity</span>
 
-                                    </div>
-                                    <div class="col-md-3">
-                                        <em class="pull-right badge badge-secondary">
-                                            @(itm1.ActiviyType==1 ? "Routine" : "Non-Routine")
-                                        </em>
-                                    </div>
-                                    <div class="col-md-1">
-                                        @*<h5 class="m-0">
-                        <span class="badge badge-pill badge-danger fw-400 l-h-n">
-                            @itm.KeyResults.Count()
-                        </span>
-                    </h5>*@
-                                        <div class="panel-toolbar pull-right">
-                                            <button class="btn btn-toolbar-master waves-effect waves-themed" data-toggle="dropdown">
-                                                <i class="fal fa-ellipsis-v"></i>
-                                            </button>
-                                            <div class="dropdown-menu dropdown-menu-animated dropdown-menu-right">
-                                                <button class="dropdown-item" data-action="panel-collapse">
-                                                    Collapse
-                                                </button>
-                                                <button class="dropdown-item" data-action="panel-fullscreen">
-                                                    Fullscreen
-                                                </button>
-                                                <div class="dropdown-divider m-0"></div>
-                                                <button class="dropdown-item" data-action="panel-close">
-                                                    Close
-                                                </button>
-                                            </div>
                                         </div>
+                                        @*<div class="col-md-3">
+                                                <em class="pull-right badge badge-secondary">
+                                                    @(itm1.ActiviyType==1 ? "Routine" : "Non-Routine")
+                                                </em>
+                                            </div>*@
+                                        <div class="col-md-1">
+                                            @*<h5 class="m-0">
+                                                    <span class="badge badge-pill badge-danger fw-400 l-h-n">
+                                                        @itm.KeyResults.Count()
+                                                    </span>
+                                                </h5>*@
+                                            <div class="panel-toolbar pull-right">
+                                                <button class="btn btn-toolbar-master waves-effect waves-themed" data-toggle="dropdown">
+                                                    <i class="fal fa-ellipsis-v"></i>
+                                                </button>
+                                                <div class="dropdown-menu dropdown-menu-animated dropdown-menu-right">
+                                                    <button class="dropdown-item" data-action="panel-collapse">
+                                                        Collapse
+                                                    </button>
+                                                    <button class="dropdown-item" data-action="panel-fullscreen">
+                                                        Fullscreen
+                                                    </button>
+                                                    <div class="dropdown-divider m-0"></div>
+                                                    <button class="dropdown-item" data-action="panel-close">
+                                                        Close
+                                                    </button>
+                                                </div>
+                                            </div>
 
+                                        </div>
                                     </div>
+
                                 </div>
+                                @foreach (var itm2 in itm1.RiskHazards)
+                                {
+                                    <ol class="dd-list">
+                                        <li class="dd-item" data-id="@itm2.Id">
+                                            <div class="dd-handle1">
+                                                <div class="row">
+                                                    <div class="col-md-7">
+                                                        <span class="font-xs text-muted">@itm2.Description</span>
 
-                            </div>
-                            @foreach (var itm2 in itm1.RiskHazards)
-                            {
-                                <ol class="dd-list">
-                                    <li class="dd-item" data-id="@itm2.Id">
-                                        <div class="dd-handle1">
-                                            <div class="row">
-                                                <div class="col-md-7">
-                                                    <span class="font-xs text-muted">@itm2.Description</span>
-
-                                                </div>
-                                                <div class="col-md-2">
-                                                    <em class="pull-right badge" style="background-color:@(itm2.BaseRiskRatingColor)">
-                                                        @itm2.BaseRiskRatingName
-                                                    </em>
-                                                </div>
-                                                <div class="col-md-2">
-                                                    <em class="pull-right badge" style="background-color:@(itm2.ResidualRiskRatingColor)">
-                                                        @itm2.ResidualRiskRatingName
-                                                    </em>
-                                                </div>
-                                                <div class="col-md-1">
-                                                    @*<h5 class="m-0">
-                <span class="badge badge-pill badge-danger fw-400 l-h-n">
-                    @itm.KeyResults.Count()
-                </span>
-            </h5>*@
-                                                    <div class="panel-toolbar pull-right">
-                                                        <button class="btn btn-toolbar-master waves-effect waves-themed" data-toggle="dropdown">
-                                                            <i class="fal fa-ellipsis-v"></i>
-                                                        </button>
-                                                        <div class="dropdown-menu dropdown-menu-animated dropdown-menu-right">
-                                                            <button class="dropdown-item" data-action="panel-collapse">
-                                                                Collapse
-                                                            </button>
-                                                            <button class="dropdown-item" data-action="panel-fullscreen">
-                                                                Fullscreen
-                                                            </button>
-                                                            <div class="dropdown-divider m-0"></div>
-                                                            <button class="dropdown-item" data-action="panel-close">
-                                                                Close
-                                                            </button>
-                                                        </div>
                                                     </div>
+                                                    <div class="col-md-2">
+                                                        <em class="pull-right badge" style="background-color:@(itm2.BaseRiskRatingColor)">
+                                                            @itm2.BaseRiskRatingName
+                                                        </em>
+                                                    </div>
+                                                    <div class="col-md-2">
+                                                        <em class="pull-right badge" style="background-color:@(itm2.ResidualRiskRatingColor)">
+                                                            @itm2.ResidualRiskRatingName
+                                                        </em>
+                                                    </div>
+                                                    <div class="col-md-1">
+                                                        @*<h5 class="m-0">
+                                                                <span class="badge badge-pill badge-danger fw-400 l-h-n">
+                                                                    @itm.KeyResults.Count()
+                                                                </span>
+                                                            </h5>*@
+                                                        <div class="panel-toolbar pull-right">
+                                                            <button class="btn btn-toolbar-master waves-effect waves-themed" data-toggle="dropdown">
+                                                                <i class="fal fa-ellipsis-v"></i>
+                                                            </button>
+                                                            <div class="dropdown-menu dropdown-menu-animated dropdown-menu-right">
+                                                                <button class="dropdown-item" data-action="panel-collapse">
+                                                                    Collapse
+                                                                </button>
+                                                                <button class="dropdown-item" data-action="panel-fullscreen">
+                                                                    Fullscreen
+                                                                </button>
+                                                                <div class="dropdown-divider m-0"></div>
+                                                                <button class="dropdown-item" data-action="panel-close">
+                                                                    Close
+                                                                </button>
+                                                            </div>
+                                                        </div>
 
+                                                    </div>
                                                 </div>
+
                                             </div>
+                                        </li>
 
-                                        </div>
-                                    </li>
+                                    </ol>
+                                }
 
-                                </ol>
-                            }
+                            </li>
 
-                        </li>
+                        </ol>
+                    }
+                </li>
+            }
 
-                    </ol>
-                }
+        }
+        else
+        {
+
+            <li class="dd-item">
+                <div class="dd-handle">
+                    No Record found
+                </div>
             </li>
         }
 
-    }
-    else
-    {
-
-        <li class="dd-item">
-            <div class="dd-handle">
-                No Record found
-            </div>
-        </li>
-    }
-
-</ol>
+    </ol>
 
 
 }
@@ -217,6 +221,7 @@ else if (IsList)
 
 
 }
+
 else
 {
     <button style="float:left" id="Exportxcel" class="btn btn-primary blue"><i class="fa fa-print"></i> @L("ExportToExcel")</button>

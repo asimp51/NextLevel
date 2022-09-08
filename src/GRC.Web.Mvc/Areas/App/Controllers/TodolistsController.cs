@@ -75,7 +75,7 @@ namespace GRC.Web.Areas.App.Controllers
 
 
         [AbpMvcAuthorize(AppPermissions.Pages_Todolists_Create, AppPermissions.Pages_Todolists_Edit)]
-        public async Task<PartialViewResult> CreateOrEditModal(int? id, int MasterRecordId, int ModuleId)
+        public async Task<PartialViewResult> CreateOrEditModal(int? id, int MasterRecordId, int ModuleId,int? ParentId)
         {
             GetTodolistForEditOutput getTodolistForEditOutput;
 
@@ -92,6 +92,7 @@ namespace GRC.Web.Areas.App.Controllers
                 getTodolistForEditOutput.Todolist.DueDate = DateTime.Now;
                 getTodolistForEditOutput.Todolist.MasterRecordId = MasterRecordId;
                 getTodolistForEditOutput.Todolist.ModuleId = ModuleId;
+                getTodolistForEditOutput.Todolist.ParentId = ParentId;
 
             }
 
@@ -125,7 +126,12 @@ namespace GRC.Web.Areas.App.Controllers
 
             return ViewComponent("TodoStats");
         }
+        [HttpPost]
+        public async Task<ViewComponentResult> UpdateTodoVC(int? TaskId,int ModuleId)
+        {
 
+            return ViewComponent("AppTodo", new { TaskId = TaskId , ModuleId = ModuleId });
+        }
         [HttpPost]
         //    [AbpAllowAnonymous]
         public async Task<ActionResult> GetTasks(int? Assignedto, int? Status, int? Priority,DateTime? From,DateTime? To,bool? MyTask)
@@ -175,7 +181,7 @@ namespace GRC.Web.Areas.App.Controllers
                                  StatusName = at?.StatusName ?? string.Empty,
                                  Id = at?.Id ?? null,
                                  Prioriy = tl == null ? null : tl.Priority == null ? null : tl.Priority
-                             }).AsQueryable();
+                             }).OrderByDescending(c=>c.RId).AsQueryable();
             if (Assignedto != null)
             {
                 viewModel = viewModel.Where(c => c.User == Assignedto).AsQueryable();
@@ -276,7 +282,9 @@ namespace GRC.Web.Areas.App.Controllers
                                            "<i class='fal fa-trash'></i></a>" +
                                             "<a href='javascript: void(0); ' class='btn btn-sm  btn-icon btn-inline-block editdata' title='Edit Record'" +(sta.User == null ? "" : "data-userid=" + kanban1.userid)+ " data-creator=" + kanban1.creatorid + " id=" + kanban1.id + ">" +
                                            "<i class='fal fa-pencil'></i></a>" +
-                                        "</div>";
+                                          //"<input class='js-range-slider' id=''  name='progress' />" +
+
+                                        "</div><script></script>";
                     }
                     else
                     {

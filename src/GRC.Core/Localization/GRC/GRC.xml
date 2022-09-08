@@ -1,6 +1,14 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="IncidentCalculatorId">Incident calculator id</text>
+  <texts>    <text name="RiskControl">Risk control</text>
+    <text name="GRC.RiskManagement.RiskControl">RiskControl</text>
+    <text name="ControlLimit">Control limit</text>
+    <text name="RiskControlsHeaderInfo">Risk controls header info</text>
+    <text name="CreateNewRiskControl">Create new risk control</text>
+    <text name="EditRiskControl">Edit risk control</text>
+    <text name="DeleteRiskControl">Delete risk control</text>
+    <text name="RiskControls">Risk controls</text>
+    <text name="IncidentCalculatorId">Incident calculator id</text>
     <text name="IncidentIncidentCode">Incident incident code</text>
     <text name="IncidentFile">Incident file</text>
     <text name="GRC.Inspection.IncidentFile">IncidentFile</text>
@@ -9,6 +17,8 @@
     <text name="EditIncidentFile">Edit incident file</text>
     <text name="DeleteIncidentFile">Delete incident file</text>
     <text name="IncidentFiles">Incident files</text>
+    <text name="AssessRisk">Assess Risk</text>
+
     <text name="GRC.RiskManagement.RiskMatrix">RiskMatrix</text>
     <text name="IsDefault">Default</text>
     <text name="Sendforcommunication">Send for communication</text>
@@ -944,6 +954,13 @@
 
     <text name="AddHazard">Add Risk</text>
     <text name="EditHazard">Edit Risk</text>
+    <text name="ViewNotification">View Notification</text>
+    <text name="NotificationDate">Notification Date</text>
+    <text name="MeetingCompletedDate">Meeting Completed Date</text>
+
+    <text name="YouCannotOpenCompletedMeeting">You cannot open completed meeting</text>
+
+    <text name="Addexitingcontrol">Add existing control</text>
 
     <text name="EmployeeManagement">Employee Management</text>
     <text name="TrainingManagement">Training Management</text>
@@ -951,8 +968,11 @@
     <text name="SelectPlease">Select Please</text>
 
     <text name="TotalActivities">Total Activities</text>
-    <text name="TotalHazards">Total Hazards</text>
+    <text name="TotalHazards">Total Risks</text>
     <text name="Controls">Controls</text>
+    <text name="Gotomeeting">Go to meeting</text>
+
+    <text name="MitigationControls">Mitigation Controls</text>
 
     <text name="MatrixGrid">Matrix Grid</text>
 
@@ -1119,7 +1139,10 @@
         <text name="DocumentManagent_Reviewers">Reviewer(s)</text>
         <text name="DocumentManagement_Approver">Approver</text>
     <text name="OtherStats">Other Stats</text>
+    <text name="RiskOwner">Risk Owner</text>
+
     <text name="EffeciveDate">Effecive Date</text>
+    <text name="NextReviewDate">Next Review Date</text>
 
     <text name="DocumentVersion">Document Version</text>
 
@@ -2387,7 +2410,7 @@
     <text name="ItStartsWithUs">It Starts With Us</text>
     <text name="Invitees">Invitees</text>
     <text name="Participants">Participants</text>
-    <text name="MeetingDate/Time">MeetingDate / Time</text>
+    <text name="MeetingDate/Time">Meeting Date / Time</text>
     <text name="NotificationSent">Notification Sent</text>
     <text name="MeetingCompleted">Meeting Completed</text>
     <text name="MeetingNotification">Meeting Notification</text>

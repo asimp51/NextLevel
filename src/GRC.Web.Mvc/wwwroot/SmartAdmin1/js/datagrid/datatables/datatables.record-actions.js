@@ -24,6 +24,9 @@
                 }
             });
         }
+        if (fieldItem.iconStyle) {
+            $a.prepend($('<i class="' + fieldItem.iconStyle + '"></i>'));
+        }
 
         $a.appendTo($li);
         return $li;

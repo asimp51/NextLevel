@@ -37,7 +37,8 @@ namespace GRC.ObjectiveManagement
 		public virtual int? Progress { get; set; }
 		
 		public virtual int? IsTeam { get; set; }
-		
+		public virtual int? Type { get; set; }
+
 
 		public virtual int? ObjectiveLevelId { get; set; }
 		

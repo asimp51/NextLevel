@@ -145,60 +145,255 @@
             ],
             columnDefs: [
                 {
-
-                    width: 120,
                     targets: 6,
                     data: null,
                     orderable: false,
                     autoWidth: false,
                     defaultContent: '',
-                    render: function (data, type, full, meta) {
-                        var link = "/App/InternalAuditPlans/CreateOrEdit/?Id=" + (full.internalAuditPlan == null ? "" : full.internalAuditPlan.id) + "&InternalAuditScheduleId=" + full.internalAuditSchedule.id;
-                        var chklink;
-                        if (data.internalAuditPlanChecklist != null && data.internalAuditPlanChecklist.type == 1) {
-                            chklink = '<a class="dropdown-item checklistClause" href="#" data-id="' + data.internalAuditSchedule.id + '" id="' + data.internalAuditPlan.id + '" >' + app.localize("ByClause") + '<i class="btn btn-outline-danger btn-xs btn-icon waves-effect waves-themed fal fa-times ml-5"></i> </a>';
+                    rowAction: {
+                        cssClass: '',
+                        text: '<i class="fal fa-ellipsis-v"></i> <span class="caret"></span>',
+                        items: [
+                            {
+                                text: app.localize("GotoAuditPlan"),
+                                visible: function (data) {
+                                    if (data.record.internalAuditSchedule.status == 4 || data.record.internalAuditSchedule.auditTypeId == 5 || data.record.internalAuditSchedule.auditTypeId == 6)
+                                        return false;
+                                    else {
+                                        return true;
+                                    }
+                                },
+                                action: function (full) {
+                                    var link = "/App/InternalAuditPlans/CreateOrEdit/?Id=" + (full.record.internalAuditPlan == null ? "" : full.record.internalAuditPlan.id) + "&InternalAuditScheduleId=" + full.record.internalAuditSchedule.id;
+                                    if (full.record.internalAuditSchedule.isAuditor == false) {
+                                        return false;
+                                    }
+                                    else {
+                                        window.location = link;
 
-                        }
-                        else if (data.internalAuditPlanChecklist != null && data.internalAuditPlanChecklist.type == 2) {
-                            chklink = '<a class="dropdown-item checklistProcess" href="#" data-id="' + data.internalAuditSchedule.id + '" id="' + data.internalAuditPlan.id + '" >' + app.localize("ByProcess") + ' <i class="btn btn-outline-danger btn-xs btn-icon waves-effect waves-themed fal fa-times ml-5"></i></a>';
-
-                        }
-                        else {
-                            chklink = '<a class="dropdown-item checklistClause" href="#" id="' + (data.internalAuditPlan == null ? "" : data.internalAuditPlan.id) + '" data-id="' + data.internalAuditSchedule.id + '" >' + app.localize("ByClause") + ' <i class="btn btn-outline-danger btn-xs btn-icon waves-effect waves-themed fal fa-times ml-5"></i> </a>' +
-                                '<a class="dropdown-item checklistProcess" href="#" id="' + (data.internalAuditPlan == null ? "" : data.internalAuditPlan.id) + '" data-id="' + data.internalAuditSchedule.id + '" >' + app.localize("ByProcess") + ' <i class="btn btn-outline-danger btn-xs btn-icon waves-effect waves-themed fal fa-times ml-5"></i></a>'
-
-                        }
-                        return `
-                                         <div class='d-flex flex-row'>
-                                                    <a data-toggle='tooltip' data-placement='auto'  title='${app.localize("GotoAuditPlan")}' ${full.internalAuditSchedule.isAuditor == false ? 'href=#' : 'href=' + link}  id='${data.internalAuditSchedule.id}' class='btn btn-sm  btn-icon btn-inline-block edit' ${data.internalAuditSchedule.status == 4 || data.internalAuditSchedule.auditTypeId == 5 || data.internalAuditSchedule.auditTypeId == 6 ? "style=display:none" : "style=display:block"}><i class="flaticon-edit"></i> </a>
-<div class="btn-group" role="group" title="${app.localize("Checklist")}">
+                                    }
+                                }
+                            },
+                            {
+                                text: app.localize("Checklist"),
+                                //visible: function (data) {
+                                //    if (data.record.internalAuditSchedule.status == 4 || data.record.internalAuditSchedule.auditTypeId == 5 || data.record.internalAuditSchedule.auditTypeId == 6)
+                                //        return false;
+                                //    else {
+                                //        return true;
+                                //    }
+                                //},
+                                action: function (data) {
+                                    `<div class="btn-group" role="group" title="${app.localize(" Checklist")}" >
                                                         <a class="btn btn-sm  btn-icon btn-inline-block " data-toggle="dropdown" aria-expanded="false" ${data.internalAuditSchedule.status == 4 || data.internalAuditSchedule.auditTypeId == 3 || data.internalAuditSchedule.auditTypeId == 6 || data.internalAuditSchedule.auditTypeId == 5 ? "style=display:none" : "style=display:block"} href="#" id="${data.internalAuditPlan == null ? "" : data.internalAuditPlan.id}">
                                                             <i class="flaticon-list"></i>
                                                         </a>
                                                         <div data-toggle="tooltip" data-placement="auto" title="${app.localize("Checklist")}" data-original-title="${app.localize("Checklist")}" class="dropdown-menu" x-placement="bottom-start" style="position: absolute; will-change: top, left; top: 37px; left: 0px;">
-                                                           ${chklink}
+                                                         //  ${chklink}
                                                         </div>
-                                                    </div>
-                                                    <a data-toggle="tooltip" data-type="${data.internalAuditPlanChecklist == null ? '' : data.internalAuditPlanChecklist.type}" data-placement="auto" title="${app.localize("GenerateReport")}" data-original-title="${app.localize("GenerateReport")}" class="btn btn-sm  btn-icon btn-inline-block jsplanreport" ${data.internalAuditSchedule.status == 4 ? "style=display:none" : "style=display:block"} data-status="${data.internalAuditSchedule.status}" id="${data.internalAuditPlan == null ? '' : data.internalAuditPlan.id}" href="#"><i class="fas fa-file-alt"></i> </a>
-                                                    <a data-toggle="tooltip" data-placement="auto" title="" data-original-title="${app.localize("Delete")}" class="btn btn-sm  btn-icon btn-inline-block jsdelete" ${(data.internalAuditSchedule.status == 4 || data.internalAuditSchedule.status >= 2) ? "style=display:none" : "style=display:block"} id="${data.internalAuditSchedule.id}" href="#"><i class="flaticon-delete"></i> </a>
+                                                    </div>`;
+                                }
+                            },
+                            {
+                                text: app.localize("GenerateReport"),
+                                visible: function (data) {
+                                    if (data.record.internalAuditSchedule.status == 4)
+                                        return false;
+                                    else {
+                                        return true;
+                                    }
+                                },
+                                action: function (data) {
+                                    debugger;
+                                    var id = data.record.internalAuditPlan == null ? '' : data.record.internalAuditPlan.id;
+                                    var type = data.record.internalAuditPlanChecklist == null ? '' : data.record.internalAuditPlanChecklist.type;
+                                    var status = data.record.internalAuditSchedule.status;
 
-                                                    <a data-toggle="tooltip" data-type="${data.internalAuditPlanChecklist == null ? '' : data.internalAuditPlanChecklist.type}" data-placement="auto" title="${app.localize("Analytics")}" data-original-title="${app.localize("Analytics")}" class="btn btn-sm  btn-icon btn-inline-block jschart" ${data.internalAuditSchedule.status == 4 ? "style=display:none" : "style=display:block"} data-status="${data.internalAuditSchedule.status}" id="${data.internalAuditPlan == null ? '' : data.internalAuditPlan.id}" href="#"><i class="fal fa-analytics"></i> </a>
-                                                    <a data-toggle="tooltip" data-placement="auto" title="${app.localize("AuditFinding")}" data-original-title="${app.localize("AuditFinding")}" class="btn btn-sm  btn-icon btn-inline-block jsfinding" ${data.internalAuditSchedule.status == 4 ? "style=display:none" : "style=display:block"} data-status="${data.internalAuditSchedule.status}" id="${data.internalAuditPlan == null ? '' : data.internalAuditPlan.id}" href="#"><i class="flaticon-eye"></i> </a>
-                                                    <a  data-placement="auto" title="${app.localize("EmailReport")}" data-original-title="${app.localize("EmailReport")}" class="btn btn-sm  btn-icon btn-inline-block jsemail" ${data.internalAuditSchedule.status == 4 ? "style=display:none" : "style=display:block"} data-status="${data.internalAuditSchedule.status}"  id="${data.internalAuditPlan == null ? '' : data.internalAuditPlan.id}" href="#" data-toggle="modal" data-target="#kt_inbox_compose"><i class="fas fa-envelope"></i> </a>
+                                    if (status != 6) {
+                                        abp.notify.info(app.localize('PleaseCompleteTheAudit'));
 
+                                        return false;
+                                    }
+                                    else {
+                                        _createReportModal.open({ auditPlanid: id, Ischart: 3, Type: type });
+                                    }
+                                }
+                            },
+                            {
+                                text: app.localize("Analytics"),
+                                visible: function (data) {
+                                    if (data.record.internalAuditSchedule.status == 4)
+                                        return false;
+                                    else {
+                                        return true;
+                                    }
+                                },
+                                action: function (data) {
+                                    var id = data.record.internalAuditPlan == null ? '' : data.record.internalAuditPlan.id;
+                                    var type = data.record.internalAuditPlanChecklist == null ? '' : data.record.internalAuditPlanChecklist.type;
+                                    var status = data.record.internalAuditSchedule.status;
 
-                                                </div>
+                                    if (status != 6) {
+                                        abp.notify.info(app.localize('PleaseCompleteTheAudit'));
 
-                                                </div>
+                                        return false;
+                                    }
+                                    if (id != "") {
+                                        _createReportModal1.open({ auditPlanid: id, Ischart: 1, Type: type });
+                                    }
+                                    else {
+                                        abp.notify.info(app.localize('NoPlanFound'));
 
-                                                </div>
-                                                </div>
+                                    }
+                                }
+                            },
+                            {
+                                text: app.localize("AuditFinding"),
+                                visible: function (data) {
+                                    if (data.record.internalAuditSchedule.status == 4)
+                                        return false;
+                                    else {
+                                        return true;
+                                    }
+                                },
+                                action: function (data) {
+                                    var id = data.record.internalAuditPlan == null ? '' : data.record.internalAuditPlan.id;
+                                    var status = data.record.internalAuditSchedule.status;
+                                    if (status != 6) {
+                                        abp.notify.info(app.localize('PleaseCompleteTheAudit'));
 
-                                                </div>`;
+                                        return false;
+                                    }
+                                    if (id != "") {
+                                        _createReportModal1.open({ auditPlanid: id, Ischart: 2 });
+                                    }
+                                    else {
+                                        abp.notify.info(app.localize('NoPlanFound'));
 
+                                    }
+                                }
+                            },
+                            {
+                                text: app.localize('EmailReport'),
+                                visible: function (data) {
+                                    if (data.record.internalAuditSchedule.status == 4)
+                                        return false;
+                                    else {
+                                        return true;
+                                    }
+                                },
+                                action: function (data) {
+                                    // deleteLTDesignation(data.record.ltDesignation);
+                                }
+                            },
+                            {
+                                text: app.localize('Delete'),
+                                visible: function (data) {
+                                    if (data.record.internalAuditSchedule.status == 4 || data.record.internalAuditSchedule.status >= 2) {
+                                        return false;
+                                    }
+                                    else {
+                                        return true;
+                                    }
+                                },
+                                action: function (data) {
+                                    deleteInternalAuditPlan(data.record.internalAuditSchedule.id)
+                                }
+                            }]
                     }
-
                 },
+                //  width: 120,
+                //                   {
+                //                       targets: 6,
+                //                    data: null,
+                //                    orderable: false,
+                //                    autoWidth: false,
+                //                    defaultContent: '',
+                //                    render: function (data, type, full, meta) {
+                //                        var link = "/App/InternalAuditPlans/CreateOrEdit/?Id=" + (full.internalAuditPlan == null ? "" : full.internalAuditPlan.id) + "&InternalAuditScheduleId=" + full.internalAuditSchedule.id;
+                //                        var chklink;
+                //                        if (data.internalAuditPlanChecklist != null && data.internalAuditPlanChecklist.type == 1) {
+                //                            chklink = '<a class="dropdown-item checklistClause" href="#" data-id="' + data.internalAuditSchedule.id + '" id="' + data.internalAuditPlan.id + '" >' + app.localize("ByClause") + '<i class="btn btn-outline-danger btn-xs btn-icon waves-effect waves-themed fal fa-times ml-5"></i> </a>';
+
+                //                        }
+                //                        else if (data.internalAuditPlanChecklist != null && data.internalAuditPlanChecklist.type == 2) {
+                //                            chklink = '<a class="dropdown-item checklistProcess" href="#" data-id="' + data.internalAuditSchedule.id + '" id="' + data.internalAuditPlan.id + '" >' + app.localize("ByProcess") + ' <i class="btn btn-outline-danger btn-xs btn-icon waves-effect waves-themed fal fa-times ml-5"></i></a>';
+
+                //                        }
+                //                        else {
+                //                            chklink = '<a class="dropdown-item checklistClause" href="#" id="' + (data.internalAuditPlan == null ? "" : data.internalAuditPlan.id) + '" data-id="' + data.internalAuditSchedule.id + '" >' + app.localize("ByClause") + ' <i class="btn btn-outline-danger btn-xs btn-icon waves-effect waves-themed fal fa-times ml-5"></i> </a>' +
+                //                                '<a class="dropdown-item checklistProcess" href="#" id="' + (data.internalAuditPlan == null ? "" : data.internalAuditPlan.id) + '" data-id="' + data.internalAuditSchedule.id + '" >' + app.localize("ByProcess") + ' <i class="btn btn-outline-danger btn-xs btn-icon waves-effect waves-themed fal fa-times ml-5"></i></a>'
+
+                //                        }
+                //                        return `<div class=" panel-toolbar input-group-append">
+
+                //  <button type="button" class="btn btn-sm dropdown-toggle dropdown-toggle-split waves-effect waves-themed" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                //    <i class="fal fa-ellipsis-v"></i><span class="caret"></span>
+                //  </button>
+                //  <div class="dropdown-menu dropdown-menu-right" style="">
+                //    <a class="dropdown-item" href="#">Data</a>
+                //    <a class="dropdown-item" href="#">Images</a>
+                //    <a class="dropdown-item" href="#">Users</a>
+                //    <div role="separator" class="dropdown-divider"></div>
+                //    <a class="dropdown-item active" href="#">Everything</a>
+                //  </div>
+                //</div>`
+                ////                        `<div class="panel-toolbar" role="menu">
+                ////  <a href="#" class="btn btn-toolbar-master waves-effect waves-themed" data-toggle="dropdown" aria-expanded="false">
+                ////    <i class="fal fa-ellipsis-v"></i>
+                ////  </a>
+                ////  <div class="dropdown-menu dropdown-menu-animated dropdown-menu-right p-0" style="">
+                ////    <a href="#" class="dropdown-item js-panel-refresh">
+                ////      <span data-i18n="drpdwn.refreshpanel">Refresh Content</span>
+                ////    </a>
+                ////    <a href="#" class="dropdown-item js-panel-locked">
+                ////      <span data-i18n="drpdwn.lockpanel">Lock Position</span>
+                ////    </a>
+                ////    <div class="dropdown-multilevel dropdown-multilevel-left">
+                ////      <div class="dropdown-item">
+                ////        <span data-i18n="drpdwn.panelcolor">Panel Style</span>
+                ////      </div>
+                ////      <div class="dropdown-menu d-flex flex-wrap" style="min-width: 9.5rem; width: 9.5rem; padding: 0.5rem">
+
+                ////      </div>
+                ////    </div>
+                ////    <div class="dropdown-divider m-0"></div>
+                ////    <a href="#" class="dropdown-item js-panel-reset">
+                ////      <span data-i18n="drpdwn.resetpanel">Reset Panel</span>
+                ////    </a>
+                ////  </div>
+                ////</div>`
+
+                ////                                        `<div class='d-flex flex-row'>
+                ////                                                    <a data-toggle='tooltip' data-placement='auto'  title='${app.localize("GotoAuditPlan")}' ${full.internalAuditSchedule.isAuditor == false ? 'href=#' : 'href=' + link}  id='${data.internalAuditSchedule.id}' class='btn btn-sm  btn-icon btn-inline-block edit' ${data.internalAuditSchedule.status == 4 || data.internalAuditSchedule.auditTypeId == 5 || data.internalAuditSchedule.auditTypeId == 6 ? "style=display:none" : "style=display:block"}><i class="flaticon-edit"></i> </a>
+                ////<div class="btn-group" role="group" title="${app.localize("Checklist")}">
+                ////                                                        <a class="btn btn-sm  btn-icon btn-inline-block " data-toggle="dropdown" aria-expanded="false" ${data.internalAuditSchedule.status == 4 || data.internalAuditSchedule.auditTypeId == 3 || data.internalAuditSchedule.auditTypeId == 6 || data.internalAuditSchedule.auditTypeId == 5 ? "style=display:none" : "style=display:block"} href="#" id="${data.internalAuditPlan == null ? "" : data.internalAuditPlan.id}">
+                ////                                                            <i class="flaticon-list"></i>
+                ////                                                        </a>
+                ////                                                        <div data-toggle="tooltip" data-placement="auto" title="${app.localize("Checklist")}" data-original-title="${app.localize("Checklist")}" class="dropdown-menu" x-placement="bottom-start" style="position: absolute; will-change: top, left; top: 37px; left: 0px;">
+                ////                                                           ${chklink}
+                ////                                                        </div>
+                ////                                                    </div>
+                ////                                                    <a data-toggle="tooltip" data-type="${data.internalAuditPlanChecklist == null ? '' : data.internalAuditPlanChecklist.type}" data-placement="auto" title="${app.localize("GenerateReport")}" data-original-title="${app.localize("GenerateReport")}" class="btn btn-sm  btn-icon btn-inline-block jsplanreport" ${data.internalAuditSchedule.status == 4 ? "style=display:none" : "style=display:block"} data-status="${data.internalAuditSchedule.status}" id="${data.internalAuditPlan == null ? '' : data.internalAuditPlan.id}" href="#"><i class="fas fa-file-alt"></i> </a>
+                ////                                                    <a data-toggle="tooltip" data-placement="auto" title="" data-original-title="${app.localize("Delete")}" class="btn btn-sm  btn-icon btn-inline-block jsdelete" ${(data.internalAuditSchedule.status == 4 || data.internalAuditSchedule.status >= 2) ? "style=display:none" : "style=display:block"} id="${data.internalAuditSchedule.id}" href="#"><i class="flaticon-delete"></i> </a>
+
+                ////                                                    <a data-toggle="tooltip" data-type="${data.internalAuditPlanChecklist == null ? '' : data.internalAuditPlanChecklist.type}" data-placement="auto" title="${app.localize("Analytics")}" data-original-title="${app.localize("Analytics")}" class="btn btn-sm  btn-icon btn-inline-block jschart" ${data.internalAuditSchedule.status == 4 ? "style=display:none" : "style=display:block"} data-status="${data.internalAuditSchedule.status}" id="${data.internalAuditPlan == null ? '' : data.internalAuditPlan.id}" href="#"><i class="fal fa-analytics"></i> </a>
+                ////                                                    <a data-toggle="tooltip" data-placement="auto" title="${app.localize("AuditFinding")}" data-original-title="${app.localize("AuditFinding")}" class="btn btn-sm  btn-icon btn-inline-block jsfinding" ${data.internalAuditSchedule.status == 4 ? "style=display:none" : "style=display:block"} data-status="${data.internalAuditSchedule.status}" id="${data.internalAuditPlan == null ? '' : data.internalAuditPlan.id}" href="#"><i class="flaticon-eye"></i> </a>
+                ////                                                    <a  data-placement="auto" title="${app.localize("EmailReport")}" data-original-title="${app.localize("EmailReport")}" class="btn btn-sm  btn-icon btn-inline-block jsemail" ${data.internalAuditSchedule.status == 4 ? "style=display:none" : "style=display:block"} data-status="${data.internalAuditSchedule.status}"  id="${data.internalAuditPlan == null ? '' : data.internalAuditPlan.id}" href="#" data-toggle="modal" data-target="#kt_inbox_compose"><i class="fas fa-envelope"></i> </a>
+
+
+                ////                                                </div>
+
+                ////                                                </div>
+
+                ////                                                </div>
+                ////                                                </div>
+
+                ////                                                </div>`;
+
+                //                    }
+
+                //                },
                 {
                     'targets': 0,
                     "class": 'details-control',

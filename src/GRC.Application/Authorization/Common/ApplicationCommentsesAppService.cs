@@ -20,6 +20,7 @@ using Microsoft.EntityFrameworkCore;
 using System.IO;
 using Microsoft.Extensions.Hosting;
 using GRC.Authorization.Users.Dto;
+using Abp.Domain.Uow;
 
 namespace GRC.Common
 {
@@ -28,14 +29,16 @@ namespace GRC.Common
         private readonly IRepository<ApplicationComments> _applicationCommentsRepository;
         private readonly IApplicationCommentsesExcelExporter _applicationCommentsesExcelExporter;
         private readonly IRepository<User, long> _lookup_userRepository;
+        private readonly IUnitOfWorkManager _unitOfWorkManager;
 
         private readonly IHostEnvironment _env;
 
-        public ApplicationCommentsesAppService(IHostEnvironment env, IRepository<ApplicationComments> applicationCommentsRepository, IApplicationCommentsesExcelExporter applicationCommentsesExcelExporter, IRepository<User, long> lookup_userRepository)
+        public ApplicationCommentsesAppService(IUnitOfWorkManager unitOfWorkManager,IHostEnvironment env, IRepository<ApplicationComments> applicationCommentsRepository, IApplicationCommentsesExcelExporter applicationCommentsesExcelExporter, IRepository<User, long> lookup_userRepository)
         {
             _applicationCommentsRepository = applicationCommentsRepository;
             _applicationCommentsesExcelExporter = applicationCommentsesExcelExporter;
             _lookup_userRepository = lookup_userRepository;
+            _unitOfWorkManager = unitOfWorkManager;
             _env = env;
 
         }
@@ -149,7 +152,7 @@ namespace GRC.Common
                 await Update(input);
             }
         }
-
+        [UnitOfWork]
         protected virtual async Task Create(CreateOrEditApplicationCommentsDto input)
         {
             var applicationComments = ObjectMapper.Map<ApplicationComments>(input);
@@ -160,7 +163,14 @@ namespace GRC.Common
                 applicationComments.TenantId = (int?)AbpSession.TenantId;
             }
             applicationComments.UserId = AbpSession.UserId;
-            await _applicationCommentsRepository.InsertAsync(applicationComments);
+            using (var unitOfWork = _unitOfWorkManager.Begin())
+            {
+                await _applicationCommentsRepository.InsertAsync(applicationComments);
+
+                await _unitOfWorkManager.Current.SaveChangesAsync();
+
+                unitOfWork.Complete();
+            }
         }
 
         protected virtual async Task Update(CreateOrEditApplicationCommentsDto input)

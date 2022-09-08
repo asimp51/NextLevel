@@ -284,22 +284,10 @@
                 $(this).find("input[id='AgendaId'").attr("value", "0");
 
                 $(this).find("div[id='ion']").hide();
-                //  $(this).find("a[id='" + id+"']").hide();
-                //$('.js-easy-pie-chart').easyPieChart({
-                //    barColor: '#5b835b',
-                //    trackColor: '#f9f9f9',
-                //    scaleColor: '#dfe0e0',
-                //    scaleLength: 5,
-                //    lineCap: 'round',
-                //    lineWidth: 3,
-                //    trackWidth: undefined,
-                //    size: 50,
-                //    rotate: 0, // in degrees
-                //    animate: {
-                //        duration: 1000,
-                //        enabled: true
-                //    },
-                //});
+                $(this).find(".is-valid").attr("id", "");
+                $(this).find(".is-valid").attr("value", "");
+                $(this).find(".is-valid").removeClass("is-valid");
+
 
                 var repeaterItems = $('span[id="increment"]').length;
                 $(this).find("span[id='increment'").text(repeaterItems);
@@ -385,22 +373,10 @@
                             $(this).find("input[id='AgendaId'").attr("value", "0");
 
                             $(this).find("div[id='ion']").hide();
-                            //  $(this).find("a[id='" + id+"']").hide();
-                            //$('.js-easy-pie-chart').easyPieChart({
-                            //    barColor: '#5b835b',
-                            //    trackColor: '#f9f9f9',
-                            //    scaleColor: '#dfe0e0',
-                            //    scaleLength: 5,
-                            //    lineCap: 'round',
-                            //    lineWidth: 3,
-                            //    trackWidth: undefined,
-                            //    size: 50,
-                            //    rotate: 0, // in degrees
-                            //    animate: {
-                            //        duration: 1000,
-                            //        enabled: true
-                            //    },
-                            //});
+                            $(this).find(".is-valid").attr("id", "");
+                            $(this).find(".is-valid").attr("value", "");
+                            $(this).find(".is-valid").removeClass("is-valid");
+
 
                             var repeaterItems = $('span[id="increment"]').length;
                             $(this).find("span[id='increment'").text(repeaterItems);
@@ -568,6 +544,7 @@
                 return;
             }
             $('#meetingTypeId,#organizationUnitId').removeAttr('disabled');
+
             $('#templateMRM').val($('.templateMRM').html())
             var managementReview = _$managementReviewInformationForm.serializeFormToObject();
             var Participant = [];// $('#MemberedAuditCriteria').find('option').map(function () { return this.value }).get().join(", ");
@@ -682,7 +659,7 @@
                 //    window.location = "/App/ManagementReviews/CreateOrEdit?id=" + data;
             });
         });
-        $('#Notification').click(function () {
+        $(document).on("click", "#Notification", function () {
             $("#IsCompleted").val(true);
             save(function (data) {
                 window.location = "/App/ManagementReviews";

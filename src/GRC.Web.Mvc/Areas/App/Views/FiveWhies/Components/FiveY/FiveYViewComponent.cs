@@ -23,12 +23,13 @@ namespace GRC.Web.Areas.App.Views.FiveWhies.Components.FiveY
         }
 
 
-        public async Task<IViewComponentResult> InvokeAsync(int? id, bool isEdit,int? Type)
+        public async Task<IViewComponentResult> InvokeAsync(bool isEdit,int? Type,int? id= 0)
         {
 
             ViewBag.FiveY=new List<FiveWhyDto>() ;
             ViewBag.BackFiveY = new FiveWhyDto();
             ViewBag.Type = Type;
+            ViewBag.Id = id;
 
 
 

@@ -17,9 +17,7 @@ namespace GRC.MRM.Dtos
 		public bool IsNotify { get; set; }
 
 		public bool IsCompleted { get; set; }
-
-		public DateTime? NotificationDate { get; set; }
-
+		public virtual DateTime? NotificationDate { get; set; }
 		public DateTime? CompletedDate { get; set; }
 
 		public bool IsCommunicated { get; set; }

@@ -24,12 +24,14 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.AppComments
     {
         private readonly IApplicationCommentsesAppService _applicationCommentsesAppService;
         private readonly IRepository<DocumentManagementReviewer> _documentManagementReviewerRepository;
+        private readonly IUnitOfWorkManager _unitOfWorkManager;
 
 
-        public AppCommentsViewComponent(IRepository<DocumentManagementReviewer> documentManagementReviewerRepository,IApplicationCommentsesAppService applicationCommentsesAppService)
+        public AppCommentsViewComponent(IUnitOfWorkManager unitOfWorkManager,IRepository<DocumentManagementReviewer> documentManagementReviewerRepository,IApplicationCommentsesAppService applicationCommentsesAppService)
         {
           _applicationCommentsesAppService= applicationCommentsesAppService;
            _documentManagementReviewerRepository = documentManagementReviewerRepository;
+            _unitOfWorkManager = unitOfWorkManager;
         }
         public async Task<IViewComponentResult> InvokeAsync(int MasterRecordId, int ModuleId,long? Approver, long? DocController, long? CreatorId, bool IsReviewed=false)
         {
@@ -42,20 +44,18 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.AppComments
             ViewBag.CreatorId = CreatorId;
 
             
-            if (ModuleId==6)
+            if (ModuleId==(int)GRC.Status.ModuleStatusNames.ChatModuleName.Document)
             {
                 List<CreateOrEditDocumentManagementReviewerDto> MemberedReviewers = null;
-                MemberedReviewers = ObjectMapper.Map<List<CreateOrEditDocumentManagementReviewerDto>>((from o in _documentManagementReviewerRepository.GetAllList()
-                                                                                                       where o.DocumentManagementId == MasterRecordId
-                                                                                                       select o).ToList());
 
 
-                //if (MemberedReviewers.Where(c => c.IsReviewed == true).Count() == MemberedReviewers.Count())
-                //{
+                MemberedReviewers = ObjectMapper.Map<List<CreateOrEditDocumentManagementReviewerDto>>(await _documentManagementReviewerRepository.GetAllListAsync(c => c.DocumentManagementId == MasterRecordId));
+
+
                     ViewBag.MemberedReviewers = MemberedReviewers;
-             //   }
-                ViewBag.ModuleId = ModuleId;
-                ViewBag.IsReviewed = IsReviewed;
+                    ViewBag.ModuleId = ModuleId;
+                    ViewBag.IsReviewed = IsReviewed;
+                 
 
             }
             var UserComment =await _applicationCommentsesAppService.GetAllComments(MasterRecordId, ModuleId);

@@ -36,6 +36,7 @@
   <ItemGroup>
     <PackageReference Include="Abp.EntityFrameworkCore.EFPlus" Version="5.9.0" />
     <PackageReference Include="ChartJSCore" Version="1.5.8" />
+    <PackageReference Include="CoreHtmlToImage" Version="1.0.6" />
     <PackageReference Include="FreeSpire.Office" Version="4.3.1" />
     <PackageReference Include="Ical.Net" Version="4.2.0" />
     <PackageReference Include="NetOffice.Core" Version="1.7.4.11" />

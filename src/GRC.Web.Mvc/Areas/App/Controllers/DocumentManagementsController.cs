@@ -1160,20 +1160,20 @@ namespace GRC.Web.Areas.App.Controllers
 
             if (ViewBag.Selected.Count == 0)
             {
-                ViewBag.MemberedViewer = (from o in _documentViewRightRepository.GetAllList()
-                                          where o.DocumentManagementId == id
-                                          select o.UserId).ToList();
-                if (ViewBag.MemberedViewer.Count != 0)
-                {
-                    ViewBag.val = new[] { string.Join(",",ViewBag.MemberedViewer) };
-                }
-                ViewBag.MemberedEditor = (from o in _documentChangeRightRepository.GetAllList()
-                                          where o.DocumentManagementId == id
-                                          select o.UserId).ToList();
-                if (ViewBag.MemberedEditor.Count != 0)
-                {
-                    ViewBag.val = new[] { string.Join(",", ViewBag.MemberedViewer) };
-                }
+                //ViewBag.MemberedViewer = (from o in _documentViewRightRepository.GetAllList()
+                //                          where o.DocumentManagementId == id
+                //                          select o.UserId).ToList();
+                //if (ViewBag.MemberedViewer.Count != 0)
+                //{
+                //    ViewBag.val = new[] { string.Join(",",ViewBag.MemberedViewer) };
+                //}
+                //ViewBag.MemberedEditor = (from o in _documentChangeRightRepository.GetAllList()
+                //                          where o.DocumentManagementId == id
+                //                          select o.UserId).ToList();
+                //if (ViewBag.MemberedEditor.Count != 0)
+                //{
+                //    ViewBag.val = new[] { string.Join(",", ViewBag.MemberedViewer) };
+                //}
                 ViewBag.MemberedReviewer = (from o in _documentManagementReviewerRepository.GetAllList()
                                             where o.DocumentManagementId == id
                                             select o.ReviewerId).ToList();

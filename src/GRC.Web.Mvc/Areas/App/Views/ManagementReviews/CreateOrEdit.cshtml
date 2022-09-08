@@ -62,6 +62,7 @@
                                     <input type="hidden" id="IsEdit" value="true" />
                                 }
                                 <input type="hidden" id="repeaterlength" name="repeaterlength" value="" />
+                                <input name="progress" type="hidden" value="@Model.ManagementReview.Progress" />
 
                                 <input type="hidden" id="agendatitle" />
                                 <input type="hidden" id="agendaNoteId" />
@@ -71,7 +72,7 @@
                                     <div class="col-md-3 mb-3">
                                         <label class="form-label" for="validationCustom01">@L("MRMCode") <span class="text-danger">*</span> </label>
                                         <input type="text" class="form-control form-control-sm" name="mRMCode" id="mRMCode" value="@Model.ManagementReview.MRMCode" placeholder="@L("MRMCode")" required>
-                                       
+
                                     </div>
                                 </div>
                                 <div class="form-row">

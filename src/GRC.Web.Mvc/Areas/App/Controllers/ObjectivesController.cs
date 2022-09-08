@@ -194,7 +194,7 @@ namespace GRC.Web.Areas.App.Controllers
                                                                                select o).ToList();
             foreach (var itm in AgendaTask)
             {
-                var data = await _todolistsAppService.GetAllTodo(itm.Id.Value,(int)GRC.Status.ModuleStatusNames.ChatModuleName.Objective);
+                var data = await _todolistsAppService.GetAllTodo(itm.Id.Value, (int)GRC.Status.ModuleStatusNames.ChatModuleName.Objective);
                 var abc = data;
             }
             var TodoList = new CreateOrEditTodolistViewModel()
@@ -257,12 +257,7 @@ namespace GRC.Web.Areas.App.Controllers
 
 			return ViewComponent("AppComments", new { MasterRecordId = MasterRecordId, ModuleId = ModuleId });
 		}
-		[HttpPost]
-		public async Task<ViewComponentResult> UpdateTodoVC(int? TaskId)
-		{
-
-			return ViewComponent("AppTodo", new { TaskId = TaskId });
-		}
+		
 
 		//[HttpPost]
 		//public async Task<ActionResult> ByObjectiveDepartmentCount()

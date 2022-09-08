@@ -155,7 +155,7 @@ namespace GRC.MRM
 		public async Task<List<AgendaTaskDto>>  GetTasks()
 		{
 			var Tasks = ObjectMapper.Map<List<AgendaTaskDto>>((from at in await _agendaTaskRepository.GetAllListAsync()
-						 where /*at.AssignedTo == AbpSession.UserId.Value &&*/ at.ModuleId!=2
+						 where /*at.AssignedTo == AbpSession.UserId.Value &&*/ at.ModuleId!=(int)GRC.Status.ModuleStatusNames.ChatModuleName.Objective
 						 select at).ToList());
 			return Tasks;
 		}
@@ -222,7 +222,7 @@ namespace GRC.MRM
 
 			var totalRecord = (from a in _objectiveRepository.GetAll()
 							   join ag in _agendaTaskRepository.GetAll() on a.Id equals ag.MasterRecordId
-							   where a.Id == agendaTask.MasterRecordId && ag.ModuleId == 2
+							   where a.Id == agendaTask.MasterRecordId && ag.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Objective
 							   select ag.Progress).ToList();
 			var totalProgress = Math.Round(totalRecord.Average());
 

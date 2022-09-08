@@ -262,7 +262,8 @@
         });
 
         $('.viewRCA').click(function () {
-            var id = this.id;
+            var id = this.value;
+
             _createOrEditModal.open({ id: id, Type: $("#rcaMethod").val() });
 
 

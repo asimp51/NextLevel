@@ -16,7 +16,8 @@ namespace GRC.RiskManagement
 		public virtual int? ControlId { get; set; }
 		
 		public virtual string Description { get; set; }
-		
+
+		public bool? TaskAssigned { get; set; }
 
 		public virtual int? RiskHazardId { get; set; }
 		

@@ -46,8 +46,8 @@ namespace GRC.Web.Areas.App.Controllers
 			public async Task<PartialViewResult> CreateOrEditModal(int? id, string Activityname)
 			{
 				GetRiskHazardForEditOutput getRiskHazardForEditOutput;
-			List<User> Participants = null;
-			Participants = _userRepository.GetAllList();
+			//List<User> Participants = null;
+			//Participants = _userRepository.GetAllList();
 
 			if (id.HasValue){
 					getRiskHazardForEditOutput = await _riskHazardsAppService.GetAllRiskHazard(new EntityDto { Id = (int) id });
@@ -67,7 +67,7 @@ namespace GRC.Web.Areas.App.Controllers
 					//RiskActivityActivity = getRiskHazardForEditOutput.RiskActivityActivity,
 					RiskHazardRiskImpactList = await _riskHazardsAppService.GetAllRiskImpactForTableDropdown(),
 					RiskHazardRiskTypeList = await _riskHazardsAppService.GetAllRiskTypeForTableDropdown(),
-					Participant = Participants,//await _riskHazardsAppService.UserListWithDepartment(),
+					Participant = await _riskHazardsAppService.UserListWithDepartment(),
 					RiskActivityActivity = Activityname
 
 				};

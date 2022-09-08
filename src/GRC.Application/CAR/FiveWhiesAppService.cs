@@ -138,9 +138,10 @@ namespace GRC.CAR
 			}
 			if(input.ParentId==null)
             {
-				var car =new CreateOrEditCorrectiveActionDto{
-					Id=input.CARId,
-					FiveId=Id
+				var car = new CreateOrEditCorrectiveActionDto {
+					Id = input.CARId,
+					RCAMethod = input.Type,
+					FiveId =Id
                 };
 				await _correctiveActionsAppService.UpdateFive(car);
 			}

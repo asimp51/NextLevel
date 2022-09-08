@@ -22,7 +22,7 @@ namespace GRC.MRM
 		Task<List<dynamic>> UserListWithDepartment();
 
 		Task Delete(EntityDto input);
-		Task<object> GetChartDataWithStatus(EntityDto input);
+		//Task<object> GetChartDataWithStatus(EntityDto input);
 
 		Task<List<ManagementReviewLTMeetingTypeLookupTableDto>> GetAllLTMeetingTypeForTableDropdown();
 

@@ -1059,6 +1059,7 @@ namespace GRC.CAR
          {
             var correctiveAction = await _correctiveActionRepository.FirstOrDefaultAsync((int)input.Id);
             correctiveAction.FiveId = input.FiveId;
+            correctiveAction.RCAMethod = input.RCAMethod;
             await _correctiveActionRepository.UpdateAsync(correctiveAction);
          } 
 

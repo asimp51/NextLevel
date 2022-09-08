@@ -125,7 +125,6 @@ namespace GRC.MRM
 
 		 }
 
-		 [AbpAuthorize(AppPermissions.Pages_ManagementReviewAgendas_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _managementReviewAgendaRepository.DeleteAsync(input.Id);

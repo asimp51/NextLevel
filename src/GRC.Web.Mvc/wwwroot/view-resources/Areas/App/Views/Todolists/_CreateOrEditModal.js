@@ -128,7 +128,7 @@
             debugger;
             e.stopImmediatePropagation();
 
-            _createOrEditModal.open({ MasterRecordId: this.id, ModuleId: 10 });
+            _createOrEditModal.open({ ParentId: this.id, MasterRecordId: this.id, ModuleId: 10 });
         });
 
 
@@ -204,7 +204,9 @@
                 debugger;
                 abp.event.trigger('app.UpdateKanbanBoard');
                 abp.event.trigger('app.createOrEditTodoModalSaved');
-                abp.event.trigger('app.UpdateTodoVC', { TaskId: $('#keyresultId').val() });
+                abp.event.trigger('app.UpdateTodoVC', { TaskId: $('#Id').val(), ModuleId: $('#ModuleId').val() }); 
+                if ($('#ModuleId').val()!="10")
+                abp.event.trigger('app.UpdateTodoVC', { TaskId: $('#keyresultId').val(), ModuleId: 2});
                 abp.event.trigger('app.createOrEditTodolist' + $('#hazardId').val());
 
 

@@ -10,7 +10,10 @@ namespace GRC.RiskManagement.Dtos
     {
 		public List<CreateOrEditRiskHazardDto> Hazards { get; set; }
 		public List<CreateOrEditRiskMitigationDto> Mitigation { get; set; }
-		public List<long> MemberedParticipant { get; set; }
+		public List<CreateOrEditRiskControlDto> Control { get; set; }
+
+		public List<long?> MemberedParticipant { get; set; }
+		public  long? RiskOwner { get; set; }
 
 		public string Description { get; set; }
 		public virtual DateTime? NextRiskDate { get; set; }
@@ -47,7 +50,6 @@ namespace GRC.RiskManagement.Dtos
 		
 		public string ResidualRiskRatingColor { get; set; }
 		public virtual int? NoOfControls { get; set; }
-		public virtual bool? TaskAssigned { get; set; }
 		public int? ResidualRiskMatrixToolId { get; set; }
 		public virtual int? LKId { get; set; }
 		public virtual int? BaseMatrixScore { get; set; }

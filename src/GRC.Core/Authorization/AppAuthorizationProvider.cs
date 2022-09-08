@@ -30,6 +30,13 @@ namespace GRC.Authorization
 
             var pages = context.GetPermissionOrNull(AppPermissions.Pages) ?? context.CreatePermission(AppPermissions.Pages, L("Pages"));
 
+            var riskControls = pages.CreateChildPermission(AppPermissions.Pages_RiskControls, L("RiskControls"));
+            riskControls.CreateChildPermission(AppPermissions.Pages_RiskControls_Create, L("CreateNewRiskControl"));
+            riskControls.CreateChildPermission(AppPermissions.Pages_RiskControls_Edit, L("EditRiskControl"));
+            riskControls.CreateChildPermission(AppPermissions.Pages_RiskControls_Delete, L("DeleteRiskControl"));
+
+
+
             var incidentResponces = pages.CreateChildPermission(AppPermissions.Pages_IncidentResponces, L("IncidentResponces"));
             incidentResponces.CreateChildPermission(AppPermissions.Pages_IncidentResponces_Create, L("CreateNewIncidentResponce"));
             incidentResponces.CreateChildPermission(AppPermissions.Pages_IncidentResponces_Edit, L("EditIncidentResponce"));

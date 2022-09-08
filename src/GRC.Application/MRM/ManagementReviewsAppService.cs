@@ -143,7 +143,7 @@ namespace GRC.MRM
 											Progress = o.Progress,
 											Status = o.Status.Value,
 											ReminderTime = o.ReminderTime,
-											Id = o.Id
+											Id = o.Id,
 										},
 										LTMeetingTypeMeetingTypeName = s1 == null || s1.MeetingTypeName == null ? "" : s1.MeetingTypeName.ToString(),
 										OrganizationUnitDisplayName = s2 == null || s2.DisplayName == null ? "" : s2.DisplayName.ToString(),
@@ -222,125 +222,125 @@ namespace GRC.MRM
 			return output;
 		}
 
-		public async Task<object> GetChartDataWithStatus(EntityDto input)
-		{
+		//public async Task<object> GetChartDataWithStatus(EntityDto input)
+		//{
 			
-				var results = (from mr in _managementReviewRepository.GetAll()
-							   where mr.IsCompleted ==true
-							   group mr by mr.CreationTime.Month into bGroup
-							   orderby bGroup.Key
-							   select new
-							   {
-								   Count = bGroup.Count(),
-								   Month = bGroup.Key
-							   }
-								  ).ToList();
-				var chartData = new ChartDataStructure();
-				var labels = new List<KeyValuePair<int, string>> {
-					new KeyValuePair<int,string>(1,"January"),
-					new KeyValuePair<int,string>(2,"February"),
-					new KeyValuePair<int,string>(3,"March"),
-					new KeyValuePair<int,string>(4,"April"),
-					new KeyValuePair<int,string>(5,"May"),
-					new KeyValuePair<int,string>(6,"June"),
-					new KeyValuePair<int,string>(7,"July"),
-					new KeyValuePair<int,string>(8,"August"),
-					new KeyValuePair<int,string>(9,"September"),
-					new KeyValuePair<int,string>(10,"October"),
-					new KeyValuePair<int,string>(11,"November"),
-					new KeyValuePair<int,string>(12,"December")
-				};
-			// Get all departments in a loop and make dataset dynamic
-				var dataset1 = new ChartLabelData
-				{
-					backgroundColor = "rgb(0,255,0)",
-					borderColor = "rgb(0,128,0)",
-					pointBackgroundColor = "rgb(0,128,0)",
-					pointBorderWidth = "1",
-					label = "Completed",
-					yAxisID = "y-axis-1"
-				};
+		//		var results = (from mr in _managementReviewRepository.GetAll()
+		//					   where mr.IsCompleted ==true
+		//					   group mr by mr.CreationTime.Month into bGroup
+		//					   orderby bGroup.Key
+		//					   select new
+		//					   {
+		//						   Count = bGroup.Count(),
+		//						   Month = bGroup.Key
+		//					   }
+		//						  ).ToList();
+		//		var chartData = new ChartDataStructure();
+		//		var labels = new List<KeyValuePair<int, string>> {
+		//			new KeyValuePair<int,string>(1,"January"),
+		//			new KeyValuePair<int,string>(2,"February"),
+		//			new KeyValuePair<int,string>(3,"March"),
+		//			new KeyValuePair<int,string>(4,"April"),
+		//			new KeyValuePair<int,string>(5,"May"),
+		//			new KeyValuePair<int,string>(6,"June"),
+		//			new KeyValuePair<int,string>(7,"July"),
+		//			new KeyValuePair<int,string>(8,"August"),
+		//			new KeyValuePair<int,string>(9,"September"),
+		//			new KeyValuePair<int,string>(10,"October"),
+		//			new KeyValuePair<int,string>(11,"November"),
+		//			new KeyValuePair<int,string>(12,"December")
+		//		};
+		//	// Get all departments in a loop and make dataset dynamic
+		//		var dataset1 = new ChartLabelData
+		//		{
+		//			backgroundColor = "rgb(0,255,0)",
+		//			borderColor = "rgb(0,128,0)",
+		//			pointBackgroundColor = "rgb(0,128,0)",
+		//			pointBorderWidth = "1",
+		//			label = "Completed",
+		//			yAxisID = "y-axis-1"
+		//		};
 
-				var data1 = new List<double>();
-				foreach (var label in labels)
-				{
-					var month = results.Where(x => x.Month == label.Key).FirstOrDefault();
-					if (month != null)
-					{
-						var totalData = results.Where(x => x.Month == label.Key).FirstOrDefault().Count;
-						data1.Add(totalData);
-					}
-					else
-					{
-						data1.Add(0);
-					}
-				}
+		//		var data1 = new List<double>();
+		//		foreach (var label in labels)
+		//		{
+		//			var month = results.Where(x => x.Month == label.Key).FirstOrDefault();
+		//			if (month != null)
+		//			{
+		//				var totalData = results.Where(x => x.Month == label.Key).FirstOrDefault().Count;
+		//				data1.Add(totalData);
+		//			}
+		//			else
+		//			{
+		//				data1.Add(0);
+		//			}
+		//		}
 
-				dataset1.data = data1.ToArray();
+		//		dataset1.data = data1.ToArray();
 
-				var dataset2 = new ChartLabelData
-				{
-					backgroundColor = "rgb(255,0,0)",
-					borderColor = "rgb(128,0,0)",
-					pointBackgroundColor = "rgb(128,0,0)",
-					pointBorderWidth = "1",
-					label = "Planned",
-					yAxisID = "y-axis-1"
-				};
+		//		var dataset2 = new ChartLabelData
+		//		{
+		//			backgroundColor = "rgb(255,0,0)",
+		//			borderColor = "rgb(128,0,0)",
+		//			pointBackgroundColor = "rgb(128,0,0)",
+		//			pointBorderWidth = "1",
+		//			label = "Planned",
+		//			yAxisID = "y-axis-1"
+		//		};
 
-				var result1 = (from mr in _managementReviewRepository.GetAll()
-							   where mr.IsCompleted == false
-							   group mr by new { mr.CreationTime.Month , mr.OrganizationUnitId } into bGroup
-							   orderby bGroup.Key.Month
-							   select new
-							   {
-								   Count = bGroup.Count(),
-								   Month = bGroup.Key.Month,
-								   Department = bGroup.Key.OrganizationUnitId
+		//		var result1 = (from mr in _managementReviewRepository.GetAll()
+		//					   where mr.IsCompleted == false
+		//					   group mr by new { mr.CreationTime.Month , mr.OrganizationUnitId } into bGroup
+		//					   orderby bGroup.Key.Month
+		//					   select new
+		//					   {
+		//						   Count = bGroup.Count(),
+		//						   Month = bGroup.Key.Month,
+		//						   Department = bGroup.Key.OrganizationUnitId
 
-							   }
-								  ).ToList();
+		//					   }
+		//						  ).ToList();
 
-			var data2 = new List<double>();
-				foreach (var label in labels)
-				{
-					var month = result1.Where(x => x.Month == label.Key).FirstOrDefault();
-					if (month != null)
-					{
-						var totalData = result1.Where(x => x.Month == label.Key).FirstOrDefault().Count;
-						data2.Add(totalData);
-					}
-					else
-					{
-						data2.Add(0);
-					}
-				}
+		//	var data2 = new List<double>();
+		//		foreach (var label in labels)
+		//		{
+		//			var month = result1.Where(x => x.Month == label.Key).FirstOrDefault();
+		//			if (month != null)
+		//			{
+		//				var totalData = result1.Where(x => x.Month == label.Key).FirstOrDefault().Count;
+		//				data2.Add(totalData);
+		//			}
+		//			else
+		//			{
+		//				data2.Add(0);
+		//			}
+		//		}
 
-				dataset2.data = data2.ToArray();
+		//		dataset2.data = data2.ToArray();
 
-				chartData.labels = labels.Select(x => x.Value).ToArray();
-				chartData.dataSets = new[] { dataset1, dataset2 };
-				var json = new
-				{
-					chartData = new
-					{
-						chartData.labels,
-						datasets = chartData.dataSets.Select(x => new
-						{
-							x.borderColor,
-							x.backgroundColor,
-							x.pointBorderColor,
-							x.pointBackgroundColor,
-							x.label,
-							x.data
+		//		chartData.labels = labels.Select(x => x.Value).ToArray();
+		//		chartData.dataSets = new[] { dataset1, dataset2 };
+		//		var json = new
+		//		{
+		//			chartData = new
+		//			{
+		//				chartData.labels,
+		//				datasets = chartData.dataSets.Select(x => new
+		//				{
+		//					x.borderColor,
+		//					x.backgroundColor,
+		//					x.pointBorderColor,
+		//					x.pointBackgroundColor,
+		//					x.label,
+		//					x.data
 
-						})
-					}
+		//				})
+		//			}
 
-				};
-				return json;
+		//		};
+		//		return json;
 					
-		}
+		//}
 
 		[AbpAuthorize(AppPermissions.Pages_ManagementReviewAgendas_Edit)]
 		public async Task<GetManagementReviewAgendaForEditOutput> GetManagementReviewAgendaForEdit(EntityDto input)
@@ -369,6 +369,11 @@ namespace GRC.MRM
 			input.StartTime = DateTime.ParseExact(input.StartTimeS, "dd/MM/yyyy hh:mm tt", CultureInfo.InvariantCulture);
 			input.EndTime = DateTime.ParseExact(input.EndTimeS, "dd/MM/yyyy hh:mm tt", CultureInfo.InvariantCulture);
 			input.IsNotify = true;
+			if(input.IsCompleted)
+            {
+				input.NotificationDate = DateTime.Now;
+				input.CompletedDate = DateTime.Now;
+            }
 			var managementReview = ObjectMapper.Map<ManagementReview>(input);
 
 
@@ -463,68 +468,74 @@ namespace GRC.MRM
 			var serializedCalendar = serializer.SerializeToString(calendar);
 
 			var bytesCalendar = Encoding.ASCII.GetBytes(serializedCalendar);
-			string base64 = input.TemplateMRM.Split(',')[1];
-			byte[] bytes = Convert.FromBase64String(base64);
+		//	string base64 = input.TemplateMRM.Split(',')[1];
 
-			var mailMessage = new StringBuilder();
-			//	var data=System.Net.WebUtility.HtmlDecode(input.TemplateMRM);
-			//	var eBody = await _userEmailer.RepalceBody(data, AbpSession.TenantId);
-			var Username = _userManager.FindByIdAsync(AbpSession.GetUserId().ToString()).Result.FullName;
+		//	byte[] bytes = Convert.FromBase64String(base64);
+			//	string base64 = input.TemplateMRM.Split(',')[1];
+			//	var plainTextBytes = System.Text.Encoding.UTF8.GetBytes(plainText);
+			//System.Convert.ToBase64String(plainTextBytes);
+			//var converter = new HtmlConverter();
 
-			string tenant = "Next Level";
+			byte[] bytes = Convert.FromBase64String(input.TemplateMRM);//converter.FromHtmlString(input.TemplateMRM); 
 
-			if (AbpSession.TenantId != null)
-			{
-				tenant = _tenantManager.GetByIdAsync(AbpSession.GetTenantId()).Result.TenancyName;
-			}
-
-			string filePath = string.Empty;
-			string DirPath = "/Clients/" + tenant + "/ManagementReview/" + input.Objective + "/";
+			//var mailMessage = new StringBuilder();
 			
-			var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant, "ManagementReview\\" + input.Objective);
-			filePath = Path.Combine(dir, "Meeting.png");
+			//var Username = _userManager.FindByIdAsync(AbpSession.GetUserId().ToString()).Result.FullName;
 
-				if (!Directory.Exists(dir))
-				{
-					Directory.CreateDirectory(dir);
-				}
-			//  fileName = Path.GetFileNameWithoutExtension(file.FileName);
-			//  fileExt = Path.GetExtension(file.FileName);
-			    File.WriteAllBytes(filePath, bytes);
+			//string tenant = "Next Level";
+
+			//if (AbpSession.TenantId != null)
+			//{
+			//	tenant = _tenantManager.GetByIdAsync(AbpSession.GetTenantId()).Result.TenancyName;
+			//}
+
+			//string filePath = string.Empty;
+			//string DirPath = "/Clients/" + tenant + "/ManagementReview/" + input.Objective + "/";
+			
+			//var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant, "ManagementReview\\" + input.Objective);
+			//filePath = Path.Combine(dir, "Meeting.png");
+
+			//	if (!Directory.Exists(dir))
+			//	{
+			//		Directory.CreateDirectory(dir);
+			//	}
+			////  fileName = Path.GetFileNameWithoutExtension(file.FileName);
+			////  fileExt = Path.GetExtension(file.FileName);
+			//    File.WriteAllBytes(filePath, bytes);
 
 
-			mailMessage.AppendLine("<html><body><img src=\"cid:filename\"></body></html>");
-			MemoryStream ms = new MemoryStream(bytesCalendar);
-			using (ms)
-			{
-				ms.Position = 0;
-				foreach (var itm in Attendees)
-				{
-					MailMessage mail = new MailMessage
-					{
-						Subject = "Meeting Notification",
-						Body = mailMessage.ToString(),
-						IsBodyHtml = true,
-						To = { itm.AttendeeEmail },
-						From = new MailAddress(usermain.EmailAddress)
-					};
-					//var emailBody = new BodyBuilder();
-					//emailBody.Attachments.Add("calendar.ics", ms);
-					System.Net.Mail.Attachment attach = new System.Net.Mail.Attachment(ms, "Meeting.ics");
+			//mailMessage.AppendLine("<html><body><img src=\"cid:filename\"></body></html>");
+			//MemoryStream ms = new MemoryStream(bytesCalendar);
+			//using (ms)
+			//{
+			//	ms.Position = 0;
+			//	foreach (var itm in Attendees)
+			//	{
+			//		MailMessage mail = new MailMessage
+			//		{
+			//			Subject = "Meeting Notification",
+			//			Body = mailMessage.ToString(),
+			//			IsBodyHtml = true,
+			//			To = { itm.AttendeeEmail },
+			//			From = new MailAddress(usermain.EmailAddress)
+			//		};
+			//		//var emailBody = new BodyBuilder();
+			//		//emailBody.Attachments.Add("calendar.ics", ms);
+			//		System.Net.Mail.Attachment attach = new System.Net.Mail.Attachment(ms, "Meeting.ics");
 
-					mail.Attachments.Add(attach);
+			//		mail.Attachments.Add(attach);
 
-					System.Net.Mime.ContentType contype = new System.Net.Mime.ContentType("text/calendar");
-					contype.Parameters.Add("charset", "utf-8");
-					contype.Parameters.Add("method", "REQUEST");
-					contype.Parameters.Add("name", "Meeting.ics");
-					AlternateView avCal = AlternateView.CreateAlternateViewFromString(serializedCalendar, contype);
-					LinkedResource inline = new LinkedResource(filePath, MediaTypeNames.Image.Jpeg);
-					inline.ContentId = "filename";
-					avCal.LinkedResources.Add(inline);
-					mail.AlternateViews.Add(avCal);
+			//		System.Net.Mime.ContentType contype = new System.Net.Mime.ContentType("text/calendar");
+			//		contype.Parameters.Add("charset", "utf-8");
+			//		contype.Parameters.Add("method", "REQUEST");
+			//		contype.Parameters.Add("name", "Meeting.ics");
+			//		AlternateView avCal = AlternateView.CreateAlternateViewFromString(serializedCalendar, contype);
+			//		LinkedResource inline = new LinkedResource(filePath, MediaTypeNames.Image.Jpeg);
+			//		inline.ContentId = "filename";
+			//		avCal.LinkedResources.Add(inline);
+			//		mail.AlternateViews.Add(avCal);
 
-					await _emailSender.SendAsync(mail);
+			//		await _emailSender.SendAsync(mail);
 				}
 
 				

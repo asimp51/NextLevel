@@ -62,6 +62,8 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<RiskControl> RiskControls { get; set; }
+
 
         //public IPrincipalAccessor PrincipalAccessor { get; set; }
 
@@ -731,7 +733,12 @@ namespace GRC.EntityFrameworkCore
             base.OnModelCreating(modelBuilder);
 
            
-            modelBuilder.Entity<IncidentFile>(i =>
+           
+            modelBuilder.Entity<RiskControl>(r =>
+            {
+                r.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<IncidentFile>(i =>
             {
                 i.HasIndex(e => new { e.TenantId });
             });

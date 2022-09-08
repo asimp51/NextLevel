@@ -27,6 +27,7 @@ using Abp.Linq;
 using Abp.UI;
 using GRC.DocumentControl;
 using Microsoft.Data.SqlClient;
+using GRC.RiskManagement;
 
 namespace GRC.MRM
 {
@@ -44,6 +45,7 @@ namespace GRC.MRM
 		private readonly IUserEmailer _userEmailer;
 		private readonly IAppNotifier _appNotifier;
 		private readonly IRepository<DocumentManagement> _documentManagementRepository;
+		private readonly IRepository<RiskHazard> _riskHazardRepository;
 
 		public IAsyncQueryableExecuter AsyncQueryableExecuter
 		{
@@ -184,18 +186,24 @@ namespace GRC.MRM
 
 				}
 				Id = input.Id.Value;
-				if (input.ModuleId == 5)
+				if (input.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document)
 				{
 					var total = (from td in _todolistRepository.GetAll()
-							   where td.ModuleId == 5 && td.MasterRecordId == input.MasterRecordId
+							   where td.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document && td.MasterRecordId == input.MasterRecordId
 							   select td).Count();
 					var comp = (from td in _todolistRepository.GetAll()
-								 where td.ModuleId == 5 && td.MasterRecordId == input.MasterRecordId && td.IsCompleted==true
+								 where td.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document && td.MasterRecordId == input.MasterRecordId && td.IsCompleted==true
 								 select td).Count();
 					var progress = (comp *100)/total;
 					var documentManagement = await _documentManagementRepository.FirstOrDefaultAsync(input.MasterRecordId);
 					documentManagement.Progress = progress;
 					await _documentManagementRepository.UpdateAsync(documentManagement);
+				}
+				if (input.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Risk)
+				{
+					var total = await _riskHazardRepository.FirstOrDefaultAsync(input.MasterRecordId);
+					total.TaskAssigned = true;
+					await _riskHazardRepository.UpdateAsync(total);
 				}
 
 			}

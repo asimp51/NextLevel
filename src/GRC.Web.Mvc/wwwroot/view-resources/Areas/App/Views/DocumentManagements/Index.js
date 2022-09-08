@@ -523,78 +523,79 @@
             //           }
             //       },
             columnDefs: [
-                {
-                    targets: 11,
-                    title: 'Actions',
-                    orderable: false,
-                    render: function (data, type, full, meta) {
+                //{
+                //    targets: 11,
+                //    title: 'Actions',
+                //    orderable: false,
+                //    render: function (data, type, full, meta) {
 
-                        return `
-                          
-                            <a  class='btn btn-sm  btn-icon btn-inline-block mr-1 editdata' href='/App/DocumentManagements/CreateOrEditForMaster/${full.documentManagement.id}' title='Go to Document'>
-                                 <i class=\"fal fa-eye\"></i>
-                            </a>
-                        <a  class='btn btn-sm  btn-icon btn-inline-block mr-1 editdata' href='/App/DocumentManagements/CreateOrEdit/?Id=${full.documentManagement.id}&IsMOC=true' title='Go to Document'>
-                                 <i class=\"fal fa-repeat\"></i>
-                            </a>
-                        <a  class='btn btn-sm  btn-icon btn-inline-block mr-1 communicate' id='${full.documentManagement.id}' data-title='${full.documentManagement.documentName}' data-description='${full.documentManagement.documentCode}' title='Send for communication'>
-                                 <i class=\"fal fa-comments-alt\"></i>
-                            </a>
-                        `;
+                //        return `
 
-                    }
-                },
+                //            <a  class='btn btn-sm  btn-icon btn-inline-block mr-1 editdata' href='/App/DocumentManagements/CreateOrEditForMaster/${full.documentManagement.id}' title='Go to Document'>
+                //                 <i class=\"fal fa-eye\"></i>
+                //            </a>
+                //        <a  class='btn btn-sm  btn-icon btn-inline-block mr-1 editdata' href='/App/DocumentManagements/CreateOrEdit/?Id=${full.documentManagement.id}&IsMOC=true' title='Go to Document'>
+                //                 <i class=\"fal fa-repeat\"></i>
+                //            </a>
+                //        <a  class='btn btn-sm  btn-icon btn-inline-block mr-1 communicate' id='${full.documentManagement.id}' data-title='${full.documentManagement.documentName}' data-description='${full.documentManagement.documentCode}' title='Send for communication'>
+                //                 <i class=\"fal fa-comments-alt\"></i>
+                //            </a>
+                //        `;
+
+                //    }
+                //},
                 //   <a class='btn btn-sm  btn-icon btn-inline-block mr-1  viewMinutes' href='javascript:void(0);' data-id="${full.documentManagement.id}" title='View Document '><i class=\"fal fa-eye\"></i></a >
 
-                //          {
-                //              width: 120,
-                //              targets: 6,
-                //              data: null,
-                //              orderable: false,
-                //              autoWidth: false,
-                //              defaultContent: '',
-                //              rowAction: {
-                //                  cssClass: 'btn btn-brand dropdown-toggle',
-                //                  text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
-                //                  items: [
-                //{
-                //                          text: app.localize('View'),
-                //                          action: function (data) {
-                //                              window.location="/App/DocumentManagements/ViewDocumentManagement/" + data.record.documentManagement.id;
-                //                          }
-                //                  },
-                //{
-                //                      text: app.localize('Edit'),
-                //                      visible: function () {
-                //                          return _permissions.edit;
-                //                      },
-                //                      action: function (data) {
-                //                      window.location="/App/DocumentManagements/CreateOrEdit/" + data.record.documentManagement.id;                                
-                //                      }
-                //                  },
-                //                  {
-                //                      text: app.localize('History'),
-                //                      visible: function () {
-                //                          return entityHistoryIsEnabled();
-                //                      },
-                //                      action: function (data) {
-                //                          _entityTypeHistoryModal.open({
-                //                              entityTypeFullName: _entityTypeFullName,
-                //                              entityId: data.record.documentManagement.id
-                //                          });
-                //                      }
-                //}, 
-                //{
-                //                      text: app.localize('Delete'),
-                //                      visible: function () {
-                //                          return _permissions.delete;
-                //                      },
-                //                      action: function (data) {
-                //                          deleteDocumentManagement(data.record.documentManagement);
-                //                      }
-                //                  }]
-                //              }
-                //          },
+                {
+                    // width: 120,
+                    targets: 11,
+                    data: null,
+                    orderable: false,
+                    autoWidth: false,
+                    defaultContent: '',
+                    rowAction: {
+                        cssClass: '',
+                        text: '<i class="fal fa-ellipsis-v"></i> <span class="caret"></span>',
+                        items: [
+                            {
+                                text: app.localize('View'),
+                                action: function (data) {
+                                    window.location = "/App/DocumentManagements/CreateOrEditForMaster/" + data.record.documentManagement.id;
+                                }
+                            },
+                            {
+                                text: app.localize('ManagementOfChange'),
+                                visible: function () {
+                                    return _permissions.edit;
+                                },
+                                action: function (data) {
+                                    window.location = '/App/DocumentManagements/CreateOrEdit/?Id=' + data.record.documentManagement.id + '&IsMOC=true';
+                                }
+                            },
+                            {
+                                text: app.localize('History'),
+                                visible: function () {
+                                    return entityHistoryIsEnabled();
+                                },
+                                action: function (data) {
+                                    _entityTypeHistoryModal.open({
+                                        entityTypeFullName: _entityTypeFullName,
+                                        entityId: data.record.documentManagement.id
+                                    });
+                                }
+                            },
+                            {
+                                text: app.localize('Sendforcommunication'),
+
+                                action: function (full) {
+                                    var Id = full.record.documentManagement.id;
+                                    var Title = full.record.documentManagement.documentName;
+                                    var Description = full.record.documentManagement.documentCode;
+                                    _viewRiskModal.open({ Id: Id, Title: Title, Description: Description });
+                                }
+                            }]
+                    }
+                },
                 {
                     targets: 0,
                     data: "documentTypeDocumentTypeName",
@@ -822,7 +823,7 @@
             debugger;
             _todolistsService.addDocTask({
                 masterRecordId: $("#id").val(),
-                moduleId: 5,
+                moduleId: 6,
                 title: $("#title").val(),
                 description: $("#description").val(),
                 userIds: $("#UserIds").val()

@@ -34,12 +34,13 @@ namespace GRC.RiskManagement
 		private readonly IRepository<RiskMitigation> _riskMitigationRepository;
 		private readonly IStoreProcedureRepository _storeProcedureRepository;
 		private readonly IRepository<RiskMatrix> _riskMatrixRepository;
+		private readonly IRepository<RiskControl> _riskControlRepository;
 
 		private readonly IRepository<RiskHazardResponsibilty> _riskHazardResponsibiltyRepository;
 		private readonly IUserEmailer _userEmailer;
 		private readonly IAppNotifier _appNotifier;
 		private readonly UserManager _userManager;
-		public RiskHazardsAppService(IRepository<RiskMatrix> riskMatrixRepository,IStoreProcedureRepository storeProcedureRepository,UserManager userManager, IAppNotifier appNotifier, IUserEmailer userEmailer, IRepository<RiskHazardResponsibilty> riskHazardResponsibiltyRepository, IRepository<RiskMitigation> riskMitigationRepository,IRepository<RiskHazard> riskHazardRepository, IRiskHazardsExcelExporter riskHazardsExcelExporter , IRepository<RiskImpact, int> lookup_riskImpactRepository, IRepository<RiskType, int> lookup_riskTypeRepository) 
+		public RiskHazardsAppService(IRepository<RiskControl> riskControlRepository,IRepository<RiskMatrix> riskMatrixRepository,IStoreProcedureRepository storeProcedureRepository,UserManager userManager, IAppNotifier appNotifier, IUserEmailer userEmailer, IRepository<RiskHazardResponsibilty> riskHazardResponsibiltyRepository, IRepository<RiskMitigation> riskMitigationRepository,IRepository<RiskHazard> riskHazardRepository, IRiskHazardsExcelExporter riskHazardsExcelExporter , IRepository<RiskImpact, int> lookup_riskImpactRepository, IRepository<RiskType, int> lookup_riskTypeRepository) 
 		  {
 			_riskHazardRepository = riskHazardRepository;
 			_riskHazardsExcelExporter = riskHazardsExcelExporter;
@@ -52,6 +53,7 @@ namespace GRC.RiskManagement
 			_userManager = userManager;
 			_storeProcedureRepository = storeProcedureRepository;
 			_riskMatrixRepository = riskMatrixRepository;
+			_riskControlRepository = riskControlRepository;
 		}
 
 		public async Task<PagedResultDto<GetRiskHazardForViewDto>> GetAll(GetAllRiskHazardsInput input)
@@ -112,7 +114,9 @@ namespace GRC.RiskManagement
                                 ResidualRiskRatingColor = o.ResidualRiskRatingColor,
                                 ResidualRiskMatrixToolId = o.ResidualRiskMatrixToolId,
                                 IsResidualRiskAcceptable = o.IsResidualRiskAcceptable,
-                                Id = o.Id
+                                Id = o.Id,
+								RiskOwner = o.RiskOwner,
+								TaskAssigned=o.TaskAssigned
 							},
                          	RiskImpactTitle = s1 == null || s1.Title == null ? "" : s1.Title.ToString(),
                          	RiskTypeTitle = s2 == null || s2.Title == null ? "" : s2.Title.ToString()
@@ -191,11 +195,12 @@ namespace GRC.RiskManagement
 
 		public async Task<GetRiskHazardForEditOutput> GetAllRiskHazard(EntityDto input)
 		{
-			var riskHazard = (from rh in _riskHazardRepository.GetAll()
+			var riskHazard = (from rh in _riskHazardRepository.GetAll().Include(c => c.RiskMitigations).Include(c => c.RiskControls).Include(c => c.RiskHazardResponsibilties)
 							  where rh.RiskActivityId == input.Id
-							  select new CreateOrEditRiskHazardDto { 
-							  Id=rh.Id,
-							 Description =rh.Description,
+							  select new CreateOrEditRiskHazardDto {
+								  Id = rh.Id,
+								  Description = rh.Description,
+								  RiskOwner = rh.RiskOwner,
 							 IsLegelConcern = rh.IsLegelConcern,
 								  ExistingControls = rh.ExistingControls,
 								  BaseRiskRatingName = rh.BaseRiskRatingName,
@@ -204,21 +209,22 @@ namespace GRC.RiskManagement
 								  IsBaseRiskAcceptable = rh.IsBaseRiskAcceptable,
 								  IsContigencyPlan = rh.IsContigencyPlan,
 								  FilePath = rh.FilePath,
-								  NextRiskDate=rh.NextRiskDate ?? DateTime.Now,
+								  NextRiskDate = rh.NextRiskDate ?? DateTime.Now,
 								  ContigencyPlan = rh.ContigencyPlan,
 								  ResidualRiskRatingName = rh.ResidualRiskRatingName,
-								  ResidualRiskRatingColor =rh.ResidualRiskRatingColor,
+								  ResidualRiskRatingColor = rh.ResidualRiskRatingColor,
 								  ResidualRiskMatrixToolId = rh.ResidualRiskMatrixToolId,
 								  IsResidualRiskAcceptable = rh.IsResidualRiskAcceptable,
 								  RiskImpactId = rh.RiskImpactId,
 								  RiskTypeId = rh.RiskTypeId,
 								  RiskActivityId = rh.RiskActivityId,
-								  NoOfControls=rh.NoOfControls,
-								  BaseMatrixScore=rh.BaseMatrixScore,
-								  ResidualMatrixScore=rh.ResidualMatrixScore,
-								  Mitigation= ObjectMapper.Map<List<CreateOrEditRiskMitigationDto>>((from rm in _riskMitigationRepository.GetAll() where rm.RiskHazardId == rh.Id select rm).ToList()),
-								  MemberedParticipant = (from o in _riskHazardResponsibiltyRepository.GetAll() where o.RiskHazardId == rh.Id select Convert.ToInt64(o.UserId)).ToList()
-		}).ToList();
+								  NoOfControls = rh.NoOfControls,
+								  BaseMatrixScore = rh.BaseMatrixScore,
+								  ResidualMatrixScore = rh.ResidualMatrixScore,
+								  Control = ObjectMapper.Map<List<CreateOrEditRiskControlDto>>(rh.RiskControls),
+								  Mitigation = ObjectMapper.Map<List<CreateOrEditRiskMitigationDto>>(rh.RiskMitigations),
+								  MemberedParticipant = rh.RiskHazardResponsibilties.Select(c => c.UserId).ToList()
+							  }).ToList();
 			
 			
 			var output = new GetRiskHazardForEditOutput { RiskHazards = ObjectMapper.Map<List<CreateOrEditRiskHazardDto>>(riskHazard) };
@@ -324,7 +330,7 @@ namespace GRC.RiskManagement
 					RiskHazardResponsibilty.RiskHazardId = (int)input.Id;
 					RiskHazardResponsibilty.UserId = itm;
 					await _riskHazardResponsibiltyRepository.InsertAsync(RiskHazardResponsibilty);
-					var user = await UserManager.GetUserByIdAsync(itm);
+					var user = await UserManager.GetUserByIdAsync((long)itm);
 					//await _userEmailer.(
 					await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "Hello", NotificationSeverity.Info);
 				}
@@ -350,7 +356,17 @@ namespace GRC.RiskManagement
 				}
 				await _riskMitigationRepository.InsertOrUpdateAsync(RiskMitigation);
 			}
-			
+			foreach (var itm in input.Control)
+			{
+				itm.RiskHazardId = (int)input.Id; ;
+				var RiskControl = ObjectMapper.Map<RiskControl>(itm);
+				if (AbpSession.TenantId != null)
+				{
+					RiskControl.TenantId = (int?)AbpSession.TenantId;
+				}
+				await _riskControlRepository.InsertOrUpdateAsync(RiskControl);
+			}
+
 		}
 
          public async Task Delete(EntityDto input)
@@ -394,8 +410,11 @@ namespace GRC.RiskManagement
                          
                          join o2 in _lookup_riskTypeRepository.GetAll() on o.RiskTypeId equals o2.Id into j2
                          from s2 in j2.DefaultIfEmpty()
-                         
-                         select new GetRiskHazardForViewDto() { 
+
+						 //join o2 in _lookup_riskTypeRepository.GetAll() on o.RiskTypeId equals o2.Id into j2
+						 //from s2 in j2.DefaultIfEmpty()
+
+						 select new GetRiskHazardForViewDto() { 
 							RiskHazard = new RiskHazardDto
 							{
                                 Description = o.Description,
@@ -412,7 +431,9 @@ namespace GRC.RiskManagement
                                 ResidualRiskRatingColor = o.ResidualRiskRatingColor,
                                 ResidualRiskMatrixToolId = o.ResidualRiskMatrixToolId,
                                 IsResidualRiskAcceptable = o.IsResidualRiskAcceptable,
-                                Id = o.Id
+                                Id = o.Id,
+								RiskOwner=o.RiskOwner,
+
 							},
                          	RiskImpactTitle = s1 == null || s1.Title == null ? "" : s1.Title.ToString(),
                          	RiskTypeTitle = s2 == null || s2.Title == null ? "" : s2.Title.ToString()

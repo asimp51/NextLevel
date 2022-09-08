@@ -11765,6 +11765,14 @@ button, select {
     width: 35px;
     /*  background-color: #eee;*/
 }
+.checkmark2 {
+    position: absolute;
+    top: 0px;
+/*    left: 79px;
+*/    height: 35px;
+    width: 35px;
+    /*  background-color: #eee;*/
+}
 
 /* On mouse-over, add a grey background color */
 .check-box:hover input ~ .checkmark1 {
@@ -11776,8 +11784,23 @@ button, select {
     /*  background-color: #2196F3;*/
 }
 
+
+.check-box:hover input ~ .checkmark2 {
+    /*  background-color: #ccc;*/
+}
+
+/* When the checkbox is checked, add a blue background */
+.check-box input:checked ~ .checkmark2 {
+    /*  background-color: #2196F3;*/
+}
+
 /* Create the checkmark/indicator (hidden when not checked) */
 .checkmark1:after {
+    content: "";
+    position: absolute;
+    display: none;
+}
+.checkmark2:after {
     content: "";
     position: absolute;
     display: none;
@@ -11788,6 +11811,10 @@ button, select {
     display: block;
 }
 
+.check-box input:checked ~ .checkmark2:after {
+    display: block;
+}
+
 /* Style the checkmark/indicator */
 .check-box .checkmark1:after {
     left: 9px;
@@ -11795,6 +11822,18 @@ button, select {
     width: 10px;
     height: 19px;
     border: solid #000;
+    border-width: 0 3px 3px 0;
+    -webkit-transform: rotate(45deg);
+    -ms-transform: rotate(45deg);
+    transform: rotate(45deg);
+}
+
+.check-box .checkmark2:after {
+/*    left: 9px;
+*/    top: 5px;
+    width: 7px;
+    height: 17px;
+    border: solid #ede0e0;
     border-width: 0 3px 3px 0;
     -webkit-transform: rotate(45deg);
     -ms-transform: rotate(45deg);

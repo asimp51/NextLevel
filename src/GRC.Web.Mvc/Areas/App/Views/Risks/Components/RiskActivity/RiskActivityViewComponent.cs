@@ -12,10 +12,12 @@ using GRC.Web.Session;
 using GRC.Web.Views;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Hosting;
+using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using GRC.Web.Areas.App.Models.Risks;
 
 
 namespace GRC.Web.Areas.App.Views.Shared.Components.RiskActivity
@@ -25,18 +27,24 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskActivity
         private readonly IRiskActivitiesAppService _riskActivitiesAppService;
         private readonly IRepository<ContextIssue> _contextIssueRepository;
         private readonly IRepository<ContextImpact> _contextImpactRepository;
+        private readonly IRisksAppService _risksAppService;
 
 
-        public RiskActivityViewComponent(IRepository<ContextImpact> contextImpactRepository,IRepository<ContextIssue> contextIssueRepository,IRiskActivitiesAppService riskActivitiesAppService)
+        public RiskActivityViewComponent(IRisksAppService risksAppService,IRepository<ContextImpact> contextImpactRepository,IRepository<ContextIssue> contextIssueRepository,IRiskActivitiesAppService riskActivitiesAppService)
         {
             _riskActivitiesAppService = riskActivitiesAppService;
             _contextIssueRepository = contextIssueRepository;
             _contextImpactRepository = contextImpactRepository;
+            _risksAppService = risksAppService;
+
         }
         public async Task<IViewComponentResult> InvokeAsync(int? RiskId,int? TypeId,int? CategoryId,bool IsView=false)
         {
             GetRiskActivityForViewDto getRiskActivityForViewDto = new GetRiskActivityForViewDto();
             ViewBag.IsContext = false;
+            ViewBag.Id = RiskId;
+            ViewBag.Json = string.Empty;
+
             if (RiskId == 0 && TypeId!=null && CategoryId!=null )
             {
                 ViewBag.IsContext = true;
@@ -69,7 +77,47 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskActivity
                
             };
             ViewBag.IsView= IsView;
+            if(IsView)
+            {
+                var getRiskActivityForViewDto1 = await _risksAppService.RiskRegister(new int[] { (int)RiskId });
+                Parent pr = new Parent();
+
+                foreach (var itm in getRiskActivityForViewDto1.Risks)
+                {
+                    pr.name = itm.Title;
+                    pr.children = new List<Parent>();
+                    foreach (var itm1 in itm.RiskActivities)
+                    {
+                        Parent ac = new Parent();
+                        ac.name = itm1.Activity;
+                        pr.children.Add(ac);
+                        ac.children = new List<Parent>();
+                        foreach (var itm2 in itm1.RiskHazards)
+                        {
+                            Parent rh = new Parent();
+                            rh.name = itm2.Description;
+                            ac.children.Add(rh);
+                            rh.children = new List<Parent>();
+                            foreach (var itm3 in itm2.RiskControls)
+                            {
+                                Parent rc = new Parent();
+                                rc.name = itm3.Description;
+                                rh.children.Add(rc);
+                            }
+                        }
+                    }
+
+                }
+                ViewBag.Json = JsonConvert.SerializeObject(pr, Formatting.Indented);
+            }
             return View(model);
+        }
+        public class Parent
+        {
+
+            public string name { get; set; }
+            public List<Parent> children { get; set; }
+
         }
     }
 }

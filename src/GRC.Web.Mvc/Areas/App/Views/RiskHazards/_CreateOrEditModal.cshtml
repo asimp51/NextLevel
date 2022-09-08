@@ -122,13 +122,19 @@
                                                         <div class="col-md-3">
                                                             <div class="form-group">
                                                                 <label class="form-label" for="riskTypeId">@L("RiskType")*</label>
-                                                                @Html.DropDownList("riskTypeId", new SelectList(Model.RiskHazardRiskTypeList, "Id", "DisplayName", (itm.RiskTypeId.ToString())), @L("SelectPlease"), new { @class = "form-control select2", @required = "required" })
+                                                                @Html.DropDownList("riskTypeId", new SelectList(Model.RiskHazardRiskTypeList, "Id", "DisplayName", (itm.RiskTypeId.ToString())), @L("SelectPlease"), new { @class = "form-control", @required = "required" })
                                                             </div>
                                                         </div>
                                                         <div class="col-md-3">
                                                             <div class="form-group">
                                                                 <label class="form-label" for="riskImpactId">@L("RiskImpact")*</label>
-                                                                @Html.DropDownList("riskImpactId", new SelectList(Model.RiskHazardRiskImpactList, "Id", "DisplayName", (itm.RiskImpactId.ToString())), @L("SelectPlease"), new { @class = "form-control select2", @required= "required" })
+                                                                @Html.DropDownList("riskImpactId", new SelectList(Model.RiskHazardRiskImpactList, "Id", "DisplayName", (itm.RiskImpactId.ToString())), @L("SelectPlease"), new { @class = "form-control", @required = "required" })
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-3">
+                                                            <div class="form-group">
+                                                                <label class="form-label" for="riskImpactId">@L("RiskOwner")*</label>
+                                                                @Html.DropDownList("riskOwner", new SelectList(Model.Participant, "Id", "FullName", (itm.RiskOwner.ToString())), @L("SelectPlease"), new { @class = "form-control select2", @required = "required" })
                                                             </div>
                                                         </div>
 
@@ -154,8 +160,147 @@
                                                     <div class="row py-6">
                                                         <div class="col-md-12">
                                                             <div class="form-group">
-                                                                <label class="form-label" for="RiskHazard_ExistingControls">@L("ExistingControls")</label>
-                                                                <textarea rows="9" class="form-control" id="RiskHazard_ExistingControls" value="@itm.ExistingControls" type="text" name="existingControls">@itm.ExistingControls</textarea>
+                                                                <div  id="kt_repeater_4@(itm.Id)">
+
+                                                                    <div data-repeater-list="Repeated1">
+
+                                                                        <label class="form-label" for="RiskHazard_ExistingControls">@L("ExistingControls")</label>
+
+                                                                        @if (itm.Control.Count() > 0)
+
+                                                                        {
+                                                                            int k = 1;
+                                                                            @foreach (var it in itm.Control)
+                                                                            {
+                                                                                <div data-repeater-item="">
+                                                                                    <input type="hidden" id="ControlId" name="ControlId" value="@it.Id" />
+                                                                                    <div class="form-row">
+
+                                                                                        <div class="col-md-9 mb-3">
+                                                                                            <div class="form-group">
+                                                                                                <div class="input-group">
+
+                                                                                                    <textarea rows="1" class="form-control" placeholder="" id="description" type="text" name="description">@it.Description</textarea>
+                                                                                                    <div class="input-group-append">
+                                                                                                        <div data-repeater-delete="" id="@it.Id" class="input-group-text bg-transparent border-left-0">
+                                                                                                            <i class="fal fa-trash"></i>
+                                                                                                        </div>
+
+                                                                                                    </div>
+                                                                                                </div>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                        <div class="col-md-3 mb-3">
+                                                                                            <div class="d-flex flex-wrap js-update-hdr-color">
+                                                                                                <a href="javascript:void(0);" class="btn d-inline-block btn-danger width-2 height-2 p-0 rounded-0 hover-effect-dot waves-effect waves-themed" data-class="bg-primary-600 bg-primary-gradient" style="margin:1px;">
+                                                                                                    <div class="checkbox-wrapper">
+                                                                                                        <label class="check-box">
+                                                                                                            <b>Two</b>
+                                                                                                            <input type="radio" value="3" name="controlLimit" @Html.Raw(it.ControlLimit == 3 ? "checked=\"checked\"" : "")>
+                                                                                                            <span class="checkmark2"></span>
+                                                                                                        </label>
+                                                                                                    </div>
+                                                                                                </a>
+                                                                                                <a href="javascript:void(0);" class="btn d-inline-block btn-warning width-2 height-2 p-0 rounded-0 hover-effect-dot waves-effect waves-themed" data-class="bg-primary-500 bg-info-gradient" style="margin:1px;">
+                                                                                                    <div class="checkbox-wrapper checkbox-wrapper1">
+                                                                                                        <label class="check-box">
+                                                                                                            <b>Two</b>
+                                                                                                            <input type="radio" value="2" name="controlLimit" @Html.Raw(it.ControlLimit == 2 ? "checked=\"checked\"" : "")>
+                                                                                                            <span class="checkmark2"></span>
+                                                                                                        </label>
+                                                                                                    </div>
+                                                                                                </a>
+
+                                                                                                <a href="javascript:void(0);" class="btn d-inline-block btn-success width-2 height-2 p-0 rounded-0 hover-effect-dot waves-effect waves-themed" data-class="bg-primary-700 bg-success-gradient" style="margin:1px;">
+                                                                                                    <div class="checkbox-wrapper checkbox-wrapper1">
+                                                                                                        <label class="check-box">
+                                                                                                            <b>Two</b>
+                                                                                                            <input type="radio" value="1" name="controlLimit" @Html.Raw(it.ControlLimit == 1 ? "checked=\"checked\"" : "")>
+                                                                                                            <span class="checkmark2"></span>
+                                                                                                        </label>
+                                                                                                    </div>
+                                                                                                </a>
+                                                                                            </div>
+
+                                                                                        </div>
+
+                                                                                    </div>
+                                                                                </div>
+
+                                                                                k = k + 1;
+                                                                            }
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            <div data-repeater-item="">
+                                                                                <input type="hidden" id="ControldId" name="ControlId" value="" />
+                                                                                <div class="form-row">
+
+                                                                                    <div class="col-md-9 mb-3">
+                                                                                        <div class="form-group">
+                                                                                            <div class="input-group">
+
+                                                                                                <textarea rows="1" class="form-control" placeholder="" id="description" type="text" name="description"></textarea>
+                                                                                                <div class="input-group-append">
+                                                                                                    <div data-repeater-delete="" id="" class="input-group-text bg-transparent border-left-0">
+                                                                                                        <i class="fal fa-trash"></i>
+                                                                                                    </div>
+
+                                                                                                </div>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                    <div class="col-md-3 mb-3">
+                                                                                        <div class="d-flex flex-wrap js-update-hdr-color">
+                                                                                            <a href="javascript:void(0);" class="btn d-inline-block btn-danger width-2 height-2 p-0 rounded-0 hover-effect-dot waves-effect waves-themed" data-class="bg-primary-600 bg-primary-gradient" style="margin:1px;">
+                                                                                                <div class="checkbox-wrapper">
+                                                                                                    <label class="check-box">
+                                                                                                        <b>Two</b>
+                                                                                                        <input type="radio" value="3" name="controlLimit">
+                                                                                                        <span class="checkmark2"></span>
+                                                                                                    </label>
+                                                                                                </div>
+                                                                                            </a>
+                                                                                            <a href="javascript:void(0);" class="btn d-inline-block btn-warning width-2 height-2 p-0 rounded-0 hover-effect-dot waves-effect waves-themed" data-class="bg-primary-500 bg-info-gradient" style="margin:1px;">
+                                                                                                <div class="checkbox-wrapper">
+                                                                                                    <label class="check-box">
+                                                                                                        <b>Two</b>
+                                                                                                        <input type="radio" value="2" name="controlLimit">
+                                                                                                        <span class="checkmark2"></span>
+                                                                                                    </label>
+                                                                                                </div>
+                                                                                            </a>
+
+                                                                                            <a href="javascript:void(0);" class="btn d-inline-block btn-success width-2 height-2 p-0 rounded-0 hover-effect-dot waves-effect waves-themed" data-class="bg-primary-700 bg-success-gradient" style="margin:1px;">
+                                                                                                <div class="checkbox-wrapper">
+                                                                                                    <label class="check-box">
+                                                                                                        <b>Two</b>
+                                                                                                        <input type="radio" value="1" name="controlLimit">
+                                                                                                        <span class="checkmark2"></span>
+                                                                                                    </label>
+                                                                                                </div>
+                                                                                            </a>
+                                                                                        </div>
+
+                                                                                    </div>
+
+
+                                                                                </div>
+                                                                            </div>
+                                                                        }
+                                                                    </div>
+
+                                                                    <div class="row">
+                                                                        <div class="col-lg-4">
+                                                                            <div data-repeater-create="" class="deletebutton btn btn-primary">
+                                                                                <i class="la la-plus"></i>@L("Addexitingcontrol")
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+
+                                                                </div>
+
+                                                                @*<textarea rows="9" class="form-control" id="RiskHazard_ExistingControls" value="@itm.ExistingControls" type="text" name="existingControls">@itm.ExistingControls</textarea>*@
                                                             </div>
                                                         </div>
                                                     </div>
@@ -200,14 +345,14 @@
 
                                                             </div>
                                                         </div>
-                                                        <div class="col-md-3">
+                                                        <!--<div class="col-md-3">
                                                             <div class="form-group">
                                                                 <label class="form-label" for="RiskHazard_BaseRiskRatingName">@L("NoOfControls")</label>
-                                                                <input class="form-control" id="NextRiskTime" type="number" name="noOfControls" value=@itm.NoOfControls>
+                                                                <input class="form-control" id="NextRiskTime" type="number" name="noOfControls" value=@itm.NoOfControls>-->
                                                                 @*<label class="form-label" for="RiskHazard_BaseRiskRatingName">@L("NextRiskAssessmentDueDate")</label>
                                                                 <input class="form-control m-input date-picker" id="NextRiskTime" type="text" name="nextRiskTime" value=@(itm.NextRiskDate.Value.ToString("dd'/'MM'/'yyyy"))>*@
-                                                            </div>
-                                                        </div>
+                                                            <!--</div>
+                                                        </div>-->
 
                                                     </div>
                                                 </div>
@@ -217,7 +362,7 @@
 
                                                         <div data-repeater-list="Repeated">
 
-                                                            <label class="form-label" for="MeetingAgenda_MeetingAgenda">@L("Controls")</label>
+                                                            <label class="form-label" for="MeetingAgenda_MeetingAgenda">@L("MitigationControls")</label>
 
                                                             @if (itm.Mitigation.Count() > 0)
 
@@ -247,8 +392,8 @@
                                                                                     </div>
                                                                                     <div class="input-group-text S">
                                                                                         <div class="custom-control custom-checkbox">
-                                                                                            <input type="checkbox" class="custom-control-input" id="checkmeout@(itm.Id)" value="@itm.Id">
-                                                                                            <label class="custom-control-label" for="checkmeout@(itm.Id)">Add to task</label>
+                                                                                            <input type="checkbox" class="custom-control-input" id="checkmeout@(it.Id)" name="TaskAssigned" @Html.Raw(it.TaskAssigned == true ? "checked=\"checked\"" : "") value="@itm.Id">
+                                                                                            <label class="custom-control-label" for="checkmeout@(it.Id)">Add to task</label>
                                                                                         </div>
                                                                                     </div>
                                                                                 </div>
@@ -288,12 +433,12 @@
                                                                                 @*<label for="RiskActivity_ActiviyType">@L("ActiviyType")</label>*@
                                                                                 <textarea rows="1" class="form-control" placeholder="" id="description" type="text" name="description"></textarea>
                                                                                 <div class="input-group-append">
-                                                                                    <div data-repeater-delete="" id="@itm.Id" class="input-group-text bg-transparent border-left-0">
+                                                                                    <div data-repeater-delete="" id="" class="input-group-text bg-transparent border-left-0">
                                                                                         <i class="fal fa-trash"></i>
                                                                                     </div>
                                                                                     <div class="input-group-text S">
                                                                                         <div class="custom-control custom-checkbox">
-                                                                                            <input type="checkbox" class="custom-control-input" id="checkmeout@(itm.Id)" value="@itm.Id">
+                                                                                            <input type="checkbox" class="custom-control-input" id="checkmeout@(itm.Id)" name="TaskAssigned" value="@itm.Id">
                                                                                             <label class="custom-control-label" for="checkmeout@(itm.Id)">Add to task</label>
                                                                                         </div>
                                                                                     </div>
@@ -502,16 +647,21 @@
                                                         <div class="col-md-3">
                                                             <div class="form-group">
                                                                 <label class="form-label" for="riskTypeId">@L("RiskType")*</label>
-                                                                @Html.DropDownList("riskTypeId", new SelectList(Model.RiskHazardRiskTypeList, "Id", "DisplayName", (itm.RiskTypeId.ToString())), @L("SelectPlease"), new { @class = "form-control select2", @required = "required" })
+                                                                @Html.DropDownList("riskTypeId", new SelectList(Model.RiskHazardRiskTypeList, "Id", "DisplayName", (itm.RiskTypeId.ToString())), @L("SelectPlease"), new { @class = "form-control", @required = "required" })
                                                             </div>
                                                         </div>
                                                         <div class="col-md-3">
                                                             <div class="form-group">
                                                                 <label class="form-label" for="riskImpactId">@L("RiskImpact")*</label>
-                                                                @Html.DropDownList("riskImpactId", new SelectList(Model.RiskHazardRiskImpactList, "Id", "DisplayName", (itm.RiskImpactId.ToString())), @L("SelectPlease"), new { @class = "form-control select2", @required = "required" })
+                                                                @Html.DropDownList("riskImpactId", new SelectList(Model.RiskHazardRiskImpactList, "Id", "DisplayName", (itm.RiskImpactId.ToString())), @L("SelectPlease"), new { @class = "form-control", @required = "required" })
                                                             </div>
                                                         </div>
-
+                                                        <div class="col-md-3">
+                                                            <div class="form-group">
+                                                                <label class="form-label" for="riskImpactId">@L("RiskOwner")*</label>
+                                                                @Html.DropDownList("riskOwner", new SelectList(Model.Participant, "Id", "FullName", (itm.RiskOwner.ToString())), @L("SelectPlease"), new { @class = "form-control select2", @required = "required" })
+                                                            </div>
+                                                        </div>
                                                         <div class="col-md-3">
                                                             <div class="form-group">
                                                                 <label class="form-label" for="RiskHazard_IsLegelConcern">@L("IsLegelConcern")?</label>
@@ -534,8 +684,149 @@
                                                     <div class="row py-6">
                                                         <div class="col-md-12">
                                                             <div class="form-group">
-                                                                <label class="form-label" for="RiskHazard_ExistingControls">@L("ExistingControls")</label>
-                                                                <textarea rows="9" class="form-control" id="RiskHazard_ExistingControls" value="@itm.ExistingControls" type="text" name="existingControls">@itm.ExistingControls</textarea>
+                                                                <div  id="kt_repeater_4@(itm.Id)">
+
+                                                                    <div data-repeater-list="Repeated1">
+
+                                                                        <label class="form-label" for="RiskHazard_ExistingControls">@L("ExistingControls")</label>
+
+                                                                        @if (itm.Control.Count() > 0)
+
+                                                                        {
+                                                                            int k = 1;
+                                                                            @foreach (var it in itm.Control)
+                                                                            {
+                                                                                <div data-repeater-item="">
+                                                                                    <input type="hidden" id="MitigationId" name="ControlId" value="@it.Id" />
+                                                                                    <div class="form-row">
+
+                                                                                        <div class="col-md-9 mb-3">
+                                                                                            <div class="form-group">
+                                                                                                <div class="input-group">
+
+                                                                                                    <textarea rows="1" class="form-control" placeholder="" id="description" type="text" name="description">@it.Description</textarea>
+                                                                                                    <div class="input-group-append">
+                                                                                                        <div data-repeater-delete="" id="@it.Id" class="input-group-text bg-transparent border-left-0">
+                                                                                                            <i class="fal fa-trash"></i>
+                                                                                                        </div>
+
+                                                                                                    </div>
+                                                                                                </div>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                        <div class="col-md-3 mb-3">
+                                                                                            <div class="d-flex flex-wrap js-update-hdr-color">
+                                                                                                <a href="javascript:void(0);" class="btn d-inline-block btn-danger width-2 height-2 p-0 rounded-0 hover-effect-dot waves-effect waves-themed" data-class="bg-primary-600 bg-primary-gradient" style="margin:1px;">
+                                                                                                    <div class="checkbox-wrapper">
+                                                                                                        <label class="check-box">
+                                                                                                            <b>Two</b>
+                                                                                                            <input type="radio" value="3" name="controlLimit" @Html.Raw(it.ControlLimit == 3 ? "checked=\"checked\"" : "")>
+                                                                                                            <span class="checkmark2"></span>
+                                                                                                        </label>
+                                                                                                    </div>
+                                                                                                </a>
+                                                                                                <a href="javascript:void(0);" class="btn d-inline-block btn-warning width-2 height-2 p-0 rounded-0 hover-effect-dot waves-effect waves-themed" data-class="bg-primary-500 bg-info-gradient" style="margin:1px;">
+                                                                                                    <div class="checkbox-wrapper">
+                                                                                                        <label class="check-box">
+                                                                                                            <b>Two</b>
+                                                                                                            <input type="radio" value="2" name="controlLimit" @Html.Raw(it.ControlLimit == 2 ? "checked=\"checked\"" : "")>
+                                                                                                            <span class="checkmark2"></span>
+                                                                                                        </label>
+                                                                                                    </div>
+                                                                                                </a>
+
+                                                                                                <a href="javascript:void(0);" class="btn d-inline-block btn-success width-2 height-2 p-0 rounded-0 hover-effect-dot waves-effect waves-themed" data-class="bg-primary-700 bg-success-gradient" style="margin:1px;">
+                                                                                                    <div class="checkbox-wrapper">
+                                                                                                        <label class="check-box">
+                                                                                                            <b>Two</b>
+                                                                                                            <input type="radio" value="1" name="controlLimit" @Html.Raw(it.ControlLimit == 1 ? "checked=\"checked\"" : "")>
+                                                                                                            <span class="checkmark2"></span>
+                                                                                                        </label>
+                                                                                                    </div>
+                                                                                                </a>
+                                                                                            </div>
+
+                                                                                        </div>
+
+                                                                                    </div>
+                                                                                </div>
+
+                                                                                k = k + 1;
+                                                                            }
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            <div data-repeater-item="">
+                                                                                <input type="hidden" id="ControldId" name="ControlId" value="" />
+                                                                                <div class="form-row">
+
+                                                                                    <div class="col-md-9 mb-3">
+                                                                                        <div class="form-group">
+                                                                                            <div class="input-group">
+
+                                                                                                <textarea rows="1" class="form-control" placeholder="" id="description" type="text" name="description"></textarea>
+                                                                                               
+                                                                                                <div class="input-group-append">
+                                                                                                    <div data-repeater-delete="" id="" class="input-group-text bg-transparent border-left-0">
+                                                                                                        <i class="fal fa-trash"></i>
+                                                                                                    </div>
+
+                                                                                                </div>
+                                                                                                
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                    <div class="col-md-3 mb-3">
+                                                                                        <div class="d-flex flex-wrap js-update-hdr-color">
+                                                                                            <a href="javascript:void(0);" class="btn d-inline-block btn-danger width-2 height-2 p-0 rounded-0 hover-effect-dot waves-effect waves-themed" data-class="bg-primary-600 bg-primary-gradient" style="margin:1px;">
+                                                                                                <div class="checkbox-wrapper">
+                                                                                                    <label class="check-box">
+                                                                                                        <b>Two</b>
+                                                                                                        <input type="radio" value="3" name="controlLimit">
+                                                                                                        <span class="checkmark2"></span>
+                                                                                                    </label>
+                                                                                                </div>
+                                                                                            </a>
+                                                                                            <a href="javascript:void(0);" class="btn d-inline-block btn-warning width-2 height-2 p-0 rounded-0 hover-effect-dot waves-effect waves-themed" data-class="bg-primary-500 bg-info-gradient" style="margin:1px;">
+                                                                                                <div class="checkbox-wrapper">
+                                                                                                    <label class="check-box">
+                                                                                                        <b>Two</b>
+                                                                                                        <input type="radio" value="2" name="controlLimit">
+                                                                                                        <span class="checkmark2"></span>
+                                                                                                    </label>
+                                                                                                </div>
+                                                                                            </a>
+
+                                                                                            <a href="javascript:void(0);" class="btn d-inline-block btn-success width-2 height-2 p-0 rounded-0 hover-effect-dot waves-effect waves-themed" data-class="bg-primary-700 bg-success-gradient" style="margin:1px;">
+                                                                                                <div class="checkbox-wrapper">
+                                                                                                    <label class="check-box">
+                                                                                                        <b>Two</b>
+                                                                                                        <input type="radio" value="1" name="controlLimit">
+                                                                                                        <span class="checkmark2"></span>
+                                                                                                    </label>
+                                                                                                </div>
+                                                                                            </a>
+                                                                                        </div>
+
+                                                                                    </div>
+
+
+                                                                                </div>
+                                                                            </div>
+                                                                        }
+                                                                    </div>
+
+                                                                    <div class="row">
+                                                                        <div class="col-lg-4">
+                                                                            <div data-repeater-create="" class="deletebutton btn btn-primary">
+                                                                                <i class="la la-plus"></i>@L("Addexitingcontrol")
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+
+                                                                </div>
+
+                                                                @*<textarea rows="9" class="form-control" id="RiskHazard_ExistingControls" value="@itm.ExistingControls" type="text" name="existingControls">@itm.ExistingControls</textarea>*@
                                                             </div>
                                                         </div>
                                                     </div>
@@ -581,14 +872,14 @@
                                                             </div>
                                                         </div>
 
-                                                        <div class="col-md-3">
+                                                        <!--<div class="col-md-3">
                                                             <div class="form-group">
                                                                 <label class="form-label" for="RiskHazard_BaseRiskRatingName">@L("NoOfControls")</label>
-                                                                <input class="form-control" id="NextRiskTime" type="number" name="noOfControls" value=@itm.NoOfControls>
+                                                                <input class="form-control" id="NextRiskTime" type="number" name="noOfControls" value=@itm.NoOfControls>-->
                                                                 @*<label class="form-label" for="RiskHazard_BaseRiskRatingName">@L("NextRiskAssessmentDueDate")</label>
-                                                                <input class="form-control m-input date-picker" id="NextRiskTime" type="text" name="nextRiskTime" value=@(itm.NextRiskDate.Value.ToString("dd'/'MM'/'yyyy"))>*@
-                                                            </div>
-                                                        </div>
+                    <input class="form-control m-input date-picker" id="NextRiskTime" type="text" name="nextRiskTime" value=@(itm.NextRiskDate.Value.ToString("dd'/'MM'/'yyyy"))>*@
+                                                            <!--</div>
+                                                        </div>-->
 
                                                     </div>
                                                 </div>
@@ -598,7 +889,7 @@
 
                                                         <div data-repeater-list="Repeated">
 
-                                                            <label class="form-label" for="MeetingAgenda_MeetingAgenda">@L("Controls")</label>
+                                                            <label class="form-label" for="MeetingAgenda_MeetingAgenda">@L("MitigationControls")</label>
 
                                                             @if (itm.Mitigation.Count() > 0)
 
@@ -628,8 +919,8 @@
                                                                                     </div>
                                                                                     <div class="input-group-text S">
                                                                                         <div class="custom-control custom-checkbox">
-                                                                                            <input type="checkbox" class="custom-control-input" id="checkmeout@(itm.Id)" value="@itm.Id">
-                                                                                            <label class="custom-control-label" for="checkmeout@(itm.Id)">Add to task</label>
+                                                                                            <input type="checkbox" class="custom-control-input" id="checkmeout@(it.Id)" name="TaskAssigned" @Html.Raw(it.TaskAssigned == true ? "checked=\"checked\"" : "") value="@itm.Id">
+                                                                                            <label class="custom-control-label" for="checkmeout@(it.Id)">Add to task</label>
                                                                                         </div>
                                                                                     </div>
                                                                                 </div>
@@ -669,12 +960,12 @@
                                                                                 @*<label for="RiskActivity_ActiviyType">@L("ActiviyType")</label>*@
                                                                                 <textarea rows="1" class="form-control" placeholder="" id="description" type="text" name="description"></textarea>
                                                                                 <div class="input-group-append">
-                                                                                    <div data-repeater-delete="" id="@itm.Id" class="input-group-text bg-transparent border-left-0">
+                                                                                    <div data-repeater-delete="" id="" class="input-group-text bg-transparent border-left-0">
                                                                                         <i class="fal fa-trash"></i>
                                                                                     </div>
                                                                                     <div class="input-group-text S">
                                                                                         <div class="custom-control custom-checkbox">
-                                                                                            <input type="checkbox" class="custom-control-input" id="checkmeout@(itm.Id)" value="@itm.Id">
+                                                                                            <input type="checkbox" class="custom-control-input" id="checkmeout@(itm.Id)" name="TaskAssigned" value="@itm.Id">
                                                                                             <label class="custom-control-label" for="checkmeout@(itm.Id)">Add to task</label>
                                                                                         </div>
                                                                                     </div>
@@ -1120,11 +1411,10 @@
                                                 var repeaterItems = $('span[id="incrementH"]').length;
                                                 var el = $(this).prev().find(".S").children().children("input").attr("id");
                                                 el = Math.random();//parseInt(el);
-                                                // $(this).find("div")[8].innerHTML = "";
-                                                //            if ($("#id").val() != undefined)
-                                                //{
-                                                $(this).find("input[id='checkmeout@(itm.Id)'").attr('id', "checkmeout@(itm.Id)" + el);
-                                                $(this).find("label[for='checkmeout@(itm.Id)'").attr('for', "checkmeout@(itm.Id)" + el);
+                                                $(this).find(".input-group-append").children().attr("id", "");
+
+                                                $(this).find("input[class='custom-control-input'").attr('id', "checkmeout@(itm.Id)" + el);
+                                                $(this).find("label[class='custom-control-label'").attr('for', "checkmeout@(itm.Id)" + el);
 
                                                 $(this).slideDown();
                                             },
@@ -1194,12 +1484,101 @@
                                                 }
                                             }
                                         });
+
+                                         $('#kt_repeater_4'+@itm.Id).repeater({
+                                            initEmpty: false,
+
+                                            defaultValues: {
+                                                'text-input': 'foo'
+                                            },
+
+                                            show: function () {
+                                                $(this).find("div[id='ion'").hide();
+                                                debugger;
+                                                $(this).find(".input-group-append").children().attr("id", "");
+                                                //$(this).find(".canvas-preview")
+                                                $(this).slideDown();
+                                            },
+
+                                            hide: function (deleteElement) {
+                                                debugger
+                                                var params = [this];
+                                                var id = $(this).find(".input-group-append").children()[0].id;
+                                                if (id != "") {
+                                                    abp.message.confirm(
+                                                        '',
+                                                        app.localize('AreYouSure'),
+                                                        function (isConfirmed) {
+                                                            if (isConfirmed) {
+                                                                abp.ui.setBusy();
+
+                                                                _riskMitigationsService.delete({
+                                                                    id: id
+                                                                }).done(function () {
+                                                                    abp.ui.clearBusy();
+                                                                    $(this).slideUp(deleteElement);
+                                                                    abp.notify.success(app.localize('SuccessfullyDeleted'));
+                                                                    var repeaterItems = $(".repeat").find('span[id="incrementH"]').length;
+
+                                                                    for (let i = 0; i < repeaterItems; i++) {
+                                                                        if ((parseInt(this.innerText) - 1) == i) {
+                                                                            //   $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
+
+                                                                        }
+                                                                        else if ((parseInt(this.innerText) - 1) < i) {
+                                                                            $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
+                                                                            $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i);
+
+                                                                        }
+                                                                        else {
+                                                                            $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
+                                                                            $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i + 1);
+
+                                                                        }
+                                                                        // $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+                                                                    }
+                                                                });
+                                                            }
+                                                        }
+                                                    );
+                                                }
+                                                else {
+                                                    $(this).slideUp(deleteElement);
+                                                    var repeaterItems = $(".repeat").find('span[id="incrementH"]').length;
+
+                                                    for (let i = 0; i < repeaterItems; i++) {
+                                                        if ((parseInt(this.innerText) - 1) == i) {
+                                                            //   $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
+
+                                                        }
+                                                        else if ((parseInt(this.innerText) - 1) < i) {
+                                                            $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
+                                                            $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i);
+
+                                                        }
+                                                        else {
+                                                            $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
+                                                            $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i + 1);
+
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        });
+
                                         //debugger;
                                     $("#Participant@(itm.Id)").select2({
                                             templateResult: formatState,
                                             templateSelection: formatState
 
-                                        });
+                                    });
+                                debugger
+                                 $(".select2").select2({
+                                            templateResult: formatState,
+                                            templateSelection: formatState
+
+                                    });
+
                                         function formatState(state) {
                                             if (!state.id) {
                                                 return state.text;
@@ -1264,7 +1643,7 @@
                                                 {
                                                 var riskId = $("#BaseRiskId").val();
                                                     $("#BaseRiskResult" + riskId).css("background-color", color);
-                                                    $("#BaseRiskResult" + riskId).text(name); 
+                                                    $("#BaseRiskResult" + riskId).text(name);
                                                     $("#RiskHazard_BaseRiskMatrixToolId" + riskId).val($("#MatrixId").val());
                                                   //  $("#BaseRiskResult" + riskId).text(name + "(" + value + "-" + fl + ")");
                                                     $("#RiskHazard_BaseRiskRatingName" + riskId).val(name);
@@ -1410,7 +1789,7 @@
                                         //    debugger;
                                         //    Participant.push(this.value);
                                         //});
-
+                                       // TaskAssigned
                                        // riskHazard.MemberedParticipant = Participant,
                                             Mitigation = [];
                                         for (i in riskHazard.Repeated) {
@@ -1418,9 +1797,20 @@
                                             json["Id"] = riskHazard.Repeated[i].MitigationId || '0';
                                             json["ControlId"] = riskHazard.Repeated[i].controlId || '0';
                                             json["Description"] = riskHazard.Repeated[i].description || '';
+                                            json["TaskAssigned"] = riskHazard.Repeated[i].TaskAssigned;
 
                                             Mitigation.push(json);
                                         }
+                                        Control = [];
+                                        for (i in riskHazard.Repeated1) {
+                                            var json = {};
+                                            json["Id"] = riskHazard.Repeated1[i].ControlId || '0';
+                                            json["ControlLimit"] = riskHazard.Repeated1[i].controlLimit || '0';
+                                            json["Description"] = riskHazard.Repeated1[i].description || '';
+
+                                            Control.push(json);
+                                        }
+                                        riskHazard.Control = Control;
 
                                         riskHazard.Mitigation = Mitigation;
 
@@ -1442,7 +1832,7 @@
 
                                         var id = this.id;
                                         $("#BaseRiskId").val(id);
-                                         
+
                                         $("#BaseOrResidual").val(0);
 
 
