@@ -3,7 +3,7 @@
     app.modals.SelectAuditPlanChecklist = function () {
         var _checklistDetailsService = abp.services.app.checklistDetails;
         var link;
-        var dataTable;
+        //var dataTable;
         debugger;
         var clType = $("#clType").val();
         var _modalManager;
@@ -16,41 +16,43 @@
             });
             var _$checklistDetailsTable = modal.find('#ChecklistDetailsTable');
             debugger;
-            if (dataTable)
-                dataTable.destroy();
-            var dataTable = _$checklistDetailsTable.DataTable({
+            //if (dataTable)
+            //    dataTable.destroy();
+            var dataTable1 = _$checklistDetailsTable.DataTable({
                 paging: true,
                 serverSide: true,
                 processing: true,
-                ajax: function (data, callback, settings) {
-                    debugger
+                bFilter: false,
 
-                    var filter = { filter: clType  };
-                    filter.maxResultCount = data.length;
-                    filter.skipCount = data.start;
-                    abp.ui.setBusy(_$checklistDetailsTable);
-                    _checklistDetailsService.getAll(filter).done(function (result) {
-                        callback({
-                            recordsTotal: result.totalCount,
-                            recordsFiltered: result.totalCount,
-                            data: result.items
-                        });
-                    }).always(function () {
-                        abp.ui.clearBusy(_$checklistDetailsTable);
-                    });
+                //ajax: function (data, callback, settings) {
+                //    debugger
 
-                },
+                //    var filter = { filter: clType  };
+                //    filter.maxResultCount = data.length;
+                //    filter.skipCount = data.start;
+                //    abp.ui.setBusy(_$checklistDetailsTable);
+                //    _checklistDetailsService.getAll(filter).done(function (result) {
+                //        callback({
+                //            recordsTotal: result.totalCount,
+                //            recordsFiltered: result.totalCount,
+                //            data: result.items
+                //        });
+                //    }).always(function () {
+                //        abp.ui.clearBusy(_$checklistDetailsTable);
+                //    });
 
-                //listAction: {
-                //    ajaxFunction: _checklistDetailsService.getAll,
-                //    inputFilter: function () {
-                //        return {
-                //            filter: $('#ChecklistDetailsTableFilter').val(),
-                //            checklistNameFilter: $('#ChecklistNameFilterId').val(),
-                //            descriptionFilter: $('#DescriptionFilterId').val()
-                //        };
-                //    }
                 //},
+
+                listAction: {
+                    ajaxFunction: _checklistDetailsService.getAll,
+                    inputFilter: function () {
+                        return {
+                            filter: $("#clType").val(),
+                            checklistNameFilter: $('#ChecklistNameFilterId').val(),
+                            descriptionFilter: $('#DescriptionFilterId').val()
+                        };
+                    }
+                },
                 //headerCallback: function (t, a, l, s, e) {
                 //    t.getElementsByTagName("th")[0].innerHTML = '\n                    <label class="checkbox checkbox-single">\n                        <input type="checkbox" value="" class="group-checkable"/>\n                        <span></span>\n                    </label>'
                 //},
@@ -61,7 +63,6 @@
                     className: "dt-left",
                     orderable: !1,
                     render: function (t, a, l, s) {
-                        debugger;
                         return '\n                        <label class="checkbox checkbox-single">\n                            <input name="chkName" type="radio" value="' + l.checklistDetail.id + '" class="checkable"/>\n                            <span></span>\n                        </label>'
                     }
                 },
@@ -74,7 +75,16 @@
                     targets: 2,
                     data: "checklistDetail.description",
                     name: "description"
-                },
+                    },
+                    {
+                        targets: 3,
+                        data: "checklistDetail.creationTime",
+                        name: "creationTime",
+                        render: function (creationTime) {
+                            return moment(creationTime).format('L');
+                        }
+                    },
+
                 ],
                 select: {
                     style: 'os',
@@ -110,7 +120,14 @@
                 //]
             });
 
+            $('input:radio[name="clType"]').on('change', function (e) {
+                debugger;
+                $("#clType").val(this.value);
+                $("#saveCL").show();
+                               
+                dataTable1.ajax.reload();
 
+            });
             modal.find(':button:contains("Save")').click(function () {
                 auditPlanId = modal.find("#auditPlanId").val();
                 auditscheduleId = modal.find("#InternalAuditScheduleCLId").val();
@@ -128,7 +145,7 @@
             });
         };
 
-
+       
         //$(document).keypress(function (e) {
         //    auditPlanId = modal.find("#auditPlanId").val();
         //    var clType = modal.find("#clType").val();

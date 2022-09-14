@@ -46,7 +46,7 @@ namespace GRC.QMS.App.InternalAudit
 
 		 public async Task<PagedResultDto<GetChecklistDetailForViewDto>> GetAll(GetAllChecklistDetailsInput input)
          {
-			IQueryable<ChecklistDetail> filteredChecklistDetails ;
+			IQueryable<ChecklistDetail> filteredChecklistDetails = null ;
 			if (input.Filter == "1")
 			{
 				filteredChecklistDetails = (from cld in _checklistDetailRepository.GetAll()
@@ -54,11 +54,17 @@ namespace GRC.QMS.App.InternalAudit
 											select cld).AsQueryable();
 						
 			}
-			else
-            {
+			else if(input.Filter == "2")
+
+			{
 				filteredChecklistDetails = (from cld in _checklistDetailRepository.GetAll()
 											where cld.IsProcess == true
 											select cld).AsQueryable();
+			}
+            else
+            {
+				filteredChecklistDetails = _checklistDetailRepository.GetAll();
+
 			}
 			var pagedAndFilteredChecklistDetails = filteredChecklistDetails
                 .OrderBy(input.Sorting ?? "id asc")
@@ -70,7 +76,9 @@ namespace GRC.QMS.App.InternalAudit
 							{
                                 ChecklistName = o.ChecklistName,
                                 Description = o.Description,
-                                Id = o.Id
+                                Id = o.Id,
+								CreationTime=o.CreationTime
+
 							}
 						};
 

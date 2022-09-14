@@ -20,12 +20,37 @@
 
     <div>
         <div style="margin-top: 10px;">
-            <table id="ChecklistDetailsTable" class="table table-bordered table-hover table-striped w-100">
+            <table align="center" class="radio-btn mt-4">
+            <tbody>
+                <tr>
+                    <td>
+                        <div class="form-check-inline ml-auto">
+                            <div class="custom-control custom-radio">
+                                <input type="radio" id="customRadio1" value="1" name="clType" class="custom-control-input">
+                                <label class="custom-control-label" for="customRadio1">@L("ByClause")</label>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="form-check-inline">
+                            <div class="custom-control custom-radio">
+                                <input type="radio" id="customRadio2" value="2" name="clType" class="custom-control-input">
+                                <label class="custom-control-label" for="customRadio2">@L("ByProcess")</label>
+                            </div>
+                        </div>
+                    </td>
+                   
+
+                </tr>
+            </tbody>
+        </table>
+            <table id="ChecklistDetailsTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100">
                 <thead>
                     <tr>
                         <th></th>
                         <th>@L("ChecklistName")</th>
                         <th>@L("ChecklistDescription")</th>
+                        <th>@L("CreationTime")</th>
 
 
                     </tr>
@@ -38,4 +63,4 @@
 </div>
 
 
-@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancelAndView.cshtml")
