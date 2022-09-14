@@ -104,7 +104,20 @@ namespace GRC.Web.Areas.App.Controllers
 
         //    return PartialView("_GetRiskAssessment", viewModel);
         //}
+        [HttpPost]
+        public async Task<PartialViewResult> LinkedObjectiveModal()
+        {
 
+
+            return PartialView("_LinkedObjectiveModal");
+        }
+        [HttpPost]
+        public async Task<ViewComponentResult> LinkedObjective(int[] ObjectiveId, bool IsSelected)
+        {
+
+
+            return ViewComponent("RiskActivity", new { ObjectiveId = ObjectiveId,  IsSelected = IsSelected });
+        }
         public async Task<ViewComponentResult> GetRiskAssessment(int? RiskId)
         {
 

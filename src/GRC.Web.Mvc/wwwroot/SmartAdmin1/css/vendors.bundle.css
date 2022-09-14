@@ -2366,6 +2366,48 @@ textarea.form-control{
 a.btn.disabled,fieldset:disabled a.btn{
     pointer-events:none
 }
+
+.btn1{
+    display:inline-block;
+    font-weight:400;
+    color:#212529;
+    text-align:center;
+    vertical-align:middle;
+    -webkit-user-select:none;
+    -moz-user-select:none;
+    -ms-user-select:none;
+    user-select:none;
+    background-color:transparent;
+    border:1px solid transparent;
+    padding:.5rem 1.125rem;
+    font-size:.8125rem;
+    line-height:1.47;
+    border-radius:4px;
+    -webkit-transition:color .15s ease-in-out,background-color .15s ease-in-out,border-color .15s ease-in-out,-webkit-box-shadow .15s ease-in-out;
+    transition:color .15s ease-in-out,background-color .15s ease-in-out,border-color .15s ease-in-out,-webkit-box-shadow .15s ease-in-out;
+    transition:color .15s ease-in-out,background-color .15s ease-in-out,border-color .15s ease-in-out,box-shadow .15s ease-in-out;
+    transition:color .15s ease-in-out,background-color .15s ease-in-out,border-color .15s ease-in-out,box-shadow .15s ease-in-out,-webkit-box-shadow .15s ease-in-out
+}
+.btn1:hover{
+    color:#212529;
+    text-decoration:none
+}
+.btn1.focus,.btn1:focus{
+    outline:0;
+    -webkit-box-shadow:0 0 0 .2rem transparent;
+    box-shadow:0 0 0 .2rem transparent
+}
+.btn1.disabled,.btn1:disabled{
+    opacity:.65
+}
+.btn1:not(:disabled):not(.disabled){
+    cursor:pointer
+}
+a.btn1.disabled,fieldset:disabled a.btn1{
+    pointer-events:none
+}
+
+
 .btn-primary{
     color:#fff;
     background-color:#341F97;
@@ -3304,9 +3346,24 @@ input[type=button].btn-block,input[type=reset].btn-block,input[type=submit].btn-
     display:flex
 }
 .input-group-append .btn,.input-group-prepend .btn{
-    position:relative;
-    z-index:2
+    position:
+    relative;
+    z-index:2;
 }
+.input-group-append .btn1,.input-group-prepend .btn1{
+    position:
+    relative;
+    z-index:2;
+    /* font-size: 1.5625rem; */
+}
+.btnfont{
+
+    font-size: 1.5625rem;
+}
+.input-group-append .btn1:not([class*=btn-outline-]):not(.btn-icon):not(:first-child) {
+   // border-left: 1px solidrgba(0,0,0,.1);
+}
+
 .input-group-append .btn:focus,.input-group-prepend .btn:focus{
     z-index:3
 }

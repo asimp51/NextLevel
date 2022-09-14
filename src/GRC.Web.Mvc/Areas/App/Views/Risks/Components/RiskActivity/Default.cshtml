@@ -9,7 +9,7 @@
 @{
     bool IsView = ViewBag.IsView;
     bool IsContext = ViewBag.IsContext;
-    int Id = ViewBag.Id;
+    int? Id = ViewBag.Id;
     var Heirarchy = ViewBag.Json;
 }
 @if (IsView)
@@ -466,7 +466,7 @@ else if (IsContext)
                                             <label class="custom-control-label" for="customRadio2@(i)">Non Routine</label>
                                         </div>
                                     </div>*@
-                                    <div class="input-group-append" id="@itm.Id" data-repeater-delete="">
+                                    <div class="input-group-append"  id=" " data-repeater-delete="">
                                         <span class="input-group-text bg-transparent border-left-0">
                                             <i class="fal fa-trash"></i>
                                         </span>
@@ -501,7 +501,7 @@ else if (IsContext)
 
     <div class="row">
         <div class="col-lg-4">
-            <div data-repeater-create="" class="deletebutton btn btn-primary">
+            <div data-repeater-create="" class="deletebutton btn btn-sm btn-primary">
                 <i class="la la-plus"></i>Add another activity
             </div>
         </div>
@@ -666,7 +666,7 @@ else
 
         <div class="row">
             <div class="col-lg-4">
-                <div data-repeater-create="" class="deletebutton btn btn-primary">
+                <div data-repeater-create="" class="deletebutton btn btn-sm btn-primary">
                     <i class="la la-plus"></i>Add another activity
                 </div>
             </div>

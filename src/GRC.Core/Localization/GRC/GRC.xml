@@ -2416,6 +2416,10 @@
     <text name="MeetingNotification">Meeting Notification</text>
     <text name="Starttime">Start time</text>
     <text name="Endtime">End time</text>
+    <text name="OperationalRisk">Operational Risk</text>
+    <text name="DepartmentalRisk">Departmental Risk</text>
+    <text name="EnterpriseRisk">Enterprise Risk</text>
+
     <text name="MeetinglocationOrMeetinglink">Meeting location Or Meeting link</text>
     <text name="Thismeetingwillcoverthefollowingkeytopics">This meeting will cover the following key topics</text>
     <text name="Thismeetingcoveredthefollowingkeytopics">This meeting covered the following key topics</text>

@@ -18,7 +18,9 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using GRC.Web.Areas.App.Models.Risks;
-
+using GRC.ObjectiveManagement;
+using System.Text.RegularExpressions;
+using System;
 
 namespace GRC.Web.Areas.App.Views.Shared.Components.RiskActivity
 {
@@ -28,17 +30,19 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskActivity
         private readonly IRepository<ContextIssue> _contextIssueRepository;
         private readonly IRepository<ContextImpact> _contextImpactRepository;
         private readonly IRisksAppService _risksAppService;
+        private readonly IObjectivesAppService _objectivesAppService;
 
 
-        public RiskActivityViewComponent(IRisksAppService risksAppService,IRepository<ContextImpact> contextImpactRepository,IRepository<ContextIssue> contextIssueRepository,IRiskActivitiesAppService riskActivitiesAppService)
+        public RiskActivityViewComponent(IObjectivesAppService objectivesAppService,IRisksAppService risksAppService,IRepository<ContextImpact> contextImpactRepository,IRepository<ContextIssue> contextIssueRepository,IRiskActivitiesAppService riskActivitiesAppService)
         {
             _riskActivitiesAppService = riskActivitiesAppService;
             _contextIssueRepository = contextIssueRepository;
             _contextImpactRepository = contextImpactRepository;
             _risksAppService = risksAppService;
+            _objectivesAppService = objectivesAppService;
 
         }
-        public async Task<IViewComponentResult> InvokeAsync(int? RiskId,int? TypeId,int? CategoryId,bool IsView=false)
+        public async Task<IViewComponentResult> InvokeAsync(int? RiskId,int? TypeId,int? CategoryId, int[] ObjectiveId,bool IsSelected,bool IsView=false)
         {
             GetRiskActivityForViewDto getRiskActivityForViewDto = new GetRiskActivityForViewDto();
             ViewBag.IsContext = false;
@@ -66,6 +70,19 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskActivity
                 }
 
             }
+            else if (IsSelected)
+            {
+                ViewBag.IsContext = true;
+                var getObjectiveForViewDto = await _objectivesAppService.LinkedObjective(ObjectiveId);
+                var data = (from o in getObjectiveForViewDto.Objectives
+                            select new RiskActivityDto
+                            {
+                                Activity = StripHTML(o.Description)
+                            }).ToList();
+                getRiskActivityForViewDto.RiskActivities = data;
+
+            }
+
             else
             {
                 getRiskActivityForViewDto = await _riskActivitiesAppService.GetRiskActivity(RiskId);
@@ -111,6 +128,10 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskActivity
                 ViewBag.Json = JsonConvert.SerializeObject(pr, Formatting.Indented);
             }
             return View(model);
+        }
+        public static string StripHTML(string input)
+        {
+            return Regex.Replace(input, "<.*?>", String.Empty);
         }
         public class Parent
         {

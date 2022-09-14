@@ -1512,7 +1512,7 @@
                                                             if (isConfirmed) {
                                                                 abp.ui.setBusy();
 
-                                                                _riskMitigationsService.delete({
+                                                                _riskControlsService.delete({
                                                                     id: id
                                                                 }).done(function () {
                                                                     abp.ui.clearBusy();
@@ -1595,7 +1595,9 @@
 
 
                                     var _riskHazardsService = abp.services.app.riskHazards;
-                                    var _riskMitigationsService = abp.services.app.riskMitigations;
+                                var _riskMitigationsService = abp.services.app.riskMitigations;
+                                var _riskControlsService = abp.services.app.riskControls;
+
 
                                     $('.editdetailplan,.addKR').click(function (e) {
                                         e.preventDefault();

@@ -261,7 +261,7 @@
             $("#lnkobj").val(rows_selected);
             $.ajax({
                 type: "POST",
-                url: abp.appPath + 'App/ObjectiveS/LinkedObjective',
+                url: abp.appPath + 'App/Objectives/LinkedObjective',
                 dataType: "html",
                 data: { IsSelected: true, ObjectiveId: IdsObj },
                 async: false,

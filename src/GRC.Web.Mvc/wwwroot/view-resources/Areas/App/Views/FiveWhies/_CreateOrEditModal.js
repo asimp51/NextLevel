@@ -296,7 +296,7 @@
                          $("#FiveId").val(data);
                          $(".viewDiv").show();
                          $(".downloadRCA").show();
-                         $(".viewRCA").val(data);
+                         $(".viewRCA").attr("id",data);
 
                      }
                  }
