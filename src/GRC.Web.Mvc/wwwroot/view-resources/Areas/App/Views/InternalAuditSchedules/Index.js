@@ -173,10 +173,24 @@
 
                                     }
                                 },
-                                iconStyle:"flaticon-edit pr-2"
+                                iconStyle: "flaticon-edit pr-2"
                             },
                             {
-                                text: app.localize("Checklist"),
+                                text: function (data) {
+                                    if (data.internalAuditPlanChecklist != null && data.internalAuditPlanChecklist.type == 1) {
+                                        return app.localize("Checklist") + " (" + app.localize("ByClause") + ")";
+
+                                    }
+                                    else if (data.internalAuditPlanChecklist != null && data.internalAuditPlanChecklist.type == 2) {
+                                        return app.localize("Checklist") + " (" + app.localize("ByProcess") + ")";
+
+                                    }
+                                    else {
+                                        return app.localize("Checklist")
+
+
+                                    }
+                                },
                                 //visible: function (data) {
                                 //    if (data.record.internalAuditSchedule.status == 4 || data.record.internalAuditSchedule.auditTypeId == 5 || data.record.internalAuditSchedule.auditTypeId == 6)
                                 //        return false;
@@ -185,14 +199,23 @@
                                 //    }
                                 //},
                                 action: function (data) {
-                                    `<div class="btn-group" role="group" title="${app.localize(" Checklist")}" >
-                                                        <a class="btn btn-sm  btn-icon btn-inline-block " data-toggle="dropdown" aria-expanded="false" ${data.internalAuditSchedule.status == 4 || data.internalAuditSchedule.auditTypeId == 3 || data.internalAuditSchedule.auditTypeId == 6 || data.internalAuditSchedule.auditTypeId == 5 ? "style=display:none" : "style=display:block"} href="#" id="${data.internalAuditPlan == null ? "" : data.internalAuditPlan.id}">
-                                                            <i class="flaticon-list"></i>
-                                                        </a>
-                                                        <div data-toggle="tooltip" data-placement="auto" title="${app.localize("Checklist")}" data-original-title="${app.localize("Checklist")}" class="dropdown-menu" x-placement="bottom-start" style="position: absolute; will-change: top, left; top: 37px; left: 0px;">
-                                                         //  ${chklink}
-                                                        </div>
-                                                    </div>`;
+                                    debugger
+                                    var id = data.record.internalAuditPlan == null ? '' : data.record.internalAuditPlan.id;
+                                    var Sid = data.record.internalAuditSchedule.id;
+                                    if (id == "") {
+                                        abp.notify.info(app.localize('NoPlanFound'));
+
+                                    }
+                                    else if (data.record.internalAuditPlanChecklist != null) {
+                                        window.location = "/App/InternalAuditPlans/InternalAuditPlanChecklist/?auditPlanId=" + id + "&checklistId=" + data.record.internalAuditPlanChecklist.checklistId + "&auditscheduleId=" + Sid;
+
+                                    }
+
+                                    else {
+                                        _createChecklistModal.open({ auditPlanid: id, InternalAuditSchedule: Sid });
+
+                                    }
+
                                 },
                                 iconStyle: "flaticon-list pr-2"
 
@@ -603,30 +626,7 @@
             }
 
         });
-        $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
-            var target = $(e.target).attr("href") // activated tab
-            debugger;
-            if (target == "#js_pill_border_icon-2") {
-                abp.ui.setBusy();
 
-                $.ajax({
-                    url: abp.appPath + "App/InternalAuditSchedules/GetStatsVC",
-                    type: 'POST',
-                    datatype: 'html',
-                    //data: { Startdate: startdate, Enddate: enddate, planId: $("#id").val() },
-                    success: function (data) {
-                        abp.ui.clearBusy();
-
-                        $("#js_pill_border_icon-2").html("");
-                        $("#js_pill_border_icon-2").html(data);
-
-
-                    }
-
-                });
-
-            }
-        });
 
         $(document).on('click', '.checklistProcess', function () {
             debugger;
@@ -689,6 +689,36 @@
             }
 
         });
+        _createChecklistModal.onClose(function () {
+            $("#clType").val("");
+
+        });
+
+        $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
+            var target = $(e.target).attr("href") // activated tab
+            debugger;
+            if (target == "#js_pill_border_icon-2") {
+                abp.ui.setBusy();
+
+                $.ajax({
+                    url: abp.appPath + "App/InternalAuditSchedules/GetStatsVC",
+                    type: 'POST',
+                    datatype: 'html',
+                    //data: { Startdate: startdate, Enddate: enddate, planId: $("#id").val() },
+                    success: function (data) {
+                        abp.ui.clearBusy();
+
+                        $("#js_pill_border_icon-2").html("");
+                        $("#js_pill_border_icon-2").html(data);
+
+
+                    }
+
+                });
+
+            }
+        });
+
 
         $(document).on('click', '.jschart', function () {
             debugger;

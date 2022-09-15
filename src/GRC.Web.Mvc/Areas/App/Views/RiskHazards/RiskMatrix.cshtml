@@ -338,14 +338,14 @@
 </style>
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader1.cshtml", new ModalHeaderViewModel(L("RiskMatrixTool")))
 <div class="modal-body">
-    @Html.DropDownList("SelectedMatrix", ViewData["Matrix"] as List<SelectListItem>, new { @class = "form-control mb-1" })
+    @*@Html.DropDownList("SelectedMatrix", ViewData["Matrix"] as List<SelectListItem>, new { @class = "form-control mb-1" })*@
     <div id="matrixTool">
 
     </div>
 </div>
 <script>
     function GetVisualization() {
-        var id = $("#SelectedMatrix").val();
+        var id = $("#riskMatrixToolId").val();
         abp.ui.setBusy();
 
         $.ajax({
@@ -372,30 +372,30 @@
     GetVisualization();
 
 
-    $("#SelectedMatrix").change(function () {
-        var id = this.value;
-        abp.ui.setBusy();
+    //$("#SelectedMatrix").change(function () {
+    //    var id = this.value;
+    //    abp.ui.setBusy();
 
-        $.ajax({
-            type: "POST",
-            url: abp.appPath + 'App/RiskHazards/GetTool',
-            dataType: "html",
-            data: { Id: id },
-            async: false,
-            success: function (data) {
-                debugger
-                abp.ui.clearBusy();
+    //    $.ajax({
+    //        type: "POST",
+    //        url: abp.appPath + 'App/RiskHazards/GetTool',
+    //        dataType: "html",
+    //        data: { Id: id },
+    //        async: false,
+    //        success: function (data) {
+    //            debugger
+    //            abp.ui.clearBusy();
 
-                $("#matrixTool").html("");
-                $("#matrixTool").html(data);
+    //            $("#matrixTool").html("");
+    //            $("#matrixTool").html(data);
 
 
-            },
-            error: function (data) {
-                console.log(data)
-            },
-        });
-    })
+    //        },
+    //        error: function (data) {
+    //            console.log(data)
+    //        },
+    //    });
+    //})
 
 </script>
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")

@@ -105,13 +105,13 @@ namespace GRC.Web.Areas.App.Controllers
 
 		public async Task<PartialViewResult> RiskMatrixTool(int? id)
 		{
-			var MatrixList = await _riskHazardsAppService.GetAllMatrixDropdown();
-			ViewData["Matrix"] = MatrixList.Select(x => new SelectListItem()
-			{
-				Text = x.DisplayName,
-				Value = x.Id.ToString(),
-			}).ToList();
-			ViewBag.Id = id;
+			//var MatrixList = await _riskHazardsAppService.GetAllMatrixDropdown();
+			//ViewData["Matrix"] = MatrixList.Select(x => new SelectListItem()
+			//{
+			//	Text = x.DisplayName,
+			//	Value = x.Id.ToString(),
+			//}).ToList();
+			//ViewBag.Id = id;
 			return PartialView("RiskMatrix");
 		}
 

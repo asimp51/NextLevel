@@ -77,7 +77,7 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskActivity
                 var data = (from o in getObjectiveForViewDto.Objectives
                             select new RiskActivityDto
                             {
-                                Activity = StripHTML(o.Description)
+                                Activity =o.Description
                             }).ToList();
                 getRiskActivityForViewDto.RiskActivities = data;
 

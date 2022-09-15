@@ -453,7 +453,8 @@ else if (IsContext)
                                             </span>
                                         </span>
                                     </div>
-                                    <textarea rows="1" class="form-control border-right-0 bg-transparent pr-0" placeholder="Enter the activity" id="activity" type="text" name="activity">@itm.Activity</textarea>
+                                    <textarea rows="1" class="form-control border-right-0 bg-transparent pr-0" placeholder="Enter the activity" id="activity" type="text" name="activity">@Html.Raw(itm.Activity)
+</textarea>
                                     @*<div class="input-group-text R">
                                         <div class="custom-control custom-radio">
                                             <input type="radio" id="customRadio1@(i)" value="1" name="activiyType" @Html.Raw(itm.ActiviyType == 1 ? "checked=\"checked\"" : "") class="custom-control-input">

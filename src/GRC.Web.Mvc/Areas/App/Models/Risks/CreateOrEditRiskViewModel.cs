@@ -17,6 +17,7 @@ namespace GRC.Web.Areas.App.Models.Risks
         public List<ContextIssueIssueCategoryLookupTableDto> ContextIssueIssueCategoryList { get; set; }
 
         public List<ContextIssueIssueTypeLookupTableDto> ContextIssueIssueTypeList { get; set; }
+        public List<RiskHazardRiskTypeLookupTableDto> RiskMatrixList { get; set; }
 
         public bool IsEditMode => Risk.Id.HasValue;
     }

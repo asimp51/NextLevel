@@ -30,6 +30,7 @@ namespace GRC.RiskManagement
 		
 		public virtual DateTime? DueDate { get; set; }
 		public virtual DateTime? NextRiskDate { get; set; }
+		public virtual int? RiskMatrixToolId { get; set; }
 
 
 		public virtual long? OrganizationUnitId { get; set; }

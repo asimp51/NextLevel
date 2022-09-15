@@ -45,10 +45,8 @@ namespace GRC.OrganizationContext
         {
 
             var filteredContextIssues = _contextIssueRepository.GetAll()
-                        .Include(e => e.IssueTypeFk)
                         .Include(e => e.IssueCategoryFk)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false)
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.IssueTypeIssueTypeNameFilter), e => e.IssueTypeFk != null && e.IssueTypeFk.IssueTypeName == input.IssueTypeIssueTypeNameFilter)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.IssueCategoryIssueCategoryNameFilter), e => e.IssueCategoryFk != null && e.IssueCategoryFk.IssueCategoryName == input.IssueCategoryIssueCategoryNameFilter);
 
             var pagedAndFilteredContextIssues = filteredContextIssues
@@ -195,10 +193,8 @@ namespace GRC.OrganizationContext
         {
 
             var filteredContextIssues = _contextIssueRepository.GetAll()
-                        .Include(e => e.IssueTypeFk)
                         .Include(e => e.IssueCategoryFk)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false)
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.IssueTypeIssueTypeNameFilter), e => e.IssueTypeFk != null && e.IssueTypeFk.IssueTypeName == input.IssueTypeIssueTypeNameFilter)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.IssueCategoryIssueCategoryNameFilter), e => e.IssueCategoryFk != null && e.IssueCategoryFk.IssueCategoryName == input.IssueCategoryIssueCategoryNameFilter);
 
             var query = (from o in filteredContextIssues

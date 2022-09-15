@@ -147,31 +147,29 @@
                 <div class="row mt-6">
                     <div class="col-md-2">
                         <label class="form-label" for="InternalAuditSchedule_AuditCode">@L("RiskCode")*</label>
-                        <input class="form-control form-control-sm" id="Risk_AuditCode" placeholder="Auto Generated Id" readonly value="@Model.Risk.RiskCode" type="text" name="riskCode" />
+                        <input class="form-control form-control-sm" id="Risk_AuditCode" placeholder="Auto Generated" readonly value="@Model.Risk.RiskCode" type="text" name="riskCode" />
                     </div>
                     <div class="col-md-4 mb-3">
-                        <label class="form-label" for="ManagementReview_MeetingType">@L("Project")<span class="text-danger">*</span></label>
+                        <label class="form-label" for="ManagementReview_MeetingType">@L("Title")<span class="text-danger">*</span></label>
                         <input class="form-control" id="Risk_Title" value="@Model.Risk.Title" required type="text" name="title" />
 
-                        <div class="invalid-feedback">
-                            Please provide a Meeting Type.
-                        </div>
+                       
                     </div>
                     <div class="col-md-2 mb-3">
                         <label class="form-label" for="validationCustom01">@L("Department") <span class="text-danger">*</span> </label>
                         @Html.DropDownList("organizationUnitId", new SelectList(Model.RiskOrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.Risk.OrganizationUnitId.ToString() : "")), @L("SelectAOrganizationUnit"), new { @class = "form-control", @required = "required" })
 
                     </div>
+                    <div class="col-md-2 mb-3">
+                        <label class="form-label" for="validationCustom01">@L("RiskMatrixTool") </label>
+                        @Html.DropDownList("riskMatrixToolId", new SelectList(Model.RiskMatrixList, "Id", "DisplayName", (Model.IsEditMode ? Model.Risk.RiskMatrixToolId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control" , @required = "required" })
+
+                    </div>
                     @*<div class="col-md-2 mb-3">
-                    <label class="form-label" for="validationCustom01">@L("IssueType") </label>
-                    @Html.DropDownList("riskScope", new SelectList(Model.ContextIssueIssueTypeList, "Id", "DisplayName", (Model.IsEditMode ? Model.Risk.RiskScope.ToString() : "")), @L("SelectPlease"), new { @class = "form-control" })
+            <label class="form-label" for="validationCustom01">@L("IssueCategory") </label>
+            @Html.DropDownList("riskType", new SelectList(Model.ContextIssueIssueCategoryList, "Id", "DisplayName", (Model.IsEditMode ? Model.Risk.RiskType.ToString() : "")), @L("SelectPlease"), new { @class = "form-control" })
 
-                </div>
-                <div class="col-md-2 mb-3">
-                    <label class="form-label" for="validationCustom01">@L("IssueCategory") </label>
-                    @Html.DropDownList("riskType", new SelectList(Model.ContextIssueIssueCategoryList, "Id", "DisplayName", (Model.IsEditMode ? Model.Risk.RiskType.ToString() : "")), @L("SelectPlease"), new { @class = "form-control" })
-
-                </div>*@
+        </div>*@
 
                 </div>
 

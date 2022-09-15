@@ -10918,6 +10918,9 @@ namespace GRC.Migrations
                     b.Property<long?>("LastModifierUserId")
                         .HasColumnType("bigint");
 
+                    b.Property<long?>("OrganizationUnitId")
+                        .HasColumnType("bigint");
+
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
 
@@ -10925,7 +10928,7 @@ namespace GRC.Migrations
 
                     b.HasIndex("IssueCategoryId");
 
-                    b.HasIndex("IssueTypeId");
+                    b.HasIndex("OrganizationUnitId");
 
                     b.HasIndex("TenantId");
 
@@ -12377,6 +12380,9 @@ namespace GRC.Migrations
 
                     b.Property<string>("RiskCode")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("RiskMatrixToolId")
+                        .HasColumnType("int");
 
                     b.Property<int?>("RiskScope")
                         .HasColumnType("int");
@@ -14199,9 +14205,9 @@ namespace GRC.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("GRC.OrganizationContext.IssueType", "IssueTypeFk")
+                    b.HasOne("Abp.Organizations.OrganizationUnit", "OrganizationUnitFk")
                         .WithMany()
-                        .HasForeignKey("IssueTypeId");
+                        .HasForeignKey("OrganizationUnitId");
                 });
 
             modelBuilder.Entity("GRC.OrganizationContext.ExternalIssue", b =>

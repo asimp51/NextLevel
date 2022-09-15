@@ -70,7 +70,8 @@ namespace GRC.Web.Areas.App.Controllers
 					RiskOrganizationUnitList = await _risksAppService.GetAllOrganizationUnitForTableDropdown(),
                     ContextIssueIssueTypeList = await _risksAppService.GetAllIssueTypeForTableDropdown(),
                     ContextIssueIssueCategoryList = await _risksAppService.GetAllIssueCategoryForTableDropdown(),
-                };
+                    RiskMatrixList = await _riskHazardsAppService.GetAllMatrixDropdown()
+                 };
 
 				return View(viewModel);
 			}
