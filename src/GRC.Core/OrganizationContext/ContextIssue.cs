@@ -17,7 +17,7 @@ namespace GRC.OrganizationContext
 
 		public virtual int? IssueTypeId { get; set; }
 		
-        public virtual int IssueCategoryId { get; set; }
+        public virtual int? IssueCategoryId { get; set; }
 		
         [ForeignKey("IssueCategoryId")]
 		public IssueCategory IssueCategoryFk { get; set; }

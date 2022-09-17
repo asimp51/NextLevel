@@ -20,7 +20,7 @@
                         <div class="col-sm-12">
                             <div class="d-flex align-items-center mb-5">
                                 <h2 class="keep-print-font fw-500 mb-0 text-primary flex-1 position-relative">
-                                    <img src="@itm.GetLogoUrl(ApplicationPath, "")" width="150" height="55" alt="Next Level">
+                                    <img src="https://nextlevel.thinkprox.com/@(itm.GetLogoUrl(ApplicationPath, ""))" width="150" height="55" alt="Next Level">
                                     <small class="text-muted mb-0 fs-xs">
                                     </small>
                                     <!-- barcode demo only -->
@@ -199,11 +199,11 @@
                         <div class="col-md-10">
                             @foreach (var itma in itm.Participant)
                             {
-                                var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + @itma.Id + "&profilePictureId=" + @itma.ProfilePictureId;
+                                var profilePicture = "Profile/GetProfilePictureByUser?userId=" + @itma.Id + "&profilePictureId=" + @itma.ProfilePictureId;
 
                                 <a href="#" class="btn-m-s">
 
-                                    <img src="@profilePicture" class="profile-image-sm rounded-circle" alt="aa" />@itma.Name @itma.Surname
+                                    <img src="https://nextlevel.thinkprox.com/@(profilePicture)" class="profile-image-sm rounded-circle" alt="aa" />@itma.Name @itma.Surname
                                 </a>
                             }
 
@@ -292,7 +292,7 @@
                         <div class="col-sm-12">
                             <div class="d-flex align-items-center mb-5">
                                 <h2 class="keep-print-font fw-500 mb-0 text-primary flex-1 position-relative">
-                                    <img src="@itm.GetLogoUrl(ApplicationPath, "")" width="150" height="55" alt="ThinkISO">
+                                    <img src="https://nextlevel.thinkprox.com/@(itm.GetLogoUrl(ApplicationPath, ""))" width="150" height="55" alt="ThinkISO">
                                     <small class="text-muted mb-0 fs-xs">
                                     </small>
                                     <!-- barcode demo only -->
@@ -471,11 +471,11 @@
                         <div class="col-md-10">
                             @foreach (var itma in itm.Participant)
                             {
-                                var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + @itma.Id + "&profilePictureId=" + @itma.ProfilePictureId;
+                                var profilePicture = "Profile/GetProfilePictureByUser?userId=" + @itma.Id + "&profilePictureId=" + @itma.ProfilePictureId;
 
                                 <a href="#" class="btn-m-s">
 
-                                    <img src="@profilePicture" class="profile-image-sm rounded-circle" alt="aa" />@itma.Name @itma.Surname
+                                    <img src="https://nextlevel.thinkprox.com/@(profilePicture)" class="profile-image-sm rounded-circle" alt="aa" />@itma.Name @itma.Surname
                                 </a>
                             }
 

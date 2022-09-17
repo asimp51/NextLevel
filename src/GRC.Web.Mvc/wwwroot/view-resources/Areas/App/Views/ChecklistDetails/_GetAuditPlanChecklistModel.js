@@ -124,11 +124,12 @@
                 debugger;
                 $("#clType").val(this.value);
                 $("#saveCL").show();
-                               
+                $("#viewCL").show();
+
                 dataTable1.ajax.reload();
 
             });
-            modal.find(':button:contains("Save")').click(function () {
+            modal.find(':button:contains("View")').click(function () {
                 auditPlanId = modal.find("#auditPlanId").val();
                 auditscheduleId = modal.find("#InternalAuditScheduleCLId").val();
                 checklistId = modal.find("input[name='chkName']:checked").val();

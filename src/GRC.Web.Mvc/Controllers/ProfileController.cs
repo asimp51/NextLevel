@@ -15,11 +15,13 @@ using GRC.Authorization.Users.Profile;
 using GRC.Authorization.Users.Profile.Dto;
 using GRC.Friendships;
 using GRC.Storage;
+using Microsoft.AspNetCore.Authorization;
 
 namespace GRC.Web.Controllers
 {
     [AbpMvcAuthorize]
     [DisableAuditing]
+    [AllowAnonymous]
     public class ProfileController : ProfileControllerBase
     {
         private readonly IProfileAppService _profileAppService;

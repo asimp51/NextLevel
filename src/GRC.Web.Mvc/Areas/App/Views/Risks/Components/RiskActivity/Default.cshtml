@@ -8,6 +8,8 @@
 @model RiskActivityViewModel
 @{
     bool IsView = ViewBag.IsView;
+    bool IsTree = ViewBag.IsTree;
+
     bool IsContext = ViewBag.IsContext;
     int? Id = ViewBag.Id;
     var Heirarchy = ViewBag.Json;
@@ -54,12 +56,12 @@
 
                         }
                         <td>
-                            @if (itm1.BaseMatrixScore > itm1.ResidualMatrixScore)
+                            @if (itm1.BaseMatrixScore > itm1.ResidualMatrixScore && itm1.BaseRiskRatingColor != itm1.ResidualRiskRatingColor)
                             {
                                 <i class="fal fa-arrow-alt-down"></i>
 
                             }
-                            else if (itm1.BaseMatrixScore < itm1.ResidualMatrixScore)
+                            else if (itm1.BaseMatrixScore < itm1.ResidualMatrixScore && itm1.BaseRiskRatingColor != itm1.ResidualRiskRatingColor)
                             {
                                 <i class="fal fa-arrow-alt-up"></i>
                             }
@@ -81,10 +83,20 @@
         </table>
     }
 
-<div id="controlTree"></div>
+
+
+}
+
+else if (IsTree)
+{
+    @using GRC.Web.Areas.App.Models.Common.Modals
+    @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel((L(""))))
+
+<div class="modal-body">
+    <div id="controlTree"></div>
     <style>
 
-        .node circle {
+        /* .node circle {
             fill: #fff;
             stroke: steelblue;
             stroke-width: 3px;
@@ -115,14 +127,406 @@
             border: solid 1px #aaa;
             border-radius: 8px;
             pointer-events: none;
+        }*/
+
+        .node {
+            cursor: pointer;
+        }
+
+            .node circle {
+                fill: #fff;
+                stroke: steelblue;
+                stroke-width: 1.5px;
+            }
+
+            .node text {
+                font: 10px sans-serif;
+            }
+
+        .link {
+            fill: none;
+            stroke: #ccc;
+            stroke-width: 1.5px;
         }
     </style>
-  
+
 
     <script>
 
 
-    var margin = {
+        var margin = { top: 20, right: 120, bottom: 20, left: 120 },
+            width = 960 - margin.right - margin.left,
+            height = 800 - margin.top - margin.bottom;
+
+        var i = 0,
+            duration = 750,
+            root;
+
+        var tree = d3.layout.tree()
+            .size([height, width]);
+
+        var diagonal = d3.svg.diagonal()
+            .projection(function (d) { return [d.y, d.x]; });
+
+        var svg = d3.select("#controlTree").append("svg")
+            .attr("width", width + margin.right + margin.left)
+            .attr("height", height + margin.top + margin.bottom)
+            .append("g")
+            .attr("transform", "translate(" + margin.left + "," + margin.top + ")");
+
+        d3.json(@Html.Raw(Heirarchy), function (error, flare) {
+           // if (error) throw error;
+
+            root = @Html.Raw(Heirarchy);
+            root.x0 = height / 2;
+            root.y0 = 0;
+
+            function collapse(d) {
+                if (d.children) {
+                    d._children = d.children;
+                    d._children.forEach(collapse);
+                    d.children = null;
+                }
+            }
+
+            root.children.forEach(collapse);
+            update(root);
+        });
+
+        d3.select(self.frameElement).style("height", "800px");
+
+        function update(source) {
+
+            // Compute the new tree layout.
+            var nodes = tree.nodes(root).reverse(),
+                links = tree.links(nodes);
+
+            // Normalize for fixed-depth.
+            nodes.forEach(function (d) { d.y = d.depth * 180; });
+
+            // Update the nodes…
+            var node = svg.selectAll("g.node")
+                .data(nodes, function (d) { return d.id || (d.id = ++i); });
+
+            // Enter any new nodes at the parent's previous position.
+            var nodeEnter = node.enter().append("g")
+                .attr("class", "node")
+                .attr("transform", function (d) { return "translate(" + source.y0 + "," + source.x0 + ")"; })
+                .on("click", click);
+
+            nodeEnter.append("circle")
+                .attr("r", 1e-6)
+                .style("fill", function (d) { return d._children ? "lightsteelblue" : "#fff"; });
+
+            nodeEnter.append("text")
+                .attr("x", function (d) { return d.children || d._children ? -10 : 10; })
+                .attr("dy", ".35em")
+                .attr("text-anchor", function (d) { return d.children || d._children ? "end" : "start"; })
+                .text(function (d) { return d.name; })
+                .style("fill-opacity", 1e-6);
+
+            // Transition nodes to their new position.
+            var nodeUpdate = node.transition()
+                .duration(duration)
+                .attr("transform", function (d) { return "translate(" + d.y + "," + d.x + ")"; });
+
+            nodeUpdate.select("circle")
+                .attr("r", 4.5)
+                .style("fill", function (d) { return d._children ? "lightsteelblue" : "#fff"; });
+
+            nodeUpdate.select("text")
+                .style("fill-opacity", 1);
+
+            // Transition exiting nodes to the parent's new position.
+            var nodeExit = node.exit().transition()
+                .duration(duration)
+                .attr("transform", function (d) { return "translate(" + source.y + "," + source.x + ")"; })
+                .remove();
+
+            nodeExit.select("circle")
+                .attr("r", 1e-6);
+
+            nodeExit.select("text")
+                .style("fill-opacity", 1e-6);
+
+            // Update the links…
+            var link = svg.selectAll("path.link")
+                .data(links, function (d) { return d.target.id; });
+
+            // Enter any new links at the parent's previous position.
+            link.enter().insert("path", "g")
+                .attr("class", "link")
+                .attr("d", function (d) {
+                    var o = { x: source.x0, y: source.y0 };
+                    return diagonal({ source: o, target: o });
+                });
+
+            // Transition links to their new position.
+            link.transition()
+                .duration(duration)
+                .attr("d", diagonal);
+
+            // Transition exiting nodes to the parent's new position.
+            link.exit().transition()
+                .duration(duration)
+                .attr("d", function (d) {
+                    var o = { x: source.x, y: source.y };
+                    return diagonal({ source: o, target: o });
+                })
+                .remove();
+
+            // Stash the old positions for transition.
+            nodes.forEach(function (d) {
+                d.x0 = d.x;
+                d.y0 = d.y;
+            });
+        }
+
+        // Toggle children on click.
+        function click(d) {
+            if (d.children) {
+                d._children = d.children;
+                d.children = null;
+            } else {
+                d.children = d._children;
+                d._children = null;
+            }
+            update(d);
+        }
+
+
+
+                ///// Start of rectangular/////////////
+
+        @*var margin = {
+            top: 20,
+            right: 120,
+            bottom: 20,
+            left: 120
+        },
+            width = 960 - margin.right - margin.left,
+            height = 100 - margin.top - margin.bottom;
+
+        var i = 0,
+            duration = 750,
+            rectW = 120,
+            rectH = 30;
+
+        var tree = d3.layout.tree().nodeSize([height, width]);
+
+        var diagonal = d3.svg.diagonal()
+            .projection(function (d) {
+                return [d.y, d.x];
+            });
+
+        var accountSvg = d3.select("#controlTree").append("svg")
+            .attr("width", width + margin.right + margin.left)
+            .attr("height", height + margin.top + margin.bottom)
+            .call(zm = d3.behavior.zoom().scaleExtent([0.5, 3]).on("zoom", redraw)).on("dblclick.zoom", null)
+            .append("g")
+            .attr("transform", "translate(" + margin.left + "," + margin.left + ")");
+
+
+        d3.json(@Html.Raw(Heirarchy), function (error, flare) {
+           // if (error) throw error;
+
+            root = @Html.Raw(Heirarchy);
+            root.x0 = height / 2;
+            root.y0 = 0;
+
+            function collapse(d) {
+                if (d.children) {
+                    d._children = d.children;
+                    d._children.forEach(collapse);
+                    d.children = null;
+                }
+            }
+
+            root.children.forEach(collapse);
+            update(root);
+        });
+
+        //necessary so that zoom knows where to zoom and unzoom from
+        zm.translate([250, 20]);
+
+        d3.select("body").style("height", "455");
+
+        function update(source) {
+
+            // Compute the new tree layout.
+            var nodes = tree.nodes(root).reverse(),
+                links = tree.links(nodes);
+
+            // Normalize for fixed-depth.
+            nodes.forEach(function (d) {
+                d.y = d.depth * 180;
+            });
+
+            // Update the nodes…
+            var node = accountSvg.selectAll("g.node")
+                .data(nodes, function (d) {
+                    return d.id || (d.id = ++i);
+                });
+
+            // Enter any new nodes at the parent's previous position.
+            var nodeEnter = node.enter().append("g")
+                .attr("class", "node")
+                .attr("transform", function (d) {
+                    return "translate(" + source.y0 + "," + source.x0 + ")";
+                })
+                .on("click", click);
+
+            nodeEnter.append("rect")
+                .attr("width", rectW)
+                .attr("height", rectH)
+                .attr("stroke", "black")
+                .attr("stroke-width", 1)
+                .style("fill", function (d) {
+                    return d._children ? "lightsteelblue" : "#fff";
+                });
+
+            nodeEnter.append("text")
+                .attr("x", rectW / 2)
+                .attr("y", rectH / 2)
+                .attr("dy", ".35em")
+                .attr("text-anchor", "middle")
+                .text(function (d) {
+                    return d.name;
+                });
+
+            // Transition nodes to their new position.
+            var nodeUpdate = node.transition()
+                .duration(duration)
+                .attr("transform", function (d) {
+                    return "translate(" + d.y + "," + d.x + ")";
+                });
+
+            nodeUpdate.select("rect")
+                .attr("width", rectW)
+                .attr("height", rectH)
+                .attr("stroke", "black")
+                .attr("stroke-width", 1)
+                .style("fill", function (d) {
+                    return d._children ? "lightsteelblue" : "#fff";
+                });
+
+            nodeUpdate.select("text")
+                .style("fill-opacity", 1)
+                .style("fill", '#404080');
+
+            // Transition exiting nodes to the parent's new position.
+            var nodeExit = node.exit().transition()
+                .duration(duration)
+                .attr("transform", function (d) {
+                    return "translate(" + source.y + "," + source.x + ")";
+                })
+                .remove();
+
+            nodeExit.select("rect")
+                .attr("width", rectW)
+                .attr("height", rectH)
+                .attr("stroke", "black")
+                .attr("stroke-width", 1);
+
+            nodeExit.select("text");
+
+            // Update the links…
+            var link = accountSvg.selectAll("path.link")
+                .data(links, function (d) {
+                    return d.target.id;
+                });
+
+            // Enter any new links at the parent's previous position.
+            link.enter().insert("path", "g")
+                .attr("class", "link")
+                //.attr("transform", function (d) {
+                //    return "translate(" + rectW + "," + rectH / 2 + ")";
+                //})
+                .attr("d", function (d) {
+                    var o = {
+                        x: source.x0,
+                        y: source.y0
+                    };
+                    return diagonal({
+                        source: o,
+                        target: o
+                    });
+                });
+
+            // Transition links to their new position.
+            link.transition()
+                .duration(duration)
+                .attr("d", function (d) {
+                    var s = {
+                        y: d.source.y + rectW,
+                        x: d.source.x + rectH / 2
+                    };
+                    var t = {
+                        x: d.target.x + rectH / 2,
+                        y: d.target.y
+                    };
+                    return diagonal({
+                        source: s,
+                        target: t
+                    })
+                });
+            //.attr("d", diagonal);
+
+            // Transition exiting nodes to the parent's new position.
+            link.exit().transition()
+                .duration(duration)
+                .attr("d", function (d) {
+                    var o = {
+                        x: source.x,
+                        y: source.y
+                    };
+                    return diagonal({
+                        source: o,
+                        target: o
+                    });
+                })
+                .remove();
+
+            // Stash the old positions for transition.
+            nodes.forEach(function (d) {
+                d.x0 = d.x;
+                d.y0 = d.y;
+            });
+        }
+
+        var doubleClickTime = 0;
+        var threshold = 200;
+        // Toggle children on click.
+        function click(d) {
+            var t0 = new Date();
+            if (t0 - doubleClickTime > threshold) {
+                setTimeout(function () {
+                    if (t0 - doubleClickTime > threshold) {
+
+                        if (d.children) {
+                            d._children = d.children;
+                            d.children = null;
+                        } else {
+                            d.children = d._children;
+                            d._children = null;
+                        }
+                        update(d);
+
+                    }
+                }, threshold);
+            }
+        }
+
+        // Redraw for zoom
+        function redraw() {
+            //console.log("here", d3.event.translate, d3.event.scale);
+            accountSvg.attr("transform",
+                "translate(" + d3.event.translate + ")" + " scale(" + d3.event.scale + ")");
+        }*@
+
+        ///// end of rectangular/////////////
+
+    @*var margin = {
         top: 300,
         right: 90,
         bottom: 30,
@@ -416,99 +820,99 @@
                 }
             }
         });
-    }
+    }*@
 
     </script>
+</div>
 
+    @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
+   
 }
-
-
 
 else if (IsContext)
 {
-<div id="kt_repeater_1">
+    <div id="kt_repeater_1">
 
-    <div data-repeater-list="Repeated" class="repeat">
+        <div data-repeater-list="Repeated" class="repeat">
 
-        <label class="form-label" for="MeetingAgenda_MeetingAgenda">@L("Activities")</label>
+            <label class="form-label" for="MeetingAgenda_MeetingAgenda">@L("Activities")</label>
 
-        @if (Model.RiskActivities.Count() > 0)
+            @if (Model.RiskActivities.Count() > 0)
 
-        {
-            int i = 1;
-            int j = 0;
-
-            @foreach (var itm in Model.RiskActivities)
             {
-                <div data-repeater-item="">
-                    <div class="row">
-                        <div class="col-md-8 mb-3">
-                            <div class="form-group">
-                                <div class="input-group">
-                                    <div class="input-group-prepend">
-                                        <span class="input-group-text bg-transparent border-right-0 py-1 px-3">
-                                            <span class="icon-stack fs-xxl">
-                                                <i class="base-5 icon-stack-3x color-primary-500"></i>
-                                                <span id="increment" name="increment" class="icon-stack-1x text-white">@i</span>
-                                            </span>
-                                        </span>
-                                    </div>
-                                    <textarea rows="1" class="form-control border-right-0 bg-transparent pr-0" placeholder="Enter the activity" id="activity" type="text" name="activity">@Html.Raw(itm.Activity)
-</textarea>
-                                    @*<div class="input-group-text R">
-                                        <div class="custom-control custom-radio">
-                                            <input type="radio" id="customRadio1@(i)" value="1" name="activiyType" @Html.Raw(itm.ActiviyType == 1 ? "checked=\"checked\"" : "") class="custom-control-input">
-                                            <label class="custom-control-label" for="customRadio1@(i)">Routine</label>
-                                        </div>
-                                    </div>
-                                    <div class="input-group-text N">
-                                        <div class="custom-control custom-radio">
-                                            <input type="radio" id="customRadio2@(i)" value="2" @Html.Raw(itm.ActiviyType == 2 ? "checked=\"checked\"" : "") name="activiyType" class="custom-control-input">
-                                            <label class="custom-control-label" for="customRadio2@(i)">Non Routine</label>
-                                        </div>
-                                    </div>*@
-                                    <div class="input-group-append"  id=" " data-repeater-delete="">
-                                        <span class="input-group-text bg-transparent border-left-0">
-                                            <i class="fal fa-trash"></i>
-                                        </span>
-                                    </div>
-                                    @*<a  class="btn btn-outline-default waves-effect waves-themed addNote" href="#" id="@itm.Id">
-                                        <i class="fal fa-sticky-note"></i> Add Notes
-                                    </a>*@
+                int i = 1;
+                int j = 0;
 
+                @foreach (var itm in Model.RiskActivities)
+                {
+                    <div data-repeater-item="">
+                        <div class="row">
+                            <div class="col-md-8 mb-3">
+                                <div class="form-group">
+                                    <div class="input-group">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text bg-transparent border-right-0 py-1 px-3">
+                                                <span class="icon-stack fs-xxl">
+                                                    <i class="base-5 icon-stack-3x color-primary-500"></i>
+                                                    <span id="increment" name="increment" class="icon-stack-1x text-white">@i</span>
+                                                </span>
+                                            </span>
+                                        </div>
+                                        <textarea rows="1" class="form-control border-right-0 bg-transparent pr-0" placeholder="Enter the activity" id="activity" type="text" name="activity">@itm.Activity</textarea>
+                                        @*<div class="input-group-text R">
+                                                <div class="custom-control custom-radio">
+                                                    <input type="radio" id="customRadio1@(i)" value="1" name="activiyType" @Html.Raw(itm.ActiviyType == 1 ? "checked=\"checked\"" : "") class="custom-control-input">
+                                                    <label class="custom-control-label" for="customRadio1@(i)">Routine</label>
+                                                </div>
+                                            </div>
+                                            <div class="input-group-text N">
+                                                <div class="custom-control custom-radio">
+                                                    <input type="radio" id="customRadio2@(i)" value="2" @Html.Raw(itm.ActiviyType == 2 ? "checked=\"checked\"" : "") name="activiyType" class="custom-control-input">
+                                                    <label class="custom-control-label" for="customRadio2@(i)">Non Routine</label>
+                                                </div>
+                                            </div>*@
+                                        <div class="input-group-append" id=" " data-repeater-delete="">
+                                            <span class="input-group-text bg-transparent border-left-0">
+                                                <i class="fal fa-trash"></i>
+                                            </span>
+                                        </div>
+                                        @*<a  class="btn btn-outline-default waves-effect waves-themed addNote" href="#" id="@itm.Id">
+                                                <i class="fal fa-sticky-note"></i> Add Notes
+                                            </a>*@
+
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                        <!--<div class="col-md-2 mb-3">
-                        <div class="form-group">-->
-                        @*<label for="RiskActivity_ActiviyType">@L("ActiviyType")</label>*@
-                        <!--@Html.DropDownList("activiyType", new SelectList(Model.ActiviyTypeList, "Value", "Text", itm.ActiviyType.ToString()), @L("ActivityFrequency"), new { @class = "form-control" })
+                            <!--<div class="col-md-2 mb-3">
+                            <div class="form-group">-->
+                            @*<label for="RiskActivity_ActiviyType">@L("ActiviyType")</label>*@
+                            <!--@Html.DropDownList("activiyType", new SelectList(Model.ActiviyTypeList, "Value", "Text", itm.ActiviyType.ToString()), @L("ActivityFrequency"), new { @class = "form-control" })
+
+                                </div>
+                            </div>-->
+
+
 
                         </div>
-                    </div>-->
-
-
-
                     </div>
-                </div>
 
-                i = i + 1;
-                j = j + 1;
+                    i = i + 1;
+                    j = j + 1;
 
+                }
             }
-        }
 
-    </div>
+        </div>
 
-    <div class="row">
-        <div class="col-lg-4">
-            <div data-repeater-create="" class="deletebutton btn btn-sm btn-primary">
-                <i class="la la-plus"></i>Add another activity
+        <div class="row">
+            <div class="col-lg-4">
+                <div data-repeater-create="" class="deletebutton btn btn-sm btn-primary">
+                    <i class="la la-plus"></i>Add another activity
+                </div>
             </div>
         </div>
-    </div>
 
-</div>
+    </div>
 }
 
 else
@@ -543,17 +947,17 @@ else
                                         </div>
                                         <textarea rows="1" class="form-control border-right-0 bg-transparent pr-0" placeholder="Enter the activity" id="activity" type="text" name="activity">@itm.Activity</textarea>
                                         @*<div class="input-group-text R">
-                                            <div class="custom-control custom-radio">
-                                                <input type="radio" id="customRadio1@(i)" value="1" name="activiyType" @Html.Raw(itm.ActiviyType == 1 ? "checked=\"checked\"" : "") class="custom-control-input">
-                                                <label class="custom-control-label" for="customRadio1@(i)">Routine</label>
+                                                <div class="custom-control custom-radio">
+                                                    <input type="radio" id="customRadio1@(i)" value="1" name="activiyType" @Html.Raw(itm.ActiviyType == 1 ? "checked=\"checked\"" : "") class="custom-control-input">
+                                                    <label class="custom-control-label" for="customRadio1@(i)">Routine</label>
+                                                </div>
                                             </div>
-                                        </div>
-                                        <div class="input-group-text N">
-                                            <div class="custom-control custom-radio">
-                                                <input type="radio" id="customRadio2@(i)" value="2" @Html.Raw(itm.ActiviyType == 2 ? "checked=\"checked\"" : "") name="activiyType" class="custom-control-input">
-                                                <label class="custom-control-label" for="customRadio2@(i)">Non Routine</label>
-                                            </div>
-                                        </div>*@
+                                            <div class="input-group-text N">
+                                                <div class="custom-control custom-radio">
+                                                    <input type="radio" id="customRadio2@(i)" value="2" @Html.Raw(itm.ActiviyType == 2 ? "checked=\"checked\"" : "") name="activiyType" class="custom-control-input">
+                                                    <label class="custom-control-label" for="customRadio2@(i)">Non Routine</label>
+                                                </div>
+                                            </div>*@
                                         <div class="input-group-append" id="@itm.Id" data-repeater-delete="">
                                             <span class="input-group-text bg-transparent border-left-0">
                                                 <i class="fal fa-trash"></i>
@@ -617,17 +1021,17 @@ else
                                     </div>
                                     <textarea rows="1" class="form-control border-right-0 bg-transparent pr-0" placeholder="Enter the activity" id="activity" type="text" name="activity"></textarea>
                                     @*<div class="input-group-text R">
-                                        <div class="custom-control custom-radio">
-                                            <input type="radio" id="customRadio11" value="1" name="activiyType" class="custom-control-input">
-                                            <label class="custom-control-label" for="customRadio11">Routine</label>
+                                            <div class="custom-control custom-radio">
+                                                <input type="radio" id="customRadio11" value="1" name="activiyType" class="custom-control-input">
+                                                <label class="custom-control-label" for="customRadio11">Routine</label>
+                                            </div>
                                         </div>
-                                    </div>
-                                    <div class="input-group-text N">
-                                        <div class="custom-control custom-radio">
-                                            <input type="radio" id="customRadio21" value="2" name="activiyType" class="custom-control-input">
-                                            <label class="custom-control-label" for="customRadio21">Non Routine</label>
-                                        </div>
-                                    </div>*@
+                                        <div class="input-group-text N">
+                                            <div class="custom-control custom-radio">
+                                                <input type="radio" id="customRadio21" value="2" name="activiyType" class="custom-control-input">
+                                                <label class="custom-control-label" for="customRadio21">Non Routine</label>
+                                            </div>
+                                        </div>*@
                                     <div class="input-group-append" id=" " data-repeater-delete="">
                                         <span class="input-group-text bg-transparent border-left-0">
                                             <i class="fal fa-trash"></i>

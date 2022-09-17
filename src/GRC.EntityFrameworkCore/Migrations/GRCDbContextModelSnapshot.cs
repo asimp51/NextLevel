@@ -10906,7 +10906,7 @@ namespace GRC.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
-                    b.Property<int>("IssueCategoryId")
+                    b.Property<int?>("IssueCategoryId")
                         .HasColumnType("int");
 
                     b.Property<int?>("IssueTypeId")
@@ -14201,9 +14201,7 @@ namespace GRC.Migrations
                 {
                     b.HasOne("GRC.OrganizationContext.IssueCategory", "IssueCategoryFk")
                         .WithMany()
-                        .HasForeignKey("IssueCategoryId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("IssueCategoryId");
 
                     b.HasOne("Abp.Organizations.OrganizationUnit", "OrganizationUnitFk")
                         .WithMany()

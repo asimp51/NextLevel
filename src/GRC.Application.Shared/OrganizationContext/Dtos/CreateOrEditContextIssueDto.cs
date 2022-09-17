@@ -14,6 +14,7 @@ namespace GRC.OrganizationContext.Dtos
 		 
 		 		 public int IssueCategoryId { get; set; }
 		public List<ContextIssueDto> ContextIssueList { get; set; }
+        public virtual long? OrganizationUnitId { get; set; }
 
         public List<SelectListItem> IssueTypes { get; private set; } = new List<SelectListItem>
     {

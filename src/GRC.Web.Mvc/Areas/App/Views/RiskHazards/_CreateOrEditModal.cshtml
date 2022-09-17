@@ -92,11 +92,28 @@
                             <input type="hidden" id="tagText@(j)" value="@itm.Description" />
                             <div class="tab-pane fade active show" id="v-pills-H@(j)" role="tabpanel" aria-labelledby="v-pills-@(i)">
                                 <div class="panel-content">
-                                    <div class="panel-tag@(i) mb-3">
-                                        <h5 class="modal-title">
-                                            <span><b>@itm.Description</b></span>
-                                        </h5>
+                                    <div class="row mb-2">
+                                        <div class="col-md-9">
+                                            <div class="panel-tag@(i) ">
+                                                <h5 class="modal-title">
+                                                    <span><b>@itm.Description</b></span>
+                                                </h5>
+                                               
+                                            </div>
+                                        </div>
+                                            <div class="col-md-3">
+                                                <div class="d-flex flex-wrap js-update-hdr-color">
+                                                    <a href="javascript:void(0);" style="background-color:@itm.BaseRiskRatingColor" class="btn d-inline-block width-2 height-2 p-0 rounded-0 hover-effect-dot waves-effect waves-themed">
+                                                        <strong>@L("I")</strong>
+                                                    </a>
+                                                    <a href="javascript:void(0);" style="background-color:@itm.ResidualRiskRatingColor" class="btn d-inline-block width-2 height-2 p-0 rounded-0 hover-effect-dot waves-effect waves-themed ml-2">
+                                                        <strong>@L("R")</strong>
 
+                                                    </a>
+
+                                                </div>
+
+                                            </div>
                                     </div>
                                     <div class="border px-3 pt-3 pb-0 rounded">
 
@@ -118,7 +135,7 @@
 
                                             <div class="tab-content py-3">
                                                 <div class="tab-pane fade active show" id="js_pill_border_icon-1@(j)" role="tabpanel">
-                                                    <div class="row py-6">
+                                                    <div class="row py-2">
                                                         <div class="col-md-3">
                                                             <div class="form-group">
                                                                 <label class="form-label" for="riskTypeId">@L("RiskType")*</label>
@@ -134,24 +151,34 @@
                                                         <div class="col-md-3">
                                                             <div class="form-group">
                                                                 <label class="form-label" for="riskImpactId">@L("RiskOwner")*</label>
-                                                                @Html.DropDownList("riskOwner", new SelectList(Model.Participant, "Id", "FullName", (itm.RiskOwner.ToString())), @L("SelectPlease"), new { @class = "form-control select2", @required = "required" })
+                                                                @Html.DropDownList("riskOwner", new SelectList(Model.Participant, "Id", "FullName", (itm.RiskOwner.ToString())), @L("SelectPlease"), new { @class = "form-control", @required = "required",@id= "riskOwner@(itm.Id)" })
                                                             </div>
                                                         </div>
 
-                                                        <div class="col-md-3">
+                                                        <!--<div class="col-md-3">
+            <div class="form-group">
+                <label class="form-label" for="RiskHazard_IsLegelConcern">@L("IsLegelConcern")?</label>-->
+                                                        @*<input class="form-control m-input" id="RiskHazard_IsLegelConcern" value="@itm.IsLegelConcern?.ToString(CultureInfo.InvariantCulture)" type="number" name="isLegelConcern" />*@
+                                                        <!--<div class="frame-wrap">
+                    <div class="custom-control custom-radio custom-control-inline">
+                        <input type="radio" class="custom-control-input" id="RiskHazard_IsLegelConcern1@(j)" value="1" name="isLegelConcern" @Html.Raw(itm.IsLegelConcern == 1 ? "checked=\"checked\"" : "")>
+                        <label class="custom-control-label" for="RiskHazard_IsLegelConcern1@(j)">@L("Yes")</label>
+                    </div>
+                    <div class="custom-control custom-radio custom-control-inline">
+                        <input type="radio" class="custom-control-input" id="RiskHazard_IsLegelConcern2@(j)" value="2" name="isLegelConcern" @Html.Raw(itm.IsLegelConcern == 2 ? "checked=\"checked\"" : "")>
+                        <label class="custom-control-label" for="RiskHazard_IsLegelConcern2@(j)">@L("No")</label>
+                    </div>
+                </div>
+            </div>
+        </div>-->
+                                                    </div>
+
+                                                    <div class="row">
+                                                        <div class="col-md-12">
                                                             <div class="form-group">
-                                                                <label class="form-label" for="RiskHazard_IsLegelConcern">@L("IsLegelConcern")?</label>
-                                                                @*<input class="form-control m-input" id="RiskHazard_IsLegelConcern" value="@itm.IsLegelConcern?.ToString(CultureInfo.InvariantCulture)" type="number" name="isLegelConcern" />*@
-                                                                <div class="frame-wrap">
-                                                                    <div class="custom-control custom-radio custom-control-inline">
-                                                                        <input type="radio" class="custom-control-input" id="RiskHazard_IsLegelConcern1@(j)" value="1" name="isLegelConcern" @Html.Raw(itm.IsLegelConcern == 1 ? "checked=\"checked\"" : "")>
-                                                                        <label class="custom-control-label" for="RiskHazard_IsLegelConcern1@(j)">@L("Yes")</label>
-                                                                    </div>
-                                                                    <div class="custom-control custom-radio custom-control-inline">
-                                                                        <input type="radio" class="custom-control-input" id="RiskHazard_IsLegelConcern2@(j)" value="2" name="isLegelConcern" @Html.Raw(itm.IsLegelConcern == 2 ? "checked=\"checked\"" : "")>
-                                                                        <label class="custom-control-label" for="RiskHazard_IsLegelConcern2@(j)">@L("No")</label>
-                                                                    </div>
-                                                                </div>
+                                                                <label class="form-label" for="riskImpactId">@L("AdditionalInformation")</label>
+
+                                                                <textarea rows="3" class="form-control" id="RiskHazard_ExistingControls" value="@itm.ExistingControls" type="text" name="existingControls">@itm.ExistingControls</textarea>
                                                             </div>
                                                         </div>
                                                     </div>
@@ -616,12 +643,30 @@
 
                             <div class="tab-pane fade" id="v-pills-H@(j)" role="tabpanel" aria-labelledby="v-pills-@(i)">
                                 <div class="panel-content">
-                                    <div class="panel-tag@(i) mb-3">
-                                        <h5 class="modal-title">
-                                            <span><b>@itm.Description</b></span>
-                                        </h5>
+                                    <div class="row mb-2">
+                                        <div class="col-md-9">
+                                            <div class="panel-tag@(i) ">
+                                                <h5 class="modal-title">
+                                                    <span><b>@itm.Description</b></span>
+                                                </h5>
 
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="d-flex flex-wrap js-update-hdr-color">
+                                                <a href="javascript:void(0);" style="background-color:@itm.BaseRiskRatingColor" class="btn d-inline-block width-2 height-2 p-0 rounded-0 hover-effect-dot waves-effect waves-themed">
+                                                    <strong>@L("I")</strong>
+                                                </a>
+                                                <a href="javascript:void(0);" style="background-color:@itm.ResidualRiskRatingColor" class="btn d-inline-block width-2 height-2 p-0 rounded-0 hover-effect-dot waves-effect waves-themed ml-2">
+                                                    <strong>@L("R")</strong>
+
+                                                </a>
+
+                                            </div>
+
+                                        </div>
                                     </div>
+
                                     <div class="border px-3 pt-3 pb-0 rounded">
                                         @*<button type="button" id="@itm.Id" class="btn btn-success float-right edithazard"><i class="fa fa-save"></i> @L("Save")</button>*@
 
@@ -643,7 +688,7 @@
 
                                             <div class="tab-content py-3">
                                                 <div class="tab-pane fade active show" id="js_pill_border_icon-1@(j)" role="tabpanel">
-                                                    <div class="row py-6">
+                                                    <div class="row py-2">
                                                         <div class="col-md-3">
                                                             <div class="form-group">
                                                                 <label class="form-label" for="riskTypeId">@L("RiskType")*</label>
@@ -662,20 +707,30 @@
                                                                 @Html.DropDownList("riskOwner", new SelectList(Model.Participant, "Id", "FullName", (itm.RiskOwner.ToString())), @L("SelectPlease"), new { @class = "form-control select2", @required = "required" })
                                                             </div>
                                                         </div>
-                                                        <div class="col-md-3">
+                                                        <!--<div class="col-md-3">
+        <div class="form-group">
+            <label class="form-label" for="RiskHazard_IsLegelConcern">@L("IsLegelConcern")?</label>-->
+                                                        @*<input class="form-control m-input" id="RiskHazard_IsLegelConcern" value="@itm.IsLegelConcern?.ToString(CultureInfo.InvariantCulture)" type="number" name="isLegelConcern" />*@
+                                                        <!--<div class="frame-wrap">
+                    <div class="custom-control custom-radio custom-control-inline">
+                        <input type="radio" class="custom-control-input" id="RiskHazard_IsLegelConcern1@(j)" value="1" name="isLegelConcern" @Html.Raw(itm.IsLegelConcern == 1 ? "checked=\"checked\"" : "")>
+                        <label class="custom-control-label" for="RiskHazard_IsLegelConcern1@(j)">@L("Yes")</label>
+                    </div>
+                    <div class="custom-control custom-radio custom-control-inline">
+                        <input type="radio" class="custom-control-input" id="RiskHazard_IsLegelConcern2@(j)" value="2" name="isLegelConcern" @Html.Raw(itm.IsLegelConcern == 2 ? "checked=\"checked\"" : "")>
+                        <label class="custom-control-label" for="RiskHazard_IsLegelConcern2@(j)">@L("No")</label>
+                    </div>
+                </div>
+            </div>
+        </div>-->
+                                                    </div>
+
+                                                    <div class="row">
+                                                        <div class="col-md-12">
                                                             <div class="form-group">
-                                                                <label class="form-label" for="RiskHazard_IsLegelConcern">@L("IsLegelConcern")?</label>
-                                                                @*<input class="form-control m-input" id="RiskHazard_IsLegelConcern" value="@itm.IsLegelConcern?.ToString(CultureInfo.InvariantCulture)" type="number" name="isLegelConcern" />*@
-                                                                <div class="frame-wrap">
-                                                                    <div class="custom-control custom-radio custom-control-inline">
-                                                                        <input type="radio" class="custom-control-input" id="RiskHazard_IsLegelConcern1@(j)" value="1" name="isLegelConcern" @Html.Raw(itm.IsLegelConcern == 1 ? "checked=\"checked\"" : "")>
-                                                                        <label class="custom-control-label" for="RiskHazard_IsLegelConcern1@(j)">@L("Yes")</label>
-                                                                    </div>
-                                                                    <div class="custom-control custom-radio custom-control-inline">
-                                                                        <input type="radio" class="custom-control-input" id="RiskHazard_IsLegelConcern2@(j)" value="2" name="isLegelConcern" @Html.Raw(itm.IsLegelConcern == 2 ? "checked=\"checked\"" : "")>
-                                                                        <label class="custom-control-label" for="RiskHazard_IsLegelConcern2@(j)">@L("No")</label>
-                                                                    </div>
-                                                                </div>
+                                                                <label class="form-label" for="riskImpactId">@L("AdditionalInformation")</label>
+
+                                                                <textarea rows="3" class="form-control" id="RiskHazard_ExistingControls" value="@itm.ExistingControls" type="text" name="existingControls">@itm.ExistingControls</textarea>
                                                             </div>
                                                         </div>
                                                     </div>
@@ -684,7 +739,7 @@
                                                     <div class="row py-6">
                                                         <div class="col-md-12">
                                                             <div class="form-group">
-                                                                <div  id="kt_repeater_4@(itm.Id)">
+                                                                <div id="kt_repeater_4@(itm.Id)">
 
                                                                     <div data-repeater-list="Repeated1">
 
@@ -765,14 +820,14 @@
                                                                                             <div class="input-group">
 
                                                                                                 <textarea rows="1" class="form-control" placeholder="" id="description" type="text" name="description"></textarea>
-                                                                                               
+
                                                                                                 <div class="input-group-append">
                                                                                                     <div data-repeater-delete="" id="" class="input-group-text bg-transparent border-left-0">
                                                                                                         <i class="fal fa-trash"></i>
                                                                                                     </div>
 
                                                                                                 </div>
-                                                                                                
+
                                                                                             </div>
                                                                                         </div>
                                                                                     </div>
@@ -873,13 +928,13 @@
                                                         </div>
 
                                                         <!--<div class="col-md-3">
-                                                            <div class="form-group">
-                                                                <label class="form-label" for="RiskHazard_BaseRiskRatingName">@L("NoOfControls")</label>
-                                                                <input class="form-control" id="NextRiskTime" type="number" name="noOfControls" value=@itm.NoOfControls>-->
-                                                                @*<label class="form-label" for="RiskHazard_BaseRiskRatingName">@L("NextRiskAssessmentDueDate")</label>
-                    <input class="form-control m-input date-picker" id="NextRiskTime" type="text" name="nextRiskTime" value=@(itm.NextRiskDate.Value.ToString("dd'/'MM'/'yyyy"))>*@
-                                                            <!--</div>
-                                                        </div>-->
+                            <div class="form-group">
+                                <label class="form-label" for="RiskHazard_BaseRiskRatingName">@L("NoOfControls")</label>
+                                <input class="form-control" id="NextRiskTime" type="number" name="noOfControls" value=@itm.NoOfControls>-->
+                                                        @*<label class="form-label" for="RiskHazard_BaseRiskRatingName">@L("NextRiskAssessmentDueDate")</label>
+                            <input class="form-control m-input date-picker" id="NextRiskTime" type="text" name="nextRiskTime" value=@(itm.NextRiskDate.Value.ToString("dd'/'MM'/'yyyy"))>*@
+                                                        <!--</div>
+                        </div>-->
 
                                                     </div>
                                                 </div>
@@ -893,98 +948,98 @@
 
                                                             @if (itm.Mitigation.Count() > 0)
 
-                                                                    {
-                                                                        int k = 1;
-                                                            @foreach (var it in itm.Mitigation)
-                                                                        {
-                                                            <div data-repeater-item="">
-                                                                <input type="hidden" id="MitigationId" name="MitigationId" value="@it.Id" />
-                                                                <div class="form-row">
-                                                                    <div class="col-md-3 mb-3">
-                                                                        <div class="form-group">
+                                                            {
+                                                                int k = 1;
+                                                                @foreach (var it in itm.Mitigation)
+                                                                {
+                                                                    <div data-repeater-item="">
+                                                                        <input type="hidden" id="MitigationId" name="MitigationId" value="@it.Id" />
+                                                                        <div class="form-row">
+                                                                            <div class="col-md-3 mb-3">
+                                                                                <div class="form-group">
 
-                                                                            @Html.DropDownList("controlId", new SelectList(Model.MitigationControlList, "Value", "Text", it.ControlId.ToString()), @L("SelectPlease"), new { @class = "form-control" })
+                                                                                    @Html.DropDownList("controlId", new SelectList(Model.MitigationControlList, "Value", "Text", it.ControlId.ToString()), @L("SelectPlease"), new { @class = "form-control" })
+
+                                                                                </div>
+                                                                            </div>
+                                                                            <div class="col-md-9 mb-3">
+                                                                                <div class="form-group">
+                                                                                    <div class="input-group">
+
+                                                                                        @*<label for="RiskActivity_ActiviyType">@L("ActiviyType")</label>*@
+                                                                                        <textarea rows="1" class="form-control" placeholder="" id="description" type="text" name="description">@it.Description</textarea>
+                                                                                        <div class="input-group-append">
+                                                                                            <div data-repeater-delete="" id="@it.Id" class="input-group-text bg-transparent border-left-0">
+                                                                                                <i class="fal fa-trash"></i>
+                                                                                            </div>
+                                                                                            <div class="input-group-text S">
+                                                                                                <div class="custom-control custom-checkbox">
+                                                                                                    <input type="checkbox" class="custom-control-input" id="checkmeout@(it.Id)" name="TaskAssigned" @Html.Raw(it.TaskAssigned == true ? "checked=\"checked\"" : "") value="@itm.Id">
+                                                                                                    <label class="custom-control-label" for="checkmeout@(it.Id)">Add to task</label>
+                                                                                                </div>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+
+                                                                            @*<div class="col-md-1 mb-3">
+                                                    <div class="form-group">
+                                                        <a class="btn btn-outline-default waves-effect waves-themed" href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete">
+                                                            <strong><i class="fal fa-trash-alt"></i></strong>
+                                                        </a>
+                                                    </div>
+                                                </div>*@
 
                                                                         </div>
                                                                     </div>
-                                                                    <div class="col-md-9 mb-3">
-                                                                        <div class="form-group">
-                                                                            <div class="input-group">
 
-                                                                                @*<label for="RiskActivity_ActiviyType">@L("ActiviyType")</label>*@
-                                                                                <textarea rows="1" class="form-control" placeholder="" id="description" type="text" name="description">@it.Description</textarea>
-                                                                                <div class="input-group-append">
-                                                                                    <div data-repeater-delete="" id="@it.Id" class="input-group-text bg-transparent border-left-0">
-                                                                                        <i class="fal fa-trash"></i>
-                                                                                    </div>
-                                                                                    <div class="input-group-text S">
-                                                                                        <div class="custom-control custom-checkbox">
-                                                                                            <input type="checkbox" class="custom-control-input" id="checkmeout@(it.Id)" name="TaskAssigned" @Html.Raw(it.TaskAssigned == true ? "checked=\"checked\"" : "") value="@itm.Id">
-                                                                                            <label class="custom-control-label" for="checkmeout@(it.Id)">Add to task</label>
+                                                                    k = k + 1;
+                                                                }
+                                                            }
+                                                            else
+                                                            {
+                                                                <div data-repeater-item="">
+                                                                    <input type="hidden" id="MitigationId" name="MitigationId" value="" />
+                                                                    <div class="form-row">
+                                                                        <div class="col-md-3 mb-3">
+                                                                            <div class="form-group">
+
+                                                                                @Html.DropDownList("controlId", new SelectList(Model.MitigationControlList, "Value", "Text", ""), @L("SelectPlease"), new { @class = "form-control" })
+
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="col-md-6 mb-3">
+                                                                            <div class="form-group">
+                                                                                <div class="input-group">
+                                                                                    @*<label for="RiskActivity_ActiviyType">@L("ActiviyType")</label>*@
+                                                                                    <textarea rows="1" class="form-control" placeholder="" id="description" type="text" name="description"></textarea>
+                                                                                    <div class="input-group-append">
+                                                                                        <div data-repeater-delete="" id="" class="input-group-text bg-transparent border-left-0">
+                                                                                            <i class="fal fa-trash"></i>
+                                                                                        </div>
+                                                                                        <div class="input-group-text S">
+                                                                                            <div class="custom-control custom-checkbox">
+                                                                                                <input type="checkbox" class="custom-control-input" id="checkmeout@(itm.Id)" name="TaskAssigned" value="@itm.Id">
+                                                                                                <label class="custom-control-label" for="checkmeout@(itm.Id)">Add to task</label>
+                                                                                            </div>
                                                                                         </div>
                                                                                     </div>
                                                                                 </div>
                                                                             </div>
                                                                         </div>
+
+                                                                        @*<div class="col-md-1 mb-3">
+                                                <div class="form-group">
+                                                    <a class="btn btn-outline-default waves-effect waves-themed" href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete">
+                                                        <strong><i class="fal fa-trash-alt"></i></strong>
+                                                    </a>
+                                                </div>
+                                            </div>*@
+
                                                                     </div>
-
-                                                                    @*<div class="col-md-1 mb-3">
-                                                                        <div class="form-group">
-                                                                            <a class="btn btn-outline-default waves-effect waves-themed" href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete">
-                                                                                <strong><i class="fal fa-trash-alt"></i></strong>
-                                                                            </a>
-                                                                        </div>
-                                                                    </div>*@
-
                                                                 </div>
-                                                            </div>
-
-                                                                            k = k + 1;
-                                                                        }
-                                                                    }
-                                                                    else
-                                                                    {
-                                                            <div data-repeater-item="">
-                                                                <input type="hidden" id="MitigationId" name="MitigationId" value="" />
-                                                                <div class="form-row">
-                                                                    <div class="col-md-3 mb-3">
-                                                                        <div class="form-group">
-
-                                                                            @Html.DropDownList("controlId", new SelectList(Model.MitigationControlList, "Value", "Text", ""), @L("SelectPlease"), new { @class = "form-control" })
-
-                                                                        </div>
-                                                                    </div>
-                                                                    <div class="col-md-6 mb-3">
-                                                                        <div class="form-group">
-                                                                            <div class="input-group">
-                                                                                @*<label for="RiskActivity_ActiviyType">@L("ActiviyType")</label>*@
-                                                                                <textarea rows="1" class="form-control" placeholder="" id="description" type="text" name="description"></textarea>
-                                                                                <div class="input-group-append">
-                                                                                    <div data-repeater-delete="" id="" class="input-group-text bg-transparent border-left-0">
-                                                                                        <i class="fal fa-trash"></i>
-                                                                                    </div>
-                                                                                    <div class="input-group-text S">
-                                                                                        <div class="custom-control custom-checkbox">
-                                                                                            <input type="checkbox" class="custom-control-input" id="checkmeout@(itm.Id)" name="TaskAssigned" value="@itm.Id">
-                                                                                            <label class="custom-control-label" for="checkmeout@(itm.Id)">Add to task</label>
-                                                                                        </div>
-                                                                                    </div>
-                                                                                </div>
-                                                                            </div>
-                                                                        </div>
-                                                                    </div>
-
-                                                                    @*<div class="col-md-1 mb-3">
-                                                                        <div class="form-group">
-                                                                            <a class="btn btn-outline-default waves-effect waves-themed" href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete">
-                                                                                <strong><i class="fal fa-trash-alt"></i></strong>
-                                                                            </a>
-                                                                        </div>
-                                                                    </div>*@
-
-                                                                </div>
-                                                            </div>
-                                                                    }
+                                                            }
                                                         </div>
 
                                                         <div class="row">
@@ -1059,49 +1114,49 @@
                                                         <textarea rows="9" class="form-control" id="RiskHazard_ContigencyPlan" value="" type="text" name="contigencyPlan">@itm.ContigencyPlan</textarea>
                                                     </div>
                                                     <!--<div class="form-group">
-                                                <label class="form-label" for="RiskHazard_FilePath">@L("Attachment")</label>-->
+                    <label class="form-label" for="RiskHazard_FilePath">@L("Attachment")</label>-->
                                                     @*<input class="form-control" id="RiskHazard_FilePath" value="@Model.RiskHazard.FilePath" type="text" name="filePath" />*@
                                                     <!--<div class="custom-file">
-                                                        <input type="file" class="custom-file-input" id="RiskHazard_FilePath">
-                                                        <label class="custom-file-label" for="RiskHazard_FilePath">Choose file</label>
-                                                    </div>
-                                                </div>-->
+                            <input type="file" class="custom-file-input" id="RiskHazard_FilePath">
+                            <label class="custom-file-label" for="RiskHazard_FilePath">Choose file</label>
+                        </div>
+                    </div>-->
                                                     <div class="form-group">
                                                         <label class="form-label" for="RiskHazard_FilePath">@L("Responsibility")</label>
                                                         <select id="Participant@(itm.Id)" name="MemberedParticipant[]" placeholder="Select Attendees" class="form-control select2-employee" multiple>
                                                             @foreach (var flag in Model.Participant)
-                                                                    {
+                                                            {
 
-                                                                        if (itm.MemberedParticipant.Count > 0 && itm.MemberedParticipant.Contains(flag.Id))
-                                                                        {
-                                                            <option value="@flag.Id" selected="selected" title="@flag.ProfilePictureId">
+                                                                if (itm.MemberedParticipant.Count > 0 && itm.MemberedParticipant.Contains(flag.Id))
+                                                                {
+                                                                    <option value="@flag.Id" selected="selected" title="@flag.ProfilePictureId">
 
-                                                                @flag.FullName
-                                                            </option>
-                                                                        }
-                                                                        else
-                                                                        {
+                                                                        @flag.FullName
+                                                                    </option>
+                                                                }
+                                                                else
+                                                                {
 
-                                                            <option value="@flag.Id" title="@flag.ProfilePictureId">
+                                                                    <option value="@flag.Id" title="@flag.ProfilePictureId">
 
-                                                                @flag.FullName
-                                                            </option>
+                                                                        @flag.FullName
+                                                                    </option>
 
-                                                                        }
+                                                                }
 
 
 
-                                                                    }
+                                                            }
                                                         </select>
 
                                                     </div>
                                                 </div>
                                                 <div class="tab-pane fade" id="js_pill_border_icon-5@(j)" role="tabpanel">
                                                     @if (IsGranted(AppPermissions.Pages_Todolists_Create))
-                                                            {
-                                                    <a href="#" style="float:left;" id="@itm.Id" class="btn btn-primary btn-sm mr-3 addTask"><i class="fa fa-plus"></i> @L("CreateNewTask")</a>
+                                                    {
+                                                        <a href="#" style="float:left;" id="@itm.Id" class="btn btn-primary btn-sm mr-3 addTask"><i class="fa fa-plus"></i> @L("CreateNewTask")</a>
 
-                                                            }
+                                                    }
                                                     <table id="TodolistsTable@(itm.Id)" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100">
                                                         <thead>
                                                             <tr>
@@ -1573,11 +1628,11 @@
 
                                     });
                                 debugger
-                                 $(".select2").select2({
-                                            templateResult: formatState,
-                                            templateSelection: formatState
+                                 //$(".select2").select2({
+                                 //           templateResult: formatState,
+                                 //           templateSelection: formatState
 
-                                    });
+                                 //   });
 
                                         function formatState(state) {
                                             if (!state.id) {

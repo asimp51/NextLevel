@@ -771,6 +771,9 @@
     <text name="SRNo">S.No</text>
     <text name="ActivityType">Activity Type</text>
     <text name="R">R</text>
+    <text name="I">I</text>
+    <text name="AdditionalInformation">Define Risk Context / Reasonable Worst Case Scenario</text>
+
     <text name="SendAndNotify">Send and Notify</text>
 
     <text name="N">N</text>

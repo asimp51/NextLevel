@@ -62,9 +62,11 @@ namespace GRC.Web.Areas.App.Controllers
                 ContextIssue = getContextIssueForEditOutput.ContextIssue,
                 IssueTypeIssueTypeName = getContextIssueForEditOutput.IssueTypeIssueTypeName,
                 IssueCategoryIssueCategoryName = getContextIssueForEditOutput.IssueCategoryIssueCategoryName,
-                ContextIssueIssueTypeList = await _contextIssuesAppService.GetAllIssueTypeForTableDropdown(),
+             //   ContextIssueIssueTypeList = await _contextIssuesAppService.GetAllIssueTypeForTableDropdown(),
                 ContextIssueIssueCategoryList = await _contextIssuesAppService.GetAllIssueCategoryForTableDropdown(),
-                ContextImpactList = contextImpact
+                ContextImpactList = contextImpact,
+                ContextOrganizationUnitList = await _contextIssuesAppService.GetAllOrganizationUnitForTableDropdown(),
+
             };
 
             return View(viewModel);
@@ -94,9 +96,11 @@ namespace GRC.Web.Areas.App.Controllers
                 ContextIssue = getContextIssueForEditOutput.ContextIssue,
                 IssueTypeIssueTypeName = getContextIssueForEditOutput.IssueTypeIssueTypeName,
                 IssueCategoryIssueCategoryName = getContextIssueForEditOutput.IssueCategoryIssueCategoryName,
-                ContextIssueIssueTypeList = await _contextIssuesAppService.GetAllIssueTypeForTableDropdown(),
+             //   ContextIssueIssueTypeList = await _contextIssuesAppService.GetAllIssueTypeForTableDropdown(),
                 ContextIssueIssueCategoryList = await _contextIssuesAppService.GetAllIssueCategoryForTableDropdown(),
-                ContextImpactList = contextImpact
+                ContextImpactList = contextImpact,
+                ContextOrganizationUnitList = await _contextIssuesAppService.GetAllOrganizationUnitForTableDropdown(),
+
             };
 
 

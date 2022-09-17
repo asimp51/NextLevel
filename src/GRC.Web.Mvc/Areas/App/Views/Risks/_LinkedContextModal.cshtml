@@ -1,0 +1,285 @@
+﻿
+@using Abp.Json
+@using GRC.MultiTenancy
+@using GRC.Web.Areas.App.Models.Common.Modals
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("SelectIssues")))
+
+
+<div class="modal-body">
+    <div class="panel-container show">
+        <div class="panel-content">
+
+            <table id="ContextIssuesTable" class="table table-sm table-bordered table-hover table-striped w-100 dt-responsive nowrap">
+                <thead>
+                    <tr>
+                        <th><input name="select_all" type="checkbox"></th>
+                        <th>@L("IssueType")</th>
+                        <th>@L("Department")</th>
+
+                    </tr>
+                </thead>
+            </table>
+
+
+
+        </div>
+    </div>
+
+</div>
+<script>
+    var _$contextIssuesTable = $('#ContextIssuesTable');
+    var _contextIssuesService = abp.services.app.contextIssues;
+    var rows_selected = [];
+
+    var dataTable1 = _$contextIssuesTable.DataTable({
+        paging: true,
+        serverSide: true,
+        processing: true,
+        bFilter: false,
+        "aaSorting": [1, 'asc'],
+
+        listAction: {
+            ajaxFunction: _contextIssuesService.getAll,
+            inputFilter: function () {
+                return {
+                    filter: $('#ContextIssuesTableFilter').val(),
+                    issueTypeIssueTypeNameFilter: $('#IssueTypeIssueTypeNameFilterId').val(),
+                    issueCategoryIssueCategoryNameFilter: $('#IssueCategoryIssueCategoryNameFilterId').val()
+                };
+            }
+        },
+
+        "fnCreatedRow": function (nRow, aData, iDataIndex) {
+            $(nRow).attr('id', "Ob" + aData.contextIssue.id);
+        },
+        drawCallback: function (settings) {
+            var api = this.api();
+            var rows = api.rows({ page: 'current' }).nodes();
+            var last = null;
+
+            api.column(1, { page: 'current' }).data().each(function (group, i) {
+                if (last !== group) {
+                    debugger;
+                    $(rows).eq(i).before(
+                        '<tr class="group"><td colspan="5" style="font-weight:700;">' + (group==1 ? "Internal" : "External") + '</td></tr>'
+                    );
+
+                    last = group;
+                }
+            });
+        },
+
+
+        'rowCallback': function (nRow, aData, iDataIndex) {
+            // Get row ID
+            var rowId = aData.contextIssue.id;
+            // If row ID is in the list of selected row IDs
+            if ($.inArray(rowId, rows_selected) !== -1) {
+                $(row).find('input[type="checkbox"]').prop('checked', true);
+                $(row).addClass('selected');
+            }
+        },
+        columnDefs: [
+            {
+                'targets': 0,
+                'searchable': false,
+                'orderable': false,
+                "visible": true,
+                'width': '1%',
+                'className': 'dt-body-center',
+                'render': function (data, type, full, meta) {
+                    return "<input id=" + full.contextIssue.id + " name=" + full.contextIssue.id + "  type='checkbox'>";
+                }
+            },
+         
+            {
+                targets: 1,
+                name: "issueTypeId",
+                data: "contextIssue.issueTypeId",
+                bSortable: false,
+                render: (data, type, row, meta) => {
+                    debugger;
+                    var issueType = {
+                        1:
+                        {
+                            'title': 'Internal',
+                            'class': 'badge-warning'
+                        },
+                        2:
+                        {
+                            'title': 'External',
+                            'class': 'badge-success'
+                        },
+
+                    };
+                    if (typeof issueType[data] === 'undefined') {
+                        return data;
+                    }
+                    return '<span>' + issueType[data].title + '</span>';
+
+
+                }
+
+            },
+            {
+                targets: 2,
+                data: "organizationUnitName",
+                name: "organizationUnitFk.displayName"
+            },
+            //{
+            //    targets: 1,
+            //    data: "issueCategoryIssueCategoryName",
+            //    name: "issueCategoryFk.issueCategoryName"
+            //}
+
+          
+        ]
+
+    });
+
+
+
+    $('#ContextIssuesTable tbody').on('click', 'tr.group', function () {
+        var currentOrder = dataTable1.order()[0];
+        if (currentOrder[0] === groupColumn && currentOrder[1] === 'asc') {
+            dataTable1.order([groupColumn, 'desc']).draw();
+        }
+        else {
+            dataTable1.order([groupColumn, 'asc']).draw();
+        }
+    });
+
+    $('#ContextIssuesTable tbody').on('click', 'input[type="checkbox"]', function (e) {
+        debugger;
+        var $row = $(this).closest('tr');
+        // Get row data
+        var data = dataTable1.row($row).data();
+
+        // Get row ID
+        var rowId = data.contextIssue.id;
+
+        // Determine whether row ID is in the list of selected row IDs
+        var index = $.inArray(rowId, rows_selected);
+
+        // If checkbox is checked and row ID is not in list of selected row IDs
+        if (this.checked && index === -1) {
+            rows_selected.push(rowId);
+
+            // Otherwise, if checkbox is not checked and row ID is in list of selected row IDs
+        }
+        else if (!this.checked && index !== -1) {
+            rows_selected.splice(index, 1);
+        }
+        else if (this.checked && index >= 0) {
+            rows_selected.splice(index, 1);
+            $row.attr("checked", false);
+        }
+        if (this.checked) {
+            $row.addClass('selected');
+            var IdsObj = rows_selected;
+            $("#lnkobj").val("");
+            $("#lnkobj").val(rows_selected);
+          
+
+        } else {
+            $row.removeClass('selected');
+            var IdsObj = rows_selected;
+            $("#lnkobj").val("");
+            $("#lnkobj").val(rows_selected);
+
+            $.ajax({
+                type: "POST",
+                url: abp.appPath + 'App/ObjectiveS/LinkedObjective',
+                dataType: "html",
+                data: { IsSelected: true, ObjectiveId: IdsObj },
+                async: false,
+                success: function (data) {
+                    //debugger
+                    abp.ui.clearBusy();
+
+                    $("#linkedObj").html("");
+                    $("#linkedObj").html(data);
+                    // record= data;
+
+
+                },
+                error: function (data) {
+
+                },
+            });
+        }
+
+        //populate Destination grid
+        //  InventoryStockDestination(rows_selected)
+        // Update state of "Select all" control
+        updateDataTableSelectAllCtrl(dataTable1);
+
+        // Prevent click event from propagating to parent
+        e.stopPropagation();
+    });
+    // Handle click on table cells with checkboxes
+    $('#ContextIssuesTable').on('click', 'tbody td, thead th:first-child', function (e) {
+        $(this).parent().find('input[type="checkbox"]').trigger('click');
+    });
+
+    // Handle click on "Select all" control
+    $('thead input[name="select_all"]', dataTable1.table().container()).on('click', function (e) {
+        if (this.checked) {
+            $('#ContextIssuesTable tbody input[type="checkbox"]:not(:checked)').trigger('click');
+        } else {
+            $('#ContextIssuesTable tbody input[type="checkbox"]:checked').trigger('click');
+        }
+
+        // Prevent click event from propagating to parent
+        e.stopPropagation();
+    });
+
+    // Handle table draw event
+    dataTable1.on('draw', function () {
+        // Update state of "Select all" control
+        updateDataTableSelectAllCtrl(dataTable1);
+    });
+
+
+
+
+
+
+
+
+    // Updates "Select all" control in a data table
+
+    function updateDataTableSelectAllCtrl(table) {
+        var $table = table.table().node();
+        var $chkbox_all = $('tbody input[type="checkbox"]', $table);
+        var $chkbox_checked = $('tbody input[type="checkbox"]:checked', $table);
+        var chkbox_select_all = $('thead input[name="select_all"]', $table).get(0);
+
+        // If none of the checkboxes are checked
+        if ($chkbox_checked.length === 0) {
+            chkbox_select_all.checked = false;
+            if ('indeterminate' in chkbox_select_all) {
+                chkbox_select_all.indeterminate = false;
+            }
+
+            // If all of the checkboxes are checked
+        } else if ($chkbox_checked.length === $chkbox_all.length) {
+            chkbox_select_all.checked = true;
+            if ('indeterminate' in chkbox_select_all) {
+                chkbox_select_all.indeterminate = false;
+            }
+
+            // If some of the checkboxes are checked
+        } else {
+            chkbox_select_all.checked = true;
+            if ('indeterminate' in chkbox_select_all) {
+                chkbox_select_all.indeterminate = true;
+            }
+        }
+    }
+</script>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
+
+

@@ -17,6 +17,8 @@ using GRC.Authorization;
 using Abp.Extensions;
 using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
+using Abp.Organizations;
+using GRC.RiskManagement.Dtos;
 
 namespace GRC.OrganizationContext
 {
@@ -27,25 +29,36 @@ namespace GRC.OrganizationContext
         private readonly IContextIssuesExcelExporter _contextIssuesExcelExporter;
         private readonly IRepository<IssueType, int> _lookup_issueTypeRepository;
         private readonly IRepository<IssueCategory, int> _lookup_issueCategoryRepository;
+        private readonly IRepository<OrganizationUnit, long> _lookup_organizationUnitRepository;
 
         private readonly IRepository<ContextImpact> _contextImpactRepository;
 
-        public ContextIssuesAppService(IRepository<ContextImpact> contextImpactRepository, IRepository<ContextIssue> contextIssueRepository, IContextIssuesExcelExporter contextIssuesExcelExporter, IRepository<IssueType, int> lookup_issueTypeRepository, IRepository<IssueCategory, int> lookup_issueCategoryRepository)
+        public ContextIssuesAppService(IRepository<OrganizationUnit, long> lookup_organizationUnitRepository,IRepository<ContextImpact> contextImpactRepository, IRepository<ContextIssue> contextIssueRepository, IContextIssuesExcelExporter contextIssuesExcelExporter, IRepository<IssueType, int> lookup_issueTypeRepository, IRepository<IssueCategory, int> lookup_issueCategoryRepository)
         {
             _contextIssueRepository = contextIssueRepository;
             _contextIssuesExcelExporter = contextIssuesExcelExporter;
             _lookup_issueTypeRepository = lookup_issueTypeRepository;
             _lookup_issueCategoryRepository = lookup_issueCategoryRepository;
             _contextImpactRepository = contextImpactRepository;
-
+            _lookup_organizationUnitRepository = lookup_organizationUnitRepository;
 
         }
 
+        public async Task<List<RiskOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown()
+        {
+            return await _lookup_organizationUnitRepository.GetAll()
+                .Select(organizationUnit => new RiskOrganizationUnitLookupTableDto
+                {
+                    Id = organizationUnit.Id,
+                    DisplayName = organizationUnit == null || organizationUnit.DisplayName == null ? "" : organizationUnit.DisplayName.ToString()
+                }).ToListAsync();
+        }
         public async Task<PagedResultDto<GetContextIssueForViewDto>> GetAll(GetAllContextIssuesInput input)
         {
 
             var filteredContextIssues = _contextIssueRepository.GetAll()
                         .Include(e => e.IssueCategoryFk)
+                        .Include(e=> e.OrganizationUnitFk)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.IssueCategoryIssueCategoryNameFilter), e => e.IssueCategoryFk != null && e.IssueCategoryFk.IssueCategoryName == input.IssueCategoryIssueCategoryNameFilter);
 
@@ -60,12 +73,16 @@ namespace GRC.OrganizationContext
                                 join o2 in _lookup_issueCategoryRepository.GetAll() on o.IssueCategoryId equals o2.Id into j2
                                 from s2 in j2.DefaultIfEmpty()
 
+                                join o3 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o3.Id into j3
+                                from s3 in j3.DefaultIfEmpty()
                                 select new GetContextIssueForViewDto()
                                 {
                                     ContextIssue = new ContextIssueDto
                                     {
-                                        Id = o.Id
+                                        Id = o.Id,
+                                        IssueTypeId=o.IssueTypeId
                                     },
+                                    OrganizationUnitName= s3 == null || s3.DisplayName == null ? "" : s3.DisplayName.ToString(),
                                     IssueTypeIssueTypeName = s1 == null || s1.IssueTypeName == null ? "" : s1.IssueTypeName.ToString(),
                                     IssueCategoryIssueCategoryName = s2 == null || s2.IssueCategoryName == null ? "" : s2.IssueCategoryName.ToString()
                                 };

@@ -27,7 +27,7 @@
         <ul class="nav nav-tabs mt-3" role="tablist">
             <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#tab_direction-1" role="tab" aria-selected="true">@L("IssueCategories")</a></li>
             <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-2" role="tab" aria-selected="false">@L("ContextIssues")</a></li>
-            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-3" role="tab" aria-selected="false">@L("IssueTypes")</a></li>
+            @*<li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-3" role="tab" aria-selected="false">@L("IssueTypes")</a></li>*@
         </ul>
         <div class="tab-content p-3">
             <div class="tab-pane fade active show" id="tab_direction-1" role="tabpanel">
@@ -67,13 +67,14 @@
 
                             @if (IsGranted(AppPermissions.Pages_IssueCategories_Create))
                             {
-                                <button style="float:left" id="CreateNewTblQMSIssueCategoryButton" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewTblQMSIssueCategory")</button>
+                                <button style="float:left" id="CreateNewTblQMSIssueCategoryButton" class="btn btn-sm btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewTblQMSIssueCategory")</button>
                             }
-                            <table id="IssueCategoriesTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover">
+                            <table id="IssueCategoriesTable" class="table table-sm table-bordered table-hover table-striped w-100 dt-responsive nowrap">
                                 <thead>
                                     <tr>
-                                        <th>@L("Actions")</th>
                                         <th>@L("IssueCategoryName")</th>
+                                        <th>@L("Actions")</th>
+
                                     </tr>
                                 </thead>
                             </table>
@@ -120,15 +121,16 @@
 
                                     @if (IsGranted(AppPermissions.Pages_ContextIssues_Create))
                                     {
-                                        <button style="float:left" id="CreateNewContextIssueButton" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewContextIssue")</button>
+                                        <button style="float:left" id="CreateNewContextIssueButton" class="btn btn-sm btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewContextIssue")</button>
                                     }
                                     
-                                    <table id="ContextIssuesTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">
+                                    <table id="ContextIssuesTable" class="table table-sm table-bordered table-hover table-striped w-100 dt-responsive nowrap">
                                         <thead>
                                             <tr>
-                                                <th>@L("Actions")</th>
                                                 <th>@L("IssueType")</th>
-                                                <th>@L("IssueCategory")</th>
+                                                <th>@L("Department")</th>
+                                                <th>@L("Actions")</th>
+
                                             </tr>
                                         </thead>
                                     </table>
@@ -175,7 +177,7 @@
 
                               @if (IsGranted(AppPermissions.Pages_IssueTypes_Create))
                               {
-                                  <button style="float:left" id="CreateNewTblQMSIssueTypeButton" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewIssueType")</button>
+                                  <button style="float:left" id="CreateNewTblQMSIssueTypeButton" class="btn btn-sm btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewIssueType")</button>
                               }
 
                              

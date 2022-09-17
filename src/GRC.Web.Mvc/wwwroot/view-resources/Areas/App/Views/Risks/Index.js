@@ -21,6 +21,10 @@
             viewUrl: abp.appPath + 'App/Risks/GetReport',
             modalClass: 'ViewRiskModal'
         });
+        var _viewTreeModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/Risks/GetRiskAssessment',
+            modalClass: 'ViewTreeModal'
+        });
 
         $(document).on('click', '.rpt', function () {
 
@@ -170,9 +174,12 @@
                                 visible: function () {
                                     return _permissions.edit;
                                 },
+
                                 action: function (data) {
                                     window.location = "/App/Risks/CreateOrEdit/" + data.record.risk.id;
-                                }
+                                },
+                                iconStyle: "fas fa-edit pr-2"
+
                             },
                             {
                                 text: app.localize('Delete'),
@@ -181,14 +188,24 @@
                                 },
                                 action: function (data) {
                                     deleteRisk(data.record.risk.id);
-                                }
+                                },
+                                iconStyle: "fas fa-trash-alt pr-2"
                             },
                             {
                                 text: app.localize('Report'),
                                 action: function (data) {
                                     _viewRiskModal.open({ Id: data.record.risk.id });
 
-                                }
+                                },
+                                iconStyle: "fas fa-print pr-2"
+                            },
+                            {
+                                text: app.localize('TreeView'),
+                                action: function (data) {
+                                    _viewTreeModal.open({ RiskId: data.record.risk.id, IsTree: true });
+
+                                },
+                                iconStyle: "fas fa-network-wired pr-2"
                             },
                         ]
                     }
@@ -306,7 +323,7 @@
                 type: "POST",
                 url: abp.appPath + 'App/Risks/GetRiskAssessment',
                 dataType: "html",
-                data: { RiskId: id },
+                data: { RiskId: id, IsView: true },
                 async: false,
                 success: function (data) {
                     //debugger

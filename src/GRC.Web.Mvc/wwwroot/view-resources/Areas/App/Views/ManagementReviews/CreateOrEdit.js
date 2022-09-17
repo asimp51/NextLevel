@@ -552,8 +552,8 @@
             $("#Participant :selected").each(function () {
                 Participant.push(this.value);
             });
-
-            managementReview.Participant = Participant,
+            managementReview.TemplateMRM = $('.templateMRM').html(),
+                managementReview.Participant = Participant,
                 Agenda = [];
             for (i in managementReview.Repeated) {
                 var json = {};

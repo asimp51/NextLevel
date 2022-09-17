@@ -42,12 +42,14 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskActivity
             _objectivesAppService = objectivesAppService;
 
         }
-        public async Task<IViewComponentResult> InvokeAsync(int? RiskId,int? TypeId,int? CategoryId, int[] ObjectiveId,bool IsSelected,bool IsView=false)
+        public async Task<IViewComponentResult> InvokeAsync(int? RiskId,int? TypeId,int? CategoryId, int[] ObjectiveId,int? DepartmentId, bool IsSelected,bool IsView=false, bool IsTree = false)
         {
             GetRiskActivityForViewDto getRiskActivityForViewDto = new GetRiskActivityForViewDto();
             ViewBag.IsContext = false;
             ViewBag.Id = RiskId;
             ViewBag.Json = string.Empty;
+            ViewBag.IsView = IsView;
+            ViewBag.IsTree = IsTree;
 
             if (RiskId == 0 && TypeId!=null && CategoryId!=null )
             {
@@ -70,31 +72,74 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskActivity
                 }
 
             }
-            else if (IsSelected)
+            else if (IsSelected && DepartmentId == null)
             {
                 ViewBag.IsContext = true;
                 var getObjectiveForViewDto = await _objectivesAppService.LinkedObjective(ObjectiveId);
                 var data = (from o in getObjectiveForViewDto.Objectives
                             select new RiskActivityDto
                             {
-                                Activity =o.Description
+                                Activity = StripHTML(o.Description)
                             }).ToList();
                 getRiskActivityForViewDto.RiskActivities = data;
 
             }
-
-            else
+            else if (IsSelected && DepartmentId != null)
             {
-                getRiskActivityForViewDto = await _riskActivitiesAppService.GetRiskActivity(RiskId);
+                ViewBag.IsContext = true;
+                var data = (from cis in await _contextIssueRepository.GetAllListAsync()
+                            join cim in await _contextImpactRepository.GetAllListAsync() on cis.Id equals cim.ContextIssueId
+                            where cis.OrganizationUnitId == DepartmentId
+                            select new RiskActivityDto
+                            {
+                                Activity = cim.PositiveImapct
+                            }).ToList();
+                if (data.Count > 0)
+                {
+                    getRiskActivityForViewDto.RiskActivities = data;
+                }
+                else
+                {
+                    getRiskActivityForViewDto = await _riskActivitiesAppService.GetRiskActivity(RiskId);
+
+                }
 
             }
-            var model = new RiskActivityViewModel()
-            {
-                RiskActivities = getRiskActivityForViewDto.RiskActivities
-               
-            };
-            ViewBag.IsView= IsView;
-            if(IsView)
+          
+           //else if(IsView)
+           // {
+           //     var getRiskActivityForViewDto1 = await _risksAppService.RiskRegister(new int[] { (int)RiskId });
+           //     //Parent pr = new Parent();
+
+           //     //foreach (var itm in getRiskActivityForViewDto1.Risks)
+           //     //{
+           //     //    pr.name = itm.Title;
+           //     //    pr.children = new List<Parent>();
+           //     //    foreach (var itm1 in itm.RiskActivities)
+           //     //    {
+           //     //        Parent ac = new Parent();
+           //     //        ac.name = itm1.Activity;
+           //     //        pr.children.Add(ac);
+           //     //        ac.children = new List<Parent>();
+           //     //        foreach (var itm2 in itm1.RiskHazards)
+           //     //        {
+           //     //            Parent rh = new Parent();
+           //     //            rh.name = itm2.Description;
+           //     //            ac.children.Add(rh);
+           //     //            rh.children = new List<Parent>();
+           //     //            foreach (var itm3 in itm2.RiskControls)
+           //     //            {
+           //     //                Parent rc = new Parent();
+           //     //                rc.name = itm3.Description;
+           //     //                rh.children.Add(rc);
+           //     //            }
+           //     //        }
+           //     //    }
+
+           //     //}
+           //     //ViewBag.Json = JsonConvert.SerializeObject(pr, Formatting.Indented);
+           // }
+           else if(IsTree)
             {
                 var getRiskActivityForViewDto1 = await _risksAppService.RiskRegister(new int[] { (int)RiskId });
                 Parent pr = new Parent();
@@ -127,6 +172,17 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskActivity
                 }
                 ViewBag.Json = JsonConvert.SerializeObject(pr, Formatting.Indented);
             }
+            
+            else
+            {
+                getRiskActivityForViewDto = await _riskActivitiesAppService.GetRiskActivity(RiskId);
+
+            }
+            var model = new RiskActivityViewModel()
+            {
+                RiskActivities = getRiskActivityForViewDto.RiskActivities
+
+            };
             return View(model);
         }
         public static string StripHTML(string input)

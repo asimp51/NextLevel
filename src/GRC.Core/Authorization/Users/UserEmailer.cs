@@ -335,7 +335,7 @@ namespace GRC.Authorization.Users
         public async Task<StringBuilder> RepalceBody(string Template, int? tenantId)
         {
             var emailTemplate = new StringBuilder(_emailTemplateProvider.GetAgendaTemplate(tenantId));
-            emailTemplate.Replace("{EMAIL_Body}", Template);
+            emailTemplate.Replace("{EMAIL_BODY}", Template);
 
             return emailTemplate;
         }

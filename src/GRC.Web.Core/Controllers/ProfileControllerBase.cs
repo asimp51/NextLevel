@@ -88,6 +88,7 @@ namespace GRC.Web.Controllers
             return GetDefaultProfilePictureInternal();
         }
 
+        [AllowAnonymous]
         public async Task<FileResult> GetProfilePictureByUser(long userId)
         {
             var output = await _profileAppService.GetProfilePictureByUser(userId);

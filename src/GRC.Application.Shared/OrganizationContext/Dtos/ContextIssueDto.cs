@@ -9,8 +9,9 @@ namespace GRC.OrganizationContext.Dtos
     {
 
 		 public int? IssueTypeId { get; set; }
+        public virtual long? OrganizationUnitId { get; set; }
 
-		  public int IssueCategoryId { get; set; }
+        public int? IssueCategoryId { get; set; }
         public List<ContextImpactDto> ContextImpactList { get; set; }
 
 

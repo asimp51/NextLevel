@@ -60,15 +60,15 @@
             },
             columnDefs: [
                 {
-                    width: 120,
-                    targets: 0,
+                    //width: 120,
+                    targets: 1,
                     data: null,
                     orderable: false,
                     autoWidth: false,
                     defaultContent: '',
                     rowAction: {
-                        cssClass: 'btn btn-brand dropdown-toggle',
-                        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
+                        cssClass: '',
+                        text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
                         items: [
                             //{
                             //    text: app.localize('View'),
@@ -98,7 +98,7 @@
                     }
                 },
                 {
-                    targets: 1,
+                    targets: 0,
                     data: "issueCategory.issueCategoryName",
                     name: "issueCategoryName"
                 }
@@ -211,6 +211,7 @@
         serverSide: true,
         processing: true,
         bFilter: false,
+        "aaSorting": [1, 'asc'],
 
         listAction: {
             ajaxFunction: _contextIssuesService.getAll,
@@ -224,15 +225,15 @@
         },
         columnDefs: [
             {
-                width: 120,
-                targets: 0,
+                // width: 120,
+                targets: 2,
                 data: null,
                 orderable: false,
                 autoWidth: false,
                 defaultContent: '',
                 rowAction: {
-                    cssClass: 'btn btn-brand dropdown-toggle',
-                    text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
+                    cssClass: '',
+                    text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
                     items: [
                         //{
                         //                          text: app.localize('View'),
@@ -262,15 +263,44 @@
             },
 
             {
-                targets: 1,
-                data: "issueTypeIssueTypeName",
-                name: "issueTypeFk.issueTypeName"
+                targets: 0,
+                name: "issueTypeId",
+                data: "contextIssue.issueTypeId",
+                bSortable: false,
+                render: (data, type, row, meta) => {
+                    debugger;
+                    var issueType = {
+                        1:
+                        {
+                            'title': 'Internal',
+                            'class': 'badge-warning'
+                        },
+                        2:
+                        {
+                            'title': 'External',
+                            'class': 'badge-success'
+                        },
+
+                    };
+                    if (typeof issueType[data] === 'undefined') {
+                        return data;
+                    }
+                    return '<span>' + issueType[data].title + '</span>';
+
+
+                }
+
             },
             {
-                targets: 2,
-                data: "issueCategoryIssueCategoryName",
-                name: "issueCategoryFk.issueCategoryName"
-            }
+                targets: 1,
+                data: "organizationUnitName",
+                name: "organizationUnitFk.displayName"
+            },
+            //{
+            //    targets: 1,
+            //    data: "issueCategoryIssueCategoryName",
+            //    name: "issueCategoryFk.issueCategoryName"
+            //}
 
             //       columnDefs: [
             //           {

@@ -8,6 +8,7 @@
 
 		public string IssueCategoryIssueCategoryName { get; set;}
 
+        public string OrganizationUnitName { get; set; }
 
     }
 }

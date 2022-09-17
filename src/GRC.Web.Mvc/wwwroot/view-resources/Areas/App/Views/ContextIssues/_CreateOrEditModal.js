@@ -118,7 +118,9 @@
                 var json = {};
                 json["Id"] = contextIssue.Repeated[i].id == "" ? 0 : contextIssue.Repeated[i].id || '';
                 json["IssueTypeId"] = contextIssue.Repeated[i].issueTypeId || '';
-                json["IssueCategoryId"] = contextIssue.Repeated[i].issueCategoryId || '';
+                json["IssueCategoryId"] =  '';
+                json["OrganizationUnitId"] = contextIssue.Repeated[i].OrganizationUnitId || '';
+
                 ContextIssueList.push(json);
                 ContextImpactList = [];
 
