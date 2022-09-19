@@ -5,6 +5,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 using Abp.Domain.Entities.Auditing;
 using Abp.Domain.Entities;
 using Abp.Organizations;
+using System.Collections.Generic;
 
 namespace GRC.OrganizationContext
 {
@@ -26,5 +27,8 @@ namespace GRC.OrganizationContext
 
 		[ForeignKey("OrganizationUnitId")]
 		public OrganizationUnit OrganizationUnitFk { get; set; }
+
+		public virtual List<ContextImpact> ContextImpacts { get; set; }
+
 	}
 }

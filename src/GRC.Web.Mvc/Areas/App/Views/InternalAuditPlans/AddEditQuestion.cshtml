@@ -141,17 +141,19 @@
 </div>
 
 <script>
-    $(function () {
-        debugger
-        var _auditQuestionsService = abp.services.app.auditQuestions;
-        var _auditFindingsService = abp.services.app.auditFindings;
-        var _internalAuditSchedulesService = abp.services.app.internalAuditSchedules;
+    var IsView = $("#isView").val()
+    if (IsView != "1") {
+        $(function () {
+            debugger
+            var _auditQuestionsService = abp.services.app.auditQuestions;
+            var _auditFindingsService = abp.services.app.auditFindings;
+            var _internalAuditSchedulesService = abp.services.app.internalAuditSchedules;
 
-        var _$auditQuestionInformationForm = $('form[name=AuditQuestionInformationsForm]');
-        _$auditQuestionInformationForm.validate();
+            var _$auditQuestionInformationForm = $('form[name=AuditQuestionInformationsForm]');
+            _$auditQuestionInformationForm.validate();
 
-        abp.event.on('app.ChecklistProgress', function (data) {
-            debugger;
+            abp.event.on('app.ChecklistProgress', function (data) {
+                debugger;
                 abp.ui.setBusy();
                 //   e.preventDefault()
 
@@ -172,177 +174,351 @@
                 });
 
 
-        });
+            });
 
 
-        abp.event.on('app.AuditQuestionProfile', function (data) {
-            debugger;
-            abp.ui.setBusy();
-            //   e.preventDefault()
+            abp.event.on('app.AuditQuestionProfile', function (data) {
+                debugger;
+                abp.ui.setBusy();
+                //   e.preventDefault()
 
-            $.ajax({
-                url: abp.appPath + "App/InternalAuditPlans/AuditQuestionProfile",
-                type: 'POST',
-                datatype: 'html',
-                data: { Id: data.Id, ChecklistSubClauseId: data.ChecklistSubClauseId, InternalAuditPlanChecklistId : data.InternalAuditPlanChecklistId, IsProcess: data.IsProcess},
-                success: function (dataR) {
+                $.ajax({
+                    url: abp.appPath + "App/InternalAuditPlans/AuditQuestionProfile",
+                    type: 'POST',
+                    datatype: 'html',
+                    data: { Id: data.Id, ChecklistSubClauseId: data.ChecklistSubClauseId, InternalAuditPlanChecklistId: data.InternalAuditPlanChecklistId, IsProcess: data.IsProcess },
+                    success: function (dataR) {
+                        abp.ui.clearBusy();
+                        if (dataR) {
+                            $("#auditQ").html("");
+                            $("#auditQ").html(dataR);
+
+                        }
+
+                    }
+                });
+
+
+            });
+
+
+
+
+
+            function save(id) {
+                var ChecklistSubClauseId = @Model.ChecklistSubClauseId;
+                var InternalAuditPlanChecklistId = @Model.InternalAuditPlanChecklistId;
+
+                if (!_$auditQuestionInformationForm.valid()) {
+                    return;
+                }
+                var messageLength = CKEDITOR.instances.description.getData().replace(/<[^>]*>/gi, '').length;
+                if (!messageLength) {
+                    abp.notify.warn(app.localize('DescriptionIsRequired'));
+                    return;
+                }
+                debugger;
+                $("#description").val(CKEDITOR.instances.description.getData());
+                $("#InternalAuditPlanChecklistId").val($("#InternalAuditPlanChecklistId1").val())
+                var auditQuestion = _$auditQuestionInformationForm.serializeFormToObject();
+
+                abp.ui.setBusy();
+                _auditQuestionsService.createOrEdit(
+                    auditQuestion
+                ).done(function (data) {
+                    debugger;
+                    $("#Id").val(data);
+                    abp.notify.success(app.localize('SavedSuccessfully'));
+                    if (id == 2) {
+                        $("input[name='reportFinding']").prop("checked", true)
+                        $("input[name='reportFinding']").trigger('change')
+
+                    }
+                    abp.event.trigger('app.ChecklistProgress', { ChecklistSubClauseId: ChecklistSubClauseId, InternalAuditPlanChecklistId: InternalAuditPlanChecklistId, isProcess: false, isOverall: false });
+                    abp.event.trigger('app.AuditQuestionProfile', { Id: data, ChecklistSubClauseId: ChecklistSubClauseId, InternalAuditPlanChecklistId: InternalAuditPlanChecklistId, isProcess: false, isOverall: false });
+
+                    //_internalAuditSchedulesService.createOrEdit({
+
+                    //    id: id,
+                    //    status: 5
+                    //}).done(function (data) {
+                    //    abp.ui.clearBusy();
+                    //});                //  document.getElementById("btnNext").click();
+                    ////  $(':button:contains("btnNext")').click()
+
+
+                }).always(function () {
                     abp.ui.clearBusy();
-                    if (dataR) {
-                        $("#auditQ").html("");
-                        $("#auditQ").html(dataR);
+                });
+            };
+
+            function clearForm() {
+                _$auditQuestionInformationForm[0].reset();
+            }
+
+            CKEDITOR.instances.description.on("blur", function (e) {
+                if (!e) var e = window.event
+                e.cancelBubble = true;
+                if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+                var id = $("input[name='findingId']:checked").val();
+                if (id != undefined) {
+                    save(id);
+
+                }
+
+
+            });
+            var _createOrEditModal = new app.ModalManager({
+                viewUrl: abp.appPath + 'App/AuditFindings/CreateOrEditModal',
+                scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/AuditFindings/_CreateOrEditModal.js',
+                modalClass: 'CreateOrEditAuditFindingModal'
+            });
+            $("input[name = 'findingId']").click(function (e) {
+                e.stopImmediatePropagation();
+                var id = this.value;
+                if (id == 1 || id == 2) {
+                    $("#isFinding").show();
+                    var messageLength = CKEDITOR.instances.description.getData().replace(/<[^>]*>/gi, '').length;
+                    if (!messageLength) {
+                        CKEDITOR.instances['description'].setData($("input[name='findingId']:checked").data("label"));
 
                     }
 
                 }
-            });
+                else {
 
-
-        });
-
-
-    
-
-
-        function save(id) {
-           var ChecklistSubClauseId= @Model.ChecklistSubClauseId;
-            var InternalAuditPlanChecklistId = @Model.InternalAuditPlanChecklistId;
-       
-            if (!_$auditQuestionInformationForm.valid()) {
-                return;
-            }
-            var messageLength = CKEDITOR.instances.description.getData().replace(/<[^>]*>/gi, '').length;
-            if (!messageLength) {
-                abp.notify.warn(app.localize('DescriptionIsRequired'));
-                return;
-            }
-            debugger;
-            $("#description").val(CKEDITOR.instances.description.getData());
-            $("#InternalAuditPlanChecklistId").val($("#InternalAuditPlanChecklistId1").val())
-            var auditQuestion = _$auditQuestionInformationForm.serializeFormToObject();
-
-            abp.ui.setBusy();
-            _auditQuestionsService.createOrEdit(
-                auditQuestion
-            ).done(function (data) {
-                debugger;
-                $("#Id").val(data);
-                abp.notify.success(app.localize('SavedSuccessfully'));
-                if (id == 2) {
-                    $("input[name='reportFinding']").prop("checked", true)
-                    $("input[name='reportFinding']").trigger('change')
-
-                }
-                abp.event.trigger('app.ChecklistProgress', { ChecklistSubClauseId : ChecklistSubClauseId,InternalAuditPlanChecklistId : InternalAuditPlanChecklistId, isProcess : false, isOverall : false  });
-                abp.event.trigger('app.AuditQuestionProfile', { Id: data, ChecklistSubClauseId: ChecklistSubClauseId, InternalAuditPlanChecklistId: InternalAuditPlanChecklistId, isProcess: false, isOverall: false });
-
-                //_internalAuditSchedulesService.createOrEdit({
-
-                //    id: id,
-                //    status: 5
-                //}).done(function (data) {
-                //    abp.ui.clearBusy();
-                //});                //  document.getElementById("btnNext").click();
-                ////  $(':button:contains("btnNext")').click()
-
-
-            }).always(function () {
-                abp.ui.clearBusy();
-            });
-        };
-
-        function clearForm() {
-            _$auditQuestionInformationForm[0].reset();
-        }
-
-        CKEDITOR.instances.description.on("blur", function (e) {
-            if (!e) var e = window.event
-            e.cancelBubble = true;
-            if (e.stopImmediatePropagation) e.stopImmediatePropagation();
-            var id = $("input[name='findingId']:checked").val();
-            if (id != undefined) {
-                save(id);
-
-            }
-
-
-        });
-        var _createOrEditModal = new app.ModalManager({
-            viewUrl: abp.appPath + 'App/AuditFindings/CreateOrEditModal',
-            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/AuditFindings/_CreateOrEditModal.js',
-            modalClass: 'CreateOrEditAuditFindingModal'
-        });
-        $("input[name = 'findingId']").click(function (e) {
-             e.stopImmediatePropagation();
-            var id = this.value;
-            if (id == 1 || id == 2) {
-                $("#isFinding").show();
-                var messageLength = CKEDITOR.instances.description.getData().replace(/<[^>]*>/gi, '').length;
-                if (!messageLength) {
+                    $("#isFinding").hide();
                     CKEDITOR.instances['description'].setData($("input[name='findingId']:checked").data("label"));
 
                 }
 
-            }
-            else {
+                save(id);
+            });
 
-                $("#isFinding").hide();
-                CKEDITOR.instances['description'].setData($("input[name='findingId']:checked").data("label"));
+            $("button[name = 'isfinish']").click(function (e) {
+                var Id = this.id;
+                e.stopImmediatePropagation()
+                abp.ui.setBusy();
+                $.ajax({
+                    type: "POST",
+                    url: abp.appPath + "App/InternalAuditPlans/IsFinish",
+                    dataType: "html",
+                    //contentType: "application/json; charset=utf-8",
+                    data: {
+                        "AuditTypeId": $("#InternalAuditPlanId").val(),//id == 0 ? $("#id").val() : id,
+                        "IsProcess": false,
 
-            }
+                    },
+                    success: function (data) {
+                        debugger;
+                        abp.ui.clearBusy();
+                        var obj = JSON.parse(data);
+                        total = (parseInt(obj.result.clq) - parseInt(obj.result.aq));
+                        abp.message.confirm(
+                            '',
+                            app.localize('AreYouSureToFinish') + " " + total + " " + app.localize('outof') + " " + obj.result.clq + " " + app.localize('questionsarenotanswered'),
+                            function (isConfirmed) {
+                                if (isConfirmed) {
+                                    _internalAuditSchedulesService.createOrEdit({
 
-            save(id);
-        });
-
-        $("button[name = 'isfinish']").click(function (e) {
-            var Id = this.id;
-         e.stopImmediatePropagation()
-            abp.ui.setBusy();
-            $.ajax({
-                type: "POST",
-                url: abp.appPath + "App/InternalAuditPlans/IsFinish",
-                dataType: "html",
-                //contentType: "application/json; charset=utf-8",
-                data: {
-                    "AuditTypeId": $("#InternalAuditPlanId").val(),//id == 0 ? $("#id").val() : id,
-                    "IsProcess": false,
-
-                },
-                success: function (data) {
-                    debugger;
-                    abp.ui.clearBusy();
-                    var obj = JSON.parse(data);
-                    total = (parseInt(obj.result.clq) - parseInt(obj.result.aq));
-                    abp.message.confirm(
-                        '',
-                        app.localize('AreYouSureToFinish') + " " + total + " " + app.localize('outof') + " " + obj.result.clq + " " + app.localize('questionsarenotanswered'),
-                        function (isConfirmed) {
-                            if (isConfirmed) {
-                                _internalAuditSchedulesService.createOrEdit({
-
-                                    id: Id,
-                                    status: 6
-                                }).done(function (data) {
-                                    abp.ui.clearBusy();
-                                    window.location = "/App/InternalAuditSchedules/";
-                                })
+                                        id: Id,
+                                        status: 6
+                                    }).done(function (data) {
+                                        abp.ui.clearBusy();
+                                        window.location = "/App/InternalAuditSchedules/";
+                                    })
+                                }
                             }
+                        );
+
+                    }
+                });
+            });
+
+
+
+            $('#saveAndNewBtn').click(function () {
+                save(function () {
+                    if (!$('input[name=id]').val()) {//if it is create page
+                        clearForm();
+                    }
+                });
+            });
+
+            $(".js-btn-next").on('click', function () {
+                debugger;
+                var CLC = $("#CLC").val();
+                var CLQ = $("#CLQ").val();
+                var ckId;
+                var ckIdOld;
+                if (CLC == CLQ) {
+
+                    ckId = $("#ChecklistSubClauseId").val();
+                    ckIdOld = ckId;
+                    $("#" + ckId).removeClass("resp-tab-active")
+                    $("#Qpartial" + ckId).removeClass("resp-tab-active")
+                    ckId = parseInt(ckId) + 1;
+
+                    $("#" + ckId).addClass("resp-tab-active")
+                    $("#Qpartial" + ckId).removeClass("resp-tab-active")
+                    $("#ChecklistSubClauseId").val(ckId);
+                    $("#CLC").val(0)
+                }
+                else {
+                    ckId = $("#ChecklistSubClauseId").val();
+                }
+                abp.ui.setBusy();
+                $.ajax({
+                    type: "POST",
+                    url: abp.appPath + "App/InternalAuditPlans/AddEditQuestion",
+                    dataType: "html",
+                    //contentType: "application/json; charset=utf-8",
+                    data: {
+                        "id": this.id,//$("#QuestionId").val(),
+                        "ChecklistSubClauseId": $("#ChecklistSubClauseId").val(),
+                        "InternalAuditPlanChecklistId": $("#InternalAuditPlanChecklistId1").val(),
+
+                        "flow": "Next",
+                        "CLC": $("#CLC").val(),
+                        //== 0 ? $("#typeId").val() : auditTypeId
+                    },
+                    success: function (data) {
+                        abp.ui.clearBusy();
+                        $("#Qpartial" + ckId).html("");
+                        $("#Qpartial" + ckIdOld).html("");
+                        //    $("#Qpartial" + ckIdOld).hide();
+                        $("#Qpartial" + ckId).html(data);
+                        CKEDITOR.replace('description', {
+                            height: '100px',
+                        });
+
+                    }
+                });
+            });
+
+
+            $(document).on('change', "input[name='reportFinding']", function (event, state) {
+                debugger;
+                event.stopImmediatePropagation();
+
+                var planId = $("#InternalAuditPlanId").val()
+                var id = $("#Id").val()
+                var qId = $("#QuestionId").val()
+                var SubClauseText = $("#SubClauseText").val()
+                var AuditScheduleId = $("#AuditScheduleId").val()
+                var ChecklistType = $("#ChecklistType").val()
+                if (id != "") {
+                    if (event.target.checked) {
+                        _createOrEditModal.open({ planid: planId, qId: qId, SubClauseText: SubClauseText, AuditScheduleId: AuditScheduleId, ChecklistType: ChecklistType });
+
+                    }
+                    else {
+                        var id = $("#QuestionId").val();
+                        deleteAuditFinding(id);
+                    }
+                }
+                else {
+                    $("input[name='reportFinding']").prop("checked", false)
+
+                }
+
+            });
+            function deleteAuditFinding(auditFinding) {
+                abp.message.confirm(
+                    '',
+                    app.localize('AreYouSure'),
+                    function (isConfirmed) {
+                        if (isConfirmed) {
+                            _auditFindingsService.delete({
+                                id: auditFinding
+                            }).done(function () {
+                                getAuditFindings(true);
+                                abp.notify.success(app.localize('SuccessfullyDeleted'));
+                            });
                         }
-                    );
+                        else {
+                            $("input[name='reportFinding']").prop("checked", true)
+                        }
+                    }
+                );
+            }
 
+            $(".findingview").on('click', function () {
+                debugger;
+                var planId = $("#InternalAuditPlanId").val()
+                var qId = $("#QuestionId").val()
+
+                var SubClauseText = $("#SubClauseText").val()
+                var AuditScheduleId = $("#AuditScheduleId").val()
+                var ChecklistType = $("#ChecklistType").val()
+                _createOrEditModal.open({ id: this.id, planid: planId, qId: qId, SubClauseText: SubClauseText, AuditScheduleId: AuditScheduleId, ChecklistType: ChecklistType, Isview: true });
+
+            });
+
+            $(".js-btn-prev").on('click', function () {
+                debugger;
+                var CLC = parseInt($("#CLC").val());
+                var CLQ = parseInt($("#CLQ").val());
+                var ckId;
+                var ckIdOld;
+                if (CLC == CLQ || CLC != 1) {
+
+                    ckId = $("#ChecklistSubClauseId").val();
+                    // ckIdOld = ckId;
+                    // $("#" + ckId).removeClass("resp-tab-active")
+                    //  $("#Qpartial" + ckId).removeClass("resp-tab-active")
+                    if (CLC != CLQ) {
+                        CLQ = CLC;
+                    }
+                    //  $("#" + ckId).addClass("resp-tab-active")
+                    //   $("#Qpartial" + ckId).removeClass("resp-tab-active")
+                    //   $("#ChecklistSubClauseId").val(ckId);
+                    $("#CLC").val(CLQ)
                 }
+                else {
+                    ckId = $("#ChecklistSubClauseId").val();
+                    ckIdOld = ckId;
+                    $("#" + ckId).removeClass("resp-tab-active")
+                    $("#Qpartial" + ckId).removeClass("resp-tab-active")
+                    ckId = parseInt(ckId) - 1;
+
+                    $("#" + ckId).addClass("resp-tab-active")
+                    $("#Qpartial" + ckId).removeClass("resp-tab-active")
+                    $("#ChecklistSubClauseId").val(ckId);
+                    $("#CLC").val(0)
+                }
+
+                abp.ui.setBusy();
+                $.ajax({
+                    type: "POST",
+                    url: abp.appPath + "App/InternalAuditPlans/AddEditQuestion",
+                    dataType: "html",
+                    //contentType: "application/json; charset=utf-8",
+                    data: {
+                        "id": this.id,// $("#QuestionId").val(),
+                        "ChecklistSubClauseId": $("#ChecklistSubClauseId").val(),
+                        "InternalAuditPlanChecklistId": $("#InternalAuditPlanChecklistId1").val(),
+                        "flow": "Previous",
+                        "CLC": $("#CLC").val(),
+                        //== 0 ? $("#typeId").val() : auditTypeId
+                    },
+                    success: function (data) {
+                        abp.ui.clearBusy();
+                        $("#Qpartial" + ckId).html("");
+                        $("#Qpartial" + ckIdOld).html("");
+                        $("#Qpartial" + ckId).show();
+
+                        $("#Qpartial" + ckId).html(data);
+                        CKEDITOR.replace('description', {
+                            height: '100px',
+                        });
+
+                    }
+                });
             });
         });
-
-
-
-        $('#saveAndNewBtn').click(function () {
-            save(function () {
-                if (!$('input[name=id]').val()) {//if it is create page
-                    clearForm();
-                }
-            });
-        });
-
+    }
+    else {
         $(".js-btn-next").on('click', function () {
             debugger;
             var CLC = $("#CLC").val();
@@ -384,7 +560,7 @@
                     abp.ui.clearBusy();
                     $("#Qpartial" + ckId).html("");
                     $("#Qpartial" + ckIdOld).html("");
-                //    $("#Qpartial" + ckIdOld).hide();
+                    //    $("#Qpartial" + ckIdOld).hide();
                     $("#Qpartial" + ckId).html(data);
                     CKEDITOR.replace('description', {
                         height: '100px',
@@ -395,63 +571,6 @@
         });
 
 
-        $(document).on('change', "input[name='reportFinding']", function (event, state) {
-            debugger;
-            event.stopImmediatePropagation();
-
-            var planId = $("#InternalAuditPlanId").val()
-            var id = $("#Id").val()
-            var qId = $("#QuestionId").val()
-            var SubClauseText = $("#SubClauseText").val()
-            var AuditScheduleId = $("#AuditScheduleId").val()
-            var ChecklistType = $("#ChecklistType").val()
-            if (id != "") {
-                if (event.target.checked) {
-                    _createOrEditModal.open({ planid: planId, qId: qId, SubClauseText: SubClauseText, AuditScheduleId: AuditScheduleId, ChecklistType: ChecklistType });
-
-                }
-                else {
-                    var id = $("#QuestionId").val();
-                    deleteAuditFinding(id);
-                }
-            }
-            else {
-                $("input[name='reportFinding']").prop("checked", false)
-
-            }
-
-        });
-        function deleteAuditFinding(auditFinding) {
-            abp.message.confirm(
-                '',
-                app.localize('AreYouSure'),
-                function (isConfirmed) {
-                    if (isConfirmed) {
-                        _auditFindingsService.delete({
-                            id: auditFinding
-                        }).done(function () {
-                            getAuditFindings(true);
-                            abp.notify.success(app.localize('SuccessfullyDeleted'));
-                        });
-                    }
-                    else {
-                        $("input[name='reportFinding']").prop("checked",true)
-                    }
-                }
-            );
-        }
-
-        $(".findingview").on('click', function () {
-            debugger;
-            var planId = $("#InternalAuditPlanId").val()
-            var qId = $("#QuestionId").val()
-
-            var SubClauseText = $("#SubClauseText").val()
-            var AuditScheduleId = $("#AuditScheduleId").val()
-            var ChecklistType = $("#ChecklistType").val()
-            _createOrEditModal.open({ id: this.id , planid: planId, qId: qId, SubClauseText: SubClauseText, AuditScheduleId: AuditScheduleId, ChecklistType: ChecklistType,Isview:true });
-
-        });
 
         $(".js-btn-prev").on('click', function () {
             debugger;
@@ -493,7 +612,7 @@
                 dataType: "html",
                 //contentType: "application/json; charset=utf-8",
                 data: {
-                    "id":this.id,// $("#QuestionId").val(),
+                    "id": this.id,// $("#QuestionId").val(),
                     "ChecklistSubClauseId": $("#ChecklistSubClauseId").val(),
                     "InternalAuditPlanChecklistId": $("#InternalAuditPlanChecklistId1").val(),
                     "flow": "Previous",
@@ -514,8 +633,7 @@
                 }
             });
         });
-    });
-
+    }
 </script>
 
 

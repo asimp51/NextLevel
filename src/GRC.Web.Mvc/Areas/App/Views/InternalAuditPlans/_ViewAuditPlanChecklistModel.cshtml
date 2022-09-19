@@ -1,0 +1,150 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel((L(""))))
+
+@{
+    var data = ViewBag.Data;
+    int chklistType=ViewBag.chklistType;
+}
+<input type="hidden" id="isView" value="1" />
+<div class="modal-body">
+    @if (chklistType == 1)
+    {
+
+            <script src="/view-resources/Areas/App/Views/InternalAuditPlans/AuditQuestion.js" asp-append-version="true"></script>
+
+        <div class="row border">
+            <div class="col-lg-12">
+
+
+                <div id="parentHorizontalTab">
+                    <ul class="resp-tabs-list hor_1 OuterUl">
+                        @foreach (var itm in data[0].ChecklistMasters)
+                        {
+                            <li id="@(itm.Id)">@itm.MainClauseTitle</li>
+
+                        }
+                    </ul>
+
+                    <div class="resp-tabs-container hor_1" style="border-color: #341F97">
+                        @for (int i = 0; i < data[0].ChecklistMasters.Count; i++)
+                        {
+                            <div>
+                                <p>
+                                    <!--vertical Tabs-->
+
+                                </p>
+                                <div id="ChildVerticalTab_1" class="ChildVerticalTab">
+                                    <ul class="resp-tabs-list ver_1 InnerUl" id="InnerUl-@(data[0].ChecklistMasters[i].Id)" style="border-color: #341F97">
+
+                                        @for (int j = 0; j < data[0].ChecklistMasters[i].ChecklistSubClauses.Count; j++)
+                                        {
+                                            <li id="@data[0].ChecklistMasters[i].ChecklistSubClauses[j].Id">@data[0].ChecklistMasters[i].ChecklistSubClauses[j].SubClause</li>
+                                        }
+
+
+                                    </ul>
+                                    <input type="hidden" id="SubClauseText" value="@data[0].ChecklistMasters[0].ChecklistSubClauses[0].SubClause" />
+
+                                    <input type="hidden" id="OldChecklistSubClauseId" value="@data[0].ChecklistMasters[0].ChecklistSubClauses[0].Id" />
+                                    <input type="hidden" id="ChecklistSubClauseId" value="@data[0].ChecklistMasters[0].ChecklistSubClauses[0].Id" />
+
+                                    <input type="hidden" id="QuestionId1" value="@data[0].ChecklistMasters[0].ChecklistSubClauses[0].ChecklistQuestions[0].Id" />
+                                    <div class="resp-tabs-container ver_1">
+
+                                        @for (int j = 0; j < data[0].ChecklistMasters[i].ChecklistSubClauses.Count; j++)
+                                        {
+                                            <div class="resp-tab-content ver_1" aria-labelledby="ver_1_tab_item-0" style="border-color: #341F97 ;display:none" id="Qpartial@(data[0].ChecklistMasters[i].ChecklistSubClauses[j].Id)">
+
+                                            </div>
+
+
+
+                                        }
+                                    </div>
+                                </div>
+                                <p></p>
+                                @*<p>Default Tab Content 1</p>*@
+                            </div>
+                        }
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    }
+    else
+    {
+
+            <script src="/view-resources/Areas/App/Views/InternalAuditPlans/AuditQuestionByProcess.js" asp-append-version="true"></script>
+
+        
+        <div class="row border">
+            <div class="col-lg-12">
+
+
+                <div id="parentHorizontalTab">
+                    <ul class="resp-tabs-list hor_1 OuterUl">
+                        @foreach (var itm in data)
+                        {
+                            <li id="@(itm.ProcessId)">@itm.ProcssName</li>
+                        }
+                    </ul>
+
+                    <div class="resp-tabs-container hor_1">
+                        @for (int i = 0; i < data.Count; i++)
+                        {
+                            <div>
+                                <p>
+                                    <!--vertical Tabs-->
+
+                                </p>
+                                <div id="ChildVerticalTab_1" class="ChildVerticalTab">
+                                    <ul class="resp-tabs-list ver_1 InnerUl" id="InnerUl-@(data[i].ProcessId)" @*style="height:300px;overflow:scroll"*@>
+
+                                        @for (int j = 0; j < data[i].SubClause.Count; j++)
+                                        {
+                                            <li id="@(data[i].ProcessId)-Sub-@(data[i].SubClause[j].ClauseId)">@data[i].SubClause[j].ClauseName</li>
+                                        }
+
+
+                                    </ul>
+                                    <input type="hidden" id="OldChecklistSubClauseId" value="@data[0].SubClause[0].ClauseId" />
+                                    <input type="hidden" id="ChecklistSubClauseId" value="@data[0].SubClause[0].ClauseId" />
+
+                                    <input type="hidden" id="OrganizationProcessId" value="@data[0].ProcessId" />
+                                    <input type="hidden" id="AuditcheckId" value="@data[0].PlanchecklistId" />
+                                    <input type="hidden" id="InternalAuditPlanChecklistId1" value="@data[0].PlanchecklistId" />
+
+                                    @*<input type="hidden" id="QuestionId1" value="@Model.ChecklistDetail.ChecklistMasterList[0].ChecklistSubClause[0].ChecklistQuestions.Id" />*@
+                                    <div class="resp-tabs-container ver_1 mb-5">
+
+                                        @for (int j = 0; j < data[i].SubClause.Count; j++)
+                                        {
+                                            <div class="resp-tab-content ver_1" aria-labelledby="ver_1_tab_item-0" style="display:none" id="@(data[i].ProcessId)Qpartial@(data[i].SubClause[j].ClauseId)">
+                                            </div>
+
+
+
+                                        }
+                                    </div>
+                                </div>
+                                <p></p>
+                                @*<p>Default Tab Content 1</p>*@
+                            </div>
+                        }
+                    </div>
+
+                </div>
+
+
+
+            </div>
+        </div>
+    }
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")

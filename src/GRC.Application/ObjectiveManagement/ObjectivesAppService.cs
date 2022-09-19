@@ -275,7 +275,7 @@ namespace GRC.ObjectiveManagement
 			//   ObjectMapper.Map(input, objective);
 		}
 
-		public async Task<GetObjectiveForViewDto> LinkedObjective(int[] id)
+		public async Task<GetObjectiveForViewDto> LinkedObjective(int?[] id)
 		{
 			
 				var filteredRiskActivities = _objectiveRepository.GetAll()
@@ -286,7 +286,7 @@ namespace GRC.ObjectiveManagement
 			
 
 		}
-		public async Task<GetObjectiveForViewDto> GetObjective(int id)
+		public async Task<GetObjectiveForViewDto> GetObjective(int? id)
 		{
 
 			var filteredRiskActivities = (from o in _objectiveRepository.GetAll()

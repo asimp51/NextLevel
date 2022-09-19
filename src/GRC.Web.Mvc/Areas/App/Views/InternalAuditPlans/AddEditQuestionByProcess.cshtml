@@ -150,6 +150,8 @@
     </div>
 
 <script>
+    var IsView = $("#isView").val()
+    if (IsView != "1") {
         $(function () {
             var _auditQuestionsService = abp.services.app.auditQuestions;
             var _auditFindingsService = abp.services.app.auditFindings;
@@ -167,7 +169,7 @@
                     url: abp.appPath + "App/InternalAuditPlans/ChecklistProgress",
                     type: 'POST',
                     datatype: 'html',
-                    data: { ChecklistSubClauseId: data.ChecklistSubClauseId, InternalAuditPlanChecklistId: data.InternalAuditPlanChecklistId, isProcess: data.isProcess, isOverall: data.isOverall, OrganizationProessId:data.OrganizationProessId },
+                    data: { ChecklistSubClauseId: data.ChecklistSubClauseId, InternalAuditPlanChecklistId: data.InternalAuditPlanChecklistId, isProcess: data.isProcess, isOverall: data.isOverall, OrganizationProessId: data.OrganizationProessId },
                     success: function (dataR) {
                         abp.ui.clearBusy();
                         if (dataR) {
@@ -192,7 +194,7 @@
                     url: abp.appPath + "App/InternalAuditPlans/AuditQuestionProfile",
                     type: 'POST',
                     datatype: 'html',
-                    data: { Id: data.Id, ChecklistSubClauseId: data.ChecklistSubClauseId, InternalAuditPlanChecklistId: data.InternalAuditPlanChecklistId, IsProcess: data.IsProcess, OrganizationProessId:data.OrganizationProessId },
+                    data: { Id: data.Id, ChecklistSubClauseId: data.ChecklistSubClauseId, InternalAuditPlanChecklistId: data.InternalAuditPlanChecklistId, IsProcess: data.IsProcess, OrganizationProessId: data.OrganizationProessId },
                     success: function (dataR) {
                         abp.ui.clearBusy();
                         if (dataR) {
@@ -209,9 +211,9 @@
 
 
             function save(id) {
-                 var ChecklistSubClauseId= @Model.ChecklistSubClauseId;
+                var ChecklistSubClauseId = @Model.ChecklistSubClauseId;
                 var InternalAuditPlanChecklistId = @Model.InternalAuditPlanChecklistId;
-                var OrganizationProessId= @Model.OrganizationProessId;
+                var OrganizationProessId = @Model.OrganizationProessId;
                 if (!_$auditQuestionInformationForm.valid()) {
                     return;
                 }
@@ -239,8 +241,8 @@
                         $("input[name='reportFinding']").prop("checked", true)
                         $("input[name='reportFinding']").trigger('change')
                     }
-                    abp.event.trigger('app.ChecklistProgress', { ChecklistSubClauseId: ChecklistSubClauseId, InternalAuditPlanChecklistId: InternalAuditPlanChecklistId, isProcess: true, isOverall: false, OrganizationProessId:OrganizationProessId});
-                    abp.event.trigger('app.AuditQuestionProfile', { Id: data, ChecklistSubClauseId: ChecklistSubClauseId, InternalAuditPlanChecklistId: InternalAuditPlanChecklistId, isProcess: true, isOverall: false, OrganizationProessId:OrganizationProessId});
+                    abp.event.trigger('app.ChecklistProgress', { ChecklistSubClauseId: ChecklistSubClauseId, InternalAuditPlanChecklistId: InternalAuditPlanChecklistId, isProcess: true, isOverall: false, OrganizationProessId: OrganizationProessId });
+                    abp.event.trigger('app.AuditQuestionProfile', { Id: data, ChecklistSubClauseId: ChecklistSubClauseId, InternalAuditPlanChecklistId: InternalAuditPlanChecklistId, isProcess: true, isOverall: false, OrganizationProessId: OrganizationProessId });
 
                 }).always(function () {
                     abp.ui.clearBusy();
@@ -506,7 +508,131 @@
                 });
             });
         });
+    }
+    else {
+        $(".js-btn-next").on('click', function () {
+            debugger;
+            var CLC = $("#CLC").val();
+            var CLQ = $("#CLQ").val();
+            var ckId;
+            var ckIdOld;
+            var OrganizationProcessId = $("#OrganizationProessId1").val();
 
+            if (CLC == CLQ) {
+
+                ckId = $("#ChecklistSubClauseId").val();
+                ckIdOld = ckId;
+                $("#" + OrganizationProcessId + "-Sub-" + ckId).removeClass("resp-tab-active")
+                $("#" + OrganizationProcessId + "Qpartial" + ckId).removeClass("resp-tab-active")
+                ckId = parseInt(ckId) + 1;
+
+                $("#" + ckId).addClass("resp-tab-active");
+                $("#" + OrganizationProcessId + "Qpartial" + ckId).removeClass("resp-tab-active")
+                $("#ChecklistSubClauseId").val(ckId);
+                $("#CLC").val(0)
+            }
+            else {
+                ckId = $("#ChecklistSubClauseId").val();
+            }
+            debugger;
+            abp.ui.setBusy();
+            $.ajax({
+                type: "POST",
+                url: abp.appPath + "App/InternalAuditPlans/AddEditQuestionByProcess",
+                dataType: "html",
+                //contentType: "application/json; charset=utf-8",
+                data: {
+                    "id": this.id, //$("#QuestionId").val(),//id == 0 ? $("#id").val() : id,
+                    "OrganizationProcessId": $("#OrganizationProessId1").val(),
+                    "ChecklistSubClauseId": $("#ChecklistSubClauseId").val(),
+                    "flow": "Next",
+                    "CLC": $("#CLC").val(),
+                    "InternalAuditPlanChecklistId": $("#InternalAuditPlanChecklistId1").val()
+                    //== 0 ? $("#typeId").val() : auditTypeId
+                },
+                success: function (data) {
+                    abp.ui.clearBusy();
+                    $("#" + OrganizationProcessId + "Qpartial" + ckId).html("");
+                    $("#Qpartial" + "#" + OrganizationProcessId + "Qpartial" + ckIdOld).html("");
+                    $("#" + OrganizationProcessId + "Qpartial" + ckIdOld).html("");
+
+                    $("#" + OrganizationProcessId + "Qpartial" + ckId).html(data);
+                    CKEDITOR.replace('description', {
+                        height: '100px',
+                    });
+
+                }
+            });
+        });
+
+        $(".js-btn-prev").on('click', function () {
+            debugger;
+            debugger;
+            var CLC = parseInt($("#CLC").val());
+            var CLQ = parseInt($("#CLQ").val());
+            var ckId;
+            var ckIdOld;
+            var OrganizationProcessId = $("#OrganizationProessId1").val();
+
+            if (CLC == CLQ || CLC != 1) {
+
+                ckId = $("#ChecklistSubClauseId").val();
+                // ckIdOld = ckId;
+                // $("#" + ckId).removeClass("resp-tab-active")
+                //  $("#Qpartial" + ckId).removeClass("resp-tab-active")
+                if (CLC != CLQ) {
+                    CLQ = CLC;
+                }
+                //  $("#" + ckId).addClass("resp-tab-active")
+                //   $("#Qpartial" + ckId).removeClass("resp-tab-active")
+                //   $("#ChecklistSubClauseId").val(ckId);
+                $("#CLC").val(CLQ)
+            }
+            else {
+                ckId = $("#ChecklistSubClauseId").val();
+                ckIdOld = ckId;
+                $("#" + OrganizationProcessId + "-Sub-" + ckId).removeClass("resp-tab-active")
+                $("#" + OrganizationProcessId + "Qpartial" + ckId).removeClass("resp-tab-active")
+                ckId = parseInt(ckId) - 1;
+
+                $("#" + OrganizationProcessId + "-Sub-" + ckId).addClass("resp-tab-active")
+                $("#" + OrganizationProcessId + "Qpartial" + ckId).removeClass("resp-tab-active")
+                $("#ChecklistSubClauseId").val(ckId);
+                $("#CLC").val(0)
+            }
+
+            abp.ui.setBusy();
+            $.ajax({
+                type: "POST",
+                url: abp.appPath + "App/InternalAuditPlans/AddEditQuestionByProcess",
+                dataType: "html",
+                //contentType: "application/json; charset=utf-8",
+                data: {
+                    "id": this.id,//$("#QuestionId").val(),//id == 0 ? $("#id").val() : id,
+                    "OrganizationProcessId": $("#OrganizationProessId1").val(),
+                    "ChecklistSubClauseId": $("#ChecklistSubClauseId").val(),
+                    "flow": "Previous",
+                    "CLC": $("#CLC").val(),
+                    "InternalAuditPlanChecklistId": $("#InternalAuditPlanChecklistId1").val()
+
+                    //== 0 ? $("#typeId").val() : auditTypeId
+                },
+                success: function (data) {
+                    abp.ui.clearBusy();
+                    $("#" + OrganizationProcessId + "Qpartial" + ckId).html("");
+                    $("#" + OrganizationProcessId + "Qpartial" + ckIdOld).html("");
+                    $("#" + OrganizationProcessId + "Qpartial" + ckId).show();
+
+                    $("#" + OrganizationProcessId + "Qpartial" + ckId).html(data);
+                    CKEDITOR.replace('description', {
+                        height: '100px',
+                    });
+
+                }
+            });
+        });
+
+    }
 </script>
 
 

@@ -29,7 +29,7 @@
                 <h2>
                     <span class="">@itm.KeyResult.Title</span>
                 </h2>
-                <div class="mr-3 width-xl rounded">
+                <div class="mr-3 mt-2 width-xl rounded">
 
                     <input class="form-control m-input P@(itm.KeyResult.Id)" id="@itm.KeyResult.Id" @(Convert.ToInt64(itm.KeyResult.StartValue) > Convert.ToInt64(itm.KeyResult.TargetValue) ? "data-reverse=true" : "" ) name="progress" />
 

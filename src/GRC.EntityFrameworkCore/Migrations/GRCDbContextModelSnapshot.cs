@@ -10083,6 +10083,9 @@ namespace GRC.Migrations
                     b.Property<int?>("Status")
                         .HasColumnType("int");
 
+                    b.Property<string>("TaskCode")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
 
@@ -10878,6 +10881,8 @@ namespace GRC.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ContextIssueId");
 
                     b.HasIndex("TenantId");
 
@@ -14193,6 +14198,15 @@ namespace GRC.Migrations
                     b.HasOne("GRC.Authorization.Users.User", "UserFk")
                         .WithMany()
                         .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("GRC.OrganizationContext.ContextImpact", b =>
+                {
+                    b.HasOne("GRC.OrganizationContext.ContextIssue", null)
+                        .WithMany("ContextImpacts")
+                        .HasForeignKey("ContextIssueId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

@@ -14,6 +14,18 @@
     <script abp-src="/view-resources/Areas/App/Views/Risks/CreateOrEdit.js" asp-append-version="true"></script>
 
 }
+<style>
+    td.details-control {
+        background: url('https://raw.githubusercontent.com/DataTables/DataTables/1.10.7/examples/resources/details_open.png') no-repeat center center;
+        cursor: pointer;
+    }
+
+    tr.shown td.details-control {
+        background: url('https://raw.githubusercontent.com/DataTables/DataTables/1.10.7/examples/resources/details_close.png') no-repeat center center;
+    }
+</style>
+<input type="hidden" id="lnkObj1" />
+<input type="hidden" id="lnkIss" />
 
 <div class="subheader">
     <h1 class="subheader-title">
@@ -47,11 +59,11 @@
         <form name="RiskInformationsForm" class="needs-validation" novalidate="">
             @if (Model.IsEditMode)
             {
-            <input type="hidden" id="id" name="id" value="@Model.Risk.Id" />
+                <input type="hidden" id="id" name="id" value="@Model.Risk.Id" />
             }
             else
             {
-            <input type="hidden" id="id" name="id" value="" />
+                <input type="hidden" id="id" name="id" value="" />
 
             }
             <input type="hidden" id="lnkobj" name="lnkobj" value="" />
@@ -68,7 +80,7 @@
                             <ul id="TabView" class="dashboard-tabs nav nav-pills nav-danger row row-paddingless m-0 p-0 flex-column flex-sm-row" role="tablist">
                                 <!--begin::Item-->
                                 <li class="nav-item d-flex col-sm flex-grow-1 flex-shrink-0 mr-3 mb-3 mb-lg-0">
-                                    <a class="nav-link border d-flex flex-grow-1 rounded flex-column align-items-center @(Model.IsEditMode ? Model.Risk.RiskType == 1 ? "active" : "" :"active")" data-toggle="pill" href="#tab_forms_widget_1">
+                                    <a class="nav-link border d-flex flex-grow-1 rounded flex-column align-items-center @(Model.IsEditMode ? Model.Risk.RiskType == 1 ? "active" : "" :"active")" @(Model.IsEditMode ? Model.Risk.RiskType == 1 ? "" : "style=pointer-events:none" : "") data-toggle="pill" href="#tab_forms_widget_1">
                                         <span class="nav-icon py-2 w-auto">
                                             <span class="svg-icon svg-icon-3x">
                                                 <!--begin::Svg Icon | path:/metronic/theme/html/demo5/dist/assets/media/svg/icons/Home/Library.svg-->
@@ -83,12 +95,13 @@
                                             </span>
                                         </span>
                                         <span class="nav-text  py-2  text-center">@L("OperationalRisk")</span>
+                                        <span class="text-center">@L("OperationalRiskDescription")</span>
                                     </a>
                                 </li>
                                 <!--end::Item-->
                                 <!--begin::Item-->
                                 <li class="nav-item d-flex col-sm flex-grow-1 flex-shrink-0 mr-3 mb-3 mb-lg-0">
-                                    <a class="nav-link border d-flex flex-grow-1 rounded flex-column align-items-center @(Model.IsEditMode ? Model.Risk.RiskType == 2 ? "active" : "" :"")" data-toggle="pill" href="#tab_forms_widget_2">
+                                    <a class="nav-link border d-flex flex-grow-1 rounded flex-column align-items-center @(Model.IsEditMode ? Model.Risk.RiskType == 2 ? "active" : "" :"")" @(Model.IsEditMode ? Model.Risk.RiskType == 2 ? "" : "style=pointer-events:none" : "") data-toggle="pill" href="#tab_forms_widget_2">
                                         <span class="nav-icon py-2 w-auto">
                                             <span class="svg-icon svg-icon-3x">
                                                 <!--begin::Svg Icon | path:/metronic/theme/html/demo5/dist/assets/media/svg/icons/Layout/Layout-4-blocks.svg-->
@@ -103,12 +116,14 @@
                                             </span>
                                         </span>
                                         <span class="nav-text  py-2  text-center">@L("DepartmentalRisk")</span>
+                                        <span class="text-center">@L("DepartmentalRiskDescription")</span>
+
                                     </a>
                                 </li>
                                 <!--end::Item-->
                                 <!--begin::Item-->
                                 <li class="nav-item d-flex col-sm flex-grow-1 flex-shrink-0 mr-3 mb-3 mb-lg-0">
-                                    <a class="nav-link border d-flex flex-grow-1 rounded flex-column align-items-center @(Model.IsEditMode ? Model.Risk.RiskType == 3 ? "active" : "" :"")" data-toggle="pill" href="#tab_forms_widget_3">
+                                    <a class="nav-link border d-flex flex-grow-1 rounded flex-column align-items-center @(Model.IsEditMode ? Model.Risk.RiskType == 3 ? "active" : "" :"")" @(Model.IsEditMode ? Model.Risk.RiskType == 3 ? "" : "style=pointer-events:none" : "") data-toggle="pill" href="#tab_forms_widget_3">
                                         <span class="nav-icon py-2 w-auto">
                                             <span class="svg-icon svg-icon-3x">
                                                 <!--begin::Svg Icon | path:/metronic/theme/html/demo5/dist/assets/media/svg/icons/Media/Movie-Lane2.svg-->
@@ -123,6 +138,8 @@
                                             </span>
                                         </span>
                                         <span class="nav-text  py-2  text-center">@L("EnterpriseRisk")</span>
+                                        <span class="text-center">@L("EnterpriseRiskDescription")</span>
+
                                     </a>
                                 </li>
                                 <!--end::Item-->
@@ -142,6 +159,7 @@
                         <!--end::Body-->
                         <!--begin::Nav Panel Widget 1-->
                     </div>
+                  
                 </div>
 
                 <div class="row mt-6">
@@ -153,7 +171,7 @@
                         <label class="form-label" for="ManagementReview_MeetingType">@L("Title")<span class="text-danger">*</span></label>
                         <input class="form-control" id="Risk_Title" value="@Model.Risk.Title" required type="text" name="title" />
 
-                       
+
                     </div>
                     <div class="col-md-2 mb-3">
                         <label class="form-label" for="validationCustom01">@L("Department") <span class="text-danger">*</span> </label>
@@ -162,14 +180,14 @@
                     </div>
                     <div class="col-md-2 mb-3">
                         <label class="form-label" for="validationCustom01">@L("RiskMatrixTool") </label>
-                        @Html.DropDownList("riskMatrixToolId", new SelectList(Model.RiskMatrixList, "Id", "DisplayName", (Model.IsEditMode ? Model.Risk.RiskMatrixToolId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control" , @required = "required" })
+                        @Html.DropDownList("riskMatrixToolId", new SelectList(Model.RiskMatrixList, "Id", "DisplayName", (Model.IsEditMode ? Model.Risk.RiskMatrixToolId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control", @required = "required" })
 
                     </div>
                     @*<div class="col-md-2 mb-3">
-            <label class="form-label" for="validationCustom01">@L("IssueCategory") </label>
-            @Html.DropDownList("riskType", new SelectList(Model.ContextIssueIssueCategoryList, "Id", "DisplayName", (Model.IsEditMode ? Model.Risk.RiskType.ToString() : "")), @L("SelectPlease"), new { @class = "form-control" })
+                            <label class="form-label" for="validationCustom01">@L("IssueCategory") </label>
+                            @Html.DropDownList("riskType", new SelectList(Model.ContextIssueIssueCategoryList, "Id", "DisplayName", (Model.IsEditMode ? Model.Risk.RiskType.ToString() : "")), @L("SelectPlease"), new { @class = "form-control" })
 
-        </div>*@
+                        </div>*@
 
                 </div>
 

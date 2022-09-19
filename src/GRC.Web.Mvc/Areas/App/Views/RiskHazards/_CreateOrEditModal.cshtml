@@ -104,13 +104,16 @@
                                             <div class="col-md-3">
                                                 <div class="d-flex flex-wrap js-update-hdr-color">
                                                     <a href="javascript:void(0);" style="background-color:@itm.BaseRiskRatingColor" class="btn d-inline-block width-2 height-2 p-0 rounded-0 hover-effect-dot waves-effect waves-themed">
-                                                        <strong>@L("I")</strong>
+                                                        <p class="mb-2"><strong>@L("I")</strong></p>
                                                     </a>
-                                                    <a href="javascript:void(0);" style="background-color:@itm.ResidualRiskRatingColor" class="btn d-inline-block width-2 height-2 p-0 rounded-0 hover-effect-dot waves-effect waves-themed ml-2">
-                                                        <strong>@L("R")</strong>
+                                                    @if(itm.IsBaseRiskAcceptable!=1)
+                                                    {
+                                                <a href="javascript:void(0);" style="background-color:@itm.ResidualRiskRatingColor" class="btn d-inline-block width-2 height-2 p-0 rounded-0 hover-effect-dot waves-effect waves-themed ml-2">
+                                                    <p class="mb-2"><strong>@L("R")</strong></p>
 
-                                                    </a>
 
+                                                </a>
+                                                    }
                                                 </div>
 
                                             </div>
@@ -151,7 +154,7 @@
                                                         <div class="col-md-3">
                                                             <div class="form-group">
                                                                 <label class="form-label" for="riskImpactId">@L("RiskOwner")*</label>
-                                                                @Html.DropDownList("riskOwner", new SelectList(Model.Participant, "Id", "FullName", (itm.RiskOwner.ToString())), @L("SelectPlease"), new { @class = "form-control", @required = "required",@id= "riskOwner@(itm.Id)" })
+                                                                @Html.DropDownList("riskOwner", new SelectList(Model.Participant, "Id", "FullName", (itm.RiskOwner.ToString())), @L("SelectPlease"), new { @class = "form-control", @required = "required",@id= "riskOwner"+@itm.Id })
                                                             </div>
                                                         </div>
 
@@ -173,21 +176,21 @@
         </div>-->
                                                     </div>
 
-                                                    <div class="row">
+                                                    <div class="row mt-2">
                                                         <div class="col-md-12">
                                                             <div class="form-group">
                                                                 <label class="form-label" for="riskImpactId">@L("AdditionalInformation")</label>
 
-                                                                <textarea rows="3" class="form-control" id="RiskHazard_ExistingControls" value="@itm.ExistingControls" type="text" name="existingControls">@itm.ExistingControls</textarea>
+                                                                <textarea rows="3" class="form-control" id="RiskHazard_ExistingControls" value="@itm.ExistingControls" placeholder="@L("AdditionalInformationDescription")" name="existingControls">@itm.ExistingControls</textarea>
                                                             </div>
                                                         </div>
                                                     </div>
                                                 </div>
                                                 <div class="tab-pane fade" id="js_pill_border_icon-2@(j)" role="tabpanel">
-                                                    <div class="row py-6">
+                                                    <div class="row py-2">
                                                         <div class="col-md-12">
                                                             <div class="form-group">
-                                                                <div  id="kt_repeater_4@(itm.Id)">
+                                                                <div id="kt_repeater_4@(itm.Id)">
 
                                                                     <div data-repeater-list="Repeated1">
 
@@ -197,133 +200,117 @@
 
                                                                         {
                                                                             int k = 1;
-                                                                            @foreach (var it in itm.Control)
+                                                                        @foreach (var it in itm.Control)
                                                                             {
-                                                                                <div data-repeater-item="">
-                                                                                    <input type="hidden" id="ControlId" name="ControlId" value="@it.Id" />
-                                                                                    <div class="form-row">
+                                                                        <div data-repeater-item="">
+                                                                            <input type="hidden" id="ControlId" name="ControlId" value="@it.Id" />
+                                                                            <div class="form-row">
 
-                                                                                        <div class="col-md-9 mb-3">
-                                                                                            <div class="form-group">
-                                                                                                <div class="input-group">
+                                                                                <div class="col-md-9 mb-3">
+                                                                                    <div class="form-group">
+                                                                                        <div class="input-group">
 
-                                                                                                    <textarea rows="1" class="form-control" placeholder="" id="description" type="text" name="description">@it.Description</textarea>
-                                                                                                    <div class="input-group-append">
-                                                                                                        <div data-repeater-delete="" id="@it.Id" class="input-group-text bg-transparent border-left-0">
-                                                                                                            <i class="fal fa-trash"></i>
-                                                                                                        </div>
-
-                                                                                                    </div>
+                                                                                            <textarea rows="1" class="form-control" placeholder="" id="description" type="text" name="description">@it.Description</textarea>
+                                                                                            <div class="input-group-append">
+                                                                                                <div data-repeater-delete="" id="@it.Id" class="input-group-text bg-transparent border-left-0">
+                                                                                                    <i class="fal fa-trash"></i>
                                                                                                 </div>
+
                                                                                             </div>
                                                                                         </div>
-                                                                                        <div class="col-md-3 mb-3">
-                                                                                            <div class="d-flex flex-wrap js-update-hdr-color">
-                                                                                                <a href="javascript:void(0);" class="btn d-inline-block btn-danger width-2 height-2 p-0 rounded-0 hover-effect-dot waves-effect waves-themed" data-class="bg-primary-600 bg-primary-gradient" style="margin:1px;">
-                                                                                                    <div class="checkbox-wrapper">
-                                                                                                        <label class="check-box">
-                                                                                                            <b>Two</b>
-                                                                                                            <input type="radio" value="3" name="controlLimit" @Html.Raw(it.ControlLimit == 3 ? "checked=\"checked\"" : "")>
-                                                                                                            <span class="checkmark2"></span>
-                                                                                                        </label>
-                                                                                                    </div>
-                                                                                                </a>
-                                                                                                <a href="javascript:void(0);" class="btn d-inline-block btn-warning width-2 height-2 p-0 rounded-0 hover-effect-dot waves-effect waves-themed" data-class="bg-primary-500 bg-info-gradient" style="margin:1px;">
-                                                                                                    <div class="checkbox-wrapper checkbox-wrapper1">
-                                                                                                        <label class="check-box">
-                                                                                                            <b>Two</b>
-                                                                                                            <input type="radio" value="2" name="controlLimit" @Html.Raw(it.ControlLimit == 2 ? "checked=\"checked\"" : "")>
-                                                                                                            <span class="checkmark2"></span>
-                                                                                                        </label>
-                                                                                                    </div>
-                                                                                                </a>
-
-                                                                                                <a href="javascript:void(0);" class="btn d-inline-block btn-success width-2 height-2 p-0 rounded-0 hover-effect-dot waves-effect waves-themed" data-class="bg-primary-700 bg-success-gradient" style="margin:1px;">
-                                                                                                    <div class="checkbox-wrapper checkbox-wrapper1">
-                                                                                                        <label class="check-box">
-                                                                                                            <b>Two</b>
-                                                                                                            <input type="radio" value="1" name="controlLimit" @Html.Raw(it.ControlLimit == 1 ? "checked=\"checked\"" : "")>
-                                                                                                            <span class="checkmark2"></span>
-                                                                                                        </label>
-                                                                                                    </div>
-                                                                                                </a>
-                                                                                            </div>
-
-                                                                                        </div>
-
                                                                                     </div>
                                                                                 </div>
+                                                                                <div class="col-md-3 mb-3">
+                                                                                    <div class="d-flex flex-wrap js-update-hdr-color radiobx">
+                                                                                          
+                                                                                            <div class="col-md-2 custom-control custom-radio radio radiobtn cl1"> 
+                                                    <input type="radio" id="customRadio1@(it.Id)" name="controlLimit" value="3" class="custom-control-input ctrl" @Html.Raw(it.ControlLimit == 3 ? "checked=\"checked\"" : "")>
+                                                   <label class="custom-control-label" for="customRadio1@(it.Id)"></label>
+                                                </div>
+                                                                                           
+                                                                                            <div class="col-md-2 custom-control custom-radio radio radiobtn cl2"> 
+                                                    <input type="radio" id="customRadio2@(it.Id)" name="controlLimit" value="2" class="custom-control-input ctrl" @Html.Raw(it.ControlLimit == 2 ? "checked=\"checked\"" : "")>
+                                                   <label class="custom-control-label" for="customRadio2@(it.Id)"></label>
+                                                </div>
+
+                                                                                          
+                                                                                            <div class="col-md-2 custom-control custom-radio radio radiobtn cl3"> 
+                                                    <input type="radio" id="customRadio3@(it.Id)" name="controlLimit" value="1" class="custom-control-input ctrl" @Html.Raw(it.ControlLimit == 1 ? "checked=\"checked\"" : "")>
+                                                   <label class="custom-control-label" for="customRadio3@(it.Id)"></label>
+                                                </div>
+                                                                                    </div>
+
+                                                                                </div>
+
+                                                                            </div>
+                                                                        </div>
 
                                                                                 k = k + 1;
                                                                             }
                                                                         }
                                                                         else
                                                                         {
-                                                                            <div data-repeater-item="">
-                                                                                <input type="hidden" id="ControldId" name="ControlId" value="" />
-                                                                                <div class="form-row">
+                                                                        <div data-repeater-item="">
+                                                                            <input type="hidden" id="ControldId" name="ControlId" value="" />
+                                                                            <div class="form-row">
 
-                                                                                    <div class="col-md-9 mb-3">
-                                                                                        <div class="form-group">
-                                                                                            <div class="input-group">
+                                                                                <div class="col-md-9 mb-3">
+                                                                                    <div class="form-group">
+                                                                                        <div class="input-group">
 
-                                                                                                <textarea rows="1" class="form-control" placeholder="" id="description" type="text" name="description"></textarea>
-                                                                                                <div class="input-group-append">
-                                                                                                    <div data-repeater-delete="" id="" class="input-group-text bg-transparent border-left-0">
-                                                                                                        <i class="fal fa-trash"></i>
-                                                                                                    </div>
-
+                                                                                            <textarea rows="1" class="form-control" placeholder="" id="description" type="text" name="description"></textarea>
+                                                                                            <div class="input-group-append">
+                                                                                                <div data-repeater-delete="" id="" class="input-group-text bg-transparent border-left-0">
+                                                                                                    <i class="fal fa-trash"></i>
                                                                                                 </div>
+
                                                                                             </div>
                                                                                         </div>
                                                                                     </div>
-                                                                                    <div class="col-md-3 mb-3">
-                                                                                        <div class="d-flex flex-wrap js-update-hdr-color">
-                                                                                            <a href="javascript:void(0);" class="btn d-inline-block btn-danger width-2 height-2 p-0 rounded-0 hover-effect-dot waves-effect waves-themed" data-class="bg-primary-600 bg-primary-gradient" style="margin:1px;">
-                                                                                                <div class="checkbox-wrapper">
-                                                                                                    <label class="check-box">
-                                                                                                        <b>Two</b>
-                                                                                                        <input type="radio" value="3" name="controlLimit">
-                                                                                                        <span class="checkmark2"></span>
-                                                                                                    </label>
-                                                                                                </div>
-                                                                                            </a>
-                                                                                            <a href="javascript:void(0);" class="btn d-inline-block btn-warning width-2 height-2 p-0 rounded-0 hover-effect-dot waves-effect waves-themed" data-class="bg-primary-500 bg-info-gradient" style="margin:1px;">
-                                                                                                <div class="checkbox-wrapper">
-                                                                                                    <label class="check-box">
-                                                                                                        <b>Two</b>
-                                                                                                        <input type="radio" value="2" name="controlLimit">
-                                                                                                        <span class="checkmark2"></span>
-                                                                                                    </label>
-                                                                                                </div>
-                                                                                            </a>
+                                                                                </div>
+                                                                                <div class="col-md-3 mb-3">
+                                                                                    <div class="d-flex flex-wrap js-update-hdr-color radiobx">
+                                                                                         
+                                                                                            <div class="col-md-2 custom-control custom-radio radio radiobtn cl1"> 
+                                                    <input type="radio" id="customRadio11" name="controlLimit" value="3" class="custom-control-input ctrl">
+                                                   <label class="custom-control-label" for="customRadio11"></label>
+                                                </div>
+                                                                                           
+                                                                                            <div class="col-md-2 custom-control custom-radio radio radiobtn cl2"> 
+                                                    <input type="radio" id="customRadio21" name="controlLimit" value="2" class="custom-control-input ctrl">
+                                                   <label class="custom-control-label" for="customRadio21"></label>
+                                                </div>
 
-                                                                                            <a href="javascript:void(0);" class="btn d-inline-block btn-success width-2 height-2 p-0 rounded-0 hover-effect-dot waves-effect waves-themed" data-class="bg-primary-700 bg-success-gradient" style="margin:1px;">
-                                                                                                <div class="checkbox-wrapper">
-                                                                                                    <label class="check-box">
-                                                                                                        <b>Two</b>
-                                                                                                        <input type="radio" value="1" name="controlLimit">
-                                                                                                        <span class="checkmark2"></span>
-                                                                                                    </label>
-                                                                                                </div>
-                                                                                            </a>
-                                                                                        </div>
-
+                                                                                            <div class="col-md-2 custom-control custom-radio radio radiobtn cl3"> 
+                                                    <input type="radio" id="customRadio31" name="controlLimit" value="1" class="custom-control-input ctrl">
+                                                   <label class="custom-control-label" for="customRadio31"></label>
+                                                </div>
                                                                                     </div>
 
-
                                                                                 </div>
+
+
                                                                             </div>
+                                                                        </div>
                                                                         }
                                                                     </div>
 
                                                                     <div class="row">
                                                                         <div class="col-lg-4">
-                                                                            <div data-repeater-create="" class="deletebutton btn btn-primary">
+                                                                            <div data-repeater-create="" class="deletebutton btn btn-sm btn-primary">
                                                                                 <i class="la la-plus"></i>@L("Addexitingcontrol")
                                                                             </div>
                                                                         </div>
+                                                                        <div class="col-lg-5">
+
+                                                                        </div>
+                                                                        <div class="col-lg-3">
+                                                                            <div class="d-inline-flex flex-column small ml-2">
+                                                                                <span class="d-inline-block badge bg-fusion-300 opacity-50 text-center p-1 width-6 mt-1">44%</span>
+                                                                            </div>
+                                                                        </div>
                                                                     </div>
+
 
                                                                 </div>
 
@@ -385,7 +372,7 @@
                                                 </div>
 
                                                 <div class="tab-pane fade" id="js_pill_border_icon-3@(j)" role="tabpanel">
-                                                    <div class="py-6" id="kt_repeater_3@(itm.Id)">
+                                                    <div class="py-2" id="kt_repeater_3@(itm.Id)">
 
                                                         <div data-repeater-list="Repeated">
 
@@ -489,7 +476,7 @@
 
                                                         <div class="row">
                                                             <div class="col-lg-4">
-                                                                <div data-repeater-create="" class="deletebutton btn btn-primary">
+                                                                <div data-repeater-create="" class="deletebutton btn btn-sm btn-primary">
                                                                     <i class="la la-plus"></i>@L("Addanothercontrol")
                                                                 </div>
                                                             </div>
@@ -564,7 +551,7 @@
                                                     </div>
                                                 </div>
                                                 <div class="tab-pane fade" id="js_pill_border_icon-4@(j)" role="tabpanel">
-                                                    <div class="form-group py-6">
+                                                    <div class="form-group py-2">
                                                         <label class="form-label" for="RiskHazard_ContigencyPlan">@L("ContigencyPlan")</label>
                                                         <textarea rows="9" class="form-control" id="RiskHazard_ContigencyPlan" value="" type="text" name="contigencyPlan">@itm.ContigencyPlan</textarea>
                                                     </div>
@@ -655,13 +642,16 @@
                                         <div class="col-md-3">
                                             <div class="d-flex flex-wrap js-update-hdr-color">
                                                 <a href="javascript:void(0);" style="background-color:@itm.BaseRiskRatingColor" class="btn d-inline-block width-2 height-2 p-0 rounded-0 hover-effect-dot waves-effect waves-themed">
-                                                    <strong>@L("I")</strong>
+                                                    <p class="mb-2"><strong>@L("I")</strong></p>
                                                 </a>
-                                                <a href="javascript:void(0);" style="background-color:@itm.ResidualRiskRatingColor" class="btn d-inline-block width-2 height-2 p-0 rounded-0 hover-effect-dot waves-effect waves-themed ml-2">
-                                                    <strong>@L("R")</strong>
+                                                @if (itm.IsBaseRiskAcceptable != 1)
+                                                {
+                                                    <a href="javascript:void(0);" style="background-color:@itm.ResidualRiskRatingColor" class="btn d-inline-block width-2 height-2 p-0 rounded-0 hover-effect-dot waves-effect waves-themed ml-2">
+                                                        <p class="mb-2"><strong>@L("R")</strong></p>
 
-                                                </a>
 
+                                                    </a>
+                                                }
                                             </div>
 
                                         </div>
@@ -704,7 +694,7 @@
                                                         <div class="col-md-3">
                                                             <div class="form-group">
                                                                 <label class="form-label" for="riskImpactId">@L("RiskOwner")*</label>
-                                                                @Html.DropDownList("riskOwner", new SelectList(Model.Participant, "Id", "FullName", (itm.RiskOwner.ToString())), @L("SelectPlease"), new { @class = "form-control select2", @required = "required" })
+                                                                @Html.DropDownList("riskOwner", new SelectList(Model.Participant, "Id", "FullName", (itm.RiskOwner.ToString())), @L("SelectPlease"), new { @class = "form-control", @required = "required",@id= "riskOwner"+@itm.Id })
                                                             </div>
                                                         </div>
                                                         <!--<div class="col-md-3">
@@ -725,18 +715,18 @@
         </div>-->
                                                     </div>
 
-                                                    <div class="row">
+                                                    <div class="row mt-2">
                                                         <div class="col-md-12">
                                                             <div class="form-group">
                                                                 <label class="form-label" for="riskImpactId">@L("AdditionalInformation")</label>
 
-                                                                <textarea rows="3" class="form-control" id="RiskHazard_ExistingControls" value="@itm.ExistingControls" type="text" name="existingControls">@itm.ExistingControls</textarea>
+                                                                <textarea rows="3" class="form-control" id="RiskHazard_ExistingControls" value="@itm.ExistingControls" placeholder="@L("AdditionalInformationDescription")" name="existingControls">@itm.ExistingControls</textarea>
                                                             </div>
                                                         </div>
                                                     </div>
                                                 </div>
                                                 <div class="tab-pane fade" id="js_pill_border_icon-2@(j)" role="tabpanel">
-                                                    <div class="row py-6">
+                                                    <div class="row py-2">
                                                         <div class="col-md-12">
                                                             <div class="form-group">
                                                                 <div id="kt_repeater_4@(itm.Id)">
@@ -770,35 +760,23 @@
                                                                                             </div>
                                                                                         </div>
                                                                                         <div class="col-md-3 mb-3">
-                                                                                            <div class="d-flex flex-wrap js-update-hdr-color">
-                                                                                                <a href="javascript:void(0);" class="btn d-inline-block btn-danger width-2 height-2 p-0 rounded-0 hover-effect-dot waves-effect waves-themed" data-class="bg-primary-600 bg-primary-gradient" style="margin:1px;">
-                                                                                                    <div class="checkbox-wrapper">
-                                                                                                        <label class="check-box">
-                                                                                                            <b>Two</b>
-                                                                                                            <input type="radio" value="3" name="controlLimit" @Html.Raw(it.ControlLimit == 3 ? "checked=\"checked\"" : "")>
-                                                                                                            <span class="checkmark2"></span>
-                                                                                                        </label>
-                                                                                                    </div>
-                                                                                                </a>
-                                                                                                <a href="javascript:void(0);" class="btn d-inline-block btn-warning width-2 height-2 p-0 rounded-0 hover-effect-dot waves-effect waves-themed" data-class="bg-primary-500 bg-info-gradient" style="margin:1px;">
-                                                                                                    <div class="checkbox-wrapper">
-                                                                                                        <label class="check-box">
-                                                                                                            <b>Two</b>
-                                                                                                            <input type="radio" value="2" name="controlLimit" @Html.Raw(it.ControlLimit == 2 ? "checked=\"checked\"" : "")>
-                                                                                                            <span class="checkmark2"></span>
-                                                                                                        </label>
-                                                                                                    </div>
-                                                                                                </a>
+                                                                                            <div class="d-flex flex-wrap js-update-hdr-color radiobx">
 
-                                                                                                <a href="javascript:void(0);" class="btn d-inline-block btn-success width-2 height-2 p-0 rounded-0 hover-effect-dot waves-effect waves-themed" data-class="bg-primary-700 bg-success-gradient" style="margin:1px;">
-                                                                                                    <div class="checkbox-wrapper">
-                                                                                                        <label class="check-box">
-                                                                                                            <b>Two</b>
-                                                                                                            <input type="radio" value="1" name="controlLimit" @Html.Raw(it.ControlLimit == 1 ? "checked=\"checked\"" : "")>
-                                                                                                            <span class="checkmark2"></span>
-                                                                                                        </label>
-                                                                                                    </div>
-                                                                                                </a>
+                                                                                                <div class="col-md-2 custom-control custom-radio radio radiobtn cl1">
+                                                                                                    <input type="radio" id="customRadio1@(it.Id)" name="controlLimit" value="3" class="custom-control-input ctrl" @Html.Raw(it.ControlLimit == 3 ? "checked=\"checked\"" : "")>
+                                                                                                    <label class="custom-control-label" for="customRadio1@(it.Id)"></label>
+                                                                                                </div>
+
+                                                                                                <div class="col-md-2 custom-control custom-radio radio radiobtn cl2">
+                                                                                                    <input type="radio" id="customRadio2@(it.Id)" name="controlLimit" value="2" class="custom-control-input ctrl" @Html.Raw(it.ControlLimit == 2 ? "checked=\"checked\"" : "")>
+                                                                                                    <label class="custom-control-label" for="customRadio2@(it.Id)"></label>
+                                                                                                </div>
+
+
+                                                                                                <div class="col-md-2 custom-control custom-radio radio radiobtn cl3">
+                                                                                                    <input type="radio" id="customRadio3@(it.Id)" name="controlLimit" value="1" class="custom-control-input ctrl" @Html.Raw(it.ControlLimit == 1 ? "checked=\"checked\"" : "")>
+                                                                                                    <label class="custom-control-label" for="customRadio3@(it.Id)"></label>
+                                                                                                </div>
                                                                                             </div>
 
                                                                                         </div>
@@ -832,35 +810,22 @@
                                                                                         </div>
                                                                                     </div>
                                                                                     <div class="col-md-3 mb-3">
-                                                                                        <div class="d-flex flex-wrap js-update-hdr-color">
-                                                                                            <a href="javascript:void(0);" class="btn d-inline-block btn-danger width-2 height-2 p-0 rounded-0 hover-effect-dot waves-effect waves-themed" data-class="bg-primary-600 bg-primary-gradient" style="margin:1px;">
-                                                                                                <div class="checkbox-wrapper">
-                                                                                                    <label class="check-box">
-                                                                                                        <b>Two</b>
-                                                                                                        <input type="radio" value="3" name="controlLimit">
-                                                                                                        <span class="checkmark2"></span>
-                                                                                                    </label>
-                                                                                                </div>
-                                                                                            </a>
-                                                                                            <a href="javascript:void(0);" class="btn d-inline-block btn-warning width-2 height-2 p-0 rounded-0 hover-effect-dot waves-effect waves-themed" data-class="bg-primary-500 bg-info-gradient" style="margin:1px;">
-                                                                                                <div class="checkbox-wrapper">
-                                                                                                    <label class="check-box">
-                                                                                                        <b>Two</b>
-                                                                                                        <input type="radio" value="2" name="controlLimit">
-                                                                                                        <span class="checkmark2"></span>
-                                                                                                    </label>
-                                                                                                </div>
-                                                                                            </a>
+                                                                                        <div class="d-flex flex-wrap js-update-hdr-color radiobx">
 
-                                                                                            <a href="javascript:void(0);" class="btn d-inline-block btn-success width-2 height-2 p-0 rounded-0 hover-effect-dot waves-effect waves-themed" data-class="bg-primary-700 bg-success-gradient" style="margin:1px;">
-                                                                                                <div class="checkbox-wrapper">
-                                                                                                    <label class="check-box">
-                                                                                                        <b>Two</b>
-                                                                                                        <input type="radio" value="1" name="controlLimit">
-                                                                                                        <span class="checkmark2"></span>
-                                                                                                    </label>
-                                                                                                </div>
-                                                                                            </a>
+                                                                                            <div class="col-md-2 custom-control custom-radio radio radiobtn cl1">
+                                                                                                <input type="radio" id="customRadio11" name="controlLimit" value="3" class="custom-control-input ctrl">
+                                                                                                <label class="custom-control-label" for="customRadio11"></label>
+                                                                                            </div>
+
+                                                                                            <div class="col-md-2 custom-control custom-radio radio radiobtn cl2">
+                                                                                                <input type="radio" id="customRadio21" name="controlLimit" value="2" class="custom-control-input ctrl">
+                                                                                                <label class="custom-control-label" for="customRadio21"></label>
+                                                                                            </div>
+
+                                                                                            <div class="col-md-2 custom-control custom-radio radio radiobtn cl3">
+                                                                                                <input type="radio" id="customRadio31" name="controlLimit" value="1" class="custom-control-input ctrl">
+                                                                                                <label class="custom-control-label" for="customRadio31"></label>
+                                                                                            </div>
                                                                                         </div>
 
                                                                                     </div>
@@ -873,8 +838,16 @@
 
                                                                     <div class="row">
                                                                         <div class="col-lg-4">
-                                                                            <div data-repeater-create="" class="deletebutton btn btn-primary">
+                                                                            <div data-repeater-create="" class="deletebutton btn btn-sm btn-primary">
                                                                                 <i class="la la-plus"></i>@L("Addexitingcontrol")
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="col-lg-5">
+                                                                            
+                                                                        </div>
+                                                                        <div class="col-lg-3">
+                                                                            <div class="d-inline-flex flex-column small ml-2">
+                                                                                <span class="d-inline-block badge bg-fusion-300 opacity-50 text-center p-1 width-6 mt-1">44%</span>
                                                                             </div>
                                                                         </div>
                                                                     </div>
@@ -940,7 +913,7 @@
                                                 </div>
 
                                                 <div class="tab-pane fade" id="js_pill_border_icon-3@(j)" role="tabpanel">
-                                                    <div class="py-6" id="kt_repeater_3@(itm.Id)">
+                                                    <div class="py-2" id="kt_repeater_3@(itm.Id)">
 
                                                         <div data-repeater-list="Repeated">
 
@@ -1044,7 +1017,7 @@
 
                                                         <div class="row">
                                                             <div class="col-lg-4">
-                                                                <div data-repeater-create="" class="deletebutton btn btn-primary">
+                                                                <div data-repeater-create="" class="deletebutton btn btn-sm btn-primary">
                                                                     <i class="la la-plus"></i>@L("Addanothercontrol")
                                                                 </div>
                                                             </div>
@@ -1109,7 +1082,7 @@
                                                     </div>
                                                 </div>
                                                 <div class="tab-pane fade" id="js_pill_border_icon-4@(j)" role="tabpanel">
-                                                    <div class="form-group py-6">
+                                                    <div class="form-group py-2">
                                                         <label class="form-label" for="RiskHazard_ContigencyPlan">@L("ContigencyPlan")</label>
                                                         <textarea rows="9" class="form-control" id="RiskHazard_ContigencyPlan" value="" type="text" name="contigencyPlan">@itm.ContigencyPlan</textarea>
                                                     </div>
@@ -1362,7 +1335,7 @@
                                     });
                                     $(document).on("click", ".custom-control-input", function (e) {
                                         debugger;
-                                        if (this.checked && this.name != "isBaseRiskAcceptable" && this.name != "isResidualRiskAcceptable" && this.name != "isContigencyPlan" && this.name != "isLegelConcern") {
+                                        if (this.checked && this.name != "isBaseRiskAcceptable" && this.name != "isResidualRiskAcceptable" && this.name != "isContigencyPlan" && this.name != "isLegelConcern" && this.name.indexOf("controlLimit") == -1 ) {
                                             e.stopImmediatePropagation();
                                             $("#hazardId").val(this.value)
                                             _todolistsService.createOrEdit({
@@ -1385,6 +1358,18 @@
                                     //    $("#hazardId").val(this.id)
                                        // _createOrEditModal.open({ MasterRecordId: this.id, ModuleId: 9 });
                                     });
+
+                                $(document).on("click", ".ctrl", function (e) {
+                                    debugger;
+                                    if (this.checked) {
+                                        e.stopImmediatePropagation();
+                                    //  alert("hello")
+                                    }
+                                    //     $(this).parent().parent().parent().parent().find('textarea').val()                                        }
+                                    //    $("#hazardId").val(this.id)
+                                    // _createOrEditModal.open({ MasterRecordId: this.id, ModuleId: 9 });
+                                });
+
                                     $(document).on("click", ".addTask", function (e) {
                                         debugger;
                                         e.stopImmediatePropagation();
@@ -1549,7 +1534,27 @@
 
                                             show: function () {
                                                 $(this).find("div[id='ion'").hide();
-                                                debugger;
+
+                                                //var repeaterItems = $('span[id="increment"]').length;
+                                                //$(this).find("span[id='increment'").text(repeaterItems);
+                                                ////var el = $(this).prev().find(".R").children().children("input").attr("id");
+                                                ////el = parseInt(el.slice(-1));
+
+                                                ////$(this).find("input[id='customRadio11'").attr('id', "customRadio1" + (el + 1));
+                                                ////$(this).find("label[for='customRadio11'").attr('for', "customRadio1" + (el + 1));
+                                                ////$(this).find("input[id='customRadio21'").attr('id', "customRadio2" + (el + 1));
+                                                ////$(this).find("label[for='customRadio21'").attr('for', "customRadio2" + (el + 1));
+
+                                                ////}
+                                                //debugger;
+                                                //if ($(this).find("a").length != 0) {
+                                                //    var id = $(this).find("a")[0].id;
+                                                //    $(this).find("a[id='" + id + "'").attr('id', "");
+                                                //    $(this).find("div[class='input-group-append'").attr('id', "");
+
+                                                //    $(this).find("div")[6].innerHTML = "";
+
+                                                //}
                                                 $(this).find(".input-group-append").children().attr("id", "");
                                                 //$(this).find(".canvas-preview")
                                                 $(this).slideDown();
@@ -1628,11 +1633,11 @@
 
                                     });
                                 debugger
-                                 //$(".select2").select2({
-                                 //           templateResult: formatState,
-                                 //           templateSelection: formatState
+                                 $("#riskOwner@(itm.Id)").select2({
+                                            templateResult: formatState,
+                                            templateSelection: formatState
 
-                                 //   });
+                                    });
 
                                         function formatState(state) {
                                             if (!state.id) {

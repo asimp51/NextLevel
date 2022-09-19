@@ -8,6 +8,11 @@
         var clType = $("#clType").val();
         var _modalManager;
         this.init = function (modalManager) {
+            var _viewChecklistModal = new app.XLModalManager({
+                viewUrl: abp.appPath + "App/InternalAuditPlans/ViewAuditPlanChecklistModel",
+              //  styletUrl: abp.appPath + "view-resources/Areas/App/Views/_Bundles/app-layout-libs.min.css",
+                modalClass: "SelectAuditPlanChecklist"
+            });
             _modalManager = modalManager;
             var modal = _modalManager.getModal();
             modal.find('.date-picker').datetimepicker({
@@ -135,14 +140,16 @@
                 checklistId = modal.find("input[name='chkName']:checked").val();
                 debugger;
               
-                if (clType == "1") {
-                    link = "/App/InternalAuditPlans/InternalAuditPlanChecklist/?auditPlanId=" + auditPlanId + "&checklistId=" + checklistId + "&auditscheduleId=" + auditscheduleId;
-                }
-                else {
-                    link = "/App/InternalAuditPlans/InternalAuditPlanChecklistByProcess/?auditPlanId=" + auditPlanId + "&checklistId=" + checklistId + "&auditscheduleId=" + auditscheduleId;
+              //  if (clType == "1") {
+                    _viewChecklistModal.open({ checklistId: checklistId, chklistType: $("#clType").val() });
 
-                }
-                window.location = link;
+                   // link = "/App/InternalAuditPlans/InternalAuditPlanChecklist/?auditPlanId=" + auditPlanId + "&checklistId=" + checklistId + "&auditscheduleId=" + auditscheduleId;
+             //   }
+             //   else {
+                   // link = "/App/InternalAuditPlans/InternalAuditPlanChecklistByProcess/?auditPlanId=" + auditPlanId + "&checklistId=" + checklistId + "&auditscheduleId=" + auditscheduleId;
+
+             //   }
+              //  window.location = link;
             });
         };
 

@@ -30,6 +30,9 @@
             scriptUrl: abp.appPath + "view-resources/Areas/App/Views/ChecklistDetails/_GetAuditPlanChecklistModel.js",
             modalClass: "SelectAuditPlanChecklist"
         });
+
+
+
         abp.event.on('app.RegenerateReport', function (data) {
             debugger;
             _createReportModal.open({ auditPlanid: data.auditPlanid, Ischart: data.Ischart, Type: data.Type, IsReport: data.IsReport });

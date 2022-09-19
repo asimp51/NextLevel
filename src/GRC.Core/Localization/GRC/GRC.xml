@@ -773,6 +773,7 @@
     <text name="R">R</text>
     <text name="I">I</text>
     <text name="AdditionalInformation">Define Risk Context / Reasonable Worst Case Scenario</text>
+    <text name="AdditionalInformationDescription">When you identify 'a risk' with varying event sizes and varying consequesnces,you still need a consequence rating. Do you take an average impact, the most likely case impact , or the worse imaginable impact? Or do you see each impact case as a separate risk? </text>
 
     <text name="SendAndNotify">Send and Notify</text>
 
@@ -2423,6 +2424,10 @@
     <text name="DepartmentalRisk">Departmental Risk</text>
     <text name="EnterpriseRisk">Enterprise Risk</text>
 
+    <text name="OperationalRiskDescription">Identify and prioritize operational risks that can threaten the execution of your project</text>
+    <text name="DepartmentalRiskDescription">Assess and manage the risks related to the internal and external issues and goals of your department</text>
+    <text name="EnterpriseRiskDescription">Assess risks that can negatively impact the achievement of your enterprise level goals</text>
+
     <text name="MeetinglocationOrMeetinglink">Meeting location Or Meeting link</text>
     <text name="Thismeetingwillcoverthefollowingkeytopics">This meeting will cover the following key topics</text>
     <text name="Thismeetingcoveredthefollowingkeytopics">This meeting covered the following key topics</text>
@@ -3975,6 +3980,8 @@
 
     <text name="Closeout">Closeout</text>
     <text name="InternalIssues">Internal Issues</text>
+    <text name="Issues">Issues</text>
+
     <text name="ExternalIssues">External Issues</text>
     <text name="InterestedParties">Interested Party</text>
     <text name="Scope">Scope</text>

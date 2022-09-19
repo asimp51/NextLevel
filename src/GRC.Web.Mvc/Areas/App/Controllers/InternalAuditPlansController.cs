@@ -480,8 +480,112 @@ namespace GRC.Web.Areas.App.Controllers
             return Json(new { CLQ = CLQ, AQ = AQ , isFinish = isFinish });
         }
 
+        public async Task<PartialViewResult> ViewAuditPlanChecklistModel(int? checklistId,int chklistType)
+        {
+
+
+            ViewBag.chklistType = chklistType;
+            if (chklistType == 1)
+            {
+                var data = (from cld in _checklistDetailRepository.GetAll()
+                               .Include(c => c.ChecklistMasters)
+                               .ThenInclude(d => d.ChecklistSubClauses)
+                               .ThenInclude(e => e.ChecklistQuestions)
+                            where cld.Id == checklistId.Value
+                            select cld).ToList();
+                ViewBag.Data = data;
+            }
+            else
+            {
+                List<ChecklistQuestionDto> ChecklistQuestion = new List<ChecklistQuestionDto>();
+                List<ChecklistQuestionDto> ChecklistQuestions = new List<ChecklistQuestionDto>();
+                List<ChecklistSubClauseDto> ChecklistSubClauses = new List<ChecklistSubClauseDto>();
+
+              
+                var OP = (from op in _organizationProcessRepository.GetAll()
+                          join clqp in _checklistQuestionOrganizationProcessRepository.GetAll() on op.Id equals clqp.OrganizationProcessId into ps3
+                          from clqp in ps3.DefaultIfEmpty()
+                          join ql in _checklistQuestionRepository.GetAll() on clqp.ChecklistQuestionId equals ql.Id into ps4
+                          from ql in ps4.DefaultIfEmpty()
+                          join sl in _checklistSubClauseRepository.GetAll() on ql.ChecklistSubClauseId equals sl.Id into ps2
+                          from sl in ps2.DefaultIfEmpty()
+                          join cm in _checklistMastersRepository.GetAll() on sl.ChecklistMasterId equals cm.Id into ps1
+                          from cm in ps1.DefaultIfEmpty()
+                          
+                          where cm.ChecklistDetailId == checklistId.Value
+                          group new { cm, sl, clqp, op } by new { checklistid = cm.ChecklistDetailId, checkquesId = ql.Id, organizationP = op.OrganizationProcessName, organiId = op.Id, checklistsubId = sl.Id, question = ql.Question, checllistid = cm.Id, checklistclause = cm.MainClauseTitle, checklistsub = sl.SubClause } into grp
+                          orderby grp.Key.organiId
+
+                          select new
+                          {
+                              Count = grp.Count(),
+                              Name = grp.Key.checklistclause,
+                              Id = grp.Key.checllistid,
+                              checkquesId = grp.Key.checkquesId,
+                              Opid = grp.Key.organiId,
+                              OrganizationProcess = grp.Key.organizationP,
+                              Question = grp.Key.question,
+                              SubName = grp.Key.checklistsub,
+                              SubId = grp.Key.checklistsubId
+                          }
+                                    ).ToList();
+
+              
+                var data20 = OP.GroupBy(c => new { c.OrganizationProcess, c.Opid }).ToList();
+                //  var data21 = OP.GroupBy(c => new { c.SubId, c.SubName }).ToList();
+
+                List<OrganizationP> Ar = new List<OrganizationP>();
+
+
+                foreach (var itm in data20)
+                {
+
+                    OrganizationP Ars = new OrganizationP();
+                    List<Clauses> S = new List<Clauses>();
+
+                    Ars.ProcssName = itm.Key.OrganizationProcess;
+                    Ars.ProcessId = itm.Key.Opid;
+                    var data21 = itm.GroupBy(c => new { c.SubName, c.SubId });
+
+                    foreach (var itm1 in data21)
+                    {
+                        Clauses S1 = new Clauses();
+                        List<Ques> Q3 = new List<Ques>();
+
+
+                        S1.ClauseName = itm1.Key.SubName;
+                        S1.ClauseId = itm1.Key.SubId;
+                        S.Add(S1);
+                        foreach (var itm2 in itm1)
+                        {
+                            Ques Q2 = new Ques();
+                            Q2.QId = itm2.checkquesId;
+                            Q2.Question = itm2.Question;
+                            Q3.Add(Q2);
+                        }
+
+                        S1.Questions = new List<Ques>();
+
+                        S1.Questions.AddRange(Q3);
+
+                    }
+                    Ars.SubClause = new List<Clauses>();
+                    Ars.SubClause.AddRange(S);
+                    Ar.Add(Ars);
+                }
+             
+                ViewData["Data"] = Ar;
+                //  TempData["Data"] = Ar.ToList();
+                
+
+            }
+    
+
+            return PartialView("_ViewAuditPlanChecklistModel");
+        }
+
         #region Checklist By Clause
-       public async Task<ActionResult> InternalAuditPlanChecklist(int? auditPlanId,int? checklistId,int? auditscheduleId, bool isthere=false)
+        public async Task<ActionResult> InternalAuditPlanChecklist(int? auditPlanId,int? checklistId,int? auditscheduleId, bool isthere=false)
         {
             
         
@@ -742,8 +846,6 @@ namespace GRC.Web.Areas.App.Controllers
             }
 
         }
-
-
         [HttpPost]
         public async Task<ViewComponentResult> AddEditQuestionClauseVC(int id, int ChecklistSubClauseId, int ChecklistMasterClauseId, int InternalAuditPlanChecklistId, string flow = "", int CLC = 1)
         {

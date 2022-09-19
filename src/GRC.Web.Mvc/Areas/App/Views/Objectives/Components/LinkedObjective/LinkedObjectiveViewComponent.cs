@@ -33,7 +33,7 @@ namespace GRC.Web.Areas.App.Views.Objectives.Components.LinkedObjective
         {
             _objectivesAppService = objectivesAppService;
         }
-        public async Task<IViewComponentResult> InvokeAsync(int[] ObjectiveId,bool IsList, bool IsSelected)
+        public async Task<IViewComponentResult> InvokeAsync(int?[] ObjectiveId,bool IsList, bool IsSelected)
         {
             ViewBag.Html = string.Empty;
             ViewBag.IsList = false;

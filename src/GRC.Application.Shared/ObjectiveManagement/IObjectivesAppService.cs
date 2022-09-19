@@ -26,8 +26,8 @@ namespace GRC.ObjectiveManagement
 
 		Task<object> GetAllObjective(Hierarchy input);
 
-		Task<GetObjectiveForViewDto> LinkedObjective(int[] id);
-		Task<GetObjectiveForViewDto> GetObjective(int id);
+		Task<GetObjectiveForViewDto> LinkedObjective(int?[] id);
+		Task<GetObjectiveForViewDto> GetObjective(int? id);
 		Task<GetObjectiveForViewDto> GetObjective();
 
 

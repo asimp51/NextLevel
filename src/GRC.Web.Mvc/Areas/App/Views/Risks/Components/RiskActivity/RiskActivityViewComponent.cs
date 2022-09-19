@@ -42,7 +42,7 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskActivity
             _objectivesAppService = objectivesAppService;
 
         }
-        public async Task<IViewComponentResult> InvokeAsync(int? RiskId,int? TypeId,int? CategoryId, int[] ObjectiveId,int? DepartmentId, bool IsSelected,bool IsView=false, bool IsTree = false)
+        public async Task<IViewComponentResult> InvokeAsync(int? RiskId,int? TypeId,int? CategoryId, int?[] ObjectiveId=null,int?[] ImpactId=null, bool IsSelected=false,bool IsView=false, bool IsTree = false)
         {
             GetRiskActivityForViewDto getRiskActivityForViewDto = new GetRiskActivityForViewDto();
             ViewBag.IsContext = false;
@@ -59,7 +59,7 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskActivity
                                           where cis.IssueTypeId == TypeId && cis.IssueCategoryId == CategoryId
                                           select new RiskActivityDto
                                           {
-                                              Activity = cim.NegativeImpact
+                                              Activity = cim.PositiveImapct
                                           }).ToList();
                 if(data.Count>0)
                 {
@@ -72,37 +72,48 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskActivity
                 }
 
             }
-            else if (IsSelected && DepartmentId == null)
-            {
-                ViewBag.IsContext = true;
-                var getObjectiveForViewDto = await _objectivesAppService.LinkedObjective(ObjectiveId);
-                var data = (from o in getObjectiveForViewDto.Objectives
-                            select new RiskActivityDto
-                            {
-                                Activity = StripHTML(o.Description)
-                            }).ToList();
-                getRiskActivityForViewDto.RiskActivities = data;
+            //else if (IsSelected && ObjectiveId !=null)
+            //{
+            //    ViewBag.IsContext = true;
+            //    var getObjectiveForViewDto = await _objectivesAppService.LinkedObjective(ObjectiveId);
+            //    var data = (from o in getObjectiveForViewDto.Objectives
+            //                select new RiskActivityDto
+            //                {
+            //                    Activity = StripHTML(o.Description)
+            //                }).ToList();
+            //    getRiskActivityForViewDto.RiskActivities = data;
 
-            }
-            else if (IsSelected && DepartmentId != null)
+            //}
+            else if (IsSelected && ImpactId !=null || ObjectiveId != null)
             {
                 ViewBag.IsContext = true;
-                var data = (from cis in await _contextIssueRepository.GetAllListAsync()
-                            join cim in await _contextImpactRepository.GetAllListAsync() on cis.Id equals cim.ContextIssueId
-                            where cis.OrganizationUnitId == DepartmentId
-                            select new RiskActivityDto
+                getRiskActivityForViewDto.RiskActivities = new List<RiskActivityDto>();
+                if (ObjectiveId[0] != null)
+                {
+                    var getObjectiveForViewDto = await _objectivesAppService.LinkedObjective(ObjectiveId);
+                    var data = (from o in getObjectiveForViewDto.Objectives
+                                select new RiskActivityDto
+                                {
+                                    Activity = StripHTML(o.Description)
+                                }).ToList();
+                    getRiskActivityForViewDto.RiskActivities.AddRange(data);
+                }
+                if(ImpactId[0] !=null)
+                { 
+                var data = (from cim in await _contextImpactRepository.GetAllListAsync() 
+                            where ImpactId.Contains(cim.Id) 
+                          select new RiskActivityDto
                             {
                                 Activity = cim.PositiveImapct
                             }).ToList();
-                if (data.Count > 0)
-                {
-                    getRiskActivityForViewDto.RiskActivities = data;
+                
+                    getRiskActivityForViewDto.RiskActivities.AddRange(data);
                 }
-                else
-                {
-                    getRiskActivityForViewDto = await _riskActivitiesAppService.GetRiskActivity(RiskId);
+                //else
+                //{
+                //    getRiskActivityForViewDto = await _riskActivitiesAppService.GetRiskActivity(RiskId);
 
-                }
+                //}
 
             }
           

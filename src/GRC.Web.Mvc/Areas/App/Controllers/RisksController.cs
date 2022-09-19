@@ -120,19 +120,26 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("_LinkedContextModal");
         }
         [HttpPost]
-        public async Task<ViewComponentResult> LinkedObjective(int[] ObjectiveId, bool IsSelected)
+        public async Task<PartialViewResult> LinkedImpactModal()
         {
 
 
-            return ViewComponent("RiskActivity", new { ObjectiveId = ObjectiveId,  IsSelected = IsSelected });
+            return PartialView("_LinkedImpactModal");
+        }
+        [HttpPost]
+        public async Task<ViewComponentResult> LinkedObjective(int?[] ObjectiveId=null, int?[] ImpactId=null, bool IsSelected=false)
+        {
+
+
+            return ViewComponent("RiskActivity", new { ObjectiveId = ObjectiveId, ImpactId = ImpactId,  IsSelected = IsSelected });
         }
 
         [HttpPost]
-        public async Task<ViewComponentResult> LinkedContext(int? DepartmentId, bool IsSelected)
+        public async Task<ViewComponentResult> LinkedContext(int[] ImpactId, bool IsSelected)
         {
 
 
-            return ViewComponent("RiskActivity", new { DepartmentId = DepartmentId, IsSelected = IsSelected });
+            return ViewComponent("RiskActivity", new { ImpactId = ImpactId, IsSelected = IsSelected });
         }
 
         [HttpPost]

@@ -57,6 +57,7 @@ namespace GRC.OrganizationContext
         {
 
             var filteredContextIssues = _contextIssueRepository.GetAll()
+                        .Include(e=>e.ContextImpacts)
                         .Include(e => e.IssueCategoryFk)
                         .Include(e=> e.OrganizationUnitFk)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false)
@@ -75,12 +76,17 @@ namespace GRC.OrganizationContext
 
                                 join o3 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o3.Id into j3
                                 from s3 in j3.DefaultIfEmpty()
+                               
+                                let Impact = (from c in _contextImpactRepository.GetAll()
+                                                  where c.ContextIssueId== o.Id
+                                                  select c.PositiveImapct).ToList()
                                 select new GetContextIssueForViewDto()
                                 {
                                     ContextIssue = new ContextIssueDto
                                     {
                                         Id = o.Id,
-                                        IssueTypeId=o.IssueTypeId
+                                        IssueTypeId=o.IssueTypeId,
+                                        ContextImpactList= ObjectMapper.Map<List<ContextImpactDto>>(o.ContextImpacts)
                                     },
                                     OrganizationUnitName= s3 == null || s3.DisplayName == null ? "" : s3.DisplayName.ToString(),
                                     IssueTypeIssueTypeName = s1 == null || s1.IssueTypeName == null ? "" : s1.IssueTypeName.ToString(),

@@ -7,30 +7,74 @@
 
 
 <div class="modal-body">
-    <div class="panel-container show">
-        <div class="panel-content">
+    
+            <ul class="nav nav-tabs mt-3" role="tablist">
+                <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#tab_direction-1" role="tab" aria-selected="true">@L("Context")</a></li>
+                <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-2" role="tab" aria-selected="false">@L("Objective")</a></li>
+                @*<li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-3" role="tab" aria-selected="false">Time</a></li>*@
+            </ul>
+            <div class="tab-content p-3">
+                <div class="tab-pane fade active show" id="tab_direction-1" role="tabpanel">
+                    <div id="panel-1" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
 
-            <table id="ContextIssuesTable" class="table table-sm table-bordered table-hover table-striped w-100 dt-responsive nowrap">
-                <thead>
-                    <tr>
-                        <th><input name="select_all" type="checkbox"></th>
-                        <th>@L("IssueType")</th>
-                        <th>@L("Department")</th>
+                        <div class="panel-container show">
+                            <div class="panel-content">
 
-                    </tr>
-                </thead>
-            </table>
+                                <table id="ContextIssuesTable" class="table table-striped table-bordered  table-sm table-hover w-100">
+                                    <thead>
+                                        <tr>
+                                            @*    <th><input name="select_all" type="checkbox"></th>*@
+                                            <th></th>
+                                            <th>@L("Issues")</th>
+                                            <th>@L("Department")</th>
+
+                                        </tr>
+                                    </thead>
+                                </table>
+
+
+                                <!-- datatable end -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="tab-pane fade" id="tab_direction-2" role="tabpanel">
+                    <div id="panel-2" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
+
+                        <div class="panel-container show">
+                            <div class="panel-content">
+
+                                <table id="ObjectivesTable1" class="table table-striped table-bordered  table-sm table-hover w-100">
+                                    <thead>
+                                        <tr>
+                                            <th><input name="select_all" type="checkbox"></th>
+                                            <th>@L("Description")</th>
+                                            <th>@L("ObjectiveLevelLevelName")</th>
+                                            <th>@L("Department/Team")</th>
+                                            <th>@L("Responsibility")</th>
+
+                                        </tr>
+                                    </thead>
+                                </table>
+
+                                <!-- datatable end -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                @*<div class="tab-pane fade" id="tab_direction-3" role="tabpanel">
+                Etsy mixtape wayfarers, ethical wes anderson tofu before they sold out mcsweeney's organic lomo retro fanny pack lo-fi farm-to-table readymade. Messenger bag gentrify pitchfork tattooed craft beer, iphone skateboard locavore carles etsy salvia banksy hoodie helvetica. DIY synth PBR banksy irony. Leggings gentrify squid 8-bit cred pitchfork.
+            </div>*@
+            </div>
 
 
 
-        </div>
-    </div>
+      
 
 </div>
 <script>
     var _$contextIssuesTable = $('#ContextIssuesTable');
     var _contextIssuesService = abp.services.app.contextIssues;
-    var rows_selected = [];
 
     var dataTable1 = _$contextIssuesTable.DataTable({
         paging: true,
@@ -51,18 +95,18 @@
         },
 
         "fnCreatedRow": function (nRow, aData, iDataIndex) {
-            $(nRow).attr('id', "Ob" + aData.contextIssue.id);
+            $(nRow).attr('id', "CI" + aData.contextIssue.id);
         },
         drawCallback: function (settings) {
             var api = this.api();
             var rows = api.rows({ page: 'current' }).nodes();
             var last = null;
 
-            api.column(1, { page: 'current' }).data().each(function (group, i) {
+            api.column(2, { page: 'current' }).data().each(function (group, i) {
                 if (last !== group) {
                     debugger;
                     $(rows).eq(i).before(
-                        '<tr class="group"><td colspan="5" style="font-weight:700;">' + (group==1 ? "Internal" : "External") + '</td></tr>'
+                        '<tr class="group"><td colspan="5" style="font-weight:700;">' + group + '</td></tr>'
                     );
 
                     last = group;
@@ -71,26 +115,22 @@
         },
 
 
-        'rowCallback': function (nRow, aData, iDataIndex) {
-            // Get row ID
-            var rowId = aData.contextIssue.id;
-            // If row ID is in the list of selected row IDs
-            if ($.inArray(rowId, rows_selected) !== -1) {
-                $(row).find('input[type="checkbox"]').prop('checked', true);
-                $(row).addClass('selected');
-            }
-        },
         columnDefs: [
             {
+                //'targets': 0,
+                //'searchable': false,
+                //'orderable': false,
+                //"visible": true,
+                //'width': '1%',
+                //'className': 'dt-body-center',
+                //'render': function (data, type, full, meta) {
+                //    return "<input id=" + full.contextIssue.id + " name=" + full.contextIssue.id + "  type='checkbox'>";
+                //}
                 'targets': 0,
-                'searchable': false,
-                'orderable': false,
-                "visible": true,
-                'width': '1%',
-                'className': 'dt-body-center',
-                'render': function (data, type, full, meta) {
-                    return "<input id=" + full.contextIssue.id + " name=" + full.contextIssue.id + "  type='checkbox'>";
-                }
+                "class": 'details-control',
+                "orderable": false,
+                "data": null,
+                "defaultContent": ''
             },
          
             {
@@ -124,9 +164,11 @@
             },
             {
                 targets: 2,
+                "visible": false,
                 data: "organizationUnitName",
                 name: "organizationUnitFk.displayName"
             },
+          
             //{
             //    targets: 1,
             //    data: "issueCategoryIssueCategoryName",
@@ -138,7 +180,51 @@
 
     });
 
+    $('#ContextIssuesTable tbody').on('click', 'td.details-control', function () {
+        var tr = $(this).closest('tr');
+        var row = dataTable1.row(tr);
 
+        if (row.child.isShown()) {
+            row.child.hide();
+            tr.removeClass('shown');
+        }
+        else {
+            if (dataTable1.row('.shown').length) {
+                $('.details-control', dataTable1.row('.shown').node()).click();
+            }
+
+            row.child(format(row.data())).show();
+            tr.addClass('shown');
+
+        }
+    });
+
+    function format(rowData) {
+        debugger;
+        var id = rowData.contextIssue.id;
+        var div = $('<div/>')
+            .addClass('loading')
+            .text('Loading...');
+        $.ajax({
+            type: "POST",
+            url: abp.appPath + 'App/Risks/LinkedImpactModal',
+            dataType: "html",
+           // data: { RiskId: id},
+            async: false,
+            success: function (data) {
+                //debugger
+                div.html(data).removeClass('loading');
+                div.addClass('detaildata')
+                // record= data;
+
+
+            },
+            error: function (data) {
+
+            },
+        });
+        return div;
+    }
 
     $('#ContextIssuesTable tbody').on('click', 'tr.group', function () {
         var currentOrder = dataTable1.order()[0];
@@ -150,56 +236,380 @@
         }
     });
 
-    $('#ContextIssuesTable tbody').on('click', 'input[type="checkbox"]', function (e) {
+ 
+
+
+
+
+
+    var _$objectivesTable = $('#ObjectivesTable1');
+
+    var _objectivesService = abp.services.app.objectives;
+    var rows_selected1 = [];
+
+    var dataTable2 = _$objectivesTable.DataTable({
+        paging: true,
+        serverSide: true,
+        processing: true,
+
+        bFilter: false,
+        'order': [[2, 'asc']],
+        listAction: {
+            ajaxFunction: _objectivesService.getAll,
+            inputFilter: function () {
+                return {
+                    filter: $('#ObjectivesTableFilter').val(),
+                    descriptionFilter: $('#DescriptionFilterId').val(),
+                    isArchieveFilter: $('#IsArchieveFilterId').val(),
+                    scoreFilter: $('#ScoreFilterId').val(),
+                    minObjectivePeriodFilter: $('#MinObjectivePeriodFilterId').val(),
+                    maxObjectivePeriodFilter: $('#MaxObjectivePeriodFilterId').val(),
+                    //   minFromDateFilter: getDateFilter($('#MinFromDateFilterId')),
+                    //   maxFromDateFilter: getDateFilter($('#MaxFromDateFilterId')),
+                    //   minToDateFilter: getDateFilter($('#MinToDateFilterId')),
+                    //    maxToDateFilter: getDateFilter($('#MaxToDateFilterId')),
+                    isQuarterlyFilter: $('#IsQuarterlyFilterId').val(),
+                    minProgressFilter: $('#MinProgressFilterId').val(),
+                    maxProgressFilter: $('#MaxProgressFilterId').val(),
+                    isTeamFilter: $('#IsTeamFilterId').val(),
+                    objectiveLevelLevelNameFilter: $('#ObjectiveLevelLevelNameFilterId').val(),
+                    organizationUnitDisplayNameFilter: $('#OrganizationUnitDisplayNameFilterId').val(),
+                    userNameFilter: $('#UserNameFilterId').val()
+                };
+            }
+        },
+        "fnCreatedRow": function (nRow, aData, iDataIndex) {
+            $(nRow).attr('id', "Ob" + aData.objective.id);
+        },
+        drawCallback: function (settings) {
+            var api = this.api();
+            var rows = api.rows({ page: 'current' }).nodes();
+            var last = null;
+
+            api.column(2, { page: 'current' }).data().each(function (group, i) {
+                if (last !== group) {
+
+                    $(rows).eq(i).before(
+                        '<tr class="group"><td colspan="5" style="font-weight:700;">' + group + '</td></tr>'
+                    );
+
+                    last = group;
+                }
+            });
+        },
+
+
+        'rowCallback': function (nRow, aData, iDataIndex) {
+            // Get row ID
+            var rowId = aData.objective.id;
+            // If row ID is in the list of selected row IDs
+            if ($.inArray(rowId, rows_selected1) !== -1) {
+                $(row).find('input[type="checkbox"]').prop('checked', true);
+                $(row).addClass('selected');
+            }
+        },
+
+        //rowGroup: {
+        //    // Uses the 'row group' plugin
+        //    dataSrc: "objectiveLevelLevelName",
+        //    startRender: function (rows, group) {
+        //        var collapsed = !!collapsedGroups[group];
+
+        //        rows.nodes().each(function (r) {
+        //            r.style.display = 'none';
+        //            if (collapsed) {
+        //                r.style.display = '';
+        //            }
+        //        });
+
+        //        // Add category name to the <tr>. NOTE: Hardcoded colspan
+        //        return $('<tr/>')
+        //            .append('<td colspan="8">' + group + ' (' + rows.count() + ')</td>')
+        //            .attr('data-name', group)
+        //            .toggleClass('collapsed', collapsed);
+        //    }
+        //},
+        columnDefs: [
+
+
+            {
+                'targets': 0,
+                'searchable': false,
+                'orderable': false,
+                "visible": true,
+                'width': '1%',
+                'className': 'dt-body-center',
+                'render': function (data, type, full, meta) {
+                    return "<input id=" + full.objective.id + " name=" + full.objective.id + "  type='checkbox'>";
+                }
+
+                // 'targets': 0,
+
+                //'render': function (data, type, row, meta) {
+                //    if (type === 'display') {
+                //        data = '<div class="checkbox"><input type="checkbox" class="dt-checkboxes"><label></label></div>';
+                //    }
+
+                //    return data;
+                //},
+                //'checkboxes': {
+                //    'selectRow': true,
+                //    'selectAllRender': '<div class="checkbox"><input type="checkbox" class="dt-checkboxes"><label></label></div>'
+                //}
+            },
+
+
+            {
+                targets: 1,
+                data: "objective.description",
+                name: "description"
+            },
+            {
+                targets: 2,
+                data: "objectiveLevelLevelName",
+                name: "objectiveLevelFk.levelName"
+            },
+            {
+                targets: 3,
+                data: "organizationUnitDisplayName",
+                name: "OrganizationUnitDisplayName"
+
+
+            },
+            {
+                targets: 4,
+                data: "",
+                render: function (userName2, type, row, meta) {
+                    var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.objective.userId;
+                    var html = '<a href="#" class="btn-m-s"><img src = "' + profilePicture + '"}" class="profile-image-sm rounded-circle">  </a >';
+                    if (row.tblTeamId.length > 0) {
+                        for (i = 0; i < row.tblTeamId.length; i++) {
+                            var profilePicture1 = "/Profile/GetProfilePictureByUser?userId=" + row.tblTeamId[i];
+                            html += '<a href="#" class="btn-m-s"><img src = "' + profilePicture1 + '"}" class="profile-image-sm rounded-circle">  </a >';
+                        }
+                    }
+                    `<div class="fs-sm d-flex align-items-center flex-row-reverse">
+                                ${html}
+                         </div>`
+                    //var $container = $("<span/>");
+                    //var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.objective.userId;
+
+                    // if (profilePicture) {
+                    //     var $link = $("<a/>").attr("href", profilePicture).attr("target", "_blank");
+                    //     var $img = $("<img/>")
+                    //         .addClass("profile-image-sm rounded-circle")
+                    //         .attr("src", profilePicture);
+
+                    //     $link.append($img);
+                    //     $container.append($link);
+                    // }
+
+                    // $container.append(userName2);
+                    return html;
+                }
+            },
+
+            //{
+            //    targets: 5,
+            //    data: "objective.progress",
+            //    name: "progress",
+            //    render: function (progress) {
+            //        if (progress) {
+            //            return "<small class='mb-1 d-block'>Completion with: " + progress + "%</small><div class='progress progress-sm'><div class='progress-bar' role='progressbar' style='width:" + progress + "%;' aria-valuenow='" + progress + "' aria-valuemin='0' aria-valuemax='100'></div></div>";
+            //            //   return Status + " %";
+            //        }
+
+            //        return "<small class='mb-1 d-block'>Completion with: 0%</small><div class='progress progress-xs' data-progressbar-value='0'><div class='progress-bar'></div></div>";
+            //    }
+            //},
+
+
+        ]
+    });
+
+
+
+    $('#ObjectivesTable1 tbody').on('click', 'tr.group', function () {
+        var currentOrder = dataTable2.order()[0];
+        if (currentOrder[0] === groupColumn && currentOrder[1] === 'asc') {
+            dataTable2.order([groupColumn, 'desc']).draw();
+        }
+        else {
+            dataTable2.order([groupColumn, 'asc']).draw();
+        }
+    });
+
+    $('#ObjectivesTable1 tbody').on('click', 'input[type="checkbox"]', function (e) {
         debugger;
         var $row = $(this).closest('tr');
         // Get row data
-        var data = dataTable1.row($row).data();
+        var data = dataTable2.row($row).data();
 
         // Get row ID
-        var rowId = data.contextIssue.id;
+        var rowId = data.objective.id;
 
         // Determine whether row ID is in the list of selected row IDs
-        var index = $.inArray(rowId, rows_selected);
+        var index = $.inArray(rowId, rows_selected1);
 
         // If checkbox is checked and row ID is not in list of selected row IDs
         if (this.checked && index === -1) {
-            rows_selected.push(rowId);
+            rows_selected1.push(rowId);
 
             // Otherwise, if checkbox is not checked and row ID is in list of selected row IDs
         }
         else if (!this.checked && index !== -1) {
-            rows_selected.splice(index, 1);
+            rows_selected1.splice(index, 1);
         }
         else if (this.checked && index >= 0) {
-            rows_selected.splice(index, 1);
+            rows_selected1.splice(index, 1);
             $row.attr("checked", false);
         }
+        var ImpactId = ($("#lnkIss").val() == undefined ? null : $("#lnkIss").val().split(','));
+
         if (this.checked) {
             $row.addClass('selected');
-            var IdsObj = rows_selected;
-            $("#lnkobj").val("");
-            $("#lnkobj").val(rows_selected);
-          
+            var IdsObj1 = rows_selected1;
+            $("#lnkobj1").val("");
+            $("#lnkobj1").val(rows_selected1);
+       //     alert($("#lnkobj").val())
+            $.ajax({
+                type: "POST",
+                url: abp.appPath + 'App/Risks/LinkedObjective',
+                dataType: "html",
+                data: { IsSelected: true, ObjectiveId: IdsObj1, ImpactId: ImpactId },
+                async: false,
+                success: function (data) {
+                    debugger
+                    abp.ui.clearBusy();
+
+                    $(".RiskActivity").html("");
+                    $(".RiskActivity").html(data);
+
+                    $('#kt_repeater_1').repeater({
+                        initEmpty: false,
+
+                        defaultValues: {
+                            'text-input': 'foo'
+                        },
+
+                        show: function () {
+                            debugger;
+                            $(this).find("div[id='ion'").hide();
+
+                            var repeaterItems = $('span[id="increment"]').length;
+                            $(this).find("span[id='increment'").text(repeaterItems);
+                            $(this).find("div")[5].innerHTML = "";
+                            $(this).find("div")[6].innerHTML = "";
+                            var el = $(this).prev().find(".R").children().children("input").attr("id");
+                            el = parseInt(el.slice(-1));
+                            // $(this).find("div")[8].innerHTML = "";
+                            //            if ($("#id").val() != undefined)
+                            //{
+                            $(this).find("input[id='customRadio11'").attr('id', "customRadio1" + (el + 1));
+                            $(this).find("label[for='customRadio11'").attr('for', "customRadio1" + (el + 1));
+                            $(this).find("input[id='customRadio21'").attr('id', "customRadio2" + (el + 1));
+                            $(this).find("label[for='customRadio21'").attr('for', "customRadio2" + (el + 1));
+                            if ($(this).find("a")[0].length != 0) {
+                                var id = $(this).find("a")[0].id;
+                                $(this).find("a[id='" + id + "'").attr('id', "");
+                            }
+                            $(this).slideDown();
+                        },
+
+                        hide: function (deleteElement) {
+                            var params = [this];
+                            debugger;
+                            var id = $(this).find("a")[0].id;
+                            if (id != "") {
+                                abp.message.confirm(
+                                    '',
+                                    app.localize('AreYouSure'),
+                                    function (isConfirmed) {
+                                        if (isConfirmed) {
+                                            _riskActivitiesService.delete({
+                                                id: id
+                                            }).done(function () {
+                                                $(this).slideUp(deleteElement);
+                                                abp.notify.success(app.localize('SuccessfullyDeleted'));
+                                                var repeaterItems = $(".repeat").find('span[id="increment"]').length;
+
+                                                for (let i = 0; i < repeaterItems; i++) {
+                                                    if ((parseInt(this.innerText) - 1) == i) {
+                                                        //   $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
+
+                                                    }
+                                                    else if ((parseInt(this.innerText) - 1) < i) {
+                                                        $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+                                                        $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
+
+                                                    }
+                                                    else {
+                                                        $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+                                                        $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i + 1);
+
+                                                    }
+                                                    // $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+                                                }
+
+                                            });
+                                        }
+                                    }
+                                );
+                            }
+                            else {
+                                $(this).slideUp(deleteElement);
+                                var repeaterItems = $(".repeat").find('span[id="increment"]').length;
+
+                                for (let i = 0; i < repeaterItems; i++) {
+                                    if ((parseInt(this.innerText) - 1) == i) {
+                                        //   $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
+
+                                    }
+                                    else if ((parseInt(this.innerText) - 1) < i) {
+                                        $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+                                        $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
+
+                                    }
+                                    else {
+                                        $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+                                        $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i + 1);
+
+                                    }
+                                    // $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+                                }
+
+                            }
+
+                        }
+                    });
+
+
+                },
+                error: function (data) {
+
+                },
+            });
+
 
         } else {
             $row.removeClass('selected');
-            var IdsObj = rows_selected;
-            $("#lnkobj").val("");
-            $("#lnkobj").val(rows_selected);
+            var IdsObj1 = rows_selected1;
+            $("#lnkobj1").val("");
+            $("#lnkobj1").val(rows_selected1);
+      //      alert($("#lnkobj").val())
 
             $.ajax({
                 type: "POST",
                 url: abp.appPath + 'App/ObjectiveS/LinkedObjective',
                 dataType: "html",
-                data: { IsSelected: true, ObjectiveId: IdsObj },
+                data: { IsSelected: true, ObjectiveId: IdsObj1, ImpactId: ImpactId },
                 async: false,
                 success: function (data) {
                     //debugger
                     abp.ui.clearBusy();
 
-                    $("#linkedObj").html("");
-                    $("#linkedObj").html(data);
+                    $(".RiskActivity").html("");
+                    $(".RiskActivity").html(data);
                     // record= data;
 
 
@@ -213,22 +623,22 @@
         //populate Destination grid
         //  InventoryStockDestination(rows_selected)
         // Update state of "Select all" control
-        updateDataTableSelectAllCtrl(dataTable1);
+        updateDataTableSelectAllCtrl2(dataTable2);
 
         // Prevent click event from propagating to parent
         e.stopPropagation();
     });
     // Handle click on table cells with checkboxes
-    $('#ContextIssuesTable').on('click', 'tbody td, thead th:first-child', function (e) {
+    $('#ObjectivesTable1').on('click', 'tbody td, thead th:first-child', function (e) {
         $(this).parent().find('input[type="checkbox"]').trigger('click');
     });
 
     // Handle click on "Select all" control
     $('thead input[name="select_all"]', dataTable1.table().container()).on('click', function (e) {
         if (this.checked) {
-            $('#ContextIssuesTable tbody input[type="checkbox"]:not(:checked)').trigger('click');
+            $('#ObjectivesTable1 tbody input[type="checkbox"]:not(:checked)').trigger('click');
         } else {
-            $('#ContextIssuesTable tbody input[type="checkbox"]:checked').trigger('click');
+            $('#ObjectivesTable1 tbody input[type="checkbox"]:checked').trigger('click');
         }
 
         // Prevent click event from propagating to parent
@@ -236,9 +646,9 @@
     });
 
     // Handle table draw event
-    dataTable1.on('draw', function () {
+    dataTable2.on('draw', function () {
         // Update state of "Select all" control
-        updateDataTableSelectAllCtrl(dataTable1);
+        updateDataTableSelectAllCtrl2(dataTable2);
     });
 
 
@@ -250,7 +660,7 @@
 
     // Updates "Select all" control in a data table
 
-    function updateDataTableSelectAllCtrl(table) {
+    function updateDataTableSelectAllCtrl2(table) {
         var $table = table.table().node();
         var $chkbox_all = $('tbody input[type="checkbox"]', $table);
         var $chkbox_checked = $('tbody input[type="checkbox"]:checked', $table);
@@ -278,7 +688,10 @@
             }
         }
     }
+
+
 </script>
+
 
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
 
