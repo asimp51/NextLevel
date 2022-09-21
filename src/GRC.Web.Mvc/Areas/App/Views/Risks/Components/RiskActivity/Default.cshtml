@@ -4,6 +4,8 @@
 @using Abp.Extensions
 @using System.Globalization
 @using GRC.Web.Areas.App.Views.Shared.Components.RiskRegister
+@using GRC.Web.Areas.App.Views.Shared.Components.AppTodo
+
 @using GRC.Common.Dtos
 @model RiskActivityViewModel
 @{
@@ -28,6 +30,7 @@
                     <th>@L("BaseRiskRatingName")</th>
                     <th>@L("ResidualRiskRatingName")</th>
                     <th>@L("Trend")</th>
+                    <th>@L("OpenTask")</th>
 
                 </tr>
             </thead>
@@ -70,6 +73,12 @@
                                 <i class="fal fa-arrow-alt-right"></i>
                             }
                         </td>
+                        <td>
+                           
+                                @await Component.InvokeAsync(typeof(AppTodoViewComponent), new { Hazard = @Model.RiskActivities[j].RiskHazards, IsRisk = true })
+
+                           
+                        </td>
 
                     </tr>
                     i = i + 1;
@@ -84,7 +93,6 @@
     }
 
 
-
 }
 
 else if (IsTree)
@@ -92,66 +100,66 @@ else if (IsTree)
     @using GRC.Web.Areas.App.Models.Common.Modals
     @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel((L(""))))
 
-<div class="modal-body">
-    <div id="controlTree"></div>
-    <style>
+    <div class="modal-body">
+        <div id="controlTree"></div>
+        <style>
 
-        /* .node circle {
-            fill: #fff;
-            stroke: steelblue;
-            stroke-width: 3px;
-        }
-
-        .node text {
-            font: 12px sans-serif;
-        }
-
-        .link {
-            fill: none;
-            stroke: #ccc;
-            stroke-width: 2px;
-        }
-
-        .container {
-            overflow: auto;
-        }
-
-        div.tooltip {
-            position: absolute;
-            text-align: center;
-            width: 100px;
-            height: 10px;
-            padding: 8px;
-            font: 10px sans-serif;
-            background: #ffff99;
-            border: solid 1px #aaa;
-            border-radius: 8px;
-            pointer-events: none;
-        }*/
-
-        .node {
-            cursor: pointer;
-        }
-
-            .node circle {
+                /* .node circle {
                 fill: #fff;
                 stroke: steelblue;
-                stroke-width: 1.5px;
+                stroke-width: 3px;
             }
 
             .node text {
-                font: 10px sans-serif;
+                font: 12px sans-serif;
             }
 
-        .link {
-            fill: none;
-            stroke: #ccc;
-            stroke-width: 1.5px;
-        }
-    </style>
+            .link {
+                fill: none;
+                stroke: #ccc;
+                stroke-width: 2px;
+            }
+
+            .container {
+                overflow: auto;
+            }
+
+            div.tooltip {
+                position: absolute;
+                text-align: center;
+                width: 100px;
+                height: 10px;
+                padding: 8px;
+                font: 10px sans-serif;
+                background: #ffff99;
+                border: solid 1px #aaa;
+                border-radius: 8px;
+                pointer-events: none;
+            }*/
+
+                .node {
+                    cursor: pointer;
+                }
+
+                    .node circle {
+                        fill: #fff;
+                        stroke: steelblue;
+                        stroke-width: 1.5px;
+                    }
+
+                    .node text {
+                        font: 10px sans-serif;
+                    }
+
+                .link {
+                    fill: none;
+                    stroke: #ccc;
+                    stroke-width: 1.5px;
+                }
+        </style>
 
 
-    <script>
+        <script>
 
 
         var margin = { top: 20, right: 120, bottom: 20, left: 120 },
@@ -822,11 +830,11 @@ else if (IsTree)
         });
     }*@
 
-    </script>
-</div>
+        </script>
+    </div>
 
     @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
-   
+
 }
 
 else if (IsContext)
@@ -904,13 +912,13 @@ else if (IsContext)
 
         </div>
 
-        @*<div class="row">
+        <div class="row">
             <div class="col-lg-4">
                 <div data-repeater-create="" class="deletebutton btn btn-sm btn-primary">
                     <i class="la la-plus"></i>Add another activity
                 </div>
             </div>
-        </div>*@
+        </div>
 
     </div>
 }

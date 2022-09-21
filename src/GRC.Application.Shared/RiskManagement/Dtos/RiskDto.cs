@@ -12,6 +12,7 @@ namespace GRC.RiskManagement.Dtos
 		public  string RiskCode { get; set; }
 
 		public string Description { get; set; }
+		public  DateTime? NextRiskDate { get; set; }
 
 		public int? RiskType { get; set; }
 
@@ -20,6 +21,7 @@ namespace GRC.RiskManagement.Dtos
 		public DateTime? DueDate { get; set; }
 		public int? Progress { get; set; }
 
+		public long? ApprovalId { get; set; }
 
 		public long? OrganizationUnitId { get; set; }
 		public OrganizationUnitDto OrganizationUnitFk { get; set; }

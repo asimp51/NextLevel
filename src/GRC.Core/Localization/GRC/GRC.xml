@@ -772,8 +772,11 @@
     <text name="ActivityType">Activity Type</text>
     <text name="R">R</text>
     <text name="I">I</text>
+    <text name="Communication">Communication</text>
+    <text name="RiskCorrelation">Risk Correlations</text>
+
     <text name="AdditionalInformation">Define Risk Context / Reasonable Worst Case Scenario</text>
-    <text name="AdditionalInformationDescription">When you identify 'a risk' with varying event sizes and varying consequesnces,you still need a consequence rating. Do you take an average impact, the most likely case impact , or the worse imaginable impact? Or do you see each impact case as a separate risk? </text>
+    <text name="AdditionalInformationDescription">By analyzing the reasonable worst case you will move the assessment from confusion to clarity - It will also help you with decision making. </text>
 
     <text name="SendAndNotify">Send and Notify</text>
 
@@ -974,9 +977,11 @@
     <text name="TotalActivities">Total Activities</text>
     <text name="TotalHazards">Total Risks</text>
     <text name="Controls">Controls</text>
+    <text name="OpenTask">Open Task(s)</text>
+
     <text name="Gotomeeting">Go to meeting</text>
 
-    <text name="MitigationControls">Mitigation Controls</text>
+    <text name="MitigationControls">Mitigation Controls / Risk Response</text>
 
     <text name="MatrixGrid">Matrix Grid</text>
 
@@ -1028,7 +1033,7 @@
     <text name="RiskHazard">Risk hazard</text>
     <text name="GRC.RiskManagement.RiskHazard">RiskHazard</text>
     <text name="IsLegelConcern">Is there a legel concern</text>
-    <text name="ExistingControls">Existing controls</text>
+    <text name="ExistingControls">Existing Controls</text>
     <text name="BaseRiskRatingName">Base risk rating</text>
     <text name="BaseRiskRatingColor">Base risk rating color</text>
     <text name="BaseRiskMatrixToolId">Base risk matrix tool id</text>
@@ -1100,7 +1105,7 @@
     <text name="ByDocTypeCount">Document Type Count Chart (Document Management)</text>
 
     <text name="GRC.RiskManagement.Risk">Risk</text>
-    <text name="RiskType">Risk type</text>
+    <text name="RiskType">Risk Type</text>
     <text name="RiskScope">Risk scope</text>
     <text name="RisksHeaderInfo">Risks header info</text>
     <text name="CreateNewRisk">Create new risk assessment</text>

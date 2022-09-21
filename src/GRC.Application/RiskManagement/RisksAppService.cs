@@ -21,6 +21,7 @@ using GRC.StoreProcedure;
 using Microsoft.Data.SqlClient;
 using GRC.OrganizationContext;
 using GRC.OrganizationContext.Dtos;
+using GRC.Authorization.Users;
 
 namespace GRC.RiskManagement
 {
@@ -35,10 +36,12 @@ namespace GRC.RiskManagement
 		 private readonly IRepository<OrganizationUnit,long> _lookup_organizationUnitRepository;
 		private readonly IRepository<IssueType, int> _lookup_issueTypeRepository;
 		private readonly IRepository<IssueCategory, int> _lookup_issueCategoryRepository;
+		private readonly IRepository<User, long> _lookup_userRepository;
 
-		public RisksAppService(IRepository<IssueCategory, int> lookup_issueCategoryRepository,IRepository<IssueType, int> lookup_issueTypeRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<RiskActivity> riskActivityRepository,IRepository<Risk> riskRepository, IRisksExcelExporter risksExcelExporter , IRepository<OrganizationUnit, long> lookup_organizationUnitRepository) 
+		public RisksAppService(IRepository<User, long> lookup_userRepository,IRepository<IssueCategory, int> lookup_issueCategoryRepository,IRepository<IssueType, int> lookup_issueTypeRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<RiskActivity> riskActivityRepository,IRepository<Risk> riskRepository, IRisksExcelExporter risksExcelExporter , IRepository<OrganizationUnit, long> lookup_organizationUnitRepository) 
 		  {
 			_riskRepository = riskRepository;
+			_lookup_userRepository = lookup_userRepository;
 			_risksExcelExporter = risksExcelExporter;
 			_lookup_organizationUnitRepository = lookup_organizationUnitRepository;
 			_riskActivityRepository = riskActivityRepository;
@@ -51,8 +54,10 @@ namespace GRC.RiskManagement
          {
 			
 			var filteredRisks = _riskRepository.GetAll()
-						.Include( e => e.OrganizationUnitFk).Include(e=>e.RiskActivities)
-						.ThenInclude(e => e.RiskHazards)
+						.Include( e => e.OrganizationUnitFk)
+						.Include(e => e.UserFk)
+						.Include(e=>e.RiskActivities)
+			             .ThenInclude(e => e.RiskHazards)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Title.Contains(input.Filter) || e.Description.Contains(input.Filter))
 						.WhereIf(!string.IsNullOrWhiteSpace(input.TitleFilter),  e => e.Title == input.TitleFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter),  e => e.Description == input.DescriptionFilter)
@@ -60,8 +65,8 @@ namespace GRC.RiskManagement
 						.WhereIf(input.MaxRiskTypeFilter != null, e => e.RiskType <= input.MaxRiskTypeFilter)
 						.WhereIf(input.MinRiskScopeFilter != null, e => e.RiskScope >= input.MinRiskScopeFilter)
 						.WhereIf(input.MaxRiskScopeFilter != null, e => e.RiskScope <= input.MaxRiskScopeFilter)
-						.WhereIf(input.MinDueDateFilter != null, e => e.DueDate >= input.MinDueDateFilter)
-						.WhereIf(input.MaxDueDateFilter != null, e => e.DueDate <= input.MaxDueDateFilter)
+						.WhereIf(input.MinDueDateFilter != null, e => e.NextRiskDate >= input.MinDueDateFilter)
+						.WhereIf(input.MaxDueDateFilter != null, e => e.NextRiskDate <= input.MaxDueDateFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter);
 
 			var pagedAndFilteredRisks = filteredRisks
@@ -71,8 +76,11 @@ namespace GRC.RiskManagement
 			var risks = from o in pagedAndFilteredRisks
                          join o1 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o1.Id into j1
                          from s1 in j1.DefaultIfEmpty()
-                         
-                         select new GetRiskForViewDto() {
+
+						join o2 in _lookup_userRepository.GetAll() on o.ApprovalId equals o2.Id into j2
+						from s2 in j2.DefaultIfEmpty()
+
+						select new GetRiskForViewDto() {
 							Risk = new RiskDto
 							{
 								RiskCode=o.RiskCode,
@@ -82,11 +90,15 @@ namespace GRC.RiskManagement
                                 RiskScope = o.RiskScope,
                                 DueDate = o.DueDate,
                                 Id = o.Id,
-								CreationTime=o.CreationTime
+								CreationTime=o.CreationTime,
+								ApprovalId=o.ApprovalId,
+								NextRiskDate=o.NextRiskDate
 								//RiskActivities=o.RiskActivities,
 								
 							},
-                         	OrganizationUnitDisplayName = s1 == null || s1.DisplayName == null ? "" : s1.DisplayName.ToString()
+							UserName = s2 == null || s2.FullName == null ? "" : s2.FullName.ToString(),
+
+							OrganizationUnitDisplayName = s1 == null || s1.DisplayName == null ? "" : s1.DisplayName.ToString()
 						};
 
             var totalCount = await filteredRisks.CountAsync();

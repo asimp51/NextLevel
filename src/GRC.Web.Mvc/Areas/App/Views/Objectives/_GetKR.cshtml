@@ -45,7 +45,7 @@
                     </div>*@
                 <div class="panel-container show" role="content" id="chatpanel">
 
-                    @await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = @MasterRecordId, ModuleId = 2 })
+                    @await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = @MasterRecordId, ModuleId = GRC.Status.ModuleStatusNames.ChatModuleName.Objective })
 
 
                 </div>

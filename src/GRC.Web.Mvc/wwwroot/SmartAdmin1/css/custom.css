@@ -189,11 +189,11 @@
 .custom-radio .custom-control-input:checked ~ .custom-control-label::after {
     background-image: inherit !important;
     left: -11px;
-    top: 7px;
-    width: 10px;
-    height: 20px;
+    top: 8px;
+    width: 8px;
+    height: 19px;
     border: solid white;
-    border-width: 0 3px 3px 0;
+    border-width: 0 2px 2px 0;
     -webkit-transform: rotate(45deg);
     -ms-transform: rotate(45deg);
     transform: rotate(45deg);

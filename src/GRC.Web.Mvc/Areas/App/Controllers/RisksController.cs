@@ -63,15 +63,16 @@ namespace GRC.Web.Areas.App.Controllers
 				getRiskForEditOutput.Risk.DueDate = DateTime.Now;
 				}
 
-				var viewModel = new CreateOrEditRiskViewModel()
-				{
-					Risk = getRiskForEditOutput.Risk,
-					OrganizationUnitDisplayName = getRiskForEditOutput.OrganizationUnitDisplayName,
-					RiskOrganizationUnitList = await _risksAppService.GetAllOrganizationUnitForTableDropdown(),
-                    ContextIssueIssueTypeList = await _risksAppService.GetAllIssueTypeForTableDropdown(),
-                    ContextIssueIssueCategoryList = await _risksAppService.GetAllIssueCategoryForTableDropdown(),
-                    RiskMatrixList = await _riskHazardsAppService.GetAllMatrixDropdown()
-                 };
+            var viewModel = new CreateOrEditRiskViewModel()
+            {
+                Risk = getRiskForEditOutput.Risk,
+                OrganizationUnitDisplayName = getRiskForEditOutput.OrganizationUnitDisplayName,
+                RiskOrganizationUnitList = await _risksAppService.GetAllOrganizationUnitForTableDropdown(),
+                ContextIssueIssueTypeList = await _risksAppService.GetAllIssueTypeForTableDropdown(),
+                ContextIssueIssueCategoryList = await _risksAppService.GetAllIssueCategoryForTableDropdown(),
+                RiskMatrixList = await _riskHazardsAppService.GetAllMatrixDropdown(),
+                RiskOwner = await _risksAppService.UserListWithDepartment()
+                };
 
 				return View(viewModel);
 			}

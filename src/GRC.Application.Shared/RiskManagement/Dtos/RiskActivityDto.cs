@@ -16,6 +16,8 @@ namespace GRC.RiskManagement.Dtos
 
 
 		 public int? RiskId { get; set; }
+		public int? TaskCount { get; set; }
+
 
 		public List<RiskHazardDto> RiskHazards { get; set; }
 

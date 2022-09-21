@@ -17,6 +17,7 @@ using GRC.Authorization;
 using Abp.Extensions;
 using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
+using GRC.MRM;
 
 namespace GRC.RiskManagement
 {
@@ -25,14 +26,17 @@ namespace GRC.RiskManagement
 		 private readonly IRepository<RiskActivity> _riskActivityRepository;
 		 private readonly IRiskActivitiesExcelExporter _riskActivitiesExcelExporter;
 		 private readonly IRepository<Risk,int> _lookup_riskRepository;
-		 
+		private readonly IRepository<RiskHazard> _riskHazardRepository;
+		private readonly IRepository<Todolist> _todolistRepository;
 
-		  public RiskActivitiesAppService(IRepository<RiskActivity> riskActivityRepository, IRiskActivitiesExcelExporter riskActivitiesExcelExporter , IRepository<Risk, int> lookup_riskRepository) 
+
+		public RiskActivitiesAppService(IRepository<Todolist> todolistRepository,IRepository<RiskHazard> riskHazardRepository,IRepository<RiskActivity> riskActivityRepository, IRiskActivitiesExcelExporter riskActivitiesExcelExporter , IRepository<Risk, int> lookup_riskRepository) 
 		  {
 			_riskActivityRepository = riskActivityRepository;
 			_riskActivitiesExcelExporter = riskActivitiesExcelExporter;
 			_lookup_riskRepository = lookup_riskRepository;
-		
+			_riskHazardRepository = riskHazardRepository;
+			_todolistRepository = todolistRepository;
 		  }
 
 		 public async Task<PagedResultDto<GetRiskActivityForViewDto>> GetAll(GetAllRiskActivitiesInput input)
@@ -92,11 +96,10 @@ namespace GRC.RiskManagement
 		public async Task<GetRiskActivityForViewDto> GetRiskActivity(int? id)
 		{
 			var filteredRiskActivities = _riskActivityRepository.GetAll()
-				.Include(e => e.RiskFk)
 				.Include(e => e.RiskHazards)
-						.Where(e => e.RiskId == id);
+                .Where(e => e.RiskId == id);
 
-		
+
 			var output = new GetRiskActivityForViewDto { RiskActivities = ObjectMapper.Map<List<RiskActivityDto>>(filteredRiskActivities)};
 			return output;
 		}

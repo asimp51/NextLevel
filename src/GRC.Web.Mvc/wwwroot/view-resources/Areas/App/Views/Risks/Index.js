@@ -21,7 +21,7 @@
             viewUrl: abp.appPath + 'App/Risks/GetReport',
             modalClass: 'ViewRiskModal'
         });
-        var _viewTreeModal = new app.ModalManager({
+        var _viewTreeModal = new app.XLModalManager({
             viewUrl: abp.appPath + 'App/Risks/GetRiskAssessment',
             modalClass: 'ViewTreeModal'
         });
@@ -159,7 +159,7 @@
 
                 {
                     // width: 120,
-                    targets: 5,
+                    targets: 8,
                     data: null,
                     orderable: false,
                     autoWidth: false,
@@ -200,7 +200,7 @@
                                 iconStyle: "fas fa-print pr-2"
                             },
                             {
-                                text: app.localize('TreeView'),
+                                text: app.localize('RiskCorrelation'),
                                 action: function (data) {
                                     _viewTreeModal.open({ RiskId: data.record.risk.id, IsTree: true });
 
@@ -246,41 +246,89 @@
                 //	 data: "risk.description",
                 //	 name: "description"   
                 //},
-                //{
-                //	targets: 3,
-                //	 data: "risk.riskType",
-                //	 name: "riskType"   
-                //},
-                //{
-                //	targets: 4,
-                //	 data: "risk.riskScope",
-                //	 name: "riskScope"   
-                //},
-                //{
-                //	targets: 5,
-                //	 data: "risk.dueDate",
-                //	 name: "dueDate" ,
-                //render: function (dueDate) {
-                //	if (dueDate) {
-                //		return moment(dueDate).format('L');
-                //	}
-                //	return "";
-                //}
-
-                //},
                 {
                     targets: 3,
+                    data: "risk.riskType",
+                    name: "riskType",
+                    render: (data, type, row, meta) => {
+                        var Category = {
+                            1:
+                            {
+                                'title': 'Oprational Risk',
+                                'class': 'badge-warning'
+                            },
+                            2:
+                            {
+                                'title': 'Departmental Risk',
+                                'class': 'badge-success'
+                            },
+                            3:
+                            {
+                                'title': 'Enterprise Risk',
+                                'class': 'badge-warning'
+                            },
+
+
+                        };
+                        if (typeof Category[data] === 'undefined') {
+                            return data;
+                        }
+                        return '<span>' + Category[data].title + '</span>';
+
+
+                    }
+
+                },
+                {
+                    targets: 4,
+                    data: "userName",
+                    name: "userFk.name",
+                    render: function (userName, type, row, meta) {
+                        var $container = $("<span/>");
+                        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.risk.approvalId;
+
+                        if (profilePicture) {
+                            var $link = $("<a/>").attr("href", profilePicture).attr("target", "_blank");
+                            var $img = $("<img/>")
+                                .addClass("profile-image-sm rounded-circle")
+                                .attr("src", profilePicture);
+
+                            $link.append($img);
+                            $container.append($link);
+                        }
+
+                        $container.append(userName);
+                        return $container[0].outerHTML;
+                    }
+
+                },
+
+
+                {
+                    targets: 5,
                     data: "organizationUnitDisplayName",
                     name: "organizationUnitFk.displayName"
                 },
                 {
-                    targets: 4,
+                    targets: 6,
                     data: "risk.creationTime",
                     name: "creationTime",
                     render: function (creationTime) {
                         return moment(creationTime).format('L');
                     }
-                }
+                },
+                {
+                    targets: 7,
+                    data: "risk.nextRiskDate",
+                    name: "nextRiskDate",
+                    render: function (dueDate) {
+                        if (dueDate) {
+                            return moment(dueDate).format('L');
+                        }
+                        return "";
+                    }
+
+                },
             ]
         });
 

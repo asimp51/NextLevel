@@ -455,6 +455,17 @@ namespace GRC.MRM
 			return data;
 
 		}
+
+		public async Task<int?> TodoCountbyHazard(int Id)
+		{
+			var count = (from t in _todolistRepository.GetAll()
+						 where t.MasterRecordId == Id && t.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Risk
+						 && t.Status==4
+						 select t).Count();
+
+			return count;
+
+		}
 		public async Task<dynamic> TodoUserStatus()
 		{
 			var parameters = new SqlParameter[] {

@@ -60,6 +60,7 @@ namespace GRC.Status
         Incident = 7,
         InternalAuditPlan = 8,
         Risk=9,
+        ParentRisk = 11,
         Task = 10,
 
 

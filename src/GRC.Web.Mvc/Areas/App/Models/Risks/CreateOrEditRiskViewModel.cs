@@ -11,9 +11,10 @@ namespace GRC.Web.Areas.App.Models.Risks
        public CreateOrEditRiskDto Risk { get; set; }
 
 	   		public string OrganizationUnitDisplayName { get; set;}
+        public List<dynamic> RiskOwner { get; set; }
 
 
-       public List<RiskOrganizationUnitLookupTableDto> RiskOrganizationUnitList { get; set;}
+        public List<RiskOrganizationUnitLookupTableDto> RiskOrganizationUnitList { get; set;}
         public List<ContextIssueIssueCategoryLookupTableDto> ContextIssueIssueCategoryList { get; set; }
 
         public List<ContextIssueIssueTypeLookupTableDto> ContextIssueIssueTypeList { get; set; }

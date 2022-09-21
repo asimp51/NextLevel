@@ -3,139 +3,152 @@
 @using Abp.Configuration
 @using Abp.Extensions
 @using GRC.MRM.Dtos
-@model IEnumerable<GetTodolistForViewDto>
+@model List<GetTodolistForViewDto>
 @{
-    int taskid = ViewBag.TaskId;
+    int? taskid = ViewBag.TaskId;
+    bool IsRisk = ViewBag.IsRisk;
+    int? Count = ViewBag.Count;
+
 }
-
-    <h5 class="todo-group-title task@(taskid)"><i class="fa fa-exclamation"></i> @L("Tasks") <span class="badge badge-pill badge-danger fw-400 l-h-n num-of-tasksi_@(taskid)">
-    @Model.Where(c => c.Todolist.IsCompleted == false).Count()
-</span></h5>
-    <ul id="sortablei_@(taskid)" class="todo ui-sortable">
-        @if (Model.Count() > 0)
+@if (IsRisk)
+{
+<span class="badge badge-pill badge-danger fw-400 l-h-n">@Count </span>
+        }
+        else
         {
-            @foreach (var itm in Model)
-            {
-                if (!itm.Todolist.IsCompleted)
-                {
-        <li>
-            <span class="handle ui-sortable-handle">
-                <label class="checkbox">
-                    <input type="checkbox" id="@itm.Todolist.Id" name="checkbox-inline">
-                    <i></i>
-                </label>
+        <h5 class="todo-group-title task@(taskid)">
+            <i class="fa fa-exclamation"></i> @L("Tasks") <span class="badge badge-pill badge-danger fw-400 l-h-n num-of-tasksi_@(taskid)">
+                @Model.Where(c => c.Todolist.IsCompleted == false).Count()
             </span>
-            <p>
-                @itm.Todolist.Title@*<span class="date"> @itm.Todolist.DueDate</span>*@
-                @*<strong>Ticket #1347</strong>Inbox email is being sent twice <small>(bug fix)</small> [<a href="javascript:void(0);" class="font-xs">More Details</a>] <span class="date">Nov 22, 2013</span>*@
-            </p>
-            @{; 
-                var profilePicture = itm.Todolist.AssignedTo==null ? "/Profile/GetDefaultProfilePicture" : "/Profile/GetProfilePictureByUser?userId=" + itm.Todolist.AssignedTo;
-            }
-            <img src="@profilePicture" alt="me" class="profile-image-sm rounded-circle" />
-
-        </li>
-                 }
-
-              }
-
-         }
-    </ul>
-   
-
-    <h5 class="todo-group-title task@(taskid)"><i class="fa fa-check"></i> @L("CompletedTasks") <span class="badge badge-pill badge-danger fw-400 l-h-n num-of-tasksj_@(taskid)">
-    @Model.Where(c => c.Todolist.IsCompleted == true).Count()
-</span></h5>
-    <ul id="sortablej_@(taskid)" class="todo">
-        @if (Model.Count() > 0)
-        {
-            @foreach (var itm in Model)
+        </h5>
+        <ul id="sortablei_@(taskid)" class="todo ui-sortable">
+            @if (Model.Count() > 0)
             {
-                if (itm.Todolist.IsCompleted)
+                @foreach (var itm in Model)
                 {
-        <li class="complete">
-            <span class="handle ui-sortable-handle">
-                <label class="checkbox state-disabled" style="display:none">
-                    <input type="checkbox" name="checkbox-inline" checked="checked" disabled="disabled">
-                    <i></i>
-                </label>
-            </span>
-            @{
-                var profilePicture = itm.Todolist.AssignedTo==null ? "/Profile/GetDefaultProfilePicture" : "/Profile/GetProfilePictureByUser?userId=" + itm.Todolist.AssignedTo;
+                    if (!itm.Todolist.IsCompleted)
+                    {
+                        <li>
+                            <span class="handle ui-sortable-handle">
+                                <label class="checkbox">
+                                    <input type="checkbox" id="@itm.Todolist.Id" name="checkbox-inline">
+                                    <i></i>
+                                </label>
+                            </span>
+                            <p>
+                                @itm.Todolist.Title@*<span class="date"> @itm.Todolist.DueDate</span>*@
+                                @*<strong>Ticket #1347</strong>Inbox email is being sent twice <small>(bug fix)</small> [<a href="javascript:void(0);" class="font-xs">More Details</a>] <span class="date">Nov 22, 2013</span>*@
+                            </p>
+                            @{;
+                                var profilePicture = itm.Todolist.AssignedTo == null ? "/Profile/GetDefaultProfilePicture" : "/Profile/GetProfilePictureByUser?userId=" + itm.Todolist.AssignedTo;
+                            }
+                            <img src="@profilePicture" alt="me" class="profile-image-sm rounded-circle" />
+
+                        </li>
+                    }
+
+                }
+
             }
-            <img src="@profilePicture" alt="me" class="profile-image-sm rounded-circle" />
-            <p>
-                @itm.Todolist.Title@*<span class="date"> @itm.Todolist.DueDate</span>*@
+        </ul>
 
-                @*<strong>Ticket #17643</strong> - Hotfix for WebApp interface issue [<a href="javascript:void(0);" class="font-xs">More Details</a>] <span class="text-muted">Sea deep blessed bearing under darkness from God air living isn't. </span>
-            <span class="date">Jan 1, 2014</span>*@
-            </p>
 
-        </li>
+        <h5 class="todo-group-title task@(taskid)">
+            <i class="fa fa-check"></i> @L("CompletedTasks") <span class="badge badge-pill badge-danger fw-400 l-h-n num-of-tasksj_@(taskid)">
+                @Model.Where(c => c.Todolist.IsCompleted == true).Count()
+            </span>
+        </h5>
+        <ul id="sortablej_@(taskid)" class="todo">
+            @if (Model.Count() > 0)
+            {
+                @foreach (var itm in Model)
+                {
+                    if (itm.Todolist.IsCompleted)
+                    {
+                        <li class="complete">
+                            <span class="handle ui-sortable-handle">
+                                <label class="checkbox state-disabled" style="display:none">
+                                    <input type="checkbox" name="checkbox-inline" checked="checked" disabled="disabled">
+                                    <i></i>
+                                </label>
+                            </span>
+                            @{
+                                var profilePicture = itm.Todolist.AssignedTo == null ? "/Profile/GetDefaultProfilePicture" : "/Profile/GetProfilePictureByUser?userId=" + itm.Todolist.AssignedTo;
+                            }
+                            <img src="@profilePicture" alt="me" class="profile-image-sm rounded-circle" />
+                            <p>
+                                @itm.Todolist.Title@*<span class="date"> @itm.Todolist.DueDate</span>*@
+
+                                @*<strong>Ticket #17643</strong> - Hotfix for WebApp interface issue [<a href="javascript:void(0);" class="font-xs">More Details</a>] <span class="text-muted">Sea deep blessed bearing under darkness from God air living isn't. </span>
+                                    <span class="date">Jan 1, 2014</span>*@
+                            </p>
+
+                        </li>
                     }
                 }
             }
 
-            </ul>
-<script>
-    // check and uncheck
+        </ul>
+        <script>
+            // check and uncheck
 
-    var _todolistsService = abp.services.app.todolists;
+            var _todolistsService = abp.services.app.todolists;
 
-    $('.todo .checkbox > input[type="checkbox"]').click(function () {
-        debugger;
-        var todoId = $(this)[0].id;
-        var $this = $(this).parent().parent().parent();
-        var parentId = $(this).parent().parent().parent().parent()[0].id;
-        parentId = parentId.split('_').pop();
-        //this code is for get strig from alpha numeric
-      //  parentId = parentId.replace(/[0-9]/g, '');
+            $('.todo .checkbox > input[type="checkbox"]').click(function () {
+                debugger;
+                var todoId = $(this)[0].id;
+                var $this = $(this).parent().parent().parent();
+                var parentId = $(this).parent().parent().parent().parent()[0].id;
+                parentId = parentId.split('_').pop();
+                //this code is for get strig from alpha numeric
+                //  parentId = parentId.replace(/[0-9]/g, '');
 
-        if ($(this).prop('checked')) {
-            $this.addClass("complete");
+                if ($(this).prop('checked')) {
+                    $this.addClass("complete");
 
-            // remove this if you want to undo a check list once checked
-            //$(this).attr("disabled", true);
-            $(this).parent().hide();
+                    // remove this if you want to undo a check list once checked
+                    //$(this).attr("disabled", true);
+                    $(this).parent().hide();
 
-            // once clicked - add class, copy to memory then remove and add to sortable3
-            $this.slideUp(500, function () {
-                $this.clone().prependTo("#sortablej_" + parentId).effect("highlight", {}, 800);
-                $this.remove();
+                    // once clicked - add class, copy to memory then remove and add to sortable3
+                    $this.slideUp(500, function () {
+                        $this.clone().prependTo("#sortablej_" + parentId).effect("highlight", {}, 800);
+                        $this.remove();
 
-                countTasks(parentId);
-                UpdateTodo(todoId);
+                        countTasks(parentId);
+                        UpdateTodo(todoId);
 
-            });
-        } else {
-            // insert undo code here...
+                    });
+                } else {
+                    // insert undo code here...
+                }
+
+            })
+            // count tasks
+            function countTasks(parentId) {
+
+                $('.task' + parentId).each(function () {
+                    debugger;
+
+                    var $this = $(this);
+                    $this.find(".num-of-tasksj_" + parentId).text($this.next().find("li").length);
+                    $this.find(".num-of-tasksi_" + parentId).text($this.next().find("li").length);
+                });
+
+            }
+            function UpdateTodo(todoId) {
+                debugger;
+                abp.ui.setBusy();
+                _todolistsService.update({
+                    id: todoId,
+                    status: 4
+                }).done(function (data) {
+                    abp.notify.info(app.localize('SavedSuccessfully'));
+
+                }).always(function () {
+                    abp.ui.clearBusy();
+                });
+
+            }
+        </script>
         }
-
-    })
-    // count tasks
-    function countTasks(parentId) {
-
-        $('.task' + parentId).each(function () {
-            debugger;
-
-            var $this = $(this);
-            $this.find(".num-of-tasksj_" + parentId).text($this.next().find("li").length);
-            $this.find(".num-of-tasksi_" + parentId).text($this.next().find("li").length);
-        });
-
-    }
-    function UpdateTodo(todoId) {
-        debugger;
-        abp.ui.setBusy();
-        _todolistsService.update({
-            id: todoId,
-            status:4
-        }).done(function (data) {
-            abp.notify.info(app.localize('SavedSuccessfully'));
-
-        }).always(function () {
-            abp.ui.clearBusy();
-        });
-
-    }
-</script>
