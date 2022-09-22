@@ -8,11 +8,17 @@
     int? taskid = ViewBag.TaskId;
     bool IsRisk = ViewBag.IsRisk;
     int? Count = ViewBag.Count;
+    int? Id = ViewBag.Id;
 
 }
 @if (IsRisk)
 {
-<span class="badge badge-pill badge-danger fw-400 l-h-n">@Count </span>
+<span class="badge badge-pill badge-danger fw-400 l-h-n ml-4">@Count </span>
+<script>
+    if (@Count!= 0) {
+        $("#RS" + @Id).show();
+    }
+</script>
         }
         else
         {

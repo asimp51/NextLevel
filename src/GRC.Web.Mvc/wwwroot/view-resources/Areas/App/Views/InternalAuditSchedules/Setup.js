@@ -68,7 +68,7 @@
                     defaultContent: '',
                     rowAction: {
                         cssClass: '',
-                        text: '<i class="fal fa-ellipsis-v"></i> <span class="caret"></span>',
+                        text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
                         items: [
                             {
                                 text: app.localize('View'),
@@ -395,7 +395,7 @@
                     defaultContent: '',
                     rowAction: {
                         cssClass: '',
-                        text: '<i class="fal fa-ellipsis-v"></i> <span class="caret"></span>',
+                        text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
                         items: [
                             {
                                 text: app.localize('View'),

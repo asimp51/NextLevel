@@ -2655,13 +2655,15 @@
 
     <text name="MeetingsStats">Meetings Stats</text>
     <text name="Planned">Planned</text>
-    <text name="AuditCode">Audit Id</text>
-    <text name="ObjectiveCode">Objective Id</text>
-    <text name="ProjectCode">Project Id</text>
-    <text name="MRMCode">Meeting Id</text>
-    <text name="IncidentCode">Incident Id</text>
-    <text name="RiskCode">Risk Id</text>
-    <text name="CARCode">CA Id</text>
+    <text name="AuditCode">Audit ID</text>
+    <text name="ObjectiveCode">Objective ID</text>
+    <text name="ProjectCode">Project ID</text>
+    <text name="MRMCode">Meeting ID</text>
+    <text name="IncidentCode">Incident ID</text>
+    <text name="RiskCode">Parent Risk ID</text>
+    <text name="CARCode">CA ID</text>
+    <text name="TaskCode">Task ID</text>
+    <text name="ChildRiskCode">Risk ID</text>
 
     <text name="InPlanning">In Planning</text>
     <text name="InProgress">In Progress</text>

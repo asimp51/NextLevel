@@ -32,7 +32,7 @@
                 json["Min"] = $("#Min" + i).val();
                 json["Color"] = $("#Color" + i).val();
                 json["Max"] = $("#Max" + i).val();
-                json["IsActive"] = true;
+                json["IsActive"] = $("#IsActive" + i).is(':checked') ? true : false;
 
                 LegendKeyList.push(json);
             }
@@ -179,11 +179,12 @@
 
 
             abp.event.trigger('app.UpdateLegendKey', {
-                IsReset: true,
+                IsReset: false,
             });
 
             abp.event.trigger('app.UpdateRiskMatrixTool', {
-                IsReset: true,
+                IsReset: false,
+
             });
         });
         abp.event.on('app.UpdateLegendKey', function (data) {
@@ -194,7 +195,7 @@
                 dataType: "html",
                 type: "post",
                 url: abp.appPath + "App/RiskMatrixes/UpdateLegendKeysVC",
-                data: { IsReset: data.IsReset },
+                data: { IsReset: data.IsReset, id: $("#MatrixId").val() },
                 async: false,
                 success: function (data) {
                     debugger;
@@ -216,7 +217,7 @@
                 dataType: "html",
                 type: "post",
                 url: abp.appPath + "App/RiskMatrixes/UpdateRiskMatrixToolVC",
-                data: { IsReset: data.IsReset },
+                data: { IsReset: data.IsReset, id: $("#MatrixId").val() },
                 async: false,
                 success: function (data) {
                     debugger;
@@ -232,29 +233,207 @@
 
         $(document).on("click", 'tr td:last-child input[type="checkbox"]', function () {
             // alert($(this).is(':checked'))
+            debugger;
+            var rowCount = $("#LK tr").length;
+            var id = this.value;
+            var loop = parseInt($("#Min" + id).attr("data-loop"));
+
             var countchecked = $("#LK input[type=checkbox]:checked").length;
             debugger;
             if (countchecked >= 3) {
                 //enable/disable all except checkboxes, based on the row is checked or not
                 $(this).closest('tr').find(":input:not(:last)").prop('disabled', !this.checked);
-                //// var cnt = $(this).closest('tr').find(":input:not(:last)").attr('disabled').length;
-                //// alert(cnt);
-                //abp.ui.setBusy();
+                if (loop == 4 && $(this).is(':not(:checked)')) {
 
-                //_legendKeysService.update({
-                //    id: $(this).closest('tr').prop('id'),
-                //    isActive: $(this).is(':checked')
+                    for (j = $("#SB" + loop).data("min"); j <= $("#SB" + loop).data("max"); j++) {
+                        $("#M" + j).css('background-color', $("#SB3").data("color"));
+                    }
+                    $("#SB" + loop).html("not in use");
+                    $("#SB" + loop).data("color", "gray");
+                    $("#SB" + loop).css('background-color', "gray");
+                    $("#SB3").data("min", $("#SB" + loop).data("min"));
+                    $("#SB3").html($("#SB" + loop).data("min") + " - " + $("#SB3").data("max"));
+                    $("#Min3").val($("#SB" + loop).data("min"));
+                    $("#Min3").data("loop", $("#SB" + loop).data("min"));
+                    $("#SB" + loop).data("min", 0);
+                    $("#SB" + loop).data("max", 0);
+                    $("#Min" + loop).val(0);
+                    $("#Max" + loop).val(0);
+                    $("#Color" + loop).val("gray");
 
-                //}).done(function () {
-                //    abp.notify.info(app.localize('SavedSuccessfully'));
+                }
+                else if (loop == 4) {
+                    for (j = 1; j <= 2; j++) {
+                        $("#M" + j).css('background-color', $("#Low").val());
+                    }
+                    $("#SB" + loop).html("1 - 2");
+                    $("#SB" + loop).data("color", $("#Low").val());
+                    $("#SB" + loop).css('background-color', $("#Low").val());
 
-                //    abp.event.trigger('app.UpdateLegendKey');
-                //    abp.event.trigger('app.UpdateRiskMatrixTool');
+
+                    $("#Min3").val(3);
+
+                    $("#SB" + loop).data("min", 1);
+                    $("#SB" + loop).data("max", 2);
+                    $("#Min" + loop).val(1);
+                    $("#Max" + loop).val(2);
+                    $("#Color" + loop).val($("#Low").val());
+                    $("#SB3").data("min", 3);
+                    $("#SB3").html(($("#SB" + loop).data("max") + 1) + " - " + $("#SB3").data("max"));
+                    $("#Min3").data("loop", 3);
+                }
+
+                else if (loop == 3 && $(this).is(':not(:checked)')) {
+
+                    for (j = $("#SB" + loop).data("min"); j <= $("#SB" + loop).data("max"); j++) {
+                        $("#M" + j).css('background-color', $("#SB2").data("color"));
+                    }
+                    $("#SB" + loop).html("not in use");
+                    $("#SB" + loop).data("color", "gray");
+                    $("#SB" + loop).css('background-color', "gray");
+                    $("#SB2").data("min", $("#SB" + loop).data("min"));
+                    $("#SB2").html($("#SB" + loop).data("min") + " - " + $("#SB2").data("max"));
+                    $("#Min2").val($("#SB" + loop).data("min"));
+
+                    $("#SB" + loop).data("min", 0);
+                    $("#SB" + loop).data("max", 0);
+                    $("#Min" + loop).val(0);
+                    $("#Max" + loop).val(0);
+                    $("#Color" + loop).val("gray");
+
+                }
+                else if (loop == 3) {
+                    for (j = $("#SB2").data("min"); j <= $("#SB2").data("min"); j++) {
+                        $("#M" + j).css('background-color', $("#Moderate").val());
+                    }
+                    $("#SB" + loop).html($("#SB2").data("min") + " - " + $("#SB2").data("min"));
+                    $("#SB" + loop).data("color", $("#Moderate").val());
+                    $("#SB" + loop).css('background-color', $("#Moderate").val());
+                    $("#SB2").html(($("#SB2").data("min") + 1) + " - " + $("#SB2").data("max"));
+                    $("#SB2").data("min", ($("#SB2").data("min") + 1));
+
+                    $("#Min2").val($("#SB2").data("min"));
+
+                    $("#SB" + loop).data("min", ($("#SB2").data("min") - 1));
+                    $("#SB" + loop).data("max", ($("#SB2").data("min") - 1));
+                    $("#Min" + loop).val(($("#SB2").data("min") - 1));
+                    $("#Max" + loop).val(($("#SB2").data("min") - 1));
+                    $("#Color" + loop).val($("#Moderate").val());
+                }
+
+                else if (loop == 2 && $(this).is(':not(:checked)')) {
+
+                    for (j = $("#SB" + loop).data("min"); j <= $("#SB" + loop).data("max"); j++) {
+                        $("#M" + j).css('background-color', $("#SB1").data("color"));
+                    }
+                    $("#SB" + loop).html("not in use");
+                    $("#SB" + loop).data("color", "gray");
+                    $("#SB" + loop).css('background-color', "gray");
+                    $("#SB1").data("min", $("#SB" + loop).data("min"));
+                    $("#SB1").html($("#SB" + loop).data("min") + " - " + $("#SB1").data("max"));
+                    $("#Min1").val($("#SB" + loop).data("min"));
+
+                    $("#SB" + loop).data("min", 0);
+                    $("#SB" + loop).data("max", 0);
+                    $("#Min" + loop).val(0);
+                    $("#Max" + loop).val(0);
+                    $("#Color" + loop).val("gray");
+
+                }
+                else if (loop == 2) {
+                    for (j = $("#SB1").data("min"); j <= $("#SB1").data("min"); j++) {
+                        $("#M" + j).css('background-color', $("#Significant").val());
+                    }
+                    $("#SB" + loop).html($("#SB1").data("min") + " - " + $("#SB1").data("min"));
+                    $("#SB" + loop).data("color", $("#Significant").val());
+                    $("#SB" + loop).css('background-color', $("#Significant").val());
+                    $("#SB1").html(($("#SB1").data("min") + 1) + " - " + $("#SB1").data("max"));
+                    $("#SB1").data("min", ($("#SB1").data("min") + 1));
+
+                    $("#Min1").val($("#SB1").data("min"));
+
+                    $("#SB" + loop).data("min", ($("#SB1").data("min") - 1));
+                    $("#SB" + loop).data("max", ($("#SB1").data("min") - 1));
+                    $("#Min" + loop).val(($("#SB1").data("min") - 1));
+                    $("#Max" + loop).val(($("#SB1").data("min") - 1));
+                    $("#Color" + loop).val($("#Significant").val());
+                }
+
+                else if (loop == 1 && $(this).is(':not(:checked)')) {
+
+                    for (j = $("#SB" + loop).data("min"); j <= $("#SB" + loop).data("max"); j++) {
+                        $("#M" + j).css('background-color', $("#SB0").data("color"));
+                    }
+                    $("#SB" + loop).html("not in use");
+                    $("#SB" + loop).data("color", "gray");
+                    $("#SB" + loop).css('background-color', "gray");
+                    $("#SB0").data("min", $("#SB" + loop).data("min"));
+                    $("#SB0").html($("#SB" + loop).data("min") + " - " + $("#SB0").data("max"));
+                    $("#Min0").val($("#SB" + loop).data("min"));
+
+                    $("#SB" + loop).data("min", 0);
+                    $("#SB" + loop).data("max", 0);
+                    $("#Min" + loop).val(0);
+                    $("#Max" + loop).val(0);
+                    $("#Color" + loop).val("gray");
+
+                }
+                else if (loop == 1) {
+                    for (j = $("#SB0").data("min"); j <= $("#SB0").data("min"); j++) {
+                        $("#M" + j).css('background-color', $("#High").val());
+                    }
+                    $("#SB" + loop).html($("#SB0").data("min") + " - " + $("#SB0").data("min"));
+                    $("#SB" + loop).data("color", $("#High").val());
+                    $("#SB" + loop).css('background-color', $("#High").val());
+                    $("#SB1").html(($("#SB0").data("min") + 1) + " - " + $("#SB0").data("max"));
+                    $("#SB1").data("min", ($("#SB0").data("min") + 1));
+
+                    $("#Min0").val($("#SB0").data("min"));
+
+                    $("#SB" + loop).data("min", ($("#SB0").data("min") - 1));
+                    $("#SB" + loop).data("max", ($("#SB0").data("min") - 1));
+                    $("#Min" + loop).val(($("#SB0").data("min") - 1));
+                    $("#Max" + loop).val(($("#SB0").data("min") - 1));
+                    $("#Color" + loop).val($("#High").val());
+                }
+
+                else if (loop == 0 && $(this).is(':not(:checked)')) {
+
+                    for (j = $("#SB" + loop).data("min"); j <= $("#SB" + loop).data("max"); j++) {
+                        $("#M" + j).css('background-color', $("#SB1").data("color"));
+                    }
+                    $("#SB" + loop).html("not in use");
+                    $("#SB" + loop).data("color", "gray");
+                    $("#SB" + loop).css('background-color', "gray");
+                    $("#SB1").data("max", $("#SB" + loop).data("max"));
+                    $("#SB1").html($("#SB1").data("min") + " - " + $("#SB" + loop).data("max"));
+                    $("#SB" + loop).data("min", 0);
+                    $("#SB" + loop).data("max", 0);
+                    $("#Min" + loop).val(0);
+                    $("#Max" + loop).val(0);
+                    $("#Color" + loop).val("gray");
+
+                }
+                else if (loop == 0) {
+                    for (j = $("#SB1").data("max"); j <= $("#SB1").data("max"); j++) {
+                        $("#M" + j).css('background-color', $("#Extreme").val());
+                    }
+                    $("#SB" + loop).html($("#SB1").data("max") + " - " + $("#SB1").data("max"));
+                    $("#SB" + loop).data("color", $("#Extreme").val());
+                    $("#SB" + loop).css('background-color', $("#Extreme").val());
+                    $("#SB1").html($("#SB1").data("min") + " - " + ($("#SB1").data("max") - 1));
+                    $("#SB1").data("max", ($("#SB1").data("max") - 1));
+
+                    $("#Max1").val($("#SB1").data("max"));
+
+                    $("#SB" + loop).data("min", ($("#SB1").data("max") + 1));
+                    $("#SB" + loop).data("max", ($("#SB1").data("max") + 1));
+                    $("#Min" + loop).val(($("#SB1").data("max") + 1));
+                    $("#Max" + loop).val(($("#SB1").data("max") + 1));
+                    $("#Color" + loop).val($("#Extreme").val());
+                }
 
 
-                //}).always(function () {
-                //    abp.ui.clearBusy();
-                //});
             }
             else {
                 $(this).prop('checked', true);
@@ -325,11 +504,13 @@
         });
 
         $(document).on("click", ".lkrclass", function () {
+            debugger;
             var id = this.id;
             var min = parseInt($("#Min" + id).val());
             var max = parseInt($("#Max" + id).val());
             var loop = parseInt($("#Min" + id).attr("data-loop"));
             var rowCount = $("#LK tr").length;
+            var countchecked = $("#LK input[type=checkbox]:checked").length;
 
             bootbox.dialog({
                 title: "",
@@ -354,268 +535,403 @@
                 //        }
                 //    }
             });
-
-            $(".js-range-slider").ionRangeSlider({
-                type: "double",
-                skin: "big",
-                min: (rowCount - loop),
-                max: (25 - loop),
-                from: min,
-                to: max,
-                to_fixed: max == 25 ? true : false,
-                from_fixed: min == 1 ? true : false,
-                grid: true,
-                onFinish: function (data) {
-                    //  $("#SB" + id).html(data.from + " - " + data.to);
-                    $("#Min" + id).val(data.from);
-                    $("#Max" + id).val(data.to);
-                    var count = rowCount - loop;
-                    debugger;
-                    if (loop == 4) {
-                        for (i = loop; i >= 0; i--) {
-                            if (i == 4) {
-                                $("#SB" + i).html(data.from + " - " + data.to);
-                                $("#SB" + i).data("min", data.from);
-                                $("#SB" + i).data("max", data.to);
-                                $("#Min" + i).val(data.from);
-                                $("#Max" + i).val(data.to);
-                                for (j = data.from; j <= data.to; j++) {
-                                    $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+            if (countchecked == 5) {
+                $(".js-range-slider").ionRangeSlider({
+                    type: "double",
+                    skin: "big",
+                    min: (rowCount - loop),/*== 0 ? 1 : (rowCount - countchecked),*/
+                    max: (25 - loop),
+                    from: min,
+                    to: max,
+                    to_fixed: max == 25 ? true : false,
+                    from_fixed: min == 1 ? true : false,
+                    grid: true,
+                    onFinish: function (data) {
+                        //  $("#SB" + id).html(data.from + " - " + data.to);
+                        $("#Min" + id).val(data.from);
+                        $("#Max" + id).val(data.to);
+                        // var count = rowCount - loop;
+                        debugger;
+                        if (loop == 4) {
+                            for (i = loop; i >= 0; i--) {
+                                if (i == 4) {
+                                    $("#SB" + i).html(data.from + " - " + data.to);
+                                    $("#SB" + i).data("min", data.from);
+                                    $("#SB" + i).data("max", data.to);
+                                    $("#Min" + i).val(data.from);
+                                    $("#Max" + i).val(data.to);
+                                    for (j = data.from; j <= data.to; j++) {
+                                        $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                    }
                                 }
+
+                                else if (i == 3) {
+                                    // if (data.to < 11) {
+                                    var max = parseInt($("#SB4").data("max"));
+                                    if (max < parseInt($("#SB" + i).data("max"))) {
+                                        $("#SB" + i).html((max + 1) + " - " + parseInt($("#SB" + i).data("max")));
+                                        $("#SB" + i).data("max", parseInt($("#SB" + i).data("max")));
+                                        $("#SB" + i).data("min", (max + 1));
+                                        $("#Min" + i).val((max + 1));
+                                        $("#Max" + i).val(parseInt($("#SB" + i).data("max")));
+                                        for (j = (max + 1); j <= parseInt($("#SB" + i).data("max")); j++) {
+                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                        }
+                                    }
+                                    else {
+                                        $("#SB" + i).html((max + 1) + " - " + (max + 1));
+                                        $("#SB" + i).data("max", (max + 1));
+                                        $("#SB" + i).data("min", (max + 1));
+                                        $("#Min" + i).val((max + 1));
+                                        $("#Max" + i).val((max + 1));
+                                        $("#to").val((max + 1));
+                                        for (j = (max + 1); j <= (max + 1); j++) {
+                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                        }
+                                    }
+
+                                }
+
+                                else if (i == 2) {
+                                    var max = parseInt($("#SB3").data("max"));
+                                    if (max < parseInt($("#SB" + i).data("max"))) {
+                                        $("#SB" + i).html((max + 1) + " - " + parseInt($("#SB" + i).data("max")));
+                                        $("#SB" + i).data("max", parseInt($("#SB" + i).data("max")));
+                                        $("#SB" + i).data("min", (max + 1));
+                                        $("#Min" + i).val((max + 1));
+                                        $("#Max" + i).val(parseInt($("#SB" + i).data("max")));
+                                        for (j = (max + 1); j <= parseInt($("#SB" + i).data("max")); j++) {
+                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                        }
+                                    }
+                                    else {
+                                        $("#SB" + i).html((max + 1) + " - " + (max + 1));
+                                        $("#SB" + i).data("max", (max + 1));
+                                        $("#SB" + i).data("min", (max + 1));
+                                        $("#Min" + i).val((max + 1));
+                                        $("#Max" + i).val((max + 1));
+                                        $("#to").val((max + 1));
+                                        for (j = (max + 1); j <= (max + 1); j++) {
+                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                        }
+                                    }
+
+
+                                }
+
+                                else if (i == 1) {
+                                    var max = parseInt($("#SB2").data("max"));
+                                    if (max < parseInt($("#SB" + i).data("max"))) {
+                                        $("#SB" + i).html((max + 1) + " - " + parseInt($("#SB" + i).data("max")));
+                                        $("#SB" + i).data("max", parseInt($("#SB" + i).data("max")));
+                                        $("#SB" + i).data("min", (max + 1));
+                                        $("#Min" + i).val((max + 1));
+                                        $("#Max" + i).val(parseInt($("#SB" + i).data("max")));
+                                        for (j = (max + 1); j <= parseInt($("#SB" + i).data("max")); j++) {
+                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                        }
+                                    }
+                                    else {
+                                        $("#SB" + i).html((max + 1) + " - " + (max + 1));
+                                        $("#SB" + i).data("max", (max + 1));
+                                        $("#SB" + i).data("min", (max + 1));
+                                        $("#Min" + i).val((max + 1));
+                                        $("#Max" + i).val((max + 1));
+                                        $("#to").val((max + 1));
+                                        for (j = (max + 1); j <= (max + 1); j++) {
+                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                        }
+                                    }
+
+
+                                }
+
+                                else if (i == 0) {
+                                    var max = parseInt($("#SB1").data("max"));
+                                    if (max < parseInt($("#SB" + i).data("max"))) {
+                                        $("#SB" + i).html((max + 1) + " - " + parseInt($("#SB" + i).data("max")));
+                                        $("#SB" + i).data("max", parseInt($("#SB" + i).data("max")));
+                                        $("#SB" + i).data("min", (max + 1));
+                                        $("#Min" + i).val((max + 1));
+                                        $("#Max" + i).val(parseInt($("#SB" + i).data("max")));
+                                        for (j = (max + 1); j <= parseInt($("#SB" + i).data("max")); j++) {
+                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                        }
+                                    }
+                                    else {
+                                        $("#SB" + i).html((max + 1) + " - " + (max + 1));
+                                        $("#SB" + i).data("max", (max + 1));
+                                        $("#SB" + i).data("min", (max + 1));
+                                        $("#Min" + i).val((max + 1));
+                                        $("#Max" + i).val((max + 1));
+                                        $("#to").val((max + 1));
+                                        for (j = (max + 1); j <= (max + 1); j++) {
+                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                        }
+                                    }
+
+
+                                }
+
+
+
                             }
-
-                            else if (i == 3) {
-                                // if (data.to < 11) {
-                                var max = parseInt($("#SB4").data("max"));
-                                if (max < parseInt($("#SB" + i).data("max"))) {
-                                    $("#SB" + i).html((max + 1) + " - " + parseInt($("#SB" + i).data("max")));
-                                    $("#SB" + i).data("max", parseInt($("#SB" + i).data("max")));
-                                    $("#SB" + i).data("min", (max + 1));
-                                    $("#Min" + i).val((max + 1));
-                                    $("#Max" + i).val(parseInt($("#SB" + i).data("max")));
-                                    for (j = (max + 1); j <= parseInt($("#SB" + i).data("max")); j++) {
-                                        $("#M" + j).css('background-color', $("#SB" + i).data("color"));
-                                    }
-                                }
-                                else {
-                                    $("#SB" + i).html((max + 1) + " - " + (max + 1));
-                                    $("#SB" + i).data("max", (max + 1));
-                                    $("#SB" + i).data("min", (max + 1));
-                                    $("#Min" + i).val((max + 1));
-                                    $("#Max" + i).val((max + 1));
-                                    $("#to").val((max + 1));
-                                    for (j = (max + 1); j <= (max + 1); j++) {
-                                        $("#M" + j).css('background-color', $("#SB" + i).data("color"));
-                                    }
-                                }
-
-                            }
-
-                            else if (i == 2) {
-                                var max = parseInt($("#SB3").data("max"));
-                                if (max < parseInt($("#SB" + i).data("max"))) {
-                                    $("#SB" + i).html((max + 1) + " - " + parseInt($("#SB" + i).data("max")));
-                                    $("#SB" + i).data("max", parseInt($("#SB" + i).data("max")));
-                                    $("#SB" + i).data("min", (max + 1));
-                                    $("#Min" + i).val((max + 1));
-                                    $("#Max" + i).val(parseInt($("#SB" + i).data("max")));
-                                    for (j = (max + 1); j <= parseInt($("#SB" + i).data("max")); j++) {
-                                        $("#M" + j).css('background-color', $("#SB" + i).data("color"));
-                                    }
-                                }
-                                else {
-                                    $("#SB" + i).html((max + 1) + " - " + (max + 1));
-                                    $("#SB" + i).data("max", (max + 1));
-                                    $("#SB" + i).data("min", (max + 1));
-                                    $("#Min" + i).val((max + 1));
-                                    $("#Max" + i).val((max + 1));
-                                    $("#to").val((max + 1));
-                                    for (j = (max + 1); j <= (max + 1); j++) {
-                                        $("#M" + j).css('background-color', $("#SB" + i).data("color"));
-                                    }
-                                }
-
-
-                            }
-
-                            else if (i == 1) {
-                                var max = parseInt($("#SB2").data("max"));
-                                if (max < parseInt($("#SB" + i).data("max"))) {
-                                    $("#SB" + i).html((max + 1) + " - " + parseInt($("#SB" + i).data("max")));
-                                    $("#SB" + i).data("max", parseInt($("#SB" + i).data("max")));
-                                    $("#SB" + i).data("min", (max + 1));
-                                    $("#Min" + i).val((max + 1));
-                                    $("#Max" + i).val(parseInt($("#SB" + i).data("max")));
-                                    for (j = (max + 1); j <= parseInt($("#SB" + i).data("max")); j++) {
-                                        $("#M" + j).css('background-color', $("#SB" + i).data("color"));
-                                    }
-                                }
-                                else {
-                                    $("#SB" + i).html((max + 1) + " - " + (max + 1));
-                                    $("#SB" + i).data("max", (max + 1));
-                                    $("#SB" + i).data("min", (max + 1));
-                                    $("#Min" + i).val((max + 1));
-                                    $("#Max" + i).val((max + 1));
-                                    $("#to").val((max + 1));
-                                    for (j = (max + 1); j <= (max + 1); j++) {
-                                        $("#M" + j).css('background-color', $("#SB" + i).data("color"));
-                                    }
-                                }
-
-
-                            }
-
-                            else if (i == 0) {
-                                var max = parseInt($("#SB1").data("max"));
-                                if (max < parseInt($("#SB" + i).data("max"))) {
-                                    $("#SB" + i).html((max + 1) + " - " + parseInt($("#SB" + i).data("max")));
-                                    $("#SB" + i).data("max", parseInt($("#SB" + i).data("max")));
-                                    $("#SB" + i).data("min", (max + 1));
-                                    $("#Min" + i).val((max + 1));
-                                    $("#Max" + i).val(parseInt($("#SB" + i).data("max")));
-                                    for (j = (max + 1); j <= parseInt($("#SB" + i).data("max")); j++) {
-                                        $("#M" + j).css('background-color', $("#SB" + i).data("color"));
-                                    }
-                                }
-                                else {
-                                    $("#SB" + i).html((max + 1) + " - " + (max + 1));
-                                    $("#SB" + i).data("max", (max + 1));
-                                    $("#SB" + i).data("min", (max + 1));
-                                    $("#Min" + i).val((max + 1));
-                                    $("#Max" + i).val((max + 1));
-                                    $("#to").val((max + 1));
-                                    for (j = (max + 1); j <= (max + 1); j++) {
-                                        $("#M" + j).css('background-color', $("#SB" + i).data("color"));
-                                    }
-                                }
-
-
-                            }
-
-
 
                         }
 
-                    }
-
-                    if (loop == 3) {
-                        for (i = 4; i >= 0; i--) {
-                            if (i == 4) {
-                                $("#SB" + i).html(1 + " - " + (data.from - 1));
-                                $("#SB" + i).data("min", 1);
-                                $("#SB" + i).data("max", (data.from - 1));
-                                $("#Min" + i).val(1);
-                                $("#Max" + i).val((data.from - 1));
-                                for (j = 1; j <= (data.from - 1); j++) {
-                                    $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                        if (loop == 3) {
+                            for (i = 4; i >= 0; i--) {
+                                if (i == 4) {
+                                    $("#SB" + i).html(1 + " - " + (data.from - 1));
+                                    $("#SB" + i).data("min", 1);
+                                    $("#SB" + i).data("max", (data.from - 1));
+                                    $("#Min" + i).val(1);
+                                    $("#Max" + i).val((data.from - 1));
+                                    for (j = 1; j <= (data.from - 1); j++) {
+                                        $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                    }
                                 }
+                                else if (i == 3) {
+                                    // if (data.to < 11) {
+                                    var max = parseInt($("#SB4").data("max"));
+                                    $("#SB" + i).html((max + 1) + " - " + data.to);
+                                    $("#SB" + i).data("max", data.to);
+                                    $("#SB" + i).data("min", (max + 1));
+                                    $("#Min" + i).val((max + 1));
+                                    $("#Max" + i).val(data.to);
+                                    for (j = (max + 1); j <= data.to; j++) {
+                                        $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                    }
+
+                                }
+
+                                else if (i == 2) {
+                                    var max = parseInt($("#SB3").data("max"));
+                                    if (max < parseInt($("#SB" + i).data("max"))) {
+                                        $("#SB" + i).html((max + 1) + " - " + parseInt($("#SB" + i).data("max")));
+                                        $("#SB" + i).data("max", parseInt($("#SB" + i).data("max")));
+                                        $("#SB" + i).data("min", (max + 1));
+                                        $("#Min" + i).val((max + 1));
+                                        $("#Max" + i).val(parseInt($("#SB" + i).data("max")));
+                                        for (j = (max + 1); j <= parseInt($("#SB" + i).data("max")); j++) {
+                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                        }
+                                    }
+                                    else {
+                                        $("#SB" + i).html((max + 1) + " - " + (max + 1));
+                                        $("#SB" + i).data("max", (max + 1));
+                                        $("#SB" + i).data("min", (max + 1));
+                                        $("#Min" + i).val((max + 1));
+                                        $("#Max" + i).val((max + 1));
+                                        for (j = (max + 1); j <= (max + 1); j++) {
+                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                        }
+                                    }
+
+
+
+                                }
+
+                                else if (i == 1) {
+                                    var max = parseInt($("#SB2").data("max"));
+                                    if (max < parseInt($("#SB" + i).data("max"))) {
+                                        $("#SB" + i).html((max + 1) + " - " + parseInt($("#SB" + i).data("max")));
+                                        $("#SB" + i).data("max", parseInt($("#SB" + i).data("max")));
+                                        $("#SB" + i).data("min", (max + 1));
+                                        $("#Min" + i).val((max + 1));
+                                        $("#Max" + i).val(parseInt($("#SB" + i).data("max")));
+                                        for (j = (max + 1); j <= parseInt($("#SB" + i).data("max")); j++) {
+                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                        }
+                                    }
+                                    else {
+                                        $("#SB" + i).html((max + 1) + " - " + (max + 1));
+                                        $("#SB" + i).data("max", (max + 1));
+                                        $("#SB" + i).data("min", (max + 1));
+                                        $("#Min" + i).val((max + 1));
+                                        $("#Max" + i).val((max + 1));
+                                        for (j = (max + 1); j <= (max + 1); j++) {
+                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                        }
+                                    }
+
+
+                                }
+
+                                else if (i == 0) {
+                                    var max = parseInt($("#SB1").data("max"));
+                                    if (max < parseInt($("#SB" + i).data("max"))) {
+                                        $("#SB" + i).html((max + 1) + " - " + parseInt($("#SB" + i).data("max")));
+                                        $("#SB" + i).data("max", parseInt($("#SB" + i).data("max")));
+                                        $("#SB" + i).data("min", (max + 1));
+                                        $("#Min" + i).val((max + 1));
+                                        $("#Max" + i).val(parseInt($("#SB" + i).data("max")));
+                                        for (j = (max + 1); j <= parseInt($("#SB" + i).data("max")); j++) {
+                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                        }
+                                    }
+                                    else {
+                                        $("#SB" + i).html((max + 1) + " - " + (max + 1));
+                                        $("#SB" + i).data("max", (max + 1));
+                                        $("#SB" + i).data("min", (max + 1));
+                                        $("#Min" + i).val((max + 1));
+                                        $("#Max" + i).val((max + 1));
+                                        $("#to").val((max + 1));
+                                        for (j = (max + 1); j <= (max + 1); j++) {
+                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                        }
+                                    }
+
+
+                                }
+
+
+
                             }
-                            else if (i == 3) {
-                                // if (data.to < 11) {
-                                var max = parseInt($("#SB4").data("max"));
-                                $("#SB" + i).html((max + 1) + " - " + data.to);
-                                $("#SB" + i).data("max", data.to);
-                                $("#SB" + i).data("min", (max + 1));
-                                $("#Min" + i).val((max + 1));
-                                $("#Max" + i).val(data.to);
-                                for (j = (max + 1); j <= data.to; j++) {
-                                    $("#M" + j).css('background-color', $("#SB" + i).data("color"));
-                                }
-
-                            }
-
-                            else if (i == 2) {
-                                var max = parseInt($("#SB3").data("max"));
-                                if (max < parseInt($("#SB" + i).data("max"))) {
-                                    $("#SB" + i).html((max + 1) + " - " + parseInt($("#SB" + i).data("max")));
-                                    $("#SB" + i).data("max", parseInt($("#SB" + i).data("max")));
-                                    $("#SB" + i).data("min", (max + 1));
-                                    $("#Min" + i).val((max + 1));
-                                    $("#Max" + i).val(parseInt($("#SB" + i).data("max")));
-                                    for (j = (max + 1); j <= parseInt($("#SB" + i).data("max")); j++) {
-                                        $("#M" + j).css('background-color', $("#SB" + i).data("color"));
-                                    }
-                                }
-                                else {
-                                    $("#SB" + i).html((max + 1) + " - " + (max + 1));
-                                    $("#SB" + i).data("max", (max + 1));
-                                    $("#SB" + i).data("min", (max + 1));
-                                    $("#Min" + i).val((max + 1));
-                                    $("#Max" + i).val((max + 1));
-                                    for (j = (max + 1); j <= (max + 1); j++) {
-                                        $("#M" + j).css('background-color', $("#SB" + i).data("color"));
-                                    }
-                                }
-
-
-
-                            }
-
-                            else if (i == 1) {
-                                var max = parseInt($("#SB2").data("max"));
-                                if (max < parseInt($("#SB" + i).data("max"))) {
-                                    $("#SB" + i).html((max + 1) + " - " + parseInt($("#SB" + i).data("max")));
-                                    $("#SB" + i).data("max", parseInt($("#SB" + i).data("max")));
-                                    $("#SB" + i).data("min", (max + 1));
-                                    $("#Min" + i).val((max + 1));
-                                    $("#Max" + i).val(parseInt($("#SB" + i).data("max")));
-                                    for (j = (max + 1); j <= parseInt($("#SB" + i).data("max")); j++) {
-                                        $("#M" + j).css('background-color', $("#SB" + i).data("color"));
-                                    }
-                                }
-                                else {
-                                    $("#SB" + i).html((max + 1) + " - " + (max + 1));
-                                    $("#SB" + i).data("max", (max + 1));
-                                    $("#SB" + i).data("min", (max + 1));
-                                    $("#Min" + i).val((max + 1));
-                                    $("#Max" + i).val((max + 1));
-                                    for (j = (max + 1); j <= (max + 1); j++) {
-                                        $("#M" + j).css('background-color', $("#SB" + i).data("color"));
-                                    }
-                                }
-
-
-                            }
-
-                            else if (i == 0) {
-                                var max = parseInt($("#SB1").data("max"));
-                                if (max < parseInt($("#SB" + i).data("max"))) {
-                                    $("#SB" + i).html((max + 1) + " - " + parseInt($("#SB" + i).data("max")));
-                                    $("#SB" + i).data("max", parseInt($("#SB" + i).data("max")));
-                                    $("#SB" + i).data("min", (max + 1));
-                                    $("#Min" + i).val((max + 1));
-                                    $("#Max" + i).val(parseInt($("#SB" + i).data("max")));
-                                    for (j = (max + 1); j <= parseInt($("#SB" + i).data("max")); j++) {
-                                        $("#M" + j).css('background-color', $("#SB" + i).data("color"));
-                                    }
-                                }
-                                else {
-                                    $("#SB" + i).html((max + 1) + " - " + (max + 1));
-                                    $("#SB" + i).data("max", (max + 1));
-                                    $("#SB" + i).data("min", (max + 1));
-                                    $("#Min" + i).val((max + 1));
-                                    $("#Max" + i).val((max + 1));
-                                    $("#to").val((max + 1));
-                                    for (j = (max + 1); j <= (max + 1); j++) {
-                                        $("#M" + j).css('background-color', $("#SB" + i).data("color"));
-                                    }
-                                }
-
-
-                            }
-
-
 
                         }
 
-                    }
+                        if (loop == 2) {
+                            for (i = 3; i >= 0; i--) {
+                                if (i == 3) {
 
-                    if (loop == 2) {
-                        for (i = 3; i >= 0; i--) {
-                            if (i == 3) {
+                                    if (data.from < parseInt($("#SB2").data("min"))) {
+                                        var min = data.from;
+                                        if (min > parseInt($("#SB" + i).data("min"))) {
+                                            $("#SB" + i).html(parseInt($("#SB" + i).data("min")) + " - " + (min - 1));
+                                            $("#SB" + i).data("max", (min - 1));
+                                            $("#SB" + i).data("min", parseInt($("#SB" + i).data("min")));
+                                            $("#Min" + i).val(parseInt($("#SB" + i).data("min")));
+                                            $("#Max" + i).val((min - 1));
+                                            for (j = parseInt($("#SB" + i).data("min")); j <= (min - 1); j++) {
+                                                $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                            }
+                                        }
+                                        else {
 
-                                if (data.from < parseInt($("#SB2").data("min"))) {
-                                    var min = data.from;
+                                            $("#SB" + i).html((min - 1) + " - " + (min - 1));
+                                            $("#SB" + i).data("max", (min - 1));
+                                            $("#SB" + i).data("min", (min - 1));
+                                            $("#Min" + i).val((min - 1));
+                                            $("#Max" + i).val((min - 1));
+                                            for (j = (min - 1); j <= (min - 1); j++) {
+                                                $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                            }
+                                            $("#SB4").html(1 + " - " + (parseInt($("#SB3").data("min")) - 1));
+                                            $("#SB4").data("max", (parseInt($("#SB3").data("min")) - 1));
+                                            $("#SB4").data("min", 1);
+                                            $("#Min4").val(1);
+                                            $("#Max4").val((parseInt($("#SB3").data("min")) - 1));
+                                            for (j = (min - 1); j <= (min - 1); j++) {
+                                                $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                            }
+                                        }
+
+                                    }
+                                    else {
+                                        var min = data.from;
+                                        $("#SB" + i).html(parseInt($("#SB" + i).data("min")) + " - " + (min - 1));
+                                        $("#SB" + i).data("max", (min - 1));
+                                        $("#SB" + i).data("min", parseInt($("#SB" + i).data("min")));
+                                        $("#Min" + i).val(parseInt($("#SB" + i).data("min")));
+                                        $("#Max" + i).val((min - 1));
+                                        for (j = parseInt($("#SB" + i).data("min")); j <= (min - 1); j++) {
+                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                        }
+                                    }
+                                }
+
+                                else if (i == 2) {
+
+                                    $("#SB" + i).html(data.from + " - " + data.to);
+                                    $("#SB" + i).data("max", data.to);
+                                    $("#SB" + i).data("min", data.from);
+                                    $("#Min" + i).val(data.from);
+                                    $("#Max" + i).val(data.to);
+                                    for (j = data.from; j <= data.to; j++) {
+                                        $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                    }
+                                }
+
+                                else if (i == 1) {
+                                    var max = parseInt($("#SB2").data("max"));
+                                    if (max < parseInt($("#SB" + i).data("max"))) {
+                                        $("#SB" + i).html((max + 1) + " - " + parseInt($("#SB" + i).data("max")));
+                                        $("#SB" + i).data("max", parseInt($("#SB" + i).data("max")));
+                                        $("#SB" + i).data("min", (max + 1));
+                                        $("#Min" + i).val((max + 1));
+                                        $("#Max" + i).val(parseInt($("#SB" + i).data("max")));
+                                    }
+                                    else {
+                                        $("#SB" + i).html((max + 1) + " - " + (max + 1));
+                                        $("#SB" + i).data("max", (max + 1));
+                                        $("#SB" + i).data("min", (max + 1));
+                                        $("#Min" + i).val((max + 1));
+                                        $("#Max" + i).val((max + 1));
+                                        $("#to").val((max + 1));
+
+                                    }
+
+
+                                }
+
+                                else if (i == 0) {
+                                    var max = parseInt($("#SB1").data("max"));
+                                    if (max < parseInt($("#SB" + i).data("max"))) {
+                                        $("#SB" + i).html((max + 1) + " - " + parseInt($("#SB" + i).data("max")));
+                                        $("#SB" + i).data("max", parseInt($("#SB" + i).data("max")));
+                                        $("#SB" + i).data("min", (max + 1));
+                                        $("#Min" + i).val((max + 1));
+                                        $("#Max" + i).val(parseInt($("#SB" + i).data("max")));
+                                    }
+                                    else {
+                                        $("#SB" + i).html((max + 1) + " - " + (max + 1));
+                                        $("#SB" + i).data("max", (max + 1));
+                                        $("#SB" + i).data("min", (max + 1));
+                                        $("#Min" + i).val((max + 1));
+                                        $("#Max" + i).val((max + 1));
+                                        $("#to").val((max + 1));
+
+                                    }
+
+
+                                }
+
+
+
+                            }
+
+                        }
+
+                        if (loop == 1) {
+                            for (i = 0; i <= 4; i++) {
+                                if (i == 0) {
+                                    $("#SB" + i).html((data.to + 1) + " - " + 25);
+                                    $("#SB" + i).data("min", (data.to + 1));
+                                    $("#SB" + i).data("max", 25);
+                                    $("#Min" + i).val((data.to + 1));
+                                    $("#Max" + i).val(25);
+                                    for (j = (data.to + 1); j <= 25; j++) {
+                                        $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                    }
+                                }
+                                else if (i == 1) {
+                                    // if (data.to < 11) {
+                                    var min = parseInt($("#SB0").data("min"));
+                                    $("#SB" + i).html(data.from + " - " + (min - 1));
+                                    $("#SB" + i).data("max", (min - 1));
+                                    $("#SB" + i).data("min", data.from);
+                                    $("#Min" + i).val(data.from);
+                                    $("#Max" + i).val((min - 1));
+                                    for (j = data.from; j <= (min - 1); j++) {
+                                        $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                    }
+
+                                }
+
+                                else if (i == 2) {
+                                    debugger
+                                    var min = parseInt($("#SB1").data("min"));
                                     if (min > parseInt($("#SB" + i).data("min"))) {
                                         $("#SB" + i).html(parseInt($("#SB" + i).data("min")) + " - " + (min - 1));
                                         $("#SB" + i).data("max", (min - 1));
@@ -627,350 +943,832 @@
                                         }
                                     }
                                     else {
-
                                         $("#SB" + i).html((min - 1) + " - " + (min - 1));
                                         $("#SB" + i).data("max", (min - 1));
                                         $("#SB" + i).data("min", (min - 1));
                                         $("#Min" + i).val((min - 1));
                                         $("#Max" + i).val((min - 1));
-                                        for (j = (min - 1); j <= (min - 1); j++) {
-                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
-                                        }
-                                        $("#SB4").html(1 + " - " + (parseInt($("#SB3").data("min")) - 1));
-                                        $("#SB4").data("max", (parseInt($("#SB3").data("min")) - 1));
-                                        $("#SB4").data("min", 1);
-                                        $("#Min4").val(1);
-                                        $("#Max4").val((parseInt($("#SB3").data("min")) - 1));
+                                        $("#to").val((min - 1));
                                         for (j = (min - 1); j <= (min - 1); j++) {
                                             $("#M" + j).css('background-color', $("#SB" + i).data("color"));
                                         }
                                     }
 
                                 }
-                                else {
-                                    var min = data.from;
-                                    $("#SB" + i).html(parseInt($("#SB" + i).data("min")) + " - " + (min - 1));
-                                    $("#SB" + i).data("max", (min - 1));
-                                    $("#SB" + i).data("min", parseInt($("#SB" + i).data("min")));
-                                    $("#Min" + i).val(parseInt($("#SB" + i).data("min")));
-                                    $("#Max" + i).val((min - 1));
-                                    for (j = parseInt($("#SB" + i).data("min")); j <= (min - 1); j++) {
-                                        $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+
+                                else if (i == 3) {
+                                    debugger
+
+                                    var min = parseInt($("#SB2").data("min"));
+                                    if (min > parseInt($("#SB" + i).data("min"))) {
+                                        $("#SB" + i).html(parseInt($("#SB" + i).data("min")) + " - " + (min - 1));
+                                        $("#SB" + i).data("max", (min - 1));
+                                        $("#SB" + i).data("min", parseInt($("#SB" + i).data("min")));
+                                        $("#Min" + i).val(parseInt($("#SB" + i).data("min")));
+                                        $("#Max" + i).val((min - 1));
+                                        for (j = parseInt($("#SB" + i).data("min")); j <= (min - 1); j++) {
+                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                        }
+                                    }
+                                    else {
+                                        $("#SB" + i).html((min - 1) + " - " + (min - 1));
+                                        $("#SB" + i).data("max", (min - 1));
+                                        $("#SB" + i).data("min", (min - 1));
+                                        $("#Min" + i).val((min - 1));
+                                        $("#Max" + i).val((min - 1));
+                                        $("#to").val((min - 1));
+                                        for (j = (min - 1); j <= (min - 1); j++) {
+                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                        }
+                                    }
+
+
+                                }
+
+                                else if (i == 4) {
+                                    var min = parseInt($("#SB3").data("min"));
+                                    if (min > parseInt($("#SB" + i).data("min"))) {
+                                        $("#SB" + i).html(parseInt($("#SB" + i).data("min")) + " - " + (min - 1));
+                                        $("#SB" + i).data("max", (min - 1));
+                                        $("#SB" + i).data("min", parseInt($("#SB" + i).data("min")));
+                                        $("#Min" + i).val(parseInt($("#SB" + i).data("min")));
+                                        $("#Max" + i).val((min - 1));
+                                        for (j = parseInt($("#SB" + i).data("min")); j <= (min - 1); j++) {
+                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                        }
+                                    }
+                                    else {
+                                        $("#SB" + i).html((min - 1) + " - " + (min - 1));
+                                        $("#SB" + i).data("max", (min - 1));
+                                        $("#SB" + i).data("min", (min - 1));
+                                        $("#Min" + i).val((min - 1));
+                                        $("#Max" + i).val((min - 1));
+                                        $("#to").val((min - 1));
+                                        for (j = (min - 1); j <= (min - 1); j++) {
+                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                        }
                                     }
                                 }
-                            }
 
-                            else if (i == 2) {
-
-                                $("#SB" + i).html(data.from + " - " + data.to);
-                                $("#SB" + i).data("max", data.to);
-                                $("#SB" + i).data("min", data.from);
-                                $("#Min" + i).val(data.from);
-                                $("#Max" + i).val(data.to);
-                                for (j = data.from; j <= data.to; j++) {
-                                    $("#M" + j).css('background-color', $("#SB" + i).data("color"));
-                                }
-                            }
-
-                            else if (i == 1) {
-                                var max = parseInt($("#SB2").data("max"));
-                                if (max < parseInt($("#SB" + i).data("max"))) {
-                                    $("#SB" + i).html((max + 1) + " - " + parseInt($("#SB" + i).data("max")));
-                                    $("#SB" + i).data("max", parseInt($("#SB" + i).data("max")));
-                                    $("#SB" + i).data("min", (max + 1));
-                                    $("#Min" + i).val((max + 1));
-                                    $("#Max" + i).val(parseInt($("#SB" + i).data("max")));
-                                }
-                                else {
-                                    $("#SB" + i).html((max + 1) + " - " + (max + 1));
-                                    $("#SB" + i).data("max", (max + 1));
-                                    $("#SB" + i).data("min", (max + 1));
-                                    $("#Min" + i).val((max + 1));
-                                    $("#Max" + i).val((max + 1));
-                                    $("#to").val((max + 1));
-
-                                }
 
 
                             }
-
-                            else if (i == 0) {
-                                var max = parseInt($("#SB1").data("max"));
-                                if (max < parseInt($("#SB" + i).data("max"))) {
-                                    $("#SB" + i).html((max + 1) + " - " + parseInt($("#SB" + i).data("max")));
-                                    $("#SB" + i).data("max", parseInt($("#SB" + i).data("max")));
-                                    $("#SB" + i).data("min", (max + 1));
-                                    $("#Min" + i).val((max + 1));
-                                    $("#Max" + i).val(parseInt($("#SB" + i).data("max")));
-                                }
-                                else {
-                                    $("#SB" + i).html((max + 1) + " - " + (max + 1));
-                                    $("#SB" + i).data("max", (max + 1));
-                                    $("#SB" + i).data("min", (max + 1));
-                                    $("#Min" + i).val((max + 1));
-                                    $("#Max" + i).val((max + 1));
-                                    $("#to").val((max + 1));
-
-                                }
-
-
-                            }
-
-
 
                         }
 
-                    }
-
-                    if (loop == 1) {
-                        for (i = 0; i <= 4; i++) {
-                            if (i == 0) {
-                                $("#SB" + i).html((data.to + 1) + " - " + 25);
-                                $("#SB" + i).data("min", (data.to + 1));
-                                $("#SB" + i).data("max", 25);
-                                $("#Min" + i).val((data.to + 1));
-                                $("#Max" + i).val(25);
-                                for (j = (data.to + 1); j <= 25; j++) {
-                                    $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                        if (loop == 0) {
+                            for (i = 0; i <= 4; i++) {
+                                if (i == 0) {
+                                    $("#SB" + i).html(data.from + " - " + data.to);
+                                    $("#SB" + i).data("min", data.from);
+                                    $("#SB" + i).data("max", data.to);
+                                    $("#Min" + i).val(data.from);
+                                    $("#Max" + i).val(data.to);
+                                    for (j = data.from; j <= data.to; j++) {
+                                        $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                    }
                                 }
+
+                                else if (i == 1) {
+                                    debugger
+                                    var min = parseInt($("#SB0").data("min"));
+                                    if (min > parseInt($("#SB" + i).data("min"))) {
+                                        $("#SB" + i).html(parseInt($("#SB" + i).data("min")) + " - " + (min - 1));
+                                        $("#SB" + i).data("max", (min - 1));
+                                        $("#SB" + i).data("min", parseInt($("#SB" + i).data("min")));
+                                        $("#Min" + i).val(parseInt($("#SB" + i).data("min")));
+                                        $("#Max" + i).val((min - 1));
+                                        for (j = parseInt($("#SB" + i).data("min")); j <= (min - 1); j++) {
+                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                        }
+                                    }
+                                    else {
+                                        $("#SB" + i).html((min - 1) + " - " + (min - 1));
+                                        $("#SB" + i).data("max", (min - 1));
+                                        $("#SB" + i).data("min", (min - 1));
+                                        $("#Min" + i).val((min - 1));
+                                        $("#Max" + i).val((min - 1));
+                                        $("#to").val((min - 1));
+                                        for (j = (min - 1); j <= (min - 1); j++) {
+                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                        }
+                                    }
+
+                                }
+
+                                else if (i == 2) {
+                                    debugger
+                                    var min = parseInt($("#SB1").data("min"));
+                                    if (min > parseInt($("#SB" + i).data("min"))) {
+                                        $("#SB" + i).html(parseInt($("#SB" + i).data("min")) + " - " + (min - 1));
+                                        $("#SB" + i).data("max", (min - 1));
+                                        $("#SB" + i).data("min", parseInt($("#SB" + i).data("min")));
+                                        $("#Min" + i).val(parseInt($("#SB" + i).data("min")));
+                                        $("#Max" + i).val((min - 1));
+                                        for (j = parseInt($("#SB" + i).data("min")); j <= (min - 1); j++) {
+                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                        }
+                                    }
+                                    else {
+                                        $("#SB" + i).html((min - 1) + " - " + (min - 1));
+                                        $("#SB" + i).data("max", (min - 1));
+                                        $("#SB" + i).data("min", (min - 1));
+                                        $("#Min" + i).val((min - 1));
+                                        $("#Max" + i).val((min - 1));
+                                        $("#to").val((min - 1));
+                                        for (j = (min - 1); j <= (min - 1); j++) {
+                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                        }
+                                    }
+
+                                }
+
+                                else if (i == 3) {
+                                    debugger
+
+                                    var min = parseInt($("#SB2").data("min"));
+                                    if (min > parseInt($("#SB" + i).data("min"))) {
+                                        $("#SB" + i).html(parseInt($("#SB" + i).data("min")) + " - " + (min - 1));
+                                        $("#SB" + i).data("max", (min - 1));
+                                        $("#SB" + i).data("min", parseInt($("#SB" + i).data("min")));
+                                        $("#Min" + i).val(parseInt($("#SB" + i).data("min")));
+                                        $("#Max" + i).val((min - 1));
+                                        for (j = parseInt($("#SB" + i).data("min")); j <= (min - 1); j++) {
+                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                        }
+                                    }
+                                    else {
+                                        $("#SB" + i).html((min - 1) + " - " + (min - 1));
+                                        $("#SB" + i).data("max", (min - 1));
+                                        $("#SB" + i).data("min", (min - 1));
+                                        $("#Min" + i).val((min - 1));
+                                        $("#Max" + i).val((min - 1));
+                                        $("#to").val((min - 1));
+                                        for (j = (min - 1); j <= (min - 1); j++) {
+                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                        }
+                                    }
+
+
+                                }
+
+                                else if (i == 4) {
+                                    var min = parseInt($("#SB3").data("min"));
+                                    if (min > parseInt($("#SB" + i).data("min"))) {
+                                        $("#SB" + i).html(parseInt($("#SB" + i).data("min")) + " - " + (min - 1));
+                                        $("#SB" + i).data("max", (min - 1));
+                                        $("#SB" + i).data("min", parseInt($("#SB" + i).data("min")));
+                                        $("#Min" + i).val(parseInt($("#SB" + i).data("min")));
+                                        $("#Max" + i).val((min - 1));
+                                        for (j = parseInt($("#SB" + i).data("min")); j <= (min - 1); j++) {
+                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                        }
+                                    }
+                                    else {
+                                        $("#SB" + i).html((min - 1) + " - " + (min - 1));
+                                        $("#SB" + i).data("max", (min - 1));
+                                        $("#SB" + i).data("min", (min - 1));
+                                        $("#Min" + i).val((min - 1));
+                                        $("#Max" + i).val((min - 1));
+                                        $("#to").val((min - 1));
+                                        for (j = (min - 1); j <= (min - 1); j++) {
+                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                        }
+                                    }
+                                }
+
+
+
                             }
-                            else if (i == 1) {
-                                // if (data.to < 11) {
-                                var min = parseInt($("#SB0").data("min"));
-                                $("#SB" + i).html(data.from + " - " + (min - 1));
-                                $("#SB" + i).data("max", (min - 1));
-                                $("#SB" + i).data("min", data.from);
-                                $("#Min" + i).val(data.from);
-                                $("#Max" + i).val((min - 1));
-                                for (j = data.from; j <= (min - 1); j++) {
-                                    $("#M" + j).css('background-color', $("#SB" + i).data("color"));
-                                }
-
-                            }
-
-                            else if (i == 2) {
-                                debugger
-                                var min = parseInt($("#SB1").data("min"));
-                                if (min > parseInt($("#SB" + i).data("min"))) {
-                                    $("#SB" + i).html(parseInt($("#SB" + i).data("min")) + " - " + (min - 1));
-                                    $("#SB" + i).data("max", (min - 1));
-                                    $("#SB" + i).data("min", parseInt($("#SB" + i).data("min")));
-                                    $("#Min" + i).val(parseInt($("#SB" + i).data("min")));
-                                    $("#Max" + i).val((min - 1));
-                                    for (j = parseInt($("#SB" + i).data("min")); j <= (min - 1); j++) {
-                                        $("#M" + j).css('background-color', $("#SB" + i).data("color"));
-                                    }
-                                }
-                                else {
-                                    $("#SB" + i).html((min - 1) + " - " + (min - 1));
-                                    $("#SB" + i).data("max", (min - 1));
-                                    $("#SB" + i).data("min", (min - 1));
-                                    $("#Min" + i).val((min - 1));
-                                    $("#Max" + i).val((min - 1));
-                                    $("#to").val((min - 1));
-                                    for (j = (min - 1); j <= (min - 1); j++) {
-                                        $("#M" + j).css('background-color', $("#SB" + i).data("color"));
-                                    }
-                                }
-
-                            }
-
-                            else if (i == 3) {
-                                debugger
-
-                                var min = parseInt($("#SB2").data("min"));
-                                if (min > parseInt($("#SB" + i).data("min"))) {
-                                    $("#SB" + i).html(parseInt($("#SB" + i).data("min")) + " - " + (min - 1));
-                                    $("#SB" + i).data("max", (min - 1));
-                                    $("#SB" + i).data("min", parseInt($("#SB" + i).data("min")));
-                                    $("#Min" + i).val(parseInt($("#SB" + i).data("min")));
-                                    $("#Max" + i).val((min - 1));
-                                    for (j = parseInt($("#SB" + i).data("min")); j <= (min - 1); j++) {
-                                        $("#M" + j).css('background-color', $("#SB" + i).data("color"));
-                                    }
-                                }
-                                else {
-                                    $("#SB" + i).html((min - 1) + " - " + (min - 1));
-                                    $("#SB" + i).data("max", (min - 1));
-                                    $("#SB" + i).data("min", (min - 1));
-                                    $("#Min" + i).val((min - 1));
-                                    $("#Max" + i).val((min - 1));
-                                    $("#to").val((min - 1));
-                                    for (j = (min - 1); j <= (min - 1); j++) {
-                                        $("#M" + j).css('background-color', $("#SB" + i).data("color"));
-                                    }
-                                }
-
-
-                            }
-
-                            else if (i == 4) {
-                                var min = parseInt($("#SB3").data("min"));
-                                if (min > parseInt($("#SB" + i).data("min"))) {
-                                    $("#SB" + i).html(parseInt($("#SB" + i).data("min")) + " - " + (min - 1));
-                                    $("#SB" + i).data("max", (min - 1));
-                                    $("#SB" + i).data("min", parseInt($("#SB" + i).data("min")));
-                                    $("#Min" + i).val(parseInt($("#SB" + i).data("min")));
-                                    $("#Max" + i).val((min - 1));
-                                    for (j = parseInt($("#SB" + i).data("min")); j <= (min - 1); j++) {
-                                        $("#M" + j).css('background-color', $("#SB" + i).data("color"));
-                                    }
-                                }
-                                else {
-                                    $("#SB" + i).html((min - 1) + " - " + (min - 1));
-                                    $("#SB" + i).data("max", (min - 1));
-                                    $("#SB" + i).data("min", (min - 1));
-                                    $("#Min" + i).val((min - 1));
-                                    $("#Max" + i).val((min - 1));
-                                    $("#to").val((min - 1));
-                                    for (j = (min - 1); j <= (min - 1); j++) {
-                                        $("#M" + j).css('background-color', $("#SB" + i).data("color"));
-                                    }
-                                }
-                            }
-
-
 
                         }
 
-                    }
+                        // Called every time handle position is changed
+                        // alert(data.input[0].dataset.reverse);
 
-                    if (loop == 0) {
-                        for (i = 0; i <= 4; i++) {
-                            if (i == 0) {
-                                $("#SB" + i).html(data.from + " - " + data.to);
-                                $("#SB" + i).data("min", data.from);
-                                $("#SB" + i).data("max", data.to);
-                                $("#Min" + i).val(data.from);
-                                $("#Max" + i).val(data.to);
-                                for (j = data.from; j <= data.to; j++) {
-                                    $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+
+                    },
+
+                });
+
+            }
+            else {
+                $(".js-range-slider").ionRangeSlider({
+                    type: "double",
+                    skin: "big",
+                    min: (countchecked - loop),
+                    max: (25 - loop),
+                    from: min,
+                    to: max,
+                    to_fixed: max == 25 ? true : false,
+                    from_fixed: min == 1 ? true : false,
+                    grid: true,
+                    onFinish: function (data) {
+                        //  $("#SB" + id).html(data.from + " - " + data.to);
+                        $("#Min" + id).val(data.from);
+                        $("#Max" + id).val(data.to);
+                        // var count = rowCount - loop;
+                        debugger;
+                        if (loop == 4) {
+                            for (i = loop; i >= 0; i--) {
+                                if (i == 4) {
+                                    $("#SB" + i).html(data.from + " - " + data.to);
+                                    $("#SB" + i).data("min", data.from);
+                                    $("#SB" + i).data("max", data.to);
+                                    $("#Min" + i).val(data.from);
+                                    $("#Max" + i).val(data.to);
+                                    for (j = data.from; j <= data.to; j++) {
+                                        $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                    }
                                 }
+
+                                else if (i == 3) {
+                                    // if (data.to < 11) {
+                                    var max = parseInt($("#SB4").data("max"));
+                                    if (max < parseInt($("#SB" + i).data("max"))) {
+                                        $("#SB" + i).html((max + 1) + " - " + parseInt($("#SB" + i).data("max")));
+                                        $("#SB" + i).data("max", parseInt($("#SB" + i).data("max")));
+                                        $("#SB" + i).data("min", (max + 1));
+                                        $("#Min" + i).val((max + 1));
+                                        $("#Max" + i).val(parseInt($("#SB" + i).data("max")));
+                                        for (j = (max + 1); j <= parseInt($("#SB" + i).data("max")); j++) {
+                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                        }
+                                    }
+                                    else {
+                                        $("#SB" + i).html((max + 1) + " - " + (max + 1));
+                                        $("#SB" + i).data("max", (max + 1));
+                                        $("#SB" + i).data("min", (max + 1));
+                                        $("#Min" + i).val((max + 1));
+                                        $("#Max" + i).val((max + 1));
+                                        $("#to").val((max + 1));
+                                        for (j = (max + 1); j <= (max + 1); j++) {
+                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                        }
+                                    }
+
+                                }
+
+                                else if (i == 2) {
+                                    var max = parseInt($("#SB3").data("max"));
+                                    if (max < parseInt($("#SB" + i).data("max"))) {
+                                        $("#SB" + i).html((max + 1) + " - " + parseInt($("#SB" + i).data("max")));
+                                        $("#SB" + i).data("max", parseInt($("#SB" + i).data("max")));
+                                        $("#SB" + i).data("min", (max + 1));
+                                        $("#Min" + i).val((max + 1));
+                                        $("#Max" + i).val(parseInt($("#SB" + i).data("max")));
+                                        for (j = (max + 1); j <= parseInt($("#SB" + i).data("max")); j++) {
+                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                        }
+                                    }
+                                    else {
+                                        $("#SB" + i).html((max + 1) + " - " + (max + 1));
+                                        $("#SB" + i).data("max", (max + 1));
+                                        $("#SB" + i).data("min", (max + 1));
+                                        $("#Min" + i).val((max + 1));
+                                        $("#Max" + i).val((max + 1));
+                                        $("#to").val((max + 1));
+                                        for (j = (max + 1); j <= (max + 1); j++) {
+                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                        }
+                                    }
+
+
+                                }
+
+                                else if (i == 1) {
+                                    var max = parseInt($("#SB2").data("max"));
+                                    if (max < parseInt($("#SB" + i).data("max"))) {
+                                        $("#SB" + i).html((max + 1) + " - " + parseInt($("#SB" + i).data("max")));
+                                        $("#SB" + i).data("max", parseInt($("#SB" + i).data("max")));
+                                        $("#SB" + i).data("min", (max + 1));
+                                        $("#Min" + i).val((max + 1));
+                                        $("#Max" + i).val(parseInt($("#SB" + i).data("max")));
+                                        for (j = (max + 1); j <= parseInt($("#SB" + i).data("max")); j++) {
+                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                        }
+                                    }
+                                    else {
+                                        $("#SB" + i).html((max + 1) + " - " + (max + 1));
+                                        $("#SB" + i).data("max", (max + 1));
+                                        $("#SB" + i).data("min", (max + 1));
+                                        $("#Min" + i).val((max + 1));
+                                        $("#Max" + i).val((max + 1));
+                                        $("#to").val((max + 1));
+                                        for (j = (max + 1); j <= (max + 1); j++) {
+                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                        }
+                                    }
+
+
+                                }
+
+                                else if (i == 0) {
+                                    var max = parseInt($("#SB1").data("max"));
+                                    if (max < parseInt($("#SB" + i).data("max"))) {
+                                        $("#SB" + i).html((max + 1) + " - " + parseInt($("#SB" + i).data("max")));
+                                        $("#SB" + i).data("max", parseInt($("#SB" + i).data("max")));
+                                        $("#SB" + i).data("min", (max + 1));
+                                        $("#Min" + i).val((max + 1));
+                                        $("#Max" + i).val(parseInt($("#SB" + i).data("max")));
+                                        for (j = (max + 1); j <= parseInt($("#SB" + i).data("max")); j++) {
+                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                        }
+                                    }
+                                    else {
+                                        $("#SB" + i).html((max + 1) + " - " + (max + 1));
+                                        $("#SB" + i).data("max", (max + 1));
+                                        $("#SB" + i).data("min", (max + 1));
+                                        $("#Min" + i).val((max + 1));
+                                        $("#Max" + i).val((max + 1));
+                                        $("#to").val((max + 1));
+                                        for (j = (max + 1); j <= (max + 1); j++) {
+                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                        }
+                                    }
+
+
+                                }
+
+
+
                             }
-
-                            else if (i == 1) {
-                                debugger
-                                var min = parseInt($("#SB0").data("min"));
-                                if (min > parseInt($("#SB" + i).data("min"))) {
-                                    $("#SB" + i).html(parseInt($("#SB" + i).data("min")) + " - " + (min - 1));
-                                    $("#SB" + i).data("max", (min - 1));
-                                    $("#SB" + i).data("min", parseInt($("#SB" + i).data("min")));
-                                    $("#Min" + i).val(parseInt($("#SB" + i).data("min")));
-                                    $("#Max" + i).val((min - 1));
-                                    for (j = parseInt($("#SB" + i).data("min")); j <= (min - 1); j++) {
-                                        $("#M" + j).css('background-color', $("#SB" + i).data("color"));
-                                    }
-                                }
-                                else {
-                                    $("#SB" + i).html((min - 1) + " - " + (min - 1));
-                                    $("#SB" + i).data("max", (min - 1));
-                                    $("#SB" + i).data("min", (min - 1));
-                                    $("#Min" + i).val((min - 1));
-                                    $("#Max" + i).val((min - 1));
-                                    $("#to").val((min - 1));
-                                    for (j = (min - 1); j <= (min - 1); j++) {
-                                        $("#M" + j).css('background-color', $("#SB" + i).data("color"));
-                                    }
-                                }
-
-                            }
-
-                            else if (i == 2) {
-                                debugger
-                                var min = parseInt($("#SB1").data("min"));
-                                if (min > parseInt($("#SB" + i).data("min"))) {
-                                    $("#SB" + i).html(parseInt($("#SB" + i).data("min")) + " - " + (min - 1));
-                                    $("#SB" + i).data("max", (min - 1));
-                                    $("#SB" + i).data("min", parseInt($("#SB" + i).data("min")));
-                                    $("#Min" + i).val(parseInt($("#SB" + i).data("min")));
-                                    $("#Max" + i).val((min - 1));
-                                    for (j = parseInt($("#SB" + i).data("min")); j <= (min - 1); j++) {
-                                        $("#M" + j).css('background-color', $("#SB" + i).data("color"));
-                                    }
-                                }
-                                else {
-                                    $("#SB" + i).html((min - 1) + " - " + (min - 1));
-                                    $("#SB" + i).data("max", (min - 1));
-                                    $("#SB" + i).data("min", (min - 1));
-                                    $("#Min" + i).val((min - 1));
-                                    $("#Max" + i).val((min - 1));
-                                    $("#to").val((min - 1));
-                                    for (j = (min - 1); j <= (min - 1); j++) {
-                                        $("#M" + j).css('background-color', $("#SB" + i).data("color"));
-                                    }
-                                }
-
-                            }
-
-                            else if (i == 3) {
-                                debugger
-
-                                var min = parseInt($("#SB2").data("min"));
-                                if (min > parseInt($("#SB" + i).data("min"))) {
-                                    $("#SB" + i).html(parseInt($("#SB" + i).data("min")) + " - " + (min - 1));
-                                    $("#SB" + i).data("max", (min - 1));
-                                    $("#SB" + i).data("min", parseInt($("#SB" + i).data("min")));
-                                    $("#Min" + i).val(parseInt($("#SB" + i).data("min")));
-                                    $("#Max" + i).val((min - 1));
-                                    for (j = parseInt($("#SB" + i).data("min")); j <= (min - 1); j++) {
-                                        $("#M" + j).css('background-color', $("#SB" + i).data("color"));
-                                    }
-                                }
-                                else {
-                                    $("#SB" + i).html((min - 1) + " - " + (min - 1));
-                                    $("#SB" + i).data("max", (min - 1));
-                                    $("#SB" + i).data("min", (min - 1));
-                                    $("#Min" + i).val((min - 1));
-                                    $("#Max" + i).val((min - 1));
-                                    $("#to").val((min - 1));
-                                    for (j = (min - 1); j <= (min - 1); j++) {
-                                        $("#M" + j).css('background-color', $("#SB" + i).data("color"));
-                                    }
-                                }
-
-
-                            }
-
-                            else if (i == 4) {
-                                var min = parseInt($("#SB3").data("min"));
-                                if (min > parseInt($("#SB" + i).data("min"))) {
-                                    $("#SB" + i).html(parseInt($("#SB" + i).data("min")) + " - " + (min - 1));
-                                    $("#SB" + i).data("max", (min - 1));
-                                    $("#SB" + i).data("min", parseInt($("#SB" + i).data("min")));
-                                    $("#Min" + i).val(parseInt($("#SB" + i).data("min")));
-                                    $("#Max" + i).val((min - 1));
-                                    for (j = parseInt($("#SB" + i).data("min")); j <= (min - 1); j++) {
-                                        $("#M" + j).css('background-color', $("#SB" + i).data("color"));
-                                    }
-                                }
-                                else {
-                                    $("#SB" + i).html((min - 1) + " - " + (min - 1));
-                                    $("#SB" + i).data("max", (min - 1));
-                                    $("#SB" + i).data("min", (min - 1));
-                                    $("#Min" + i).val((min - 1));
-                                    $("#Max" + i).val((min - 1));
-                                    $("#to").val((min - 1));
-                                    for (j = (min - 1); j <= (min - 1); j++) {
-                                        $("#M" + j).css('background-color', $("#SB" + i).data("color"));
-                                    }
-                                }
-                            }
-
-
 
                         }
 
-                    }
+                        if (loop == 3) {
+                            for (i = 4; i >= 0; i--) {
+                                if (i == 4 && $("#IsActive" + i).is(':checked')) {
+                                    $("#SB" + i).html(1 + " - " + (data.from - 1));
+                                    $("#SB" + i).data("min", 1);
+                                    $("#SB" + i).data("max", (data.from - 1));
+                                    $("#Min" + i).val(1);
+                                    $("#Max" + i).val((data.from - 1));
+                                    for (j = 1; j <= (data.from - 1); j++) {
+                                        $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                    }
+                                }
+                                else if (i == 3) {
+                                    // if (data.to < 11) {
+                                    var max = parseInt($("#SB4").data("max"));
+                                    $("#SB" + i).html((max + 1) + " - " + data.to);
+                                    $("#SB" + i).data("max", data.to);
+                                    $("#SB" + i).data("min", (max + 1));
+                                    $("#Min" + i).val((max + 1));
+                                    $("#Max" + i).val(data.to);
+                                    for (j = (max + 1); j <= data.to; j++) {
+                                        $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                    }
 
-                    // Called every time handle position is changed
-                    // alert(data.input[0].dataset.reverse);
+                                }
+
+                                else if (i == 2) {
+                                    var max = parseInt($("#SB3").data("max"));
+                                    if (max < parseInt($("#SB" + i).data("max"))) {
+                                        $("#SB" + i).html((max + 1) + " - " + parseInt($("#SB" + i).data("max")));
+                                        $("#SB" + i).data("max", parseInt($("#SB" + i).data("max")));
+                                        $("#SB" + i).data("min", (max + 1));
+                                        $("#Min" + i).val((max + 1));
+                                        $("#Max" + i).val(parseInt($("#SB" + i).data("max")));
+                                        for (j = (max + 1); j <= parseInt($("#SB" + i).data("max")); j++) {
+                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                        }
+                                    }
+                                    else {
+                                        $("#SB" + i).html((max + 1) + " - " + (max + 1));
+                                        $("#SB" + i).data("max", (max + 1));
+                                        $("#SB" + i).data("min", (max + 1));
+                                        $("#Min" + i).val((max + 1));
+                                        $("#Max" + i).val((max + 1));
+                                        for (j = (max + 1); j <= (max + 1); j++) {
+                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                        }
+                                    }
 
 
-                },
 
-            });
+                                }
+
+                                else if (i == 1) {
+                                    var max = parseInt($("#SB2").data("max"));
+                                    if (max < parseInt($("#SB" + i).data("max"))) {
+                                        $("#SB" + i).html((max + 1) + " - " + parseInt($("#SB" + i).data("max")));
+                                        $("#SB" + i).data("max", parseInt($("#SB" + i).data("max")));
+                                        $("#SB" + i).data("min", (max + 1));
+                                        $("#Min" + i).val((max + 1));
+                                        $("#Max" + i).val(parseInt($("#SB" + i).data("max")));
+                                        for (j = (max + 1); j <= parseInt($("#SB" + i).data("max")); j++) {
+                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                        }
+                                    }
+                                    else {
+                                        $("#SB" + i).html((max + 1) + " - " + (max + 1));
+                                        $("#SB" + i).data("max", (max + 1));
+                                        $("#SB" + i).data("min", (max + 1));
+                                        $("#Min" + i).val((max + 1));
+                                        $("#Max" + i).val((max + 1));
+                                        for (j = (max + 1); j <= (max + 1); j++) {
+                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                        }
+                                    }
 
 
+                                }
+
+                                else if (i == 0) {
+                                    var max = parseInt($("#SB1").data("max"));
+                                    if (max < parseInt($("#SB" + i).data("max"))) {
+                                        $("#SB" + i).html((max + 1) + " - " + parseInt($("#SB" + i).data("max")));
+                                        $("#SB" + i).data("max", parseInt($("#SB" + i).data("max")));
+                                        $("#SB" + i).data("min", (max + 1));
+                                        $("#Min" + i).val((max + 1));
+                                        $("#Max" + i).val(parseInt($("#SB" + i).data("max")));
+                                        for (j = (max + 1); j <= parseInt($("#SB" + i).data("max")); j++) {
+                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                        }
+                                    }
+                                    else {
+                                        $("#SB" + i).html((max + 1) + " - " + (max + 1));
+                                        $("#SB" + i).data("max", (max + 1));
+                                        $("#SB" + i).data("min", (max + 1));
+                                        $("#Min" + i).val((max + 1));
+                                        $("#Max" + i).val((max + 1));
+                                        $("#to").val((max + 1));
+                                        for (j = (max + 1); j <= (max + 1); j++) {
+                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                        }
+                                    }
+
+
+                                }
+
+
+
+                            }
+
+                        }
+
+                        if (loop == 2) {
+                            for (i = 3; i >= 0; i--) {
+                                if (i == 3) {
+
+                                    if (data.from < parseInt($("#SB2").data("min"))) {
+                                        var min = data.from;
+                                        if (min > parseInt($("#SB" + i).data("min"))) {
+                                            $("#SB" + i).html(parseInt($("#SB" + i).data("min")) + " - " + (min - 1));
+                                            $("#SB" + i).data("max", (min - 1));
+                                            $("#SB" + i).data("min", parseInt($("#SB" + i).data("min")));
+                                            $("#Min" + i).val(parseInt($("#SB" + i).data("min")));
+                                            $("#Max" + i).val((min - 1));
+                                            for (j = parseInt($("#SB" + i).data("min")); j <= (min - 1); j++) {
+                                                $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                            }
+                                        }
+                                        else {
+
+                                            $("#SB" + i).html((min - 1) + " - " + (min - 1));
+                                            $("#SB" + i).data("max", (min - 1));
+                                            $("#SB" + i).data("min", (min - 1));
+                                            $("#Min" + i).val((min - 1));
+                                            $("#Max" + i).val((min - 1));
+                                            for (j = (min - 1); j <= (min - 1); j++) {
+                                                $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                            }
+                                            $("#SB4").html(1 + " - " + (parseInt($("#SB3").data("min")) - 1));
+                                            $("#SB4").data("max", (parseInt($("#SB3").data("min")) - 1));
+                                            $("#SB4").data("min", 1);
+                                            $("#Min4").val(1);
+                                            $("#Max4").val((parseInt($("#SB3").data("min")) - 1));
+                                            for (j = (min - 1); j <= (min - 1); j++) {
+                                                $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                            }
+                                        }
+
+                                    }
+                                    else {
+                                        var min = data.from;
+                                        $("#SB" + i).html(parseInt($("#SB" + i).data("min")) + " - " + (min - 1));
+                                        $("#SB" + i).data("max", (min - 1));
+                                        $("#SB" + i).data("min", parseInt($("#SB" + i).data("min")));
+                                        $("#Min" + i).val(parseInt($("#SB" + i).data("min")));
+                                        $("#Max" + i).val((min - 1));
+                                        for (j = parseInt($("#SB" + i).data("min")); j <= (min - 1); j++) {
+                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                        }
+                                    }
+                                }
+
+                                else if (i == 2) {
+
+                                    $("#SB" + i).html(data.from + " - " + data.to);
+                                    $("#SB" + i).data("max", data.to);
+                                    $("#SB" + i).data("min", data.from);
+                                    $("#Min" + i).val(data.from);
+                                    $("#Max" + i).val(data.to);
+                                    for (j = data.from; j <= data.to; j++) {
+                                        $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                    }
+                                }
+
+                                else if (i == 1) {
+                                    var max = parseInt($("#SB2").data("max"));
+                                    if (max < parseInt($("#SB" + i).data("max"))) {
+                                        $("#SB" + i).html((max + 1) + " - " + parseInt($("#SB" + i).data("max")));
+                                        $("#SB" + i).data("max", parseInt($("#SB" + i).data("max")));
+                                        $("#SB" + i).data("min", (max + 1));
+                                        $("#Min" + i).val((max + 1));
+                                        $("#Max" + i).val(parseInt($("#SB" + i).data("max")));
+                                    }
+                                    else {
+                                        $("#SB" + i).html((max + 1) + " - " + (max + 1));
+                                        $("#SB" + i).data("max", (max + 1));
+                                        $("#SB" + i).data("min", (max + 1));
+                                        $("#Min" + i).val((max + 1));
+                                        $("#Max" + i).val((max + 1));
+                                        $("#to").val((max + 1));
+
+                                    }
+
+
+                                }
+
+                                else if (i == 0) {
+                                    var max = parseInt($("#SB1").data("max"));
+                                    if (max < parseInt($("#SB" + i).data("max"))) {
+                                        $("#SB" + i).html((max + 1) + " - " + parseInt($("#SB" + i).data("max")));
+                                        $("#SB" + i).data("max", parseInt($("#SB" + i).data("max")));
+                                        $("#SB" + i).data("min", (max + 1));
+                                        $("#Min" + i).val((max + 1));
+                                        $("#Max" + i).val(parseInt($("#SB" + i).data("max")));
+                                    }
+                                    else {
+                                        $("#SB" + i).html((max + 1) + " - " + (max + 1));
+                                        $("#SB" + i).data("max", (max + 1));
+                                        $("#SB" + i).data("min", (max + 1));
+                                        $("#Min" + i).val((max + 1));
+                                        $("#Max" + i).val((max + 1));
+                                        $("#to").val((max + 1));
+
+                                    }
+
+
+                                }
+
+
+
+                            }
+
+                        }
+
+                        if (loop == 1) {
+                            for (i = 0; i <= 4; i++) {
+                                if (i == 0) {
+                                    $("#SB" + i).html((data.to + 1) + " - " + 25);
+                                    $("#SB" + i).data("min", (data.to + 1));
+                                    $("#SB" + i).data("max", 25);
+                                    $("#Min" + i).val((data.to + 1));
+                                    $("#Max" + i).val(25);
+                                    for (j = (data.to + 1); j <= 25; j++) {
+                                        $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                    }
+                                }
+                                else if (i == 1) {
+                                    // if (data.to < 11) {
+                                    var min = parseInt($("#SB0").data("min"));
+                                    $("#SB" + i).html(data.from + " - " + (min - 1));
+                                    $("#SB" + i).data("max", (min - 1));
+                                    $("#SB" + i).data("min", data.from);
+                                    $("#Min" + i).val(data.from);
+                                    $("#Max" + i).val((min - 1));
+                                    for (j = data.from; j <= (min - 1); j++) {
+                                        $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                    }
+
+                                }
+
+                                else if (i == 2) {
+                                    debugger
+                                    var min = parseInt($("#SB1").data("min"));
+                                    if (min > parseInt($("#SB" + i).data("min"))) {
+                                        $("#SB" + i).html(parseInt($("#SB" + i).data("min")) + " - " + (min - 1));
+                                        $("#SB" + i).data("max", (min - 1));
+                                        $("#SB" + i).data("min", parseInt($("#SB" + i).data("min")));
+                                        $("#Min" + i).val(parseInt($("#SB" + i).data("min")));
+                                        $("#Max" + i).val((min - 1));
+                                        for (j = parseInt($("#SB" + i).data("min")); j <= (min - 1); j++) {
+                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                        }
+                                    }
+                                    else {
+                                        $("#SB" + i).html((min - 1) + " - " + (min - 1));
+                                        $("#SB" + i).data("max", (min - 1));
+                                        $("#SB" + i).data("min", (min - 1));
+                                        $("#Min" + i).val((min - 1));
+                                        $("#Max" + i).val((min - 1));
+                                        $("#to").val((min - 1));
+                                        for (j = (min - 1); j <= (min - 1); j++) {
+                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                        }
+                                    }
+
+                                }
+
+                                else if (i == 3) {
+                                    debugger
+
+                                    var min = parseInt($("#SB2").data("min"));
+                                    if (min > parseInt($("#SB" + i).data("min"))) {
+                                        $("#SB" + i).html(parseInt($("#SB" + i).data("min")) + " - " + (min - 1));
+                                        $("#SB" + i).data("max", (min - 1));
+                                        $("#SB" + i).data("min", parseInt($("#SB" + i).data("min")));
+                                        $("#Min" + i).val(parseInt($("#SB" + i).data("min")));
+                                        $("#Max" + i).val((min - 1));
+                                        for (j = parseInt($("#SB" + i).data("min")); j <= (min - 1); j++) {
+                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                        }
+                                    }
+                                    else {
+                                        $("#SB" + i).html((min - 1) + " - " + (min - 1));
+                                        $("#SB" + i).data("max", (min - 1));
+                                        $("#SB" + i).data("min", (min - 1));
+                                        $("#Min" + i).val((min - 1));
+                                        $("#Max" + i).val((min - 1));
+                                        $("#to").val((min - 1));
+                                        for (j = (min - 1); j <= (min - 1); j++) {
+                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                        }
+                                    }
+
+
+                                }
+
+                                else if (i == 4) {
+                                    var min = parseInt($("#SB3").data("min"));
+                                    if (min > parseInt($("#SB" + i).data("min"))) {
+                                        $("#SB" + i).html(parseInt($("#SB" + i).data("min")) + " - " + (min - 1));
+                                        $("#SB" + i).data("max", (min - 1));
+                                        $("#SB" + i).data("min", parseInt($("#SB" + i).data("min")));
+                                        $("#Min" + i).val(parseInt($("#SB" + i).data("min")));
+                                        $("#Max" + i).val((min - 1));
+                                        for (j = parseInt($("#SB" + i).data("min")); j <= (min - 1); j++) {
+                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                        }
+                                    }
+                                    else {
+                                        $("#SB" + i).html((min - 1) + " - " + (min - 1));
+                                        $("#SB" + i).data("max", (min - 1));
+                                        $("#SB" + i).data("min", (min - 1));
+                                        $("#Min" + i).val((min - 1));
+                                        $("#Max" + i).val((min - 1));
+                                        $("#to").val((min - 1));
+                                        for (j = (min - 1); j <= (min - 1); j++) {
+                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                        }
+                                    }
+                                }
+
+
+
+                            }
+
+                        }
+
+                        if (loop == 0) {
+                            for (i = 0; i <= 4; i++) {
+                                if (i == 0) {
+                                    $("#SB" + i).html(data.from + " - " + data.to);
+                                    $("#SB" + i).data("min", data.from);
+                                    $("#SB" + i).data("max", data.to);
+                                    $("#Min" + i).val(data.from);
+                                    $("#Max" + i).val(data.to);
+                                    for (j = data.from; j <= data.to; j++) {
+                                        $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                    }
+                                }
+
+                                else if (i == 1) {
+                                    debugger
+                                    var min = parseInt($("#SB0").data("min"));
+                                    if (min > parseInt($("#SB" + i).data("min"))) {
+                                        $("#SB" + i).html(parseInt($("#SB" + i).data("min")) + " - " + (min - 1));
+                                        $("#SB" + i).data("max", (min - 1));
+                                        $("#SB" + i).data("min", parseInt($("#SB" + i).data("min")));
+                                        $("#Min" + i).val(parseInt($("#SB" + i).data("min")));
+                                        $("#Max" + i).val((min - 1));
+                                        for (j = parseInt($("#SB" + i).data("min")); j <= (min - 1); j++) {
+                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                        }
+                                    }
+                                    else {
+                                        $("#SB" + i).html((min - 1) + " - " + (min - 1));
+                                        $("#SB" + i).data("max", (min - 1));
+                                        $("#SB" + i).data("min", (min - 1));
+                                        $("#Min" + i).val((min - 1));
+                                        $("#Max" + i).val((min - 1));
+                                        $("#to").val((min - 1));
+                                        for (j = (min - 1); j <= (min - 1); j++) {
+                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                        }
+                                    }
+
+                                }
+
+                                else if (i == 2) {
+                                    debugger
+                                    var min = parseInt($("#SB1").data("min"));
+                                    if (min > parseInt($("#SB" + i).data("min"))) {
+                                        $("#SB" + i).html(parseInt($("#SB" + i).data("min")) + " - " + (min - 1));
+                                        $("#SB" + i).data("max", (min - 1));
+                                        $("#SB" + i).data("min", parseInt($("#SB" + i).data("min")));
+                                        $("#Min" + i).val(parseInt($("#SB" + i).data("min")));
+                                        $("#Max" + i).val((min - 1));
+                                        for (j = parseInt($("#SB" + i).data("min")); j <= (min - 1); j++) {
+                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                        }
+                                    }
+                                    else {
+                                        $("#SB" + i).html((min - 1) + " - " + (min - 1));
+                                        $("#SB" + i).data("max", (min - 1));
+                                        $("#SB" + i).data("min", (min - 1));
+                                        $("#Min" + i).val((min - 1));
+                                        $("#Max" + i).val((min - 1));
+                                        $("#to").val((min - 1));
+                                        for (j = (min - 1); j <= (min - 1); j++) {
+                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                        }
+                                    }
+
+                                }
+
+                                else if (i == 3) {
+                                    debugger
+
+                                    var min = parseInt($("#SB2").data("min"));
+                                    if (min > parseInt($("#SB" + i).data("min"))) {
+                                        $("#SB" + i).html(parseInt($("#SB" + i).data("min")) + " - " + (min - 1));
+                                        $("#SB" + i).data("max", (min - 1));
+                                        $("#SB" + i).data("min", parseInt($("#SB" + i).data("min")));
+                                        $("#Min" + i).val(parseInt($("#SB" + i).data("min")));
+                                        $("#Max" + i).val((min - 1));
+                                        for (j = parseInt($("#SB" + i).data("min")); j <= (min - 1); j++) {
+                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                        }
+                                    }
+                                    else {
+                                        $("#SB" + i).html((min - 1) + " - " + (min - 1));
+                                        $("#SB" + i).data("max", (min - 1));
+                                        $("#SB" + i).data("min", (min - 1));
+                                        $("#Min" + i).val((min - 1));
+                                        $("#Max" + i).val((min - 1));
+                                        $("#to").val((min - 1));
+                                        for (j = (min - 1); j <= (min - 1); j++) {
+                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                        }
+                                    }
+
+
+                                }
+
+                                else if (i == 4) {
+                                    var min = parseInt($("#SB3").data("min"));
+                                    if (min > parseInt($("#SB" + i).data("min"))) {
+                                        $("#SB" + i).html(parseInt($("#SB" + i).data("min")) + " - " + (min - 1));
+                                        $("#SB" + i).data("max", (min - 1));
+                                        $("#SB" + i).data("min", parseInt($("#SB" + i).data("min")));
+                                        $("#Min" + i).val(parseInt($("#SB" + i).data("min")));
+                                        $("#Max" + i).val((min - 1));
+                                        for (j = parseInt($("#SB" + i).data("min")); j <= (min - 1); j++) {
+                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                        }
+                                    }
+                                    else {
+                                        $("#SB" + i).html((min - 1) + " - " + (min - 1));
+                                        $("#SB" + i).data("max", (min - 1));
+                                        $("#SB" + i).data("min", (min - 1));
+                                        $("#Min" + i).val((min - 1));
+                                        $("#Max" + i).val((min - 1));
+                                        $("#to").val((min - 1));
+                                        for (j = (min - 1); j <= (min - 1); j++) {
+                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                        }
+                                    }
+                                }
+
+
+
+                            }
+
+                        }
+
+                        // Called every time handle position is changed
+                        // alert(data.input[0].dataset.reverse);
+
+
+                    },
+
+                });
+
+            }
         });
 
         $(document).on("click", ".rmcclass", function () {

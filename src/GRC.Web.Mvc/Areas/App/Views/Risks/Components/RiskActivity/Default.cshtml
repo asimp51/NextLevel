@@ -11,6 +11,7 @@
 @{
     bool IsView = ViewBag.IsView;
     bool IsTree = ViewBag.IsTree;
+     string   RiskCode=     ViewBag.RiskCode ;
 
     bool IsContext = ViewBag.IsContext;
     int? Id = ViewBag.Id;
@@ -46,7 +47,12 @@
                         {
                             <td rowspan="@Model.RiskActivities[j].RiskHazards.Count">@itm.Activity</td>
                         }
-                        <td>@itm1.Description</td>
+                    <td>
+                        @itm1.Description 
+                        <span style="font-size: 1em; color: Tomato; display: none" id="RS@(Model.RiskActivities[j].RiskHazards[i].Id)">
+                            <i class="fas fa-flag"></i>
+                        </span>
+                                        </td>
                         <td><span class="color-d mr-2" style="background-color:@itm1.BaseRiskRatingColor"></span>@itm1.BaseRiskRatingName</td>
                         @if (itm1.IsBaseRiskAcceptable == 1)
                         {
@@ -74,10 +80,9 @@
                             }
                         </td>
                         <td>
-                           
-                                @await Component.InvokeAsync(typeof(AppTodoViewComponent), new { Hazard = @Model.RiskActivities[j].RiskHazards, IsRisk = true })
+                            @await Component.InvokeAsync(typeof(AppTodoViewComponent), new { Hazard = Model.RiskActivities[j].RiskHazards[i].Id, IsRisk = true })
 
-                           
+
                         </td>
 
                     </tr>
@@ -98,7 +103,7 @@
 else if (IsTree)
 {
     @using GRC.Web.Areas.App.Models.Common.Modals
-    @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel((L(""))))
+    @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel((RiskCode)))
 
     <div class="modal-body">
         <div id="controlTree"></div>

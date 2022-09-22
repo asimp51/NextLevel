@@ -42,7 +42,7 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskActivity
             _objectivesAppService = objectivesAppService;
 
         }
-        public async Task<IViewComponentResult> InvokeAsync(int? RiskId,int? TypeId,int? CategoryId, int?[] ObjectiveId=null,int?[] ImpactId=null, bool IsSelected=false,bool IsView=false, bool IsTree = false)
+        public async Task<IViewComponentResult> InvokeAsync(int? RiskId,int? TypeId,string RiskCode, int? CategoryId, int?[] ObjectiveId=null,int?[] ImpactId=null, bool IsSelected=false,bool IsView=false, bool IsTree = false)
         {
             GetRiskActivityForViewDto getRiskActivityForViewDto = new GetRiskActivityForViewDto();
             ViewBag.IsContext = false;
@@ -50,6 +50,7 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskActivity
             ViewBag.Json = string.Empty;
             ViewBag.IsView = IsView;
             ViewBag.IsTree = IsTree;
+            ViewBag.RiskCode = RiskCode;
 
             if (RiskId == 0 && TypeId!=null && CategoryId!=null )
             {

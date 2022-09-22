@@ -10,6 +10,7 @@ namespace GRC.RiskManagement.Dtos
     {
 		public string Title { get; set; }
 		public  string RiskCode { get; set; }
+		public  int? RiskMatrixToolId { get; set; }
 
 		public string Description { get; set; }
 		public  DateTime? NextRiskDate { get; set; }

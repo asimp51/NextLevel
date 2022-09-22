@@ -2566,8 +2566,8 @@ a.btn1.disabled,fieldset:disabled a.btn1{
 
 .btn-danger{
     color:#fff;
-    background-color: #d36969;
-    border-color: #d36969;
+    background-color: #F64E60;
+    border-color: #F64E60;
 }
 .btn-danger:hover{
     color:#fff;
@@ -4679,7 +4679,7 @@ a.badge-warning.focus,a.badge-warning:focus{
 }
 .badge-danger{
     color:#fff;
-    background-color: #d36969;
+    background-color: #F64E60;
 }
 a.badge-danger:focus,a.badge-danger:hover{
     color:#fff;

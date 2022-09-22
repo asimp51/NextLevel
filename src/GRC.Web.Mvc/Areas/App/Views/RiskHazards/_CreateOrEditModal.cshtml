@@ -222,8 +222,8 @@
                                                                                                                     </span>
                                                                                                                 </span>
                                                                                                             </div>
-                                                                                                            <textarea rows="1" class="form-control border-right-0 bg-transparent pr-0" id="Description" type="text" name="description">@itm.Description</textarea>
-                                                                                                            <div class="input-group-append" id="@itm.Id" data-repeater-delete="">
+                                                                                                            <textarea rows="1" class="form-control border-right-0 bg-transparent pr-0" id="Description" type="text" name="description">@it.Description</textarea>
+                                                                                                            <div class="input-group-append" id="@it.Id" data-repeater-delete="">
                                                                                                                 <span class="input-group-text bg-transparent border-left-0">
                                                                                                                     <i class="fal fa-trash"></i>
                                                                                                                 </span>
@@ -431,13 +431,7 @@
                                                                                         </div>
                                                                                     </div>
 
-                                                                                    @*<div class="col-md-1 mb-3">
-                                        <div class="form-group">
-                                            <a class="btn btn-outline-default waves-effect waves-themed" href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete">
-                                                <strong><i class="fal fa-trash-alt"></i></strong>
-                                            </a>
-                                        </div>
-                                    </div>*@
+                                                                                   
 
                                                                                 </div>
                                                                             </div>
@@ -477,13 +471,6 @@
                                                                                     </div>
                                                                                 </div>
 
-                                                                                @*<div class="col-md-1 mb-3">
-                                    <div class="form-group">
-                                        <a class="btn btn-outline-default waves-effect waves-themed" href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete">
-                                            <strong><i class="fal fa-trash-alt"></i></strong>
-                                        </a>
-                                    </div>
-                                </div>*@
 
                                                                             </div>
                                                                         </div>
@@ -657,7 +644,7 @@
 
                                 <script>
                                     var _todolistsService = abp.services.app.todolists;
-                                    $("#CT@(itm.Id)").text(@TotalctrlScore+" %");
+                                    $("#CT@(itm.Id)").text(@TotalctrlScore+"%");
                                     var _entityTypeHistoryModal = app.modals.EntityTypeHistoryModal.create();
                                     function entityHistoryIsEnabled() {
                                         return abp.auth.hasPermission('Pages.Administration.AuditLogs') &&
@@ -667,7 +654,11 @@
                                     }
 
                                     var _$todolistsTable = $('#TodolistsTable'+@itm.Id);
-
+                                    var _permissions = {
+                                        create: abp.auth.hasPermission('Pages.Todolists.Create'),
+                                        edit: abp.auth.hasPermission('Pages.Todolists.Edit'),
+                                        'delete': abp.auth.hasPermission('Pages.Todolists.Delete')
+                                    };
                                     var dataTable@(itm.Id) = _$todolistsTable.DataTable({
                                         paging: true,
                                         serverSide: true,
@@ -687,68 +678,50 @@
                                             }
                                         },
                                         columnDefs: [
+                                         
                                             {
-                                                width: 120,
                                                 targets: 5,
                                                 data: null,
                                                 orderable: false,
                                                 autoWidth: false,
-                                                orderable: false,
-                                                render: function (data, type, full, meta) {
+                                                defaultContent: '',
+                                                rowAction: {
+                                                cssClass: '',
+                                                text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
+                                                items: [
 
-                                                    return `
-                            <div class='d-flex'>
-                            <a href='javascript:void(0);' class='btn btn-sm  btn-icon btn-inline-block mr-1 deletedata' title='Delete Record' data-id="${full.todolist.id}">
-                                 <i class=\"fal fa-trash\"></i>
-                             </a>
-                            <a  class='btn btn-sm  btn-icon btn-inline-block mr-1 editdata' data-id="${full.todolist.id}" data-hid="@itm.Id" >
-                                 <i class=\"fal fa-edit\"></i>
-                            </a>
-
-                        </div>`;
-
-                                                }
-                                                //    rowAction: {
-                                                //        cssClass: 'btn btn-brand dropdown-toggle',
-                                                //        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
-                                                //        items: [
-                                                //            {
-                                                //                text: app.localize('View'),
-                                                //                action: function (data) {
-                                                //                    window.location = "/App/Todolists/ViewTodolist/" + data.record.todolist.id;
-                                                //                }
-                                                //            },
-                                                //            {
-                                                //                text: app.localize('Edit'),
-                                                //                visible: function () {
-                                                //                    return _permissions.edit;
-                                                //                },
-                                                //                action: function (data) {
-                                                //                    window.location = "/App/Todolists/CreateOrEdit/" + data.record.todolist.id;
-                                                //                }
-                                                //            },
-                                                //            //{
-                                                //            //    text: app.localize('History'),
-                                                //            //    visible: function () {
-                                                //            //        return entityHistoryIsEnabled();
-                                                //            //    },
-                                                //            //    action: function (data) {
-                                                //            //        _entityTypeHistoryModal.open({
-                                                //            //            entityTypeFullName: _entityTypeFullName,
-                                                //            //            entityId: data.record.todolist.id
-                                                //            //        });
-                                                //            //    }
-                                                //            //},
-                                                //            {
-                                                //                text: app.localize('Delete'),
-                                                //                visible: function () {
-                                                //                    return _permissions.delete;
-                                                //                },
-                                                //                action: function (data) {
-                                                //                    deleteTodolist(data.record.todolist);
-                                                //                }
-                                                //            }]
-                                                //    }
+                                                    {
+                                                        text: app.localize('Edit'),
+                                                        visible: function () {
+                                                            return _permissions.edit;
+                                                        },
+                                                        action: function (data) {
+                                                            _createOrEditModal.open({ id: data.record.todolist.id, MasterRecordId: data.record.todolist.id, ModuleId: 9 });
+                                                        }
+                                                    },
+                                                    //{
+                                                    //    text: app.localize('History'),
+                                                    //    visible: function () {
+                                                    //        return entityHistoryIsEnabled();
+                                                    //    },
+                                                    //    action: function (data) {
+                                                    //        _entityTypeHistoryModal.open({
+                                                    //            entityTypeFullName: _entityTypeFullName,
+                                                    //            entityId: data.record.todolist.id
+                                                    //        });
+                                                    //    }
+                                                    //},
+                                                    {
+                                                        text: app.localize('Delete'),
+                                                        visible: function () {
+                                                            return _permissions.delete;
+                                                        },
+                                                        action: function (data) {
+                                                            deleteTodolist(data.record.todolist);
+                                                        }
+                                                    }
+                                                 ]
+                                                }      
                                             },
                                             {
                                                 targets: 0,
@@ -761,7 +734,6 @@
                                                 data: "todolist.dueDate",
                                                 name: "dueDate",
                                                 render: function (dueDate) {
-                                                    debugger;
                                                     if (dueDate) {
                                                         return moment(dueDate).format('L');
                                                     }
@@ -879,7 +851,7 @@
 
                                         }
                                         Totalctlrscore = parseInt((ctlrscore / rVal));
-                                        $("#CT" + dataId).text(Totalctlrscore+" %");
+                                        $("#CT" + dataId).text(Totalctlrscore+"%");
                                     }
                                     //     $(this).parent().parent().parent().parent().find('textarea').val()                                        }
                                     //    $("#hazardId").val(this.id)
@@ -1073,7 +1045,7 @@
                                                 //    $(this).find("div")[6].innerHTML = "";
 
                                                 //}
-                                                $(this).find(".input-group-append").children().attr("id", "");
+                                                $(this).find(".input-group-append").attr("id", "");
                                                 //$(this).find(".canvas-preview")
                                                 $(this).slideDown();
                                             },
@@ -1081,7 +1053,7 @@
                                             hide: function (deleteElement) {
                                                 debugger
                                                 var params = [this];
-                                                var id = $(this).find(".input-group-append").children()[0].id;
+                                                var id = $(this).find(".input-group-append")[0].id;
                                                 if (id != "") {
                                                     abp.message.confirm(
                                                         '',

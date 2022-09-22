@@ -92,8 +92,8 @@ namespace GRC.RiskManagement
                                 Id = o.Id,
 								CreationTime=o.CreationTime,
 								ApprovalId=o.ApprovalId,
-								NextRiskDate=o.NextRiskDate
-								//RiskActivities=o.RiskActivities,
+								NextRiskDate=o.NextRiskDate,
+								RiskMatrixToolId = o.RiskMatrixToolId,
 								
 							},
 							UserName = s2 == null || s2.FullName == null ? "" : s2.FullName.ToString(),

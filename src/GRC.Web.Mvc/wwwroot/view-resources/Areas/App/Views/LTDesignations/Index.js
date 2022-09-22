@@ -62,14 +62,14 @@
                     defaultContent: '',
                     rowAction: {
                         cssClass: '',
-                        text: '<i class="fal fa-ellipsis-v"></i> <span class="caret"></span>',
+                        text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
                         items: [
-                            {
-                                text: app.localize('View'),
-                                action: function (data) {
-                                    _viewLTDesignationModal.open({ id: data.record.ltDesignation.id });
-                                }
-                            },
+                            //{
+                            //    text: app.localize('View'),
+                            //    action: function (data) {
+                            //        _viewLTDesignationModal.open({ id: data.record.ltDesignation.id });
+                            //    }
+                            //},
                             {
                                 text: app.localize('Edit'),
                                 visible: function () {

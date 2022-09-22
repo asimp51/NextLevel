@@ -17,7 +17,10 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
-
+using GRC.StoreProcedure;
+using Microsoft.Data.SqlClient;
+using System.Reflection;
+using System;
 
 namespace GRC.Web.Areas.App.Views.Shared.Components.RiskMatrixTool
 {
@@ -28,20 +31,26 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskMatrixTool
         private readonly IRepository<LegendKey> _legendKeyRepository;
 
         private readonly IUnitOfWorkManager _unitOfWorkManager;
+        private readonly IStoreProcedureRepository _storeProcedureRepository;
 
-        public RiskMatrixToolViewComponent(IUnitOfWorkManager unitOfWorkManager,IRepository<LegendKey> legendKeyRepository,IRepository<Consequence> consequenceRepository, IRepository<Likelihood> likelihoodRepository)
+        public RiskMatrixToolViewComponent(IStoreProcedureRepository storeProcedureRepository,IUnitOfWorkManager unitOfWorkManager,IRepository<LegendKey> legendKeyRepository,IRepository<Consequence> consequenceRepository, IRepository<Likelihood> likelihoodRepository)
         {
             _likelihoodRepository = likelihoodRepository;
             _consequenceRepository = consequenceRepository;
             _legendKeyRepository = legendKeyRepository;
             _unitOfWorkManager = unitOfWorkManager;
+            _storeProcedureRepository = storeProcedureRepository;
 
         }
 
         [UnitOfWork]
-        public async Task<IViewComponentResult> InvokeAsync(bool IsTool,int? id, bool IsReset = false)
+        public async Task<IViewComponentResult> InvokeAsync(bool IsTool,int? RiskId,int? id, string RiskCode, bool IsHeatMap=false, bool IsReset = false)
         {
             ViewBag.MatrixId = id;
+            ViewBag.IsHeatMap = IsHeatMap;
+            ViewBag.data = null;
+            ViewBag.RiskCode = RiskCode;
+
             List<LegendKeyDto> LegendKeyList = new List<LegendKeyDto>();
             List<LikelihoodDto> LikelihoodList = new List<LikelihoodDto>();
             List<ConsequenceDto> ConsequencesList = new List<ConsequenceDto>();
@@ -112,6 +121,28 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskMatrixTool
 
                 }
             }
+            else if(IsHeatMap)
+            {
+                LegendKeyList = ObjectMapper.Map<List<LegendKeyDto>>(from lk in await _legendKeyRepository.GetAllListAsync()
+                                                                     where lk.RiskMatrixId == id
+                                                                     select lk).ToList();
+                LikelihoodList = ObjectMapper.Map<List<LikelihoodDto>>(from lh in await _likelihoodRepository.GetAllListAsync()
+                                                                       where lh.RiskMatrixId == id
+                                                                       select lh).ToList();
+                ConsequencesList = ObjectMapper.Map<List<ConsequenceDto>>(from c in await _consequenceRepository.GetAllListAsync()
+                                                                          where c.RiskMatrixId == id
+                                                                          select c).ToList();
+                var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0),        
+                new  SqlParameter("@RiskId", RiskId)
+
+            };
+
+                IEnumerable<dynamic> data = await _storeProcedureRepository.GetStoreProcedureService("SpecificRiskMap", parameters);
+                ViewBag.data = data;
+
+            }
+
             else
             {
                 using (var unitOfWork = _unitOfWorkManager.Begin())
@@ -135,5 +166,30 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskMatrixTool
 
             return View(model);
         }
+        private static T DictionaryToObject<T>(IDictionary<string, string> dict) where T : new()
+        {
+            var t = new T();
+            PropertyInfo[] properties = t.GetType().GetProperties();
+
+            foreach (PropertyInfo property in properties)
+            {
+                if (!dict.Any(x => x.Key.Equals(property.Name, StringComparison.InvariantCultureIgnoreCase)))
+                    continue;
+
+                KeyValuePair<string, string> item = dict.First(x => x.Key.Equals(property.Name, StringComparison.InvariantCultureIgnoreCase));
+
+                // Find which property type (int, string, double? etc) the CURRENT property is...
+                Type tPropertyType = t.GetType().GetProperty(property.Name).PropertyType;
+
+                // Fix nullables...
+                Type newT = Nullable.GetUnderlyingType(tPropertyType) ?? tPropertyType;
+
+                // ...and change the type
+                object newA = Convert.ChangeType(item.Value, newT);
+                t.GetType().GetProperty(property.Name).SetValue(t, newA, null);
+            }
+            return t;
+        }
     }
 }
+

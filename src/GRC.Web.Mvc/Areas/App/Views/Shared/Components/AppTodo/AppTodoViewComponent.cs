@@ -29,16 +29,18 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.AppTodo
             _todolistsAppService = todolistsAppService;
 
         }
-        public async Task<IViewComponentResult> InvokeAsync(int TaskId, int ModuleId,List<RiskHazardDto> Hazard,bool IsRisk)
+        public async Task<IViewComponentResult> InvokeAsync(int TaskId, int ModuleId,int Hazard,bool IsRisk)
         {
-            if(IsRisk)
+            ViewBag.IsRisk = IsRisk;
+            ViewBag.Count = 0;
+            ViewBag.Id = 0;
+
+            if (IsRisk)
             {
                 int? tCount = 0;
-                foreach(var itm in Hazard)
-                { 
-                     tCount+= await _todolistsAppService.TodoCountbyHazard(itm.Id);
-                }
-                ViewBag.IsRisk = IsRisk;
+                ViewBag.Id = Hazard;
+                tCount = await _todolistsAppService.TodoCountbyHazard(Hazard);
+             
                 ViewBag.Count = tCount;
                 var todo = new List<GetTodolistForViewDto>();
                 return View(todo);

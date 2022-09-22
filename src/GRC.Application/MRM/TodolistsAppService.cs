@@ -46,13 +46,14 @@ namespace GRC.MRM
 		private readonly IAppNotifier _appNotifier;
 		private readonly IRepository<DocumentManagement> _documentManagementRepository;
 		private readonly IRepository<RiskHazard> _riskHazardRepository;
+		private readonly IRepository<RiskMitigation> _riskMitigationRepository;
 
 		public IAsyncQueryableExecuter AsyncQueryableExecuter
 		{
 			get;
 			set;
 		}
-		public TodolistsAppService(IRepository<DocumentManagement> documentManagementRepository,IAppNotifier appNotifier, IUserEmailer userEmailer,IEmailSender emailSender, IStoreProcedureRepository storeProcedureRepository,IUnitOfWorkManager unitOfWorkManager,IHostEnvironment env,IRepository<Todolist> todolistRepository, ITodolistsExcelExporter todolistsExcelExporter , IRepository<User, long> lookup_userRepository) 
+		public TodolistsAppService(IRepository<RiskMitigation> riskMitigationRepository,IRepository<DocumentManagement> documentManagementRepository,IAppNotifier appNotifier, IUserEmailer userEmailer,IEmailSender emailSender, IStoreProcedureRepository storeProcedureRepository,IUnitOfWorkManager unitOfWorkManager,IHostEnvironment env,IRepository<Todolist> todolistRepository, ITodolistsExcelExporter todolistsExcelExporter , IRepository<User, long> lookup_userRepository) 
 		  {
 			_todolistRepository = todolistRepository;
 			_todolistsExcelExporter = todolistsExcelExporter;
@@ -64,6 +65,7 @@ namespace GRC.MRM
 			_appNotifier = appNotifier;
 			_documentManagementRepository = documentManagementRepository;
 				_storeProcedureRepository = storeProcedureRepository;
+			_riskMitigationRepository = riskMitigationRepository;
 		}
 
 		 public async Task<PagedResultDto<GetTodolistForViewDto>> GetAll(GetAllTodolistsInput input)
@@ -170,7 +172,14 @@ namespace GRC.MRM
 					var user = await UserManager.GetUserByIdAsync(input.AssignedTo.Value);
 					await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), input.Title, NotificationSeverity.Info);
 				}
-				
+				if (input.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Risk)
+				{
+
+					var total = _riskMitigationRepository.GetAll().Where(c => c.RiskHazardId == input.MasterRecordId && c.Description.Equals(input.Title)).FirstOrDefault();
+					total.TaskAssigned = true;
+					await _riskMitigationRepository.UpdateAsync(total);
+				}
+
 			}
             else
             {
@@ -199,12 +208,7 @@ namespace GRC.MRM
 					documentManagement.Progress = progress;
 					await _documentManagementRepository.UpdateAsync(documentManagement);
 				}
-				if (input.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Risk)
-				{
-					var total = await _riskHazardRepository.FirstOrDefaultAsync(input.MasterRecordId);
-					total.TaskAssigned = true;
-					await _riskHazardRepository.UpdateAsync(total);
-				}
+				
 
 			}
 
@@ -381,7 +385,7 @@ namespace GRC.MRM
 									   AssignedTo=o.AssignedTo
 								   },
 								   UserName = s1 == null || s1.FullName == null ? "" : s1.FullName.ToString()
-							   });
+							   }).ToList();
 			return UserTodo;
 
         }
@@ -460,7 +464,7 @@ namespace GRC.MRM
 		{
 			var count = (from t in _todolistRepository.GetAll()
 						 where t.MasterRecordId == Id && t.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Risk
-						 && t.Status==4
+						 && t.Status!=4
 						 select t).Count();
 
 			return count;

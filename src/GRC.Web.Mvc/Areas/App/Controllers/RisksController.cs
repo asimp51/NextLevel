@@ -144,10 +144,17 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
         [HttpPost]
-        public async Task<ViewComponentResult> GetRiskAssessment(int? RiskId,bool IsView = false, bool IsTree=false)
+        public async Task<ViewComponentResult> GetRiskAssessment(int? RiskId,string RiskCode,bool IsView = false, bool IsTree=false)
         {
 
-            return ViewComponent("RiskActivity", new { RiskId = RiskId, IsView = IsView, IsTree = IsTree });
+            return ViewComponent("RiskActivity", new { RiskId = RiskId, RiskCode=RiskCode, IsView = IsView, IsTree = IsTree });
+        }
+
+        [HttpPost]
+        public async Task<ViewComponentResult> GetHeatMap(int? RiskId, string RiskCode, int RiskMatrixToolId)
+        {
+
+            return ViewComponent("RiskMatrixTool", new { id = RiskMatrixToolId, RiskCode = RiskCode, RiskId = RiskId, IsHeatMap=true , IsReset =true, IsTool =true});
         }
 
         public async Task<PartialViewResult> GetReport(int Id)

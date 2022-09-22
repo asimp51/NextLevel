@@ -17,4 +17,10 @@ namespace GRC.RiskManagement.Dtos
 
 		 
     }
+    public class HeatMapDto
+    {
+       public int BaseMatrixScore { get; set; }
+       public int count { get; set; }
+
+    }
 }

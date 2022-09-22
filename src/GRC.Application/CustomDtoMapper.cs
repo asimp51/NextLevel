@@ -121,6 +121,8 @@ namespace GRC
         {
             configuration.CreateMap<CreateOrEditRiskControlDto, RiskControl>().ReverseMap();
             configuration.CreateMap<RiskControlDto, RiskControl>().ReverseMap();
+            configuration.CreateMap<dynamic,HeatMapDto>().ReverseMap();
+
             configuration.CreateMap<CreateOrEditIncidentFileDto, IncidentFile>().ReverseMap();
             configuration.CreateMap<IncidentFileDto, IncidentFile>().ReverseMap();
             configuration.CreateMap<CreateOrEditRiskMatrixDto, RiskMatrix>().ReverseMap();

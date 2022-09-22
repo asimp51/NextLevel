@@ -124,15 +124,15 @@
 			},
 			columnDefs: [
 				{
-					width: 120,
-					targets: 0,
+					//width: 120,
+					targets: 6,
 					data: null,
 					orderable: false,
 					autoWidth: false,
 					defaultContent: '',
 					rowAction: {
-						cssClass: 'btn btn-brand dropdown-toggle',
-						text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
+						cssClass: '',
+						text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
 						items: [
 							{
 								text: app.localize('Response'),
@@ -172,12 +172,12 @@
 					}
 				},
 				{
-					targets: 1,
+					targets: 0,
 					data: "incident.incidentCode",
 					name: "incidentCode"
 				},
 				{
-					targets: 2,
+					targets: 1,
 					data: "incident.incidentCategoryId",
 					name: "incidentCategoryId",
 					render: (data, type, row, meta) => {
@@ -210,13 +210,13 @@
 
 				},
 				{
-					targets: 3,
+					targets: 2,
 					data: "incidentSubCategoryName",
 					name: "incidentSubCategoryName",
 
 				},
 				{
-					targets: 4,
+					targets: 3,
 					data: "incident.IncidentDate",
 					name: "incidentDate",
 					render: function (dueDate) {
@@ -228,12 +228,12 @@
 
 				},
 				{
-					targets: 5,
+					targets: 4,
 					data: "incident.shift",
 					name: "shift"
 				},
 				{
-					targets: 6,
+					targets: 5,
 					data: "incident.site",
 					name: "site"
 				},

@@ -25,6 +25,10 @@
             viewUrl: abp.appPath + 'App/Risks/GetRiskAssessment',
             modalClass: 'ViewTreeModal'
         });
+        var _viewHeatMapModal = new app.XLModalManager({
+            viewUrl: abp.appPath + 'App/Risks/GetHeatMap',
+            modalClass: 'ViewHeatMapModal'
+        });
 
         $(document).on('click', '.rpt', function () {
 
@@ -202,10 +206,19 @@
                             {
                                 text: app.localize('RiskCorrelation'),
                                 action: function (data) {
-                                    _viewTreeModal.open({ RiskId: data.record.risk.id, IsTree: true });
+                                    _viewTreeModal.open({ RiskId: data.record.risk.id, RiskCode: data.record.risk.riskCode, IsTree: true });
 
                                 },
                                 iconStyle: "fas fa-network-wired pr-2"
+                            },
+                            {
+                                text: app.localize('HeatMap'),
+                                action: function (data) {
+                                    debugger;
+                                    _viewHeatMapModal.open({ RiskId: data.record.risk.id, RiskCode: data.record.risk.riskCode, RiskMatrixToolId: data.record.risk.riskMatrixToolId });
+
+                                },
+                                iconStyle: "fas fa-h-square pr-2"
                             },
                         ]
                     }
