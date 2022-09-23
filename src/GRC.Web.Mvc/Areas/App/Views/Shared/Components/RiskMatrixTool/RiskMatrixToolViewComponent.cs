@@ -49,6 +49,8 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskMatrixTool
             ViewBag.MatrixId = id;
             ViewBag.IsHeatMap = IsHeatMap;
             ViewBag.data = null;
+            ViewBag.data1 = null;
+
             ViewBag.RiskCode = RiskCode;
 
             List<LegendKeyDto> LegendKeyList = new List<LegendKeyDto>();
@@ -139,7 +141,17 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskMatrixTool
             };
 
                 IEnumerable<dynamic> data = await _storeProcedureRepository.GetStoreProcedureService("SpecificRiskMap", parameters);
+
+                var parameters1 = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0),
+                new  SqlParameter("@RiskId", RiskId)
+
+            };
+                IEnumerable<dynamic> data1 = await _storeProcedureRepository.GetStoreProcedureService("SpecificRRiskMap", parameters1);
+
                 ViewBag.data = data;
+                ViewBag.data1 = data1;
+
 
             }
 

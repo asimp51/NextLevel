@@ -38,6 +38,7 @@
                 <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_change_pill_justified-5">@L("Trail")</a></li>
                 <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_change_pill_justified-6">@L("Findings")</a></li>
                 <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_change_pill_justified-7">@L("ObservationsandOpportunitiesforImprovement")</a></li>
+                <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_change_pill_justified-8">@L("ProcessMaturity")</a></li>
 
             </ul>
             <div class="tab-content py-3">
@@ -55,13 +56,13 @@
                                 </td>
                             </tr>
                             @*<tr>
-                                    <td width="121">
-                                        <strong>Address:</strong>
-                                    </td>
-                                    <td colspan="3" width="531">
-                                        <p>Auto filled but option to change it here</p>
-                                    </td>
-                                </tr>*@
+                        <td width="121">
+                            <strong>Address:</strong>
+                        </td>
+                        <td colspan="3" width="531">
+                            <p>Auto filled but option to change it here</p>
+                        </td>
+                    </tr>*@
                             <tr>
                                 <td width="121">
                                     <strong>Audit Type</strong>
@@ -79,13 +80,13 @@
                                 </td>
                             </tr>
                             @*<tr>
-                                    <td width="121">
-                                        <strong>Audit Scope</strong>
-                                    </td>
-                                    <td colspan="3" width="531">
-                                        <p>Free Text field<em> (The audit scope includes factors as locations, functions, activities and processes to be audited, as well as the time period covered by the audit)</em></p>
-                                    </td>
-                                </tr>*@
+                        <td width="121">
+                            <strong>Audit Scope</strong>
+                        </td>
+                        <td colspan="3" width="531">
+                            <p>Free Text field<em> (The audit scope includes factors as locations, functions, activities and processes to be audited, as well as the time period covered by the audit)</em></p>
+                        </td>
+                    </tr>*@
                             <tr>
                                 <td width="121">
                                     <strong>Auditee Representatives:</strong>
@@ -103,24 +104,24 @@
                                 </td>
                             </tr>
                             @*<tr>
-                                    <td width="121">
-                                        <p>EAC Code:</p>
-                                    </td>
-                                    <td width="208">
-                                        <p><em>Have these RED fields in the DB but hide them but they might be used at some time.</em></p>
-                                    </td>
-                                    <td width="142">
-                                        <p>NACE Code:</p>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td width="121">
-                                        <p>No. of Employees:</p>
-                                    </td>
-                                    <td width="142">
-                                        <p>No. of Shifts:</p>
-                                    </td>
-                                </tr>*@
+                        <td width="121">
+                            <p>EAC Code:</p>
+                        </td>
+                        <td width="208">
+                            <p><em>Have these RED fields in the DB but hide them but they might be used at some time.</em></p>
+                        </td>
+                        <td width="142">
+                            <p>NACE Code:</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td width="121">
+                            <p>No. of Employees:</p>
+                        </td>
+                        <td width="142">
+                            <p>No. of Shifts:</p>
+                        </td>
+                    </tr>*@
                             <tr>
                                 <td width="121">
                                     <strong>Lead auditor:</strong>
@@ -255,8 +256,8 @@
                                     <td width="138">
                                         <h5><span class="btn btn-outline-success btn-lg btn-icon position-relative js-waves-off">@MainClausePer[j]%</span></h5>
                                         @*<div class="js-easy-pie-chart color-primary-600 position-relative d-inline-flex align-items-center justify-content-center" data-percent="@MainClausePer[j]" data-piesize="60" data-linewidth="5" data-linecap="round" data-scalelength="3">
-                                                <span class="js-percent d-flex align-items-center justify-content-center position-absolute fw-500 fs-xs">@MainClausePer[j]</span>
-                                            </div>*@
+                                    <span class="js-percent d-flex align-items-center justify-content-center position-absolute fw-500 fs-xs">@MainClausePer[j]</span>
+                                </div>*@
                                     </td>
                                 </tr>
 
@@ -329,7 +330,7 @@
                                                                             <div class="panel-tag2" style="font-weight:600">
                                                                                 <span>@k-</span>  @itm2.Question
                                                                                 @*@if (finding.Where(c=> c.afQid==itm1.QuestionId).Count() >0)
-                                                                                    {*@
+                                                                        {*@
                                                                                 <a href="javascript:void(0);" id="@itm2.QuestionId" data-Question="@itm1.Description" class="btn btn-danger btn-xs btn-icon waves-effect waves-themed ml-2 add">
                                                                                     <i class="fal fa-plus"></i>
                                                                                 </a>
@@ -440,6 +441,121 @@
                                         <p><strong>1.</strong> Consider better identification of rejected boxes in injection molding to avoid any accidental mix up with the boxes used for sorting parts.</p>
                                         <p><strong>2.</strong> To improve root cause analysis on corrective actions, consider using an established yet simple root cause analysis technique.</p>
                                         <p><strong>3.</strong> To better monitor shipment errors, consider normalizing the goal with the number of shipments made during that time.</p>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+
+                </div>
+                <div class="tab-pane fade" id="js_change_pill_justified-8" role="tabpanel">
+                    <div id="Process" class="mt-3">
+                        <table class="table table-striped table-bordered  table-sm table-hover">
+                            <tbody>
+                                <tr>
+                                    <td rowspan="2" width="144">
+                                        <p><strong>Observable Characteristics</strong></p>
+                                    </td>
+                                    <td colspan="5" width="696" style="text-align: center">
+                                        <p><strong>Maturity Stage</strong></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td width="139" style="background-color: #C00000;color: white;">
+                                        <p><strong>1.&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </strong><strong>Ad Hoc</strong></p>
+                                    </td>
+                                    <td width="139" style="background-color: #ffd966; color: white;">
+                                        <p><strong>2.&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </strong><strong>Repeatable</strong></p>
+                                    </td>
+                                    <td width="139" style="background-color: #9cc2e5; color: white;">
+                                        <p><strong>3.&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </strong><strong>Defined</strong></p>
+                                    </td>
+                                    <td width="139" style="background-color: #92d050; color: white;">
+                                        <p><strong>4.&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </strong><strong>Managed</strong></p>
+                                    </td>
+                                    <td width="139" style="background-color: #00b050; color: white;">
+                                        <p><strong>5.&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </strong><strong>Optimized</strong></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td width="144">
+                                        <p><strong>Procedures</strong></p>
+                                    </td>
+                                    <td width="139">
+                                        <p>No formal procedures exist</p>
+                                    </td>
+                                    <td width="139">
+                                        <p>Some standard procedures exist, relies on &ldquo;tribal knowledge&rdquo;</p>
+                                    </td>
+                                    <td width="139">
+                                        <p>Procedures are well documented, but not kept current to reflect changing business needs</p>
+                                    </td>
+                                    <td width="139">
+                                        <p>Procedures and controls are well documented and kept current</p>
+                                    </td>
+                                    <td width="139">
+                                        <p>Processes and controls are continuously reviewed and improved</p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td width="144">
+                                        <p><strong>Controls</strong></p>
+                                    </td>
+                                    <td width="139">
+                                        <p>Controls are non-existent or primarily in reaction to a surprise</p>
+                                    </td>
+                                    <td width="139">
+                                        <p>Mostly detective controls are in place, minimal preventive controls and highly manual</p>
+                                    </td>
+                                    <td width="139">
+                                        <p>Preventive and detective controls are employed, still reliant on manual activities</p>
+                                    </td>
+                                    <td width="139">
+                                        <p>Preventive and detective controls are employed, with greater use of automation to reduce human error</p>
+                                    </td>
+                                    <td width="139">
+                                        <p>Preventive and detective controls are highly automated to reduce human error and cost of operation</p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td width="144">
+                                        <p><strong>Metrics/ Performance Indicators</strong></p>
+                                    </td>
+                                    <td width="139">
+                                        <p>There are no metrics or performance monitoring</p>
+                                    </td>
+                                    <td width="139">
+                                        <p>Few performance metrics exist; thus, performance monitoring is inconsistent or informal</p>
+                                    </td>
+                                    <td width="139">
+                                        <p>Some metrics are used, but performance monitoring is still manual and/or infrequent</p>
+                                    </td>
+                                    <td width="139">
+                                        <p>Many metrics are used with a blend of automated and manual performance monitoring</p>
+                                    </td>
+                                    <td width="139">
+                                        <p>Comprehensive, defined performance metrics exist with extensive automated performance monitoring</p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td width="144">
+                                        <p><strong>Improvement Mechanism</strong></p>
+                                    </td>
+                                    <td width="139">
+                                        <p>None</p>
+                                    </td>
+                                    <td width="139">
+                                        <p>Most likely in reaction to audits or service disruptions</p>
+                                    </td>
+                                    <td width="139">
+                                        <p>Generally, occurs during periodic (e.g., annual) policies and procedures review</p>
+                                    </td>
+                                    <td width="139">
+                                        <p>Best practices and/ or benchmarking are used to improve processes</p>
+                                    </td>
+                                    <td width="139">
+                                        <p>Extensive use of best practices, benchmarking, and/or self-assessment to continuously improve processes</p>
                                     </td>
                                 </tr>
                             </tbody>

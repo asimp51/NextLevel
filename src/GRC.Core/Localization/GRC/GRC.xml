@@ -2647,7 +2647,8 @@
     <text name="Summary">Summary</text>
     <text name="Trail">Trail</text>
     <text name="Findings">Findings</text>
-    <text name="ObservationsandOpportunitiesforImprovement">Observations and Opportunities for Improvement</text>
+    <text name="ObservationsandOpportunitiesforImprovement">Observations</text>
+    <text name="ProcessMaturity">Process Maturity Assessment</text>
 
     <text name="PleaseSaveTheMinutes">Please Save The Minutes</text>
 
@@ -2671,6 +2672,7 @@
     <text name="Overdue">Overdue</text>
     <text name="Open">Open</text>
     <text name="Closed">Closed</text>
+    <text name="InherentRisk">Inherent Risk</text>
 
     <text name="Compliant">Compliant</text>
     <text name="AuditorCollaboration">Auditor Collaboration</text>
@@ -2761,7 +2763,7 @@
 
     <text name="SelectLeadAuditor">Select Lead Auditor</text>
 
-    <text name="GotoAuditPlan">Goto Auditplan</text>
+    <text name="GotoAuditPlan">Audit plan</text>
 
     <text name="SendNotification">Send Notification</text>
     <text name="ViewPlan">View Plan</text>

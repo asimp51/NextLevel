@@ -97,12 +97,12 @@ namespace GRC.EntityFrameworkCore.StoreProcedure
                         {
                             result.Add(SqlDataReaderToExpando(dataReader));
                         }
-                        //dataReader.NextResult();
+                        dataReader.NextResult();
 
-                        //while (dataReader.Read())
-                        //{
-                        //    result.Add(SqlDataReaderToExpando(dataReader));
-                        //}
+                        while (dataReader.Read())
+                        {
+                            result.Add(SqlDataReaderToExpando(dataReader));
+                        }
 
                         return result;
                     }

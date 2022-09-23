@@ -120,9 +120,11 @@ sup{
     top:-.5em
 }
 a{
-    color:#341F97;
-    text-decoration:none;
-    background-color:transparent
+    color: grey;
+    text-decoration:
+    none;
+    background-color:
+    transparent
 }
 a:hover{
     color:#967bbd;

@@ -85,13 +85,27 @@
             else if (IsHeatMap)
             {
                 @using GRC.RiskManagement.Dtos;
-                 IEnumerable<dynamic> data= ViewBag.data;
+                IEnumerable<dynamic> data= ViewBag.data;
+                IEnumerable<dynamic> data1 = ViewBag.data1;
+
                 string RiskCode = ViewBag.RiskCode;
-                
+
     @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel((RiskCode)))
 
     <div class="modal-body">
         <div id="controlTree">
+            <div class="panel-toolbar mb-3">
+                <h5 class="mr-3">
+                    <span class="badge badge-primary fw-400 l-h-n">
+                        @L("InherentRisk")
+                    </span>
+                </h5>
+                <h5 class="ml-3">
+                    <span class="badge badge-success fw-400 l-h-n">
+                        @L("ResidualRisk")
+                    </span>
+                </h5>
+            </div>
             <table id="MG" class="table m-0 table-bordered table-sm">
                 <tr>
                     <td rowspan="2" style="vertical-align: middle; font-size: large;" align="center">Likelihood</td>
@@ -133,20 +147,22 @@
 
                         <td class="rmlclass" id="@(l)"><a id="L@(l)" class="btn btn-md btn-block waves-effect waves-themed" href="#">@it.Name</a></td>
                         @foreach (var itm in Model.LegendKeyList)
-                                    {
-                                        int k = itm.Min.Value;
-                                        for (; k <= itm.Max; k++)
-                                        {
-                                            if (k == R[i] && itm.IsActive == true)
-                                            {
-                                                int? cnt = data.ToList().Where(c => c.BaseMatrixScore ==R[i]).Select(k => k.count).FirstOrDefault();
-                                                <td class="lknclass" id="M@(R[i])" style="background-color:@itm.Color"><button id="LK@(itm.Id)" data-Id="@itm.Id" data-name="@itm.Name" data-color="@itm.Color" data-value="@R[i]" class="btn btn-md btn-block waves-effect waves-themed" href="#"><span class="badge badge-primary">@cnt</span> </button></td>
+                        {
+                            int k = itm.Min.Value;
+                            for (; k <= itm.Max; k++)
+                            {
+                                if (k == R[i] && itm.IsActive == true)
+                                {
+                                    int? cnt = data.ToList().Where(c => c.BaseMatrixScore == R[i]).Select(k => k.count).FirstOrDefault();
+                                    int? cnt1 = data1.ToList().Where(c => c.ResidualMatrixScore == R[i]).Select(k => k.count).FirstOrDefault();
+
+                                    <td class="lknclass" id="M@(R[i])" style="background-color:@itm.Color"><button id="LK@(itm.Id)" data-Id="@itm.Id" data-name="@itm.Name" data-color="@itm.Color" data-value="@R[i]" class="btn btn-md btn-block waves-effect waves-themed" href="#"><span class="badge badge-primary" style="font-size:inherit">@cnt</span><span class="badge badge-success" style="font-size:inherit">@cnt1</span> </button></td>
                                     if (i < 24)
                                     {
                                         i++;
 
                                     }
-                        }
+                                }
 
                             }
                         }
