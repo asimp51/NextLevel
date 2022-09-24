@@ -120,7 +120,7 @@ sup{
     top:-.5em
 }
 a{
-    color: grey;
+    color: #341F97;
     text-decoration:
     none;
     background-color:
@@ -2819,26 +2819,26 @@ a.btn1.disabled,fieldset:disabled a.btn1{
 }
 
 .btn-outline-danger{
-    color:#d36969;
-    border-color:#d36969
+    color: #F64E60;
+    border-color: #F64E60;
 }
 .btn-outline-danger:hover{
     color:#fff;
-    background-color:#d36969;
-    border-color:#d36969
+    background-color:#F64E60;
+    border-color:#F64E60
 }
 .btn-outline-danger.focus,.btn-outline-danger:focus{
     -webkit-box-shadow:0 0 0 .2rem rgba(253,57,149,.5);
     box-shadow:0 0 0 .2rem rgba(253,57,149,.5)
 }
 .btn-outline-danger.disabled,.btn-outline-danger:disabled{
-    color:##d36969;
+    color:#F64E60;
     background-color:transparent
 }
 .btn-outline-danger:not(:disabled):not(.disabled).active,.btn-outline-danger:not(:disabled):not(.disabled):active,.show>.btn-outline-danger.dropdown-toggle{
     color:#fff;
-    background-color: #d36969;
-    border-color: #d36969;
+    background-color: #F64E60;
+    border-color: #F64E60;
 }
 .btn-outline-danger:not(:disabled):not(.disabled).active:focus,.btn-outline-danger:not(:disabled):not(.disabled):active:focus,.show>.btn-outline-danger.dropdown-toggle:focus{
     -webkit-box-shadow:0 0 0 .2rem rgba(253,57,149,.5);

@@ -186,7 +186,7 @@
             <div class="col-md-6" id="linkedObj">
                 @if (Model.IsEditMode)
                 {
-                    int[] Id = { Model.Objective.Id.Value };
+                    int?[] Id = { Model.Objective.Id.Value };
                     @await Component.InvokeAsync("LinkedObjective", new { ObjectiveId = Id })
                 }
             </div>

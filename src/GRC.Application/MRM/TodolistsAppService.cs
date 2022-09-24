@@ -306,7 +306,7 @@ namespace GRC.MRM
 		public async Task<List<TodolistDto>> GetTasks()
 		{
 			var Tasks = ObjectMapper.Map<List<TodolistDto>>(_todolistRepository.GetAll()
-															 .Include(e => e.AssignedToFk));
+															 .Include(e => e.AssignedToFk).Where(c=>c.ParentId==null));
 																 //	   where /*at.AssignedTo == AbpSession.UserId.Value &&*/ at.ModuleId != 2
 															 //.Select(c=>c).ToList());
 			return Tasks;

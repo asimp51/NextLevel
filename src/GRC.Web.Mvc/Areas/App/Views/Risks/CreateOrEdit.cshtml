@@ -46,7 +46,7 @@
             <ul id="TabView" class="dashboard-tabs nav nav-pills nav-danger row row-paddingless m-0 p-0 flex-column flex-sm-row" role="tablist">
                 <!--begin::Item-->
                 <li class="nav-item d-flex col-sm flex-grow-1 flex-shrink-0 mr-3 mb-3 mb-lg-0">
-                    <a class="nav-link border d-flex flex-grow-1 rounded flex-column align-items-center @(Model.IsEditMode ? Model.Risk.RiskType == 3 ? "active" : "" :"")" @(Model.IsEditMode ? Model.Risk.RiskType == 3 ? "" : "style=pointer-events:none" : "") data-toggle="pill" href="#tab_forms_widget_3">
+                    <a class="nav-link border d-flex flex-grow-1 rounded flex-column align-items-center @(Model.IsEditMode ? Model.Risk.RiskType == 3 ? "active" : "" :"")" @(Model.IsEditMode ? Model.Risk.RiskType == 3 ? "" : "style=pointer-events:none" : "") id="3" data-toggle="pill" href="#tab_forms_widget_3">
                         <span class="nav-icon py-2 w-auto">
                             <span class="svg-icon svg-icon-3x">
                                 <!--begin::Svg Icon | path:/metronic/theme/html/demo5/dist/assets/media/svg/icons/Media/Movie-Lane2.svg-->
@@ -69,7 +69,7 @@
                 <!--end::Item-->
                 <!--begin::Item-->
                 <li class="nav-item d-flex col-sm flex-grow-1 flex-shrink-0 mr-3 mb-3 mb-lg-0">
-                    <a class="nav-link border d-flex flex-grow-1 rounded flex-column align-items-center @(Model.IsEditMode ? Model.Risk.RiskType == 2 ? "active" : "" :"")" @(Model.IsEditMode ? Model.Risk.RiskType == 2 ? "" : "style=pointer-events:none" : "") data-toggle="pill" href="#tab_forms_widget_2">
+                    <a class="nav-link border d-flex flex-grow-1 rounded flex-column align-items-center @(Model.IsEditMode ? Model.Risk.RiskType == 2 ? "active" : "" :"")" @(Model.IsEditMode ? Model.Risk.RiskType == 2 ? "" : "style=pointer-events:none" : "") id="2" data-toggle="pill" href="#tab_forms_widget_2">
                         <span class="nav-icon py-2 w-auto">
                             <span class="svg-icon svg-icon-3x">
                                 <!--begin::Svg Icon | path:/metronic/theme/html/demo5/dist/assets/media/svg/icons/Layout/Layout-4-blocks.svg-->
@@ -91,7 +91,7 @@
                 <!--end::Item-->
                 <!--begin::Item-->
                 <li class="nav-item d-flex col-sm flex-grow-1 flex-shrink-0 mr-3 mb-3 mb-lg-0">
-                    <a class="nav-link border d-flex flex-grow-1 rounded flex-column align-items-center @(Model.IsEditMode ? Model.Risk.RiskType == 1 ? "active" : "" :"")" @(Model.IsEditMode ? Model.Risk.RiskType == 1 ? "" : "style=pointer-events:none" : "") data-toggle="pill" href="#tab_forms_widget_1">
+                    <a class="nav-link border d-flex flex-grow-1 rounded flex-column align-items-center @(Model.IsEditMode ? Model.Risk.RiskType == 1 ? "active" : "" :"")" @(Model.IsEditMode ? Model.Risk.RiskType == 1 ? "" : "style=pointer-events:none" : "") id="1" data-toggle="pill" href="#tab_forms_widget_1">
                         <span class="nav-icon py-2 w-auto">
                             <span class="svg-icon svg-icon-3x">
                                 <!--begin::Svg Icon | path:/metronic/theme/html/demo5/dist/assets/media/svg/icons/Home/Library.svg-->
@@ -209,7 +209,7 @@
                 </div>
 
                 <div class="form-row mt-3">
-                    <div class="col-md-12 mb-3 RiskActivity">
+                    <div class="col-md-12 mb-3 RiskActivity" @(Model.IsEditMode ? "" : "style=display:none")>
                         @{
                             int? RiskId = (Model.IsEditMode ? Model.Risk.Id : 0);
                         }

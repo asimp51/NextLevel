@@ -247,14 +247,23 @@ namespace GRC.RiskManagement
 			{
 				foreach (var itm in input.Hazards)
 				{
-					var riskHazard1 = ObjectMapper.Map<RiskHazard>(itm);
-					riskHazard1.RiskActivityId = itm.RiskActivityId;
-					if (AbpSession.TenantId != null)
+					if (itm.Id != 0)
 					{
-						riskHazard1.TenantId = (int?)AbpSession.TenantId;
+						var riskHazard = await _riskHazardRepository.FirstOrDefaultAsync((int)itm.Id);
+						riskHazard.Description = itm.Description;
+						await _riskHazardRepository.InsertOrUpdateAsync(riskHazard);
 					}
-					await _riskHazardRepository.InsertOrUpdateAsync(riskHazard1);
+					else
+					{
 
+						var riskHazard1 = ObjectMapper.Map<RiskHazard>(itm);
+						riskHazard1.RiskActivityId = itm.RiskActivityId;
+						if (AbpSession.TenantId != null)
+						{
+							riskHazard1.TenantId = (int?)AbpSession.TenantId;
+						}
+						await _riskHazardRepository.InsertOrUpdateAsync(riskHazard1);
+					}
 				}
 			}
 			else

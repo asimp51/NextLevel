@@ -49,7 +49,7 @@
                         }
                     <td>
                         @itm1.Description 
-                        <span style="font-size: 1em; color: Tomato; display: none" id="RS@(Model.RiskActivities[j].RiskHazards[i].Id)">
+                        <span style="font-size: 1em; color: #f10909; display: none" id="RS@(Model.RiskActivities[j].RiskHazards[i].Id)">
                             <i class="fas fa-flag"></i>
                         </span>
                                         </td>
@@ -105,11 +105,20 @@ else if (IsTree)
     @using GRC.Web.Areas.App.Models.Common.Modals
     @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel((RiskCode)))
 
-    <div class="modal-body">
-        <div id="controlTree"></div>
-        <style>
+<div class="modal-body">
+    <div class="row">
 
-                /* .node circle {
+        <div class="col-2">
+            <button id="download" class="btn btn-md btn-primary">Download</button>
+        </div>
+        <div class="col-2">
+            <button id="print" class="btn btn-md btn-primary">Print</button>
+        </div>
+    </div>
+    <div id="controlTree"></div>
+    <style>
+
+        /* .node circle {
                 fill: #fff;
                 stroke: steelblue;
                 stroke-width: 3px;
@@ -142,30 +151,39 @@ else if (IsTree)
                 pointer-events: none;
             }*/
 
-                .node {
-                    cursor: pointer;
-                }
+        .node {
+            cursor: pointer;
+        }
 
-                    .node circle {
-                        fill: #fff;
-                        stroke: steelblue;
-                        stroke-width: 1.5px;
-                    }
+            .node circle {
+                fill: #fff;
+                stroke: steelblue;
+                stroke-width: 1.5px;
+            }
 
-                    .node text {
-                        font: 10px sans-serif;
-                    }
+            .node text {
+                font: 10px sans-serif;
+            }
 
-                .link {
-                    fill: none;
-                    stroke: #ccc;
-                    stroke-width: 1.5px;
-                }
-        </style>
+        .link {
+            fill: none;
+            stroke: #ccc;
+            stroke-width: 1.5px;
+        }
+    </style>
 
-
-        <script>
-
+   
+    <script>
+        $('#download').click(function () {
+            html2canvas(document.querySelector("#controlTree")).then(canvas => {
+                var base64 = canvas.toDataURL('image/png');
+                var a = document.createElement('a');
+                // toDataURL defaults to png, so we need to request a jpeg, then convert for file download.
+                a.href = canvas.toDataURL("image/png").replace("image/png", "image/octet-stream");
+                a.download = 'Correlation.jpg';
+                a.click();
+            });
+        });
 
         var margin = { top: 20, right: 120, bottom: 20, left: 120 },
             width = 960 - margin.right - margin.left,
@@ -835,8 +853,8 @@ else if (IsTree)
         });
     }*@
 
-        </script>
-    </div>
+    </script>
+</div>
 
     @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
 

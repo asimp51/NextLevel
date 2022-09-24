@@ -32,6 +32,11 @@ namespace GRC.InternalAudit
 		public virtual string FileName { get; set; }
 
 		public virtual int? FileSize { get; set; }
+		public virtual int? Procedure { get; set; }
+		public virtual int? Control { get; set; }
+		public virtual int? Metrics { get; set; }
+		public virtual int? Improvement { get; set; }
+
 
 		public virtual DateTime Date { get; set; }
 		

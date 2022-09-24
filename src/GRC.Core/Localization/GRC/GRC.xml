@@ -987,7 +987,7 @@
 
     <text name="RiskAssessment">Risk Assessment</text>
 
-    <text name="Addanothercontrol">Add Another Control</text>
+    <text name="Addanothercontrol">Add Control</text>
 
     <text name="InherentRiskAssessment">Inherent Risk Assessment</text>
     <text name="RiskMitigationandResidualRisk">Risk Mitigation and Residual Risk</text>

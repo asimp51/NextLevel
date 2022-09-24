@@ -245,7 +245,7 @@ namespace GRC.Web.Areas.App.Controllers
 			return PartialView("_LinkedObjectiveModal");
 		}
 		[HttpPost]
-		public async Task<ViewComponentResult> LinkedObjective(int[] ObjectiveId, bool IsList,bool IsSelected)
+		public async Task<ViewComponentResult> LinkedObjective(int?[] ObjectiveId, bool IsList,bool IsSelected)
 		{
 
 

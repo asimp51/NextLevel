@@ -86,18 +86,17 @@
                                                     </div>
                                                 </div>
                                                 <div class="col-md-3">
-                                                    <div class="d-flex flex-wrap js-update-hdr-color">
-                                                        <a href="javascript:void(0);" style="background-color:@itm.BaseRiskRatingColor" class="btn d-inline-block width-4 height-4 p-0 rounded-0 hover-effect-dot waves-effect waves-themed">
+                                                    <div id="MCR@(itm.Id)" class="@(itm.BaseRiskRatingColor==null ? "" : "d-flex flex-wrap js-update-hdr-color")" @(itm.BaseRiskRatingColor==null ? "style=display:none" : "")>
+                                                        <a href="javascript:void(0);" id="BCR@(itm.Id)" style="background-color:@itm.BaseRiskRatingColor" class="btn d-inline-block width-4 height-4 p-0 rounded-0 hover-effect-dot waves-effect waves-themed">
                                                             <p class="mt-1"><strong style="font-weight:500;font-size:1.5em">@L("I")</strong></p>
                                                         </a>
-                                                        @if (itm.IsBaseRiskAcceptable != 1)
-                                                        {
-                                                            <a href="javascript:void(0);" style="background-color:@itm.ResidualRiskRatingColor" class="btn d-inline-block width-4 height-4 p-0 rounded-0 hover-effect-dot waves-effect waves-themed ml-2">
-                                                                <p class="mt-1"><strong style="font-weight:500;font-size:1.5em">@L("R")</strong></p>
+                                                      
+                                                    <a href="javascript:void(0);" id="RCR@(itm.Id)" style="background-color:@itm.ResidualRiskRatingColor" class="btn d-inline-block width-4 height-4 p-0 rounded-0 hover-effect-dot waves-effect waves-themed ml-2">
+                                                        <p class="mt-1"><strong style="font-weight:500;font-size:1.5em">@L("R")</strong></p>
 
 
-                                                            </a>
-                                                        }
+                                                    </a>
+                                                        
                                                        
                                                             <a href="javascript:void(0);" class="border btn d-inline-block width-10 height-4 p-0 ml-2">
                                                                 <p class="mt-1"><strong id="CT@(itm.Id)" style="font-weight:500;font-size:1.5em"></strong></p>
@@ -110,12 +109,12 @@
                                             <div class="border px-3 pt-3 pb-0 rounded">
 
                                                 <ul class="nav nav-pills" role="tablist">
-                                                    <li class="nav-item"><a class="nav-link active" data-toggle="tab" id="js1@(j)" href="#js_pill_border_icon-1@(j)">@L("General")</a></li>
-                                                    <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js2@(j)" href="#js_pill_border_icon-2@(j)">@L("InherentRiskAssessment")</a></li>
-                                                    <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js3@(j)" href="#js_pill_border_icon-3@(j)">@L("RiskMitigationandResidualRisk")</a></li>
-                                                    <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js4@(j)" href="#js_pill_border_icon-4@(j)">@L("ContingencyPlanning")</a></li>
-                                                    <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js5@(j)" href="#js_pill_border_icon-5@(j)">@L("TaskManagement")</a></li>
-                                                    <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js6@(j)" href="#js_pill_border_icon-6@(j)">@L("Communication")</a></li>
+                                                    <li class="nav-item"><a class="nav-link active" data-toggle="tab" id="js1@(itm.Id)" href="#js_pill_border_icon-1@(itm.Id)">@L("General")</a></li>
+                                                    <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js2@(itm.Id)" href="#js_pill_border_icon-2@(itm.Id)">@L("InherentRiskAssessment")</a></li>
+                                                    <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js3@(itm.Id)" href="#js_pill_border_icon-3@(itm.Id)">@L("RiskMitigationandResidualRisk")</a></li>
+                                                    <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js4@(itm.Id)" href="#js_pill_border_icon-4@(itm.Id)">@L("ContingencyPlanning")</a></li>
+                                                    <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js5@(itm.Id)" href="#js_pill_border_icon-5@(itm.Id)">@L("TaskManagement")</a></li>
+                                                    <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js6@(itm.Id)" href="#js_pill_border_icon-6@(itm.Id)">@L("Communication")</a></li>
 
                                                 </ul>
                                                 <form name="RiskHazardInformationsForm@(itm.Id)" role="form" novalidate class="form">
@@ -125,7 +124,7 @@
 
 
                                                     <div class="tab-content py-3">
-                                                        <div class="tab-pane fade active show" id="js_pill_border_icon-1@(j)" role="tabpanel">
+                                                        <div class="tab-pane fade active show" id="js_pill_border_icon-1@(itm.Id)" role="tabpanel">
                                                             <div class="row py-2">
                                                                 <div class="col-md-3">
                                                                     <div class="form-group">
@@ -174,7 +173,7 @@
                                                                 </div>
                                                             </div>
                                                         </div>
-                                                        <div class="tab-pane fade" id="js_pill_border_icon-2@(j)" role="tabpanel">
+                                                        <div class="tab-pane fade" id="js_pill_border_icon-2@(itm.Id)" role="tabpanel">
                                                             <div class="row py-2">
                                                                 <div class="col-md-12">
                                                                     <div class="form-group">
@@ -236,19 +235,19 @@
                                                                                                     <div class="d-flex flex-wrap js-update-hdr-color radiobx">
 
                                                                                                         <div class="col-md-2 custom-control custom-radio radio radiobtn cl1">
-                                                                                                            <input type="radio" id="customRadio1@(itm.Id)" name="controlLimit" value="3" data-Id="@itm.Id" class="custom-control-input ctrl" @Html.Raw(it.ControlLimit == 3 ? "checked=\"checked\"" : "")>
-                                                                                                            <label class="custom-control-label" for="customRadio1@(itm.Id)"></label>
+                                                                                                            <input type="radio" id="customRadio1@(itm.Id)@(it.Id)" name="controlLimit" value="3" data-Id="@itm.Id" class="custom-control-input ctrl" @Html.Raw(it.ControlLimit == 3 ? "checked=\"checked\"" : "")>
+                                                                                                            <label class="custom-control-label" for="customRadio1@(itm.Id)@(it.Id)"></label>
                                                                                                         </div>
 
                                                                                                         <div class="col-md-2 custom-control custom-radio radio radiobtn cl2">
-                                                                                                            <input type="radio" id="customRadio2@(itm.Id)" name="controlLimit" value="2" data-Id="@itm.Id" class="custom-control-input ctrl" @Html.Raw(it.ControlLimit == 2 ? "checked=\"checked\"" : "")>
-                                                                                                            <label class="custom-control-label" for="customRadio2@(itm.Id)"></label>
+                                                                                                            <input type="radio" id="customRadio2@(itm.Id)@(it.Id)" name="controlLimit" value="2" data-Id="@itm.Id" class="custom-control-input ctrl" @Html.Raw(it.ControlLimit == 2 ? "checked=\"checked\"" : "")>
+                                                                                                            <label class="custom-control-label" for="customRadio2@(itm.Id)@(it.Id)"></label>
                                                                                                         </div>
 
 
                                                                                                         <div class="col-md-2 custom-control custom-radio radio radiobtn cl3">
-                                                                                                            <input type="radio" id="customRadio3@(itm.Id)" name="controlLimit" value="1" data-Id="@itm.Id" class="custom-control-input ctrl" @Html.Raw(it.ControlLimit == 1 ? "checked=\"checked\"" : "")>
-                                                                                                            <label class="custom-control-label" for="customRadio3@(itm.Id)"></label>
+                                                                                                            <input type="radio" id="customRadio3@(itm.Id)@(it.Id)" name="controlLimit" value="1" data-Id="@itm.Id" class="custom-control-input ctrl" @Html.Raw(it.ControlLimit == 1 ? "checked=\"checked\"" : "")>
+                                                                                                            <label class="custom-control-label" for="customRadio3@(itm.Id)@(it.Id)"></label>
                                                                                                         </div>
                                                                                                     </div>
 
@@ -338,20 +337,20 @@
                                                                 <div class="col-md-4">
                                                                     <div class="form-group">
                                                                         <label class="form-label" for="RiskHazard_BaseRiskRatingName">@L("BaseRiskRatingName")</label>
-                                                                        <input id="RiskHazard_BaseRiskRatingName@(j)" value="@itm.BaseRiskRatingName" type="hidden" name="baseRiskRatingName" />
-                                                                        <input id="RiskHazard_BaseRiskRatingColor@(j)" value="@itm.BaseRiskRatingColor" type="hidden" name="baseRiskRatingColor" />
-                                                                        <input id="RiskHazard_LKId@(j)" value="@itm.LKId" type="hidden" name="LKId" />
-                                                                        <input id="RiskHazard_BaseRiskMatrixToolId@(j)" value="@itm.BaseRiskMatrixToolId" type="hidden" name="baseRiskMatrixToolId" />
-                                                                        <input id="RiskHazard_ResidualRiskMatrixToolId@(j)" value="@itm.ResidualRiskMatrixToolId" type="hidden" name="residualRiskMatrixToolId" />
-                                                                        <input id="RiskHazard_BaseMatrixScore@(j)" value="@itm.BaseMatrixScore" type="hidden" name="baseMatrixScore" />
+                                                                        <input id="RiskHazard_BaseRiskRatingName@(itm.Id)" value="@itm.BaseRiskRatingName" type="hidden" name="baseRiskRatingName" />
+                                                                        <input id="RiskHazard_BaseRiskRatingColor@(itm.Id)" value="@itm.BaseRiskRatingColor" type="hidden" name="baseRiskRatingColor" />
+                                                                        <input id="RiskHazard_LKId@(itm.Id)" value="@itm.LKId" type="hidden" name="LKId" />
+                                                                        <input id="RiskHazard_BaseRiskMatrixToolId@(itm.Id)" value="@itm.BaseRiskMatrixToolId" type="hidden" name="baseRiskMatrixToolId" />
+                                                                        <input id="RiskHazard_ResidualRiskMatrixToolId@(itm.Id)" value="@itm.ResidualRiskMatrixToolId" type="hidden" name="residualRiskMatrixToolId" />
+                                                                        <input id="RiskHazard_BaseMatrixScore@(itm.Id)" value="@itm.BaseMatrixScore" type="hidden" name="baseMatrixScore" />
                                                                         <table style="width:10pc;text-align:center;height:30px">
                                                                             <tr>
-                                                                                <td id="BaseRiskResult@(j)" style="background-color:@itm.BaseRiskRatingColor">@itm.BaseRiskRatingName</td>
+                                                                                <td id="BaseRiskResult@(itm.Id)" style="background-color:@itm.BaseRiskRatingColor">@itm.BaseRiskRatingName</td>
                                                                             </tr>
                                                                         </table>
 
                                                                     </div>
-                                                                    <a href="javascript:void(0);" id="@(j)" class="btn btn-danger btn-md btn-icon waves-effect waves-themed BaseRisk">
+                                                                    <a href="javascript:void(0);" id="@(itm.Id)" class="btn btn-danger btn-md btn-icon waves-effect waves-themed BaseRisk">
                                                                         <i class="fas fa-calculator"></i>
                                                                     </a>
                                                                 </div>
@@ -363,12 +362,12 @@
                                                                         @*<input class="form-control m-input" id="RiskHazard_IsBaseRiskAcceptable" value="@Model.RiskHazard.IsBaseRiskAcceptable?.ToString(CultureInfo.InvariantCulture)" type="number" name="isBaseRiskAcceptable" />*@
                                                                         <div class="frame-wrap">
                                                                             <div class="custom-control custom-radio custom-control-inline">
-                                                                                <input type="radio" class="custom-control-input" id="BR1@(j)" value="1" name="isBaseRiskAcceptable" @Html.Raw(itm.IsBaseRiskAcceptable == 1 ? "checked=\"checked\"" : "")>
-                                                                                <label class="custom-control-label" for="BR1@(j)">@L("Yes")</label>
+                                                                                <input type="radio" class="custom-control-input" id="BR1@(itm.Id)" data-Id="@(itm.Id)" value="1" name="isBaseRiskAcceptable" @Html.Raw(itm.IsBaseRiskAcceptable == 1 ? "checked=\"checked\"" : "")>
+                                                                                <label class="custom-control-label" for="BR1@(itm.Id)">@L("Yes")</label>
                                                                             </div>
                                                                             <div class="custom-control custom-radio custom-control-inline">
-                                                                                <input type="radio" class="custom-control-input" id="BR2@(j)" value="2" name="isBaseRiskAcceptable" @Html.Raw(itm.IsBaseRiskAcceptable == 2 ? "checked=\"checked\"" : "")>
-                                                                                <label class="custom-control-label" for="BR2@(j)">@L("No")</label>
+                                                                                <input type="radio" class="custom-control-input" id="BR2@(itm.Id)" data-Id="@(itm.Id)" value="2" name="isBaseRiskAcceptable" @Html.Raw(itm.IsBaseRiskAcceptable == 2 ? "checked=\"checked\"" : "")>
+                                                                                <label class="custom-control-label" for="BR2@(itm.Id)">@L("No")</label>
                                                                             </div>
 
                                                                         </div>
@@ -387,7 +386,7 @@
                                                             </div>
                                                         </div>
 
-                                                        <div class="tab-pane fade" id="js_pill_border_icon-3@(j)" role="tabpanel">
+                                                        <div class="tab-pane fade" id="js_pill_border_icon-3@(itm.Id)" role="tabpanel">
                                                             <div class="py-2" id="kt_repeater_3@(itm.Id)">
 
                                                                 <div data-repeater-list="Repeated">
@@ -422,7 +421,7 @@
                                                                                                     </div>
                                                                                                     <div class="input-group-text S">
                                                                                                         <div class="custom-control custom-checkbox">
-                                                                                                            <input type="checkbox" class="custom-control-input" id="checkmeout@(it.Id)" name="TaskAssigned" @Html.Raw(it.TaskAssigned == true ? "checked=\"checked\"" : "") value="@itm.Id">
+                                                                                                            <input type="checkbox" class="custom-control-input" id="checkmeout@(it.Id)" name="TaskAssigned" @Html.Raw(it.TaskAssigned == true ? "checked=\"checked\"" : "") value="@Html.Raw(it.TaskAssigned == true ? 1 : 0)"  @Html.Raw(it.TaskAssigned == true ? "disabled=\"disabled\"" : "")>
                                                                                                             <label class="custom-control-label" for="checkmeout@(it.Id)">Add to task</label>
                                                                                                         </div>
                                                                                                     </div>
@@ -490,18 +489,18 @@
                                                                 <div class="col-md-3">
                                                                     <div class="form-group">
                                                                         <label class="form-label" for="RiskHazard_ResidualRiskRatingName">@L("ResidualRiskRatingName")</label>
-                                                                        <input id="RiskHazard_ResidualRiskRatingName@(j)" value="@itm.ResidualRiskRatingName" type="hidden" name="residualRiskRatingName" />
-                                                                        <input id="RiskHazard_ResidualRiskRatingColor@(j)" value="@itm.ResidualRiskRatingColor" type="hidden" name="residualRiskRatingColor" />
-                                                                        <input id="RiskHazard_ResidualMatrixScore@(j)" value="@itm.ResidualMatrixScore" type="hidden" name="residualMatrixScore" />
+                                                                        <input id="RiskHazard_ResidualRiskRatingName@(itm.Id)" value="@itm.ResidualRiskRatingName" type="hidden" name="residualRiskRatingName" />
+                                                                        <input id="RiskHazard_ResidualRiskRatingColor@(itm.Id)" value="@itm.ResidualRiskRatingColor" type="hidden" name="residualRiskRatingColor" />
+                                                                        <input id="RiskHazard_ResidualMatrixScore@(itm.Id)" value="@itm.ResidualMatrixScore" type="hidden" name="residualMatrixScore" />
 
                                                                         <table style="width:10pc;text-align:center;height:30px">
                                                                             <tr>
-                                                                                <td id="ResidualRiskResult@(j)" style="background-color:@itm.ResidualRiskRatingColor">@itm.ResidualRiskRatingName</td>
+                                                                                <td id="ResidualRiskResult@(itm.Id)" style="background-color:@itm.ResidualRiskRatingColor">@itm.ResidualRiskRatingName</td>
                                                                             </tr>
                                                                         </table>
 
                                                                     </div>
-                                                                    <a href="javascript:void(0);" id="@(j)" class="btn btn-danger btn-md btn-icon waves-effect waves-themed ResidualRisk">
+                                                                    <a href="javascript:void(0);" id="@(itm.Id)" class="btn btn-danger btn-md btn-icon waves-effect waves-themed ResidualRisk">
                                                                         <i class="fas fa-calculator"></i>
                                                                     </a>
                                                                 </div>
@@ -511,12 +510,12 @@
                                                                         @*<input class="form-control m-input" id="RiskHazard_IsBaseRiskAcceptable" value="@Model.RiskHazard.IsBaseRiskAcceptable?.ToString(CultureInfo.InvariantCulture)" type="number" name="isBaseRiskAcceptable" />*@
                                                                         <div class="frame-wrap">
                                                                             <div class="custom-control custom-radio custom-control-inline">
-                                                                                <input type="radio" class="custom-control-input" id="RiskHazard_IsResidualRiskAcceptable1@(j)" value="1" name="isResidualRiskAcceptable" @Html.Raw(itm.IsResidualRiskAcceptable == 1 ? "checked=\"checked\"" : "")>
-                                                                                <label class="custom-control-label" for="RiskHazard_IsResidualRiskAcceptable1@(j)">@L("Yes")</label>
+                                                                                <input type="radio" class="custom-control-input" id="RiskHazard_IsResidualRiskAcceptable1@(itm.Id)" value="1" name="isResidualRiskAcceptable" @Html.Raw(itm.IsResidualRiskAcceptable == 1 ? "checked=\"checked\"" : "")>
+                                                                                <label class="custom-control-label" for="RiskHazard_IsResidualRiskAcceptable1@(itm.Id)">@L("Yes")</label>
                                                                             </div>
                                                                             <div class="custom-control custom-radio custom-control-inline">
-                                                                                <input type="radio" class="custom-control-input" id="RiskHazard_IsResidualRiskAcceptable2@(j)" value="2" name="isResidualRiskAcceptable" @Html.Raw(itm.IsResidualRiskAcceptable == 2 ? "checked=\"checked\"" : "")>
-                                                                                <label class="custom-control-label" for="RiskHazard_IsResidualRiskAcceptable2@(j)">@L("No")</label>
+                                                                                <input type="radio" class="custom-control-input" id="RiskHazard_IsResidualRiskAcceptable2@(itm.Id)" value="2" name="isResidualRiskAcceptable" @Html.Raw(itm.IsResidualRiskAcceptable == 2 ? "checked=\"checked\"" : "")>
+                                                                                <label class="custom-control-label" for="RiskHazard_IsResidualRiskAcceptable2@(itm.Id)">@L("No")</label>
                                                                             </div>
 
                                                                         </div>
@@ -531,12 +530,12 @@
                                                                         @*<input class="form-control m-input" id="RiskHazard_IsBaseRiskAcceptable" value="@Model.RiskHazard.IsBaseRiskAcceptable?.ToString(CultureInfo.InvariantCulture)" type="number" name="isBaseRiskAcceptable" />*@
                                                                         <div class="frame-wrap">
                                                                             <div class="custom-control custom-radio custom-control-inline">
-                                                                                <input type="radio" class="custom-control-input" id="CP1@(j)" value="1" name="isContigencyPlan" @Html.Raw(itm.IsContigencyPlan == 1 ? "checked=\"checked\"" : "")>
-                                                                                <label class="custom-control-label" for="CP1@(j)">@L("Yes")</label>
+                                                                                <input type="radio" class="custom-control-input" id="CP1@(itm.Id)" value="1" name="isContigencyPlan" @Html.Raw(itm.IsContigencyPlan == 1 ? "checked=\"checked\"" : "")>
+                                                                                <label class="custom-control-label" for="CP1@(itm.Id)">@L("Yes")</label>
                                                                             </div>
                                                                             <div class="custom-control custom-radio custom-control-inline">
-                                                                                <input type="radio" class="custom-control-input" id="CP2@(j)" value="2" name="isContigencyPlan" @Html.Raw(itm.IsContigencyPlan == 2 ? "checked=\"checked\"" : "")>
-                                                                                <label class="custom-control-label" for="CP2@(j)">@L("No")</label>
+                                                                                <input type="radio" class="custom-control-input" id="CP2@(itm.Id)" value="2" name="isContigencyPlan" @Html.Raw(itm.IsContigencyPlan == 2 ? "checked=\"checked\"" : "")>
+                                                                                <label class="custom-control-label" for="CP2@(itm.Id)">@L("No")</label>
                                                                             </div>
 
                                                                         </div>
@@ -552,7 +551,7 @@
                                                                  </div>
                                                             </div>
                                                         </div>
-                                                        <div class="tab-pane fade" id="js_pill_border_icon-4@(j)" role="tabpanel">
+                                                        <div class="tab-pane fade" id="js_pill_border_icon-4@(itm.Id)" role="tabpanel">
                                                             <div class="form-group py-2">
                                                                 <label class="form-label" for="RiskHazard_ContigencyPlan">@L("ContigencyPlan")</label>
                                                                 <textarea rows="9" class="form-control" id="RiskHazard_ContigencyPlan" value="" type="text" name="contigencyPlan">@itm.ContigencyPlan</textarea>
@@ -595,7 +594,7 @@
 
                                                             </div>
                                                         </div>
-                                                        <div class="tab-pane fade" id="js_pill_border_icon-5@(j)" role="tabpanel">
+                                                        <div class="tab-pane fade" id="js_pill_border_icon-5@(itm.Id)" role="tabpanel">
                                                             @if (IsGranted(AppPermissions.Pages_Todolists_Create))
                                                             {
                                                                 <a href="#" style="float:left;" id="@itm.Id" class="btn btn-primary btn-sm mr-3 addTask"><i class="fa fa-plus"></i> @L("CreateNewTask")</a>
@@ -617,7 +616,7 @@
                                                             </table>
                                                         </div>
 
-                                                        <div class="tab-pane fade" id="js_pill_border_icon-6@(j)" role="tabpanel">
+                                                        <div class="tab-pane fade" id="js_pill_border_icon-6@(itm.Id)" role="tabpanel">
                                                             <div class="panel-container show" role="content" id="chatpanel">
 
                                                                 @await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = @itm.Id, ModuleId = GRC.Status.ModuleStatusNames.ChatModuleName.Risk })
@@ -678,7 +677,7 @@
                                             }
                                         },
                                         columnDefs: [
-                                         
+
                                             {
                                                 targets: 5,
                                                 data: null,
@@ -721,7 +720,7 @@
                                                         }
                                                     }
                                                  ]
-                                                }      
+                                                }
                                             },
                                             {
                                                 targets: 0,
@@ -837,7 +836,7 @@
                                         var rVal = $(":checked[data-id=" + dataId+"]").length
                                         for (i = 0; i < rVal; i++)
                                         {
-                                            
+
                                             if ($(":checked[data-id=" + dataId + "]")[i].value == 1)
                                             {
                                                 ctlrscore+=100
@@ -1022,19 +1021,18 @@
 
                                             show: function () {
                                                 $(this).find("div[id='ion'").hide();
-                                                debugger;
                                                 var repeaterItems = $("div[data-repeater-item] > div.ctr@(itm.Id)").length;
 
                                                 $(this).find("span[id='incrementH'").text(repeaterItems);
                                                 var el = $(this).find(".cl1").children("input").attr("id");
-                                                el = parseInt(el.slice(-1));
+                                                el = Math.random() * 100;//parseInt(el.slice(-1));
 
-                                                $(this).find("input[id='customRadio1@(itm.Id)'").attr('id', "customRadio1@(itm.Id)" + (el + repeaterItems));
-                                                $(this).find("label[for='customRadio1@(itm.Id)'").attr('for', "customRadio1@(itm.Id)" + (el + repeaterItems));
-                                                $(this).find("input[id='customRadio2@(itm.Id)'").attr('id', "customRadio2@(itm.Id)" + (el + repeaterItems));
-                                                $(this).find("label[for='customRadio2@(itm.Id)'").attr('for', "customRadio2@(itm.Id)" + (el + repeaterItems));
-                                                $(this).find("input[id='customRadio3@(itm.Id)'").attr('id', "customRadio3@(itm.Id)" + (el + repeaterItems));
-                                                $(this).find("label[for='customRadio3@(itm.Id)'").attr('for', "customRadio3@(itm.Id)" + (el + repeaterItems));
+                                                $(this).find("input*[id*='customRadio1@(itm.Id)']").attr('id', "customRadio1@(itm.Id)" + (el + repeaterItems));
+                                                $(this).find("label*[for*='customRadio1@(itm.Id)']").attr('for', "customRadio1@(itm.Id)" + (el + repeaterItems));
+                                                $(this).find("input*[id*='customRadio2@(itm.Id)']").attr('id', "customRadio2@(itm.Id)" + (el + repeaterItems));
+                                                $(this).find("label*[for*='customRadio2@(itm.Id)']").attr('for', "customRadio2@(itm.Id)" + (el + repeaterItems));
+                                                $(this).find("input*[id*='customRadio3@(itm.Id)']").attr('id', "customRadio3@(itm.Id)" + (el + repeaterItems));
+                                                $(this).find("label*[for*='customRadio3@(itm.Id)']").attr('for', "customRadio3@(itm.Id)" + (el + repeaterItems));
                                                 ////}
                                                 //debugger;
                                                 //if ($(this).find("a").length != 0) {
@@ -1051,8 +1049,8 @@
                                             },
 
                                             hide: function (deleteElement) {
-                                                debugger
-                                                var params = [this];
+
+                                                var params = @itm.Id;
                                                 var id = $(this).find(".input-group-append")[0].id;
                                                 if (id != "") {
                                                     abp.message.confirm(
@@ -1087,6 +1085,7 @@
                                                                         }
                                                                         // $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
                                                                     }
+
                                                                 });
                                                             }
                                                         }
@@ -1113,6 +1112,28 @@
                                                         }
                                                     }
                                                 }
+                                                deleteElement();
+
+                                                var ctlrscore = 0;
+                                                var Totalctlrscore = 0;
+                                                var dataId = params
+                                                // var id = $("#" + dataId+":checked ")[0].id.substring(12);
+                                                var rVal = $(":checked[data-id=" + dataId + "]").length
+                                                for (i = 0; i < rVal; i++) {
+
+                                                    if ($(":checked[data-id=" + dataId + "]")[i].value == 1) {
+                                                        ctlrscore += 100
+                                                    }
+                                                    else if ($(":checked[data-id=" + dataId + "]")[i].value == 2) {
+                                                        ctlrscore += 66
+                                                    }
+                                                    else if ($(":checked[data-id=" + dataId + "]")[i].value == 3) {
+                                                        ctlrscore += 33
+                                                    }
+
+                                                }
+                                                Totalctlrscore = parseInt((ctlrscore / rVal));
+                                                $("#CT" + dataId).text(Totalctlrscore + "%");
                                             }
                                         });
 
@@ -1122,7 +1143,7 @@
                                             templateSelection: formatState
 
                                     });
-                                debugger
+
                                  $("#riskOwner@(itm.Id)").select2({
                                             templateResult: formatState,
                                             templateSelection: formatState
@@ -1176,14 +1197,32 @@
 
                                         }
                                         else {
-                                            $("#js3" + this.id.slice(3, 4)).addClass("disabled");
-                                            $("#js4" + this.id.slice(3, 4)).addClass("disabled");
+                                            var riskId = this.dataset.id;
+                                            $("#js3" + riskId).addClass("disabled");
+                                            $("#js4" + riskId).addClass("disabled");
+                                            var name= $("#RiskHazard_BaseRiskRatingName" + riskId).val();
+                                              var value=  $("#RiskHazard_BaseMatrixScore" + riskId).val();
+                                            
+                                            var color =  $("#RiskHazard_BaseRiskRatingColor" + riskId).val();
+                                            $("#ResidualRiskResult" + riskId).css("background-color", color);
+                                            $("#ResidualRiskResult" + riskId).text(name);
+                                            $("#RiskHazard_ResidualRiskMatrixToolId" + riskId).val($("#MatrixId").val());
+
+                                            // $("#ResidualRiskResult" + riskId).text(name + "(" + value + "-" + fl + ")");
+                                            $("#RiskHazard_ResidualRiskRatingName" + riskId).val(name);
+                                            $("#RiskHazard_ResidualMatrixScore" + riskId).val(value);
+
+                                            //  $("#RiskHazard_ResidualRiskRatingName" + riskId).val(name + "(" + value + "-" + fl + ")");
+                                            $("#RiskHazard_ResidualRiskRatingColor" + riskId).val(color);
+                                            $("#toolL").css("background-color", color);
+                                            $("#RCR" + riskId).css("background-color", color);
 
                                         }
                                     });
                                     $(document).on("change", 'input[type=radio][name="consequences"]', function (e) {
                                         e.stopImmediatePropagation();
                                         var BaseOrResidual = $("#BaseOrResidual").val();
+
                                         debugger;
                                             $("#MCV").val($(this).val()); // or, use `this.value`
                                             if ($("#MLV").val() != "" && $("#MCV").val() != "") {
@@ -1205,6 +1244,11 @@
                                                     $("#RiskHazard_BaseRiskRatingColor" + riskId).val(color);
                                                     $("#toolL").css("background-color", color);
                                                     $("#toolR").text(name + "(" + value + "-" + fl + ")");
+                                                    $("#MCR" + riskId).show();
+                                                    $("#MCR" + riskId).addClass("d-flex flex-wrap js-update-hdr-color");
+
+                                                    $("#BCR" + riskId).css("background-color", color);
+
 
                                                 }
                                                 else
@@ -1222,6 +1266,11 @@
                                                     $("#RiskHazard_ResidualRiskRatingColor" + riskId).val(color);
                                                     $("#toolL").css("background-color", color);
                                                     $("#toolR").text(name + "(" + value + "-" + fl + ")");
+
+                                                    $("#MCR" + riskId).show();
+                                                    $("#MCR" + riskId).addClass("d-flex flex-wrap js-update-hdr-color");
+
+                                                    $("#RCR" + riskId).css("background-color", color);
                                                 }
                                             }
 
@@ -1252,6 +1301,10 @@
                                                 $("#RiskHazard_BaseRiskRatingColor" + riskId).val(color);
                                                 $("#toolL").css("background-color", color);
                                                 $("#toolR").text(name + "(" + value + "-" + fl + ")");
+                                                $("#MCR" + riskId).show();
+                                                $("#MCR" + riskId).addClass("d-flex flex-wrap js-update-hdr-color");
+
+                                                $("#BCR" + riskId).css("background-color", color);
                                             }
                                             else {
                                                 var riskId = $("#ResidualRiskId").val();
@@ -1267,6 +1320,10 @@
                                                 $("#RiskHazard_ResidualRiskRatingColor" + riskId).val(color);
                                                 $("#toolL").css("background-color", color);
                                                 $("#toolR").text(name + "(" + value + "-" + fl + ")");
+                                                $("#MCR" + riskId).show();
+                                                $("#MCR" + riskId).addClass("d-flex flex-wrap js-update-hdr-color");
+
+                                                $("#RCR" + riskId).css("background-color", color);
                                             }
                                         }
                                     });
@@ -1345,11 +1402,12 @@
                                        // riskHazard.MemberedParticipant = Participant,
                                             Mitigation = [];
                                         for (i in riskHazard.Repeated) {
+                                            debugger
                                             var json = {};
                                             json["Id"] = riskHazard.Repeated[i].MitigationId || '0';
                                             json["ControlId"] = riskHazard.Repeated[i].controlId || '0';
                                             json["Description"] = riskHazard.Repeated[i].description || '';
-                                            json["TaskAssigned"] = riskHazard.Repeated[i].TaskAssigned;
+                                            json["TaskAssigned"] = riskHazard.Repeated[i].TaskAssigned=="1" ? true :false;
 
                                             Mitigation.push(json);
                                         }
@@ -1381,7 +1439,7 @@
 
                                     $(".BaseRisk").on("click", function (e) {
                                         e.stopImmediatePropagation();
-
+                                        debugger;
                                         var id = this.id;
                                         $("#BaseRiskId").val(id);
 

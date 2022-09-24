@@ -195,8 +195,8 @@ namespace GRC.ObjectiveManagement
 		public async Task<object> UpdateProgress(CreateOrEditKeyResultDto input)
 		{
 			var keyResult = await _keyResultRepository.FirstOrDefaultAsync((int)input.Id);
-			if (keyResult.Progress != 0)
-			{
+			//if (keyResult.Progress != 0)
+			//{
 				using (var unitOfWork = _unitOfWorkManager.Begin())
 				{
 					var result = ((input.Progress - Convert.ToDecimal(keyResult.StartValue)) * 100) / (Convert.ToDecimal(keyResult.TargetValue) - Convert.ToDecimal(keyResult.StartValue));
@@ -206,7 +206,7 @@ namespace GRC.ObjectiveManagement
 
 					unitOfWork.Complete();
 				}
-			}
+			//}
 			var totalRecord = (from a in _objectiveRepository.GetAll()
 							   join ag in _keyResultRepository.GetAll() on a.Id equals ag.ObjectiveId
 							   where a.Id == keyResult.ObjectiveId

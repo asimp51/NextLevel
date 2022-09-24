@@ -8522,6 +8522,9 @@ namespace GRC.Migrations
                     b.Property<string>("Confidentiality")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("Control")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("datetime2");
 
@@ -8555,6 +8558,9 @@ namespace GRC.Migrations
                     b.Property<int?>("FileSize")
                         .HasColumnType("int");
 
+                    b.Property<int?>("Improvement")
+                        .HasColumnType("int");
+
                     b.Property<bool?>("IsCancel")
                         .HasColumnType("bit");
 
@@ -8570,6 +8576,9 @@ namespace GRC.Migrations
                     b.Property<long?>("LastModifierUserId")
                         .HasColumnType("bigint");
 
+                    b.Property<int?>("Metrics")
+                        .HasColumnType("int");
+
                     b.Property<string>("Objective")
                         .HasColumnType("nvarchar(max)");
 
@@ -8579,6 +8588,9 @@ namespace GRC.Migrations
                     b.Property<string>("OrganizationName")
                         .HasColumnType("nvarchar(500)")
                         .HasMaxLength(500);
+
+                    b.Property<int?>("Procedure")
+                        .HasColumnType("int");
 
                     b.Property<int?>("Status")
                         .HasColumnType("int");
