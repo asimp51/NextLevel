@@ -5,8 +5,8 @@
     int Minor = ViewBag.Minor;
     int Active = ViewBag.Active;
     int Completed = ViewBag.Completed;
-    int Supplier = ViewBag.Supplier;
-    int Customer = ViewBag.Customer;
+    int Supplier = ViewBag.Operational;
+    int Customer = ViewBag.Financial;
     var DepartmentData = ViewBag.DepartmentData == null ? null : JsonConvert.DeserializeObject(ViewBag.DepartmentData);
     var Classification = ViewBag.Classification == null ? null : JsonConvert.DeserializeObject(ViewBag.Classification);
     var AuditData = ViewBag.AuditData == null ? null : JsonConvert.DeserializeObject(ViewBag.AuditData);
@@ -68,12 +68,12 @@
     </div>
 
 
-    <div class="col-sm-2 col-xl-3" title="@L("SupplierAudit")">
+    <div class="col-sm-2 col-xl-3" title="@L("FinancialAudit")">
         <div class="p-3 bg-primary-300 rounded overflow-hidden position-relative text-white mb-g top-box">
             <div class="">
                 <h3 class="display-4 d-block l-h-n m-0 fw-500">
                     @Supplier
-                    <small class="m-0 l-h-n">@L("SupplierAudit")</small>
+                    <small class="m-0 l-h-n">@L("FinancialAudit")</small>
                 </h3>
             </div>
             @*<i class="@(itm.Icon) position-absolute pos-right pos-bottom opacity-15 mb-n1 mr-n1" style="font-size:6rem"></i>*@
@@ -81,12 +81,12 @@
     </div>
 
 
-    <div class="col-sm-2 col-xl-3" title="@L("CustomerExternalAudit")">
+    <div class="col-sm-2 col-xl-3" title="@L("OperationalAudit")">
         <div class="p-3 bg-primary-300 rounded overflow-hidden position-relative text-white mb-g top-box">
             <div class="">
                 <h3 class="display-4 d-block l-h-n m-0 fw-500">
                     @Customer
-                    <small class="m-0 l-h-n">@L("CustomerExternalAudit")</small>
+                    <small class="m-0 l-h-n">@L("OperationalAudit")</small>
                 </h3>
             </div>
             @*<i class="@(itm.Icon) position-absolute pos-right pos-bottom opacity-15 mb-n1 mr-n1" style="font-size:6rem"></i>*@

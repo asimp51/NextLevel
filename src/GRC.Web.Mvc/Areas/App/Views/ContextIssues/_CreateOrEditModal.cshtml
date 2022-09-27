@@ -46,7 +46,7 @@
 
         </div>*@
                                             <div class="col-lg-2" style="padding-top:30px">
-                                                <a href="javascript:;" data-repeater-delete="" class="btn btn-danger txt-color-white">
+                                                <a href="javascript:;" data-repeater-delete="" class="btn btn-md txt-color-white">
                                                     <i class="la la-trash-o"></i>
                                                 </a>
                                             </div>
@@ -55,24 +55,25 @@
                                         <div class="inner-repeater">
 
                                             <div id="inner" data-repeater-list="Repeated0">
+
                                                 @for (int j = 0; j < Model.ContextImpactList.Count; j++)
                                                 {
                                                     <div data-repeater-item>
                                                         <input type="hidden" name="impactid" value="@Model.ContextImpactList[j].Id" />
 
                                                         <div class="form-group row">
-                                                            <div class="col-lg-5">
+                                                            <div class="col-lg-10">
                                                                 <label for="ContextImpact_PositiveImapct">@L("Issue")</label>
                                                                 <input class="form-control" id="ContextImpact_PositiveImapct" value="@Model.ContextImpactList[j].PositiveImapct" type="text" name="positiveImapct" />
 
 
                                                             </div>
-                                                            <div class="col-lg-5">
+                                                            @*<div class="col-lg-5">
                                                                 <label for="ContextImpact_NegativeImpact">@L("Description")</label>
                                                                 <textarea class="form-control" id="ContextImpact_NegativeImpact" value="" type="text" name="negativeImpact">@Model.ContextImpactList[j].NegativeImpact</textarea>
-                                                            </div>
+                                                            </div>*@
                                                             <div class="col-lg-2" style="padding-top:30px">
-                                                                <a href="javascript:;" data-repeater-delete="" class="btn btn-danger txt-color-white">
+                                                                <a href="javascript:;" data-repeater-delete="" class="btn btn-md txt-color-white">
                                                                     <i class="la la-trash-o"></i>
                                                                 </a>
                                                             </div>
@@ -122,7 +123,7 @@
 
         </div>*@
                                     <div class="col-lg-2" style="padding-top:30px">
-                                        <a href="javascript:;" data-repeater-delete="" class="btn btn-sm btn-danger txt-color-white">
+                                        <a href="javascript:;" data-repeater-delete="" class="btn btn-md txt-color-white">
                                             <i class="la la-trash-o"></i>
                                         </a>
                                     </div>
@@ -134,18 +135,21 @@
                                             <input type="hidden" name="impactid" value="" />
 
                                             <div class="form-group row">
-                                                <div class="col-lg-5">
+                                                <div class="col-lg-10">
                                                     <label for="ContextImpact_PositiveImapct">@L("Issue")</label>
                                                     <input class="form-control" id="ContextImpact_PositiveImapct" value="" type="text" name="positiveImapct" />
 
 
                                                 </div>
-                                                <div class="col-lg-5">
+
+
+
+                                                @*<div class="col-lg-5">
                                                     <label for="ContextImpact_NegativeImpact">@L("Description")</label>
                                                     <textarea class="form-control" id="ContextImpact_NegativeImpact" value="" type="text" name="negativeImpact"></textarea>
-                                                </div>
+                                                </div>*@
                                                 <div class="col-lg-2" style="padding-top:30px">
-                                                    <a href="javascript:;" data-repeater-delete="" class="btn btn-sm btn-danger txt-color-white">
+                                                    <a href="javascript:;" data-repeater-delete="" class="btn btn-md txt-color-white">
                                                         <i class="la la-trash-o"></i>
                                                     </a>
                                                 </div>

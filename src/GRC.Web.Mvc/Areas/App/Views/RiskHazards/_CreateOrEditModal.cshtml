@@ -99,7 +99,7 @@
                                                         
                                                        
                                                             <a href="javascript:void(0);" class="border btn d-inline-block width-10 height-4 p-0 ml-2">
-                                                                <p class="mt-1"><strong id="CT@(itm.Id)" style="font-weight:500;font-size:1.5em"></strong></p>
+                                                                <p class="mt-2"><strong id="CT@(itm.Id)" style="font-weight:500;font-size:1.2em"></strong></p>
                                                             </a>
                                                        
                                                     </div>
@@ -362,11 +362,11 @@
                                                                         @*<input class="form-control m-input" id="RiskHazard_IsBaseRiskAcceptable" value="@Model.RiskHazard.IsBaseRiskAcceptable?.ToString(CultureInfo.InvariantCulture)" type="number" name="isBaseRiskAcceptable" />*@
                                                                         <div class="frame-wrap">
                                                                             <div class="custom-control custom-radio custom-control-inline">
-                                                                                <input type="radio" class="custom-control-input" id="BR1@(itm.Id)" data-Id="@(itm.Id)" value="1" name="isBaseRiskAcceptable" @Html.Raw(itm.IsBaseRiskAcceptable == 1 ? "checked=\"checked\"" : "")>
+                                                                                <input type="radio" class="custom-control-input" id="BR1@(itm.Id)" data-BId="@(itm.Id)" value="1" name="isBaseRiskAcceptable" @Html.Raw(itm.IsBaseRiskAcceptable == 1 ? "checked=\"checked\"" : "")>
                                                                                 <label class="custom-control-label" for="BR1@(itm.Id)">@L("Yes")</label>
                                                                             </div>
                                                                             <div class="custom-control custom-radio custom-control-inline">
-                                                                                <input type="radio" class="custom-control-input" id="BR2@(itm.Id)" data-Id="@(itm.Id)" value="2" name="isBaseRiskAcceptable" @Html.Raw(itm.IsBaseRiskAcceptable == 2 ? "checked=\"checked\"" : "")>
+                                                                                <input type="radio" class="custom-control-input" id="BR2@(itm.Id)" data-BId="@(itm.Id)" value="2" name="isBaseRiskAcceptable" @Html.Raw(itm.IsBaseRiskAcceptable == 2 ? "checked=\"checked\"" : "")>
                                                                                 <label class="custom-control-label" for="BR2@(itm.Id)">@L("No")</label>
                                                                             </div>
 
@@ -450,7 +450,7 @@
 
                                                                                     </div>
                                                                                 </div>
-                                                                                <div class="col-md-6 mb-3">
+                                                                                <div class="col-md-9 mb-3">
                                                                                     <div class="form-group">
                                                                                         <div class="input-group">
                                                                                             @*<label for="RiskActivity_ActiviyType">@L("ActiviyType")</label>*@
@@ -530,11 +530,11 @@
                                                                         @*<input class="form-control m-input" id="RiskHazard_IsBaseRiskAcceptable" value="@Model.RiskHazard.IsBaseRiskAcceptable?.ToString(CultureInfo.InvariantCulture)" type="number" name="isBaseRiskAcceptable" />*@
                                                                         <div class="frame-wrap">
                                                                             <div class="custom-control custom-radio custom-control-inline">
-                                                                                <input type="radio" class="custom-control-input" id="CP1@(itm.Id)" value="1" name="isContigencyPlan" @Html.Raw(itm.IsContigencyPlan == 1 ? "checked=\"checked\"" : "")>
+                                                                                <input type="radio" class="custom-control-input" id="CP1@(itm.Id)" value="1" data-CId="@(itm.Id)" name="isContigencyPlan" @Html.Raw(itm.IsContigencyPlan == 1 ? "checked=\"checked\"" : "")>
                                                                                 <label class="custom-control-label" for="CP1@(itm.Id)">@L("Yes")</label>
                                                                             </div>
                                                                             <div class="custom-control custom-radio custom-control-inline">
-                                                                                <input type="radio" class="custom-control-input" id="CP2@(itm.Id)" value="2" name="isContigencyPlan" @Html.Raw(itm.IsContigencyPlan == 2 ? "checked=\"checked\"" : "")>
+                                                                                <input type="radio" class="custom-control-input" id="CP2@(itm.Id)" value="2" data-CId="@(itm.Id)" name="isContigencyPlan" @Html.Raw(itm.IsContigencyPlan == 2 ? "checked=\"checked\"" : "")>
                                                                                 <label class="custom-control-label" for="CP2@(itm.Id)">@L("No")</label>
                                                                             </div>
 
@@ -832,6 +832,7 @@
                                         var ctlrscore = 0;
                                         var Totalctlrscore = 0;
                                         var dataId = $(this).data("id")
+                                       // var Id = dataId.substr(1);
                                        // var id = $("#" + dataId+":checked ")[0].id.substring(12);
                                         var rVal = $(":checked[data-id=" + dataId+"]").length
                                         for (i = 0; i < rVal; i++)
@@ -850,6 +851,8 @@
 
                                         }
                                         Totalctlrscore = parseInt((ctlrscore / rVal));
+                                        $("#MCR" + dataId).show();
+                                        $("#MCR" + dataId).addClass("d-flex flex-wrap js-update-hdr-color");
                                         $("#CT" + dataId).text(Totalctlrscore+"%");
                                     }
                                     //     $(this).parent().parent().parent().parent().find('textarea').val()                                        }
@@ -1179,25 +1182,28 @@
                                     });
                                     $(document).on("change", 'input[type=radio][name="isContigencyPlan"]', function (e) {
                                         e.stopImmediatePropagation();
+                                        var riskId = this.dataset.cid;
+
                                         debugger;
                                         if (this.value == "2") {
-                                            $("#js4" + this.id.slice(3, 4)).addClass("disabled");
+                                            $("#js4" + riskId).addClass("disabled");
                                         }
                                         else {
-                                            $("#js4" + this.id.slice(3, 4)).removeClass("disabled");
+                                            $("#js4" + riskId).removeClass("disabled");
 
                                         }
                                     });
                                     $(document).on("change", 'input[type=radio][name="isBaseRiskAcceptable"]', function (e) {
                                         e.stopImmediatePropagation();
+                                        var riskId = this.dataset.bid;
+
                                         debugger;
                                         if (this.value == "2") {
-                                            $("#js3" + this.id.slice(3, 4)).removeClass("disabled");
-                                            $("#js4" + this.id.slice(3, 4)).removeClass("disabled");
+                                            $("#js3" + riskId).removeClass("disabled");
+                                            $("#js4" + riskId).removeClass("disabled");
 
                                         }
                                         else {
-                                            var riskId = this.dataset.id;
                                             $("#js3" + riskId).addClass("disabled");
                                             $("#js4" + riskId).addClass("disabled");
                                             var name= $("#RiskHazard_BaseRiskRatingName" + riskId).val();

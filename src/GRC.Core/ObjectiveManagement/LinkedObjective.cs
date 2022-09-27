@@ -11,7 +11,8 @@ namespace GRC.ObjectiveManagement
     public class LinkedObjective : Entity , IMayHaveTenant
     {
 			public int? TenantId { get; set; }
-			
+
+		public virtual int? LinkedObjectiveType { get; set; }
 
 		public virtual int LinkedObjectiveId { get; set; }
 		

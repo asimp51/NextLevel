@@ -130,23 +130,11 @@
 
 </div>
 
-<div class="row border">
-    <div class="col-lg-12 mt-4 ml-3">
+<div class="row border RiskLoading" @(Model.IsEditMode ? "" : "style=display:none")>
+    <div class="col-lg-12 mt-4 ml-3" >
 
 
-        @*@if (Model.IsEditMode)
-            {
-                <div class="row fs-b fw-300">
-                    <div class="col text-left">
-                        Progress
-                    </div>
-                    <div class="col text-right">
-                    </div>
-                </div>
-                <div class="progress progress-lg mr-3 width-sm rounded bg-warning-200">
-                    <div id="MRMProgress" class="progress-bar progress-bar-striped bg-primary-500 progress-bar-animated" role="progressbar" style="width: @(Model.ManagementReview.Progress)%;" aria-valuenow="@Model.ManagementReview.Progress" aria-valuemin="0" aria-valuemax="100">@Model.ManagementReview.Progress%</div>
-                </div>
-            }*@
+    
 
 
         <form name="RiskInformationsForm" class="needs-validation" novalidate="">
@@ -209,7 +197,7 @@
                 </div>
 
                 <div class="form-row mt-3">
-                    <div class="col-md-12 mb-3 RiskActivity" @(Model.IsEditMode ? "" : "style=display:none")>
+                    <div class="col-md-12 mb-3 RiskActivity">
                         @{
                             int? RiskId = (Model.IsEditMode ? Model.Risk.Id : 0);
                         }

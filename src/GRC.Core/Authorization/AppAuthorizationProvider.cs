@@ -741,10 +741,10 @@ namespace GRC.Authorization
 
 
 
-            //var interestedParties = pages.CreateChildPermission(AppPermissions.Pages_InterestedParties, L("InterestedParties"));
-            //interestedParties.CreateChildPermission(AppPermissions.Pages_InterestedParties_Create, L("CreateNewInterestedParty"));
-            //interestedParties.CreateChildPermission(AppPermissions.Pages_InterestedParties_Edit, L("EditInterestedParty"));
-            //interestedParties.CreateChildPermission(AppPermissions.Pages_InterestedParties_Delete, L("DeleteInterestedParty"));
+            var interestedParties = pages.CreateChildPermission(AppPermissions.Pages_InterestedParties, L("InterestedParties"));
+            interestedParties.CreateChildPermission(AppPermissions.Pages_InterestedParties_Create, L("CreateNewInterestedParty"));
+            interestedParties.CreateChildPermission(AppPermissions.Pages_InterestedParties_Edit, L("EditInterestedParty"));
+            interestedParties.CreateChildPermission(AppPermissions.Pages_InterestedParties_Delete, L("DeleteInterestedParty"));
 
 
 

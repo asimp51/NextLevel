@@ -15,6 +15,7 @@ namespace GRC.RiskManagement
 
         Task<GetRiskForViewDto> GetRiskForView(int id);
 		Task<GetRiskForViewDto> GetRiskReport(int id);
+		Task<dynamic> ByRiskDepartmentCount();
 
 		Task<List<dynamic>> UserListWithDepartment();
 

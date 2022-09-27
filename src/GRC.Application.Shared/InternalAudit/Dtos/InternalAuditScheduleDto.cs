@@ -28,6 +28,10 @@ namespace GRC.InternalAudit.Dtos
 		public int? SupplierId { get; set; }
 		public string SupplierName { get; set; }
 
+		public virtual int? Procedure { get; set; }
+		public virtual int? Control { get; set; }
+		public virtual int? Metrics { get; set; }
+		public virtual int? Improvement { get; set; }
 
 		public virtual bool? IsCancel { get; set; }
 		public virtual bool? IsFinish { get; set; }

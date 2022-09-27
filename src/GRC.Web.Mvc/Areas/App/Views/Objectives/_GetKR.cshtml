@@ -10,8 +10,10 @@
 
 @{
     int? MasterRecordId = Model.MasterRecordId;
-  //  var count = Model.AgendaTask.Count;
-
+    //  var count = Model.AgendaTask.Count;
+    
+        var data = ViewBag.data;
+   
 }
 @*@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditAgendaMinute")) : L("CreateNewAgendaMinute")))*@
 
@@ -24,7 +26,9 @@
         <li class="nav-item">
             <a class="nav-link" id="comments" data-toggle="tab" href="#js_pill_border_icon-5"><i class="fal fa fa-indent mr-1"></i>@L("Comments")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="commnetscounts"></span></a>
         </li>
-        <li class="nav-item"><a class="nav-link" id="history" data-toggle="tab" href="#js_pill_border_icon-6"><i class="fal fa fa-sitemap mr-1"></i>@L("History")</a></li>
+        <li class="nav-item"><a class="nav-link" id="history" data-toggle="tab" href="#js_pill_border_icon-6"><i class="fal fa-history mr-1"></i>@L("History")</a></li>
+        <li class="nav-item"><a class="nav-link" id="LinkedObj" data-toggle="tab" href="#js_pill_border_icon-17"><i class="fal fa fa-sitemap mr-1"></i>@L("LinkedObjective")</a></li>
+
     </ul>
     <div class="tab-content py-3">
         <div class="tab-pane fade active show" id="js_pill_border_icon-4" role="tabpanel">
@@ -53,6 +57,43 @@
         </div>
         <div class="tab-pane fade" id="js_pill_border_icon-6" role="tabpanel">
             @*@await Component.InvokeAsync(typeof(ObjectiveHistoryViewComponent), new { EntityId = "3" })*@
+        </div>
+        <div class="tab-pane fade" id="js_pill_border_icon-17" role="tabpanel">
+            <div class="row">
+                <div class="col-md-4" id="linkedObj">
+                    @{int?[] Id = { MasterRecordId };
+                    }
+                    @await Component.InvokeAsync("LinkedObjective", new { ObjectiveId = Id })
+                </div>
+                <div class="col-md-8" id="linkedObjList">
+                    <div class="different-sections">
+                        <ul>
+                            @foreach (var itm in data)
+                            {
+
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" value="@itm">
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/@(itm).png">
+                                        </div>
+                                    </div>
+                                </li>
+
+
+
+
+                            }
+                        </ul>
+                    </div>
+
+                </div>
+            </div>
         </div>
     </div>
     <script>

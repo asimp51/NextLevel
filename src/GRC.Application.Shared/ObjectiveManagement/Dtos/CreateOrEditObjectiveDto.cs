@@ -65,6 +65,8 @@ namespace GRC.ObjectiveManagement.Dtos
 
 		public int[] CorporateObjectives { get; set; }
 		public List<int> LinkedObjective { get; set; }
+		public List<int> UNLinkedObjective { get; set; }
+
 
 		public List<CreateOrEditKeyResultDto> agendaTask { get; set; }
 
@@ -82,7 +84,13 @@ namespace GRC.ObjectiveManagement.Dtos
 		}
 	}
 
+	public class Parent
+	{
 
+		public string name { get; set; }
+		public List<Parent> children { get; set; }
+
+	}
 
 	public class Hierarchy 
 	{

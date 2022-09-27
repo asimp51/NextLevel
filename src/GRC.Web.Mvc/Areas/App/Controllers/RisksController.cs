@@ -107,16 +107,17 @@ namespace GRC.Web.Areas.App.Controllers
         //    return PartialView("_GetRiskAssessment", viewModel);
         //}
         [HttpPost]
-        public async Task<PartialViewResult> LinkedObjectiveModal()
+        public async Task<PartialViewResult> LinkedObjectiveModal(string Title)
         {
 
+            ViewBag.Title = Title;
 
             return PartialView("_LinkedObjectiveModal");
         }
         [HttpPost]
-        public async Task<PartialViewResult> LinkedContextModal()
+        public async Task<PartialViewResult> LinkedContextModal(string Title)
         {
-
+            ViewBag.Title = Title;
 
             return PartialView("_LinkedContextModal");
         }
@@ -136,11 +137,11 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
         [HttpPost]
-        public async Task<ViewComponentResult> LinkedContext(int[] ImpactId, bool IsSelected)
+        public async Task<ViewComponentResult> LinkedContext(int?[] ObjectiveId = null, int?[] ImpactId = null, bool IsSelected = false)
         {
 
 
-            return ViewComponent("RiskActivity", new { ImpactId = ImpactId, IsSelected = IsSelected });
+            return ViewComponent("RiskActivity", new { ObjectiveId = ObjectiveId, ImpactId = ImpactId, IsSelected = IsSelected });
         }
 
         [HttpPost]

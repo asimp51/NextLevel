@@ -10643,6 +10643,9 @@ namespace GRC.Migrations
                     b.Property<int>("LinkedObjectiveId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("LinkedObjectiveType")
+                        .HasColumnType("int");
+
                     b.Property<int?>("ObjectiveId")
                         .HasColumnType("int");
 
@@ -11202,10 +11205,15 @@ namespace GRC.Migrations
                     b.Property<long?>("LastModifierUserId")
                         .HasColumnType("bigint");
 
+                    b.Property<long?>("OrganizationUnitId")
+                        .HasColumnType("bigint");
+
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("OrganizationUnitId");
 
                     b.HasIndex("TenantId");
 
@@ -14239,6 +14247,13 @@ namespace GRC.Migrations
                     b.HasOne("GRC.OrganizationContext.IssueCategory", "IssueCategoryFk")
                         .WithMany()
                         .HasForeignKey("IssueCategoryId");
+                });
+
+            modelBuilder.Entity("GRC.OrganizationContext.InterestedParty", b =>
+                {
+                    b.HasOne("Abp.Organizations.OrganizationUnit", "OrganizationUnitFk")
+                        .WithMany()
+                        .HasForeignKey("OrganizationUnitId");
                 });
 
             modelBuilder.Entity("GRC.OrganizationContext.InterestedPartyIssue", b =>

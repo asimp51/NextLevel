@@ -50,7 +50,10 @@ namespace GRC.InternalAudit.Dtos
 		public List<long> MemberedOrganizationUnits { get; set; }
 		public virtual string AuditCode { get; set; }
 
-
+		public virtual int? Procedure { get; set; }
+		public virtual int? Control { get; set; }
+		public virtual int? Metrics { get; set; }
+		public virtual int? Improvement { get; set; }
 		public List<int> MemberedAuditCriteria { get; set; }
 
 	}

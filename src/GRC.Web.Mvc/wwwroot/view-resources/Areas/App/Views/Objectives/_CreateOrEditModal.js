@@ -136,7 +136,11 @@
             // scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/TblTeams/_CreateOrEditModal.js',
             modalClass: 'CreateOrEditTblTeamModal'
         });
-
+        var _AddUNObjectiveModal = new app.XLModalManager({
+            viewUrl: abp.appPath + 'App/objectives/UNLinkedObjectiveModal',
+            // scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/TblTeams/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditTblTeamModal'
+        });
         var _createOrEditModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/TblTeams/CreateOrEditModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/TblTeams/_CreateOrEditModal.js',
@@ -169,12 +173,42 @@
         });
 
         $(document).on("change", '#isLinked', function (e) {
+            debugger
             e.stopImmediatePropagation();
             if (this.checked) {
                 _AddObjectiveModal.open();
             }
         });
+        $(document).on("change", '#isUNLinked', function (e) {
+            e.stopImmediatePropagation();
+            debugger
 
+            if (this.checked) {
+                _AddUNObjectiveModal.open();
+            }
+        });
+        var rows_selected1 = [];
+
+        $(document).on("change", 'input[name="unobjective"]', function () {
+            debugger;
+            rows_selected1.push($(this).attr('value'))
+
+            $("#UNlnkobj").val(rows_selected1);
+            $.ajax({
+                url: abp.appPath + "App/objectives/UNLinkedObjective",
+                type: 'POST',
+                datatype: 'html',
+                data: { ObjectiveId: rows_selected1 },
+                success: function (data) {
+                    $("#UNlinkedObj").html("");
+                    $("#UNlinkedObj").html(data);
+
+                }
+
+            });
+
+
+        });
         // switch style change
         $('input[name="isTeam"]').change(function () {
             $this = $(this);
@@ -281,6 +315,7 @@
             }
             var objective = _$objectiveInformationForm.serializeFormToObject();
             var checkboxes = $('#lnkobj').val();
+            var checkboxes1 = $('#UNlnkobj').val();
             //var data = [];
             if (checkboxes != "") {
                 var len = checkboxes.split(",");
@@ -290,7 +325,14 @@
                 //}
                 objective.linkedObjective = len
             }
+            if (checkboxes1 != "") {
+                var len1 = checkboxes1.split(",");
+                //for (var i = 0; i < len.length; i++) {
+                //	data.push(len[i]);
 
+                //}
+                objective.UNlinkedObjective = len1
+            }
             //objective.LinkedObjective = $("#lnkobj").val();
 
             _modalManager.setBusy(true);

@@ -43,8 +43,9 @@ namespace GRC.Web.Areas.App.Controllers
 		private readonly IRepository<CorporateObjective> _corporateObjectiveRepository;
 		private readonly IRepository<LinkedCorporateObjective> _linkedCorporateObjectiveRepository;
 		private readonly IRepository<KeyResult> _keyResultRepository;
+		private readonly IRepository<LinkedObjective> _linkedObjectiveRepository;
 
-		public ObjectivesController(IRepository<KeyResult> keyResultRepository,IRepository<LinkedCorporateObjective> linkedCorporateObjectiveRepository,IRepository<CorporateObjective> corporateObjectiveRepository,ITodolistsAppService todolistsAppService,IApplicationCommentsesAppService applicationCommentsesAppService,IHostEnvironment env, IRepository<User, long> lookup_userRepository, IRepository<ApplicationComments> applicationCommentsRepository,IRepository<AgendaTask> agendaTaskRepository,IObjectivesAppService objectivesAppService)
+		public ObjectivesController(IRepository<LinkedObjective> linkedObjectiveRepository,IRepository<KeyResult> keyResultRepository,IRepository<LinkedCorporateObjective> linkedCorporateObjectiveRepository,IRepository<CorporateObjective> corporateObjectiveRepository,ITodolistsAppService todolistsAppService,IApplicationCommentsesAppService applicationCommentsesAppService,IHostEnvironment env, IRepository<User, long> lookup_userRepository, IRepository<ApplicationComments> applicationCommentsRepository,IRepository<AgendaTask> agendaTaskRepository,IObjectivesAppService objectivesAppService)
         {
             _objectivesAppService = objectivesAppService;
 			_agendaTaskRepository = agendaTaskRepository;
@@ -56,6 +57,7 @@ namespace GRC.Web.Areas.App.Controllers
 			_corporateObjectiveRepository = corporateObjectiveRepository;
 			_linkedCorporateObjectiveRepository = linkedCorporateObjectiveRepository;
 			_keyResultRepository = keyResultRepository;
+			_linkedObjectiveRepository = linkedObjectiveRepository;
 		}
 
         public ActionResult Index()
@@ -151,6 +153,7 @@ namespace GRC.Web.Areas.App.Controllers
 				//CorporateObjective = (from m in _linkedCorporateObjectiveRepository.GetAll()
 				//					  where m.ObjectiveId == id
 				//					  select m.Id).ToList();
+				ViewBag.data = _linkedObjectiveRepository.GetAll().Where(c => c.ObjectiveId == id && c.LinkedObjectiveType == 1).Select(c=>c.LinkedObjectiveId).ToList();
 			}
 			else
 			{
@@ -207,6 +210,7 @@ namespace GRC.Web.Areas.App.Controllers
 				Objective = new CreateOrEditObjectiveDto { Id= id },
 				MasterRecordId= id,
 			};
+			ViewBag.data = _linkedObjectiveRepository.GetAll().Where(c => c.ObjectiveId == id && c.LinkedObjectiveType == 1).Select(c => c.LinkedObjectiveId).ToList();
 
 
 
@@ -221,6 +225,7 @@ namespace GRC.Web.Areas.App.Controllers
            
             return PartialView("_ObjReport", obj);
 		}
+
 
 		[HttpPost]
 		public async Task<PartialViewResult> GetComments(int? MasterRecordId)
@@ -243,6 +248,27 @@ namespace GRC.Web.Areas.App.Controllers
 
 
 			return PartialView("_LinkedObjectiveModal");
+		}
+		[HttpPost]
+		public async Task<PartialViewResult> UNLinkedObjectiveModal()
+		{
+
+
+			return PartialView("_UNLinkedObjectiveModal");
+		}
+		[HttpPost]
+		public async Task<ViewComponentResult> UNLinkedObjectives(int?[] ObjectiveId)
+		{
+
+
+			return ViewComponent("UNLinkedObjective", new { ObjectiveId = ObjectiveId });
+		}
+		[HttpPost]
+		public async Task<PartialViewResult> UNLinkedObjective(int?[] ObjectiveId)
+		{
+			ViewBag.data = ObjectiveId;
+
+			return PartialView("UNLinkedObjective");
 		}
 		[HttpPost]
 		public async Task<ViewComponentResult> LinkedObjective(int?[] ObjectiveId, bool IsList,bool IsSelected)

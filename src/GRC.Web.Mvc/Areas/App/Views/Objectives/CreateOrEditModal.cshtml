@@ -13,10 +13,13 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.3.0/js/bootstrap-datepicker.js" asp-append-version="true"></script>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.6.4/js/bootstrap-datepicker.js" asp-append-version="true"></script>
-
+@{ 
+    var data = ViewBag.data;
+}
 <div class="modal-body">
     <input type="hidden" id="TeamIdsave" />
     <input type="hidden" id="lnkobj" name="LinkedObjective[]" />
+    <input type="hidden" id="UNlnkobj" name="UNLinkedObjective[]" />
 
     <form name="ObjectiveInformationsForm" novalidate="novalidate" class="form" id="kt_form">
         @if (Model.IsEditMode)
@@ -32,7 +35,7 @@
             <div class="col-md-4 mb-3">
                 <div class="form-group">
                     <label class="form-label" for="InternalAuditSchedule_AuditCode">@L("ObjectiveCode")*</label>
-                    <input class="form-control form-control-sm" id="objectiveCode" placeholder="Objective ID" required value="@Model.Objective.ObjectiveCode" type="text" name="objectiveCode" />
+                    <input class="form-control form-control-sm" id="objectiveCode" placeholder="Objective ID" readonly value="@Model.Objective.ObjectiveCode" type="text" name="objectiveCode" />
                 </div>
                 <div class="form-group">
                     <label class="form-label" for="objectiveLevelId">@L("ObjectiveLevel")</label>
@@ -96,12 +99,12 @@
                     <input class="form-control m-input date-picker1" id="Objective_ObjectivePeriod" type="text" name="objectivePeriod" value="@Model.Objective.ObjectivePeriod" />
 
                     @*<select class="form-control" id="Objective_ObjectivePeriod" name="objectivePeriod">
-                <option value="1">Quarter 1 @DateTime.Now.Year</option>
-                <option value="2">Quarter 2 @DateTime.Now.Year</option>
-                <option value="3">Quarter 3 @DateTime.Now.Year</option>
-                <option value="4">Quarter 4 @DateTime.Now.Year</option>
+                        <option value="1">Quarter 1 @DateTime.Now.Year</option>
+                        <option value="2">Quarter 2 @DateTime.Now.Year</option>
+                        <option value="3">Quarter 3 @DateTime.Now.Year</option>
+                        <option value="4">Quarter 4 @DateTime.Now.Year</option>
 
-            </select>*@
+                    </select>*@
                 </div>
                 <div class="form-group row" id="From" style="display:none">
                     <div class="col-md-6">
@@ -168,11 +171,12 @@
 
             </div>
 
-   
+
 
         </div>
 
-        <div class="row mb-3">
+      
+        <div class="row">
             <div class="col-md-4 mb-3">
                 <div class="custom-control custom-checkbox">
 
@@ -180,9 +184,6 @@
                     <label class="custom-control-label" for="isLinked">Link / unlink with other objectives?<i class="fa fa-link" aria-hidden="true"></i></label>
                 </div>
             </div>
-           
-        </div>
-        <div class="row">
             <div class="col-md-6" id="linkedObj">
                 @if (Model.IsEditMode)
                 {
@@ -190,10 +191,47 @@
                     @await Component.InvokeAsync("LinkedObjective", new { ObjectiveId = Id })
                 }
             </div>
-            <div class="col-md-6" id="linkedObjList">
+            
+        </div>
+        <div class="row mb-3">
+            <div class="col-md-4 mb-3">
+                <div class="custom-control custom-checkbox">
+
+                    <input type="checkbox" class="custom-control-input" id="isUNLinked" name="isUNLinked" value="true">
+                    <label class="custom-control-label" for="isUNLinked">Link / unlink with UN Sustainable Development Goals (UNSDG)?<i class="fa fa-link" aria-hidden="true"></i></label>
+                </div>
+            </div>
+            <div class="col-md-8" id="UNlinkedObj">
+                <div class="different-sections">
+                    <ul>
+                        @foreach (var itm in data)
+                        {
+
+                            <li>
+                                <div class="box-checkbox">
+                                    <div class="checkbox-check">
+                                        <label class="boxcheck">
+                                            <input type="checkbox" value="@itm">
+                                            <span class="checkmark01"></span>
+                                        </label>
+                                    </div>
+                                    <div class="box-img">
+                                        <img src="~/Common/Images/box/@(itm).png">
+                                    </div>
+                                </div>
+                            </li>
+
+
+
+
+                        }
+                    </ul>
+                </div>
 
             </div>
+
         </div>
+
 
     </form>
 </div>

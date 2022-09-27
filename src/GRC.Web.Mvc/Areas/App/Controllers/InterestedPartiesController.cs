@@ -9,7 +9,10 @@ using GRC.OrganizationContext;
 using GRC.OrganizationContext.Dtos;
 using Abp.Application.Services.Dto;
 using Abp.Extensions;
-
+using System.Collections.Generic;
+using System.Linq;
+using System.Linq.Dynamic.Core;
+using Abp.Linq.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
@@ -17,10 +20,12 @@ namespace GRC.Web.Areas.App.Controllers
     public class InterestedPartiesController : GRCControllerBase
     {
         private readonly IInterestedPartiesAppService _interestedPartiesAppService;
+        private readonly IInterestedPartyIssuesAppService _interestedPartyIssuesAppService;
 
-        public InterestedPartiesController(IInterestedPartiesAppService interestedPartiesAppService)
+        public InterestedPartiesController(IInterestedPartyIssuesAppService interestedPartyIssuesAppService,IInterestedPartiesAppService interestedPartiesAppService)
         {
             _interestedPartiesAppService = interestedPartiesAppService;
+            _interestedPartyIssuesAppService = interestedPartyIssuesAppService;
         }
 
         public ActionResult Index()
@@ -38,11 +43,14 @@ namespace GRC.Web.Areas.App.Controllers
 			public async Task<PartialViewResult> CreateOrEditModal(int? id)
 			{
 				GetInterestedPartyForEditOutput getInterestedPartyForEditOutput;
+            List<InterestedPartyIssueDto> InterestedParties = null;
 
-				if (id.HasValue){
+            if (id.HasValue){
 					getInterestedPartyForEditOutput = await _interestedPartiesAppService.GetInterestedPartyForEdit(new EntityDto { Id = (int) id });
-				}
-				else {
+                InterestedParties = await _interestedPartiesAppService.GetAllInterestedPartiesIssues((int)id);
+
+            }
+            else {
 					getInterestedPartyForEditOutput = new GetInterestedPartyForEditOutput{
 						InterestedParty = new CreateOrEditInterestedPartyDto()
 					};
@@ -50,12 +58,16 @@ namespace GRC.Web.Areas.App.Controllers
 
 				var viewModel = new CreateOrEditInterestedPartyModalViewModel()
 				{
-					InterestedParty = getInterestedPartyForEditOutput.InterestedParty,                
-				};
+					InterestedParty = getInterestedPartyForEditOutput.InterestedParty,
+                    InterestedPartiesIssueList= InterestedParties,
+                    InterestedPartiesOrganizationUnitList =await _interestedPartiesAppService.GetAllOrganizationUnitForTableDropdown(),
+
+                };
 
 				return PartialView("_CreateOrEditModal", viewModel);
 			}
-			
+
+       
 
         public async Task<PartialViewResult> ViewInterestedPartyModal(int id)
         {

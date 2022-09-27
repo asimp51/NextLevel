@@ -806,13 +806,13 @@ else
                             </td>
                         </tr>
                         @*<tr>
-                                <td width="121">
-                                    <strong>Address:</strong>
-                                </td>
-                                <td colspan="3" width="531">
-                                    <p>Auto filled but option to change it here</p>
-                                </td>
-                            </tr>*@
+                    <td width="121">
+                        <strong>Address:</strong>
+                    </td>
+                    <td colspan="3" width="531">
+                        <p>Auto filled but option to change it here</p>
+                    </td>
+                </tr>*@
 
                         <tr>
                             <td width="121">
@@ -855,24 +855,24 @@ else
                             </td>
                         </tr>
                         @*<tr>
-                                <td width="121">
-                                    <p>EAC Code:</p>
-                                </td>
-                                <td width="208">
-                                    <p><em>Have these RED fields in the DB but hide them but they might be used at some time.</em></p>
-                                </td>
-                                <td width="142">
-                                    <p>NACE Code:</p>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td width="121">
-                                    <p>No. of Employees:</p>
-                                </td>
-                                <td width="142">
-                                    <p>No. of Shifts:</p>
-                                </td>
-                            </tr>*@
+                    <td width="121">
+                        <p>EAC Code:</p>
+                    </td>
+                    <td width="208">
+                        <p><em>Have these RED fields in the DB but hide them but they might be used at some time.</em></p>
+                    </td>
+                    <td width="142">
+                        <p>NACE Code:</p>
+                    </td>
+                </tr>
+                <tr>
+                    <td width="121">
+                        <p>No. of Employees:</p>
+                    </td>
+                    <td width="142">
+                        <p>No. of Shifts:</p>
+                    </td>
+                </tr>*@
                         <tr>
                             <td width="121">
                                 <strong>Lead auditor:</strong>
@@ -882,16 +882,16 @@ else
                                 {
                                     var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + itm.Id;
 
-                                    <div class="d-flex w-100 px-3 py-2 text-dark hover-white cursor-pointer show-child-on-hover">
-                                        <div class="profile-image-md rounded-circle" style="background-image:url('@profilePicture'); background-size: cover;"></div>
-                                        <div class="px-2 flex-1">
-                                            <div class="text-truncate text-truncate-md">
+                                <div class="d-flex w-100 px-3 py-2 text-dark hover-white cursor-pointer show-child-on-hover">
+                                    <div class="profile-image-md rounded-circle" style="background-image:url('@profilePicture'); background-size: cover;"></div>
+                                    <div class="px-2 flex-1">
+                                        <div class="text-truncate text-truncate-md">
 
-                                                @itm.Name @itm.Surname
-                                            </div>
+                                            @itm.Name @itm.Surname
                                         </div>
-
                                     </div>
+
+                                </div>
                                 }
                             </td>
                             <td width="142">
@@ -902,16 +902,16 @@ else
                                 {
                                     var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + itm.Id;
 
-                                    <div class="d-flex w-100 px-3 py-2 text-dark hover-white cursor-pointer show-child-on-hover">
-                                        <div class="profile-image-md rounded-circle" style="background-image:url('@profilePicture'); background-size: cover;"></div>
-                                        <div class="px-2 flex-1">
-                                            <div class="text-truncate text-truncate-md">
+                                <div class="d-flex w-100 px-3 py-2 text-dark hover-white cursor-pointer show-child-on-hover">
+                                    <div class="profile-image-md rounded-circle" style="background-image:url('@profilePicture'); background-size: cover;"></div>
+                                    <div class="px-2 flex-1">
+                                        <div class="text-truncate text-truncate-md">
 
-                                                @itm.Name @itm.Surname
-                                            </div>
+                                            @itm.Name @itm.Surname
                                         </div>
-
                                     </div>
+
+                                </div>
                                 }
                             </td>
                         </tr>
@@ -977,19 +977,19 @@ else
 
                         @for (int j = 0; j < MainCount; j++)
                         {
-                            <tr>
-                                <td width="405">
+                        <tr>
+                            <td width="405">
 
-                                    <p><strong>@MainClause[j] </strong></p>
-                                </td>
-                                <td width="138">
-                                    <h5><span class="btn btn-outline-success btn-lg btn-icon position-relative js-waves-off">@MainClausePer[j]%</span></h5>
+                                <p><strong>@MainClause[j] </strong></p>
+                            </td>
+                            <td width="138">
+                                <h5><span class="btn btn-outline-success btn-lg btn-icon position-relative js-waves-off">@MainClausePer[j]%</span></h5>
 
-                                    @*<div class="js-easy-pie-chart color-primary-600 position-relative d-inline-flex align-items-center justify-content-center" data-percent="@MainClausePer[j]" data-piesize="60" data-linewidth="5" data-linecap="round" data-scalelength="3">
-            <span class="js-percent d-flex align-items-center justify-content-center position-absolute fw-500 fs-xs">@MainClausePer[j]</span>
-        </div>*@
-                                </td>
-                            </tr>
+                                @*<div class="js-easy-pie-chart color-primary-600 position-relative d-inline-flex align-items-center justify-content-center" data-percent="@MainClausePer[j]" data-piesize="60" data-linewidth="5" data-linecap="round" data-scalelength="3">
+                            <span class="js-percent d-flex align-items-center justify-content-center position-absolute fw-500 fs-xs">@MainClausePer[j]</span>
+                        </div>*@
+                            </td>
+                        </tr>
 
                         }
 
@@ -1000,59 +1000,59 @@ else
                 <div>
                     @foreach (var itm in data)
                     {
-                        <div class="row mt-3">
-                            <div class="col-xl-12">
-                                <div id="panel-@(i)" class="panel">
-                                    <div class="panel-hdr">
-                                        <h2>
-                                            @itm.MasterTitle
-                                        </h2>
+                    <div class="row mt-3">
+                        <div class="col-xl-12">
+                            <div id="panel-@(i)" class="panel">
+                                <div class="panel-hdr">
+                                    <h2>
+                                        @itm.MasterTitle
+                                    </h2>
 
 
-                                    </div>
-                                    <div class="panel-container show">
-                                        <div class="panel-content">
-                                            @foreach (var itm1 in itm.SubClasue)
+                                </div>
+                                <div class="panel-container show">
+                                    <div class="panel-content">
+                                        @foreach (var itm1 in itm.SubClasue)
                                             {
                                                 int k = 1;
-                                                <table>
-                                                    <tr>
-                                                        <td><p><h5>@itm1.Description</h5></p></td>
-                                                        <td>
-                                                            @*<h5><span class="badge badge-success">@itm1.CPercentage %</span></h5>*@
+                                        <table>
+                                            <tr>
+                                                <td><p><h5>@itm1.Description</h5></p></td>
+                                                <td>
+                                                    @*<h5><span class="badge badge-success">@itm1.CPercentage %</span></h5>*@
 
-                                                            <div class="js-easy-pie-chart color-primary-600 position-relative d-inline-flex align-items-center justify-content-center" data-percent="@itm1.CPercentage" data-piesize="60" data-linewidth="5" data-linecap="round" data-scalelength="3">
-            <span class="js-percent d-flex align-items-center justify-content-center position-absolute fw-500 fs-xs">@itm1.CPercentage</span>
-        </div>
-                                                        </td>
+                                                    <div class="js-easy-pie-chart color-primary-600 position-relative d-inline-flex align-items-center justify-content-center" data-percent="@itm1.CPercentage" data-piesize="60" data-linewidth="5" data-linecap="round" data-scalelength="3">
+                                                        <span class="js-percent d-flex align-items-center justify-content-center position-absolute fw-500 fs-xs">@itm1.CPercentage</span>
+                                                    </div>
+                                                </td>
 
-                                                    </tr>
-                                                </table>
+                                            </tr>
+                                        </table>
 
 
-                                                @foreach (var itm2 in itm1.Question)
+                                        @foreach (var itm2 in itm1.Question)
                                                 {
                                                     if (itm2.Compliant == 1)
                                                     {
 
-                                                        <div class="panel-tag2" style="font-weight:600">
-                                                            <span>@k-</span> @itm2.Question
+                                        <div class="panel-tag2" style="font-weight:600">
+                                            <span>@k-</span> @itm2.Question
 
-                                                        </div>
-                                                        <div id="P@(itm2.QuestionId)" class="mt-3">
-                                                            @Html.Raw(itm2.Description)
-                                                        </div>
+                                        </div>
+                                        <div id="P@(itm2.QuestionId)" class="mt-3">
+                                            @Html.Raw(itm2.Description)
+                                        </div>
                                                         k++;
                                                     }
                                                     else if (itm2.Compliant == 2)
                                                     {
-                                                        <div class="panel-tag1" style="font-weight:600">
-                                                            <span>@k-</span>  @itm2.Question
+                                        <div class="panel-tag1" style="font-weight:600">
+                                            <span>@k-</span>  @itm2.Question
 
-                                                        </div>
-                                                        <div id="P@(itm2.QuestionId)" class="mt-3">
-                                                            @Html.Raw(itm2.Description)
-                                                        </div>
+                                        </div>
+                                        <div id="P@(itm2.QuestionId)" class="mt-3">
+                                            @Html.Raw(itm2.Description)
+                                        </div>
 
                                                         k++;
                                                     }
@@ -1060,12 +1060,12 @@ else
                                                 }
                                             }
 
-                                        </div>
                                     </div>
                                 </div>
-
                             </div>
+
                         </div>
+                    </div>
                     }
 
                 </div>
@@ -1076,67 +1076,67 @@ else
                     }
                     @foreach (var itm in finding)
                     {
-                        <table>
-                            <tbody>
-                                <tr>
-                                    <td width="121">
-                                        <p><strong>NonConformity </strong></p>
-                                    </td>
-                                    <td width="210">
-                                        <p> @o of @finding.Count()</p>
-                                    </td>
-                                    <td width="92">
-                                        <div class="custom-control custom-checkbox custom-control-inline">
-                                            <input type="checkbox" class="custom-control-input" id="defaultInline@(o)" @Html.Raw(itm.Classification == 1 ? "checked=\"checked\"" : "") disabled="">
-                                            <label class="custom-control-label" for="defaultInline@(o)">@itm.ClassificationName</label>
-                                        </div>
-                                    </td>
-                                    <td width="235">
-                                        <div class="custom-control custom-checkbox custom-control-inline">
-                                            <input type="checkbox" class="custom-control-input" id="defaultInline@(o)" @Html.Raw(itm.Classification == 2 ? "checked=\"checked\"" : "") disabled="">
-                                            <label class="custom-control-label" for="defaultInline@(o)">@itm.ClassificationName</label>
-                                        </div>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td width="121">
-                                        <p>Department / Function:</p>
-                                    </td>
-                                    <td width="210">
-                                        <p>@itm.OrganizationUnitId</p>
-                                    </td>
-                                    <td width="92">
-                                        <p>Standard Ref.:</p>
-                                    </td>
-                                    <td width="235">
-                                        <p>@itm.Requirement</p>
-                                    </td>
-                                </tr>
-                                @*<tr>
-                                        <td width="121">
-                                            <p>Document Ref.:</p>
-                                        </td>
-                                        <td width="210">
-                                            <p>620-052</p>
-                                        </td>
-                                        <td width="92">
-                                            <p>Issue / Rev. Status:</p>
-                                        </td>
-                                        <td width="235">
-                                            <p>19</p>
-                                        </td>
-                                    </tr>*@
-                                <tr>
-                                    <td width="121">
-                                        <p>Details of Nonconformity:</p>
-                                    </td>
-                                    <td colspan="3" width="537">
-                                        <p>@itm.Finding</p>
-                                        <p>&nbsp;</p>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
+                    <table>
+                        <tbody>
+                            <tr>
+                                <td width="121">
+                                    <p><strong>NonConformity </strong></p>
+                                </td>
+                                <td width="210">
+                                    <p> @o of @finding.Count()</p>
+                                </td>
+                                <td width="92">
+                                    <div class="custom-control custom-checkbox custom-control-inline">
+                                        <input type="checkbox" class="custom-control-input" id="defaultInline@(o)" @Html.Raw(itm.Classification == 1 ? "checked=\"checked\"" : "") disabled="">
+                                        <label class="custom-control-label" for="defaultInline@(o)">@itm.ClassificationName</label>
+                                    </div>
+                                </td>
+                                <td width="235">
+                                    <div class="custom-control custom-checkbox custom-control-inline">
+                                        <input type="checkbox" class="custom-control-input" id="defaultInline@(o)" @Html.Raw(itm.Classification == 2 ? "checked=\"checked\"" : "") disabled="">
+                                        <label class="custom-control-label" for="defaultInline@(o)">@itm.ClassificationName</label>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td width="121">
+                                    <p>Department / Function:</p>
+                                </td>
+                                <td width="210">
+                                    <p>@itm.OrganizationUnitId</p>
+                                </td>
+                                <td width="92">
+                                    <p>Standard Ref.:</p>
+                                </td>
+                                <td width="235">
+                                    <p>@itm.Requirement</p>
+                                </td>
+                            </tr>
+                            @*<tr>
+                        <td width="121">
+                            <p>Document Ref.:</p>
+                        </td>
+                        <td width="210">
+                            <p>620-052</p>
+                        </td>
+                        <td width="92">
+                            <p>Issue / Rev. Status:</p>
+                        </td>
+                        <td width="235">
+                            <p>19</p>
+                        </td>
+                    </tr>*@
+                            <tr>
+                                <td width="121">
+                                    <p>Details of Nonconformity:</p>
+                                </td>
+                                <td colspan="3" width="537">
+                                    <p>@itm.Finding</p>
+                                    <p>&nbsp;</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
                         o++;
                     }
                 </div>
@@ -1145,7 +1145,329 @@ else
                 <div id="Improvement" class="mt-3">
                     @Html.Raw(AuditDetail.InternalAuditSchedule.Observation)
                 </div>
+                <div id="Process" class="mt-3">
+                    <table class="table table-striped table-bordered  table-sm table-hover">
+                        <tbody>
+                            <tr>
+                                <td rowspan="2" width="144">
+                                    <p><strong>Observable Characteristics</strong></p>
+                                </td>
+                                <td colspan="5" width="696" style="text-align: center">
+                                    <p><strong>Maturity Stage</strong></p>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td width="139" style="background-color: #C00000;color: white;">
+                                    <p><strong>1.&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </strong><strong>Ad Hoc</strong></p>
+                                </td>
+                                <td width="139" style="background-color: #ffd966; color: white;">
+                                    <p><strong>2.&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </strong><strong>Repeatable</strong></p>
+                                </td>
+                                <td width="139" style="background-color: #9cc2e5; color: white;">
+                                    <p><strong>3.&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </strong><strong>Defined</strong></p>
+                                </td>
+                                <td width="139" style="background-color: #92d050; color: white;">
+                                    <p><strong>4.&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </strong><strong>Managed</strong></p>
+                                </td>
+                                <td width="139" style="background-color: #00b050; color: white;">
+                                    <p><strong>5.&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </strong><strong>Optimized</strong></p>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td width="144">
+                                    <p><strong>Procedures</strong></p>
+                                </td>
+                                <td width="139">
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="radio" name="procedure" @Html.Raw(AuditDetail.InternalAuditSchedule.Procedure == 1 ? "checked=\"checked\"" : "") value="1">
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <p>No formal procedures exist</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td width="139">
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="radio" name="procedure" @Html.Raw(AuditDetail.InternalAuditSchedule.Procedure == 2 ? "checked=\"checked\"" : "") value="2">
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <p>Some standard procedures exist, relies on &ldquo;tribal knowledge&rdquo;</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td width="139">
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="radio" name="procedure" @Html.Raw(AuditDetail.InternalAuditSchedule.Procedure == 3 ? "checked=\"checked\"" : "") value="3">
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <p>Procedures are well documented, but not kept current to reflect changing business needs</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td width="139">
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="radio" name="procedure" @Html.Raw(AuditDetail.InternalAuditSchedule.Procedure == 4 ? "checked=\"checked\"" : "") value="4">
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <p>Procedures and controls are well documented and kept current</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td width="139">
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="radio" name="procedure" @Html.Raw(AuditDetail.InternalAuditSchedule.Procedure == 5 ? "checked=\"checked\"" : "") value="5">
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <p>Processes and controls are continuously reviewed and improved</p>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td width="144">
+                                    <p><strong>Controls</strong></p>
+                                </td>
+                                <td width="139">
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="radio" name="control" @Html.Raw(AuditDetail.InternalAuditSchedule.Control == 1 ? "checked=\"checked\"" : "") value="1">
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <p>Controls are non-existent or primarily in reaction to a surprise</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td width="139">
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="radio" name="control" @Html.Raw(AuditDetail.InternalAuditSchedule.Control == 2 ? "checked=\"checked\"" : "") value="2">
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <p>Mostly detective controls are in place, minimal preventive controls and highly manual</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td width="139">
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="radio" name="control" @Html.Raw(AuditDetail.InternalAuditSchedule.Control == 3 ? "checked=\"checked\"" : "") value="3">
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <p>Preventive and detective controls are employed, still reliant on manual activities</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td width="139">
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="radio" name="control" @Html.Raw(AuditDetail.InternalAuditSchedule.Control == 4 ? "checked=\"checked\"" : "") value="4">
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <p>Preventive and detective controls are employed, with greater use of automation to reduce human error</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td width="139">
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="radio" name="control" @Html.Raw(AuditDetail.InternalAuditSchedule.Control == 5 ? "checked=\"checked\"" : "") value="5">
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <p>Preventive and detective controls are highly automated to reduce human error and cost of operation</p>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td width="144">
+                                    <p><strong>Metrics/ Performance Indicators</strong></p>
 
+                                </td>
+                                <td width="139">
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="radio" name="metrics" @Html.Raw(AuditDetail.InternalAuditSchedule.Metrics == 1 ? "checked=\"checked\"" : "") value="1">
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <p>There are no metrics or performance monitoring</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td width="139">
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="radio" name="metrics" @Html.Raw(AuditDetail.InternalAuditSchedule.Metrics == 2 ? "checked=\"checked\"" : "") value="2">
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <p>Few performance metrics exist; thus, performance monitoring is inconsistent or informal</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td width="139">
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="radio" name="metrics" @Html.Raw(AuditDetail.InternalAuditSchedule.Metrics == 3 ? "checked=\"checked\"" : "") value="3">
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <p>Some metrics are used, but performance monitoring is still manual and/or infrequent</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td width="139">
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="radio" name="metrics" @Html.Raw(AuditDetail.InternalAuditSchedule.Metrics == 4 ? "checked=\"checked\"" : "") value="4">
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <p>Many metrics are used with a blend of automated and manual performance monitoring</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td width="139">
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="radio" name="metrics" @Html.Raw(AuditDetail.InternalAuditSchedule.Metrics == 5 ? "checked=\"checked\"" : "") value="5">
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <p>Comprehensive, defined performance metrics exist with extensive automated performance monitoring</p>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td width="144">
+                                    <p><strong>Improvement Mechanism</strong></p>
+
+                                </td>
+                                <td width="139">
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="radio" name="improvement" @Html.Raw(AuditDetail.InternalAuditSchedule.Improvement == 1 ? "checked=\"checked\"" : "") value="1">
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <p>None</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td width="139">
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="radio" name="improvement" @Html.Raw(AuditDetail.InternalAuditSchedule.Improvement == 2 ? "checked=\"checked\"" : "") value="2">
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <p>Most likely in reaction to audits or service disruptions</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td width="139">
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="radio" name="improvement" @Html.Raw(AuditDetail.InternalAuditSchedule.Improvement == 3 ? "checked=\"checked\"" : "") value="3">
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <p>Generally, occurs during periodic (e.g., annual) policies and procedures review</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td width="139">
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="radio" name="improvement" @Html.Raw(AuditDetail.InternalAuditSchedule.Improvement == 4 ? "checked=\"checked\"" : "") value="4">
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <p>Best practices and/ or benchmarking are used to improve processes</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td width="139">
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="radio" name="improvement" @Html.Raw(AuditDetail.InternalAuditSchedule.Improvement == 5 ? "checked=\"checked\"" : "") value="5">
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <p>Extensive use of best practices, benchmarking, and/or self-assessment to continuously improve processes</p>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                </div>
+                <div class="row">
+                    <div class="col-sm-12">
+                        <div id="Pchart"></div>
+
+
+                    </div>
+
+
+                </div>
                 <div class="row">
                     <div class="col-sm-6">
                         <div id="mySig2"></div>
@@ -1163,6 +1485,97 @@ else
     </div>
 
     <script>
+        google.charts.load('current', { packages: ['corechart', 'bar'] });
+        google.charts.setOnLoadCallback(drawChart);
+        function drawChart() {
+            var data = google.visualization.arrayToDataTable([
+                ['Process', 'Count', { role: 'style' }],
+                ['Procedure', @AuditDetail.InternalAuditSchedule.Procedure, '#b87333'],            // RGB value
+                ['Control', @AuditDetail.InternalAuditSchedule.Control, 'silver'],            // English color name
+                ['Metrics', @AuditDetail.InternalAuditSchedule.Metrics, 'gold'],
+                ['Improvement', @AuditDetail.InternalAuditSchedule.Improvement, 'color: #e5e4e2'], // CSS-style declaration
+            ]);
+
+            //var dashboard = new google.visualization.Dashboard(
+            //    document.getElementById('Pchart'));
+
+
+
+
+            //var slider = new google.visualization.ControlWrapper({
+            //    'controlType': 'NumberRangeFilter',
+            //    'containerId': 'slider_div3',
+            //    'options': {
+            //        'filterColumnIndex': 1,
+            //        'ui': {
+            //            'labelStacking': 'vertical',
+            //            'label': 'Count Filter:'
+            //        }
+            //    }
+            //});
+            //var categoryPicker = new google.visualization.ControlWrapper({
+            //    'controlType': 'CategoryFilter',
+            //    'containerId': 'categoryPicker_div3',
+            //    'options': {
+            //        'filterColumnIndex': 0,
+            //        'ui': {
+            //            'labelStacking': 'vertical',
+            //            'label': 'Type Selection:',
+            //            'allowTyping': true,
+            //            'allowMultiple': true
+            //        }
+            //    }
+            //});
+            //var ComboChart = new google.visualization.ChartWrapper({
+            //    'chartType': 'ComboChart',
+            //    'containerId': 'Pchart',
+            //    'options': {
+            //        title: 'Prcess Maturity',
+            //        //backgroundColor: {
+            //        //    fill: '#f2f2f2'
+            //        //},
+            //        //   vAxis: { title: 'No Of Audits' },
+            //        //  hAxis: { title: 'Departments' },
+            //        seriesType: 'bars',
+
+            //        legend: {
+            //            position: 'top'
+            //        },
+            //        height: '300'
+            //        //width: '100%'
+            //        //  series: { 5: { type: 'line' } }
+            //    }
+            //});
+            //var table = new google.visualization.ChartWrapper({
+            //    'chartType': 'Table',
+            //    'containerId': 'table_div6',
+            //    'options': {
+            //    }
+            //});
+            var options = {
+                title: 'Process Maturity',
+                hAxis: {
+                    title: 'Process',
+                   
+                },
+                vAxis: {
+                    title: 'Rating (scale of 1-5)'
+                }
+            };
+            var chart = new google.visualization.ColumnChart(
+                document.getElementById('Pchart'));
+
+            chart.draw(data, options);
+            //dashboard.bind([slider, categoryPicker], [ComboChart]);
+            //dashboard.draw(data);
+
+
+
+
+
+
+        }
+
         $("#generatereport").hide();
         $("#getsignature").show();
         $(document).on('click', '.getsignature', function (e) {
@@ -1261,7 +1674,7 @@ else
             abp.ui.clearBusy();
 
         });
-       
+
 
     </script>
 }
@@ -1406,8 +1819,58 @@ else
                 }).done(function (data) {
                     abp.ui.clearBusy();
                 });
-    })
-  }
+          })
+    }
+
+    $(document).on("change", 'input[name="procedure"]', function () {
+        debugger;
+
+       _internalAuditSchedulesService.createOrEdit({
+
+                    id: @scheduleId,
+                    Procedure: $(this).attr('value')
+                }).done(function (data) {
+                    abp.ui.clearBusy();
+        });
+
+    });
+    $(document).on("change", 'input[name="improvement"]', function () {
+        debugger;
+
+       _internalAuditSchedulesService.createOrEdit({
+
+                    id: @scheduleId,
+           Improvement: $(this).attr('value')
+                }).done(function (data) {
+                    abp.ui.clearBusy();
+        });
+
+    });
+    $(document).on("change", 'input[name="control"]', function () {
+        debugger;
+
+       _internalAuditSchedulesService.createOrEdit({
+
+                    id: @scheduleId,
+           Control: $(this).attr('value')
+                }).done(function (data) {
+                    abp.ui.clearBusy();
+        });
+
+    });
+    $(document).on("change", 'input[name="metrics"]', function () {
+        debugger;
+
+       _internalAuditSchedulesService.createOrEdit({
+
+                    id: @scheduleId,
+           Metrics: $(this).attr('value')
+                }).done(function (data) {
+                    abp.ui.clearBusy();
+        });
+
+    });
+
     $(document).on("click", "#generatereport", function (e) {
         debugger;
         e.stopImmediatePropagation();

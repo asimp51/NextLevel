@@ -136,7 +136,7 @@
                 type: "POST",
                 url: abp.appPath + 'App/Risks/LinkedObjective',
                 dataType: "html",
-                data: { IsSelected: true, ImpactId: IdsObj, ObjectiveId: ($("#lnkobj1").val() == undefined ? null : $("#lnkobj1").val()) },
+                data: { IsSelected: true, ImpactId: IdsObj, ObjectiveId: ObjectiveId },
                 async: false,
                 success: function (data) {
                     debugger

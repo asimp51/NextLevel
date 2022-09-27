@@ -1,0 +1,269 @@
+﻿
+@using Abp.Json
+@using GRC.MultiTenancy
+@using GRC.Web.Areas.App.Models.Common.Modals
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("SelectObjective")))
+
+
+<div class="modal-body">
+    <div class="panel-container show">
+        <div class="panel-content">
+
+            <div class="row">
+                <div class="different-sections">
+                    <ul>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="1">
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/1.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="2">
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/2.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="3">
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/3.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="4">
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/4.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="5">
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/5.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="6">
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/6.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="7">
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/7.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="8">
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/8.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="9">
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/9.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="10">
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/10.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="11">
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/11.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="12">
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/12.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="13">
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/13.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="14">
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/14.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="15">
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/15.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="16">
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/16.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="17">
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/17.png">
+                                </div>
+                            </div>
+                        </li>
+
+                    </ul>
+                </div>
+
+
+                @*<div class="col-lg-2 col-md-3 col-sm-2">
+                <div class="box-checkbox">
+                    <div class="checkbox-check">
+                        <label class="boxcheck">
+                            <input type="checkbox">
+                            <span class="checkmark01"></span>
+                        </label>
+                    </div>
+                    <div class="box-img">
+                        <img src="~/Common/Images/box/17.png">
+                    </div>
+                </div>
+            </div>*@
+            </div>
+
+
+
+
+
+
+        </div>
+    </div>
+
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
+
+

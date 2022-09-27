@@ -451,6 +451,33 @@
                 _AddObjectiveModal.open();
             }
         });
+        $(document).on("change", '#isUNLinked', function () {
+            if (this.checked) {
+                _AddUNObjectiveModal.open();
+            }
+        });
+        var rows_selected1 = [];
+
+        $(document).on("change", 'input[name="unobjective"]', function () {
+            debugger;
+            rows_selected1.push($(this).attr('value'))
+
+            $("#UNlnkobj").val(rows_selected1);
+            $.ajax({
+                url: abp.appPath + "App/objectives/UNLinkedObjective",
+                type: 'POST',
+                datatype: 'html',
+                data: { ObjectiveId: rows_selected1 },
+                success: function (data) {
+                    $("#UNlinkedObj").html("");
+                    $("#UNlinkedObj").html(data);
+
+                }
+
+            });
+
+
+        });
         //$("#isLinked").change(function () {
         //    if (this.checked) {
         //        $.ajax({
@@ -607,6 +634,11 @@
 
         var _AddObjectiveModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/objectives/LinkedObjectiveModal',
+            // scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/TblTeams/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditTblTeamModal'
+        });
+        var _AddUNObjectiveModal = new app.XLModalManager({
+            viewUrl: abp.appPath + 'App/objectives/UNLinkedObjectiveModal',
             // scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/TblTeams/_CreateOrEditModal.js',
             modalClass: 'CreateOrEditTblTeamModal'
         });

@@ -99,7 +99,7 @@ namespace GRC.ObjectiveManagement
 						.WhereIf(!string.IsNullOrWhiteSpace(input.TblTeamTeamNameFilter), e => e.TeamFk != null && e.TeamFk.TeamName == input.TblTeamTeamNameFilter);
 
 			var pagedAndFilteredObjectives = filteredObjectives
-                .OrderBy(input.Sorting ?? "id asc")
+                .OrderBy(input.Sorting ?? "id desc")
                 .PageBy(input);
 
 			var objectives = from o in pagedAndFilteredObjectives
@@ -216,10 +216,31 @@ namespace GRC.ObjectiveManagement
 					}
 					LinkedObjective.LinkedObjectiveId = item;
 					LinkedObjective.ObjectiveId = id;
+					LinkedObjective.LinkedObjectiveType = 2;
 
 					await _linkedObjectiveRepository.InsertOrUpdateAsync(LinkedObjective);
 				}
 			}
+
+			if (input.UNLinkedObjective != null)
+			{
+				foreach (var item in input.UNLinkedObjective)
+				{
+					var UNLinkedObjective = new LinkedObjective();
+
+
+					if (AbpSession.TenantId != null)
+					{
+						UNLinkedObjective.TenantId = (int?)AbpSession.TenantId;
+					}
+					UNLinkedObjective.LinkedObjectiveId = item;
+					UNLinkedObjective.LinkedObjectiveType = 1;
+					UNLinkedObjective.ObjectiveId = id;
+
+					await _linkedObjectiveRepository.InsertOrUpdateAsync(UNLinkedObjective);
+				}
+			}
+
 			if (input.agendaTask != null)
 			{
 				foreach (var item in input.agendaTask)
@@ -291,7 +312,7 @@ namespace GRC.ObjectiveManagement
 
 			var filteredRiskActivities = (from o in _objectiveRepository.GetAll()
 										  join lo in _linkedObjectiveRepository.GetAll() on o.Id equals lo.LinkedObjectiveId
-										  where lo.ObjectiveId== id
+										  where lo.ObjectiveId== id && lo.LinkedObjectiveType==2
 										  select new ObjectiveDto
 										  {
 											  Description = o.Description,
@@ -322,9 +343,19 @@ namespace GRC.ObjectiveManagement
 
 
 
-		public async Task<object> GetAllObjective (Hierarchy input)
+		public async Task<object> GetAllObjective (int Id)
 		{
+			//var parameters = new SqlParameter[] {
+			//	new  SqlParameter("@ObjectiveId", Id),
+			//					new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+
+			//};
+			//var data = await _storeProcedureRepository.GetStoreProcedureService("LinkedObjType2", parameters);
+			//var data1 = data.GroupBy(c => c.mO).ToList();
+			//var data2 =  _linkedObjectiveRepository.GetAll().Where(c => c.ObjectiveId == Id && c.LinkedObjectiveType == 1).Select(c => c.LinkedObjectiveId).ToList();
+
 			return null;
+
 		}
 		[AbpAuthorize(AppPermissions.Pages_Objectives_Delete)]
          public async Task Delete(EntityDto input)

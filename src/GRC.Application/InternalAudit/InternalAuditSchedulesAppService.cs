@@ -126,6 +126,10 @@ namespace GRC.InternalAudit
 												 AuditTypeId = o.AuditTypeId,
 												 Status = o.Status,
 												 CancelReason = o.CancelReason,
+												 Procedure=o.Procedure,
+												 Control=o.Control,
+												 Metrics=o.Metrics,
+												 Improvement=o.Improvement,
 												 isAuditor = AuditorRole == null ? false : true
 											 },
 											 AuditCriteria = string.Join(", ", Criteria),
@@ -263,6 +267,22 @@ namespace GRC.InternalAudit
 			else if(input.Observation != null)
 			{
 				internalAuditSchedule.Observation = input.Observation;
+			}
+			else if (input.Procedure != null)
+			{
+				internalAuditSchedule.Procedure = input.Procedure;
+			}
+			else if (input.Improvement != null)
+			{
+				internalAuditSchedule.Improvement = input.Improvement;
+			}
+			else if (input.Control != null)
+			{
+				internalAuditSchedule.Control = input.Control;
+			}
+			else if (input.Metrics != null)
+			{
+				internalAuditSchedule.Metrics = input.Metrics;
 			}
 			else if(input.CancelReason != null)
 			{

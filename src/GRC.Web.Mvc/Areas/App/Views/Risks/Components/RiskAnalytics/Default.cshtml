@@ -1,9 +1,10 @@
 ﻿@using Newtonsoft.Json;
 @{
+    var ByRiskDepartmentCount = ViewBag.ByRiskDepartmentCount == null ? null : JsonConvert.DeserializeObject(ViewBag.ByRiskDepartmentCount);
 
     var BaseRiskChartForReport = ViewBag.BaseRiskChartForReport == null ? null : JsonConvert.DeserializeObject(ViewBag.BaseRiskChartForReport);
     var RiskTypeByBaseRiskReport = ViewBag.RiskTypeByBaseRiskReport == null ? null : JsonConvert.DeserializeObject(ViewBag.RiskTypeByBaseRiskReport);
-  
+
 }
 
 

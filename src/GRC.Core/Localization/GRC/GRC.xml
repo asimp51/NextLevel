@@ -976,7 +976,9 @@
 
     <text name="TotalActivities">Total Activities</text>
     <text name="TotalHazards">Total Risks</text>
+    <text name="ObjectiveCorrelation">Objective Correlation</text>
     <text name="Controls">Controls</text>
+
     <text name="OpenTask">Open Task(s)</text>
 
     <text name="Gotomeeting">Go to meeting</text>
@@ -984,6 +986,7 @@
     <text name="MitigationControls">Mitigation Controls / Risk Response</text>
 
     <text name="MatrixGrid">Matrix Grid</text>
+    <text name="AddActivity">Add Activity</text>
 
     <text name="RiskAssessment">Risk Assessment</text>
 
@@ -2154,7 +2157,7 @@
     <text name="EditContextImpact">Edit context impact</text>
     <text name="DeleteContextImpact">Delete context impact</text>
     <text name="ContextImpacts">Context impacts</text>
-    <text name="ContextIssue">Context issue</text>
+    <text name="ContextIssue">Context / Issues</text>
     <text name="GRC.OrganizationContext.ContextIssue">ContextIssue</text>
     <text name="PossitiveIssue">Possitive issue</text>
     <text name="NegativeIssue">Negative issue</text>
@@ -2258,6 +2261,8 @@
     <text name="ObjectiveLevelId">Objective level id</text>
     <text name="ProcessId">Process id</text>
     <text name="Responsibility">Responsibility</text>
+    <text name="AddIssue">Add Issue</text>
+
     <text name="MonitoringId">Monitoring id</text>
     <text name="ObjectivesHeaderInfo">Objectives header info</text>
     <text name="CreateNewObjective">Create new objective</text>
@@ -3992,7 +3997,7 @@
     <text name="Issues">Issues</text>
 
     <text name="ExternalIssues">External Issues</text>
-    <text name="InterestedParties">Interested Party</text>
+    <text name="InterestedParties">Interested Parties</text>
     <text name="Scope">Scope</text>
     <text name="LifeCycleManagement">Life Cycle Management</text>
     <text name="RiskAndOpportunity">Risk And Opportunity</text>

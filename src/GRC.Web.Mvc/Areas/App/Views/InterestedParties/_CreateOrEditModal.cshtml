@@ -9,20 +9,183 @@
 <div class="modal-body">
         <div id="InterestedPartyInformationsTab">
             <form name="InterestedPartyInformationsForm" role="form" novalidate class="form-validation">
+                <div id="kt_repeater_1" class="repeater">
+                    <div class="col-lg-12" data-repeater-list="Repeated">
+
+                        @if (Model.IsEditMode)
+                        {
+
+                        <div class="col-lg-12" id="outer" data-repeater-item>
+                            <input type="hidden" name="id" value="@Model.InterestedParty.Id" />
+
+                            <div class="form-group row">
+                                <div class="col-lg-5">
+                                    <label for="InterestedParty_InterestedPartyName">@L("InterestedPartyName")</label>
+                                    <input class="form-control" id="InterestedParty_InterestedPartyName" value="@Model.InterestedParty.InterestedPartyName" type="text" name="interestedPartyName" required />
+
+                                </div>
+                                <div class="col-lg-5">
+                                    <label for="issueTypeId">@L("Department")</label>
+                                    @Html.DropDownList("OrganizationUnitId", new SelectList(Model.InterestedPartiesOrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.InterestedParty.OrganizationUnitId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control" })
+
+
+                                </div>
+                                @*<div class="col-lg-5">
+                <label for="issueCategoryId">@L("IssueCategory")</label>
+                @Html.DropDownList("issueCategoryId", new SelectList(Model.ContextIssueIssueCategoryList, "Id", "DisplayName", (Model.IsEditMode ? Model.ContextIssue.IssueCategoryId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control" })
+
+
+
+            </div>*@
+                                <div class="col-lg-2" style="padding-top:30px">
+                                    <a href="javascript:;" data-repeater-delete="" class="btn btn-md txt-color-white">
+                                        <i class="la la-trash-o"></i>
+                                    </a>
+                                </div>
+                            </div>
+
+                            <div class="inner-repeater">
+
+                                <div id="inner" data-repeater-list="Repeated0">
+
+                                    @for (int j = 0; j < Model.InterestedPartiesIssueList.Count; j++)
+                                    {
+                                        <div data-repeater-item>
+                                            <input type="hidden" name="impactid" value="@Model.InterestedPartiesIssueList[j].Id" />
+
+                                            <div class="form-group row">
+                                                <div class="col-lg-10">
+                                                    <label for="ContextImpact_PositiveImapct">@L("Issue")</label>
+                                                    <input class="form-control" id="ContextImpact_PositiveImapct" value="@Model.InterestedPartiesIssueList[j].Needs" type="text" name="positiveImapct" />
+
+
+                                                </div>
+                                                @*<div class="col-lg-5">
+                                <label for="ContextImpact_NegativeImpact">@L("Description")</label>
+                                <textarea class="form-control" id="ContextImpact_NegativeImpact" value="" type="text" name="negativeImpact">@Model.ContextImpactList[j].NegativeImpact</textarea>
+                            </div>*@
+                                                <div class="col-lg-2" style="padding-top:30px">
+                                                    <a href="javascript:;" data-repeater-delete="" class="btn btn-md txt-color-white">
+                                                        <i class="la la-trash-o"></i>
+                                                    </a>
+                                                </div>
+                                            </div>
+
+
+                                        </div>
+                                    }
+                                </div>
+                                <div class="form-group row my-3">
+                                    <div class="col-lg-4">
+                                        <div data-repeater-create="" class="btn btn-labeled btn-primary">
+                                            <span class="btn-label"><i class="la la-plus"></i></span>
+                                            @L("Add")
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+
+                        }
+
+                        else
+                        {
+                            <div data-repeater-item>
+                                <input type="hidden" name="id" value="" />
+
+                                <div class="form-group row">
+                                    <div class="col-lg-5">
+                                        <label for="InterestedParty_InterestedPartyName">@L("InterestedPartyName")</label>
+                                        <input class="form-control" id="InterestedParty_InterestedPartyName" value="@Model.InterestedParty.InterestedPartyName" type="text" name="interestedPartyName" required />
+
+                                    </div>
+                                    <div class="col-lg-5">
+                                        <label for="issueTypeId">@L("Department")</label>
+                                        @Html.DropDownList("OrganizationUnitId", new SelectList(Model.InterestedPartiesOrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.InterestedParty.OrganizationUnitId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control" })
+
+
+                                    </div>
+                                    @*<div class="col-lg-5">
+            <label for="issueCategoryId">@L("IssueCategory")</label>
+            @Html.DropDownList("issueCategoryId", new SelectList(Model.ContextIssueIssueCategoryList, "Id", "DisplayName", (Model.IsEditMode ? Model.ContextIssue.IssueCategoryId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control" })
+
+
+
+        </div>*@
+                                    <div class="col-lg-2" style="padding-top:30px">
+                                        <a href="javascript:;" data-repeater-delete="" class="btn btn-md txt-color-white">
+                                            <i class="la la-trash-o"></i>
+                                        </a>
+                                    </div>
+                                </div>
+
+                                <div class="inner-repeater">
+                                    <div data-repeater-list="Repeated0">
+                                        <div data-repeater-item>
+                                            <input type="hidden" name="impactid" value="" />
+
+                                            <div class="form-group row">
+                                                <div class="col-lg-10">
+                                                    <label for="ContextImpact_PositiveImapct">@L("Issue")</label>
+                                                    <input class="form-control" id="ContextImpact_PositiveImapct" value="" type="text" name="positiveImapct" />
+
+
+                                                </div>
+
+
+
+                                                @*<div class="col-lg-5">
+                                            <label for="ContextImpact_NegativeImpact">@L("Description")</label>
+                                            <textarea class="form-control" id="ContextImpact_NegativeImpact" value="" type="text" name="negativeImpact"></textarea>
+                                        </div>*@
+                                                <div class="col-lg-2" style="padding-top:30px">
+                                                    <a href="javascript:;" data-repeater-delete="" class="btn btn-md txt-color-white">
+                                                        <i class="la la-trash-o"></i>
+                                                    </a>
+                                                </div>
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                    <div class="form-group row my-3">
+                                        <div class="col-lg-4">
+                                            <div data-repeater-create="" class="btn btn-labeled btn-primary">
+                                                <span class="btn-label"><i class="la la-plus"></i></span>
+                                                @L("Add")
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+
+
+
+
+                        }
+                    </div>
+
+                    <div class="form-group row">
+                        <div class="col-lg-4">
+                            <div data-repeater-create="" class="btn btn-labeled btn-primary">
+                                <span class="btn-label"><i class="la la-plus"></i></span>
+                                @L("AddIssue")
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
 
                 @if (Model.IsEditMode)
                 {
-                    <input type="hidden" name="id" value="@Model.InterestedParty.Id" />
                 }
 
-				
 
-				
-								<div class="form-group">
-									<label for="InterestedParty_InterestedPartyName">@L("InterestedPartyName")</label>
-									<input class="form-control" id="InterestedParty_InterestedPartyName" value="@Model.InterestedParty.InterestedPartyName" type="text" name="interestedPartyName"  required    />
-								</div>
-					
+
+
+              
+
 
             </form>
         </div>

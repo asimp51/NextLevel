@@ -3,7 +3,7 @@
 @using GRC.MultiTenancy
 @using GRC.Web.Areas.App.Models.Common.Modals
 
-@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("SelectObjective")))
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(ViewBag.Title))
 
 
 <div class="modal-body">

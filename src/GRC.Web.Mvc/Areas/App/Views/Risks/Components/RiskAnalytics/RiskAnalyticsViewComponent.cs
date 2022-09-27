@@ -32,6 +32,17 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskAnalytics
         }
         public async Task<IViewComponentResult> InvokeAsync(int RiskId)
         {
+            IEnumerable<dynamic> ByRiskDepartmentCount = await _risksAppService.ByRiskDepartmentCount();
+
+            if (ByRiskDepartmentCount.Count() != 0)
+            {
+
+                //   ViewBag.BaseRiskChartForReport = JsonConvert.SerializeObject(ChartData(BaseRiskChartForReport));
+                var data = JsonConvert.SerializeObject(ChartData(ByRiskDepartmentCount));
+                ViewBag.ByRiskDepartmentCount = data;
+            }
+
+
             IEnumerable<dynamic> BaseRiskChartForReport = await _risksAppService.BaseRiskChartForReport(RiskId);
 
             if (BaseRiskChartForReport.Count() != 0)

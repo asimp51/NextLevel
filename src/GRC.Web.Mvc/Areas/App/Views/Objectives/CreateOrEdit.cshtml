@@ -29,6 +29,7 @@
 
 }
 <input type="hidden" id="lnkobj" name="LinkedObjective[]" />
+<input type="hidden" id="UNlnkobj" name="UNLinkedObjective[]" />
 
 <div class="subheader">
     <h1 class="subheader-title">
@@ -100,459 +101,207 @@
                                     <form name="ObjectiveInformationsForm" novalidate="novalidate" class="form" id="kt_form">
                                         @if (Model.IsEditMode)
                                         {
-                                            <input type="hidden" id="objectiveId" name="id" value="@Model.Objective.Id" />
-                                            <input type="hidden" id="IsEdit" value="true" />
+                                        <input type="hidden" id="objectiveId" name="id" value="@Model.Objective.Id" />
+                                        <input type="hidden" id="IsEdit" value="true" />
                                         }
 
                                         <!--begin: Wizard Step 1-->
-                                    <div class="pb-5" data-wizard-type="step-content" data-wizard-state="current">
-                                        @*<div class="mb-10 font-weight-bold text-dark">Enter your Account Details</div>*@
-                                        <div class="form-row">
-                                            <div class="col-md-3 mb-3">
-                                                <div class="form-group">
-                                                    <label class="form-label" for="InternalAuditSchedule_AuditCode">@L("ObjectiveCode")*</label>
-                                                    <input class="form-control form-control-sm" id="objectiveCode" placeholder="Auto Generated Id" readonly value="@Model.Objective.ObjectiveCode" type="text" name="objectiveCode" />
-                                                </div>
-
-                                                <div class="form-group">
-                                                    <label class="form-label" for="objectiveLevelId">@L("ObjectiveLevel")</label>
-                                                    @Html.DropDownList("objectiveLevelId", new SelectList(Model.ObjectiveObjectiveLevelList, "Id", "DisplayName", (Model.IsEditMode ? Model.Objective.ObjectiveLevelId.ToString() : "")), @L("PleaseSelect"), new { @class = "form-control", @required = "required" })
-                                                </div>
-                                                <div class="form-group mt-4">
-                                                    <h6 class="form-label">@L("Ownership")</h6>
-                                                    <div class="custom-control custom-radio custom-control-inline">
-                                                        <input type="radio" class="custom-control-input" id="Objective_OrganizationUnitId" name="isTeam" @Html.Raw((Model.Objective.IsTeam != null && Model.Objective.IsTeam.Value == 1) ? "checked=\"checked\"" : "") value=1>
-                                                        <label class="custom-control-label" for="Objective_OrganizationUnitId">@L("ByDepartment")</label>
-                                                    </div>
-                                                    <div class="custom-control custom-radio custom-control-inline">
-                                                        <input type="radio" class="custom-control-input" id="Objective_IsTeam" name="isTeam" @Html.Raw((Model.Objective.IsTeam != null && Model.Objective.IsTeam.Value == 2) ? "checked=\"checked\"" : "") value=2>
-                                                        <label class="custom-control-label" for="Objective_IsTeam">@L("Createcustomteam")</label>
+                                        <div class="pb-5" data-wizard-type="step-content" data-wizard-state="current">
+                                            @*<div class="mb-10 font-weight-bold text-dark">Enter your Account Details</div>*@
+                                            <div class="form-row">
+                                                <div class="col-md-3 mb-3">
+                                                    <div class="form-group">
+                                                        <label class="form-label" for="InternalAuditSchedule_AuditCode">@L("ObjectiveCode")*</label>
+                                                        <input class="form-control form-control-sm" id="objectiveCode" placeholder="Auto Generated Id" readonly value="@Model.Objective.ObjectiveCode" type="text" name="objectiveCode" />
                                                     </div>
 
+                                                    <div class="form-group">
+                                                        <label class="form-label" for="objectiveLevelId">@L("ObjectiveLevel")</label>
+                                                        @Html.DropDownList("objectiveLevelId", new SelectList(Model.ObjectiveObjectiveLevelList, "Id", "DisplayName", (Model.IsEditMode ? Model.Objective.ObjectiveLevelId.ToString() : "")), @L("PleaseSelect"), new { @class = "form-control", @required = "required" })
+                                                    </div>
+                                                    <div class="form-group mt-4">
+                                                        <h6 class="form-label">@L("Ownership")</h6>
+                                                        <div class="custom-control custom-radio custom-control-inline">
+                                                            <input type="radio" class="custom-control-input" id="Objective_OrganizationUnitId" name="isTeam" @Html.Raw((Model.Objective.IsTeam != null && Model.Objective.IsTeam.Value == 1) ? "checked=\"checked\"" : "") value=1>
+                                                            <label class="custom-control-label" for="Objective_OrganizationUnitId">@L("ByDepartment")</label>
+                                                        </div>
+                                                        <div class="custom-control custom-radio custom-control-inline">
+                                                            <input type="radio" class="custom-control-input" id="Objective_IsTeam" name="isTeam" @Html.Raw((Model.Objective.IsTeam != null && Model.Objective.IsTeam.Value == 2) ? "checked=\"checked\"" : "") value=2>
+                                                            <label class="custom-control-label" for="Objective_IsTeam">@L("Createcustomteam")</label>
+                                                        </div>
 
-                                                </div>
-                                                <div class="form-group" id="Department" style="display:none">
-                                                    <label class="form-label" for="organizationUnitId">@L("Department")</label>
-                                                    @Html.DropDownList("organizationUnitId", new SelectList(Model.ObjectiveOrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.Objective.OrganizationUnitId.ToString() : "")), @L("SelectAOrganizationUnit"), new { @class = "form-control", @required = "required" })
-                                                </div>
-
-                                                <div class="form-group" id="User">
-                                                    <label class="form-label" for="userId">@L("ObjectiveResponsibility")</label>
-                                                    @Html.DropDownList("userId", new SelectList(Model.ObjectiveUserList, "Id", "FullName", (Model.IsEditMode ? Model.Objective.UserId.ToString() : ""), "Department"), @L("SelectAUser"), new { @class = "form-control select2", @required = "required" })
-                                                </div>
-                                                <div class="form-group" id="Team" style="display:none">
-                                                    <label class="form-label" for="teamId">@L("TblTeam")</label>
-                                                    <div class="icon-addon addon-sm">
-                                                        @Html.DropDownList("teamId", new SelectList(Model.ObjectiveTblTeamList, "Id", "DisplayName", (Model.IsEditMode ? Model.Objective.TeamId.ToString() : "")), @L("PleaseSelect"), new { @class = "form-control", @required = "required" })
 
                                                     </div>
-                                                </div>
-                                                <div class="mt-2 team" style="display:none">
-
-                                                </div>
-
-
-                                                <div class="form-group mt-4">
-                                                    <h5 class="frame-heading">@L("Timeline")</h5>
-
-                                                    <div class="custom-control custom-radio custom-control-inline">
-                                                        <input type="radio" class="custom-control-input" id="Objective_IsQuarterly" name="isQuarterly" @Html.Raw((Model.Objective.IsQuarterly != null && Model.Objective.IsQuarterly.Value == 1) ? "checked=\"checked\"" : "") value=1>
-                                                        <label class="custom-control-label" for="Objective_IsQuarterly">@L("Quarterly")</label>
+                                                    <div class="form-group" id="Department" style="display:none">
+                                                        <label class="form-label" for="organizationUnitId">@L("Department")</label>
+                                                        @Html.DropDownList("organizationUnitId", new SelectList(Model.ObjectiveOrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.Objective.OrganizationUnitId.ToString() : "")), @L("SelectAOrganizationUnit"), new { @class = "form-control", @required = "required" })
                                                     </div>
-                                                    <div class="custom-control custom-radio custom-control-inline ml-5">
-                                                        <input type="radio" class="custom-control-input" id="Objective_Customtimeline" name="isQuarterly" @Html.Raw((Model.Objective.IsQuarterly != null && Model.Objective.IsQuarterly.Value == 1) ? "checked=\"checked\"" : "") value=2>
-                                                        <label class="custom-control-label" for="Objective_Customtimeline">@L("Customtimeline")</label>
+
+                                                    <div class="form-group" id="User">
+                                                        <label class="form-label" for="userId">@L("ObjectiveResponsibility")</label>
+                                                        @Html.DropDownList("userId", new SelectList(Model.ObjectiveUserList, "Id", "FullName", (Model.IsEditMode ? Model.Objective.UserId.ToString() : ""), "Department"), @L("SelectAUser"), new { @class = "form-control select2", @required = "required" })
+                                                    </div>
+                                                    <div class="form-group" id="Team" style="display:none">
+                                                        <label class="form-label" for="teamId">@L("TblTeam")</label>
+                                                        <div class="icon-addon addon-sm">
+                                                            @Html.DropDownList("teamId", new SelectList(Model.ObjectiveTblTeamList, "Id", "DisplayName", (Model.IsEditMode ? Model.Objective.TeamId.ToString() : "")), @L("PleaseSelect"), new { @class = "form-control", @required = "required" })
+
+                                                        </div>
+                                                    </div>
+                                                    <div class="mt-2 team" style="display:none">
+
                                                     </div>
 
 
-                                                </div>
-                                                <div class="form-group" id="Period" style="display:none">
-                                                    <label class="form-label" for="Objective_ObjectivePeriod">@L("ObjectivePeriod")</label>
-                                                    <input class="form-control m-input date-picker1" id="Objective_ObjectivePeriod" type="text" name="objectivePeriod" value="@Model.Objective.ObjectivePeriod" />
+                                                    <div class="form-group mt-4">
+                                                        <h5 class="frame-heading">@L("Timeline")</h5>
 
-                                                    @*<select class="form-control" id="Objective_ObjectivePeriod" name="objectivePeriod">
-                        <option value="1">Quarter 1 @DateTime.Now.Year</option>
-                        <option value="2">Quarter 2 @DateTime.Now.Year</option>
-                        <option value="3">Quarter 3 @DateTime.Now.Year</option>
-                        <option value="4">Quarter 4 @DateTime.Now.Year</option>
+                                                        <div class="custom-control custom-radio custom-control-inline">
+                                                            <input type="radio" class="custom-control-input" id="Objective_IsQuarterly" name="isQuarterly" @Html.Raw((Model.Objective.IsQuarterly != null && Model.Objective.IsQuarterly.Value == 1) ? "checked=\"checked\"" : "") value=1>
+                                                            <label class="custom-control-label" for="Objective_IsQuarterly">@L("Quarterly")</label>
+                                                        </div>
+                                                        <div class="custom-control custom-radio custom-control-inline ml-5">
+                                                            <input type="radio" class="custom-control-input" id="Objective_Customtimeline" name="isQuarterly" @Html.Raw((Model.Objective.IsQuarterly != null && Model.Objective.IsQuarterly.Value == 1) ? "checked=\"checked\"" : "") value=2>
+                                                            <label class="custom-control-label" for="Objective_Customtimeline">@L("Customtimeline")</label>
+                                                        </div>
 
-                    </select>*@
-                                                </div>
-                                                <div class="form-group row" id="From" style="display:none">
-                                                    <div class="col-md-6">
-                                                        <label class="form-label" for="Objective_FromDate">@L("FromDate")</label>
-                                                        <input class="form-control m-input date-picker" id="Objective_FromDate" type="text" name="fromDate" value="@Model.Objective.FromDate" />
+
                                                     </div>
-                                                    <div class="col-md-6">
-                                                        <label class="form-label" for="Objective_ToDate">@L("ToDate")</label>
-                                                        <input class="form-control m-input date-picker" id="Objective_ToDate" type="text" name="toDate" value="@Model.Objective.ToDate" />
-                                                    </div>
+                                                    <div class="form-group" id="Period" style="display:none">
+                                                        <label class="form-label" for="Objective_ObjectivePeriod">@L("ObjectivePeriod")</label>
+                                                        <input class="form-control m-input date-picker1" id="Objective_ObjectivePeriod" type="text" name="objectivePeriod" value="@Model.Objective.ObjectivePeriod" />
 
+                                                        @*<select class="form-control" id="Objective_ObjectivePeriod" name="objectivePeriod">
+                                                                <option value="1">Quarter 1 @DateTime.Now.Year</option>
+                                                                <option value="2">Quarter 2 @DateTime.Now.Year</option>
+                                                                <option value="3">Quarter 3 @DateTime.Now.Year</option>
+                                                                <option value="4">Quarter 4 @DateTime.Now.Year</option>
+
+                                                            </select>*@
+                                                    </div>
+                                                    <div class="form-group row" id="From" style="display:none">
+                                                        <div class="col-md-6">
+                                                            <label class="form-label" for="Objective_FromDate">@L("FromDate")</label>
+                                                            <input class="form-control m-input date-picker" id="Objective_FromDate" type="text" name="fromDate" value="@Model.Objective.FromDate" />
+                                                        </div>
+                                                        <div class="col-md-6">
+                                                            <label class="form-label" for="Objective_ToDate">@L("ToDate")</label>
+                                                            <input class="form-control m-input date-picker" id="Objective_ToDate" type="text" name="toDate" value="@Model.Objective.ToDate" />
+                                                        </div>
+
+
+                                                    </div>
 
                                                 </div>
 
-                                            </div>
+                                                <div class="col-md-6 mb-3 mt-4">
+                                                    @*<label for="InternalAuditActivity_Description">@L("Description")</label>*@
+                                                    <div class="input-group">
 
-                                            <div class="col-md-6 mb-3 mt-4">
+                                                        <textarea class="form-control" id="description" value="@Model.Objective.Description" type="text" name="description" maxlength="@GRC.InternalAudit.InternalAuditActivityConsts.MaxDescriptionLength" minlength="@GRC.InternalAudit.InternalAuditActivityConsts.MinDescriptionLength">@Model.Objective.Description</textarea>
+                                                        @*<div class="input-group-append button-voice" data-target="#InternalAuditActivity_Description">
+                                                                <span class="input-group-text">
+                                                                    <a id="start_button" href="#" style="display: inline-block;">
+                                                                        <img alt="Start" id="start_img" src="~/common/images/mic.gif">
+                                                                    </a>
+                                                                </span>
+                                                            </div>*@
+
+                                                    </div>
+                                                    @*<div id="info" style="visibility: visible;">
+                                                            <p id="info_start" style="display: inline;">
+                                                                Click on the microphone icon and begin speaking for as long as you like.
+                                                            </p>
+                                                            <p id="info_speak_now" style="display: none;">
+                                                                Speak now.
+                                                            </p>
+                                                            <p id="info_no_speech" style="display:none">
+                                                                No speech was detected. You may need to adjust your <a href="//support.google.com/chrome/bin/answer.py?hl=en&amp;answer=1407892">
+                                                                    microphone
+                                                                    settings
+                                                                </a>.
+                                                            </p>
+                                                            <p id="info_no_microphone" style="display:none">
+                                                                No microphone was found. Ensure that a microphone is installed and that
+                                                                <a href="//support.google.com/chrome/bin/answer.py?hl=en&amp;answer=1407892">
+                                                                    microphone settings
+                                                                </a> are configured correctly.
+                                                            </p>
+                                                            <p id="info_allow" style="display: none;">
+                                                                Click the "Allow" button above to enable your microphone.
+                                                            </p>
+                                                            <p id="info_denied" style="display:none">
+                                                                Permission to use microphone was denied.
+                                                            </p>
+                                                            <p id="info_blocked" style="display:none">
+                                                                Permission to use microphone is blocked. To change, go to
+                                                                chrome://settings/contentExceptions#media-stream
+                                                            </p>
+                                                            <p id="info_upgrade" style="display:none">
+                                                                Web Speech API is not supported by this browser. Upgrade to <a href="//www.google.com/chrome">Chrome</a> version 25 or later.
+                                                            </p>
+                                                        </div>*@
+
+                                                </div>
+
+                                                <!--<div class="col-md-3 mb-3 mt-4">-->
                                                 @*<label for="InternalAuditActivity_Description">@L("Description")</label>*@
-                                                <div class="input-group">
+                                                <!--<div class="form-group">
+                                                        <label class="form-label" for="objectiveLevelId">@L("CorporateObjectives")</label>
+                                                        <select id="CorporateObjectives" name="CorporateObjectives[]" class="form-control" multiple required>
+                                                            <option value="" disabled>Please Select</option>
+                                                            @foreach (var flag in Model.CorporateObjectiveList)
+                                                            {
 
-                                                    <textarea class="form-control" id="description" value="@Model.Objective.Description" type="text" name="description" maxlength="@GRC.InternalAudit.InternalAuditActivityConsts.MaxDescriptionLength" minlength="@GRC.InternalAudit.InternalAuditActivityConsts.MinDescriptionLength">@Model.Objective.Description</textarea>
-                                                    @*<div class="input-group-append button-voice" data-target="#InternalAuditActivity_Description">
-                        <span class="input-group-text">
-                            <a id="start_button" href="#" style="display: inline-block;">
-                                <img alt="Start" id="start_img" src="~/common/images/mic.gif">
-                            </a>
-                        </span>
-                    </div>*@
+                                                                if (Model.LinkedCorporateObjective != null && Model.LinkedCorporateObjective.Contains(flag.Id))
+                                                                {
+                                                                    <option value="@flag.Id" selected="selected">@flag.DisplayName</option>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <option value="@flag.Id">@flag.DisplayName</option>
+                                                                }
 
-                                                </div>
-                                                @*<div id="info" style="visibility: visible;">
-                    <p id="info_start" style="display: inline;">
-                        Click on the microphone icon and begin speaking for as long as you like.
-                    </p>
-                    <p id="info_speak_now" style="display: none;">
-                        Speak now.
-                    </p>
-                    <p id="info_no_speech" style="display:none">
-                        No speech was detected. You may need to adjust your <a href="//support.google.com/chrome/bin/answer.py?hl=en&amp;answer=1407892">
-                            microphone
-                            settings
-                        </a>.
-                    </p>
-                    <p id="info_no_microphone" style="display:none">
-                        No microphone was found. Ensure that a microphone is installed and that
-                        <a href="//support.google.com/chrome/bin/answer.py?hl=en&amp;answer=1407892">
-                            microphone settings
-                        </a> are configured correctly.
-                    </p>
-                    <p id="info_allow" style="display: none;">
-                        Click the "Allow" button above to enable your microphone.
-                    </p>
-                    <p id="info_denied" style="display:none">
-                        Permission to use microphone was denied.
-                    </p>
-                    <p id="info_blocked" style="display:none">
-                        Permission to use microphone is blocked. To change, go to
-                        chrome://settings/contentExceptions#media-stream
-                    </p>
-                    <p id="info_upgrade" style="display:none">
-                        Web Speech API is not supported by this browser. Upgrade to <a href="//www.google.com/chrome">Chrome</a> version 25 or later.
-                    </p>
-                </div>*@
+                                                            }
 
-                                            </div>
+                                                        </select>
 
-                                            <!--<div class="col-md-3 mb-3 mt-4">-->
-                                            @*<label for="InternalAuditActivity_Description">@L("Description")</label>*@
-                                            <!--<div class="form-group">
-                <label class="form-label" for="objectiveLevelId">@L("CorporateObjectives")</label>
-                <select id="CorporateObjectives" name="CorporateObjectives[]" class="form-control" multiple required>
-                    <option value="" disabled>Please Select</option>
-                    @foreach (var flag in Model.CorporateObjectiveList)
-                    {
-
-                        if (Model.LinkedCorporateObjective != null && Model.LinkedCorporateObjective.Contains(flag.Id))
-                        {
-                            <option value="@flag.Id" selected="selected">@flag.DisplayName</option>
-                        }
-                        else
-                        {
-                            <option value="@flag.Id">@flag.DisplayName</option>
-                        }
-
-                    }
-
-                </select>
-
-            </div>
-
-        </div>-->
-
-                                        </div>
-
-                                        <div class="row mb-3">
-                                            <div class="col-md-4 mb-3">
-                                                <div class="custom-control custom-checkbox">
-
-                                                    <input type="checkbox" class="custom-control-input" id="isLinked" name="isLinked" value="true">
-                                                    <label class="custom-control-label" for="isLinked">Link / unlink with other objectives?<i class="fa fa-link" aria-hidden="true"></i></label>
-                                                </div>
-                                            </div>
-                                            <!--<div class="col-md-12">
-
-
-        <div class="form-check-inline ml-auto">
-            <div class="custom-control custom-radio">
-                <input type="radio" id="customRadio5" value="1" name="isLinked" class="custom-control-input">
-                <label class="custom-control-label" for="customRadio5">Yes</label>
-            </div>
-        </div>-->
-                                            @*<div class="form-check-inline">
-                <div class="custom-control custom-radio">
-                    <input type="radio" id="customRadio6" value="2" name="isLinked" class="custom-control-input">
-                    <label class="custom-control-label" for="customRadio6">No</label>
-                </div>
-            </div>*@
-                                            <!--</div>-->
-                                        </div>
-                                        <div class="row">
-                                            <div class="col-md-6" id="linkedObj">
-                                                @if (Model.IsEditMode)
-                                                {
-                                                    int[] Id = { Model.Objective.Id.Value };
-                                                    @await Component.InvokeAsync("LinkedObjective", new { ObjectiveId = Id })
-                                                }
-                                            </div>
-                                            <div class="col-md-6" id="linkedObjList">
-
-                                            </div>
-                                        </div>
-                                        <div class="row">
-                                            <div class="different-sections">
-                                                <ul>
-                                                    <li>
-                                                        <div class="box-checkbox">
-                                                            <div class="checkbox-check">
-                                                                <label class="boxcheck">
-                                                                    <input type="checkbox" checked="checked">
-                                                                    <span class="checkmark01"></span>
-                                                                </label>
-                                                            </div>
-                                                            <div class="box-img">
-                                                                <img src="~/Common/Images/box/1.png">
-                                                            </div>
-                                                        </div>
-                                                    </li>
-                                                    <li>
-                                                        <div class="box-checkbox">
-                                                            <div class="checkbox-check">
-                                                                <label class="boxcheck">
-                                                                    <input type="checkbox" checked="checked">
-                                                                    <span class="checkmark01"></span>
-                                                                </label>
-                                                            </div>
-                                                            <div class="box-img">
-                                                                <img src="~/Common/Images/box/2.png">
-                                                            </div>
-                                                        </div>
-                                                    </li>
-                                                    <li>
-                                                        <div class="box-checkbox">
-                                                            <div class="checkbox-check">
-                                                                <label class="boxcheck">
-                                                                    <input type="checkbox">
-                                                                    <span class="checkmark01"></span>
-                                                                </label>
-                                                            </div>
-                                                            <div class="box-img">
-                                                                <img src="~/Common/Images/box/3.png">
-                                                            </div>
-                                                        </div>
-                                                    </li>
-                                                    <li>
-                                                        <div class="box-checkbox">
-                                                            <div class="checkbox-check">
-                                                                <label class="boxcheck">
-                                                                    <input type="checkbox">
-                                                                    <span class="checkmark01"></span>
-                                                                </label>
-                                                            </div>
-                                                            <div class="box-img">
-                                                                <img src="~/Common/Images/box/4.png">
-                                                            </div>
-                                                        </div>
-                                                    </li>
-                                                    <li>
-                                                        <div class="box-checkbox">
-                                                            <div class="checkbox-check">
-                                                                <label class="boxcheck">
-                                                                    <input type="checkbox">
-                                                                    <span class="checkmark01"></span>
-                                                                </label>
-                                                            </div>
-                                                            <div class="box-img">
-                                                                <img src="~/Common/Images/box/5.png">
-                                                            </div>
-                                                        </div>
-                                                    </li>
-                                                    <li>
-                                                        <div class="box-checkbox">
-                                                            <div class="checkbox-check">
-                                                                <label class="boxcheck">
-                                                                    <input type="checkbox">
-                                                                    <span class="checkmark01"></span>
-                                                                </label>
-                                                            </div>
-                                                            <div class="box-img">
-                                                                <img src="~/Common/Images/box/6.png">
-                                                            </div>
-                                                        </div>
-                                                    </li>
-                                                    <li>
-                                                        <div class="box-checkbox">
-                                                            <div class="checkbox-check">
-                                                                <label class="boxcheck">
-                                                                    <input type="checkbox" checked="checked">
-                                                                    <span class="checkmark01"></span>
-                                                                </label>
-                                                            </div>
-                                                            <div class="box-img">
-                                                                <img src="~/Common/Images/box/7.png">
-                                                            </div>
-                                                        </div>
-                                                    </li>
-                                                    <li>
-                                                        <div class="box-checkbox">
-                                                            <div class="checkbox-check">
-                                                                <label class="boxcheck">
-                                                                    <input type="checkbox" checked="checked">
-                                                                    <span class="checkmark01"></span>
-                                                                </label>
-                                                            </div>
-                                                            <div class="box-img">
-                                                                <img src="~/Common/Images/box/8.png">
-                                                            </div>
-                                                        </div>
-                                                    </li>
-                                                    <li>
-                                                        <div class="box-checkbox">
-                                                            <div class="checkbox-check">
-                                                                <label class="boxcheck">
-                                                                    <input type="checkbox">
-                                                                    <span class="checkmark01"></span>
-                                                                </label>
-                                                            </div>
-                                                            <div class="box-img">
-                                                                <img src="~/Common/Images/box/9.png">
-                                                            </div>
-                                                        </div>
-                                                    </li>
-                                                    <li>
-                                                        <div class="box-checkbox">
-                                                            <div class="checkbox-check">
-                                                                <label class="boxcheck">
-                                                                    <input type="checkbox">
-                                                                    <span class="checkmark01"></span>
-                                                                </label>
-                                                            </div>
-                                                            <div class="box-img">
-                                                                <img src="~/Common/Images/box/10.png">
-                                                            </div>
-                                                        </div>
-                                                    </li>
-                                                    <li>
-                                                        <div class="box-checkbox">
-                                                            <div class="checkbox-check">
-                                                                <label class="boxcheck">
-                                                                    <input type="checkbox">
-                                                                    <span class="checkmark01"></span>
-                                                                </label>
-                                                            </div>
-                                                            <div class="box-img">
-                                                                <img src="~/Common/Images/box/11.png">
-                                                            </div>
-                                                        </div>
-                                                    </li>
-                                                    <li>
-                                                        <div class="box-checkbox">
-                                                            <div class="checkbox-check">
-                                                                <label class="boxcheck">
-                                                                    <input type="checkbox">
-                                                                    <span class="checkmark01"></span>
-                                                                </label>
-                                                            </div>
-                                                            <div class="box-img">
-                                                                <img src="~/Common/Images/box/12.png">
-                                                            </div>
-                                                        </div>
-                                                    </li>
-                                                    <li>
-                                                        <div class="box-checkbox">
-                                                            <div class="checkbox-check">
-                                                                <label class="boxcheck">
-                                                                    <input type="checkbox" checked="checked">
-                                                                    <span class="checkmark01"></span>
-                                                                </label>
-                                                            </div>
-                                                            <div class="box-img">
-                                                                <img src="~/Common/Images/box/13.png">
-                                                            </div>
-                                                        </div>
-                                                    </li>
-                                                    <li>
-                                                        <div class="box-checkbox">
-                                                            <div class="checkbox-check">
-                                                                <label class="boxcheck">
-                                                                    <input type="checkbox" checked="checked">
-                                                                    <span class="checkmark01"></span>
-                                                                </label>
-                                                            </div>
-                                                            <div class="box-img">
-                                                                <img src="~/Common/Images/box/14.png">
-                                                            </div>
-                                                        </div>
-                                                    </li>
-                                                    <li>
-                                                        <div class="box-checkbox">
-                                                            <div class="checkbox-check">
-                                                                <label class="boxcheck">
-                                                                    <input type="checkbox">
-                                                                    <span class="checkmark01"></span>
-                                                                </label>
-                                                            </div>
-                                                            <div class="box-img">
-                                                                <img src="~/Common/Images/box/15.png">
-                                                            </div>
-                                                        </div>
-                                                    </li>
-                                                    <li>
-                                                        <div class="box-checkbox">
-                                                            <div class="checkbox-check">
-                                                                <label class="boxcheck">
-                                                                    <input type="checkbox">
-                                                                    <span class="checkmark01"></span>
-                                                                </label>
-                                                            </div>
-                                                            <div class="box-img">
-                                                                <img src="~/Common/Images/box/16.png">
-                                                            </div>
-                                                        </div>
-                                                    </li>
-                                                    <li>
-                                                        <div class="box-checkbox">
-                                                            <div class="checkbox-check">
-                                                                <label class="boxcheck">
-                                                                    <input type="checkbox">
-                                                                    <span class="checkmark01"></span>
-                                                                </label>
-                                                            </div>
-                                                            <div class="box-img">
-                                                                <img src="~/Common/Images/box/17.png">
-                                                            </div>
-                                                        </div>
-                                                    </li>
-
-                                                </ul>
-                                            </div>
-
-
-                                            @*<div class="col-lg-2 col-md-3 col-sm-2">
-                                                <div class="box-checkbox">
-                                                    <div class="checkbox-check">
-                                                        <label class="boxcheck">
-                                                            <input type="checkbox">
-                                                            <span class="checkmark01"></span>
-                                                        </label>
                                                     </div>
-                                                    <div class="box-img">
-                                                        <img src="~/Common/Images/box/17.png">
+
+                                                </div>-->
+
+                                            </div>
+
+                                            <div class="row mb-3">
+                                                <div class="col-md-3 ">
+                                                    <div class="custom-control custom-checkbox">
+
+                                                        <input type="checkbox" class="custom-control-input" id="isLinked" name="isLinked" value="true">
+                                                        <label class="custom-control-label" for="isLinked">Link / unlink with other objectives?<i class="fa fa-link" aria-hidden="true"></i></label>
                                                     </div>
                                                 </div>
-                                            </div>*@
-                                        </div>
+                                                <div class="col-md-6" id="linkedObj">
+                                                 
+                                                </div>
+                                              
+                                            </div>
+                                         
+                                            <div class="row mb-3">
+                                                <div class="col-md-3 mb-3">
+                                                    <div class="custom-control custom-checkbox">
 
-                                    </div>
+                                                        <input type="checkbox" class="custom-control-input" id="isUNLinked" name="isUNLinked" value="true">
+                                                        <label class="custom-control-label" for="isUNLinked">Link / unlink with UN Sustainable Development Goals (UNSDG)?<i class="fa fa-link" aria-hidden="true"></i></label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-8" id="UNlinkedObj">
+
+                                                </div>
+                                            </div>
+
+                                          
+
+                                        </div>
                                         <!--end: Wizard Step 1-->
                                         <!--begin: Wizard Step 2-->
                                         <div class="pb-5" data-wizard-type="step-content">
@@ -668,6 +417,14 @@
                     </div>
                     <!--end: Wizard Bpdy-->
                 </div>
+
+
+
+
+
+
+
+
 
 
 

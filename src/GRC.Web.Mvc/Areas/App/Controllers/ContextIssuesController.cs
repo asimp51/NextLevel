@@ -63,7 +63,7 @@ namespace GRC.Web.Areas.App.Controllers
                 IssueTypeIssueTypeName = getContextIssueForEditOutput.IssueTypeIssueTypeName,
                 IssueCategoryIssueCategoryName = getContextIssueForEditOutput.IssueCategoryIssueCategoryName,
              //   ContextIssueIssueTypeList = await _contextIssuesAppService.GetAllIssueTypeForTableDropdown(),
-                ContextIssueIssueCategoryList = await _contextIssuesAppService.GetAllIssueCategoryForTableDropdown(),
+              //  ContextIssueIssueCategoryList = await _contextIssuesAppService.GetAllIssueCategoryForTableDropdown(),
                 ContextImpactList = contextImpact,
                 ContextOrganizationUnitList = await _contextIssuesAppService.GetAllOrganizationUnitForTableDropdown(),
 

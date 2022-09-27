@@ -15,6 +15,8 @@ using GRC.Authorization;
 using Abp.Extensions;
 using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
+using GRC.RiskManagement.Dtos;
+using Abp.Organizations;
 
 namespace GRC.OrganizationContext
 {
@@ -23,19 +25,22 @@ namespace GRC.OrganizationContext
     {
 		 private readonly IRepository<InterestedParty> _interestedPartyRepository;
 		 private readonly IInterestedPartiesExcelExporter _interestedPartiesExcelExporter;
-		 
+		private readonly IRepository<InterestedPartyIssue> _interestedPartyIssueRepository;
+		private readonly IRepository<OrganizationUnit, long> _lookup_organizationUnitRepository;
 
-		  public InterestedPartiesAppService(IRepository<InterestedParty> interestedPartyRepository, IInterestedPartiesExcelExporter interestedPartiesExcelExporter ) 
+		public InterestedPartiesAppService(IRepository<OrganizationUnit, long> lookup_organizationUnitRepository,IRepository<InterestedPartyIssue> interestedPartyIssueRepository,IRepository<InterestedParty> interestedPartyRepository, IInterestedPartiesExcelExporter interestedPartiesExcelExporter ) 
 		  {
 			_interestedPartyRepository = interestedPartyRepository;
 			_interestedPartiesExcelExporter = interestedPartiesExcelExporter;
-			
+			_interestedPartyIssueRepository = interestedPartyIssueRepository;
+			_lookup_organizationUnitRepository = lookup_organizationUnitRepository;
 		  }
 
 		 public async Task<PagedResultDto<GetInterestedPartyForViewDto>> GetAll(GetAllInterestedPartiesInput input)
          {
 			
 			var filteredInterestedParties = _interestedPartyRepository.GetAll()
+				.Include(c=>c.OrganizationUnitFk)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.InterestedPartyName.Contains(input.Filter))
 						.WhereIf(!string.IsNullOrWhiteSpace(input.InterestedPartyNameFilter),  e => e.InterestedPartyName == input.InterestedPartyNameFilter);
 
@@ -78,8 +83,23 @@ namespace GRC.OrganizationContext
 			
             return output;
          }
+		public async Task<List<InterestedPartyIssueDto>> GetAllInterestedPartiesIssues(int id)
+		{
+			return ObjectMapper.Map<List<InterestedPartyIssueDto>>(from o in _interestedPartyIssueRepository.GetAll()
+																   where o.InterestedPartyId == id
 
-		 public async Task CreateOrEdit(CreateOrEditInterestedPartyDto input)
+															select o).ToList();
+		}
+		public async Task<List<RiskOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown()
+		{
+			return await _lookup_organizationUnitRepository.GetAll()
+				.Select(organizationUnit => new RiskOrganizationUnitLookupTableDto
+				{
+					Id = organizationUnit.Id,
+					DisplayName = organizationUnit == null || organizationUnit.DisplayName == null ? "" : organizationUnit.DisplayName.ToString()
+				}).ToListAsync();
+		}
+		public async Task CreateOrEdit(CreateOrEditInterestedPartyDto input)
          {
             if(input.Id == null){
 				await Create(input);

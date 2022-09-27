@@ -222,18 +222,24 @@
             var target = $(e.target).attr("href") // activated tab
             debugger;
             if (target == "#tab_forms_widget_3") {
+                $("#riskType").val(this.id)
+                $(".RiskLoading").show()
 
-                _AddObjectiveModal.open();
+                _AddObjectiveModal.open({ Title: app.localize("EnterpriseRisk") + " - " + app.localize("EnterpriseRiskDescription") });
 
             }
             else if (target == "#tab_forms_widget_2") {
-                _AddContextModal.open();
+                $("#riskType").val(this.id)
+                $(".RiskLoading").show()
+
+                _AddContextModal.open({ Title: app.localize("DepartmentalRisk") + " - " + app.localize("DepartmentalRiskDescription") });
 
 
             }
             else if (target == "#tab_forms_widget_1") {
 
-
+                $("#riskType").val(this.id)
+                $(".RiskLoading").show()
             }
 
 

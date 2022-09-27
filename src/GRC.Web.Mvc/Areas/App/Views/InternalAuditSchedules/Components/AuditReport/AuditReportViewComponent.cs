@@ -112,7 +112,10 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
                                                  AuditSummary=o.AuditSummary,
                                                  Objective=o.Objective,
                                                  Observation=o.Observation,
-                                                 
+                                                 Procedure = o.Procedure,
+                                                 Control = o.Control,
+                                                 Metrics = o.Metrics,
+                                                 Improvement = o.Improvement,
                                              },
                                              //AuditCriteria = await _ltAuditCriteriaRepository.GetAllListAsync()//where(o1.Id == o3.Id) select o1.AuditCriteriaName).ToList(),
                                              //OrganizationUnits = GetCriteria(o.Id),

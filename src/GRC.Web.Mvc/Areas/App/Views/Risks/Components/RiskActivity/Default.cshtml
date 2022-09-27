@@ -106,15 +106,22 @@ else if (IsTree)
     @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel((RiskCode)))
 
 <div class="modal-body">
-    <div class="row">
+        <div class="panel-hdr">
+            <h2>
+                Risk <span class="fw-300">Correlation</span>
+            </h2>
+            <div class="panel-toolbar">
 
-        <div class="col-2">
-            <button id="download" class="btn btn-md btn-primary">Download</button>
+                <button id="download" class="btn btn-icon btn-md btn-outline-dark mr-1 shadow-0 waves-effect waves-themed">
+                    <i class="fal fa-download"></i>
+                </button>
+                <button id="print" class="btn btn-icon btn-md btn-outline-dark mr-1 shadow-0 waves-effect waves-themed">
+                    <i class="fal fa-print"></i>
+                </button>
+            </div>
         </div>
-        <div class="col-2">
-            <button id="print" class="btn btn-md btn-primary">Print</button>
-        </div>
-    </div>
+
+        
     <div id="controlTree"></div>
     <style>
 
@@ -938,7 +945,7 @@ else if (IsContext)
         <div class="row">
             <div class="col-lg-4">
                 <div data-repeater-create="" class="deletebutton btn btn-sm btn-primary">
-                    <i class="la la-plus"></i>Add another activity
+                    <i class="la la-plus"></i>@L("AddActivity")
                 </div>
             </div>
         </div>
@@ -1015,13 +1022,14 @@ else
                                         @Model.RiskActivities[j].RiskHazards.Count
                                     </span>
                                 </a>
-
-                                <a class="btn btn-outline-danger waves-effect waves-themed addrisk" href="javascript:void(0);" id="@itm.Id" rel="tooltip" data-title="@itm.Activity" title="" data-placement="bottom" data-original-title="Assess Risk">
+                                @if(Model.RiskActivities[j].RiskHazards.Count > 0)
+                                {                                <a class="btn btn-outline-danger waves-effect waves-themed addrisk" href="javascript:void(0);" id="@itm.Id" rel="tooltip" data-title="@itm.Activity" title="" data-placement="bottom" data-original-title="Assess Risk">
                                     <i class="fal fa-bomb mr-1"></i>@L("AssessRisk") @*@(Model.RiskActivities[i].RiskHazard.Count > 0 ? "Edit Risk" : "Add Risk")*@
                                 </a>
                                 @*<a class="ml-3 mt-3" href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete">
                                         <strong><i class="fal fa-trash-alt"></i></strong>
                                     </a>*@
+                                }
                             </div>
 
 
@@ -1103,7 +1111,7 @@ else
         <div class="row">
             <div class="col-lg-4">
                 <div data-repeater-create="" class="deletebutton btn btn-sm btn-primary">
-                    <i class="la la-plus"></i>Add another activity
+                    <i class="la la-plus"></i>@L("AddActivity")
                 </div>
             </div>
         </div>

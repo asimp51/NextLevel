@@ -47,7 +47,10 @@
         //    }
         //    return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
         //}
-
+        var _viewTreeModal = new app.XLModalManager({
+            viewUrl: abp.appPath + 'App/Objectives/GetTree',
+            modalClass: 'ViewTreeModal'
+        });
 
         var dataTable = _$objectivesTable.DataTable({
             paging: true,
@@ -55,7 +58,7 @@
             processing: true,
 
             bFilter: false,
-            'order': [[2, 'asc']],
+            //'order': [[2, 'asc']],
             listAction: {
                 ajaxFunction: _objectivesService.getAll,
                 inputFilter: function () {
@@ -213,8 +216,22 @@
                                 action: function (data) {
                                     _createOrEditObjective.open({ id: data.record.objective.id })
 
-                                }
+                                },
+                                iconStyle: "fas fa-edit pr-2"
+
                             },
+                            //{
+                            //    text: app.localize('ObjectiveCorrelation'),
+                            //    visible: function () {
+                            //        return _permissions.edit;
+                            //    },
+                            //    action: function (data) {
+                            //        _viewTreeModal.open({ ObjectiveId: data.record.objective.id, ObjectiveCode: data.record.objective.objectiveCode});
+
+                            //    },
+                            //    iconStyle: "fas fa-network-wired pr-2"
+
+                            //},
                             {
                                 text: app.localize('Delete'),
                                 visible: function () {
@@ -222,7 +239,9 @@
                                 },
                                 action: function (data) {
                                     deleteObjective(data.record.objective.id);
-                                }
+                                },
+                                iconStyle: "fas fa-trash-alt pr-2"
+
                             }]
                     }
                 },

@@ -198,23 +198,35 @@ namespace GRC.RiskManagement
 
 		 public async Task<object> CreateOrEdit(CreateOrEditRiskDto input)
          {
-			//         if(input.Id == null){
-			//	await Create(input);
-			//}
-			//else{
-			//	await Update(input);
-			//}
+			int? id = 0;
+            if (input.Id == null)
+            {
+              id=  await Create(input);
+            }
+            else
+            {
+                await Update(input);
+				id = input.Id;
+            }
 
-			var risk = ObjectMapper.Map<Risk>(input);
+          			
+			return id;
 
+		}
 
+		[AbpAuthorize(AppPermissions.Pages_Risks_Create)]
+		 protected virtual async Task<int> Create(CreateOrEditRiskDto input)
+         {
+            var risk = ObjectMapper.Map<Risk>(input);
+
+			
 			if (AbpSession.TenantId != null)
 			{
-				risk.TenantId = (int?)AbpSession.TenantId;
+				risk.TenantId = (int?) AbpSession.TenantId;
 			}
 
 
-			var id= await _riskRepository.InsertOrUpdateAndGetIdAsync(risk);
+			var id = await _riskRepository.InsertOrUpdateAndGetIdAsync(risk);
 
 			foreach (var itm in input.Activity)
 			{
@@ -224,35 +236,31 @@ namespace GRC.RiskManagement
 					RiskActivity.TenantId = (int?)AbpSession.TenantId;
 				}
 				RiskActivity.RiskId = id;
-				
+
 
 				await _riskActivityRepository.InsertOrUpdateAsync(RiskActivity);
 			}
 			return id;
-
 		}
-
-		[AbpAuthorize(AppPermissions.Pages_Risks_Create)]
-		 protected virtual async Task Create(CreateOrEditRiskDto input)
-         {
-            var risk = ObjectMapper.Map<Risk>(input);
-
-			
-			if (AbpSession.TenantId != null)
-			{
-				risk.TenantId = (int?) AbpSession.TenantId;
-			}
-		
-
-            await _riskRepository.InsertAsync(risk);
-         }
 
 		 [AbpAuthorize(AppPermissions.Pages_Risks_Edit)]
 		 protected virtual async Task Update(CreateOrEditRiskDto input)
          {
             var risk = await _riskRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, risk);
-         }
+			foreach (var itm in input.Activity)
+			{
+				var RiskActivity = ObjectMapper.Map<RiskActivity>(itm);
+				if (AbpSession.TenantId != null)
+				{
+					RiskActivity.TenantId = (int?)AbpSession.TenantId;
+				}
+				RiskActivity.RiskId = input.Id;
+
+
+				await _riskActivityRepository.InsertOrUpdateAsync(RiskActivity);
+			}
+		}
 
 		 [AbpAuthorize(AppPermissions.Pages_Risks_Delete)]
          public async Task Delete(EntityDto input)
@@ -353,9 +361,19 @@ namespace GRC.RiskManagement
 
             return _risksExcelExporter.ExportToFile(riskListDtos);
          }
+		public async Task<dynamic> ByRiskDepartmentCount()
+		{
+			var parameters = new SqlParameter[] {
+				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+			};
 
+			var data = await _storeProcedureRepository.GetStoreProcedureService("ByRiskDepartmentCount", parameters);
 
-			[AbpAuthorize(AppPermissions.Pages_Risks)]
+			return data;
+
+		}
+
+		[AbpAuthorize(AppPermissions.Pages_Risks)]
 			public async Task<List<RiskOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown()
 			{
 				return await _lookup_organizationUnitRepository.GetAll()

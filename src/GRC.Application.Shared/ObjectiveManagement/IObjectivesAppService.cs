@@ -24,7 +24,7 @@ namespace GRC.ObjectiveManagement
 
 		Task<List<dynamic>> UserListWithDepartment();
 
-		Task<object> GetAllObjective(Hierarchy input);
+		Task<object> GetAllObjective(int input);
 
 		Task<GetObjectiveForViewDto> LinkedObjective(int?[] id);
 		Task<GetObjectiveForViewDto> GetObjective(int? id);
