@@ -36,6 +36,8 @@ using Syncfusion.EJ2.Diagrams;
 using System.ComponentModel;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using GRC.MRM;
+using System.Net;
+
 using GRC.Status;
 using System.Collections;
 
@@ -1423,7 +1425,6 @@ namespace GRC.Web.Areas.App.Controllers
                 
         }
     }
-
     [Route("api/[controller]")]
     public class DocumentEditorController : GRCControllerBase
     {
@@ -1613,7 +1614,7 @@ namespace GRC.Web.Areas.App.Controllers
  
     [AcceptVerbs("Post")]
     [HttpPost]
-    [Route("api/[controller]/Load")]
+    [Route("Load")]
         [IgnoreAntiforgeryToken]
         public IActionResult Load([FromBody] Dictionary<string, string> jsonObject)
     {
@@ -1632,7 +1633,20 @@ namespace GRC.Web.Areas.App.Controllers
                     }
                     else
                     {
-                        return this.Content(jsonObject["document"] + " is not found");
+                        string fileName = jsonObject["document"].Split(new string[] { "://" }, StringSplitOptions.None)[0];
+
+                        if (fileName == "http" || fileName == "https")
+                        {
+                            WebClient WebClient = new WebClient();
+
+                            byte[] pdfDoc = WebClient.DownloadData(jsonObject["document"]);
+
+                            stream = new MemoryStream(pdfDoc);
+                        }
+                        else
+                        {
+                            return this.Content(jsonObject["document"] + " is not found");
+                        }
                     }
                 }
                 else
@@ -1646,8 +1660,9 @@ namespace GRC.Web.Areas.App.Controllers
         }
     [AcceptVerbs("Post")]
     [HttpPost]
-    [Route("api/[controller]/RenderPdfPages")]
-    public IActionResult RenderPdfPages([FromBody] Dictionary<string, string> jsonObject)
+    [Route("RenderPdfPages")]
+        [IgnoreAntiforgeryToken]
+        public IActionResult RenderPdfPages([FromBody] Dictionary<string, string> jsonObject)
     {
         PdfRenderer pdfviewer = new PdfRenderer(_cache);
         object jsonResult = pdfviewer.GetPage(jsonObject);
@@ -1655,7 +1670,7 @@ namespace GRC.Web.Areas.App.Controllers
     }
     [AcceptVerbs("Post")]
     [HttpPost]
-    [Route("api/[controller]/RenderAnnotationComments")]
+    [Route("RenderAnnotationComments")]
     public IActionResult RenderAnnotationComments([FromBody] Dictionary<string, string> jsonObject)
     {
         PdfRenderer pdfviewer = new PdfRenderer(_cache);
@@ -1664,7 +1679,7 @@ namespace GRC.Web.Areas.App.Controllers
     }
     [AcceptVerbs("Post")]
     [HttpPost]
-    [Route("api/[controller]/Unload")]
+    [Route("Unload")]
     public IActionResult Unload([FromBody] Dictionary<string, string> jsonObject)
     {
         PdfRenderer pdfviewer = new PdfRenderer(_cache);
@@ -1673,7 +1688,7 @@ namespace GRC.Web.Areas.App.Controllers
     }
     [AcceptVerbs("Post")]
     [HttpPost]
-    [Route("api/[controller]/RenderThumbnailImages")]
+    [Route("RenderThumbnailImages")]
     public IActionResult RenderThumbnailImages([FromBody] Dictionary<string, string> jsonObject)
     {
         PdfRenderer pdfviewer = new PdfRenderer(_cache);
@@ -1682,7 +1697,7 @@ namespace GRC.Web.Areas.App.Controllers
     }
     [AcceptVerbs("Post")]
     [HttpPost]
-    [Route("api/[controller]/Bookmarks")]
+    [Route("Bookmarks")]
     public IActionResult Bookmarks([FromBody] Dictionary<string, string> jsonObject)
     {
         PdfRenderer pdfviewer = new PdfRenderer(_cache);
@@ -1691,7 +1706,7 @@ namespace GRC.Web.Areas.App.Controllers
     }
     [AcceptVerbs("Post")]
     [HttpPost]
-    [Route("api/[controller]/Download")]
+    [Route("Download")]
         [IgnoreAntiforgeryToken]
         public IActionResult Download([FromBody] Dictionary<string, string> jsonObject)
     {
@@ -1701,7 +1716,7 @@ namespace GRC.Web.Areas.App.Controllers
     }
     [AcceptVerbs("Post")]
     [HttpPost]
-    [Route("api/[controller]/PrintImages")]
+    [Route("PrintImages")]
         [IgnoreAntiforgeryToken]
         public IActionResult PrintImages([FromBody] Dictionary<string, string> jsonObject)
     {
@@ -1711,7 +1726,7 @@ namespace GRC.Web.Areas.App.Controllers
     }
     [AcceptVerbs("Post")]
     [HttpPost]
-    [Route("api/[controller]/ExportAnnotations")]
+    [Route("ExportAnnotations")]
     public IActionResult ExportAnnotations([FromBody] Dictionary<string, string> jsonObject)
     {
         PdfRenderer pdfviewer = new PdfRenderer(_cache);
@@ -1720,7 +1735,7 @@ namespace GRC.Web.Areas.App.Controllers
     }
     [AcceptVerbs("Post")]
     [HttpPost]
-    [Route("api/[controller]/ImportAnnotations")]
+    [Route("ImportAnnotations")]
     public IActionResult ImportAnnotations([FromBody] Dictionary<string, string> jsonObject)
     {
         PdfRenderer pdfviewer = new PdfRenderer(_cache);
@@ -1744,11 +1759,10 @@ namespace GRC.Web.Areas.App.Controllers
         string documentPath = string.Empty;
         if (!System.IO.File.Exists(document))
         {
-            string basePath = _env.ContentRootPath;
-            string dataPath = string.Empty;
-            dataPath = basePath + @"/scripts/pdfviewer/";
-            if (System.IO.File.Exists(dataPath + document))
-                documentPath = dataPath + document;
+       var Sourcedir = Path.Combine(_env.ContentRootPath + document.Replace("/", "\\"));
+
+            if (System.IO.File.Exists(Sourcedir))
+                documentPath = Sourcedir;
         }
         else
         {

@@ -31,7 +31,7 @@
                 </h2>
                 <div class="mr-3 mt-2 width-xl rounded">
 
-                    <input class="form-control m-input P@(itm.KeyResult.Id)" id="@itm.KeyResult.Id" @(Convert.ToInt64(itm.KeyResult.StartValue) > Convert.ToInt64(itm.KeyResult.TargetValue) ? "data-reverse=true" : "" ) name="progress" />
+                    <input class="form-control m-input P@(itm.KeyResult.Id)" id="@itm.KeyResult.Id" @(Convert.ToDouble(itm.KeyResult.StartValue) > Convert.ToDouble(itm.KeyResult.TargetValue) ? "data-reverse=true" : "" ) name="progress" />
 
                 </div>
                 <div class="B@(itm.KeyResult.Id)"></div>
@@ -45,7 +45,7 @@
         </div>*@
                 @{
                     double? actualval = 0;
-                    if (Convert.ToInt64(itm.KeyResult.StartValue) < Convert.ToInt64(itm.KeyResult.TargetValue))
+                    if (Convert.ToDouble(itm.KeyResult.StartValue) < Convert.ToDouble(itm.KeyResult.TargetValue))
                     {
                         actualval = ((Convert.ToDouble(itm.KeyResult.TargetValue) - Convert.ToDouble(itm.KeyResult.StartValue)) / 100) * (Convert.ToDouble(itm.KeyResult.Progress)) + Convert.ToDouble(itm.KeyResult.StartValue);
                         actualval = Math.Round(actualval.Value, MidpointRounding.AwayFromZero);

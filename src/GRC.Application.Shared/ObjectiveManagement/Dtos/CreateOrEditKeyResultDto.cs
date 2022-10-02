@@ -26,7 +26,7 @@ namespace GRC.ObjectiveManagement.Dtos
 
 		public virtual int? Status { get; set; }
 
-		public virtual int? Progress { get; set; }
+		public virtual decimal? Progress { get; set; }
 
 		public virtual DateTime? DueDate { get; set; }
 		public long? UserId { get; set; }

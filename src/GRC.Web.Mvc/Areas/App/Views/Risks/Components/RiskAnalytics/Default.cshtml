@@ -1,5 +1,6 @@
 ﻿@using Newtonsoft.Json;
 @{
+    bool IsMain = ViewBag.IsMain;
     var ByRiskDepartmentCount = ViewBag.ByRiskDepartmentCount == null ? null : JsonConvert.DeserializeObject(ViewBag.ByRiskDepartmentCount);
 
     var BaseRiskChartForReport = ViewBag.BaseRiskChartForReport == null ? null : JsonConvert.DeserializeObject(ViewBag.BaseRiskChartForReport);
@@ -10,33 +11,35 @@
 
 
 
-     
-     
-                    <div class="col-lg-12 sortable-grid ui-sortable">
-                        <div id="panel-6" class="" role="widget">
+@if (!IsMain)
+{
+<div class="col-lg-12 sortable-grid ui-sortable">
+    <div id="panel-6" class="" role="widget">
 
-                            <div class="panel-container show" role="content">
+        <div class="panel-container show" role="content">
 
-                                <div class="panel-content">
-                                    <div id="barChart4" style="width:100%; height:300px;"></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-lg-12 sortable-grid ui-sortable mt-3">
-                        <div id="panel-5" class="" role="widget">
+            <div class="panel-content">
+                <div id="barChart4" style="width:100%; height:300px;"></div>
+            </div>
+        </div>
+    </div>
+</div>
 
-                            <div class="panel-container show" role="content">
+<div class="col-lg-12 sortable-grid ui-sortable mt-3">
+    <div id="panel-5" class="" role="widget">
 
-                                <div class="panel-content">
-                                    <div id="barChart5" style="width:100%; height:300px;"></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-              
+        <div class="panel-container show" role="content">
+
+            <div class="panel-content">
+                <div id="barChart5" style="width:100%; height:300px;"></div>
+            </div>
+        </div>
+    </div>
+</div>
 <script type="text/javascript">
-        debugger;
+  
+
+
     var ByBaseRiskChartForReport =  @Html.Raw(BaseRiskChartForReport);
     if (ByBaseRiskChartForReport != null) {
             google.charts.load('current', { packages: ['corechart']});
@@ -61,7 +64,7 @@
             //    width: '60%'
             //},
             legend: 'none'
-           
+
             //legend: {
             //    position: 'bottom'
             //},
@@ -200,19 +203,102 @@
 
         }
 
-   
+
         $(window).resize(function () {
             drawChart();
 
             drawChart1();
-         //   drawChart2();
         });
         $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
 
             drawChart();
 
             drawChart1();
-        
+
 
         });
 </script>
+}
+else
+{
+<div class="col-lg-12 sortable-grid ui-sortable">
+    <div id="panel-6" class="" role="widget">
+
+        <div class="panel-container show" role="content">
+
+            <div class="panel-content">
+                <div id="barChart3" style="width:100%; height:300px;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+<script type="text/javascript">
+    debugger;
+                        var ByRiskDepartmentCount =  @Html.Raw(ByRiskDepartmentCount);
+                        if (ByRiskDepartmentCount != null) {
+                            google.charts.load('current', { packages: ['corechart', 'bar', 'table', 'gauge', 'controls'] });
+            google.charts.setOnLoadCallback(drawChart2);
+        }
+    function drawChart2() {
+        var data = google.visualization.arrayToDataTable(ByRiskDepartmentCount);
+        var options= {
+            title: 'Risks By Department',
+            'pieSliceText': 'value',
+            pieHole: 0.4,
+            //backgroundColor: {
+            //fill: '#f2f2f2'
+            //          },
+            is3D: true,
+
+
+        }
+
+        var chart = new google.visualization.PieChart(document.getElementById('barChart3'));
+        //chart.draw(data, options);
+        //        var dataArray = []
+        //        debugger;
+        //         for (var i = 0; i < ByDepartmentData.Count; i++) {
+        //             dataArray.push(['Department', '2020 Population', '2010 Population', '2000 Population', '1990 Population'])
+
+        //        }
+
+        //        $.each(ByDepartmentData, function (i, item) {
+        //            dataArray.push([item.cityName, item.populationYear2020, item.populationYear2010, item.populationYear2000, item.populationYear1990]);
+        //        });
+        //        var data = google.visualization.arrayToDataTable(dataArray);
+
+
+        //        var options = {
+        //            title: 'Overall Compliance',
+        //            legend: { alignment: 'center', textStyle: {  fontSize: 12 } },
+        //            is3D: true,
+        //        };
+
+
+
+        //            // Create the chart.
+        //        var chart = new google.visualization.PieChart(document.getElementById('pieChart'));
+        //            // Draw the chart, setting the allowHtml option to true for the tooltips.
+               chart.draw(data, options);
+
+
+
+
+        }
+
+
+
+
+        $(window).resize(function () {
+
+            drawChart2();
+        });
+        $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
+
+
+            drawChart2();
+
+
+        });
+</script>
+}

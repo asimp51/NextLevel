@@ -52,7 +52,7 @@
             paging: true,
             serverSide: true,
             processing: true,
-            order: [[6, "asc"]],
+            // order: [[6, "asc"]],
             //ajax: function (data, callback, settings) {
             //    debugger
 
@@ -166,49 +166,17 @@
             ],
 
             columnDefs: [
-                //{
-                //    targets: 7,
-                //    title: 'Actions',
-                //    data: 'id',
-                //   orderable: false,
-                //   autoWidth: false,
-                //   defaultContent: '',
-                //    render: function (data, type, full, meta) {
 
-                //        return `
-                //            <div class='d-flex'>
-                //            <a href='javascript:void(0);' class='btn btn-sm  btn-icon btn-inline-block mr-1 deletedata' title='Delete Record' data-id="${full.managementReview.id}">
-                //                 <i class=\"fal fa-trash\"></i>
-                //             </a>
-                //            <a  class='btn btn-sm  btn-icon btn-inline-block mr-1 editdata' href='/App/ManagementReviews/CreateOrEdit/${full.managementReview.id}' title='Go to Meeting'>
-                //                 <i class=\"fal fa-edit\"></i>
-                //            </a>
-                //        <a class='btn btn-sm  btn-icon btn-inline-block mr-1  renotify' href='javascript:void(0);' data-id="${full.managementReview.id}" title='Re Notify'>
-                //       <i class=\"fal fa-bell\"></i>
-                //          </a>
-                //        <a class='btn btn-sm  btn-icon btn-inline-block mr-1  viewMinutes' href='javascript:void(0);' data-type="${full.managementReview.isCompleted}" data-id="${full.managementReview.id}" title='View Minutes '><i class=\"fal fa-eye\"></i></a>
-
-                //        </div>`;
-
-                //    }
-                //},
-                //<div class='dropdown d-inline-block' >
-                //    <a href='#' class='btn btn-sm btn-outline-primary btn-icon' data-toggle='dropdown' aria - expanded='true' title = 'More options' >
-                //      <i class=\"fal fa-plus\"></i></a > <div class='dropdown-menu'>
-                //    <a class='dropdown-item renotify' href='javascript:void(0);' data-id="${full.managementReview.id}">Re Notify</a>
-                //    <a class='dropdown-item viewMinutes' href='javascript:void(0);' data-id="${full.managementReview.id}">View Minutes</a>
-                //</div>
-                //      </div >
                 {
                     //  width: 120,
-                    targets: 7,
+                    targets: 8,
                     data: null,
                     orderable: false,
                     autoWidth: false,
                     defaultContent: '',
                     rowAction: {
                         cssClass: '',
-                        text: '<i class="fal fa-ellipsis-v"></i> <span class="caret"></span>',
+                        text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
                         items: [
                             //{
                             //                          text: app.localize('View'),
@@ -222,7 +190,11 @@
                                     return _permissions.edit;
                                 },
                                 action: function (data) {
-                                    window.location = "/App/ManagementReviews/CreateOrEdit/" + data.record.managementReview.id;
+                                    if (data.record.managementReview.isCompleted)
+                                        abp.notify.success(app.localize('YouCannotOpenCompletedMeeting'));
+                                    else
+                                        window.location = "/App/ManagementReviews/CreateOrEdit/" + data.record.managementReview.id;
+
                                 }
                             },
                             {
@@ -237,6 +209,18 @@
                                         _reportModal1.open({ id: Id });
                                     else
                                         _reportModal.open({ id: Id });
+                                }
+                            },
+                            {
+                                text: app.localize('ViewNotification'),
+                                //visible: function () {
+                                //    return _permissions.delete;
+                                //},
+                                action: function (data) {
+
+                                    _reportModal1.open({ id: Id });
+                                    //else
+                                    //    _reportModal.open({ id: Id });
                                 }
                             },
                             {
@@ -270,21 +254,26 @@
                 },
                 {
                     targets: 1,
+                    data: "managementReview.objective",
+                    name: "objective"
+                },
+                {
+                    targets: 2,
                     data: "organizationUnitDisplayName",
                     name: "organizationUnitFk.displayName"
                 },
                 {
-                    targets: 2,
+                    targets: 3,
                     data: "ltMeetingTypeMeetingTypeName",
                     name: "meetingTypeFk.meetingTypeName"
                 },
                 {
-                    targets: 3,
+                    targets: 4,
                     data: "managementReview.meetingLocation",
                     name: "meetingLocation"
                 },
                 {
-                    targets: 4,
+                    targets: 5,
                     data: "managementReview.startTime",
                     name: "startTime",
                     render: function (startTime) {
@@ -316,26 +305,26 @@
                 //    name: "monitoringFrequencyFk.frequencyName"
                 //},
                 {
-                    targets: 5,
-                    data: "managementReview.isNotify",
-                    name: "isNotify",
-                    render: function (isNotify) {
-                        if (isNotify) {
-                            return '<div class="text-center"><i class="fa fa-check fa-lg kt--font-success" title="True"></i></div>';
+                    targets: 6,
+                    data: "managementReview.notificationDate",
+                    name: "notificationDate",
+                    render: function (notificationDate) {
+                        if (notificationDate) {
+                            return moment(notificationDate).format('DD/MM/YYYY hh:mm');
                         }
-                        return '<div class="text-center"><i class="fa fa-times-circle fa-lg" title="False"></i></div>';
+                        return "";
                     }
 
                 },
                 {
-                    targets: 6,
-                    data: "managementReview.isCompleted",
-                    name: "isCompleted",
-                    render: function (isCompleted) {
-                        if (isCompleted) {
-                            return '<div class="text-center"><i class="fa fa-check fa-lg kt--font-success" title="True"></i></div>';
+                    targets: 7,
+                    data: "managementReview.completedDate",
+                    name: "completedDate",
+                    render: function (completedDate) {
+                        if (completedDate) {
+                            return moment(completedDate).format('DD/MM/YYYY hh:mm');
                         }
-                        return '<div class="text-center"><i class="fa fa-times-circle fa-lg" title="False"></i></div>';
+                        return "";
                     }
 
                 },

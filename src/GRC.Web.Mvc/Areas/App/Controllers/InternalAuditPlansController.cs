@@ -480,11 +480,14 @@ namespace GRC.Web.Areas.App.Controllers
             return Json(new { CLQ = CLQ, AQ = AQ , isFinish = isFinish });
         }
 
-        public async Task<PartialViewResult> ViewAuditPlanChecklistModel(int? checklistId,int chklistType)
+        public async Task<PartialViewResult> ViewAuditPlanChecklistModel(int? checklistId,int chklistType,string Title,string Description)
         {
 
 
             ViewBag.chklistType = chklistType;
+            ViewBag.Title = Title;
+            ViewBag.Description = Description;
+
             if (chklistType == 1)
             {
                 var data = (from cld in _checklistDetailRepository.GetAll()

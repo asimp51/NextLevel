@@ -159,11 +159,21 @@ string fileExt = System.IO.Path.GetExtension(Model.DocumentManagement.FileName);
 
             }
             }
-        else if ('@fileExt' == ".pdf" || '@fileExt' == ".PDF"){
+        else if ('@fileExt' == ".pdf" || '@fileExt' == ".PDF") {
+                             @*var FilePath='@filePath1/'+'@fileName';
+
             window.onload = function () {
                 var pdfViewer = document.getElementById('pdfviewer').ej2_instances[0];
-                pdfViewer.serviceUrl = window.baseurl + 'api/DocumentEditor';
-                pdfViewer.load("@Model.DocumentManagement.FilePath", null);
+                pdfViewer.serviceUrl = abp.appPath + 'api/DocumentEditor';
+                pdfViewer.load(FilePath, null);
+            }*@
+            function ajaxRequest(args) {
+
+                if (args.action == "Load") {
+                    console.log(args);
+                    var pdfviewer = document.getElementById('pdfviewer').ej2_instances[0];
+                    pdfviewer.textFieldSettings.fontSize = 18;
+                }
             }
         }
 
@@ -1318,9 +1328,10 @@ string fileExt = System.IO.Path.GetExtension(Model.DocumentManagement.FileName);
                                                 }
                                                 else if (fileExt == ".pdf" || fileExt == ".PDF")
                                                 {
-                                                    <div style="width:100%;height:600px">
-                                                        <ejs-pdfviewer isDocumentEdited="true" id="container" style="height:600px" serviceUrl="/api/DocumentEditor" documentPath="@Model.DocumentManagement.FilePath"></ejs-pdfviewer>
-                                                    </div>
+                                            <div style="width:100%;height:600px">
+                                                <ejs-pdfviewer id="pdfviewer" style="height:600px" serviceUrl="/api/DocumentEditor" ajaxRequestSuccess="ajaxRequest" documentPath='@(filePath+'/'+fileName)'></ejs-pdfviewer>
+
+                                            </div>
                                                 }
                                                 @*<div id="resolte-contaniner" style="width: 100%; height:550px; overflow: auto;"></div>*@
 
@@ -1418,9 +1429,9 @@ string fileExt = System.IO.Path.GetExtension(Model.DocumentManagement.FileName);
                                             }
                                             else if (fileExt == ".pdf" || fileExt == ".PDF")
                                             {
-                                                <div style="width:100%;height:600px">
-                                                    <ejs-pdfviewer isDocumentEdited="true" id="container" style="height:600px" serviceUrl="/api/DocumentEditor" documentPath="@Model.DocumentManagement.FilePath"></ejs-pdfviewer>
-                                                </div>
+                                        <div style="width:100%;height:600px">
+                                            <ejs-pdfviewer id="pdfviewer" style="height:600px" serviceUrl="/api/DocumentEditor" ajaxRequestSuccess="ajaxRequest" documentPath='@(filePath+'/'+fileName)'></ejs-pdfviewer>
+                                        </div>
                                             }
                                             @*<div id="resolte-contaniner" style="width: 100%; height:550px; overflow: auto;"></div>*@
 

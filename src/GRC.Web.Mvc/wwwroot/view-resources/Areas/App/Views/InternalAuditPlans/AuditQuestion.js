@@ -140,6 +140,7 @@
       
 
         $(document).ready(function (e) {
+            debugger;
             GetQuestionPartial($("#QuestionId1").val(), $("#ChecklistSubClauseId").val(), $("#InternalAuditPlanChecklistId1").val())
         });
         //$('ul#InnerUl > li.resp-tab-active').attr()

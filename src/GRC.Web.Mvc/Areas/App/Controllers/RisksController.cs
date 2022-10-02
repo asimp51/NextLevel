@@ -182,6 +182,12 @@ namespace GRC.Web.Areas.App.Controllers
 
             return View();
         }
+        [HttpPost]
+        public async Task<ViewComponentResult> GetStatsVC(bool IsMain=true)
+        {
+
+            return ViewComponent("RiskAnalytics", new { IsMain = IsMain });
+        }
         public async Task<ViewComponentResult> UpdateRiskActivityVC(int? RiskId,int? TypeId, int? CategoryId)
         {
 

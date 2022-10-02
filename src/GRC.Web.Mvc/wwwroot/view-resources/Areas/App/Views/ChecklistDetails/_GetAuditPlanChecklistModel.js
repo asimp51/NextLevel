@@ -138,10 +138,11 @@
                 auditPlanId = modal.find("#auditPlanId").val();
                 auditscheduleId = modal.find("#InternalAuditScheduleCLId").val();
                 checklistId = modal.find("input[name='chkName']:checked").val();
+                clType = $("#clType").val()
                 debugger;
               
               //  if (clType == "1") {
-                    _viewChecklistModal.open({ checklistId: checklistId, chklistType: $("#clType").val() });
+                _viewChecklistModal.open({ checklistId: checklistId, chklistType: clType, Title: $("#CheckT").val(), Description: $("#CheckD").val()});
 
                    // link = "/App/InternalAuditPlans/InternalAuditPlanChecklist/?auditPlanId=" + auditPlanId + "&checklistId=" + checklistId + "&auditscheduleId=" + auditscheduleId;
              //   }
@@ -150,6 +151,37 @@
 
              //   }
               //  window.location = link;
+            });
+
+            modal.find("#ChecklistDetailsTable").on("click", "input[type=radio]", function () {
+                debugger;
+                var $tds = $(this).closest('tr').find('td');
+                var id = $tds.eq(1).text();
+                var requestor = $tds.eq(2).text();
+             //   $(this).attr("value", requestor);
+                $("#CheckT").val(id);
+                $("#CheckD").val(requestor);
+
+                //alert(id)
+                //alert(requestor)
+            });
+
+            modal.find(':button:contains("Save")').click(function () {
+                auditPlanId = modal.find("#auditPlanId").val();
+                auditscheduleId = modal.find("#InternalAuditScheduleCLId").val();
+                checklistId = modal.find("input[name='chkName']:checked").val();
+                clType = $("#clType").val()
+                debugger;
+
+                  if (clType == "1") {
+
+                 link = "/App/InternalAuditPlans/InternalAuditPlanChecklist/?auditPlanId=" + auditPlanId + "&checklistId=" + checklistId + "&auditscheduleId=" + auditscheduleId;
+                   }
+                   else {
+                 link = "/App/InternalAuditPlans/InternalAuditPlanChecklistByProcess/?auditPlanId=" + auditPlanId + "&checklistId=" + checklistId + "&auditscheduleId=" + auditscheduleId;
+
+                   }
+                  window.location = link;
             });
         };
 
