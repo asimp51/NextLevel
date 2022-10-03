@@ -65,7 +65,7 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskRegister
                 string html = string.Empty;
                 if (model.Risks.Count > 0)
                 {
-               //     var Register = JsonConvert.SerializeObject(model.Risks);
+                    //ViewBag.Register = JsonConvert.SerializeObject(model.Risks);
 
                     html = "<table id='myTable' class='table m-0 table-sm table-striped  table-bordered  table-responsive-sm table-responsive-ms table-responsive-lg table-responsive-xl'>" +
                          "<thead style='background-color: #cbc3c7f7'>" +

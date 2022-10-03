@@ -42,6 +42,7 @@
     <link rel="stylesheet" href="https://jsuites.net/v4/jsuites.css" type="text/css">
     <link rel="stylesheet" href="https://bossanova.uk/jspreadsheet/v4/jexcel.css" type="text/css">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Material+Icons" />
+    <link rel="stylesheet" href="https://cdn.syncfusion.com/ej2/19.4.38/bootstrap.css" />
 
 
 
@@ -128,23 +129,129 @@
 
             </div>
         </div>
-        <div id="ChartTemplate">
+        @*<div id="ChartTemplate">
 
-        </div>            @*<div id="PivotView1" style="height:100%;">*@
-        <ejs-pivotview id="pivotview" allowExcelExport="true" allowNumberFormatting="true" allowConditionalFormatting="true" allowPdfExport="true" showToolbar="true" allowCalculatedField="true" showFieldList="true" width="100%" height="450" toolbar="@(new List<string>() {"New", "Save", "SaveAs", "Rename", "Remove", "Load",
+            </div>*@            @*<div id="PivotView1" style="height:100%;">*@
+            <ejs-pivotview id="pivotview" allowExcelExport="true" allowNumberFormatting="true" allowConditionalFormatting="true" allowPdfExport="true" showToolbar="true" allowCalculatedField="true" showFieldList="true" width="100%" height="450" toolbar="@(new List<string>() {"New", "Save", "SaveAs", "Rename", "Remove", "Load",
         "Grid", "Chart", "Export", "SubTotal", "GrandTotal", "Formatting", "FieldList" })" saveReport="saveReport" loadReport="loadReport" fetchReport="fetchReport" renameReport="renameReport" removeReport="removeReport" newReport="newReport" toolbarRender="beforeToolbarRender">
-            <e-datasourcesettings dataSource="@ViewBag.data" expandAll="false" enableSorting="true">
-              
-            </e-datasourcesettings>
-            <e-gridSettings columnWidth="140"></e-gridSettings>
-            <e-displayOption view="Both"></e-displayOption>
-            <e-chartSettings title="Sales Analysis" load="onChartLoad"></e-chartSettings>
-        </ejs-pivotview>
+                <e-datasourcesettings dataSource="@ViewBag.data" expandAll="false" enableSorting="true">
+
+                </e-datasourcesettings>
+                <e-gridSettings columnWidth="140"></e-gridSettings>
+                <e-displayOption view="Both"></e-displayOption>
+                <e-chartSettings title="Sales Analysis" load="onChartLoad"></e-chartSettings>
+            </ejs-pivotview>
 
 
+        </div>
     </div>
-    </div>
-
+    <script>
+        function onChartLoad(args) {
+            var selectedTheme = location.hash.split("/")[1];
+            selectedTheme = selectedTheme ? selectedTheme : "Material";
+            args.chart.theme = (selectedTheme.charAt(0).toUpperCase() +
+                selectedTheme.slice(1)).replace(/-dark/i, 'Dark').replace(/contrast/i, 'Contrast');
+        }
+        function saveReport(args) {
+            var reports = [];
+            var isSaved = false;
+            if (localStorage.pivotviewReports && localStorage.pivotviewReports !== "") {
+                reports = JSON.parse(localStorage.pivotviewReports);
+            }
+            if (args.report && args.reportName && args.reportName !== '') {
+                reports.map(function (item) {
+                    if (args.reportName === item.reportName) {
+                        item.report = args.report;
+                        isSaved = true;
+                    }
+                });
+                if (!isSaved) {
+                    reports.push(args);
+                }
+                localStorage.pivotviewReports = JSON.stringify(reports);
+            }
+        }
+        function fetchReport(args) {
+            var reportCollection = [];
+            var reeportList = [];
+            if (localStorage.pivotviewReports && localStorage.pivotviewReports !== "") {
+                reportCollection = JSON.parse(localStorage.pivotviewReports);
+            }
+            reportCollection.map(function (item) {
+                reeportList.push(item.reportName);
+            });
+            args.reportName = reeportList;
+        }
+        function loadReport(args) {
+            var pivotObj = document.getElementById('pivotview').ej2_instances[0];
+            var reportCollection = [];
+            if (localStorage.pivotviewReports && localStorage.pivotviewReports !== "") {
+                reportCollection = JSON.parse(localStorage.pivotviewReports);
+            }
+            reportCollection.map(function (item) {
+                if (args.reportName === item.reportName) {
+                    args.report = item.report;
+                }
+            });
+            if (args.report) {
+                pivotObj.dataSourceSettings = JSON.parse(args.report).dataSourceSettings;
+            }
+        }
+        function removeReport(args) {
+            var reportCollection = [];
+            if (localStorage.pivotviewReports && localStorage.pivotviewReports !== "") {
+                reportCollection = JSON.parse(localStorage.pivotviewReports);
+            }
+            for (var i = 0; i < reportCollection.length; i++) {
+                if (reportCollection[i].reportName === args.reportName) {
+                    reportCollection.splice(i, 1);
+                }
+            }
+            if (localStorage.pivotviewReports && localStorage.pivotviewReports !== "") {
+                localStorage.pivotviewReports = JSON.stringify(reportCollection);
+            }
+        }
+        function renameReport(args) {
+            var reportCollection = [];
+            if (localStorage.pivotviewReports && localStorage.pivotviewReports !== "") {
+                reportCollection = JSON.parse(localStorage.pivotviewReports);
+            }
+            if (args.isReportExists) {
+                for (var i = 0; i < reportCollection.length; i++) {
+                    if (reportCollection[i].reportName === args.rename) {
+                        reportCollection.splice(i, 1);
+                    }
+                }
+            }
+            reportCollection.map(function (item) {
+                if (args.reportName === item.reportName) {
+                    item.reportName = args.rename;
+                }
+            });
+            if (localStorage.pivotviewReports && localStorage.pivotviewReports !== "") {
+                localStorage.pivotviewReports = JSON.stringify(reportCollection);
+            }
+        }
+        function newReport() {
+            var pivotObj = document.getElementById('pivotview').ej2_instances[0];
+            pivotObj.setProperties({
+                dataSourceSettings: {
+                    columns: [],
+                    rows: [],
+                    values: [],
+                    filters: []
+                }
+            }, false);
+        }
+        function beforeToolbarRender(args) {
+            args.customToolbar.splice(6, 0, {
+                type: 'Separator'
+            });
+            args.customToolbar.splice(9, 0, {
+                type: 'Separator'
+            });
+        }
+    </script>
     @*<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
 
 

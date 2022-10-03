@@ -1671,7 +1671,8 @@ namespace GRC.Web.Areas.App.Controllers
     [AcceptVerbs("Post")]
     [HttpPost]
     [Route("RenderAnnotationComments")]
-    public IActionResult RenderAnnotationComments([FromBody] Dictionary<string, string> jsonObject)
+        [IgnoreAntiforgeryToken]
+        public IActionResult RenderAnnotationComments([FromBody] Dictionary<string, string> jsonObject)
     {
         PdfRenderer pdfviewer = new PdfRenderer(_cache);
         object jsonResult = pdfviewer.GetAnnotationComments(jsonObject);
@@ -1680,7 +1681,8 @@ namespace GRC.Web.Areas.App.Controllers
     [AcceptVerbs("Post")]
     [HttpPost]
     [Route("Unload")]
-    public IActionResult Unload([FromBody] Dictionary<string, string> jsonObject)
+        [IgnoreAntiforgeryToken]
+        public IActionResult Unload([FromBody] Dictionary<string, string> jsonObject)
     {
         PdfRenderer pdfviewer = new PdfRenderer(_cache);
         pdfviewer.ClearCache(jsonObject);
@@ -1689,7 +1691,8 @@ namespace GRC.Web.Areas.App.Controllers
     [AcceptVerbs("Post")]
     [HttpPost]
     [Route("RenderThumbnailImages")]
-    public IActionResult RenderThumbnailImages([FromBody] Dictionary<string, string> jsonObject)
+        [IgnoreAntiforgeryToken]
+        public IActionResult RenderThumbnailImages([FromBody] Dictionary<string, string> jsonObject)
     {
         PdfRenderer pdfviewer = new PdfRenderer(_cache);
         object result = pdfviewer.GetThumbnailImages(jsonObject);
@@ -1698,7 +1701,8 @@ namespace GRC.Web.Areas.App.Controllers
     [AcceptVerbs("Post")]
     [HttpPost]
     [Route("Bookmarks")]
-    public IActionResult Bookmarks([FromBody] Dictionary<string, string> jsonObject)
+        [IgnoreAntiforgeryToken]
+        public IActionResult Bookmarks([FromBody] Dictionary<string, string> jsonObject)
     {
         PdfRenderer pdfviewer = new PdfRenderer(_cache);
         object jsonResult = pdfviewer.GetBookmarks(jsonObject);
@@ -1727,7 +1731,8 @@ namespace GRC.Web.Areas.App.Controllers
     [AcceptVerbs("Post")]
     [HttpPost]
     [Route("ExportAnnotations")]
-    public IActionResult ExportAnnotations([FromBody] Dictionary<string, string> jsonObject)
+        [IgnoreAntiforgeryToken]
+        public IActionResult ExportAnnotations([FromBody] Dictionary<string, string> jsonObject)
     {
         PdfRenderer pdfviewer = new PdfRenderer(_cache);
         string jsonResult = pdfviewer.ExportAnnotation(jsonObject);
@@ -1736,7 +1741,8 @@ namespace GRC.Web.Areas.App.Controllers
     [AcceptVerbs("Post")]
     [HttpPost]
     [Route("ImportAnnotations")]
-    public IActionResult ImportAnnotations([FromBody] Dictionary<string, string> jsonObject)
+        [IgnoreAntiforgeryToken]
+        public IActionResult ImportAnnotations([FromBody] Dictionary<string, string> jsonObject)
     {
         PdfRenderer pdfviewer = new PdfRenderer(_cache);
         string jsonResult = string.Empty;

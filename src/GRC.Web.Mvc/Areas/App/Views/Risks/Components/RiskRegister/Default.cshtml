@@ -8,7 +8,7 @@
     var table = ViewBag.Html;
     var IsList = ViewBag.IsList;
     var IsTree = ViewBag.IsTree;
-   
+
 
 
 }
@@ -225,9 +225,17 @@ else if (IsList)
 else
 {
     <button style="float:left" id="Exportxcel" class="btn btn-primary blue"><i class="fa fa-print"></i> @L("ExportToExcel")</button>
+    @*<div id="tableContainer"></div>*@
 
     <div>@Html.Raw(table)</div>
+    @*<script>
 
+        $("#tableContainer").jsonToHtmlTable({
+            data: @Html.Raw(ViewBag.Register),
+            tableCssClass: 'table m-0 table-sm table-striped  table-bordered  table-responsive-sm table-responsive-ms table-responsive-lg table-responsive-xl',
+            tableId: 'exampleTable',
+        });
+    </script>*@
 }
 
 @*@if(Model.Risks.Count > 0)
