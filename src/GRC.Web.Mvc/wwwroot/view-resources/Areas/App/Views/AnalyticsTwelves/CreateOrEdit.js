@@ -394,308 +394,36 @@ var pivot;
                 data: JSON.parse(Period),
 
 
-                //     worksheetName: 'Employees',
-
-                //columns: [
-                //    {
-                //        "Period": {
-                //            "type": "year/quarter/month/day"
-                //        },
-                //        "Customer Country": {
-                //            "type": "string"
-                //        },
-                //        "Incremental Sales": {
-                //            "type": "number"
-                //        },
-                //        "Leads": {
-                //            "type": "number"
-                //        },
-                //        "New Customers": {
-                //            "type": "number"
-                //        },
-                //        "Marketing investment": {
-                //            "type": "number"
-                //        }
-                //    }
-                //],
                 columnDrag: true,
                 columnSorting: false,
 
                 tableOverflow: true,
                 tableWidth: '1570px',
-                // freezeColumns: 1,
-                //  allowComments: true,
 
-                //  toolbar: true,
                 filters: false,
-                //contextMenu: function (obj, x, y, e, items, section) {
-                //    var items = [];
-                //    var o = obj.parent.config;
-
-                //    // Click in the tabs
-                //    if (section == 'tabs') {
-                //        if (o.allowRenameWorksheet == true) {
-                //            items.push({
-                //                title: T('Rename this worksheet'),
-                //                onclick: function () {
-                //                    var newName = prompt(T('Rename this worksheet'), e.target.innerText);
-                //                    if (newName) {
-                //                        obj.parent.renameWorksheet(a1, newName);
-                //                    }
-                //                }
-                //            });
-                //        }
-
-                //        if (o.allowDeleteWorksheet == true) {
-                //            items.push({
-                //                title: T('Delete this worksheet'),
-                //                onclick: function () {
-                //                    if (confirm(T('Are you sure?'), e.target.innerText)) {
-                //                        obj.parent.deleteWorksheet(a1);
-                //                    }
-                //                }
-                //            });
-                //        }
-
-                //        items.push({ type: 'line' });
-                //    }
-
-                //    // Nested header only
-                //    if (section == 'nested') {
-                //        // Rename nested headers
-                //        items.push({
-                //            title: T('Rename this cell'),
-                //            onclick: function () {
-                //                // Get the new title
-                //                var text = prompt(T('Rename this cell'), e.target.innerText);
-                //                // Update the nested cell title
-                //                obj.setNestedCell(a1, a2, { title: text });
-                //            }
-                //        });
-
-                //        items.push({ type: 'line' });
-                //    }
-
-                //    // Sections that affect the selection
-                //    if (section == 'header' || section == 'row' || section == 'cell' || section == 'nested') {
-                //        // Cut
-                //        items.push({
-                //            title: T('Cut'),
-                //            icon: 'content_cut',
-                //            shortcut: 'Ctrl + X',
-                //            onclick: function () {
-                //                obj.cut();
-                //            }
-                //        });
-
-                //        // Copy
-                //        items.push({
-                //            title: T('Copy'),
-                //            icon: 'content_copy',
-                //            shortcut: 'Ctrl + C',
-                //            onclick: function () {
-                //                obj.copy();
-                //            }
-                //        });
-
-                //        // Paste
-                //        if (navigator && navigator.clipboard && navigator.clipboard.readText) {
-                //            items.push({
-                //                title: T('Paste'),
-                //                icon: 'content_paste',
-                //                shortcut: 'Ctrl + V',
-                //                onclick: function () {
-                //                    if (obj.selectedCell) {
-                //                        navigator.clipboard.readText().then(function (text) {
-                //                            if (text) {
-                //                                obj.paste(obj.selectedCell[0], obj.selectedCell[1], text);
-                //                            }
-                //                        });
-                //                    }
-                //                }
-                //            });
-                //        }
-
-                //        items.push({ type: 'line' });
-                //    }
-
-                //    // Clicking in the headers
-                //    if (section == 'header') {
-                //        // Insert a new column
-                //        if (obj.options.allowInsertColumn == true) {
-                //            items.push({
-                //                title: T('Insert a new column before'),
-                //                onclick: function () {
-                //                    obj.insertColumn(1, parseInt(x), 1);
-                //                }
-                //            });
-                //        }
-
-                //        if (obj.options.allowInsertColumn == true) {
-                //            items.push({
-                //                title: T('Insert a new column after'),
-                //                onclick: function () {
-                //                    obj.insertColumn(1, parseInt(x), 0);
-                //                }
-                //            });
-                //        }
-
-                //        // Delete a column
-                //        if (obj.options.allowDeleteColumn == true) {
-                //            items.push({
-                //                title: T('Delete selected columns'),
-                //                onclick: function () {
-                //                    obj.deleteColumn(obj.getSelectedColumns().length ? undefined : parseInt(x));
-                //                }
-                //            });
-                //        }
-
-                //        // Rename column
-                //        //if (obj.options.allowRenameColumn == true) {
-                //        //    items.push({
-                //        //        title: T('Rename this column'),
-                //        //        onclick: function () {
-                //        //            obj.setHeader(x);
-                //        //        }
-                //        //    });
-                //        //}
-
-                //        // Sorting
-                //        if (obj.options.columnSorting == true) {
-                //            // Line
-                //            items.push({ type: 'line' });
-
-                //            items.push({
-                //                title: T('Order ascending'),
-                //                onclick: function () {
-                //                    obj.orderBy(x, 0);
-                //                }
-                //            });
-                //            items.push({
-                //                title: T('Order descending'),
-                //                onclick: function () {
-                //                    obj.orderBy(x, 1);
-                //                }
-                //            });
-
-                //            items.push({ type: 'line' });
-                //        }
-                //    }
-
-                //    // Row only
-                //    if (section == 'cell' || section == 'row') {
-                //        // Insert new row
-                //        if (obj.options.allowInsertRow == true) {
-                //            items.push({
-                //                title: T('Insert a new row before'),
-                //                onclick: function () {
-                //                    obj.insertRow(1, parseInt(y), 1);
-                //                }
-                //            });
-
-                //            items.push({
-                //                title: T('Insert a new row after'),
-                //                onclick: function () {
-                //                    obj.insertRow(1, parseInt(y));
-                //                }
-                //            });
-                //        }
-
-                //        if (obj.options.allowDeleteRow == true) {
-                //            items.push({
-                //                title: T('Delete selected rows'),
-                //                onclick: function () {
-                //                    obj.deleteRow(obj.getSelectedRows().length ? undefined : parseInt(y));
-                //                }
-                //            });
-                //        }
-
-                //        items.push({ type: 'line' });
-                //    }
-
-                //    // Click in the cell
-                //    if (section == 'cell') {
-                //        if (obj.options.allowComments == true) {
-                //            var title = obj.records[a2][a1].element.getAttribute('title') || '';
-
-                //            items.push({
-                //                title: title ? T('Edit comments') : T('Add comments'),
-                //                icon: 'notes',
-                //                onclick: function () {
-                //                    var cell = Helpers.getColumnNameFromCoords(a1, a2);
-                //                    var comment = prompt(T('Comments'), title);
-                //                    if (comment) {
-                //                        obj.setComments(cell, comment);
-                //                    }
-                //                }
-                //            });
-
-                //            if (title) {
-                //                items.push({
-                //                    title: T('Clear comments'),
-                //                    onclick: function () {
-                //                        var cell = Helpers.getColumnNameFromCoords(a1, a2);
-                //                        obj.setComments(cell, '');
-                //                    }
-                //                });
-                //            }
-                //        }
-
-                //        // Line
-                //        items.push({ type: 'line' });
-                //    }
-
-                //    // Save
-                //    //if (o.allowExport) {
-                //    //    items.push({
-                //    //        title: T('Save as'),
-                //    //        icon: 'save',
-                //    //        shortcut: 'Ctrl + S',
-                //    //        onclick: function () {
-                //    //            obj.download();
-                //    //        }
-                //    //    });
-                //    //}
-
-                //    // About
-                //    //if (o.about) {
-                //    //    items.push({
-                //    //        title: T('About'),
-                //    //        icon: 'info',
-                //    //        onclick: function () {
-                //    //            if (o.about === true) {
-                //    //                alert(Version().print());
-                //    //            } else {
-                //    //                alert(o.about);
-                //    //            }
-                //    //        }
-                //    //    });
-                //    //}
-
-                //    return items;
-                //}
 
             });
 
-            $.ajax({
-                type: "POST",
-                url: abp.appPath + 'App/AnalyticsTwelves/GetReportTemplate',
-                dataType: "html",
-                data: { Id: $("#id").val() },
-                async: false,
-                success: function (data) {
-                    debugger
-                    abp.ui.clearBusy();
 
-                    $("#ChartTemplate").html("");
-                    $("#ChartTemplate").html(data);
+            //$.ajax({
+            //    type: "POST",
+            //    url: abp.appPath + 'App/AnalyticsTwelves/GetReportTemplate',
+            //    dataType: "html",
+            //    data: { Id: $("#id").val() },
+            //    async: false,
+            //    success: function (data) {
+            //        debugger;
+            //        abp.ui.clearBusy();
+
+            //        $("#ChartTemplate").html("");
+            //        $("#ChartTemplate").html(data);
 
 
-                },
-                error: function (data) {
-                    console.log(data)
-                },
-            });
+            //    },
+            //    error: function (data) {
+            //        console.log(data)
+            //    },
+            //});
         }
         else {
             MyTable = jexcel(document.getElementById('ReportTemplate'), {
@@ -1111,7 +839,7 @@ var pivot;
                 return;
             }
             debugger;
-            var fileUpload = JSON.stringify(MyTable.getData(false));
+            var fileUpload = MyTable.getJson(false);
             //  var fileUpload = jexcel.render(document.getElementById('ReportTemplate'));
             //var files = fileUpload.files;
             //fdata.append(files[0].name, files[0]);
@@ -1190,63 +918,7 @@ var pivot;
                         $("#ChartTemplate").html("");
                         $("#ChartTemplate").html(data);
 
-                        var pivot = new WebDataRocks({
-                            container: "#PivotTable",
-                            toolbar: true,
-                            report: {
-                                dataSource: {
-                                    data: JSON.parse(Period)
-                                }
-                            },
-                            reportcomplete: function () {
-                                pivot.off("reportcomplete");
-                                pivotTableReportComplete = true;
-                                createGoogleChart();
-                            },
 
-                        });
-
-                        var pivotTableReportComplete = false;
-                        var googleChartsLoaded = false;
-
-                        google.charts.load('current', {
-                            'packages': ['corechart']
-                        });
-                        google.charts.setOnLoadCallback(onGoogleChartsLoaded);
-                        var type = $("#Type").val();
-                        function onGoogleChartsLoaded() {
-                            googleChartsLoaded = true;
-                            if (pivotTableReportComplete) {
-                                createGoogleChart(type);
-                            }
-                        }
-
-                        function createGoogleChart(type) {
-                            if (googleChartsLoaded) {
-                                debugger;
-                                pivot.googlecharts.getData({
-                                    type: type
-                                },
-                                    drawChart,
-                                    drawChart
-                                );
-                            }
-                        }
-
-                        function drawChart(_data) {
-                            var data = google.visualization.arrayToDataTable(_data.data);
-
-                            var options = {
-                                title: $("#AnalyticsTwelve_Title").val(),
-                                legend: {
-                                    position: 'top'
-                                },
-                                is3D: true,
-                            };
-
-                            var chart = new google.visualization.ColumnChart(document.getElementById('PivotChart'));
-                            chart.draw(data, options);
-                        }
                     },
                     error: function (data) {
                         console.log(data)
@@ -1266,93 +938,7 @@ var pivot;
     });
 })();
 
-function drawChart() {
-    var data = google.visualization.arrayToDataTable(MyTable.getData(false));
 
-    var options = {
-        //title: 'Category By Department',
-        //vAxis: { title: 'No Of CAR by Category' },
-        //hAxis: { title: 'Departments' },
-        seriesType: 'bars',
-        backgroundColor: {
-            fill: '#f2f2f2'
-        },
-        //  title: 'YTD No Of Audit',
-        //   vAxis: { title: 'No Of Audits' },
-        //  hAxis: { title: 'Departments' },
-        //   seriesType: 'bars',
-        // chartArea: { left: 0, top: 0, width: "100%", height: "100%" }
-        //'width': 650,
-        //'height': 300,
-        //chartArea: {
-        //    left: 40,
-        //    width: '60%'
-        //},
-        //legend: {
-        //    position: 'top'
-        //},
-        //width: '100%'
-        //  series: { 5: { type: 'line' } }
-    };
-
-    var chart = new google.visualization.ComboChart(document.getElementById('barChart'));
-
-    chart.draw(data, options);
-
-
-
-
-}
-
-var SUMCOL = function (instance, columnId) {
-    debugger;
-    var total = 0;
-    for (var j = 0; j < instance.options.data.length; j++) {
-        if (Number(instance.records[j][columnId].innerHTML)) {
-            total += Number(instance.records[j][columnId].innerHTML);
-        }
-    }
-    return total;
-}
-
-var load = function (e) {
-    // Parse XLSX file and create a new spreadsheet
-    jexcel.destroy(document.getElementById('ReportTemplate'), true);
-    jexcel.parser({
-        file: e.target.files[0],
-        onload: function (config) {
-            jexcel(document.getElementById('ReportTemplate'), config);
-        },
-    });
-}
-var update = function () {
-    table[0].setFooterValue(0, 0, 'Avarage');
-    table[0].setFooterValue(1, 0, '=AVERAGE(B:B)');
-    table[0].setFooterValue(2, 0, '=AVERAGE(C:C)');
-}
-
-
-function getReport() {
-    debugger;
-    var count = $("#ReportTemplate").find('.jexcel')[0].rows[0].cells.length;
-    var firstRow = [];
-    var firstCol = [];
-    for (i = 0; i <= count; i++) {
-        //   firstRow.push(MyTable.getRowData(i));
-        firstCol.push(MyTable.getColumnData(i));
-    }
-    for (i = 0; i <= count; i++) {
-        //  MyTable.setColumnData(i, firstRow);
-        MyTable.setRowData(i, firstCol[i]);
-    }
-
-    webdatarocks.updateData({
-
-        data: MyTable.getData(false),
-
-    });
-     webdatarocks.refresh();
-}
 
 
 

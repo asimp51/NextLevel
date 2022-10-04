@@ -1,9 +1,17 @@
 ﻿
-<div class="row">
+@using Syncfusion.EJ2.PivotView
+
+<script src="https://cdn.syncfusion.com/ej2/19.4.38/dist/ej2.min.js"></script>
+
+
+<link rel="stylesheet" href="https://cdn.syncfusion.com/ej2/19.4.38/bootstrap.css" />
+
+
+<div class="row mb-6">
     <div class="col-md-4">
         @Html.DropDownList("SelectedReport", ViewData["Report"] as List<SelectListItem>, new { @class = "form-control" })
 
     </div>
-   
+
 </div>
 

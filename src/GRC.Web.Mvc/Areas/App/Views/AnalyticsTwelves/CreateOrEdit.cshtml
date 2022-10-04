@@ -10,7 +10,7 @@
 
 @{
     ViewBag.CurrentPageName = AppPageNames.Common.AnalyticsTwelves;
-    var Period = Model.AnalyticsTwelve.Period == null ? null : JsonConvert.DeserializeObject(Model.AnalyticsTwelve.Period);
+    var Period = Model.AnalyticsTwelve.Period == null ? null : JsonConvert.DeserializeObject<object>(Model.AnalyticsTwelve.Period);
 
 }
 @section Scripts
@@ -131,19 +131,18 @@
         </div>
         @*<div id="ChartTemplate">
 
-            </div>*@            @*<div id="PivotView1" style="height:100%;">*@
-            <ejs-pivotview id="pivotview" allowExcelExport="true" allowNumberFormatting="true" allowConditionalFormatting="true" allowPdfExport="true" showToolbar="true" allowCalculatedField="true" showFieldList="true" width="100%" height="450" toolbar="@(new List<string>() {"New", "Save", "SaveAs", "Rename", "Remove", "Load",
-        "Grid", "Chart", "Export", "SubTotal", "GrandTotal", "Formatting", "FieldList" })" saveReport="saveReport" loadReport="loadReport" fetchReport="fetchReport" renameReport="renameReport" removeReport="removeReport" newReport="newReport" toolbarRender="beforeToolbarRender">
-                <e-datasourcesettings dataSource="@ViewBag.data" expandAll="false" enableSorting="true">
+        </div>*@            @*<div id="PivotView1" style="height:100%;">*@
+        <ejs-pivotview id="pivotview" allowExcelExport="true" allowNumberFormatting="true" allowConditionalFormatting="true" allowPdfExport="true" showToolbar="true" allowCalculatedField="true" showFieldList="true" width="100%" height="650" toolbar="@(new List<string>() {"Grid", "Chart", "Export", "SubTotal", "GrandTotal", "Formatting", "FieldList" })" saveReport="saveReport" loadReport="loadReport" fetchReport="fetchReport" renameReport="renameReport" removeReport="removeReport" newReport="newReport" toolbarRender="beforeToolbarRender">
+            <e-datasourcesettings dataSource="@Period" expandAll="false" enableSorting="true">
 
-                </e-datasourcesettings>
-                <e-gridSettings columnWidth="140"></e-gridSettings>
-                <e-displayOption view="Both"></e-displayOption>
-                <e-chartSettings title="Sales Analysis" load="onChartLoad"></e-chartSettings>
-            </ejs-pivotview>
+            </e-datasourcesettings>
+            <e-gridSettings columnWidth="140"></e-gridSettings>
+            <e-displayOption view="Both"></e-displayOption>
+            <e-chartSettings title="@(Model.AnalyticsTwelve.Title+" ("+Model.AnalyticsTwelve.Description+")")" load="onChartLoad"></e-chartSettings>
+        </ejs-pivotview>
 
 
-        </div>
+    </div>
     </div>
     <script>
         function onChartLoad(args) {

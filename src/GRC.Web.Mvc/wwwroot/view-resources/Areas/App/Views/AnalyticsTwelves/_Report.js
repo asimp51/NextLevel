@@ -19,65 +19,49 @@
             });
 
             var Period = $("#Period1").val();
-            var type = $("#Type1").val();
-            var pivot;
-            pivot = new WebDataRocks({
-                container: "#PivotTable",
-                toolbar: true,
-                report: {
-                    dataSource: {
-                        data: JSON.parse(Period),
+          
+            var pivotObj = new ej.pivotview.PivotView({
+                dataSourceSettings: {
+                    expandAll: false,
+                    dataSource: JSON.parse(Period),
+                    enableSorting: true,
+                    allowLabelFilter: true,
+                    allowValueFilter: true,
+                },
+                allowExcelExport: true,
+                allowConditionalFormatting: true,
+                allowNumberFormatting: true,
+                allowPdfExport: true,
+                showToolbar: true,
+                displayOption: { view: 'Both' },
+                chartSettings: {
+                    title: $("#Detail").val(),
+                    load: function (args) {
+                        var selectedTheme = location.hash.split("/")[1];
+                        selectedTheme = selectedTheme ? selectedTheme : "Material";
+                        args.chart.theme = (selectedTheme.charAt(0).toUpperCase() +
+                            selectedTheme.slice(1)).replace(/-dark/i, 'Dark').replace(/contrast/i, 'Contrast');
                     }
                 },
-                reportcomplete: function () {
-                    pivot.off("reportcomplete");
-                    pivotTableReportComplete = true;
-                    createGoogleChart();
+                allowCalculatedField: true,
+                showFieldList: true,
+                width: '100%',
+                toolbar: ['Grid', 'Chart', 'Export', 'SubTotal', 'GrandTotal', 'Formatting', 'FieldList'],
+           
+                toolbarRender: function (args) {
+                    args.customToolbar.splice(6, 0, {
+                        type: 'Separator'
+                    });
+                    args.customToolbar.splice(9, 0, {
+                        type: 'Separator'
+                    });
                 },
-
-            });
-
-            var pivotTableReportComplete = false;
-            var googleChartsLoaded = false;
-
-            google.charts.load('current', {
-                'packages': ['corechart']
-            });
-            google.charts.setOnLoadCallback(onGoogleChartsLoaded);
-            function onGoogleChartsLoaded() {
-                googleChartsLoaded = true;
-                if (pivotTableReportComplete) {
-                    createGoogleChart(type);
+                height: 650,
+                gridSettings: {
+                    columnWidth: 140
                 }
-            }
-
-            function createGoogleChart(type) {
-                if (googleChartsLoaded) {
-                    debugger;
-                    pivot.googlecharts.getData({
-                        type: type
-                    },
-                        drawChart,
-                        drawChart
-                    );
-                }
-            }
-
-            function drawChart(_data) {
-                var data = google.visualization.arrayToDataTable(_data.data);
-
-                var options = {
-                    title: $("#AnalyticsTwelve_Title").val(),
-                    legend: {
-                        position: 'top'
-                    },
-                    is3D: true,
-                };
-
-                var chart = new google.visualization.ColumnChart(document.getElementById('PivotChart'));
-                chart.draw(data, options);
-            }
-
+            });
+            pivotObj.appendTo('#PivotTable');
            
 
 
@@ -105,175 +89,114 @@
             modal.find("#organizationUnitId").select2();
 
 
-            $(document).on('click', "li", function (e) {
-                e.stopImmediatePropagation()
-                debugger;
-                if ($(this).parent().parent().parent().attr('id') === "wdr-tab-charts");
-                {
-                    var Period = $("#Period1").val();
-                    var type = $("#Type1").val();
-                    //    var pivot = $("#PivotTable").data("webdatarocks");
-
-                    //var pivot = new WebDataRocks({
-                    //    container: "#PivotTable",
-                    //    toolbar: true,
-                    //    report: {
-                    //        dataSource: {
-                    //            data: JSON.parse(Period),
-                    //        }
-                    //    },
-                    //    reportcomplete: function () {
-                    //        pivot.off("reportcomplete");
-                    //        pivotTableReportComplete = true;
-                    //        createGoogleChart(type);
-                    //    },
-
-                    //});
-
-                    //var pivotTableReportComplete = false;
-                    //var googleChartsLoaded = false;
-
-                    google.charts.load('current', {
-                        'packages': ['corechart']
-                    });
-                    google.charts.setOnLoadCallback(onGoogleChartsLoaded);
-                    function onGoogleChartsLoaded() {
-                        googleChartsLoaded = true;
-                        if (pivotTableReportComplete) {
-                            createGoogleChart(type);
-                        }
-                    }
-
-                    function createGoogleChart(type) {
-                        debugger;
-                        if (googleChartsLoaded) {
-                            debugger;
-                            pivot.googlecharts.getData({
-                                type: type
-                            },
-                                drawChart,
-                                drawChart
-                            );
-                        }
-                    }
-
-                    function drawChart(_data) {
-                        var data = google.visualization.arrayToDataTable(_data.data);
-
-                        var options;
-                        var chart;
-                        debugger;
-                        if (type == "column") {
-                            options = {
-                                title: $("#AnalyticsTwelve_Title").val(),
-                                legend: {
-                                    position: 'top'
-                                },
-                                is3D: true,
-                            };
-                            chart = new google.visualization.ColumnChart(document.getElementById('PivotChart'));
-
-                        }
-                        else if (type == "bar") {
-                            options = {
-                                title: $("#AnalyticsTwelve_Title").val(),
-                                legend: {
-                                    position: 'top'
-                                },
-                                is3D: true,
-                            };
-                            chart = new google.visualization.BarChart(document.getElementById('PivotChart'));
-
-                        }
-                        else if (type == "line") {
-                            options = {
-                                title: $("#AnalyticsTwelve_Title").val(),
-                                legend: {
-                                    position: 'top'
-                                },
-                                is3D: true,
-                            };
-                            chart = new google.visualization.LineChart(document.getElementById('PivotChart'));
-
-                        }
-                        else if (type == "pie") {
-                            options = {
-                                title: $("#AnalyticsTwelve_Title").val(),
-                                legend: {
-                                    position: 'top'
-                                },
-                                is3D: true,
-                            };
-                            chart = new google.visualization.PieChart(document.getElementById('PivotChart'));
-
-                        }
-                        else if (type == "stacked_column") {
-                            options = {
-                                title: $("#AnalyticsTwelve_Title").val(),
-                                legend: {
-                                    position: 'top'
-                                },
-                                is3D: true,
-                                isStacked: true,
-                            };
-                            chart = new google.visualization.ColumnChart(document.getElementById('PivotChart'));
-
-                        }
-                        chart.draw(data, options);
-                    }
-                }
-            });
 
         };
 
 
     };
 })(jQuery);
-
-function setTheme(cssUrl) {
-    var prevThemeTags = getPrevTheme();
-    var link = document.createElement('link');
-    link.href = cssUrl;
-    link.rel = "stylesheet";
-    link.type = "text/css";
-    link["onload"] = function () {
-        if (prevThemeTags != null) {
-            for (var i = 0; i < prevThemeTags.length; i++) {
-                if (window.ActiveXObject || "ActiveXObject" in window) {
-                    prevThemeTags[i].removeNode(true);
-                } else {
-                    prevThemeTags[i].remove();
-                }
+function onChartLoad(args) {
+    var selectedTheme = location.hash.split("/")[1];
+    selectedTheme = selectedTheme ? selectedTheme : "Material";
+    args.chart.theme = (selectedTheme.charAt(0).toUpperCase() +
+        selectedTheme.slice(1)).replace(/-dark/i, 'Dark').replace(/contrast/i, 'Contrast');
+}
+function saveReport(args) {
+    var reports = [];
+    var isSaved = false;
+    if (localStorage.pivotviewReports && localStorage.pivotviewReports !== "") {
+        reports = JSON.parse(localStorage.pivotviewReports);
+    }
+    if (args.report && args.reportName && args.reportName !== '') {
+        reports.map(function (item) {
+            if (args.reportName === item.reportName) {
+                item.report = args.report;
+                isSaved = true;
+            }
+        });
+        if (!isSaved) {
+            reports.push(args);
+        }
+        localStorage.pivotviewReports = JSON.stringify(reports);
+    }
+}
+function fetchReport(args) {
+    var reportCollection = [];
+    var reeportList = [];
+    if (localStorage.pivotviewReports && localStorage.pivotviewReports !== "") {
+        reportCollection = JSON.parse(localStorage.pivotviewReports);
+    }
+    reportCollection.map(function (item) {
+        reeportList.push(item.reportName);
+    });
+    args.reportName = reeportList;
+}
+function loadReport(args) {
+    var pivotObj = document.getElementById('pivotview').ej2_instances[0];
+    var reportCollection = [];
+    if (localStorage.pivotviewReports && localStorage.pivotviewReports !== "") {
+        reportCollection = JSON.parse(localStorage.pivotviewReports);
+    }
+    reportCollection.map(function (item) {
+        if (args.reportName === item.reportName) {
+            args.report = item.report;
+        }
+    });
+    if (args.report) {
+        pivotObj.dataSourceSettings = JSON.parse(args.report).dataSourceSettings;
+    }
+}
+function removeReport(args) {
+    var reportCollection = [];
+    if (localStorage.pivotviewReports && localStorage.pivotviewReports !== "") {
+        reportCollection = JSON.parse(localStorage.pivotviewReports);
+    }
+    for (var i = 0; i < reportCollection.length; i++) {
+        if (reportCollection[i].reportName === args.reportName) {
+            reportCollection.splice(i, 1);
+        }
+    }
+    if (localStorage.pivotviewReports && localStorage.pivotviewReports !== "") {
+        localStorage.pivotviewReports = JSON.stringify(reportCollection);
+    }
+}
+function renameReport(args) {
+    var reportCollection = [];
+    if (localStorage.pivotviewReports && localStorage.pivotviewReports !== "") {
+        reportCollection = JSON.parse(localStorage.pivotviewReports);
+    }
+    if (args.isReportExists) {
+        for (var i = 0; i < reportCollection.length; i++) {
+            if (reportCollection[i].reportName === args.rename) {
+                reportCollection.splice(i, 1);
             }
         }
-    };
-    document.body.appendChild(link);
-}
-
-function getPrevTheme() {
-    var linkTags = document.head.getElementsByTagName("link");
-    var prevThemeTags = [];
-    for (var i = 0; i < linkTags.length; i++) {
-        if (linkTags[i].href.indexOf("webdatarocks.min.css") > -1 || linkTags[i].href.indexOf("webdatarocks.css") > -1) {
-            prevThemeTags.push(linkTags[i]);
-        }
     }
-    linkTags = document.body.getElementsByTagName("link");
-    for (var i = 0; i < linkTags.length; i++) {
-        if (linkTags[i].href.indexOf("webdatarocks.min.css") > -1 || linkTags[i].href.indexOf("webdatarocks.css") > -1) {
-            prevThemeTags.push(linkTags[i]);
+    reportCollection.map(function (item) {
+        if (args.reportName === item.reportName) {
+            item.reportName = args.rename;
         }
+    });
+    if (localStorage.pivotviewReports && localStorage.pivotviewReports !== "") {
+        localStorage.pivotviewReports = JSON.stringify(reportCollection);
     }
-    return prevThemeTags;
 }
-var header = document.getElementById("buttons-toolbar");
-var btns = header.getElementsByClassName("btn-theme");
-for (var i = 0; i < btns.length; i++) {
-    btns[i].addEventListener("click", buttonHandler);
+function newReport() {
+    var pivotObj = document.getElementById('pivotview').ej2_instances[0];
+    pivotObj.setProperties({
+        dataSourceSettings: {
+            columns: [],
+            rows: [],
+            values: [],
+            filters: []
+        }
+    }, false);
 }
-
-//function buttonHandler() {
-//    var current = document.getElementsByClassName("btn-active");
-//    current[0].className = current[0].className.replace(" btn-active", "");
-//    this.className += " btn-active";
-//}
+function beforeToolbarRender(args) {
+    args.customToolbar.splice(6, 0, {
+        type: 'Separator'
+    });
+    args.customToolbar.splice(9, 0, {
+        type: 'Separator'
+    });
+}

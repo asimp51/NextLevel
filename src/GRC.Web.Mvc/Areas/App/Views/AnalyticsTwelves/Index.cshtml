@@ -1,6 +1,8 @@
 ﻿@using GRC.Authorization
 @using GRC.Web.Areas.App.Models.AnalyticsTwelves
 @using GRC.Web.Areas.App.Startup
+@using Syncfusion.EJ2.PivotView
+
 @model AnalyticsTwelvesViewModel
 @{
     ViewBag.CurrentPageName = AppPageNames.Common.AnalyticsTwelves;
@@ -10,9 +12,17 @@
 {
 
 
+    <script src="https://cdn.syncfusion.com/ej2/19.4.38/dist/ej2.min.js"></script>
 
     <script abp-src="/view-resources/Areas/App/Views/AnalyticsTwelves/Index.js" asp-append-version="true"></script>
 
+
+}
+
+@section Styles
+{
+
+    <link rel="stylesheet" href="https://cdn.syncfusion.com/ej2/19.4.38/bootstrap.css" />
 
 }
 
@@ -56,13 +66,13 @@
                                                 <th>@L("Title")</th>
                                                 <th>@L("Description")</th>
                                                 @*<th>@L("StartDate")</th>
-        <th>@L("EndDate")</th>
-        <th>@L("Period")</th>*@
+                                                    <th>@L("EndDate")</th>
+                                                    <th>@L("Period")</th>*@
                                                 <th>@L("Responsibility")</th>
                                                 <th>@L("OrganizationUnitDisplayName")</th>
                                                 <th>@L("Actions")</th>
                                                 @*<th>@L("HSESiteSiteName")</th>
-        <th>@L("AnalyticReportReportName")</th>*@
+                                                    <th>@L("AnalyticReportReportName")</th>*@
                                             </tr>
                                         </thead>
                                     </table>
