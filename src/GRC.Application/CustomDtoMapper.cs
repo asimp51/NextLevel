@@ -1,4 +1,6 @@
-﻿using GRC.Analytics.Dtos;
+﻿using GRC.WorkManagement.Dtos;
+using GRC.WorkManagement;
+using GRC.Analytics.Dtos;
 using GRC.Analytics;
 using GRC.Inpection.Dtos;
 using GRC.Inpection;
@@ -119,6 +121,14 @@ namespace GRC
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditTaskDependencyDto, TaskDependency>().ReverseMap();
+            configuration.CreateMap<TaskDependencyDto, TaskDependency>().ReverseMap();
+            configuration.CreateMap<CreateOrEditTodoAssigneeDto, TodoAssignee>().ReverseMap();
+            configuration.CreateMap<TodoAssigneeDto, TodoAssignee>().ReverseMap();
+            configuration.CreateMap<CreateOrEditProjectAssigneeDto, ProjectAssignee>().ReverseMap();
+            configuration.CreateMap<ProjectAssigneeDto, ProjectAssignee>().ReverseMap();
+            configuration.CreateMap<CreateOrEditProjectDto, Project>().ReverseMap();
+            configuration.CreateMap<ProjectDto, Project>().ReverseMap();
             configuration.CreateMap<CreateOrEditRiskControlDto, RiskControl>().ReverseMap();
             configuration.CreateMap<RiskControlDto, RiskControl>().ReverseMap();
             configuration.CreateMap<dynamic,HeatMapDto>().ReverseMap();

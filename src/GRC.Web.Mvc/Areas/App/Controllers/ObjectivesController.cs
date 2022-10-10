@@ -283,7 +283,12 @@ namespace GRC.Web.Areas.App.Controllers
 
 			return ViewComponent("AppComments", new { MasterRecordId = MasterRecordId, ModuleId = ModuleId });
 		}
-		
+		[HttpPost]
+		public async Task<ViewComponentResult> UpdateTodoVC(int? TaskId, int ModuleId)
+		{
+
+			return ViewComponent("AppTodo", new { TaskId = TaskId, ModuleId= ModuleId });
+		}
 
 		//[HttpPost]
 		//public async Task<ActionResult> ByObjectiveDepartmentCount()

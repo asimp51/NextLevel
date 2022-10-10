@@ -9,10 +9,10 @@ namespace GRC.OrganizationContext.Dtos
     public class CreateOrEditInterestedPartyDto : EntityDto<int?>
     {
 
-		[Required]
 		public string InterestedPartyName { get; set; }
-
+        public List<InterestedPartyDto> InterestedPartyList { get; set; }
         public List<InterestedPartyIssueDto> InterestedPartyIssueList { get; set; }
+
         public virtual long? OrganizationUnitId { get; set; }
 
     }

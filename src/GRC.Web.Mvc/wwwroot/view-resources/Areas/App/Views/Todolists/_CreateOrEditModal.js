@@ -61,19 +61,19 @@
                 debugger;
                 var profileId;
                 if (state.id == 1) {
-                     profileId = '<span style="background: rgb(198, 217, 255); color: rgb(32, 68, 141);">🆕 ' + state.text + '</span>'
+                     profileId = '<span>🆕 ' + state.text + '</span>'
 
                 }
                 else if (state.id == 2) {
-                    profileId = '<span style="background: rgb(251, 240, 209); color: rgb(130, 96, 18);">🏃‍ ' + state.text + '</span>'
+                    profileId = '<span>🏃‍ ' + state.text + '</span>'
 
                 }
                 else if (state.id == 3) {
-                    profileId = '<span style="background: #d36969; color: rgb(35, 109, 56);">🚩 ' + state.text + '</span>'
+                    profileId = '<span>🚩 ' + state.text + '</span>'
 
                 }
-                else {
-                    profileId = '<span style="background: rgb(169, 255, 193); color: rgb(35, 109, 56);">✅  ' + state.text + '</span>'
+                else if (state.id == 4) {
+                    profileId = '<span>✅  ' + state.text + '</span>'
 
                 }
                 
@@ -98,17 +98,22 @@
                 debugger;
                 var profileId;
                 if (state.id == 1) {
-                    profileId = '<span style="background: rgb(169, 255, 193); color: rgb(35, 109, 56);"> ' + state.text + '</span>'
+                    profileId = '<span><i style="color: rgb(216, 216, 216)" class="fas fa-flag mr-1"></i> ' + state.text + '</span>'
 
                 }
                 else if (state.id == 2) {
-                    profileId = '<span style="background: rgb(198, 217, 255); color: rgb(32, 68, 141);"> ' + state.text + '</span>'
+                    profileId = '<span> <i style="color: rgb(111, 221, 255)" class="fas fa-flag mr-1"></i>' + state.text + '</span>'
 
                 }
-                else  {
-                    profileId = '<span style="background: rgb(251, 240, 209); color: rgb(130, 96, 18);"> ' + state.text + '</span>'
+                else if (state.id == 3) {
+                    profileId = '<span> <i style="color: rgb(255, 204, 0)" class="fas fa-flag mr-1"></i>' + state.text + '</span>'
 
                 }
+                else if (state.id == 4) {
+                    profileId = '<span> <i style="color: rgb(245, 0, 0)" class="fas fa-flag mr-1"></i>' + state.text + '</span>'
+
+                }
+               
                
 
                 var $state = $(
@@ -127,8 +132,22 @@
         $(document).on("click", ".addKR", function (e) {
             debugger;
             e.stopImmediatePropagation();
+            var ModuleId = $('#ModuleId').val();
+            var Id = this.id;
+            _todolistsService.createOrEdit({
+                ParentId: this.id,
+                MasterRecordId: this.id,
+                ModuleId: $('#ModuleId').val(),
+                Title: $('#Title').val(),
+                Status: 1
+            }).done(function () {
+                abp.notify.info(app.localize('SavedSuccessfully'));
+                abp.event.trigger('app.UpdateTodoTVC', { TaskId: Id, ModuleId: ModuleId});
 
-            _createOrEditModal.open({ ParentId: this.id, MasterRecordId: this.id, ModuleId: 10 });
+
+            }).always(function () {
+            });
+        //    _createOrEditModal.open({ ParentId: this.id, MasterRecordId: this.id, ModuleId: 10 });
         });
 
 
@@ -152,7 +171,34 @@
             _$todolistInformationForm.find('input[name=userName]').val('');
             _$todolistInformationForm.find('input[name=assignedTo]').val('');
         });
+        abp.event.on('app.UpdateTodoTVC', function (data) {
+            UpdateTodoTVC(data);
+        });
 
+        function UpdateTodoTVC(data) {
+            debugger;
+            abp.ui.setBusy();
+
+            $.ajax({
+                type: "POST",
+                url: abp.appPath + 'App/Objectives/UpdateTodoVC',
+                dataType: "html",
+                // contentType: "application/json; charset=utf-8",
+                data: { TaskId: data.TaskId, ModuleId: 2 },
+                success: function (data) {
+                    debugger;
+                    $("#taskManagement").html("");
+                    $("#taskManagement").html(data);
+                    abp.ui.clearBusy();
+
+                },
+                error: function (data) {
+                    abp.ui.clearBusy();
+
+                },
+            });
+
+        }
         //$(document).on("change", '#consent', function () {
         //    if (this.checked) {
         //        if (!_$todolistInformationForm.valid()) {
@@ -194,7 +240,7 @@
             }
 
             var todolist = _$todolistInformationForm.serializeFormToObject();
-
+            var ModuleId = $('#ModuleId').val();
             _modalManager.setBusy(true);
             _todolistsService.createOrEdit(
                 todolist
@@ -204,9 +250,9 @@
                 debugger;
                 abp.event.trigger('app.UpdateKanbanBoard');
                 abp.event.trigger('app.createOrEditTodoModalSaved');
-                abp.event.trigger('app.UpdateTodoVC', { TaskId: $('#Id').val(), ModuleId: $('#ModuleId').val() }); 
+                abp.event.trigger('app.UpdateTodoVC', { TaskId: $('#Id').val(), ModuleId: ModuleId });
                 if ($('#ModuleId').val()!="10")
-                abp.event.trigger('app.UpdateTodoVC', { TaskId: $('#keyresultId').val(), ModuleId: 2});
+                    abp.event.trigger('app.UpdateTodoVC', { TaskId: $('#keyresultId').val(), ModuleId: ModuleId});
                 abp.event.trigger('app.createOrEditTodolist' + $('#hazardId').val());
 
 

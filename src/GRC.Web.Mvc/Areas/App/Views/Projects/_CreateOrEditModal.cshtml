@@ -1,0 +1,61 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.Projects
+@model CreateOrEditProjectModalViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditProject")) : L("CreateNewProject")))
+
+<div class="modal-body">
+        <div id="ProjectInformationsTab">
+            <form name="ProjectInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.Project.Id" />
+                }
+
+				
+
+				
+								<div class="form-group">
+									<label for="Project_Name">@L("Name")</label>
+									<input class="form-control" id="Project_Name" value="@Model.Project.Name" type="text" name="name"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="Project_Description">@L("Description")</label>
+									<input class="form-control" id="Project_Description" value="@Model.Project.Description" type="text" name="description"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="Project_AccessType">@L("AccessType")</label>
+									<input class="form-control m-input" id="Project_AccessType" value="@Model.Project.AccessType?.ToString(CultureInfo.InvariantCulture)" type="number" name="accessType"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="Project_Icon">@L("Icon")</label>
+									<input class="form-control" id="Project_Icon" value="@Model.Project.Icon" type="text" name="icon"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="Project_Color">@L("Color")</label>
+									<input class="form-control" id="Project_Color" value="@Model.Project.Color" type="text" name="color"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="Project_Startdate">@L("Startdate")</label>
+									<input class="form-control m-input date-picker" id="Project_Startdate" type="text" name="startdate" value="@Model.Project.Startdate"/>
+								</div>
+					
+								<div class="form-group">
+									<label for="Project_Enddate">@L("Enddate")</label>
+									<input class="form-control m-input date-picker" id="Project_Enddate" type="text" name="enddate" value="@Model.Project.Enddate"/>
+								</div>
+					
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

@@ -2,15 +2,17 @@
 
 using Abp.Extensions;
 using System.Collections.Generic;
+using GRC.RiskManagement.Dtos;
 
 namespace GRC.Web.Areas.App.Models.ContextOfOrganizations
 {
     public class CreateOrEditContextOfOrganizationViewModel
     {
        public List<CreateOrEditContextOfOrganizationDto> ContextOfOrganization { get; set; }
+        public List<RiskOrganizationUnitLookupTableDto> ContextOrganizationUnitList { get; set; }
 
-	   
-       
-	 //  public bool IsEditMode => ContextOfOrganization.Id.HasValue;
+
+
+        //  public bool IsEditMode => ContextOfOrganization.Id.HasValue;
     }
 }

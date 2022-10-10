@@ -619,6 +619,8 @@
         paging: true,
         serverSide: true,
         processing: true,
+        bFilter: false,
+
         listAction: {
             ajaxFunction: _interestedPartiesService.getAll,
             inputFilter: function () {
@@ -631,14 +633,14 @@
         columnDefs: [
             {
                 width: 120,
-                targets: 0,
+                targets: 1,
                 data: null,
                 orderable: false,
                 autoWidth: false,
                 defaultContent: '',
                 rowAction: {
-                    cssClass: 'btn btn-brand dropdown-toggle',
-                    text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
+                    cssClass: '',
+                    text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
                     items: [
                         {
                             text: app.localize('View'),
@@ -667,7 +669,7 @@
                 }
             },
             {
-                targets: 1,
+                targets: 0,
                 data: "interestedParty.interestedPartyName",
                 name: "interestedPartyName"
             }

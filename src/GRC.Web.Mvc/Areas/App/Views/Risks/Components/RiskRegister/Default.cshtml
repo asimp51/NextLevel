@@ -210,7 +210,10 @@ else if (IsList)
         <thead>
             <tr>
                 <th><input name="select_all" type="checkbox"></th>
+                <th>@L("RiskCode")</th>
+
                 <th>@L("Title")</th>
+                <th>@L("RiskType")</th>
 
                 <th>@L("OrganizationUnitDisplayName")</th>
                 <th>@L("CreationTime")</th>
@@ -224,7 +227,7 @@ else if (IsList)
 
 else
 {
-    <button style="float:left" id="Exportxcel" class="btn btn-primary blue"><i class="fa fa-print"></i> @L("ExportToExcel")</button>
+    <button style="float:left" id="Exportxcel" class="btn btn-sm btn-primary blue mb-3"><i class="fa fa-print"></i> @L("ExportToExcel")</button>
     @*<div id="tableContainer"></div>*@
 
     <div>@Html.Raw(table)</div>

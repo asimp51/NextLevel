@@ -1,0 +1,35 @@
+﻿
+
+
+<div id="flipbook">
+    <div class="hard">Context Of organization</div>
+    @foreach (var itm in ViewBag.Issue)
+    {
+        if (itm.IssueTypeId == 1)
+        {
+            <div class="hard"> Internal Context </div>
+            <div>
+                <ul>
+                    @foreach (var itm1 in itm.ContextImpactList)
+                    {
+                        <li>@itm1.PositiveImapct</li>
+                    }
+                </ul>
+            </div>
+        }
+        else
+        {
+            <div class="hard"> External Context </div>
+            <div>
+                <ul>
+                    @foreach (var itm1 in itm.ContextImpactList)
+                    {
+                        <li>@itm1.PositiveImapct</li>
+                    }
+                </ul>
+            </div>
+        }
+
+    }
+
+</div>

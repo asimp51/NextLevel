@@ -54,7 +54,7 @@ namespace GRC.Status
         ManagementReview = 1,
         Objective = 2,
         KeyResult = 3,
-        Improvement = 4,
+        Project = 4,
         Document = 6,
         Checklist = 5,
         Incident = 7,

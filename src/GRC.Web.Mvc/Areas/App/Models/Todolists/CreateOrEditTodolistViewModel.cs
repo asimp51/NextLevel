@@ -35,6 +35,7 @@ namespace GRC.Web.Areas.App.Models.Todolists
 		new SelectListItem { Value = "1", Text = "Low" },
 		new SelectListItem { Value = "2", Text = "Medium" },
 		new SelectListItem { Value = "3", Text = "High" },
+				new SelectListItem { Value = "4", Text = "Urgent" },
 
 
 

@@ -6,6 +6,26 @@
     /// </summary>
     public static class AppPermissions
     {
+        public const string Pages_TaskDependencies = "Pages.TaskDependencies";
+        public const string Pages_TaskDependencies_Create = "Pages.TaskDependencies.Create";
+        public const string Pages_TaskDependencies_Edit = "Pages.TaskDependencies.Edit";
+        public const string Pages_TaskDependencies_Delete = "Pages.TaskDependencies.Delete";
+
+        public const string Pages_TodoAssignees = "Pages.TodoAssignees";
+        public const string Pages_TodoAssignees_Create = "Pages.TodoAssignees.Create";
+        public const string Pages_TodoAssignees_Edit = "Pages.TodoAssignees.Edit";
+        public const string Pages_TodoAssignees_Delete = "Pages.TodoAssignees.Delete";
+
+        public const string Pages_ProjectAssignees = "Pages.ProjectAssignees";
+        public const string Pages_ProjectAssignees_Create = "Pages.ProjectAssignees.Create";
+        public const string Pages_ProjectAssignees_Edit = "Pages.ProjectAssignees.Edit";
+        public const string Pages_ProjectAssignees_Delete = "Pages.ProjectAssignees.Delete";
+
+        public const string Pages_Projects = "Pages.Projects";
+        public const string Pages_Projects_Create = "Pages.Projects.Create";
+        public const string Pages_Projects_Edit = "Pages.Projects.Edit";
+        public const string Pages_Projects_Delete = "Pages.Projects.Delete";
+
         public const string Pages_RiskControls = "Pages.RiskControls";
         public const string Pages_RiskControls_Create = "Pages.RiskControls.Create";
         public const string Pages_RiskControls_Edit = "Pages.RiskControls.Edit";

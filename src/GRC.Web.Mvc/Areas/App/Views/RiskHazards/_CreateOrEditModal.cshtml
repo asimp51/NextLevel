@@ -278,7 +278,7 @@
                                                                                                             </span>
                                                                                                         </div>
                                                                                                         <textarea rows="1" class="form-control border-right-0 bg-transparent pr-0" id="RiskHazard_Description" type="text" name="description"></textarea>
-                                                                                                        <div class="input-group-append" id=" " data-repeater-delete="">
+                                                                                                        <div class="input-group-append" id="" data-repeater-delete="">
                                                                                                             <span class="input-group-text bg-transparent border-left-0">
                                                                                                                 <i class="fal fa-trash"></i>
                                                                                                             </span>
@@ -1052,7 +1052,7 @@
                                             },
 
                                             hide: function (deleteElement) {
-
+                                                debugger;
                                                 var params = @itm.Id;
                                                 var id = $(this).find(".input-group-append")[0].id;
                                                 if (id != "") {
@@ -1115,7 +1115,7 @@
                                                         }
                                                     }
                                                 }
-                                                deleteElement();
+                                               deleteElement();
 
                                                 var ctlrscore = 0;
                                                 var Totalctlrscore = 0;
@@ -1135,7 +1135,13 @@
                                                     }
 
                                                 }
-                                                Totalctlrscore = parseInt((ctlrscore / rVal));
+                                                if (ctlrscore != 0) {
+                                                    Totalctlrscore = parseInt((ctlrscore / rVal));
+                                                }
+                                                else {
+                                                    Totalctlrscore = 0;
+
+                                                }
                                                 $("#CT" + dataId).text(Totalctlrscore + "%");
                                             }
                                         });

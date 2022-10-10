@@ -7,7 +7,7 @@ using Abp.Domain.Entities;
 namespace GRC.MRM
 {
 	[Table("TodoStatuses")]
-    public class TodoStatus : AuditedEntity , IMayHaveTenant
+    public class TodoStatus : FullAuditedEntity, IMayHaveTenant
     {
 			public int? TenantId { get; set; }
 			
@@ -17,7 +17,8 @@ namespace GRC.MRM
 		public virtual string Color { get; set; }
 		
 		public virtual string Icon { get; set; }
-		
+		public virtual int SerialNo { get; set; }
 
-    }
+
+	}
 }

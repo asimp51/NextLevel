@@ -30,6 +30,34 @@ namespace GRC.Authorization
 
             var pages = context.GetPermissionOrNull(AppPermissions.Pages) ?? context.CreatePermission(AppPermissions.Pages, L("Pages"));
 
+            var taskDependencies = pages.CreateChildPermission(AppPermissions.Pages_TaskDependencies, L("TaskDependencies"));
+            taskDependencies.CreateChildPermission(AppPermissions.Pages_TaskDependencies_Create, L("CreateNewTaskDependency"));
+            taskDependencies.CreateChildPermission(AppPermissions.Pages_TaskDependencies_Edit, L("EditTaskDependency"));
+            taskDependencies.CreateChildPermission(AppPermissions.Pages_TaskDependencies_Delete, L("DeleteTaskDependency"));
+
+
+
+            var todoAssignees = pages.CreateChildPermission(AppPermissions.Pages_TodoAssignees, L("TodoAssignees"));
+            todoAssignees.CreateChildPermission(AppPermissions.Pages_TodoAssignees_Create, L("CreateNewTodoAssignee"));
+            todoAssignees.CreateChildPermission(AppPermissions.Pages_TodoAssignees_Edit, L("EditTodoAssignee"));
+            todoAssignees.CreateChildPermission(AppPermissions.Pages_TodoAssignees_Delete, L("DeleteTodoAssignee"));
+
+
+
+            var projectAssignees = pages.CreateChildPermission(AppPermissions.Pages_ProjectAssignees, L("ProjectAssignees"));
+            projectAssignees.CreateChildPermission(AppPermissions.Pages_ProjectAssignees_Create, L("CreateNewProjectAssignee"));
+            projectAssignees.CreateChildPermission(AppPermissions.Pages_ProjectAssignees_Edit, L("EditProjectAssignee"));
+            projectAssignees.CreateChildPermission(AppPermissions.Pages_ProjectAssignees_Delete, L("DeleteProjectAssignee"));
+
+
+
+            var projects = pages.CreateChildPermission(AppPermissions.Pages_Projects, L("Projects"));
+            projects.CreateChildPermission(AppPermissions.Pages_Projects_Create, L("CreateNewProject"));
+            projects.CreateChildPermission(AppPermissions.Pages_Projects_Edit, L("EditProject"));
+            projects.CreateChildPermission(AppPermissions.Pages_Projects_Delete, L("DeleteProject"));
+
+
+
             var riskControls = pages.CreateChildPermission(AppPermissions.Pages_RiskControls, L("RiskControls"));
             riskControls.CreateChildPermission(AppPermissions.Pages_RiskControls_Create, L("CreateNewRiskControl"));
             riskControls.CreateChildPermission(AppPermissions.Pages_RiskControls_Edit, L("EditRiskControl"));

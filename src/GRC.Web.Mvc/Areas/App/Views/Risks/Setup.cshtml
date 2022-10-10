@@ -7,13 +7,18 @@
 @{
     ViewBag.CurrentPageName = AppPageNames.Common.RisksSetup;
 }
+
 @section Scripts
 {
-
     <script abp-src="/view-resources/Areas/App/Views/Risks/Setup.js" asp-append-version="true"></script>
-
+    <script src="/lib/ion.rangeSlider/js/ion.rangeSlider.js" asp-append-version="true"></script>
+    <script src="https://code.jquery.com/ui/1.13.1/jquery-ui.js"></script>
 }
-
+@section Styles
+{
+    <link rel="stylesheet" href="/lib/ion.rangeSlider/css/ion.rangeSlider.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.1/themes/base/jquery-ui.css">
+}
 <div class="subheader">
     <h1 class="subheader-title">
         <i class="subheader-icon fal fa-wrench"></i>@L("Setup") @*<span class="fw-300">@L("ItStartsWithUs")</span>*@
@@ -27,7 +32,7 @@
         <ul class="nav nav-tabs mt-3" role="tablist">
             <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#tab_direction-1" role="tab" aria-selected="true">@L("RiskTypes")</a></li>
             <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-2" role="tab" aria-selected="false">@L("RiskImpacts")</a></li>
-            @*<li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-3" role="tab" aria-selected="false">Time</a></li>*@
+            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-3" role="tab" aria-selected="false">@L("RiskMatrix")</a></li>
         </ul>
         <div class="tab-content p-3">
             <div class="tab-pane fade active show" id="tab_direction-1" role="tabpanel">
@@ -36,37 +41,37 @@
                     <div class="panel-container show">
                         <div class="panel-content">
                             @*<div class="form-group row">
-                                <div class="col-md-4">
-                                    <div class="input-group">
-                                        <input type="text" id="DocumentTypesTableFilter" class="form-control m-input" placeholder="@L("SearchWithThreeDot")" value="@Model.FilterText">
-                                        <div class="input-group-btn">
-                                            <button id="GetDocumentTypesButton" class="btn btn-default btn-primary" type="submit">
-                                                <i class="fa fa-search"></i>
-                                            </button>
+                                    <div class="col-md-4">
+                                        <div class="input-group">
+                                            <input type="text" id="DocumentTypesTableFilter" class="form-control m-input" placeholder="@L("SearchWithThreeDot")" value="@Model.FilterText">
+                                            <div class="input-group-btn">
+                                                <button id="GetDocumentTypesButton" class="btn btn-default btn-primary" type="submit">
+                                                    <i class="fa fa-search"></i>
+                                                </button>
+                                            </div>
                                         </div>
                                     </div>
-                                </div>
 
-                            </div>*@
+                                </div>*@
                             <!-- datatable start -->
                             @*<div id="AdvacedAuditFiltersArea" style="display: none" class="row mb-4">
 
-                                <div class="col-md-3">
-                                    <div class="form-group">
-                                        <label for="DocumentTypeNameFilterId">@L("DocumentTypeName")</label>
-                                        <input type="text" class="form-control" name="documentTypeNameFilter" id="DocumentTypeNameFilterId">
+                                    <div class="col-md-3">
+                                        <div class="form-group">
+                                            <label for="DocumentTypeNameFilterId">@L("DocumentTypeName")</label>
+                                            <input type="text" class="form-control" name="documentTypeNameFilter" id="DocumentTypeNameFilterId">
+                                        </div>
                                     </div>
-                                </div>
-                            </div>*@
+                                </div>*@
                             @*<div class="row mb-4">
-                                <div class="col-lg-12">
-                                    <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
-                                    <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
-                                </div>
-                            </div>*@
+                                    <div class="col-lg-12">
+                                        <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+                                        <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+                                    </div>
+                                </div>*@
                             @if (IsGranted(AppPermissions.Pages_RiskTypes_Create))
                             {
-                                <button style="float:left" id="CreateNewRiskTypeButton" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewRiskType")</button>
+                                <button style="float:left" id="CreateNewRiskTypeButton" class="btn btn-sm btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewRiskType")</button>
                             }
                             <table id="RiskTypesTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">
                                 <thead>
@@ -91,38 +96,38 @@
                     <div class="panel-container show">
                         <div class="panel-content">
                             @*<div class="form-group row">
-            <div class="col-md-3">
-                <div class="input-group">
-                    <input type="text" id="DocumentCategoriesTableFilter" class="form-control m-input" placeholder="@L("SearchWithThreeDot")" value="@Model.FilterText">
-                    <div class="input-group-btn">
-                        <button id="GetDocumentCategoriesButton" class="btn btn-default btn-primary" type="submit">
-                            <i class="fa fa-search"></i>
-                        </button>
-                    </div>
-                </div>
-            </div>
+                                    <div class="col-md-3">
+                                        <div class="input-group">
+                                            <input type="text" id="DocumentCategoriesTableFilter" class="form-control m-input" placeholder="@L("SearchWithThreeDot")" value="@Model.FilterText">
+                                            <div class="input-group-btn">
+                                                <button id="GetDocumentCategoriesButton" class="btn btn-default btn-primary" type="submit">
+                                                    <i class="fa fa-search"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
 
-        </div>*@
+                                </div>*@
                             <!-- datatable start -->
                             @*<div id="AdvacedAuditFiltersArea" style="display: none" class="row mb-4">
 
 
-            <div class="col-md-3">
-                <div class="form-group">
-                    <label for="DocumentCategoryNameFilterId">@L("DocumentCategoryName")</label>
-                    <input type="text" class="form-control" name="documentCategoryNameFilter" id="DocumentCategoryNameFilterId">
-                </div>
-            </div>
-        </div>
-        <div class="row mb-4">
-            <div class="col-xl-12">
-                <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
-                <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
-            </div>
-        </div>*@
+                                    <div class="col-md-3">
+                                        <div class="form-group">
+                                            <label for="DocumentCategoryNameFilterId">@L("DocumentCategoryName")</label>
+                                            <input type="text" class="form-control" name="documentCategoryNameFilter" id="DocumentCategoryNameFilterId">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row mb-4">
+                                    <div class="col-xl-12">
+                                        <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+                                        <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+                                    </div>
+                                </div>*@
                             @if (IsGranted(AppPermissions.Pages_RiskImpacts_Create))
                             {
-                                <button style="float:left" id="CreateNewRiskImpactButton" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewRiskImpact")</button>
+                                <button style="float:left" id="CreateNewRiskImpactButton" class="btn btn-sm btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewRiskImpact")</button>
                             }
                             <table id="RiskImpactsTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">
                                 <thead>
@@ -141,9 +146,31 @@
                     </div>
                 </div>
             </div>
-            @*<div class="tab-pane fade" id="tab_direction-3" role="tabpanel">
-                    Etsy mixtape wayfarers, ethical wes anderson tofu before they sold out mcsweeney's organic lomo retro fanny pack lo-fi farm-to-table readymade. Messenger bag gentrify pitchfork tattooed craft beer, iphone skateboard locavore carles etsy salvia banksy hoodie helvetica. DIY synth PBR banksy irony. Leggings gentrify squid 8-bit cred pitchfork.
-                </div>*@
+            <div class="tab-pane fade" id="tab_direction-3" role="tabpanel">
+                <div class="panel-container show">
+                    <div class="panel-content">
+
+                        @if (IsGranted(AppPermissions.Pages_RiskMatrixes_Create))
+                        {
+                            <button style="float:left" href="\App\RiskMatrixes\CreateOrEdit" id="CreateNewRiskMatrixButton" class="btn btn-primary btn-sm  waves-effect waves-themed"><i class="fa fa-plus"></i> @L("CreateNewRiskMatrix")</button>
+                        }
+                        <table id="RiskMatrixesTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">
+                            <thead>
+                                <tr>
+                                    <th>@L("Name")</th>
+                                    <th>@L("CreatedBy")</th>
+                                    <th>@L("CreationTime")</th>
+                                    <th>@L("Actions")</th>
+                                    @*<th>@L("IsDefault")</th>*@
+                                </tr>
+                            </thead>
+                        </table>
+
+
+                        <!-- datatable end -->
+                    </div>
+                </div>
+            </div>
         </div>
 
 

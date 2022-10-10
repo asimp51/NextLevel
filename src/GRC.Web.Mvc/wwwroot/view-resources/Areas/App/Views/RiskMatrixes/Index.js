@@ -55,7 +55,7 @@
             columnDefs: [
                 {
                     //  width: 120,
-                    targets: 1,
+                    targets: 3,
                     data: null,
                     orderable: false,
                     autoWidth: false,
@@ -97,6 +97,36 @@
                     data: "riskMatrix.name",
                     name: "name"
                 },
+                {
+                    targets: 1,
+                    data: "userName",
+                    render: function (userName3, type, row, meta) {
+                        var $container = $("<span/>");
+                        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.riskMatrix.creatorUserId;
+
+                        if (profilePicture) {
+                            var $link = $("<a/>").attr("href", profilePicture).attr("target", "_blank");
+                            var $img = $("<img/>")
+                                .addClass("profile-image-sm rounded-circle")
+                                .attr("src", profilePicture);
+
+                            $link.append($img);
+                            $container.append($link);
+                        }
+
+                        $container.append(userName3);
+                        return $container[0].outerHTML;
+                    }
+                },
+                {
+                    targets: 2,
+                    data: "riskMatrix.creationTime",
+                    name: "creationTime",
+                    render: function (creationTime) {
+                        return moment(creationTime).format('L');
+                    }
+                },
+
                 //        {
                 //            targets: 2,
                 //            data: "riskMatrix.isDefault",

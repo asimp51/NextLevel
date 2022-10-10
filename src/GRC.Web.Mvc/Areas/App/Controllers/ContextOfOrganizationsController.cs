@@ -11,6 +11,8 @@ using Abp.Application.Services.Dto;
 using Abp.Extensions;
 using System.Collections.Generic;
 using Abp.Domain.Repositories;
+using Abp.Organizations;
+using System.Linq;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -19,24 +21,62 @@ namespace GRC.Web.Areas.App.Controllers
     public class ContextOfOrganizationsController : GRCControllerBase
     {
         private readonly IRepository<ContextOfOrganization> _contextOfOrganizationRepository;
+        private readonly IRepository<InterestedParty> _interestedPartyRepository;
+        private readonly IRepository<InterestedPartyIssue> _interestedPartyIssueRepository;
+        private readonly IRepository<OrganizationUnit, long> _lookup_organizationUnitRepository;
+        private readonly IRepository<ContextIssue> _contextIssueRepository;
+        private readonly IRepository<ContextImpact> _contextImpactRepository;
+        private readonly IContextIssuesAppService _contextIssuesAppService;
 
-        public ContextOfOrganizationsController(IRepository<ContextOfOrganization> contextOfOrganizationRepository)
+        public ContextOfOrganizationsController(IRepository<ContextImpact> contextImpactRepository,IRepository<ContextIssue> contextIssueRepository,IRepository<InterestedPartyIssue> interestedPartyIssueRepository,IRepository<InterestedParty> interestedPartyRepository,IContextIssuesAppService contextIssuesAppService,IRepository<OrganizationUnit, long> lookup_organizationUnitRepository,IRepository<ContextOfOrganization> contextOfOrganizationRepository)
         {
             _contextOfOrganizationRepository = contextOfOrganizationRepository;
+            _lookup_organizationUnitRepository = lookup_organizationUnitRepository;
+            _contextIssuesAppService = contextIssuesAppService;
+            _interestedPartyRepository = interestedPartyRepository;
+            _interestedPartyIssueRepository = interestedPartyIssueRepository;
+            _contextIssueRepository = contextIssueRepository;
+            _contextImpactRepository = contextImpactRepository;
         }
         [AbpMvcAuthorize(AppPermissions.Pages_ContextOfOrganizations_Create, AppPermissions.Pages_ContextOfOrganizations_Edit)]
-        public ActionResult Index()
+        public async Task<ActionResult> Index()
         {
+            
+            //         var ContextOfOrganization =ObjectMapper.Map<List<CreateOrEditContextOfOrganizationDto>>(_contextOfOrganizationRepository.GetAll());
 
-            var ContextOfOrganization =ObjectMapper.Map<List<CreateOrEditContextOfOrganizationDto>>(_contextOfOrganizationRepository.GetAll());
+            var viewModel = new CreateOrEditContextOfOrganizationViewModel()
+            {
+                //ContextOfOrganization = ContextOfOrganization,
+                ContextOrganizationUnitList = await _contextIssuesAppService.GetAllOrganizationUnitForTableDropdown(),
+            };
 
-			var viewModel = new CreateOrEditContextOfOrganizationViewModel()
-			{
-				ContextOfOrganization = ContextOfOrganization,
-			};
-
-			return View(viewModel);
+            return View(viewModel);
 		}
+        public async Task<PartialViewResult> ContextBook(int? id)
+        {
+            ViewBag.Issue = (from ci in  _contextIssueRepository.GetAll()
+                         where ci.OrganizationUnitId == id
+                         let Impact =(from cm in  _contextImpactRepository.GetAll() where cm.ContextIssueId==ci.Id select cm).ToList()
+                         select new CreateOrEditContextIssueDto
+                         { 
+                         IssueTypeId=ci.IssueTypeId,
+                         ContextImpactList= ObjectMapper.Map<List<ContextImpactDto>>(Impact)
+
+                         }).ToList();
+            ViewBag.Parties = (from ci in _interestedPartyRepository.GetAll()
+                           where ci.OrganizationUnitId == id
+
+                         let Impact = (from cm in _interestedPartyIssueRepository.GetAll() where cm.InterestedPartyId == ci.Id select cm).ToList()
+                           select new CreateOrEditInterestedPartyDto
+                         {
+                             InterestedPartyName = ci.InterestedPartyName,
+                             InterestedPartyIssueList = ObjectMapper.Map<List<InterestedPartyIssueDto>>(Impact)
+
+                         }).ToList();
+
+
+            return PartialView("_ContextBook");
+        }
 
         public ActionResult Setup()
         {

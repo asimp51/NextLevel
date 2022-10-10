@@ -1,5 +1,6 @@
 ﻿
 using System;
+using System.Collections.Generic;
 using Abp.Application.Services.Dto;
 
 namespace GRC.OrganizationContext.Dtos
@@ -8,6 +9,7 @@ namespace GRC.OrganizationContext.Dtos
     {
 		public string InterestedPartyName { get; set; }
 
+        public List<InterestedPartyIssueDto> InterestedPartyIssueList { get; set; }
 
 
     }

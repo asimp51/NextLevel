@@ -15,7 +15,8 @@ namespace GRC.MRM
 		public virtual string PriorityName { get; set; }
 		
 		public virtual string Color { get; set; }
-		
+		public virtual string Icon { get; set; }
 
-    }
+
+	}
 }

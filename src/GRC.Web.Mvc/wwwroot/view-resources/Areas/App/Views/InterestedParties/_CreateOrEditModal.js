@@ -102,30 +102,30 @@
             if (!_$interestedPartyInformationForm.valid()) {
                 return;
             }
-
+            InterestedPartyList=[];
             var interestedParty = _$interestedPartyInformationForm.serializeFormToObject();
-            for (i in contextIssue.Repeated) {
+            for (i in interestedParty.Repeated) {
                 var json = {};
-                json["Id"] = contextIssue.Repeated[i].id == "" ? 0 : contextIssue.Repeated[i].id || '';
-                json["IssueTypeId"] = contextIssue.Repeated[i].issueTypeId || '';
-                json["IssueCategoryId"] = '';
-                json["OrganizationUnitId"] = contextIssue.Repeated[i].OrganizationUnitId || '';
+                json["Id"] = interestedParty.Repeated[i].id == "" ? 0 : interestedParty.Repeated[i].id || '';
+                json["interestedPartyName"] = interestedParty.Repeated[i].interestedPartyName || '';
+                json["OrganizationUnitId"] = interestedParty.Repeated[i].OrganizationUnitId || '';
 
-                ContextIssueList.push(json);
-                ContextImpactList = [];
+                InterestedPartyList.push(json);
+                InterestedPartyIssueList = [];
 
-                for (j in contextIssue.Repeated[i].Repeated0) {
+                for (j in interestedParty.Repeated[i].Repeated0) {
                     var json1 = {};
-                    json1["Id"] = contextIssue.Repeated[i].Repeated0[j].impactid == "" ? 0 : contextIssue.Repeated[i].Repeated0[j].impactid || '';
-                    json1["PositiveImapct"] = contextIssue.Repeated[i].Repeated0[j].positiveImapct || '';
-                    json1["NegativeImpact"] = contextIssue.Repeated[i].Repeated0[j].negativeImpact || '';
+                    json1["Id"] = interestedParty.Repeated[i].Repeated0[j].impactid == "" ? 0 : interestedParty.Repeated[i].Repeated0[j].impactid || '';
+                    json1["needs"] = interestedParty.Repeated[i].Repeated0[j].needs || '';
+                    json1["opportunity"] = interestedParty.Repeated[i].Repeated0[j].opportunity || '';
+                    json1["risk"] = interestedParty.Repeated[i].Repeated0[j].risk || '';
 
-                    ContextImpactList.push(json1);
-                    ContextIssueList[i].ContextImpactList = ContextImpactList;
+                    InterestedPartyIssueList.push(json1);
+                    InterestedPartyList[i].InterestedPartyIssueList = InterestedPartyIssueList;
 
                 }
             }
-            contextIssue.ContextIssueList = ContextIssueList,
+            interestedParty.InterestedPartyList = InterestedPartyList,
 			 _modalManager.setBusy(true);
 			 _interestedPartiesService.createOrEdit(
 				interestedParty

@@ -7,7 +7,7 @@ using Abp.Domain.Entities;
 namespace GRC.MRM
 {
 	[Table("TodoPriorities")]
-    public class TodoPriority : Entity , IMayHaveTenant
+    public class TodoPriority : FullAuditedEntity, IMayHaveTenant
     {
 			public int? TenantId { get; set; }
 			

@@ -95,15 +95,25 @@
                             </div>
                             <div id="js_demo_accordion-@(itm.KeyResult.Id)a" class="collapse" data-parent="#js_demo_accordion-@(itm.KeyResult.Id)" style="">
                                 <div class="card-body">
-                                        <div class="panel-body">
-                                            
-                                            <div class="widget-body smart-form mt-4">
-                                                @await Component.InvokeAsync(typeof(AppTodoViewComponent), new { TaskId = @itm.KeyResult.Id, ModuleId=2 })
+                                    <div class="panel-body">
+                                        <div class="form-group">
+                                            @*<label class="form-label" for="drop-w-action-left">Button from right</label>*@
+                                            <div class="input-group">
+                                                <input type="text" class="form-control" aria-label="Text input with segmented dropdown button" id="Title">
+                                                <div class="input-group-append">
+                                                    <button id="@itm.KeyResult.Id" type="button" class="btn btn-default waves-effect waves-themed addKR">@L("AddSubTask")</button>
 
 
+                                                </div>
                                             </div>
+                                        </div>
+                                        <div class="widget-body smart-form mt-4">
+                                            @await Component.InvokeAsync(typeof(AppTodoViewComponent), new { TaskId = @itm.KeyResult.Id, ModuleId = 2 })
+
 
                                         </div>
+
+                                    </div>
                                 </div>
                             </div>
                         </div>

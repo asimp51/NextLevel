@@ -15,7 +15,9 @@ namespace GRC.MRM
 		public virtual string TaskName { get; set; }
 		
 		public virtual string Color { get; set; }
-		
+		public virtual string Icon { get; set; }
 
-    }
+		public virtual int SerialNo { get; set; }
+
+	}
 }

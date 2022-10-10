@@ -23,6 +23,8 @@ namespace GRC.EntityHistory
 
         public static readonly Type[] HostSideTrackedTypes =
         {
+            typeof(TaskDependency),
+            typeof(TodoAssignee),
             typeof(Risk),
             typeof(RiskHazard),
             typeof(DocumentManagement),
@@ -44,6 +46,8 @@ namespace GRC.EntityHistory
 
         public static readonly Type[] TenantSideTrackedTypes =
         {
+            typeof(TaskDependency),
+            typeof(TodoAssignee),
             typeof(Risk),
             typeof(RiskHazard),
             typeof(DocumentManagement),

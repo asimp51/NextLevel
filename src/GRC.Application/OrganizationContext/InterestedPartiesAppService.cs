@@ -101,13 +101,43 @@ namespace GRC.OrganizationContext
 		}
 		public async Task CreateOrEdit(CreateOrEditInterestedPartyDto input)
          {
-            if(input.Id == null){
-				await Create(input);
+			//         if(input.Id == null){
+			//	await Create(input);
+			//}
+			//else{
+			//	await Update(input);
+			//}
+
+			int clmId;
+
+			for (int i = 0; i < input.InterestedPartyList.Count; i++)
+			{
+				var InterestedPartyList = ObjectMapper.Map<InterestedParty>(input.InterestedPartyList[i]);
+
+
+				if (AbpSession.TenantId != null)
+				{
+					InterestedPartyList.TenantId = (int?)AbpSession.TenantId;
+				}
+
+
+				clmId = await _interestedPartyRepository.InsertOrUpdateAndGetIdAsync(InterestedPartyList);
+				for (int j = 0; j < input.InterestedPartyList[i].InterestedPartyIssueList.Count; j++)
+				{
+
+
+					var InterestedPartyIssueList = ObjectMapper.Map<InterestedPartyIssue>(input.InterestedPartyList[i].InterestedPartyIssueList[j]);
+					InterestedPartyIssueList.InterestedPartyId = clmId;
+					if (AbpSession.TenantId != null)
+					{
+						InterestedPartyIssueList.TenantId = (int?)AbpSession.TenantId;
+					}
+
+					await _interestedPartyIssueRepository.InsertOrUpdateAsync(InterestedPartyIssueList);
+
+				}
 			}
-			else{
-				await Update(input);
-			}
-         }
+		}
 
 		 [AbpAuthorize(AppPermissions.Pages_InterestedParties_Create)]
 		 protected virtual async Task Create(CreateOrEditInterestedPartyDto input)

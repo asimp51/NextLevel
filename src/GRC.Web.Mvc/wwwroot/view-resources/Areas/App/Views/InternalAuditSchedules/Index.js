@@ -210,7 +210,10 @@
 
                                     }
                                     else if (data.record.internalAuditPlanChecklist != null) {
-                                        window.location = "/App/InternalAuditPlans/InternalAuditPlanChecklist/?auditPlanId=" + id + "&checklistId=" + data.record.internalAuditPlanChecklist.checklistId + "&auditscheduleId=" + Sid;
+                                        if (data.record.internalAuditPlanChecklist.type == 1)
+                                            window.location = "/App/InternalAuditPlans/InternalAuditPlanChecklist/?auditPlanId=" + id + "&checklistId=" + data.record.internalAuditPlanChecklist.checklistId + "&auditscheduleId=" + Sid;
+                                        else
+                                            window.location = "/App/InternalAuditPlans/InternalAuditPlanChecklistByProcess/?auditPlanId=" + id + "&checklistId=" + data.record.internalAuditPlanChecklist.checklistId + "&auditscheduleId=" + Sid;
 
                                     }
 

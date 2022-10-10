@@ -172,7 +172,7 @@ namespace GRC.MRM
 					var user = await UserManager.GetUserByIdAsync(input.AssignedTo.Value);
 					await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), input.Title, NotificationSeverity.Info);
 				}
-				if (input.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Risk)
+				if (input.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Risk && input.ParentId==null)
 				{
 
 					var total = _riskMitigationRepository.GetAll().Where(c => c.RiskHazardId == input.MasterRecordId && c.Description.Equals(input.Title)).FirstOrDefault();

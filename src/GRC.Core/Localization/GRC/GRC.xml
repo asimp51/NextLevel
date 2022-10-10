@@ -1,6 +1,44 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="RiskControl">Risk control</text>
+  <texts>    <text name="TaskDependency">Task dependency</text>
+    <text name="GRC.MRM.TaskDependency">TaskDependency</text>
+    <text name="Offset">Offset</text>
+    <text name="TaskDependenciesHeaderInfo">Task dependencies header info</text>
+    <text name="CreateNewTaskDependency">Create new task dependency</text>
+    <text name="EditTaskDependency">Edit task dependency</text>
+    <text name="DeleteTaskDependency">Delete task dependency</text>
+    <text name="TaskDependencies">Task dependencies</text>
+    <text name="TodoAssignee">Todo assignee</text>
+    <text name="GRC.MRM.TodoAssignee">TodoAssignee</text>
+    <text name="TodoAssigneesHeaderInfo">Todo assignees header info</text>
+    <text name="CreateNewTodoAssignee">Create new todo assignee</text>
+    <text name="EditTodoAssignee">Edit todo assignee</text>
+    <text name="DeleteTodoAssignee">Delete todo assignee</text>
+    <text name="TodoAssignees">Todo assignees</text>
+    <text name="TodolistTitle">Todolist title</text>
+    <text name="PickTodolist">Pick todolist</text>
+    <text name="ProjectAssignee">Project assignee</text>
+    <text name="GRC.WorkManagement.ProjectAssignee">ProjectAssignee</text>
+    <text name="ProjectAssigneesHeaderInfo">Project assignees header info</text>
+    <text name="CreateNewProjectAssignee">Create new project assignee</text>
+    <text name="EditProjectAssignee">Edit project assignee</text>
+    <text name="DeleteProjectAssignee">Delete project assignee</text>
+    <text name="ProjectAssignees">Project assignees</text>
+    <text name="ProjectName">Project name</text>
+    <text name="PickProject">Pick project</text>
+    <text name="WorkManagement">Work management</text>
+    <text name="GRC.WorkManagement.Project">Project</text>
+    <text name="AccessType">Access type</text>
+    <text name="Startdate">Startdate</text>
+    <text name="Enddate">Enddate</text>
+    <text name="ProjectsHeaderInfo">Projects header info</text>
+    <text name="CreateNewProject">Create new space</text>
+    <text name="EditProject">Edit space</text>
+    <text name="DeleteProject">Delete space</text>
+    <text name="Projects">Work Management</text>
+    <text name="StartdateRange">Startdate range</text>
+    <text name="EnddateRange">Enddate range</text>
+    <text name="RiskControl">Risk control</text>
     <text name="GRC.RiskManagement.RiskControl">RiskControl</text>
     <text name="ControlLimit">Control limit</text>
     <text name="RiskControlsHeaderInfo">Risk controls header info</text>
@@ -18,13 +56,15 @@
     <text name="DeleteIncidentFile">Delete incident file</text>
     <text name="IncidentFiles">Incident files</text>
     <text name="AssessRisk">Assess Risk</text>
+    <text name="ThisChecklistisLinkedWithSomeAudit">This checklistis is linked with some audit. You cannot delete it.</text>
+    <text name="ThisRiskMatrixisLinkedWithSomeRisk">This risk matrix is linked with some risk. You cannot delete it.</text>
 
     <text name="GRC.RiskManagement.RiskMatrix">RiskMatrix</text>
     <text name="IsDefault">Default</text>
     <text name="Sendforcommunication">Send for communication</text>
 
     <text name="RiskMatrixesHeaderInfo">Risk matrixes header info</text>
-    <text name="CreateNewRiskMatrix">Create new risk matrics</text>
+    <text name="CreateNewRiskMatrix">Create new risk matrix</text>
     <text name="EditRiskMatrix">Edit risk matrics</text>
     <text name="DeleteRiskMatrix">Delete risk matrics</text>
     <text name="RiskMatrixes">Risk matrices</text>
@@ -2525,7 +2565,7 @@
     <text name="GRC.DocumentControl.DocumentManagement">DocumentManagement</text>
     <text name="DocumentTypeId">Document Type</text>
     <text name="DocumentName">Document Name</text>
-    <text name="Document">CREATE DOCUMENT</text>
+    <text name="Document">Create Document</text>
 
     <text name="DocumentViewer">Document Viewer</text>
 

@@ -16,6 +16,8 @@ using Abp.Extensions;
 using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Abp.Domain.Uow;
+using GRC.Authorization.Users;
+using Abp.UI;
 
 namespace GRC.RiskManagement
 {
@@ -28,8 +30,10 @@ namespace GRC.RiskManagement
 		private readonly IRepository<Likelihood> _likelihoodRepository;
 		private readonly IRepository<Consequence> _consequenceRepository;
 		private readonly IRepository<LegendKey> _legendKeyRepository;
+		private readonly IRepository<User, long> _lookup_userRepository;
+		private readonly IRepository<Risk> _riskRepository;
 
-		public RiskMatrixesAppService(IRepository<LegendKey> legendKeyRepository, IRepository<Consequence> consequenceRepository, IRepository<Likelihood> likelihoodRepository,IUnitOfWorkManager unitOfWorkManager,IRepository<RiskMatrix> riskMatrixRepository, IRiskMatrixesExcelExporter riskMatrixesExcelExporter ) 
+		public RiskMatrixesAppService(IRepository<Risk> riskRepository,IRepository<User, long> lookup_userRepository,IRepository<LegendKey> legendKeyRepository, IRepository<Consequence> consequenceRepository, IRepository<Likelihood> likelihoodRepository,IUnitOfWorkManager unitOfWorkManager,IRepository<RiskMatrix> riskMatrixRepository, IRiskMatrixesExcelExporter riskMatrixesExcelExporter ) 
 		  {
 			_riskMatrixRepository = riskMatrixRepository;
 			_riskMatrixesExcelExporter = riskMatrixesExcelExporter;
@@ -37,7 +41,8 @@ namespace GRC.RiskManagement
 			_likelihoodRepository = likelihoodRepository;
 			_consequenceRepository = consequenceRepository;
 			_legendKeyRepository = legendKeyRepository;
-
+			_lookup_userRepository = lookup_userRepository;
+			_riskRepository = riskRepository;
 		}
 
 		 public async Task<PagedResultDto<GetRiskMatrixForViewDto>> GetAll(GetAllRiskMatrixesInput input)
@@ -76,14 +81,21 @@ namespace GRC.RiskManagement
                 .PageBy(input);
 
 			var riskMatrixes = from o in pagedAndFilteredRiskMatrixes
-                         select new GetRiskMatrixForViewDto() {
+							   join o7 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o7.Id into j7
+							   from s7 in j7.DefaultIfEmpty()
+							   select new GetRiskMatrixForViewDto() {
 							RiskMatrix = new RiskMatrixDto
 							{
                                 Name = o.Name,
                                 IsDefault = o.IsDefault,
-                                Id = o.Id
-							}
-						};
+                                Id = o.Id,
+								CreationTime=o.CreationTime,
+								CreatorUserId=o.CreatorUserId
+							},
+
+							UserName= s7 == null || s7.FullName == null ? "" : s7.FullName.ToString(),
+
+							   };
 
             var totalCount = await filteredRiskMatrixes.CountAsync();
 
@@ -251,7 +263,13 @@ namespace GRC.RiskManagement
 		 [AbpAuthorize(AppPermissions.Pages_RiskMatrixes_Delete)]
          public async Task Delete(EntityDto input)
          {
-            await _riskMatrixRepository.DeleteAsync(input.Id);
+			var ACK = (from ck in _riskRepository.GetAll()
+					   where ck.RiskMatrixToolId == input.Id
+					   select ck).FirstOrDefault();
+			if (ACK == null)
+				await _riskMatrixRepository.DeleteAsync(input.Id);
+			else
+				throw new UserFriendlyException(L("ThisRiskMatrixisLinkedWithSomeRisk"));
          } 
 
 		public async Task<FileDto> GetRiskMatrixesToExcel(GetAllRiskMatrixesForExcelInput input)

@@ -1,4 +1,5 @@
-﻿using GRC.Analytics;
+﻿using GRC.WorkManagement;
+using GRC.Analytics;
 using GRC.Inpection;
 using GRC.HSE;
 using GRC.MOC;
@@ -62,6 +63,14 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<TaskDependency> TaskDependencies { get; set; }
+
+        public virtual DbSet<TodoAssignee> TodoAssignees { get; set; }
+
+        public virtual DbSet<ProjectAssignee> ProjectAssignees { get; set; }
+
+        public virtual DbSet<Project> Projects { get; set; }
+
         public virtual DbSet<RiskControl> RiskControls { get; set; }
 
 
@@ -734,7 +743,27 @@ namespace GRC.EntityFrameworkCore
 
            
            
-            modelBuilder.Entity<RiskControl>(r =>
+           
+           
+           
+           
+            modelBuilder.Entity<TaskDependency>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TodoAssignee>(t =>
+            {
+                t.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<ProjectAssignee>(p =>
+            {
+                p.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<Project>(p =>
+            {
+                p.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<RiskControl>(r =>
             {
                 r.HasIndex(e => new { e.TenantId });
             });

@@ -4,6 +4,7 @@
     {
 		public RiskMatrixDto RiskMatrix { get; set; }
 
+        public string UserName { get; set; }
 
     }
 }

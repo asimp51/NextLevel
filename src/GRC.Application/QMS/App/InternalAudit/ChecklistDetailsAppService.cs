@@ -17,6 +17,7 @@ using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
 using GRC.InternalAudit;
 using Abp.Domain.Uow;
+using Abp.UI;
 
 namespace GRC.QMS.App.InternalAudit
 {
@@ -31,8 +32,9 @@ namespace GRC.QMS.App.InternalAudit
 		private readonly IRepository<ChecklistQuestionOrganizationProcess> _checklistQuestionOrganizationProcessRepository;
 		private readonly IRepository<OrganizationProcess> _organizationProcessRepository;
 		private readonly IUnitOfWorkManager _unitOfWorkManager;
+		private readonly IRepository<InternalAuditPlanChecklist> _internalAuditPlanChecklistRepository;
 
-		public ChecklistDetailsAppService(IUnitOfWorkManager unitOfWorkManager,IRepository<OrganizationProcess> organizationProcessRepository,IRepository<ChecklistQuestionOrganizationProcess> checklistQuestionOrganizationProcessRepository, IRepository<ChecklistQuestion> checklistQuestionRepository, IRepository<ChecklistSubClause> checklistSubClauseRepository, IRepository<ChecklistMaster> checklistMasterRepository, IRepository<ChecklistDetail> checklistDetailRepository, IChecklistDetailsExcelExporter checklistDetailsExcelExporter ) 
+		public ChecklistDetailsAppService(IRepository<InternalAuditPlanChecklist> internalAuditPlanChecklistRepository,IUnitOfWorkManager unitOfWorkManager,IRepository<OrganizationProcess> organizationProcessRepository,IRepository<ChecklistQuestionOrganizationProcess> checklistQuestionOrganizationProcessRepository, IRepository<ChecklistQuestion> checklistQuestionRepository, IRepository<ChecklistSubClause> checklistSubClauseRepository, IRepository<ChecklistMaster> checklistMasterRepository, IRepository<ChecklistDetail> checklistDetailRepository, IChecklistDetailsExcelExporter checklistDetailsExcelExporter ) 
 		  {
 			_checklistDetailRepository = checklistDetailRepository;
 			_checklistDetailsExcelExporter = checklistDetailsExcelExporter;
@@ -42,6 +44,7 @@ namespace GRC.QMS.App.InternalAudit
 			_checklistQuestionOrganizationProcessRepository = checklistQuestionOrganizationProcessRepository;
 			_organizationProcessRepository = organizationProcessRepository;
 			_unitOfWorkManager = unitOfWorkManager;
+			_internalAuditPlanChecklistRepository = internalAuditPlanChecklistRepository;
 		}
 
 		 public async Task<PagedResultDto<GetChecklistDetailForViewDto>> GetAll(GetAllChecklistDetailsInput input)
@@ -238,8 +241,15 @@ namespace GRC.QMS.App.InternalAudit
 		 [AbpAuthorize(AppPermissions.Pages_ChecklistDetails_Delete)]
          public async Task Delete(EntityDto input)
          {
+			var ACK = (from ck in _internalAuditPlanChecklistRepository.GetAll()
+					   where ck.ChecklistId == input.Id
+					   select ck).FirstOrDefault();
+			if(ACK==null)
             await _checklistDetailRepository.DeleteAsync(input.Id);
-         } 
+			else
+             throw new UserFriendlyException(L("ThisChecklistisLinkedWithSomeAudit"));
+
+		}
 
 		public async Task<FileDto> GetChecklistDetailsToExcel(GetAllChecklistDetailsForExcelInput input)
          {

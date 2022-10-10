@@ -7,66 +7,96 @@
 
 @{
     ViewBag.CurrentPageName = AppPageNames.Common.ContextOfOrganizations;
+    int i = 1;
 }
 @section Scripts
 {
+    <script src="~/lib/turnjs4/lib/scissor.js" asp-append-version="true"></script>
+    <script src="~/lib/turnjs4/lib/turn.html4.js" asp-append-version="true"></script>
+    <script src="~/lib/turnjs4/lib/turn.js" asp-append-version="true"></script>
+    <script src="~/lib/turnjs4/lib/zoom.js" asp-append-version="true"></script>
     <script abp-src="/view-resources/Areas/App/Views/ContextOfOrganizations/Index.js" asp-append-version="true"></script>
+}
+@section Styles
+{
+    <link href="~/lib/turnjs4/samples/steve-jobs/css/steve-jobs-html4.css" />
+    <link href="~/lib/turnjs4/samples/steve-jobs/css/steve-jobs.css" />
+
 }
 
 
 <div class="subheader">
     <h1 class="subheader-title">
         <i class="subheader-icon fal fa-users-class"></i>@L("ContextOfOrganization")
-    <small>
-        @(Model.ContextOfOrganization.Count() > 0 ? (L("EditContextOfOrganization")) : L("CreateNewContextOfOrganization"))
-    </small>
+        <small>
+            @*@(Model.ContextOfOrganization.Count() > 0 ? (L("EditContextOfOrganization")) : L("CreateNewContextOfOrganization"))*@
+        </small>
     </h1>
-    @*<div class="subheader-block d-lg-flex align-items-center">
-            <div class="d-inline-flex flex-column justify-content-center mr-3">
-                <span class="fw-300 fs-xs d-block opacity-50">
-                    <small>EXPENSES</small>
-                </span>
-                <span class="fw-500 fs-xl d-block color-primary-500">
-                    $47,000
-                </span>
-            </div>
-            <span class="sparklines hidden-lg-down" sparktype="bar" sparkbarcolor="#886ab5" sparkheight="32px" sparkbarwidth="5px" values="3,4,3,6,7,3,3,6,2,6,4"><canvas width="85" height="32" style="display: inline-block; width: 85px; height: 32px; vertical-align: top;"></canvas></span>
-        </div>
-        <div class="subheader-block d-lg-flex align-items-center border-faded border-right-0 border-top-0 border-bottom-0 ml-3 pl-3">
-            <div class="d-inline-flex flex-column justify-content-center mr-3">
-                <span class="fw-300 fs-xs d-block opacity-50">
-                    <small>MY PROFITS</small>
-                </span>
-                <span class="fw-500 fs-xl d-block color-danger-500">
-                    $38,500
-                </span>
-            </div>
-            <span class="sparklines hidden-lg-down" sparktype="bar" sparkbarcolor="#fe6bb0" sparkheight="32px" sparkbarwidth="5px" values="1,4,3,6,5,3,9,6,5,9,7"><canvas width="85" height="32" style="display: inline-block; width: 85px; height: 32px; vertical-align: top;"></canvas></span>
-        </div>*@
-</div>
-<div class="row">
-    <div class="col-lg-12">
-        <div id="panel-1" class="panel">
-            <div class="panel-hdr">
-                <h2>
-                    @L("ContextOfOrganization") <span class="fw-300">@*<i>Table</i>*@</span>
-                </h2>
-               
-                <div class="panel-toolbar">
 
+</div>
+<div class="row border">
+    <div class="col-lg-12 mt-4 mb-4">
+        <div id="panel-1" class="">
+
+
+            <div class="row">
+                <div class="col-auto">
+                    <div class="nav flex-column nav-pills" id="v-pills-tab" role="tablist" aria-orientation="vertical">
+
+                        @foreach (var itm in Model.ContextOrganizationUnitList)
+                        {
+                            if (i == 1)
+                            {
+                                <a class="nav-link active" id="@itm.Id" data-toggle="pill" href="#v-pills-home@(itm.Id)" role="tab" aria-controls="v-pills-home" aria-selected="true">
+                                    @*<i class="fal fa-home"></i>*@
+                                    <span class="hidden-sm-down ml-1"> @itm.DisplayName</span>
+                                </a>
+                            }
+                            else
+                            {
+                                <a class="nav-link" id="@itm.Id" data-toggle="pill" href="#v-pills-home@(itm.Id)" role="tab" aria-controls="v-pills-home" aria-selected="true">
+                                    @*<i class="fal fa-home"></i>*@
+                                    <span class="hidden-sm-down ml-1"> @itm.DisplayName</span>
+                                </a>
+                            }
+                            i++;
+                        }
+
+
+                    </div>
                 </div>
-            </div>
-            <div class="panel-container show">
-                <div class="panel-content">
-                    <form name="ContextOfOrganizationInformationsForm" role="form" novalidate class="form-validation">
-                        
+                <div class="col">
+                    <div class="tab-content" id="v-pills-tabContent">
+                        @foreach (var itm in Model.ContextOrganizationUnitList)
+                        {
+                            if (i == 1)
+                            {
+                                <div class="tab-pane fade show active" id="v-pills-home@(itm.Id)" role="tabpanel" aria-labelledby="v-pills-home-tab">
+
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="tab-pane fade" id="v-pills-home@(itm.Id)" role="tabpanel" aria-labelledby="v-pills-home-tab">
+
+                                </div>
+
+                            }
+                            i++;
+                        }
+
+
+
+                    </div>
+                </div>
+                @*<form name="ContextOfOrganizationInformationsForm" role="form" novalidate class="form-validation">
+
                                 <div id="ContextOfOrganizationInformationsTab">
                                     <div class="repeater">
 
                                         @if (Model.ContextOfOrganization != null && Model.ContextOfOrganization.Count() > 0)
                                         {
                                             <div class="col-lg-12" data-repeater-list="Repeated">
-                                                @*<label class="col-lg-2 col-form-label text-right">Create Audit Plan Activity:</label>*@
 
                                                 @foreach (var itm in Model.ContextOfOrganization)
                                                 {
@@ -102,7 +132,6 @@
                                         else
                                         {
                                             <div class="col-lg-12" data-repeater-list="Repeated">
-                                                @*<label class="col-lg-2 col-form-label text-right">Create Audit Plan Activity:</label>*@
 
 
                                                 <div data-repeater-item="" class="col-lg-12">
@@ -148,15 +177,16 @@
                                     </div>
 
                                 </div>
-                           
 
-                    </form>
 
-                </div>
+                    </form>*@
+
+
             </div>
-        </div>
 
+        </div>
     </div>
+
 </div>
 
 

@@ -26,8 +26,11 @@ namespace GRC.MRM
 		public virtual string Title { get; set; }
 		
 		public virtual string Description { get; set; }
-		
-		public virtual DateTime? DueDate { get; set; }
+        public virtual DateTime? Startdate { get; set; }
+        public virtual DateTime? Completiondate { get; set; }
+        public virtual int? Duration { get; set; }
+
+        public virtual DateTime? DueDate { get; set; }
 		
 		public virtual int ModuleId { get; set; }
 

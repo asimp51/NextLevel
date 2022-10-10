@@ -152,7 +152,7 @@ namespace GRC.OrganizationContext
             //else{
             //	await Update(input);
             //}
-            int clmId = 0;
+            int clmId ;
 
             for (int i = 0; i < input.ContextIssueList.Count; i++)
             {

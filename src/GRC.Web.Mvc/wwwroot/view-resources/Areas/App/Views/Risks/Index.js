@@ -465,6 +465,13 @@
             $('#myTable').tableExport({
                 type: 'excel',
                 fileName: 'Risk Register',
+                type: 'excel',
+
+                mso: {
+                    fileFormat: 'xlsx',
+                    //   worksheetName: ['Table 1', 'Table 2', 'Table 3']
+                }
+
                 //htmlContent: true,
                 //rtl: false,//abp.localization.currentLanguage.name
                 //htmlHyperlink: 'content'
@@ -605,43 +612,59 @@
                                 },
                                 {
                                     targets: 1,
+                                    data: "risk.riskCode",
+                                    name: "riskCode"
+                                },
+                                {
+                                    targets: 2,
                                     data: "risk.title",
                                     name: "title"
                                 },
                                 //{
                                 //	targets: 2,
                                 //	 data: "risk.description",
-                                //	 name: "description"
-                                //},
-                                //{
-                                //	targets: 3,
-                                //	 data: "risk.riskType",
-                                //	 name: "riskType"
-                                //},
-                                //{
-                                //	targets: 4,
-                                //	 data: "risk.riskScope",
-                                //	 name: "riskScope"
-                                //},
-                                //{
-                                //	targets: 5,
-                                //	 data: "risk.dueDate",
-                                //	 name: "dueDate" ,
-                                //render: function (dueDate) {
-                                //	if (dueDate) {
-                                //		return moment(dueDate).format('L');
-                                //	}
-                                //	return "";
-                                //}
-
+                                //	 name: "description"   
                                 //},
                                 {
-                                    targets: 2,
+                                    targets: 3,
+                                    data: "risk.riskType",
+                                    name: "riskType",
+                                    render: (data, type, row, meta) => {
+                                        var Category = {
+                                            1:
+                                            {
+                                                'title': 'Oprational Risk',
+                                                'class': 'badge-warning'
+                                            },
+                                            2:
+                                            {
+                                                'title': 'Departmental Risk',
+                                                'class': 'badge-success'
+                                            },
+                                            3:
+                                            {
+                                                'title': 'Enterprise Risk',
+                                                'class': 'badge-warning'
+                                            },
+
+
+                                        };
+                                        if (typeof Category[data] === 'undefined') {
+                                            return data;
+                                        }
+                                        return '<span>' + Category[data].title + '</span>';
+
+
+                                    }
+
+                                },
+                                {
+                                    targets: 4,
                                     data: "organizationUnitDisplayName",
                                     name: "organizationUnitFk.displayName"
                                 },
                                 {
-                                    targets: 3,
+                                    targets: 5,
                                     data: "risk.creationTime",
                                     render: function (creationTime) {
                                         return moment(creationTime).format('L');
@@ -809,6 +832,8 @@
                     success: function (data) {
                         //debugger
                         abp.ui.clearBusy();
+                        $("#FullRegister").html("");
+                        $("#SelectedRegister").html("");
 
                         $("#nestable").html("");
                         $("#nestable").html(data);
@@ -852,6 +877,8 @@
                     success: function (data) {
                         //debugger
                         abp.ui.clearBusy();
+                        $("#FullRegister").html("");
+                        $("#SelectedRegister").html("");
 
                         $("#js_pill_border_icon-14").html("");
                         $("#js_pill_border_icon-14").html(data);
@@ -869,6 +896,11 @@
 
             }
 
+            if (target == "#js_pill_border_icon-11") {
+                $("#FullRegister").html("");
+                $("#SelectedRegister").html("");
+
+            }
 
         });
 
