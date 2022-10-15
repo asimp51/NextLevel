@@ -6,146 +6,7 @@
 
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditHSECategory")) : L("CreateNewHSECategory")))
 
-<style>
-     label {
-        position: relative;
-        cursor: pointer;
-    }
 
-         label input[type=checkbox] {
-            position: absolute;
-            opacity: 0;
-        }
-
-         label :checked ~ .icon-box {
-            box-shadow: inset -2px -2px 5px white, inset 3px 3px 5px rgba(0, 0, 0, 0.1);
-        }
-
-             label :checked ~ .icon-box .fa {
-                transform: scale(0.95);
-            }
-
-         label .icon-box {
-            width: 60px;
-            height: 60px;
-            background: #ebf5fc;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            box-shadow: -2px -2px 5px white, 3px 3px 5px rgba(0, 0, 0, 0.1);
-            border-radius: 10px;
-        }
-
-             label .icon-box .fa {
-                font-size: 30px;
-                color: #6a9bd8;
-            }
-
-    /* --------Social Icons-------- */
-    /* Color Variables */
-    /* Social Icon Mixin */
-    .social-icons {
-        display: flex;
-        position: absolute;
-        bottom: 25px;
-        right: 25px;
-    }
-
-    .social-icon {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        position: relative;
-        width: 40px;
-        height: 40px;
-        margin: 0 0.7rem;
-        border-radius: 50%;
-        cursor: pointer;
-        font-family: "Helvetica Neue", "Helvetica", "Arial", sans-serif;
-        font-size: 1.5rem;
-        text-decoration: none;
-        transition: all 0.15s ease;
-    }
-
-        .social-icon:hover {
-            color: #fff;
-        }
-
-            .social-icon:hover .tooltip {
-                visibility: visible;
-                opacity: 1;
-                transform: translate(-50%, -150%);
-            }
-
-        .social-icon:active {
-            box-shadow: 0px 1px 3px rgba(0, 0, 0, 0.5) inset;
-        }
-
-    .social-icon--twitter {
-        background: #2b97f1;
-        color: #fff;
-    }
-
-        .social-icon--twitter .tooltip {
-            background: #2b97f1;
-            color: currentColor;
-        }
-
-            .social-icon--twitter .tooltip:after {
-                border-top-color: #2b97f1;
-            }
-
-    .social-icon--codepen {
-        background: #000;
-        color: #fff;
-    }
-
-        .social-icon--codepen .tooltip {
-            background: #000;
-            color: currentColor;
-        }
-
-            .social-icon--codepen .tooltip:after {
-                border-top-color: #000;
-            }
-
-    .social-icon i {
-        position: relative;
-        top: 1px;
-    }
-
-    /* Tooltips */
-    .tooltip {
-        display: block;
-        position: absolute;
-        top: 0;
-        left: 50%;
-        padding: 0.4rem 0.6rem;
-        border-radius: 40px;
-        font-size: 0.4rem;
-        font-weight: bold;
-        opacity: 0;
-        pointer-events: none;
-        text-transform: uppercase;
-        transform: translate(-50%, -100%);
-        transition: all 0.3s ease;
-        z-index: 1;
-    }
-
-        .tooltip:after {
-            display: block;
-            position: absolute;
-            bottom: 1px;
-            left: 50%;
-            width: 0;
-            height: 0;
-            content: "";
-            border: solid;
-            border-width: 10px 10px 0 10px;
-            border-color: transparent;
-            transform: translate(-50%, 100%);
-        }
-</style>
 <div class="modal-body">
         <div id="HSECategoryInformationsTab">
             <form name="HSECategoryInformationsForm" role="form" novalidate class="form-validation">
@@ -196,24 +57,10 @@
                             <input class="form-control form-control-sm" id="HSECategory_Goal" value="@Model.HSECategory.Goal" type="number" name="goal" />
                         </div>
                     </div>
-                    @*<div class="col-md-3">
-                <div class="form-group">
-                    <label class="form-label" for="HSECategory_Name">@L("Impact")</label>
-                    @Html.DropDownList("impact", new SelectList(Model.Impact, "Value", "Text", (Model.IsEditMode ? Model.HSECategory.Impact.ToString() : "")), @L("SelectPlease"), new { @class = "form-control select2-multiple" })
-                </div>
-            </div>*@
+                  
 
 
 
-                    <div class="col-md-4 mt-5">
-                        @*<label>
-                    <input type="checkbox" name="">
-                    <div class="icon-box">
-                        <i class="fa fa-heart" aria-hidden="true"></i>
-                    </div>
-                </label>*@
-
-                    </div>
                 </div>
                 <div class="row mt-2">
                     <div class="col-md-3">
@@ -224,19 +71,16 @@
                     </div>
                 </div>
                 <div class="form-group mt-3">
-                    @*<label class="form-label" for="HSECategory_Fonticon">@L("ClickIcon")</label>*@
                     <button type="button" class="btn btn-outline-primary waves-effect waves-themed geticon">
                         <span class="fal fa-icons mr-1"></span>
                         @L("ClickIcon")
                     </button>
-                    @*<a href="javascript:void(0);" class="btn btn-dark btn-sm btn-icon waves-effect waves-themed geticon">
-                        <i class="fal fa-eject"></i>
-                    </a>*@
+                  
                     @if (!Model.IsEditMode)
                     {
                         <div class="col-4 col-sm-3 col-md-3 col-lg-2 col-xl-1 d-flex justify-content-center align-items-center mb-g">
                             <a href="#" class="rounded bg-white p-0 m-0 d-flex flex-column w-100 h-100 js-showcase-icon shadow-hover-2" data-toggle="modal" data-target="#iconModal" data-filter-tags="abacus">
-                                <div class="rounded-top color-fusion-300 w-100 bg-primary-300">
+                                <div class="rounded-top color-fusion-300 w-100">
                                     <div id="CIcon" class="rounded-top d-flex align-items-center justify-content-center w-100 pt-3 pb-3 pr-2 pl-2 fa-3x hover-bg">
                                     </div>
                                 </div>
@@ -248,7 +92,7 @@
                     {
                         <div class="col-4 col-sm-3 col-md-3 col-lg-2 col-xl-1 d-flex justify-content-center align-items-center mb-g">
                             <a href="#" class="rounded bg-white p-0 m-0 d-flex flex-column w-100 h-100 js-showcase-icon shadow-hover-2">
-                                <div class="rounded-top color-fusion-300 w-100 bg-primary-300">
+                                <div class="rounded-top color-fusion-300 w-100">
                                     <div id="CIcon" class="rounded-top d-flex align-items-center justify-content-center w-100 pt-3 pb-3 pr-2 pl-2 fa-3x hover-bg">
                                         <i class="@Model.HSECategory.Fonticon"></i>
                                     </div>
@@ -271,14 +115,7 @@
                     <label class="custom-control-label" for="HSECategory_Favorite">@L("AddToFavorite")</label>
                 </div>
 
-                @*<div class="m-checkbox-list">
-            <label class="form-label" for="HSECategory_IsShow" class="kt-checkbox">
-                <input id="HSECategory_IsShow" type="checkbox" name="isShow" value="true" @Html.Raw(Model.HSECategory.IsShow ? "checked=\"checked\"" : "") />
-                @L("IsShow")
-                <span></span>
-            </label>
-        </div>*@
-
+            
 
             </form>
         </div>

@@ -15,17 +15,20 @@ namespace GRC.WorkManagement.Dtos
 		
 		
 		public int? AccessType { get; set; }
-		
-		
+
+		public int? Type { get; set; }
+
 		public string Icon { get; set; }
-		
-		
+
+		public int? ParentId { get; set; }
+
 		public string Color { get; set; }
 		
 		
 		public DateTime? Startdate { get; set; }
-		
-		
+		public long[] AssigneesId { get; set; }
+
+
 		public DateTime? Enddate { get; set; }
 		
 		

@@ -45,7 +45,7 @@ namespace GRC.Organizations
         public async Task<ListResultDto<OrganizationUnitDto>> GetOrganizationUnits()
         {
             var organizationUnits = await _organizationUnitRepository.GetAllListAsync();
-
+            //this section need to fixed
             var organizationUnitMemberCounts = await _userRepository.GetAll()
                 .GroupBy(x => x.OrganizationUnitId)
                 .Select(groupedUsers => new

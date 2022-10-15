@@ -3,7 +3,7 @@
 
         var _$projectsTable = $('#ProjectsTable');
         var _projectsService = abp.services.app.projects;
-		
+
         $('.date-picker').datetimepicker({
             locale: abp.localization.currentLanguage.name,
             format: 'L'
@@ -15,136 +15,186 @@
             'delete': abp.auth.hasPermission('Pages.Projects.Delete')
         };
 
-         var _createOrEditModal = new app.ModalManager({
+        var _createOrEditModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/Projects/CreateOrEditModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Projects/_CreateOrEditModal.js',
             modalClass: 'CreateOrEditProjectModal'
-        });       
+        });
 
-		 var _viewProjectModal = new app.ModalManager({
+        var _workManagementModal = new app.FullScreenModalManager({
+            viewUrl: abp.appPath + 'App/Projects/WorkManagement',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Projects/_WorkManagementModal.js',
+            modalClass: 'WorkManagementModal'
+        });
+
+        var _viewProjectModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/Projects/ViewprojectModal',
             modalClass: 'ViewProjectModal'
         });
 
-		
-		
 
         var getDateFilter = function (element) {
             if (element.data("DateTimePicker").date() == null) {
                 return null;
             }
-            return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z"); 
+            return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
         }
 
         var dataTable = _$projectsTable.DataTable({
             paging: true,
             serverSide: true,
             processing: true,
+            bFilter: false,
+
             listAction: {
                 ajaxFunction: _projectsService.getAll,
                 inputFilter: function () {
                     return {
-					filter: $('#ProjectsTableFilter').val(),
-					nameFilter: $('#NameFilterId').val(),
-					descriptionFilter: $('#DescriptionFilterId').val(),
-					minAccessTypeFilter: $('#MinAccessTypeFilterId').val(),
-					maxAccessTypeFilter: $('#MaxAccessTypeFilterId').val(),
-					iconFilter: $('#IconFilterId').val(),
-					colorFilter: $('#ColorFilterId').val(),
-					minStartdateFilter:  getDateFilter($('#MinStartdateFilterId')),
-					maxStartdateFilter:  getDateFilter($('#MaxStartdateFilterId')),
-					minEnddateFilter:  getDateFilter($('#MinEnddateFilterId')),
-					maxEnddateFilter:  getDateFilter($('#MaxEnddateFilterId'))
+                        filter: $('#ProjectsTableFilter').val(),
+                        nameFilter: $('#NameFilterId').val(),
+                        descriptionFilter: $('#DescriptionFilterId').val(),
+                        minAccessTypeFilter: $('#MinAccessTypeFilterId').val(),
+                        maxAccessTypeFilter: $('#MaxAccessTypeFilterId').val(),
+                        iconFilter: $('#IconFilterId').val(),
+                        colorFilter: $('#ColorFilterId').val(),
+                        //minStartdateFilter: getDateFilter($('#MinStartdateFilterId')),
+                        //maxStartdateFilter: getDateFilter($('#MaxStartdateFilterId')),
+                        //minEnddateFilter: getDateFilter($('#MinEnddateFilterId')),
+                        //maxEnddateFilter: getDateFilter($('#MaxEnddateFilterId'))
                     };
                 }
             },
             columnDefs: [
                 {
-                    width: 120,
-                    targets: 0,
+                    //  width: 120,
+                    targets: 5,
                     data: null,
                     orderable: false,
                     autoWidth: false,
                     defaultContent: '',
                     rowAction: {
-                        cssClass: 'btn btn-brand dropdown-toggle',
-                        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
+                        cssClass: '',
+                        text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
                         items: [
-						{
-                                text: app.localize('View'),
+                            {
+                                text: app.localize('GoToSpace'),
+                                visible: function (full) {
+                                    var rev = full.record.assignees;
+                                    // const toNumbers = rev.map((i) => Number(i));
+                                    //if ((toNumbers.indexOf(abp.session.userId) > -1)) {
+                                    //    alert("hello")
+                                    //}
+                                    if (rev.findIndex(x => x.id === abp.session.userId) != -1 || full.record.project.creatorUserId == abp.session.userId) {
+                                        return true
+                                    }
+
+                                    else {
+                                        return false;
+                                    }
+
+                                },
                                 action: function (data) {
-                                    _viewProjectModal.open({ id: data.record.project.id });
+                                    _workManagementModal.open({ id: data.record.project.id });
                                 }
-                        },
-						{
-                            text: app.localize('Edit'),
-                            visible: function () {
-                                return _permissions.edit;
                             },
-                            action: function (data) {
-                            _createOrEditModal.open({ id: data.record.project.id });                                
-                            }
-                        }, 
-						{
-                            text: app.localize('Delete'),
-                            visible: function () {
-                                return _permissions.delete;
+                            {
+                                text: app.localize('Edit'),
+                                visible: function () {
+                                    return _permissions.edit;
+                                },
+                                action: function (data) {
+                                    _createOrEditModal.open({ id: data.record.project.id, type: 1 });
+                                }
                             },
-                            action: function (data) {
-                                deleteProject(data.record.project);
-                            }
-                        }]
+                            {
+                                text: app.localize('Delete'),
+                                visible: function () {
+                                    return _permissions.delete;
+                                },
+                                action: function (data) {
+                                    deleteProject(data.record.project);
+                                }
+                            }]
                     }
                 },
-					{
-						targets: 1,
-						 data: "project.name",
-						 name: "name"   
-					},
-					{
-						targets: 2,
-						 data: "project.description",
-						 name: "description"   
-					},
-					{
-						targets: 3,
-						 data: "project.accessType",
-						 name: "accessType"   
-					},
-					{
-						targets: 4,
-						 data: "project.icon",
-						 name: "icon"   
-					},
-					{
-						targets: 5,
-						 data: "project.color",
-						 name: "color"   
-					},
-					{
-						targets: 6,
-						 data: "project.startdate",
-						 name: "startdate" ,
-					render: function (startdate) {
-						if (startdate) {
-							return moment(startdate).format('L');
-						}
-						return "";
-					}
-			  
-					},
-					{
-						targets: 7,
-						 data: "project.enddate",
-						 name: "enddate" ,
-					render: function (enddate) {
-						if (enddate) {
-							return moment(enddate).format('L');
-						}
-						return "";
-					}
-			  
-					}
+                {
+                    targets: 0,
+                    data: "project.name",
+                    name: "name"
+                },
+                {
+                    targets: 1,
+                    data: "project.description",
+                    name: "description"
+                },
+                {
+                    targets: 2,
+                    data: "project.accessType",
+                    name: "accessType",
+                    render: (data, type, row, meta) => {
+                        var Type = {
+                            1:
+                            {
+                                'title': 'Private',
+                                'class': 'badge-warning'
+                            },
+                            2:
+                            {
+                                'title': 'Public',
+                                'class': 'badge-success'
+                            },
+
+
+                        };
+                        if (typeof Type[data] === 'undefined') {
+                            return data;
+                        }
+                        return '<span>' + Type[data].title + '</span>';
+
+
+                    }
+
+                },
+                {
+                    targets: 3,
+                    data: "assignees",
+                    name: "assignees",
+
+                    render: function (assignees, type, row, meta) {
+                        var html = "";
+                        if (assignees.length > 0) {
+                            for (i = 0; i < assignees.length; i++) {
+                                var profilePicture1 = "/Profile/GetProfilePictureByUser?userId=" + assignees[i].id;
+
+                                html += '<a href="#" class="btn-m-s"><img src = "' + profilePicture1 + '"}" class="profile-image-sm rounded-circle">  </a >';
+                            }
+                        }
+
+                        return html;
+                    }
+                },
+                {
+                    targets: 4,
+                    data: "project.icon",
+                    name: "icon",
+
+                    render: (data, type, row, meta) => {
+
+                        return ` <div class="col-4 col-sm-3 col-md-3 col-lg-2 col-xl-1 d-flex justify-content-center align-items-center">
+                            <a href="#" class="rounded  p-0 m-0 d-flex flex-column w-100 h-100 js-showcase-icon shadow-hover-2" >
+                                <div class="rounded-top color-fusion-300 w-100">
+                                    <div class="rounded-top d-flex align-items-center justify-content-center w-100 pr-2 pl-2 fa-2x hover-bg" style="color:${row.project.color}">
+                                        <i class='${data}'></i>
+                                    </div>
+                                </div>
+
+                            </a>
+                        </div>`
+
+                    }
+                },
+
+
             ]
         });
 
@@ -169,7 +219,7 @@
             );
         }
 
-		$('#ShowAdvancedFiltersSpan').click(function () {
+        $('#ShowAdvancedFiltersSpan').click(function () {
             $('#ShowAdvancedFiltersSpan').hide();
             $('#HideAdvancedFiltersSpan').show();
             $('#AdvacedAuditFiltersArea').slideDown();
@@ -182,24 +232,24 @@
         });
 
         $('#CreateNewProjectButton').click(function () {
-            _createOrEditModal.open();
-        });        
+            _createOrEditModal.open({ type: 1 });
+        });
 
-		$('#ExportToExcelButton').click(function () {
+        $('#ExportToExcelButton').click(function () {
             _projectsService
                 .getProjectsToExcel({
-				filter : $('#ProjectsTableFilter').val(),
-					nameFilter: $('#NameFilterId').val(),
-					descriptionFilter: $('#DescriptionFilterId').val(),
-					minAccessTypeFilter: $('#MinAccessTypeFilterId').val(),
-					maxAccessTypeFilter: $('#MaxAccessTypeFilterId').val(),
-					iconFilter: $('#IconFilterId').val(),
-					colorFilter: $('#ColorFilterId').val(),
-					minStartdateFilter:  getDateFilter($('#MinStartdateFilterId')),
-					maxStartdateFilter:  getDateFilter($('#MaxStartdateFilterId')),
-					minEnddateFilter:  getDateFilter($('#MinEnddateFilterId')),
-					maxEnddateFilter:  getDateFilter($('#MaxEnddateFilterId'))
-				})
+                    filter: $('#ProjectsTableFilter').val(),
+                    nameFilter: $('#NameFilterId').val(),
+                    descriptionFilter: $('#DescriptionFilterId').val(),
+                    minAccessTypeFilter: $('#MinAccessTypeFilterId').val(),
+                    maxAccessTypeFilter: $('#MaxAccessTypeFilterId').val(),
+                    iconFilter: $('#IconFilterId').val(),
+                    colorFilter: $('#ColorFilterId').val(),
+                    //minStartdateFilter: getDateFilter($('#MinStartdateFilterId')),
+                    //maxStartdateFilter: getDateFilter($('#MaxStartdateFilterId')),
+                    //minEnddateFilter: getDateFilter($('#MinEnddateFilterId')),
+                    //maxEnddateFilter: getDateFilter($('#MaxEnddateFilterId'))
+                })
                 .done(function (result) {
                     app.downloadTempFile(result);
                 });
@@ -209,15 +259,15 @@
             getProjects();
         });
 
-		$('#GetProjectsButton').click(function (e) {
+        $('#GetProjectsButton').click(function (e) {
             e.preventDefault();
             getProjects();
         });
 
-		$(document).keypress(function(e) {
-		  if(e.which === 13) {
-			getProjects();
-		  }
-		});
+        $(document).keypress(function (e) {
+            if (e.which === 13) {
+                getProjects();
+            }
+        });
     });
 })();

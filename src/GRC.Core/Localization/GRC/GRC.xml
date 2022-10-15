@@ -25,14 +25,19 @@
     <text name="DeleteProjectAssignee">Delete project assignee</text>
     <text name="ProjectAssignees">Project assignees</text>
     <text name="ProjectName">Project name</text>
+     <text name="FolderName">Folder name</text>
+     <text name="GanttChart">Gantt Chart</text>
     <text name="PickProject">Pick project</text>
     <text name="WorkManagement">Work management</text>
     <text name="GRC.WorkManagement.Project">Project</text>
-    <text name="AccessType">Access type</text>
+    <text name="AccessType">Access Type</text>
     <text name="Startdate">Startdate</text>
     <text name="Enddate">Enddate</text>
     <text name="ProjectsHeaderInfo">Projects header info</text>
     <text name="CreateNewProject">Create new space</text>
+        <text name="CreateProject">Create project</text>
+        <text name="CreateFolder">Create folder</text>
+
     <text name="EditProject">Edit space</text>
     <text name="DeleteProject">Delete space</text>
     <text name="Projects">Work Management</text>
@@ -2951,7 +2956,13 @@
     <text name="UsersHeaderInfo">Manage users and permissions.</text>
     <text name="CreateNewUser">Create new user</text>
     <text name="UserName">User name</text>
+    <text name="Private">Private</text>
+    <text name="Public">Public</text>
+
     <text name="Name">Name</text>
+
+    <text name="SpaceName">Space name</text>
+
     <text name="Surname">Surname</text>
     <text name="EmailAddress">Email address</text>
     <text name="LastLoginTime">Last login time</text>
@@ -3065,6 +3076,10 @@
     <text name="Dashboard">Dashboard</text>
     <text name="DashboardHeaderInfo">statistics and reports</text>
     <text name="GoToApplication">Go to application</text>
+    <text name="GoToSpace">Go to Space</text>
+    <text name="Board">Board</text>
+    <text name="Table">Table</text>
+
     <text name="TenantInformations">Tenant information</text>
     <text name="PersonalInformations">Personal information</text>
     <text name="AccountSettings">Account settings</text>
@@ -4083,7 +4098,9 @@
     <text name="Operations">Operations</text>
     <text name="RawMaterial">Raw Material</text>
     <text name="ProductServiceProject">Product Service Project</text>
-    <text name="Project">Project Description</text>
+    <text name="Project">Project</text>
+    <text name="Folder">Folder</text>
+    <text name="Additem">Add item</text>
 
     <text name="WorkOrder">Work Order</text>
     <text name="ProcessIdentification">Process Identification</text>

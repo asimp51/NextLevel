@@ -1,9 +1,13 @@
-﻿namespace GRC.WorkManagement.Dtos
+﻿using GRC.Authorization.Users.Dto;
+using System.Collections.Generic;
+
+namespace GRC.WorkManagement.Dtos
 {
     public class GetProjectForViewDto
     {
 		public ProjectDto Project { get; set; }
 
+        public List<UserListDto> Assignees { get; set; }
 
     }
 }

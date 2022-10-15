@@ -13166,6 +13166,9 @@ namespace GRC.Migrations
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("Type")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("ParentId");
@@ -14652,7 +14655,7 @@ namespace GRC.Migrations
             modelBuilder.Entity("GRC.WorkManagement.ProjectAssignee", b =>
                 {
                     b.HasOne("GRC.WorkManagement.Project", "ProjectFk")
-                        .WithMany()
+                        .WithMany("ProjectAssignees")
                         .HasForeignKey("ProjectId");
 
                     b.HasOne("GRC.Authorization.Users.User", "UserFk")

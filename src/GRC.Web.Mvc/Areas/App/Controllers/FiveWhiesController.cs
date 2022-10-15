@@ -83,7 +83,9 @@ namespace GRC.Web.Areas.App.Controllers
             string html = string.Empty;
             string html1 = string.Empty;
             var parameters = new SqlParameter[] {
-                new  SqlParameter("@WhyId", id)
+                new  SqlParameter("@WhyId", id),
+               new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+
             };
             var FW = new FiveWhyForEditOutput();
             if (Type == 1)

@@ -9,6 +9,7 @@ using GRC.WorkManagement;
 using GRC.WorkManagement.Dtos;
 using Abp.Application.Services.Dto;
 using Abp.Extensions;
+using System.Collections.Generic;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -31,33 +32,104 @@ namespace GRC.Web.Areas.App.Controllers
 			};
 
             return View(model);
-        } 
-       
+        }
 
-			 [AbpMvcAuthorize(AppPermissions.Pages_Projects_Create, AppPermissions.Pages_Projects_Edit)]
-			public async Task<PartialViewResult> CreateOrEditModal(int? id)
+       
+        [AbpMvcAuthorize(AppPermissions.Pages_Projects_Create, AppPermissions.Pages_Projects_Edit)]
+			public async Task<PartialViewResult> CreateOrEditModal(int? id,int? type,int? parentId)
 			{
 				GetProjectForEditOutput getProjectForEditOutput;
+			if (type == 1)
+			{
+				if (id.HasValue)
+				{
+					getProjectForEditOutput = await _projectsAppService.GetProjectForEdit(new EntityDto { Id = (int)id });
 
-				if (id.HasValue){
-					getProjectForEditOutput = await _projectsAppService.GetProjectForEdit(new EntityDto { Id = (int) id });
 				}
-				else {
-					getProjectForEditOutput = new GetProjectForEditOutput{
+				else
+				{
+					getProjectForEditOutput = new GetProjectForEditOutput
+					{
 						Project = new CreateOrEditProjectDto()
 					};
-				getProjectForEditOutput.Project.Startdate = DateTime.Now;
-				getProjectForEditOutput.Project.Enddate = DateTime.Now;
-				}
+					getProjectForEditOutput.Project.Startdate = DateTime.Now;
+					getProjectForEditOutput.Project.Enddate = DateTime.Now;
+					getProjectForEditOutput.Project.Type = type;
 
-				var viewModel = new CreateOrEditProjectModalViewModel()
+				}
+			}
+            else
+            {
+				if (id.HasValue)
 				{
-					Project = getProjectForEditOutput.Project,                
-				};
+					getProjectForEditOutput = await _projectsAppService.GetProjectForEdit(new EntityDto { Id = (int)id });
+
+				}
+				else
+				{
+					getProjectForEditOutput = new GetProjectForEditOutput
+					{
+						Project = new CreateOrEditProjectDto()
+					};
+					getProjectForEditOutput.Project.Startdate = DateTime.Now;
+					getProjectForEditOutput.Project.Enddate = DateTime.Now;
+					getProjectForEditOutput.Project.Type = type;
+					getProjectForEditOutput.Project.ParentId = parentId;
+
+				}
+				
+
+
+			}
+			var viewModel = new CreateOrEditProjectModalViewModel()
+				{
+					Project = getProjectForEditOutput.Project,
+                    ProjectUserList = await _projectsAppService.UserListWithDepartment(),
+				    SelectedAssigneesId = await _projectsAppService.GetSelectedUser(parentId),
+
+                };
 
 				return PartialView("_CreateOrEditModal", viewModel);
 			}
-			
+
+
+		public async Task<PartialViewResult> WorkManagement(int? id)
+		{
+			GetProjectForEditOutput getProjectForEditOutput;
+
+			if (id.HasValue)
+			{
+				getProjectForEditOutput = await _projectsAppService.GetProjectForEdit(new EntityDto { Id = (int)id });
+			}
+			else
+			{
+				getProjectForEditOutput = new GetProjectForEditOutput
+				{
+					Project = new CreateOrEditProjectDto()
+				};
+				getProjectForEditOutput.Project.Startdate = DateTime.Now;
+				getProjectForEditOutput.Project.Enddate = DateTime.Now;
+			}
+
+			var viewModel = new CreateOrEditProjectModalViewModel()
+			{
+				Project = getProjectForEditOutput.Project,
+				ProjectUserList = await _projectsAppService.UserListWithDepartment(),
+
+			};
+
+			return PartialView("_WorkManagement", viewModel);
+		}
+
+
+
+
+		[HttpPost]
+        public async Task<PartialViewResult> SelectIcon()
+        {
+
+            return PartialView("_SelectIcon");
+        }
 
         public async Task<PartialViewResult> ViewProjectModal(int id)
         {

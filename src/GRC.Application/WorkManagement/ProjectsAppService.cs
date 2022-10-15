@@ -15,6 +15,18 @@ using GRC.Authorization;
 using Abp.Extensions;
 using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Data.SqlClient;
+using GRC.StoreProcedure;
+using GRC.Authorization.Users;
+using GRC.MRM;
+using Abp.Net.Mail;
+using GRC.Notifications;
+using GRC.Authorization.Users.Dto;
+using Abp.Linq;
+using System.Web.Mvc;
+using GRC.DocumentControl.Dtos;
+using Abp.Domain.Uow;
+using Abp.UI;
 
 namespace GRC.WorkManagement
 {
@@ -23,19 +35,38 @@ namespace GRC.WorkManagement
     {
 		 private readonly IRepository<Project> _projectRepository;
 		 private readonly IProjectsExcelExporter _projectsExcelExporter;
-		 
+		private readonly IStoreProcedureRepository _storeProcedureRepository;
+		private readonly IRepository<ProjectAssignee> _projectAssigneeRepository;
+		private readonly IRepository<User, long> _lookup_userRepository;
+		private readonly IRepository<Todolist> _todolistRepository;
+		private readonly IEmailSender _emailSender;
+		private readonly IUserEmailer _userEmailer;
+		private readonly IAppNotifier _appNotifier;
 
-		  public ProjectsAppService(IRepository<Project> projectRepository, IProjectsExcelExporter projectsExcelExporter ) 
+		public IAsyncQueryableExecuter AsyncQueryableExecuter
+		{
+			get;
+			set;
+		}
+
+		public ProjectsAppService(IAppNotifier appNotifier,IUserEmailer userEmailer,IEmailSender emailSender,IRepository<Todolist> todolistRepository,IRepository<User, long> lookup_userRepository,IRepository<ProjectAssignee> projectAssigneeRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<Project> projectRepository, IProjectsExcelExporter projectsExcelExporter ) 
 		  {
 			_projectRepository = projectRepository;
 			_projectsExcelExporter = projectsExcelExporter;
-			
+			_storeProcedureRepository = storeProcedureRepository;
+			_projectAssigneeRepository = projectAssigneeRepository;
+			_lookup_userRepository = lookup_userRepository;
+			_todolistRepository = todolistRepository;
+			_emailSender = emailSender;
+			_userEmailer = userEmailer;
+			_appNotifier = appNotifier;
 		  }
 
 		 public async Task<PagedResultDto<GetProjectForViewDto>> GetAll(GetAllProjectsInput input)
          {
 			
 			var filteredProjects = _projectRepository.GetAll()
+				         .Include(e=>e.ProjectAssignees)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Name.Contains(input.Filter) || e.Description.Contains(input.Filter) || e.Icon.Contains(input.Filter) || e.Color.Contains(input.Filter))
 						.WhereIf(!string.IsNullOrWhiteSpace(input.NameFilter),  e => e.Name == input.NameFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter),  e => e.Description == input.DescriptionFilter)
@@ -53,7 +84,15 @@ namespace GRC.WorkManagement
                 .PageBy(input);
 
 			var projects = from o in pagedAndFilteredProjects
-                         select new GetProjectForViewDto() {
+						   join o7 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o7.Id into j7
+						   from s7 in j7.DefaultIfEmpty()
+
+						   let Assignees = (from o7 in _projectAssigneeRepository.GetAll()
+										   join o51 in _lookup_userRepository.GetAll() on o7.UserId equals o51.Id
+										   where o.Id == o7.ProjectId
+										   select o51).ToList()
+						    where o.Parent==null
+						   select new GetProjectForViewDto() {
 							Project = new ProjectDto
 							{
                                 Name = o.Name,
@@ -63,9 +102,14 @@ namespace GRC.WorkManagement
                                 Color = o.Color,
                                 Startdate = o.Startdate,
                                 Enddate = o.Enddate,
-                                Id = o.Id
-							}
-						};
+                                Id = o.Id,
+								CreatorUserId = o.CreatorUserId,
+
+							},
+							 
+							 Assignees = ObjectMapper.Map<List<UserListDto>>(Assignees)
+
+						   };
 
             var totalCount = await filteredProjects.CountAsync();
 
@@ -74,8 +118,94 @@ namespace GRC.WorkManagement
                 await projects.ToListAsync()
             );
          }
-		 
-		 public async Task<GetProjectForViewDto> GetProjectForView(int id)
+
+		public async Task<ListResultDto<ProjectDto>> GetProjects(EntityDto input)
+		{
+			var parameters = new SqlParameter[] {
+				new  SqlParameter("@Id", input.Id),
+			   new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+
+			};
+			var projects = ObjectMapper.Map<List<ProjectDto>>(await _storeProcedureRepository.GetStoreProcedureService("GetProjects", parameters));
+
+			return new ListResultDto<ProjectDto>(
+				projects.Select(ou =>
+				{
+					var projectDto = ObjectMapper.Map<ProjectDto>(ou);
+					return projectDto;
+				}).ToList());
+		}
+		public async Task<ProjectDto> MoveProject(MoveProjectInput input)
+		{
+			await MoveAsync(input.Id, input.NewParentId);
+
+			return await CreateProjectDto(
+				await _projectRepository.GetAsync(input.Id)
+				);
+		}
+
+		private async Task<ProjectDto> CreateProjectDto(Project project)
+		{
+			var dto = ObjectMapper.Map<ProjectDto>(project);
+			return dto;
+		}
+		[UnitOfWork]
+		public virtual async Task MoveAsync(int id, int? parentId)
+		{
+			Project project = await _projectRepository.GetAsync(id);
+			if (project.ParentId == parentId)
+			{
+				return;
+			}
+
+			List<Project> children = await FindChildrenAsync(id, recursive: true);
+			string oldCode = project.Code;
+			Project project2 = project;
+			project2.Code = await GetNextChildCodeAsync(parentId);
+			project2.ParentId = parentId;
+			//await ValidateProjectAsync(project);
+			foreach (Project item in children)
+			{
+				item.Code = Project.AppendCode(project.Code, Project.GetRelativeCode(item.Code, oldCode));
+			}
+		}
+
+		public async Task<List<Project>> FindChildrenAsync(int? parentId, bool recursive = false)
+		{
+			if (!recursive)
+			{
+				return await _projectRepository.GetAllListAsync((Project ou) => ou.ParentId == parentId);
+			}
+
+			if (!parentId.HasValue)
+			{
+				return await _projectRepository.GetAllListAsync();
+			}
+
+			string code = await GetCodeAsync(parentId.Value);
+			return await _projectRepository.GetAllListAsync((Project ou) => ou.Code.StartsWith(code) && ou.Id != parentId.Value);
+		}
+
+		protected virtual async Task ValidateProjectAsync(Project project)
+		{
+			if ((await FindChildrenAsync(project.ParentId)).Where((Project ou) => ou.Id != project.Id).ToList().Any((Project ou) => ou.Name == project.Name))
+			{
+				throw new UserFriendlyException(L("OrganizationUnitDuplicateDisplayNameWarning", project.Name));
+			}
+		}
+
+
+
+		public async Task<List<dynamic>> UserListWithDepartment()
+		{
+			var parameters = new SqlParameter[] {
+				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+			};
+			return await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters);
+
+
+		}
+		public async Task<GetProjectForViewDto> GetProjectForView(int id)
          {
             var project = await _projectRepository.GetAsync(id);
 
@@ -114,24 +244,66 @@ namespace GRC.WorkManagement
 			{
 				project.TenantId = (int?) AbpSession.TenantId;
 			}
-		
 
-            await _projectRepository.InsertAsync(project);
-         }
+			project.Code = await GetNextChildCodeAsync(project.ParentId);
 
-		 [AbpAuthorize(AppPermissions.Pages_Projects_Edit)]
+			var Id = await _projectRepository.InsertAndGetIdAsync(project);
+			if (input.AssigneesId != null)
+			{
+				foreach (var itm in input.AssigneesId)
+				{
+					ProjectAssignee Reviewer = new ProjectAssignee();
+					Reviewer.ProjectId = Id;
+					Reviewer.UserId = itm;
+					if (AbpSession.TenantId != null)
+					{
+						Reviewer.TenantId = (int?)AbpSession.TenantId;
+					}
+					await _projectAssigneeRepository.InsertAsync(Reviewer);
+				}
+			}
+
+
+		}
+
+		[AbpAuthorize(AppPermissions.Pages_Projects_Edit)]
 		 protected virtual async Task Update(CreateOrEditProjectDto input)
          {
             var project = await _projectRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, project);
-         }
+			if (input.AssigneesId != null)
+			{
+				foreach (var itm in input.AssigneesId)
+				{
+					ProjectAssignee Reviewer = new ProjectAssignee();
+					Reviewer.ProjectId = input.Id;
+					Reviewer.UserId = itm;
+					if (AbpSession.TenantId != null)
+					{
+						Reviewer.TenantId = (int?)AbpSession.TenantId;
+					}
+					await _projectAssigneeRepository.InsertAsync(Reviewer);
+				}
+			}
+		}
 
 		 [AbpAuthorize(AppPermissions.Pages_Projects_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _projectRepository.DeleteAsync(input.Id);
-         } 
+         }
 
+
+		public async Task<long[]> GetSelectedUser(int? id)
+		{
+			return (from p in _projectRepository.GetAll()
+					join pa in _projectAssigneeRepository.GetAll() on p.Id equals pa.ProjectId
+					join u in _lookup_userRepository.GetAll() on pa.UserId equals u.Id
+					where p.Id == id
+					select u.Id).ToArray();
+					 
+			
+		}
 		public async Task<FileDto> GetProjectsToExcel(GetAllProjectsForExcelInput input)
          {
 			
@@ -169,6 +341,55 @@ namespace GRC.WorkManagement
             return _projectsExcelExporter.ExportToFile(projectListDtos);
          }
 
+		public virtual async Task<string> GetNextChildCodeAsync(int? parentId)
+		{
+			Project project = await GetLastChildOrNullAsync(parentId);
+			if (project == null)
+			{
+				string parentCode = (!parentId.HasValue) ? null : (await GetCodeAsync(parentId.Value));
+				return Project.AppendCode(parentCode, Project.CreateCode(1));
+			}
 
-    }
+			return Project.CalculateNextCode(project.Code);
+		}
+
+		public virtual string GetNextChildCode(int? parentId)
+		{
+			Project lastChildOrNull = GetLastChildOrNull(parentId);
+			if (lastChildOrNull == null)
+			{
+				return Project.AppendCode(parentId.HasValue ? GetCode(parentId.Value) : null, Project.CreateCode(1));
+			}
+
+			return Project.CalculateNextCode(lastChildOrNull.Code);
+		}
+
+		public virtual async Task<Project> GetLastChildOrNullAsync(int? parentId)
+		{
+			IOrderedQueryable<Project> queryable = from ou in _projectRepository.GetAll()
+												   where ou.ParentId == parentId
+												   orderby ou.Code descending
+												   select ou;
+			return await AsyncQueryableExecuter.FirstOrDefaultAsync(queryable);
+		}
+
+		public virtual Project GetLastChildOrNull(int? parentId)
+		{
+			return (from ou in _projectRepository.GetAll()
+					where ou.ParentId == parentId
+					orderby ou.Code descending
+					select ou).FirstOrDefault();
+		}
+
+		public virtual async Task<string> GetCodeAsync(int id)
+		{
+			return (await _projectRepository.GetAsync(id)).Code;
+		}
+
+		public virtual string GetCode(int id)
+		{
+			return _projectRepository.Get(id).Code;
+		}
+
+	}
 }

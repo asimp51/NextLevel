@@ -22,8 +22,9 @@ namespace GRC.WorkManagement
 		public virtual string Description { get; set; }
 		
 		public virtual int? AccessType { get; set; }
-		
-		public virtual string Icon { get; set; }
+        public virtual int? Type { get; set; }
+
+        public virtual string Icon { get; set; }
 		
 		public virtual string Color { get; set; }
 		
@@ -34,6 +35,7 @@ namespace GRC.WorkManagement
         public virtual string ProjectCode { get; set; }
 
         public virtual int? ParentId { get; set; }
+        public virtual List<ProjectAssignee> ProjectAssignees { get; set; }
 
 
         //

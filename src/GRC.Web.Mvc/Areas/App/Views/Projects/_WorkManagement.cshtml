@@ -1,0 +1,99 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.Projects
+@model CreateOrEditProjectModalViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(@Model.Project.Name))
+
+<div class="modal-body">
+    <input type="hidden" id="Pid" value="@Model.Project.Id"/>
+    <div class="row">
+        <div class="col-xl-2 mt-3">
+            <div id="WorkForceManagementTree"></div>
+
+            <div id="WorkForceManagementTreeEmpty">
+                <ul>
+
+                    <li data-jstree='{ "icon" : " " }'>
+                        <a href="#" id="@Model.Project.Id">Projects and folders<span id="@Model.Project.Id" class="fas fa-plus shadow-0 waves-effect waves-themed ml-6 addPF"></span></a>
+                        <ul>
+                            <li data-jstree='{ "disabled" : true,"icon" : " " }'>There is nothing</li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+
+        </div>
+        <div class="col-xl-10 mt-3" id="leftPanel">
+            <div class="panel-content">
+
+                <ul class="nav nav-pills mt-3" role="tablist">
+                    <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#js_pill_border_icon-11"><i class="fas fa-list mr-1"></i>@L("List")</a></li>
+                    <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-12"><i class="fas fa-poll-people mr-1"></i>@L("Board")</a></li>
+                    <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-13"><i class="fas fa-sitemap mr-1"></i>@L("Tree")</a></li>
+                    <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-14"><i class="fas fa-folder-tree mr-1"></i>@L("GanttChart")</a></li>
+                    <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-15"><i class="fas fa-table mr-1"></i>@L("Table")</a></li>
+                    <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-15"><i class="fas fa-paperclip mr-1"></i>@L("File")</a></li>
+
+
+
+                </ul>
+                <div class="tab-content py-3">
+                    <div class="tab-pane fade active show" id="js_pill_border_icon-11" role="tabpanel">
+                    </div>
+                    <div class="tab-pane fade" id="js_pill_border_icon-12" role="tabpanel">
+                        <div id="tree">
+
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="js_pill_border_icon-13" role="tabpanel">
+                        <div id="nestable-menu">
+                            <button type="button" class="btn btn-default" data-action="expand-all">
+                                Expand All
+                            </button>
+                            <button type="button" class="btn btn-default" data-action="collapse-all">
+                                Collapse All
+                            </button>
+                        </div>
+                        <div class="row">
+
+
+                            <div class="col-sm-6 col-lg-2">
+
+
+
+                            </div>
+
+                            <div class="col-sm-6 col-lg-10">
+
+
+                                <div class="dd" id="nestable">
+                                </div>
+
+                            </div>
+
+
+
+
+                        </div>
+                    </div>
+
+                    <div class="tab-pane fade" id="js_pill_border_icon-14" role="tabpanel">
+
+                    </div>
+
+                    <div class="tab-pane fade active show" id="js_pill_border_icon-15" role="tabpanel">
+                    </div>
+
+
+                </div>
+
+                <!-- datatable end -->
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")

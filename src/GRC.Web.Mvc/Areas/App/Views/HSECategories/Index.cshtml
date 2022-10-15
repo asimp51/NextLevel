@@ -26,7 +26,7 @@
                     <div class="kt-subheader__toolbar">
                         <div class="kt-subheader__wrapper">
                             <button id="ExportToExcelButton" class="btn btn-outline-success"><i class="fa fa-file-excel"></i> @L("ExportToExcel")</button>
-            @if (IsGranted(AppPermissions.Pages_HSECategories_Create))
+                       @if (IsGranted(AppPermissions.Pages_HSECategories_Create))
                             {
                                 <button id="CreateNewHSECategoryButton" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewHSECategory")</button>                
                             }
@@ -35,8 +35,8 @@
                   </div>
                 </div>
             
-<div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">   
-    <div class="kt-portlet kt-portlet--mobile">
+    <div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">   
+     <div class="kt-portlet kt-portlet--mobile">
         <div class="kt-portlet__body">
             <div class="kt-form">
                 <div class="row align-items-center mb-4">
@@ -118,6 +118,6 @@
                 </table>
             </div>
         </div>
-    </div>
-  </div>
+     </div>
+   </div>
 </div>
