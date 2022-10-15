@@ -188,7 +188,7 @@
 
                         <div class="row mt-3">
                             <div class="col-md-12">
-                                @await Component.InvokeAsync(typeof(RiskMatrixToolViewComponent))
+                                @await Component.InvokeAsync(typeof(RiskMatrixToolViewComponent), new { id = Model.Risks[0].RiskMatrixToolId })
 
 
                             </div>
