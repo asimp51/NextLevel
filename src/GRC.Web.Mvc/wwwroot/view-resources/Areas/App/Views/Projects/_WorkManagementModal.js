@@ -159,12 +159,12 @@
             },
 
             contextMenu: function (node) {
-
+                debugger;
                 var items = {
                     addItem: {
                         label: app.localize('Additem'),
                         icon: 'la la-pencil',
-                        //     _disabled: !_permissions.manageworkManagementTree,
+                      //  _disabled: !_permissions.manageworkManagementTree,
                         action: false,
                         "submenu": {
                             "Task": {
@@ -172,6 +172,8 @@
                                 "seperator_after": false,
                                 "label": app.localize('Task'),
                                 icon: 'fas fa-tasks',
+                                _disabled: node.parent == "#" ? true : false,
+
                                 //action: function (obj) {
                                 //    $node = tree.create_node($node, { text: app.localize('Task'), type: 'file', icon: 'glyphicon glyphicon-file' });
                                 //    tree.deselect_all();
@@ -207,7 +209,7 @@
                     editUnit: {
                         label: app.localize('Edit'),
                         icon: 'la la-pencil',
-                   //     _disabled: !_permissions.manageworkManagementTree,
+                        _disabled: node.parent=="#" ? true : false,
                         action: function (data) {
                             var instance = $.jstree.reference(data.reference);
                            
@@ -225,7 +227,7 @@
                     addSubUnit: {
                         label: app.localize('AddSubUnit'),
                         icon: 'la la-plus',
-                   //     _disabled: !_permissions.manageworkManagementTree,
+                        _disabled: node.parent == "#" ? true : false,
                         action: function () {
                             workManagementTree.addUnit(node.id);
                         }
@@ -236,7 +238,7 @@
                     'delete': {
                         label: app.localize("Delete"),
                         icon: 'la la-remove',
-                     //   _disabled: !_permissions.manageworkManagementTree,
+                        _disabled: node.parent == "#" ? true : false,
                         action: function (data) {
                             var instance = $.jstree.reference(data.reference);
 
@@ -291,12 +293,14 @@
 
             generateTextOnTree: function (ou) {
                 debugger;
-                var itemClass = ' ou-text-no-members';
-                return '<span title="' + ou.code + '" class="ou-text text-dark' + itemClass + '" data-ou-id="' + ou.id + '">' +
-                    app.htmlUtils.htmlEncodeText(ou.name) +
-                  //  ' <i class="fa fa-caret-down text-muted"></i> ' +
-                    ' <span style="font-size: .82em; opacity: .5;">' +
-                   '</span></span>';
+                var itemClass = ou.parentId == 0 ? 'Projects and folders' : ou.name;
+               
+                    return '<span class="ou-text" data-ou-id="' + ou.id + '">' +
+                        app.htmlUtils.htmlEncodeText(itemClass) +
+                        //  ' <i class="fa fa-caret-down text-muted"></i> ' +
+                        ' <span style="font-size: .82em; opacity: .5;">' +
+                        '</span></span>'
+                
             },
 
 
@@ -305,36 +309,7 @@
                     if (result.items.length == 1) {
                         debugger;
                         var treeData = 0;
-                        //data = {
-                        //    id: result.items[0].id,
-                        //    parent: result.items[0].parentId ? result.items[0].parentId : '#',
-                        //    icon:"",
-                        //    code: result.items[0].code,
-                        //    displayName: "Projects and folders",
-                        //    text: '<span>Projects and folders</span><span id="${result.items[0].id}" class="fas fa-plus shadow-0 waves-effect waves-themed addPF"></span></a>',
-                        //    state: {
-                        //        opened: false,
-                        //    },
-                        //    li_attr: {icon :""} , 
-                        //    a_attr: { text: "Projects and folders"}
-                        //};
-                        //treeData.push(data);
-                        //data = {
-                        //    id: 0,
-                        //    parent: result.items[0].id,
-                        //    icon:"",
-                        //    code: result.items[0].code,
-                        //    displayName: "There is nothing",
-                        //    text: "<span>There is nothing</span>",
-                        //    state: {
-                        //        opened: false,
-                        //        disabled: true
-
-                        //    },
-                        //    li_attr: { icon: "" },
-                        //};
-                        //treeData.push(data);
-
+                      
                     }
                     else {
                          treeData = _.map(result.items, function (item) {
@@ -342,11 +317,14 @@
                                 id: item.id,
                                 parent: item.parentId ? item.parentId : '#',
                                 code: item.code,
+                                type:item.type,
+                                icon: item.parentId == 0 ? " " : item.type == 2 ? "fas fa-clipboard-list": "fas fa-folder" ,
                                 displayName: item.name,
                                 text: workManagementTree.generateTextOnTree(item),
                                 state: {
                                     opened: true
-                                }
+                                },
+                                li_attr: { icon: item.icon },
                             };
                         });
 
@@ -492,12 +470,13 @@
                             });
 
                         $('.addPF').click(function () {
+                            debugger;
                             _createOrEditModal.open({ id: this.id, type: 0 });
                         });
 
                         workManagementTree.$tree.on('click', '.ou-text .fa-caret-down', function (e) {
                             e.preventDefault();
-
+                            alert("hello")
                             var ouId = $(this).closest('.ou-text').attr('data-ou-id');
                             setTimeout(function () {
                                 workManagementTree.$tree.jstree('show_contextmenu', ouId);
