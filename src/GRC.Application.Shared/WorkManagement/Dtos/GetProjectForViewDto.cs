@@ -6,6 +6,7 @@ namespace GRC.WorkManagement.Dtos
     public class GetProjectForViewDto
     {
 		public ProjectDto Project { get; set; }
+        public List<ProjectDto> Projects { get; set; }
 
         public List<UserListDto> Assignees { get; set; }
 

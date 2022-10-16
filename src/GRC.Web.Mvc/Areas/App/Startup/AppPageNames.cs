@@ -4,6 +4,7 @@
     {
         public static class Common
         {
+            public const string ProjectDependencies = "WorkManagement.ProjectDependencies";
             public const string TaskDependencies = "MRM.TaskDependencies";
             public const string TodoAssignees = "MRM.TodoAssignees";
             public const string ProjectAssignees = "WorkManagement.ProjectAssignees";

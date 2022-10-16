@@ -1,0 +1,41 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.ProjectDependencies
+@model CreateOrEditProjectDependencyModalViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditProjectDependency")) : L("CreateNewProjectDependency")))
+
+<div class="modal-body">
+        <div id="ProjectDependencyInformationsTab">
+            <form name="ProjectDependencyInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.ProjectDependency.Id" />
+                }
+
+				            
+						<div class="form-group">
+							<label for="projectId">@L("Project")</label>
+							@Html.DropDownList("projectId", new SelectList(Model.ProjectDependencyProjectList,"Id","DisplayName", (Model.IsEditMode ? Model.ProjectDependency.ProjectId.ToString() : "")),@L("SelectAProject"), new { @class = "form-control"   })
+						</div>
+
+
+				
+								<div class="form-group">
+									<label for="ProjectDependency_Type">@L("Type")</label>
+									<input class="form-control m-input" id="ProjectDependency_Type" value="@Model.ProjectDependency.Type?.ToString(CultureInfo.InvariantCulture)" type="number" name="type"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="ProjectDependency_Dependency">@L("Dependency")</label>
+									<input class="form-control" id="ProjectDependency_Dependency" value="@Model.ProjectDependency.Dependency" type="text" name="dependency"     />
+								</div>
+					
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

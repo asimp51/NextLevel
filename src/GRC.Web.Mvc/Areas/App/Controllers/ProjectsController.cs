@@ -39,27 +39,7 @@ namespace GRC.Web.Areas.App.Controllers
 			public async Task<PartialViewResult> CreateOrEditModal(int? id,int? type,int? parentId)
 			{
 				GetProjectForEditOutput getProjectForEditOutput;
-			if (type == 1)
-			{
-				if (id.HasValue)
-				{
-					getProjectForEditOutput = await _projectsAppService.GetProjectForEdit(new EntityDto { Id = (int)id });
-
-				}
-				else
-				{
-					getProjectForEditOutput = new GetProjectForEditOutput
-					{
-						Project = new CreateOrEditProjectDto()
-					};
-					getProjectForEditOutput.Project.Startdate = DateTime.Now;
-					getProjectForEditOutput.Project.Enddate = DateTime.Now;
-					getProjectForEditOutput.Project.Type = type;
-
-				}
-			}
-            else
-            {
+			
 				if (id.HasValue)
 				{
 					getProjectForEditOutput = await _projectsAppService.GetProjectForEdit(new EntityDto { Id = (int)id });
@@ -80,12 +60,12 @@ namespace GRC.Web.Areas.App.Controllers
 				
 
 
-			}
+			
 			var viewModel = new CreateOrEditProjectModalViewModel()
 				{
 					Project = getProjectForEditOutput.Project,
                     ProjectUserList = await _projectsAppService.UserListWithDepartment(),
-				    SelectedAssigneesId = await _projectsAppService.GetSelectedUser(parentId),
+				    SelectedAssigneesId = parentId==null ?  await _projectsAppService.GetSelectedUser(id) : await _projectsAppService.GetSelectedUser(parentId),
 
                 };
 
@@ -142,7 +122,16 @@ namespace GRC.Web.Areas.App.Controllers
 
             return PartialView("_ViewProjectModal", model);
         }
+		public async Task<PartialViewResult> SpaceTableView(int id)
+		{
+			var getProjectForViewDto = await _projectsAppService.GetProjectChilds(id);
 
+			//var model = new ProjectViewModel()
+			//{
+			//	Projects = getProjectForViewDto.Projects
+			//};
+			return PartialView("_SpaceTableView", getProjectForViewDto);
+		}
 
-    }
+	}
 }

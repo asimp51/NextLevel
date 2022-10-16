@@ -121,6 +121,8 @@ namespace GRC
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditProjectDependencyDto, ProjectDependency>().ReverseMap();
+            configuration.CreateMap<ProjectDependencyDto, ProjectDependency>().ReverseMap();
             configuration.CreateMap<CreateOrEditTaskDependencyDto, TaskDependency>().ReverseMap();
             configuration.CreateMap<TaskDependencyDto, TaskDependency>().ReverseMap();
             configuration.CreateMap<CreateOrEditTodoAssigneeDto, TodoAssignee>().ReverseMap();

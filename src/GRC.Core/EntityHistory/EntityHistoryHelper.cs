@@ -1,4 +1,5 @@
-﻿using GRC.DocumentControl;
+﻿using GRC.WorkManagement;
+using GRC.DocumentControl;
 using GRC.Improvement;
 using GRC.Common;
 using GRC.ObjectiveManagement;
@@ -23,6 +24,7 @@ namespace GRC.EntityHistory
 
         public static readonly Type[] HostSideTrackedTypes =
         {
+            typeof(ProjectDependency),
             typeof(TaskDependency),
             typeof(TodoAssignee),
             typeof(Risk),
@@ -46,6 +48,7 @@ namespace GRC.EntityHistory
 
         public static readonly Type[] TenantSideTrackedTypes =
         {
+            typeof(ProjectDependency),
             typeof(TaskDependency),
             typeof(TodoAssignee),
             typeof(Risk),

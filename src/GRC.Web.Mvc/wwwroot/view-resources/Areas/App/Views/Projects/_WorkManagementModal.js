@@ -41,65 +41,147 @@
 
             });
 
-          
+            $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
+                var target = $(e.target).attr("href") // activated tab
+                debugger;
+
+                if (target == "#js_pill_border_icon-15") {
+                    abp.ui.setBusy();
+
+                    $.ajax({
+                        type: "POST",
+                        url: abp.appPath + 'App/Projects/SpaceTableView',
+                        dataType: "html",
+                        data: { id: $("#Pid").val() },
+                        async: false,
+                        success: function (data) {
+                            //debugger
+                            abp.ui.clearBusy();
+
+                            $("#spaceTable").html("");
+                            $("#spaceTable").html(data);
+                            $("#example-advanced").treetable({ expandable: true });
+
+
+                        },
+                        error: function (data) {
+
+                        },
+                    });
+
+
+                }
+
+                if (target == "#js_pill_border_icon-13") {
+                    abp.ui.setBusy();
+
+                    $.ajax({
+                        type: "POST",
+                        url: abp.appPath + 'App/Objectives/GetTree',
+                        dataType: "html",
+                        //  data: { IsList: true },
+                        async: false,
+                        success: function (data) {
+                            //debugger
+                            abp.ui.clearBusy();
+
+                            $("#nestable").html("");
+                            $("#nestable").html(data);
+                            // activate Nestable for list 1
+                            $('#nestable').nestable();
+                            //$('.dd').on('change', function () {
+                            //    return false;
+                            //});
+
+
+                            $('#nestable-menu').on('click', function (e) {
+                                var target = $(e.target), action = target.data('action');
+                                if (action === 'expand-all') {
+                                    $('.dd').nestable('expandAll');
+                                }
+                                if (action === 'collapse-all') {
+                                    $('.dd').nestable('collapseAll');
+                                }
+                            });
+
+
+                        },
+                        error: function (data) {
+
+                        },
+                    });
+
+
+                }
+
+                if (target == "#js_pill_border_icon-14") {
+                    abp.ui.setBusy();
+
+                    $.ajax({
+                        type: "POST",
+                        url: abp.appPath + 'App/Objectives/GetStatsVC',
+                        dataType: "html",
+                        //  data: { IsList: true },
+                        async: false,
+                        success: function (data) {
+                            //debugger
+                            abp.ui.clearBusy();
+
+                            $("#js_pill_border_icon-14").html("");
+                            $("#js_pill_border_icon-14").html(data);
+                            // activate Nestable for list 1
+
+
+
+                        },
+                        error: function (data) {
+
+                        },
+                    });
+
+
+                }
+
+            });
+
+
+            $("#example-advanced").treetable({ expandable: true });
+
+            // Highlight selected row
+            $("#example-advanced tbody").on("mousedown", "tr", function () {
+                $(".selected").not(this).removeClass("selected");
+                $(this).toggleClass("selected");
+            });
+
+            // Drag & Drop Example Code
+            $("#example-advanced .file, #example-advanced .folder").draggable({
+                helper: "clone",
+                opacity: .75,
+                refreshPositions: true,
+                revert: "invalid",
+                revertDuration: 300,
+                scroll: true
+            });
+
+            $("#example-advanced .folder").each(function () {
+                $(this).parents("#example-advanced tr").droppable({
+                    accept: ".file, .folder",
+                    drop: function (e, ui) {
+                        var droppedEl = ui.draggable.parents("tr");
+                        $("#example-advanced").treetable("move", droppedEl.data("ttId"), $(this).data("ttId"));
+                    },
+                    hoverClass: "accept",
+                    over: function (e, ui) {
+                        var droppedEl = ui.draggable.parents("tr");
+                        if (this != droppedEl[0] && !$(this).is(".expanded")) {
+                            $("#example-advanced").treetable("expandNode", $(this).data("ttId"));
+                        }
+                    }
+                });
+            });
            
 
-            //modal.find('#kt_tree').jstree({
-            //    "core": {
-            //        "themes": {
-            //            "responsive": false
-            //        },
-            //        check_callback: function (operation, node, node_parent, node_position, more) {
-            //            return true;
-            //        }                },
-               
-            //    "types": {
-                   
-            //        "default": {
-            //            "icon": "fas fa-folder"
-            //        },
-            //        "file": {
-            //            "icon": "fas fa-clipboard-list"
-            //        }
-            //    },
-            //    "plugins": [
-            //        "contextmenu", "dnd","sort",
-            //        "state", "types", "wholerow","node_customize"
-            //    ],
-            //    "contextmenu": {
-            //        "items": function ($node) {
-            //            var tree = $("#tree").jstree(true);
-            //            return {
-            //                "Create": {
-            //                    "separator_before": false,
-            //                    "separator_after": false,
-            //                    "label": "Create",
-            //                    "action": function (obj) {
-            //                        $node = tree.create_node($node);
-            //                        tree.edit($node);
-            //                    }
-            //                },
-            //                "Rename": {
-            //                    "separator_before": false,
-            //                    "separator_after": false,
-            //                    "label": "Rename",
-            //                    "action": function (obj) {
-            //                        tree.edit($node);
-            //                    }
-            //                },
-            //                "Remove": {
-            //                    "separator_before": false,
-            //                    "separator_after": false,
-            //                    "label": "Remove",
-            //                    "action": function (obj) {
-            //                        tree.delete_node($node);
-            //                    }
-            //                }
-            //            };
-            //        }
-            //    }
-            //});
-
+          
            
 
            
@@ -173,11 +255,22 @@
                                 "label": app.localize('Task'),
                                 icon: 'fas fa-tasks',
                                 _disabled: node.parent == "#" ? true : false,
+                                action: function () {
+                                    workManagementTree.addUnit(node.id ,4);
+                             }
+                                //action: function (data) {
+                                //    debugger;
+                                //    var instance = $.jstree.reference(data.reference);
 
-                                //action: function (obj) {
-                                //    $node = tree.create_node($node, { text: app.localize('Task'), type: 'file', icon: 'glyphicon glyphicon-file' });
-                                //    tree.deselect_all();
-                                //    tree.select_node($node);
+
+                                //    _createOrEditModal.open({
+                                //        parentId: node.parent,
+                                //        type:4
+                                //    },
+                                //        function (updatedOu) {
+                                //            node.original.displayName = updatedOu.displayName;
+                                //            instance.rename_node(node, workManagementTree.generateTextOnTree(updatedOu));
+                                //        });
                                 //}
                             },
                             "Project": {
@@ -185,7 +278,24 @@
                                 "seperator_after": false,
                                 "label": app.localize('Project'),
                                 icon: 'fas fa-clipboard-list',
+                                action: function () {
+                                    workManagementTree.addUnit(node.id, 2);
+                                }
+                                //action: function (data) {
+                                //    debugger
+                                //    var instance = $.jstree.reference(data.reference);
 
+
+                                //    _createOrEditModal.open({
+                                //        parentId: node.parent,
+                                //        type: 2
+
+                                //    },
+                                //        function (updatedOu) {
+                                //            node.original.displayName = updatedOu.displayName;
+                                //            instance.rename_node(node, workManagementTree.generateTextOnTree(updatedOu));
+                                //        });
+                                //}
                                 //action: function (obj) {
                                 //    $node = tree.create_node($node, { text: app.localize('Project'), type: 'file', icon: 'fas fa-clipboard-list' });
                                 //    tree.deselect_all();
@@ -197,7 +307,24 @@
                                 "seperator_after": false,
                                 "label": app.localize('Folder'),
                                 icon: 'fas fa-folder',
+                                action: function () {
+                                    workManagementTree.addUnit(node.id, 3);
+                                }
+                                //action: function (data) {
+                                //    debugger
+                                //    var instance = $.jstree.reference(data.reference);
 
+
+                                //    _createOrEditModal.open({
+                                //        parentId: node.parent,
+                                //        type: 3
+
+                                //    },
+                                //        function (updatedOu) {
+                                //            node.original.displayName = updatedOu.displayName;
+                                //            instance.rename_node(node, workManagementTree.generateTextOnTree(updatedOu));
+                                //        });
+                                //}
                                 //action: function (obj) {
                                 //    $node = tree.create_node($node, { text: app.localize('Folder'), type: 'default' });
                                 //    tree.deselect_all();
@@ -215,7 +342,8 @@
                            
 
                             _createOrEditModal.open({
-                                id: node.id
+                                id: node.id,
+                                
                             },
                                 function (updatedOu) {
                                     node.original.displayName = updatedOu.displayName;
@@ -224,14 +352,14 @@
                         }
                     },
 
-                    addSubUnit: {
-                        label: app.localize('AddSubUnit'),
-                        icon: 'la la-plus',
-                        _disabled: node.parent == "#" ? true : false,
-                        action: function () {
-                            workManagementTree.addUnit(node.id);
-                        }
-                    },
+                    //addSubUnit: {
+                    //    label: app.localize('AddSubUnit'),
+                    //    icon: 'la la-plus',
+                    //    _disabled: node.parent == "#" ? true : false,
+                    //    action: function () {
+                    //        workManagementTree.addUnit(node.id);
+                    //    }
+                    //},
 
                    
 
@@ -267,12 +395,12 @@
                 return items;
             },
 
-            addUnit: function (parentId) {
+            addUnit: function (parentId,type) {
                 var instance = $.jstree.reference(workManagementTree.$tree);
 
                 _createOrEditModal.open({
                     parentId: parentId,
-                    type: 0
+                    type: type
                 }, function (newOu) {
                     instance.create_node(
                         parentId ? instance.get_node(parentId) : '#',
@@ -280,7 +408,8 @@
                             id: newOu.id,
                             parent: newOu.parentId ? newOu.parentId : '#',
                             code: newOu.code,
-                            displayName: newOu.Name,
+                            type: newOu.type,
+                            icon: newOu.parentId == 0 ? " " : newOu.type == 2 ? "fas fa-clipboard-list" : "fas fa-folder",                            displayName: newOu.Name,
                             text: workManagementTree.generateTextOnTree(newOu),
                             state: {
                                 opened: true

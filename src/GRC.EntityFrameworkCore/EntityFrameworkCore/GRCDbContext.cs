@@ -63,6 +63,8 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<ProjectDependency> ProjectDependencies { get; set; }
+
         public virtual DbSet<TaskDependency> TaskDependencies { get; set; }
 
         public virtual DbSet<TodoAssignee> TodoAssignees { get; set; }
@@ -747,7 +749,12 @@ namespace GRC.EntityFrameworkCore
            
            
            
-            modelBuilder.Entity<TaskDependency>(t =>
+           
+            modelBuilder.Entity<ProjectDependency>(p =>
+            {
+                p.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<TaskDependency>(t =>
             {
                 t.HasIndex(e => new { e.TenantId });
             });

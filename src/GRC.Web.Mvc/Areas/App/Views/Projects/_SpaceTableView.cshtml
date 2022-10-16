@@ -1,0 +1,41 @@
+﻿@using GRC.WorkManagement.Dtos
+@model List<GetProjectForViewDto>
+
+
+
+    <table id="example-advanced" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 table-responsive-sm table-responsive-ms table-responsive-lg table-responsive-xl">
+        <caption>
+            <a href="#" onclick="jQuery('#example-advanced').treetable('expandAll'); return false;">Expand all</a>
+            <a href="#" onclick="jQuery('#example-advanced').treetable('collapseAll'); return false;">Collapse all</a>
+        </caption>
+        <thead>
+            <tr>
+                <th>@L("Name")</th>
+                <th>@L("Assignee")</th>
+                <th>@L("Status")</th>
+                <th>@L("Startdate")</th>
+                <th>@L("Duedate")</th>
+                <th>@L("Durantion")</th>
+                <th>@L("Importance")</th>
+                <th>@L("Predecessors")</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var itm in Model)
+            {
+                
+            <tr data-tt-id='@itm.Project.Id' data-tt-parent-id='@itm.Project.ParentId'>
+
+                <td>@itm.Project.Name</td>
+                <td>@itm.Project.Id</td>
+                <td>@itm.Project.Status</td>
+                <td>@itm.Project.Startdate.Value.ToString("dd/mm/yyyy")</td>
+                <td>@itm.Project.Enddate.Value.ToString("dd/mm/yyyy")</td>
+                <td>@itm.Project.Id</td>
+                <td>@itm.Project.Priority</td>
+                <td>@itm.Project.Id</td>
+            </tr>
+                
+            }
+        </tbody>
+    </table>

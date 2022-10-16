@@ -16,11 +16,13 @@ namespace GRC.WorkManagement
         Task<ProjectDto> MoveProject(MoveProjectInput input);
 
         Task<GetProjectForViewDto> GetProjectForView(int id);
+        Task<List<GetProjectForViewDto>> GetProjectChilds(int id);
+
         Task<List<dynamic>> UserListWithDepartment();
 
         Task<GetProjectForEditOutput> GetProjectForEdit(EntityDto input);
 
-		Task CreateOrEdit(CreateOrEditProjectDto input);
+        Task<ProjectDto> CreateOrEdit(CreateOrEditProjectDto input);
 
         Task<long[]> GetSelectedUser(int? id);
 
@@ -28,6 +30,18 @@ namespace GRC.WorkManagement
 
 		Task<FileDto> GetProjectsToExcel(GetAllProjectsForExcelInput input);
 
-		
+
+        Task<ProjectDto> CreateProject(CreateOrEditProjectDto input);
+
+        Task<ProjectDto> UpdateProject(CreateOrEditProjectDto input);
+
+
+        Task DeleteProject(EntityDto<int> input);
+
+        Task RemoveUserFromProject(UserToProjectInput input);
+
+
+        Task AddUsersToProject(UsersToProjectInput input);
+
     }
 }

@@ -31,11 +31,21 @@ namespace GRC.WorkManagement
 		public virtual DateTime? Startdate { get; set; }
 		
 		public virtual DateTime? Enddate { get; set; }
+        public virtual DateTime? Completiondate { get; set; }
+        public virtual int? Duration { get; set; }
 
+
+        public virtual int? Progress { get; set; }
+        public virtual int? Priority { get; set; }
+
+        public virtual int? Status { get; set; }
+
+        public virtual bool IsCompleted { get; set; }
         public virtual string ProjectCode { get; set; }
 
         public virtual int? ParentId { get; set; }
         public virtual List<ProjectAssignee> ProjectAssignees { get; set; }
+        public virtual List<ProjectDependency> ProjectDependencies { get; set; }
 
 
         //

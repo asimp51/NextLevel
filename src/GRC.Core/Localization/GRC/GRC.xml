@@ -1,8 +1,23 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="TaskDependency">Task dependency</text>
+  <texts>    <text name="ProjectDependency">Project dependency</text>
+    <text name="GRC.WorkManagement.ProjectDependency">ProjectDependency</text>
+    <text name="Dependency">Dependency</text>
+    <text name="ProjectDependenciesHeaderInfo">Project dependencies header info</text>
+    <text name="CreateNewProjectDependency">Create new project dependency</text>
+    <text name="EditProjectDependency">Edit project dependency</text>
+    <text name="DeleteProjectDependency">Delete project dependency</text>
+    <text name="ProjectDependencies">Project dependencies</text>
+    <text name="TaskDependency">Task dependency</text>
     <text name="GRC.MRM.TaskDependency">TaskDependency</text>
     <text name="Offset">Offset</text>
+    <text name="Duedate">Due date</text>
+    <text name="Durantion">Durantion</text>
+    <text name="Importance">Importance</text>
+    <text name="Predecessors">Predecessors</text>
+    <text name="Assignee">Assignee</text>
+
+
     <text name="TaskDependenciesHeaderInfo">Task dependencies header info</text>
     <text name="CreateNewTaskDependency">Create new task dependency</text>
     <text name="EditTaskDependency">Edit task dependency</text>
@@ -31,14 +46,17 @@
     <text name="WorkManagement">Work management</text>
     <text name="GRC.WorkManagement.Project">Project</text>
     <text name="AccessType">Access Type</text>
-    <text name="Startdate">Startdate</text>
-    <text name="Enddate">Enddate</text>
+    <text name="Startdate">Star tdate</text>
+    <text name="Enddate">End date</text>
     <text name="ProjectsHeaderInfo">Projects header info</text>
     <text name="CreateNewProject">Create new space</text>
-        <text name="CreateProject">Create project</text>
-        <text name="CreateFolder">Create folder</text>
+        <text name="CreateProject">Create Project</text>
+        <text name="CreateFolder">Create Folder</text>
 
-    <text name="EditProject">Edit space</text>
+    <text name="EditFolder">Edit Folder</text>
+    <text name="EditProject">Edit Project</text>
+
+    <text name="EditSpace">Edit Space</text>
     <text name="DeleteProject">Delete space</text>
     <text name="Projects">Work Management</text>
     <text name="StartdateRange">Startdate range</text>

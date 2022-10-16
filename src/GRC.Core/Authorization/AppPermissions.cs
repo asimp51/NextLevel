@@ -6,6 +6,11 @@
     /// </summary>
     public static class AppPermissions
     {
+        public const string Pages_ProjectDependencies = "Pages.ProjectDependencies";
+        public const string Pages_ProjectDependencies_Create = "Pages.ProjectDependencies.Create";
+        public const string Pages_ProjectDependencies_Edit = "Pages.ProjectDependencies.Edit";
+        public const string Pages_ProjectDependencies_Delete = "Pages.ProjectDependencies.Delete";
+
         public const string Pages_TaskDependencies = "Pages.TaskDependencies";
         public const string Pages_TaskDependencies_Create = "Pages.TaskDependencies.Create";
         public const string Pages_TaskDependencies_Edit = "Pages.TaskDependencies.Edit";

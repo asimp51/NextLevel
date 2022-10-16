@@ -937,6 +937,7 @@
     <None Include="Areas\App\Views\Projects\WorkManagement.cshtml" />
     <None Include="Areas\App\Views\Projects\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\Projects\_SelectIcon.cshtml" />
+    <None Include="Areas\App\Views\Projects\_SpaceTableView.cshtml" />
     <None Include="Areas\App\Views\Projects\_ViewProjectModal.cshtml" />
     <None Include="Areas\App\Views\Projects\_WorkManagement.cshtml" />
     <None Include="Areas\App\Views\ProjectTypes\CreateOrEdit.cshtml" />

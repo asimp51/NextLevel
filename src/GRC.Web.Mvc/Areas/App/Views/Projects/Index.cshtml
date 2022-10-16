@@ -7,9 +7,15 @@
 }
 @section Scripts
 {
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/3.4.1/d3.min.js" charset="utf-8"></script>
+    <script src="~/lib/jquery-treetable/ludo-jquery-treetable-73690a9/jquery.treetable.js" charset="utf-8"></script>
     <script src="~/lib/jstree/jstree.bundle49d8.js" charset="utf-8" asp-append-version="true"></script>
     <script abp-src="/view-resources/Areas/App/Views/Projects/Index.js" asp-append-version="true"></script>
+}
+
+@section Styles
+{
+    <link rel="stylesheet" href="/lib/jquery-treetable/ludo-jquery-treetable-73690a9/css/jquery.treetable.css" asp-append-version="true" />
+
 }
 <style>
     .vakata-context {
@@ -64,40 +70,40 @@
                     </div>
                 </div>
                 @*<div class="tab-pane fade" id="js_pill_border_icon-13" role="tabpanel">
-                    <div id="nestable-menu">
-                        <button type="button" class="btn btn-default" data-action="expand-all">
-                            Expand All
-                        </button>
-                        <button type="button" class="btn btn-default" data-action="collapse-all">
-                            Collapse All
-                        </button>
-                    </div>
-                    <div class="row">
-
-
-                        <div class="col-sm-6 col-lg-2">
-
-
-
+                        <div id="nestable-menu">
+                            <button type="button" class="btn btn-default" data-action="expand-all">
+                                Expand All
+                            </button>
+                            <button type="button" class="btn btn-default" data-action="collapse-all">
+                                Collapse All
+                            </button>
                         </div>
+                        <div class="row">
 
-                        <div class="col-sm-6 col-lg-10">
+
+                            <div class="col-sm-6 col-lg-2">
 
 
-                            <div class="dd" id="nestable">
+
                             </div>
 
+                            <div class="col-sm-6 col-lg-10">
+
+
+                                <div class="dd" id="nestable">
+                                </div>
+
+                            </div>
+
+
+
+
                         </div>
-
-
-
-
                     </div>
-                </div>
 
-                <div class="tab-pane fade" id="js_pill_border_icon-14" role="tabpanel">
+                    <div class="tab-pane fade" id="js_pill_border_icon-14" role="tabpanel">
 
-                </div>*@
+                    </div>*@
 
 
             </div>

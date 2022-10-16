@@ -4,7 +4,7 @@
 @using GRC.Web.Areas.App.Models.Projects
 @model CreateOrEditProjectModalViewModel
 
-@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel((Model.IsEditMode && Model.Project.Type==1) ? (L("EditProject")) : Model.Project.Type==0 ? L("CreateProject") : L("CreateNewProject")))
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel((Model.IsEditMode && Model.Project.Type==1) ? (L("EditSpace")) : (Model.IsEditMode && Model.Project.Type == 2) ? L("EditProject") : (Model.IsEditMode && Model.Project.Type == 3) ? L("EditFolder") : (Model.IsEditMode && Model.Project.Type == 4) ? L("EditTask") : (!Model.IsEditMode && Model.Project.Type == 1) ? (L("CreateNewProject")) : (!Model.IsEditMode && Model.Project.Type == 2) ? L("CreateProject") : (!Model.IsEditMode && Model.Project.Type == 3) ? L("CreateFolder") : L("CreateTask")))
 
 <div class="modal-body">
     <div id="ProjectInformationsTab">
@@ -136,59 +136,59 @@
             <input type="hidden" name="id" value="@Model.Project.Id" />
         }
         <input type="hidden" name="parentId" value="@Model.Project.ParentId" />
+        <input type="hidden" value="@Model.Project.Type" id="Project_Type" name="type">
 
         <div class="form-group">
-            <div class="frame-wrap">
-                <div class="demo">
-                    <div class="custom-control custom-radio">
-                        <input type="radio" class="custom-control-input" value="2" id="Project_Type" name="type" checked="checked">
-                        <label class="custom-control-label" for="Project_Type">@L("Project")</label>
-                    </div>
-                    <div class="custom-control custom-radio">
-                        <input type="radio" class="custom-control-input" value="3" id="Project_Type1" name="type">
-                        <label class="custom-control-label" for="Project_Type1">@L("Folder")</label>
-                    </div>
-
-                </div>
-            </div>
-            @*<input class="form-control m-input" id="Project_AccessType" value="@Model.Project.AccessType?.ToString(CultureInfo.InvariantCulture)" type="number" name="accessType" />*@
-        </div>
-        <div class="form-group">
-            <label for="Project_Name">@L("ProjectName")</label>
+            <label for="Project_Name">@(Model.Project.Type==2 ? L("ProjectName") : Model.Project.Type == 3 ? L("FolderName") : L("Task"))</label>
             <input class="form-control" id="Project_Name" value="@Model.Project.Name" type="text" name="name" />
         </div>
-        <div id="Pname">
+        @if (Model.Project.Type == 2)
+        {
+            <div id="Pname">
+                <input type="hidden" value="1" id="Project_Status" name="status">
 
-            <div class="form-group">
-                <label for="Project_Startdate">@L("Startdate")*</label>
-                <input class="form-control m-input date-picker" id="Project_Startdate" type="text" required name="startdate" value="@Model.Project.Startdate" />
+                <div class="form-group">
+                    <label for="Project_Startdate">@L("Startdate")*</label>
+                    <input class="form-control m-input date-picker" id="Project_Startdate" type="text" required name="startdate" value="@Model.Project.Startdate" />
+                </div>
+
+                <div class="form-group">
+                    <label for="Project_Enddate">@L("Enddate")*</label>
+                    <input class="form-control m-input date-picker" id="Project_Enddate" type="text" name="enddate" required value="@Model.Project.Enddate" />
+                </div>
+
+                <div class="form-group" id="memberDiv">
+                    <label for="Project_Color">@L("Members")</label>
+                    @Html.DropDownList("AssigneesId[]", new MultiSelectList(Model.ProjectUserList, "Id", "FullName", Model.SelectedAssigneesId, "Department"), @L("SelectAUser"), new { @class = "form-control", @multiple = "multiple", id = "AssigneesId" })
+                </div>
+                <input id="Project_Icon" value="fas fa-clipboard-list" type="hidden" name="icon" />
+                <input id="Project_AccessType" value="1" type="hidden" name="accessType" />
+
+
             </div>
+        }
+        else if (Model.Project.Type == 3)
+        {
+            <div id="Fname">
 
-            <div class="form-group">
-                <label for="Project_Enddate">@L("Enddate")*</label>
-                <input class="form-control m-input date-picker" id="Project_Enddate" type="text" name="enddate" required value="@Model.Project.Enddate" />
+                <div class="form-group" id="memberDiv">
+                    <label for="Project_Color">@L("Members")</label>
+                    @Html.DropDownList("AssigneesId[]", new MultiSelectList(Model.ProjectUserList, "Id", "FullName", Model.SelectedAssigneesId, "Department"), @L("SelectAUser"), new { @class = "form-control", @multiple = "multiple", id = "AssigneesId" })
+                </div>
+                <input id="Project_Icon" value="fas fa-folder" type="hidden" name="icon" />
+                <input id="Project_AccessType" value="1" type="hidden" name="accessType" />
+
             </div>
+        }
+        else
+        {
+            <input id="Project_Icon" value="fas fa-tasks" type="hidden" name="icon" />
+
+        }
 
 
-            <input id="Project_Icon" value="fas fa-clipboard-list" type="hidden" name="icon" />
-            <input id="Project_AccessType" value="1" type="hidden" name="accessType" />
 
 
-        </div>
-
-        <div id="Fname" style="display:none">
-           
-
-            <input id="Project_Icon" value="fas fa-folder" type="hidden" name="icon" />
-            <input id="Project_AccessType" value="1" type="hidden" name="accessType" />
-
-        </div>
-
-
-        <div class="form-group" id="memberDiv">
-            <label for="Project_Color">@L("Members")</label>
-            @Html.DropDownList("AssigneesId[]", new MultiSelectList(Model.ProjectUserList, "Id", "FullName", Model.SelectedAssigneesId, "Department"), @L("SelectAUser"), new { @class = "form-control", @multiple = "multiple", id = "AssigneesId" })
-        </div>
     </form>
 
         }
