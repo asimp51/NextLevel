@@ -247,6 +247,18 @@
         transform:none
     }
 }
+
+.dropdown-toggle1:after, .dropleft .dropdown-toggle1:before {
+    text-align: center;
+    display: inline;
+    border: 0!important;
+    font-family: 'Font Awesome 5 Pro';
+     content: "\f107"!important; 
+    vertical-align: top!important;
+    position: relative;
+}
+
+
 .no-transition-delay{
     -webkit-transition-delay:0s!important;
     transition-delay:0s!important

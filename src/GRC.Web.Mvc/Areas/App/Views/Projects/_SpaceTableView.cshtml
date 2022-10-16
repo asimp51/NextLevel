@@ -1,8 +1,11 @@
 ﻿@using GRC.WorkManagement.Dtos
 @model List<GetProjectForViewDto>
+@{
+    int action = ViewBag.action;
+}
 
-
-
+@if (action == 1)
+{
     <table id="example-advanced" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 table-responsive-sm table-responsive-ms table-responsive-lg table-responsive-xl">
         <caption>
             <a href="#" onclick="jQuery('#example-advanced').treetable('expandAll'); return false;">Expand all</a>
@@ -23,19 +26,121 @@
         <tbody>
             @foreach (var itm in Model)
             {
-                
-            <tr data-tt-id='@itm.Project.Id' data-tt-parent-id='@itm.Project.ParentId'>
 
-                <td>@itm.Project.Name</td>
-                <td>@itm.Project.Id</td>
-                <td>@itm.Project.Status</td>
-                <td>@itm.Project.Startdate.Value.ToString("dd/mm/yyyy")</td>
-                <td>@itm.Project.Enddate.Value.ToString("dd/mm/yyyy")</td>
-                <td>@itm.Project.Id</td>
-                <td>@itm.Project.Priority</td>
-                <td>@itm.Project.Id</td>
-            </tr>
-                
+                <tr data-tt-id='@itm.Project.Id' data-tt-parent-id='@itm.Project.ParentId'>
+
+                    <td>@itm.Project.Name</td>
+                    <td>@itm.Project.Id</td>
+                    <td>@itm.Project.Status</td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                </tr>
+
             }
         </tbody>
     </table>
+}
+else if (action == 2)
+{
+    <div class="form-group">
+        <div class="input-group">
+            <input type="text" class="form-control" placeholder="Add item"  id="Name" name="name">
+            <div class="input-group-prepend">
+                <span class="dropdown-toggle waves-effect waves-themed">
+                    <select class="form-control" id="type">
+                        <option value="4" selected>@L("Task")</option>
+                        <option value="2">@L("Project")</option>
+                        <option value="3">@L("Folder")</option>
+
+                    </select>
+                </span>
+            </div>
+        </div>
+    </div>
+    <ol class="dd-list">
+        @if (Model.Count > 0)
+        {
+            @foreach (var itm in Model)
+            {
+                <li class="dd-item" data-id="@itm.Project.Id">
+                    <div class="dd-handle1">
+                        <div class="row">
+                            <div class="col-md-11">
+                                <a href="#" id="@itm.Project.Id"><span class="@itm.Project.Icon"></span> @itm.Project.Name</a>
+                                @*<em class="pull-right badge badge-secondary">
+                                        @if (itm. == 1)
+                                        {
+                                            @itm.ObjectivePeriod
+                                        }
+                                        else
+                                        {
+                                            @itm.FromDate.Value.ToString("D") @itm.ToDate.Value.ToString("D")
+                                        }
+                                    </em>*@
+                            </div>
+                            @*<div class="col-md-3">
+                                    <div class="progress progress-striped active no-margin">
+                                        @if (itm.Progress < 30 || itm.Progress == null)
+                                        {
+                                            <div class="progress-bar progress-bar-animated progress-bar-striped bg-danger" role="progressbar" style="width:@(itm.Progress)%">@itm.Progress%</div>
+                                        }
+                                        else if (itm.Progress > 30 && itm.Progress < 70)
+                                        {
+                                            <div class="progress-bar progress-bar-animated progress-bar-striped bg-warning" role="progressbar" style="width:@(itm.Progress)%">@itm.Progress%</div>
+
+                                        }
+                                        else
+                                        {
+                                            <div class="progress-bar progress-bar-animated progress-bar-striped bg-success" role="progressbar" style="width:@(itm.Progress)%">@itm.Progress%</div>
+
+                                        }
+                                    </div>
+                                </div>*@
+                            <div class="col-md-1">
+                                @*<h5 class="m-0">
+                                        <span class="badge badge-pill badge-danger fw-400 l-h-n">
+                                            @itm.KeyResults.Count()
+                                        </span>
+                                    </h5>*@
+                                <div class="panel-toolbar pull-right">
+                                    <button class="btn btn-toolbar-master waves-effect waves-themed" data-toggle="dropdown">
+                                        <i class="fal fa-ellipsis-v"></i>
+                                    </button>
+                                    <div class="dropdown-menu dropdown-menu-animated dropdown-menu-right">
+                                        <button class="dropdown-item" data-action="panel-collapse">
+                                            Collapse
+                                        </button>
+                                        <button class="dropdown-item" data-action="panel-fullscreen">
+                                            Fullscreen
+                                        </button>
+                                        <div class="dropdown-divider m-0"></div>
+                                        <button class="dropdown-item" data-action="panel-close">
+                                            Close
+                                        </button>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                </li>
+            }
+
+        }
+        else
+        {
+
+            <li class="dd-item">
+                <div class="dd-handle">
+                    No Record found
+                </div>
+            </li>
+        }
+
+    </ol>
+
+}

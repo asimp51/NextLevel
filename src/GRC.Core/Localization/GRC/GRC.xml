@@ -46,7 +46,7 @@
     <text name="WorkManagement">Work management</text>
     <text name="GRC.WorkManagement.Project">Project</text>
     <text name="AccessType">Access Type</text>
-    <text name="Startdate">Star tdate</text>
+    <text name="Startdate">Start date</text>
     <text name="Enddate">End date</text>
     <text name="ProjectsHeaderInfo">Projects header info</text>
     <text name="CreateNewProject">Create new space</text>
@@ -699,18 +699,19 @@
     <text name="GRC.MRM.TaskPriority">TaskPriority</text>
     <text name="PriorityName">Priority name</text>
     <text name="TaskPrioritiesHeaderInfo">Task priorities header info</text>
-    <text name="CreateNewTaskPriority">Create new task priority</text>
-    <text name="EditTaskPriority">Edit task priority</text>
-    <text name="DeleteTaskPriority">Delete task priority</text>
-    <text name="TaskPriorities">Task priorities</text>
+    <text name="CreateNewTaskPriority">Create new priority</text>
+    <text name="EditTaskPriority">Edit priority</text>
+    <text name="DeleteTaskPriority">Delete priority</text>
+    <text name="TaskPriorities">priorities</text>
+    <text name="SelectColor">Select color</text>
 
     <text name="GRC.MRM.TaskStatus">TaskStatus</text>
     <text name="TaskName">Task name</text>
     <text name="TaskStatusesHeaderInfo">Task statuses header info</text>
-    <text name="CreateNewTaskStatus">Create new task status</text>
-    <text name="EditTaskStatus">Edit task status</text>
-    <text name="DeleteTaskStatus">Delete task status</text>
-    <text name="TaskStatuses">Task statuses</text>
+    <text name="CreateNewTaskStatus">Create new status</text>
+    <text name="EditTaskStatus">Edit  status</text>
+    <text name="DeleteTaskStatus">Delete  status</text>
+    <text name="TaskStatuses"> statuses</text>
 
     <text name="AuditFinding">Audit finding</text>
     <text name="GRC.InternalAudit.AuditFinding">AuditFinding</text>

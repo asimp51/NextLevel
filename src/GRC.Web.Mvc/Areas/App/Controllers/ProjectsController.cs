@@ -34,8 +34,18 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         }
 
-       
-        [AbpMvcAuthorize(AppPermissions.Pages_Projects_Create, AppPermissions.Pages_Projects_Edit)]
+		public ActionResult Setup()
+		{
+			var model = new ProjectsViewModel
+			{
+				FilterText = ""
+			};
+
+			return View(model);
+		}
+
+
+		[AbpMvcAuthorize(AppPermissions.Pages_Projects_Create, AppPermissions.Pages_Projects_Edit)]
 			public async Task<PartialViewResult> CreateOrEditModal(int? id,int? type,int? parentId)
 			{
 				GetProjectForEditOutput getProjectForEditOutput;
@@ -122,10 +132,10 @@ namespace GRC.Web.Areas.App.Controllers
 
             return PartialView("_ViewProjectModal", model);
         }
-		public async Task<PartialViewResult> SpaceTableView(int id)
+		public async Task<PartialViewResult> SpaceTableView(int id,int action)
 		{
 			var getProjectForViewDto = await _projectsAppService.GetProjectChilds(id);
-
+			ViewBag.action = action;
 			//var model = new ProjectViewModel()
 			//{
 			//	Projects = getProjectForViewDto.Projects

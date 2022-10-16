@@ -6,7 +6,32 @@
         var _modalManager;
         var _$projectInformationForm = null;
 
-		
+        function formatState2(state) {
+            if (!state.id) {
+                return state.text;
+            }
+            var profileId;
+            if (state.id == 4) {
+                profileId = '<span class="mr-3"><i class="fas fa-tasks mr-1"></i> ' + state.text + '</span>'
+
+            }
+            else if (state.id == 2) {
+                profileId = '<span class="mr-3"><i class="fas fa-clipboard-list mr-1"></i> ' + state.text + '</span>'
+
+            }
+            else if (state.id == 3) {
+                profileId = '<span class="mr-3"><i class="fas fa-folder mr-1"></i> ' + state.text + '</span>'
+
+            }
+            
+
+            var $state = $(
+                profileId
+            );
+            return $state;
+
+        }
+
 
         this.init = function (modalManager) {
             _modalManager = modalManager;
@@ -52,7 +77,7 @@
                         type: "POST",
                         url: abp.appPath + 'App/Projects/SpaceTableView',
                         dataType: "html",
-                        data: { id: $("#Pid").val() },
+                        data: { id: $("#Pid").val(), action:1 },
                         async: false,
                         success: function (data) {
                             //debugger
@@ -60,7 +85,7 @@
 
                             $("#spaceTable").html("");
                             $("#spaceTable").html(data);
-                            $("#example-advanced").treetable({ expandable: true });
+                            $("#example-advanced").treetable({ expandable: true, initialState: "expanded" });
 
 
                         },
@@ -72,38 +97,27 @@
 
                 }
 
-                if (target == "#js_pill_border_icon-13") {
+                if (target == "#js_pill_border_icon-11") {
                     abp.ui.setBusy();
 
                     $.ajax({
                         type: "POST",
-                        url: abp.appPath + 'App/Objectives/GetTree',
+                        url: abp.appPath + 'App/Projects/SpaceTableView',
                         dataType: "html",
-                        //  data: { IsList: true },
+                        data: { id: $("#Pid").val(), action: 2 },
                         async: false,
                         success: function (data) {
                             //debugger
                             abp.ui.clearBusy();
 
-                            $("#nestable").html("");
-                            $("#nestable").html(data);
-                            // activate Nestable for list 1
-                            $('#nestable').nestable();
-                            //$('.dd').on('change', function () {
-                            //    return false;
-                            //});
-
-
-                            $('#nestable-menu').on('click', function (e) {
-                                var target = $(e.target), action = target.data('action');
-                                if (action === 'expand-all') {
-                                    $('.dd').nestable('expandAll');
-                                }
-                                if (action === 'collapse-all') {
-                                    $('.dd').nestable('collapseAll');
-                                }
+                            $("#spaceTable").html("");
+                            $("#spaceTable").html(data);
+                            $("#type").select2({
+                                templateResult: formatState2,
+                                templateSelection: formatState2,
+                                dropdownAutoWidth: true,
+                                width: 'auto'
                             });
-
 
                         },
                         error: function (data) {

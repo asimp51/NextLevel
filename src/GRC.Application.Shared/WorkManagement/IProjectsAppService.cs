@@ -22,8 +22,8 @@ namespace GRC.WorkManagement
 
         Task<GetProjectForEditOutput> GetProjectForEdit(EntityDto input);
 
-        Task<ProjectDto> CreateOrEdit(CreateOrEditProjectDto input);
-
+        //Task<ProjectDto> CreateOrEdit(CreateOrEditProjectDto input);
+        Task CreateOrEdit(CreateOrEditProjectDto input);
         Task<long[]> GetSelectedUser(int? id);
 
         Task Delete(EntityDto input);
@@ -31,17 +31,17 @@ namespace GRC.WorkManagement
 		Task<FileDto> GetProjectsToExcel(GetAllProjectsForExcelInput input);
 
 
-        Task<ProjectDto> CreateProject(CreateOrEditProjectDto input);
+        //Task<ProjectDto> CreateProject(CreateOrEditProjectDto input);
 
-        Task<ProjectDto> UpdateProject(CreateOrEditProjectDto input);
-
-
-        Task DeleteProject(EntityDto<int> input);
-
-        Task RemoveUserFromProject(UserToProjectInput input);
+        //Task<ProjectDto> UpdateProject(CreateOrEditProjectDto input);
 
 
-        Task AddUsersToProject(UsersToProjectInput input);
+        //Task DeleteProject(EntityDto<int> input);
+
+        //Task RemoveUserFromProject(UserToProjectInput input);
+
+
+        //Task AddUsersToProject(UsersToProjectInput input);
 
     }
 }
