@@ -13,16 +13,18 @@ namespace GRC.WorkManagement.Dtos
 
 		public int? AccessType { get; set; }
 		public int? Type { get; set; }
-		public virtual DateTime? Completiondate { get; set; }
-		public virtual int? Duration { get; set; }
+		public  DateTime? Completiondate { get; set; }
+		public  int? Duration { get; set; }
 
 
-		public virtual int? Progress { get; set; }
-		public virtual int? Priority { get; set; }
+		public  int? Progress { get; set; }
+		public  int? Priority { get; set; }
 
-		public virtual int? Status { get; set; }
+		public  int? Status { get; set; }
+		public string PriorityName { get; set; }
 
-		public virtual bool IsCompleted { get; set; }
+		public string StatusName { get; set; }
+		public  bool IsCompleted { get; set; }
 		public string Icon { get; set; }
 
 		public string Color { get; set; }

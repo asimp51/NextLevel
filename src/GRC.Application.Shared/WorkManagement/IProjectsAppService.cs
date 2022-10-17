@@ -6,6 +6,7 @@ using GRC.WorkManagement.Dtos;
 using GRC.Dto;
 using System.Collections.Generic;
 using System.Web.Mvc;
+using System.Linq;
 
 namespace GRC.WorkManagement
 {
@@ -17,13 +18,14 @@ namespace GRC.WorkManagement
 
         Task<GetProjectForViewDto> GetProjectForView(int id);
         Task<List<GetProjectForViewDto>> GetProjectChilds(int id);
+        Task<IQueryable<GetProjectForViewDto>> GetBoard(GetAllProjectsInput input);
 
         Task<List<dynamic>> UserListWithDepartment();
 
         Task<GetProjectForEditOutput> GetProjectForEdit(EntityDto input);
 
-        //Task<ProjectDto> CreateOrEdit(CreateOrEditProjectDto input);
-        Task CreateOrEdit(CreateOrEditProjectDto input);
+        Task<ProjectDto> CreateOrEdit(CreateOrEditProjectDto input);
+       // Task CreateOrEdit(CreateOrEditProjectDto input);
         Task<long[]> GetSelectedUser(int? id);
 
         Task Delete(EntityDto input);

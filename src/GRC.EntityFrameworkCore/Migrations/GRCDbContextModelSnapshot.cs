@@ -13154,6 +13154,9 @@ namespace GRC.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsMilestone")
+                        .HasColumnType("bit");
+
                     b.Property<DateTime?>("LastModificationTime")
                         .HasColumnType("datetime2");
 
@@ -14733,7 +14736,7 @@ namespace GRC.Migrations
             modelBuilder.Entity("GRC.WorkManagement.ProjectDependency", b =>
                 {
                     b.HasOne("GRC.WorkManagement.Project", "ProjectFk")
-                        .WithMany()
+                        .WithMany("ProjectDependencies")
                         .HasForeignKey("ProjectId");
                 });
 

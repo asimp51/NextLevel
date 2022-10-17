@@ -114,7 +114,7 @@
 			 _modalManager.setBusy(true);
 			 _projectsService.createOrEdit(
 				project
-			 ).done(function () {
+             ).done(function (result) {
                  abp.notify.info(app.localize('SavedSuccessfully'));
                  _modalManager.setResult(result);
 

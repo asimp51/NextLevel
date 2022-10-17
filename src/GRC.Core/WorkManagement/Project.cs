@@ -41,6 +41,8 @@ namespace GRC.WorkManagement
         public virtual int? Status { get; set; }
 
         public virtual bool IsCompleted { get; set; }
+        public virtual bool IsMilestone { get; set; }
+
         public virtual string ProjectCode { get; set; }
 
         public virtual int? ParentId { get; set; }

@@ -8,7 +8,17 @@ namespace GRC.WorkManagement.Dtos
 		public string Filter { get; set; }
 
 		public string NameFilter { get; set; }
+		public int Id { get; set; }
 
+		public int? Priority { get; set; }
+
+		public int? Status { get; set; }
+
+
+
+		public DateTime? Startdate { get; set; }
+
+		public DateTime? Enddate { get; set; }
 		public string DescriptionFilter { get; set; }
 
 		public int? MaxAccessTypeFilter { get; set; }
