@@ -98,7 +98,12 @@
                 {
                     targets: 1,
                     data: "taskStatus.color",
-                    name: "color"
+                    name: "color",
+                    render: (data, type, row, meta) => {
+
+                        return `<a href="javascript:void(0);" data-toggle="dropdown" aria-expanded="false" id="DIcon" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: ${data}"></a>`
+
+                    }
                 }
             ]
         });
@@ -205,7 +210,7 @@
             return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
         }
 
-        var dataTable = _$taskPrioritiesTable.DataTable({
+        var dataTable1 = _$taskPrioritiesTable.DataTable({
             paging: true,
             serverSide: true,
             processing: true,
@@ -267,13 +272,18 @@
                 {
                     targets: 1,
                     data: "taskPriority.color",
-                    name: "color"
+                    name: "color",
+                    render: (data, type, row, meta) => {
+
+                        return `<a href="javascript:void(0);" data-toggle="dropdown" aria-expanded="false" id="DIcon" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: ${data}"></a>`
+
+                    }
                 }
             ]
         });
 
         function getTaskPriorities() {
-            dataTable.ajax.reload();
+            dataTable1.ajax.reload();
         }
 
         function deleteTaskPriority(taskPriority) {

@@ -19,6 +19,18 @@
 
             _$taskStatusInformationForm = _modalManager.getModal().find('form[name=TaskStatusInformationsForm]');
             _$taskStatusInformationForm.validate();
+
+            modal.find('.dropdown-multilevel a').on('click', function () {
+                debugger
+                var theadColor = $(this).css("background-color");
+
+                console.log(theadColor);
+
+                $('#CIcon').css('background-color', theadColor);
+                $('#Project_Color').val(theadColor);
+
+
+            });
         };
 
 		  
