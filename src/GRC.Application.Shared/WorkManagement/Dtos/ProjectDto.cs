@@ -16,8 +16,10 @@ namespace GRC.WorkManagement.Dtos
 		public  DateTime? Completiondate { get; set; }
 		public  int? Duration { get; set; }
 
+		public int? RowNo { get; set; }
+		public string Level { get; set; }
 
-		public  int? Progress { get; set; }
+		public int? Progress { get; set; }
 		public  int? Priority { get; set; }
 
 		public  int? Status { get; set; }

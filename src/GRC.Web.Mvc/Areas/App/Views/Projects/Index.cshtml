@@ -7,7 +7,10 @@
 }
 @section Scripts
 {
+    <script src="~/lib/kanban/app-kanban.js" asp-append-version="true"></script>
+
     <script src="~/lib/kanban/kanban.js" asp-append-version="true"></script>
+    <script src="https://cdn.syncfusion.com/ej2/19.4.38/dist/ej2.min.js"></script>
 
     <script src="~/lib/jquery-treetable/ludo-jquery-treetable-73690a9/jquery.treetable.js" charset="utf-8"></script>
     <script src="~/lib/jstree/jstree.bundle49d8.js" charset="utf-8" asp-append-version="true"></script>
@@ -16,7 +19,11 @@
 
 @section Styles
 {
-    <link rel="stylesheet" href="/lib/kanban/kanban.css" asp-append-version="true" />
+
+    <link rel="stylesheet" href="/lib/kanban/kanban-dashlite.css" asp-append-version="true" />
+    @*<link rel="stylesheet" href="/lib/kanban/app-kanban.css" asp-append-version="true" />*@
+
+    <link rel="stylesheet" href="https://cdn.syncfusion.com/ej2/material.css" />
 
     <link rel="stylesheet" href="/lib/jquery-treetable/ludo-jquery-treetable-73690a9/css/jquery.treetable.css" asp-append-version="true" />
 
@@ -59,9 +66,10 @@
                             <tr>
                                 <th>@L("Name")</th>
                                 <th>@L("Description")</th>
+                                <th>@L("CreatedBy")</th>
+                                <th>@L("CreationTime")</th>
                                 <th>@L("AccessType")</th>
                                 <th>@L("Members")</th>
-                                <th>@L("Icon")</th>
                                 <th>@L("Actions")</th>
 
                             </tr>

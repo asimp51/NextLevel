@@ -137,7 +137,7 @@ namespace GRC.Web.Areas.App.Controllers
         }
 		public async Task<PartialViewResult> SpaceTableView(int id,int action)
 		{
-			var getProjectForViewDto = await _projectsAppService.GetProjectChilds(id);
+			var getProjectForViewDto = await _projectsAppService.GetProjectChilds(id, action);
 			ViewBag.action = action;
 			//var model = new ProjectViewModel()
 			//{
@@ -146,22 +146,44 @@ namespace GRC.Web.Areas.App.Controllers
 			return PartialView("_SpaceTableView", getProjectForViewDto);
 		}
 
+        public async Task<PartialViewResult> GanttView(int id)
+        {
+            ViewBag.dataSource = GanttData.EditingData();
+            ViewBag.projectResources = GanttData.EditingResources();
+            return PartialView("_GanttView");
+        }
+
 
         [HttpPost]
         public async Task<ActionResult> GetBoard(GetAllProjectsInput input)
         {
 			var getProjectForViewDto = await _projectsAppService.GetBoard(input);
 
-            var data = getProjectForViewDto.Where(c=>c.Project.Type==4).GroupBy(x => new { x.Project.Status,x.Project.Id});
+            var data = getProjectForViewDto.Where(c=>c.Project.Type==4).ToList().GroupBy(x =>  x.Project.Status);
             var Datakanban = new List<TaskKanban>();
-            var Status = getProjectForViewDto.Select(c => c.ProjectStatus).FirstOrDefault();
+            var Status = await _projectsAppService.GetStatus();
             foreach (var itm in Status)
             {
                 var kanban = new TaskKanban();
-
+                string content="<div class='kanban-title-content'>"+
+                    "<h6 class='title'>Open</h6>"+
+                    "<span class='badge rounded-pill bg-outline-light text-dark'>3</span>"+
+                "</div>"+
+                "<div class='kanban-title-content'>" +
+                    "<div class='drodown'>"+
+                       " <a href='#' class='btn rounded-circle btn-icon waves-effect waves-themed' data-toggle='dropdown' aria-expanded='false'><em class='icon ni ni-more-h'></em></a>" +
+                        "<div class='dropdown-menu dropdown-sm'>" +
+                            "<a class='dropdown-item' href='javascript:void(0)'><i class='fas fa-edit mr-1'></i>Edit Board</a>"+
+                            "<a class='dropdown-item' href='javascript:void(0)'><i class='fas fa-plus mr-1'></i>Add Task</a>" +
+                                    "<a class='dropdown-item' href='javascript:void(0)'><i class='fas fa-trash mr-1'></i>Delete</a>" +
+                                 "</div>"+
+                     
+                      "  </div>" +
+                   " </div>" +
+               " </div>";
                 kanban.id = itm.Id.ToString();
                 kanban.title1 = itm.Id.ToString();
-                kanban.title = itm.TaskName;//(itm.TaskName == "New" ? itm.StatusName + "<span class='badge bg-primary-500 ml-2'>" + viewModel.Where(c => c.StatusName == "New").Count() + "</span>" : itm.StatusName == "In Progress" ? itm.StatusName + "<span class='badge bg-primary-500 ml-2'>" + viewModel.Where(c => c.StatusName == "In Progress").Count() + "</span>" : itm.StatusName == "On Hold" ? itm.StatusName + "<span class='badge bg-primary-500 ml-2'>" + viewModel.Where(c => c.StatusName == "On Hold").Count() + "</span>" : itm.StatusName == "Overdue" ? itm.StatusName + "<span class='badge bg-primary-500 ml-2'>" + viewModel.Where(c => c.StatusName == "Overdue").Count() + "</span>" : itm.StatusName + "<span class='badge bg-primary-500 ml-2'>" + viewModel.Where(c => c.StatusName == "Completed").Count() + "</span>");
+                kanban.title = content;//(itm.TaskName == "New" ? itm.StatusName + "<span class='badge bg-primary-500 ml-2'>" + viewModel.Where(c => c.StatusName == "New").Count() + "</span>" : itm.StatusName == "In Progress" ? itm.StatusName + "<span class='badge bg-primary-500 ml-2'>" + viewModel.Where(c => c.StatusName == "In Progress").Count() + "</span>" : itm.StatusName == "On Hold" ? itm.StatusName + "<span class='badge bg-primary-500 ml-2'>" + viewModel.Where(c => c.StatusName == "On Hold").Count() + "</span>" : itm.StatusName == "Overdue" ? itm.StatusName + "<span class='badge bg-primary-500 ml-2'>" + viewModel.Where(c => c.StatusName == "Overdue").Count() + "</span>" : itm.StatusName + "<span class='badge bg-primary-500 ml-2'>" + viewModel.Where(c => c.StatusName == "Completed").Count() + "</span>");
                 kanban.@class = "";//(itm.StatusName == "New" ? "light-primary" : itm.StatusName == "In Progress" ? "light-warning" : itm.StatusName == "On Hold" ? "light-dark" : itm.StatusName == "Overdue" ? "light-danger" : "light-success");
                 Datakanban.Add(kanban);
 
@@ -177,55 +199,90 @@ namespace GRC.Web.Areas.App.Controllers
                     var kanban1 = new TaskKanban();
                     kanban1.id = sta.Project.Id.ToString();
                     kanban1.creatorid = sta.Project.CreatorUserId.ToString();
-                   // kanban1.userid = sta.Project.User.ToString();
-                  //  var profilePicture = sta.User == null ? "/Profile/GetDefaultProfilePicture" : "/Profile/GetProfilePictureByUser?userId=" + sta.User;
-                  //  var profilePicture1 = "/Profile/GetProfilePictureByUser?userId=" + sta.Creator;
-                  //  var user = _userManager.GetUserById(sta.Creator.Value);
+                  //  kanban1.userid = sta.as.ToString();
+                    var html = "";
 
-                 
+                    if (sta.Assignees.Count > 0)
+                    {
+                        foreach (var itm in sta.Assignees)
+                        {
+                            if (itm.ProfilePictureId != null)
+                            {
+                                var profilePicture1 = "/Profile/GetProfilePictureByUser?userId=" + itm.Id;
+                                html += "<a href='#' class='btn-m-s'><img src = '"+profilePicture1 + "' class='profile-image-sm rounded-circle'>  </a >";
 
-                        kanban1.title =
-                            //            "<div class='panel-toolbar' style='float: right;'>" +
-                            //                                            "<button class='btn btn-toolbar-master waves-effect waves-themed' data-toggle='dropdown' aria-expanded='false'>" +
-                            //                                                "<i class='fal fa-ellipsis-v'></i>" +
-                            //                                            "</button>" +
-                            //                                            "<div class='dropdown-menu dropdown-menu-animated dropdown-menu-right' >" +
-                            //                                                "<a href='javascript: void(0); ' class='dropdown-item mr-1 deletedata' title='Delete Record' data-creator=" + kanban1.creatorid + " id=" + kanban1.id + ">" +
-                            //                           "<i class='fal fa-trash'>"+ L("Delete") + "</i></a>" +
-                            //                                               "<a href='javascript: void(0); ' class='dropdown-item mr-1 editdata' title='Edit Record' data-userid=" + kanban1.userid + " data-creator=" + kanban1.creatorid + " id=" + kanban1.id + ">" +
-                            //                           "<i class='fal fa-pencil'>" + L("Edit") + "</i></a>" +
+                            }
+                            else
+                            {
+                                html += "<div class='symbol symbol-light-success symbol-30 ml-3'><span class='symbol-label font-weight-bolder'>"+ string.Join(" ", itm.FullName.Split(' ').Select(name => name.Take(0))).ToUpper() +"</span></div>";
 
-                            //                                            "</div>" +
+                            }
+                        }
+                    }
+
+                    // html;
+                    //  var profilePicture = sta.User == null ? "/Profile/GetDefaultProfilePicture" : "/Profile/GetProfilePictureByUser?userId=" + sta.User;
+                    //  var profilePicture1 = "/Profile/GetProfilePictureByUser?userId=" + sta.Creator;
+                    //  var user = _userManager.GetUserById(sta.Creator.Value);
 
 
-                            //"</div>" +
-                            "<div class='d-flex align-items-center mb-2'>" +
-                                   "<div class='symbol symbol-success mr-3' data-tooltip='adada'>" +
-                                       "<img alt='Pic' src='adadsadas' />" +
-                                  " </div>" +
-                                  " <div class='d-flex flex-column align-items-start'>" +
-                                       "<span class='text-dark-50 font-weight-bold mb-1' >asdasd</span>" +
 
-                       //       (sta.DueDate == "" ? " " : "<span class='label label-inline label-light-primary font-weight-bold mb-1'>" + sta.DueDate + "</span>") +
-                        //      (sta.Prioriy == null ? " " : sta.Prioriy == 1 ? "<span style='background: rgb(169, 255, 193); color: rgb(35, 109, 56)'>Low</span>" : sta.Prioriy == 2 ? "<span style='background: rgb(198, 217, 255); color: rgb(32, 68, 141)'>Medium</span>" : "<span style='background: rgb(251, 240, 209); color: rgb(130, 96, 18)'>High</span>") +
+                    kanban1.title = "<div class='kanban-item-title'>" +
+                               " <h6 class='title'> Dashlite Design Kit Update</h6>" +
+                               " <div class='dropdown'> " +
+                                 "   <a href='#' class='dropdown-toggle' data-toggle='dropdown'>" +
+                                  "      <div class='user-avatar-group'>" +
+                                   "         <div class='user-avatar xs bg-primary'><span>A</span></div>" +
+                                    "    </div>" +
+                                   " </a>" +
+                                    "<div class='dropdown-menu dropdown-md'>" +
+                                     "   <ul class='link-list-opt no-bdr p-3 g-2'>" +
+                                      "      <li>" +
+                                       "         <div class='user-card'>" +
+                                        "            <div class='user-avatar sm bg-primary'>" +
+                                         "               <span>AB</span>" +
+                                          "          </div>" +
+                                           "         <div class='user-name'>" +
+                                            "            <span class='tb-lead'>Abu Bin Ishtiyak</span>" +
+                                             "       </div>" +
+                                              "  </div>" +
+                            "                </li>" +
+                             "           </ul>" +
+                              "      </div>" +
+                               " </div>" +
+                               "<div class='drodown'>" +
+                       " <a href='#' class='btn rounded-circle btn-icon waves-effect waves-themed mb-3' data-toggle='dropdown' aria-expanded='false'><em class='icon ni ni-more-h'></em></a>" +
+                        "<div class='dropdown-menu dropdown-sm'>" +
+                            "<a class='dropdown-item' href='javascript:void(0)'><i class='fas fa-edit mr-1'></i>Edit this task </ a>" +
+                            "<a class='dropdown-item' href='javascript:void(0)'><i class='fas fa-check-square mr-1'></i>Mark Complete </a>" +
+                                    "<a class='dropdown-item' href='javascript:void(0)'><i class='fas fa-eye mr-1'></i>View Details </ a>" +
+                                      "<a class='dropdown-item' href='javascript:void(0)'><i class='fas fa-expand-arrows-alt mr-1'></i>Open in New Tab</a>" +
+                            "<a class='dropdown-item' href='javascript:void(0)'><i class='fas fa-copy mr-1'></i>Duplicate task</a>" +
+                                    "<a class='dropdown-item' href='javascript:void(0)'><i class='fas fa-link mr-1'></i>Copy task link</a>" +
+                                                                  "<a class='dropdown-item' href='javascript:void(0)'><i class='fas fa-trash mr-1'></i>Delete</a>" +
 
-                                   "</div>" +
-                               "</div>" + "<span style='white-space: nowrap;font-size: 12px;'>Assigned By:Asim Khan</span>" +
-                               "<div class='panel-content rounded-bottom border-faded border-left-0 border-right-0 border-bottom-0 text-muted d-flex'>" +
-                                            //<span class="badge badge-info fw-400 mr-2">
-                                            //    Footer badge
-                                            //</span>
-                                            //<span class="badge badge-pill badge-success fw-400">
-                                            //    Pill badge
-                                            //</span>
-                                            "<a href='javascript: void(0); ' class='btn btn-sm  btn-icon btn-inline-block deletedata' title='Delete Record' data-creator=" + kanban1.creatorid + " id=" + kanban1.id + ">" +
-                                           "<i class='fal fa-trash'></i></a>" +
-                                            "<a href='javascript: void(0); ' class='btn btn-sm  btn-icon btn-inline-block editdata' title='Edit Record' >" +
-                                           "<i class='fal fa-pencil'></i></a>" +
-                                        //"<input class='js-range-slider' id=''  name='progress' />" +
+                                    "</div>" +
 
-                                        "</div>";
-                 
+                      "  </div>" +
+                     "       </div>" +
+                      "      <div class='kanban-item-text'>" +
+                       "         <p>Update the new UI design for @dashlite template with based on feedback.</p>" +
+                        "    </div>" +
+                         "   <ul class='kanban-item-tags'>" +
+                          "      <li><span class='badge bg-info'>Dashlite</span></li>" +
+                           "     <li><span class='badge bg-warning'>UI Design</span></li>" +
+                            "</ul>" +
+                          "  <div class='kanban-item-meta'>" +
+                           "     <ul class='kanban-item-meta-list'>" +
+                            "        <li class='text-danger'><em class='icon ni ni-calendar'></em><span>2d Due</span></li>" +
+                              //  "       <li><em class=''></em><span>Design</span></li>" +
+                              "  </ul>" +
+                               " <ul class='kanban-item-meta-list'>" +
+                                "    <li><em class='icon ni ni-clip'></em><span>1</span></li>" +
+                                 "   <li><em class='icon ni ni-comments'></em><span>4</span></li>" +
+                   "             </ul>" +
+                    "        </div>";
+
 
                    // kanban1.userid = sta.User.ToString();
                     kanbanlist.Add(kanban1);
@@ -233,7 +290,7 @@ namespace GRC.Web.Areas.App.Controllers
                 }
 
                 var task = (from tk in Datakanban
-                            where tk.title1 == group1.Key.Status.ToString()
+                            where tk.title1 == group1.Key.ToString()
                             select tk).FirstOrDefault();
 
                 task.item = kanbanlist;

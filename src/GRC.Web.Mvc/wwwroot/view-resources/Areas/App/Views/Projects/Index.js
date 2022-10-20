@@ -67,7 +67,7 @@
             columnDefs: [
                 {
                     //  width: 120,
-                    targets: 5,
+                    targets: 6,
                     data: null,
                     orderable: false,
                     autoWidth: false,
@@ -99,7 +99,7 @@
                             },
                             {
                                 text: app.localize('Edit'),
-                                visible: function () {
+                                visible: function (data) {
                                     return _permissions.edit;
                                 },
                                 action: function (data) {
@@ -120,7 +120,20 @@
                 {
                     targets: 0,
                     data: "project.name",
-                    name: "name"
+                    name: "name",
+                    render: (data, type, row, meta) => {
+                        debugger
+                        return ` <div class="col-4 col-sm-3 col-md-3 col-lg-2 col-xl-1 ml-5 d-flex justify-content-center align-items-center">
+                            <a href="#" class="rounded  p-0 m-0 d-flex flex-column w-100 h-100 js-showcase-icon shadow-hover-2" >
+                                <div class="rounded-top color-fusion-300 w-100">
+                                    <div class="rounded-top d-flex align-items-center justify-content-center w-100 pr-2 pl-2 fa-2x hover-bg" style="color:${row.project.color}">
+                                        <i class='${row.project.icon}'></i>
+                                    </div>
+                                </div>
+
+                            </a><span class="ml-5">${data}</span>
+                        </div> `
+                    }
                 },
                 {
                     targets: 1,
@@ -129,6 +142,34 @@
                 },
                 {
                     targets: 2,
+                    data: "userName",
+                    render: function (userName3, type, row, meta) {
+                        var $container = $("<span/>");
+                        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.project.creatorUserId;
+
+                        if (profilePicture) {
+                            var $link = $("<a/>").attr("href", profilePicture).attr("target", "_blank");
+                            var $img = $("<img/>")
+                                .addClass("profile-image-sm rounded-circle")
+                                .attr("src", profilePicture);
+
+                            $link.append($img);
+                            $container.append($link);
+                        }
+
+                        $container.append(userName3);
+                        return $container[0].outerHTML;
+                    }
+                },
+                {
+                    targets: 3,
+                    data: "project.creationTime",
+                    render: function (creationTime) {
+                        return moment(creationTime).format('L');
+                    }
+                },
+                {
+                    targets: 4,
                     data: "project.accessType",
                     name: "accessType",
                     render: (data, type, row, meta) => {
@@ -156,7 +197,7 @@
 
                 },
                 {
-                    targets: 3,
+                    targets: 5,
                     data: "assignees",
                     name: "assignees",
 
@@ -171,26 +212,6 @@
                         }
 
                         return html;
-                    }
-                },
-                {
-                    targets: 4,
-                    data: "project.icon",
-                    name: "icon",
-
-                    render: (data, type, row, meta) => {
-
-                        return ` <div class="col-4 col-sm-3 col-md-3 col-lg-2 col-xl-1 d-flex justify-content-center align-items-center">
-                            <a href="#" class="rounded  p-0 m-0 d-flex flex-column w-100 h-100 js-showcase-icon shadow-hover-2" >
-                                <div class="rounded-top color-fusion-300 w-100">
-                                    <div class="rounded-top d-flex align-items-center justify-content-center w-100 pr-2 pl-2 fa-2x hover-bg" style="color:${row.project.color}">
-                                        <i class='${data}'></i>
-                                    </div>
-                                </div>
-
-                            </a>
-                        </div>`
-
                     }
                 },
 

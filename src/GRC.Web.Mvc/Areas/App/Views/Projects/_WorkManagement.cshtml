@@ -2,6 +2,7 @@
 @using System.Globalization
 @using GRC.Web.Areas.App.Models.Common.Modals
 @using GRC.Web.Areas.App.Models.Projects
+
 @model CreateOrEditProjectModalViewModel
 
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(@Model.Project.Name))
@@ -28,8 +29,8 @@
         <div class="col-xl-10 mt-3" id="leftPanel">
             <div class="panel-content">
 
-                <ul class="nav nav-pills mt-3" role="tablist">
-                    <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#js_pill_border_icon-11"><i class="fas fa-list mr-1"></i>@L("List")</a></li>
+                <ul class="nav nav-pills mt-3 workMng" role="tablist">
+                    <li class="nav-item"><a class="nav-link active" id="firsttab" data-toggle="tab" href="#js_pill_border_icon-11"><i class="fas fa-list mr-1"></i>@L("List")</a></li>
                     <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-12"><i class="fas fa-poll-people mr-1"></i>@L("Board")</a></li>
                     <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-13"><i class="fas fa-sitemap mr-1"></i>@L("Tree")</a></li>
                     <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-14"><i class="fas fa-folder-tree mr-1"></i>@L("GanttChart")</a></li>
@@ -45,7 +46,7 @@
 
                     </div>
                     <div class="tab-pane fade" id="js_pill_border_icon-12" role="tabpanel">
-                        <div id="Board">
+                        <div id="Board" class="nk-kanban">
 
                         </div>
                     </div>
@@ -82,7 +83,9 @@
                     </div>
 
                     <div class="tab-pane fade" id="js_pill_border_icon-14" role="tabpanel">
+                        <div id="Gantt">
 
+                        </div>
                     </div>
 
                     <div class="tab-pane fade" id="js_pill_border_icon-15" role="tabpanel">

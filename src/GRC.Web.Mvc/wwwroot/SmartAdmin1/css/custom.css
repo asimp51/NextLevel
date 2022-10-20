@@ -2735,7 +2735,7 @@ button, select {
 
 
 
-
+/*
 .kanban-container {
     width: 100% !important;
     display: -webkit-box;
@@ -3168,7 +3168,7 @@ button, select {
         -webkit-transform: rotate(3deg);
         transform: rotate(3deg);
         height: auto !important;
-    }
+    }*/
 
 .gu-mirror {
     position: fixed !important;
@@ -26790,3 +26790,471 @@ button.swiper-pagination-bullet {
 
 
 
+
+.symbol {
+    display: inline-block;
+    -ms-flex-negative: 0;
+    flex-shrink: 0;
+    position: relative;
+    border-radius: 0.85rem;
+}
+
+    .symbol .symbol-label {
+        display: -webkit-box;
+        display: -ms-flexbox;
+        display: flex;
+        -webkit-box-align: center;
+        -ms-flex-align: center;
+        align-items: center;
+        -webkit-box-pack: center;
+        -ms-flex-pack: center;
+        justify-content: center;
+        font-weight: 500;
+        color: #3F4254;
+        background-color: #F3F6F9;
+        background-repeat: no-repeat;
+        background-position: center center;
+        background-size: cover;
+        border-radius: 0.85rem;
+    }
+
+    .symbol .symbol-badge {
+        position: absolute;
+        border: 2px solid #ffffff;
+        border-radius: 100%;
+        top: 0;
+        right: 0;
+    }
+
+    .symbol > img {
+        display: -webkit-box;
+        display: -ms-flexbox;
+        display: flex;
+        border-radius: 0.85rem;
+    }
+
+    .symbol.symbol-circle {
+        border-radius: 50%;
+    }
+
+        .symbol.symbol-circle > img {
+            border-radius: 50%;
+        }
+
+        .symbol.symbol-circle .symbol-label {
+            border-radius: 50%;
+        }
+
+    .symbol.symbol-primary .symbol-label {
+        background-color: #F64E60;
+        color: #FFFFFF;
+    }
+
+    .symbol.symbol-light-primary .symbol-label {
+        background-color: #FFE2E5;
+        color: #F64E60;
+    }
+
+    .symbol.symbol-secondary .symbol-label {
+        background-color: #E4E6EF;
+        color: #3F4254;
+    }
+
+    .symbol.symbol-light-secondary .symbol-label {
+        background-color: #EBEDF3;
+        color: #E4E6EF;
+    }
+
+    .symbol.symbol-success .symbol-label {
+        background-color: #1BC5BD;
+        color: #ffffff;
+    }
+
+    .symbol.symbol-light-success .symbol-label {
+        background-color: #C9F7F5;
+        color: #1BC5BD;
+    }
+
+    .symbol.symbol-info .symbol-label {
+        background-color: #8950FC;
+        color: #ffffff;
+    }
+
+    .symbol.symbol-light-info .symbol-label {
+        background-color: #EEE5FF;
+        color: #8950FC;
+    }
+
+    .symbol.symbol-warning .symbol-label {
+        background-color: #FFA800;
+        color: #ffffff;
+    }
+
+    .symbol.symbol-light-warning .symbol-label {
+        background-color: #FFF4DE;
+        color: #FFA800;
+    }
+
+    .symbol.symbol-danger .symbol-label {
+        background-color: #F64E60;
+        color: #ffffff;
+    }
+
+    .symbol.symbol-light-danger .symbol-label {
+        background-color: #FFE2E5;
+        color: #F64E60;
+    }
+
+    .symbol.symbol-light .symbol-label {
+        background-color: #F3F6F9;
+        color: #7E8299;
+    }
+
+    .symbol.symbol-light-light .symbol-label {
+        background-color: #F3F6F9;
+        color: #F3F6F9;
+    }
+
+    .symbol.symbol-dark .symbol-label {
+        background-color: #181C32;
+        color: #ffffff;
+    }
+
+    .symbol.symbol-light-dark .symbol-label {
+        background-color: #D1D3E0;
+        color: #181C32;
+    }
+
+    .symbol.symbol-white .symbol-label {
+        background-color: #ffffff;
+        color: #3F4254;
+    }
+
+    .symbol.symbol-light-white .symbol-label {
+        background-color: #ffffff;
+        color: #ffffff;
+    }
+
+    .symbol.symbol-20 > img {
+        width: 100%;
+        max-width: 20px;
+        height: 20px;
+    }
+
+    .symbol.symbol-20 .symbol-label {
+        width: 20px;
+        height: 20px;
+    }
+
+    .symbol.symbol-20 .symbol-badge {
+        width: 12px;
+        height: 12px;
+        top: -6px;
+        right: -6px;
+    }
+
+        .symbol.symbol-20 .symbol-badge.symbol-badge-bottom {
+            top: auto;
+            bottom: -6px;
+        }
+
+    .symbol.symbol-20.symbol-circle .symbol-badge {
+        top: -7.9px;
+        right: -7.9px;
+    }
+
+        .symbol.symbol-20.symbol-circle .symbol-badge.symbol-badge-bottom {
+            top: auto;
+            bottom: -7.9px;
+        }
+
+    .symbol.symbol-20.symbol-fixed .symbol-label {
+        width: 20px;
+        height: 20px;
+    }
+
+    .symbol.symbol-20.symbol-fixed > img {
+        width: 20px;
+        height: 20px;
+        max-width: auto;
+    }
+
+    .symbol.symbol-20.symbol-2by3 .symbol-label {
+        height: 20px;
+        width: 30px;
+    }
+
+    .symbol.symbol-20.symbol-2by3 > img {
+        height: 20px;
+        width: 30px;
+        max-width: auto;
+    }
+
+    .symbol.symbol-25 > img {
+        width: 100%;
+        max-width: 25px;
+        height: 25px;
+    }
+
+    .symbol.symbol-25 .symbol-label {
+        width: 25px;
+        height: 25px;
+    }
+
+    .symbol.symbol-25 .symbol-badge {
+        width: 12px;
+        height: 12px;
+        top: -6px;
+        right: -6px;
+    }
+
+        .symbol.symbol-25 .symbol-badge.symbol-badge-bottom {
+            top: auto;
+            bottom: -6px;
+        }
+
+    .symbol.symbol-25.symbol-circle .symbol-badge {
+        top: -6.875px;
+        right: -6.875px;
+    }
+
+        .symbol.symbol-25.symbol-circle .symbol-badge.symbol-badge-bottom {
+            top: auto;
+            bottom: -6.875px;
+        }
+
+    .symbol.symbol-25.symbol-fixed .symbol-label {
+        width: 25px;
+        height: 25px;
+    }
+
+    .symbol.symbol-25.symbol-fixed > img {
+        width: 25px;
+        height: 25px;
+        max-width: auto;
+    }
+
+    .symbol.symbol-25.symbol-2by3 .symbol-label {
+        height: 25px;
+        width: 37.5px;
+    }
+
+    .symbol.symbol-25.symbol-2by3 > img {
+        height: 25px;
+        width: 37.5px;
+        max-width: auto;
+    }
+
+    .symbol.symbol-30 > img {
+        width: 100%;
+        max-width: 30px;
+        height: 30px;
+    }
+
+    .symbol.symbol-30 .symbol-label {
+        width: 30px;
+        height: 30px;
+    }
+
+    .symbol.symbol-30 .symbol-badge {
+        width: 12px;
+        height: 12px;
+        top: -6px;
+        right: -6px;
+    }
+
+        .symbol.symbol-30 .symbol-badge.symbol-badge-bottom {
+            top: auto;
+            bottom: -6px;
+        }
+
+    .symbol.symbol-30.symbol-circle .symbol-badge {
+        top: -5.85px;
+        right: -5.85px;
+    }
+
+        .symbol.symbol-30.symbol-circle .symbol-badge.symbol-badge-bottom {
+            top: auto;
+            bottom: -5.85px;
+        }
+
+    .symbol.symbol-30.symbol-fixed .symbol-label {
+        width: 30px;
+        height: 30px;
+    }
+
+    .symbol.symbol-30.symbol-fixed > img {
+        width: 30px;
+        height: 30px;
+        max-width: auto;
+    }
+
+    .symbol.symbol-30.symbol-2by3 .symbol-label {
+        height: 30px;
+        width: 45px;
+    }
+
+    .symbol.symbol-30.symbol-2by3 > img {
+        height: 30px;
+        width: 45px;
+        max-width: auto;
+    }
+
+    .symbol.symbol-35 > img {
+        width: 100%;
+        max-width: 35px;
+        height: 35px;
+    }
+
+    .symbol.symbol-35 .symbol-label {
+        width: 35px;
+        height: 35px;
+    }
+
+    .symbol.symbol-35 .symbol-badge {
+        width: 12px;
+        height: 12px;
+        top: -6px;
+        right: -6px;
+    }
+
+        .symbol.symbol-35 .symbol-badge.symbol-badge-bottom {
+            top: auto;
+            bottom: -6px;
+        }
+
+    .symbol.symbol-35.symbol-circle .symbol-badge {
+        top: -4.825px;
+        right: -4.825px;
+    }
+
+        .symbol.symbol-35.symbol-circle .symbol-badge.symbol-badge-bottom {
+            top: auto;
+            bottom: -4.825px;
+        }
+
+    .symbol.symbol-35.symbol-fixed .symbol-label {
+        width: 35px;
+        height: 35px;
+    }
+
+    .symbol.symbol-35.symbol-fixed > img {
+        width: 35px;
+        height: 35px;
+        max-width: auto;
+    }
+
+    .symbol.symbol-35.symbol-2by3 .symbol-label {
+        height: 35px;
+        width: 52.5px;
+    }
+
+    .symbol.symbol-35.symbol-2by3 > img {
+        height: 35px;
+        width: 52.5px;
+        max-width: auto;
+    }
+
+    .symbol.symbol-40 > img {
+        width: 100%;
+        max-width: 40px;
+        height: 40px;
+    }
+
+    .symbol.symbol-40 .symbol-label {
+        width: 40px;
+        height: 40px;
+    }
+
+    .symbol.symbol-40 .symbol-badge {
+        width: 12px;
+        height: 12px;
+        top: -6px;
+        right: -6px;
+    }
+
+        .symbol.symbol-40 .symbol-badge.symbol-badge-bottom {
+            top: auto;
+            bottom: -6px;
+        }
+
+    .symbol.symbol-40.symbol-circle .symbol-badge {
+        top: -3.8px;
+        right: -3.8px;
+    }
+
+        .symbol.symbol-40.symbol-circle .symbol-badge.symbol-badge-bottom {
+            top: auto;
+            bottom: -3.8px;
+        }
+
+    .symbol.symbol-40.symbol-fixed .symbol-label {
+        width: 40px;
+        height: 40px;
+    }
+
+    .symbol.symbol-40.symbol-fixed > img {
+        width: 40px;
+        height: 40px;
+        max-width: auto;
+    }
+
+    .symbol.symbol-40.symbol-2by3 .symbol-label {
+        height: 40px;
+        width: 60px;
+    }
+
+    .symbol.symbol-40.symbol-2by3 > img {
+        height: 40px;
+        width: 60px;
+        max-width: auto;
+    }
+
+    .symbol.symbol-45 > img {
+        width: 100%;
+        max-width: 45px;
+        height: 45px;
+    }
+
+    .symbol.symbol-45 .symbol-label {
+        width: 45px;
+        height: 45px;
+    }
+
+    .symbol.symbol-45 .symbol-badge {
+        width: 12px;
+        height: 12px;
+        top: -6px;
+        right: -6px;
+    }
+
+        .symbol.symbol-45 .symbol-badge.symbol-badge-bottom {
+            top: auto;
+            bottom: -6px;
+        }
+
+    .symbol.symbol-45.symbol-circle .symbol-badge {
+        top: -2.775px;
+        right: -2.775px;
+    }
+
+        .symbol.symbol-45.symbol-circle .symbol-badge.symbol-badge-bottom {
+            top: auto;
+            bottom: -2.775px;
+        }
+
+    .symbol.symbol-45.symbol-fixed .symbol-label {
+        width: 45px;
+        height: 45px;
+    }
+
+    .symbol.symbol-45.symbol-fixed > img {
+        width: 45px;
+        height: 45px;
+        max-width: auto;
+    }
+
+    .symbol.symbol-45.symbol-2by3 .symbol-label {
+        height: 45px;
+        width: 67.5px;
+    }

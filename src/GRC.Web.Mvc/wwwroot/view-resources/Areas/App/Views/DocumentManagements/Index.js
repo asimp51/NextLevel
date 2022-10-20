@@ -351,7 +351,7 @@
                             for (i = 0; i < row.reviewerIds.length; i++) {
                                 var profilePicture1 = "/Profile/GetProfilePictureByUser?userId=" + row.reviewerIds[i];
 
-                                html += '<a href="#" class="btn-m-s"><img src = "' + profilePicture1 + '"}" class="profile-image-sm rounded-circle">  </a >';
+                                html += '<a href="#" class="btn-m-s"><img src = "' + profilePicture1 + '" class="profile-image-sm rounded-circle">  </a >';
                             }
                         }
 

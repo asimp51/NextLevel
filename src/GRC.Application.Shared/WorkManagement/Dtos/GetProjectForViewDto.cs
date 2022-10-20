@@ -10,7 +10,12 @@ namespace GRC.WorkManagement.Dtos
         public List<ProjectDto> Projects { get; set; }
         public int SubTaskCount { get; set; }
         public List<TaskStatusDto> ProjectStatus { get; set; }
+        public long[] UserAccess { get; set; }
+   
+        public string UserName { get; set; }
+        public string PriorityName { get; set; }
 
+        public string StatusName { get; set; }
         public List<UserListDto> Assignees { get; set; }
 
     }
