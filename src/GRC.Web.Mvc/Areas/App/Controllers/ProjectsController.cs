@@ -47,8 +47,16 @@ namespace GRC.Web.Areas.App.Controllers
 			return View(model);
 		}
 
+        public ActionResult Setup2()
+        {
+            ViewBag.dataSource = GanttData.EditingData();
+            ViewBag.projectResources = GanttData.EditingResources();
 
-		[AbpMvcAuthorize(AppPermissions.Pages_Projects_Create, AppPermissions.Pages_Projects_Edit)]
+            return View();
+        }
+
+
+        [AbpMvcAuthorize(AppPermissions.Pages_Projects_Create, AppPermissions.Pages_Projects_Edit)]
 			public async Task<PartialViewResult> CreateOrEditModal(int? id,int? type,int? parentId)
 			{
 				GetProjectForEditOutput getProjectForEditOutput;
@@ -166,16 +174,16 @@ namespace GRC.Web.Areas.App.Controllers
             {
                 var kanban = new TaskKanban();
                 string content="<div class='kanban-title-content'>"+
-                    "<h6 class='title'>Open</h6>"+
+                    "<h6 class='title'>" + itm.TaskName + "</h6>" +
                     "<span class='badge rounded-pill bg-outline-light text-dark'>3</span>"+
                 "</div>"+
                 "<div class='kanban-title-content'>" +
                     "<div class='drodown'>"+
                        " <a href='#' class='btn rounded-circle btn-icon waves-effect waves-themed' data-toggle='dropdown' aria-expanded='false'><em class='icon ni ni-more-h'></em></a>" +
                         "<div class='dropdown-menu dropdown-sm'>" +
-                            "<a class='dropdown-item' href='javascript:void(0)'><i class='fas fa-edit mr-1'></i>Edit Board</a>"+
-                            "<a class='dropdown-item' href='javascript:void(0)'><i class='fas fa-plus mr-1'></i>Add Task</a>" +
-                                    "<a class='dropdown-item' href='javascript:void(0)'><i class='fas fa-trash mr-1'></i>Delete</a>" +
+                            "<a class='dropdown-item' id='" + itm.Id + "' href='javascript:void(0)'><i class='fas fa-edit mr-1'></i>Edit Board</a>" +
+                            "<a class='dropdown-item' id='" + itm.Id + "' href='javascript:void(0)'><i class='fas fa-plus mr-1'></i>Add Task</a>" +
+                                    "<a class='dropdown-item' id='" + itm.Id + "' href='javascript:void(0)'><i class='fas fa-trash mr-1'></i>Delete</a>" +
                                  "</div>"+
                      
                       "  </div>" +
@@ -228,7 +236,7 @@ namespace GRC.Web.Areas.App.Controllers
 
 
                     kanban1.title = "<div class='kanban-item-title'>" +
-                               " <h6 class='title'> Dashlite Design Kit Update</h6>" +
+                               " <h6 class='title'> " + sta.Project.Name + "</h6>" +
                                " <div class='dropdown'> " +
                                  "   <a href='#' class='dropdown-toggle' data-toggle='dropdown'>" +
                                   "      <div class='user-avatar-group'>" +
@@ -253,20 +261,20 @@ namespace GRC.Web.Areas.App.Controllers
                                "<div class='drodown'>" +
                        " <a href='#' class='btn rounded-circle btn-icon waves-effect waves-themed mb-3' data-toggle='dropdown' aria-expanded='false'><em class='icon ni ni-more-h'></em></a>" +
                         "<div class='dropdown-menu dropdown-sm'>" +
-                            "<a class='dropdown-item' href='javascript:void(0)'><i class='fas fa-edit mr-1'></i>Edit this task </ a>" +
-                            "<a class='dropdown-item' href='javascript:void(0)'><i class='fas fa-check-square mr-1'></i>Mark Complete </a>" +
-                                    "<a class='dropdown-item' href='javascript:void(0)'><i class='fas fa-eye mr-1'></i>View Details </ a>" +
-                                      "<a class='dropdown-item' href='javascript:void(0)'><i class='fas fa-expand-arrows-alt mr-1'></i>Open in New Tab</a>" +
-                            "<a class='dropdown-item' href='javascript:void(0)'><i class='fas fa-copy mr-1'></i>Duplicate task</a>" +
-                                    "<a class='dropdown-item' href='javascript:void(0)'><i class='fas fa-link mr-1'></i>Copy task link</a>" +
-                                                                  "<a class='dropdown-item' href='javascript:void(0)'><i class='fas fa-trash mr-1'></i>Delete</a>" +
+                            "<a class='dropdown-item edit' id='" + sta.Project.Id + "' href='javascript:void(0)'><i class='fas fa-edit mr-1'></i>Edit this task </ a>" +
+                            "<a class='dropdown-item markComplete' id='" + sta.Project.Id + "' href='javascript:void(0)'><i class='fas fa-check-square mr-1'></i>Mark Complete </a>" +
+                                    "<a class='dropdown-item viewDetail' id='" + sta.Project.Id + "' href='javascript:void(0)'><i class='fas fa-eye mr-1'></i>View Details </ a>" +
+                                      "<a class='dropdown-item openTab' id='" + sta.Project.Id + "' href='javascript:void(0)'><i class='fas fa-expand-arrows-alt mr-1'></i>Open in New Tab</a>" +
+                            "<a class='dropdown-item duplicate' id='" + sta.Project.Id + "' href='javascript:void(0)'><i class='fas fa-copy mr-1'></i>Duplicate task</a>" +
+                                    "<a class='dropdown-item copy' id='" + sta.Project.Id + "' href='javascript:void(0)'><i class='fas fa-link mr-1'></i>Copy task link</a>" +
+                                                                  "<a class='dropdown-item delete' href='javascript:void(0)'><i class='fas fa-trash mr-1'></i>Delete</a>" +
 
                                     "</div>" +
 
                       "  </div>" +
                      "       </div>" +
                       "      <div class='kanban-item-text'>" +
-                       "         <p>Update the new UI design for @dashlite template with based on feedback.</p>" +
+                       "         <p>"+sta.Project.Description+"</p>" +
                         "    </div>" +
                          "   <ul class='kanban-item-tags'>" +
                           "      <li><span class='badge bg-info'>Dashlite</span></li>" +

@@ -16,7 +16,7 @@
 
             }
             else if (state.id == 2) {
-                profileId = '<span class="mr-3"><i class="fas fa-clipboard-list mr-1"></i> ' + state.text + '</span>'
+                profileId = '<span class="mr-3"><i class="fas fa-parking mr-1"></i> ' + state.text + '</span>'
 
             }
             else if (state.id == 3) {
@@ -33,23 +33,19 @@
         }
 
         function renderBoardDropdown() {
-            return (
-                '<div class="panel-toolbar pull-right">'+
-                ' <button class="btn btn-toolbar-master waves-effect waves-themed" data-toggle= "dropdown" > '+
-                 '<i class="fal fa-ellipsis-v" ></i > '+
-                                    ' </button > '+
-                ' <div class="dropdown-menu dropdown-menu-animated dropdown-menu-right" > '+
-                 '<button class="dropdown-item" data - action="panel-collapse" > '+
-             'Collapse'+
-                 '    </button>'+
-                  '   <button class="dropdown-item" data-action="panel-fullscreen">'+
-                         ' Fullscreen'+
-                   '  </button>'+
-                   '  <button class="dropdown-item" data-action="panel-close">'+
-            ' Close'+
-                   '  </button > '+
-                ' </div > '+
-                                ' </div >'
+            return ("<div class='kanban-title-content'>" +
+                "<div class='drodown'>" +
+                " <a href='#' class='btn rounded-circle btn-icon waves-effect waves-themed' data-toggle='dropdown' aria-expanded='false'><em class='icon ni ni-more-h'></em></a>" +
+                "<div class='dropdown-menu dropdown-sm'>" +
+                "<a class='dropdown-item' href='javascript:void(0)'><i class='fas fa-edit mr-1'></i>Edit Board</a>" +
+                "<a class='dropdown-item' href='javascript:void(0)'><i class='fas fa-plus mr-1'></i>Add Task</a>" +
+                "<a class='dropdown-item' href='javascript:void(0)'><i class='fas fa-trash mr-1'></i>Delete</a>" +
+                "</div>" +
+
+                "  </div>" +
+                " </div>" +
+                " </div>"
+
             );
         }
 
@@ -145,8 +141,14 @@
                 '</ul>' +
                 '</div>'
             );
-        }
 
+          
+        }
+        var _createModal = new app.RightModalManager({
+            viewUrl: abp.appPath + "App/Projecta/GetProjectActivityModel",
+            scriptUrl: abp.appPath + "view-resources/Areas/App/Views/Project/_ProjectActivityModel.js",
+            modalClass: "CreateOrEditProjectActivityModal"
+        });
         this.init = function (modalManager) {
             _modalManager = modalManager;
 
@@ -199,8 +201,8 @@
                             debugger
                             _modalManager.setBusy(false);
 
-                            $("#Gantt").html("");
-                            $("#Gantt").html(data);
+                            $("#GanttView").html("");
+                            $("#GanttView").html(data);
                          
 
                         },
@@ -229,6 +231,39 @@
                             $("#spaceTable").html(data);
                             $("#example-advanced").treetable({ expandable: true, initialState: "expanded" });
 
+                            // Highlight selected row
+                            $("#example-advanced tbody").on("mousedown", "tr", function () {
+                                $(".selected").not(this).removeClass("selected");
+                                $(this).toggleClass("selected");
+                            });
+
+                            // Drag & Drop Example Code
+                            $("#example-advanced .file, #example-advanced .folder").draggable({
+                                helper: "clone",
+                                opacity: .75,
+                                refreshPositions: true,
+                                revert: "invalid",
+                                revertDuration: 300,
+                                scroll: true
+                            });
+
+                            $("#example-advanced .folder").each(function () {
+                                $(this).parents("#example-advanced tr").droppable({
+                                    accept: ".file, .folder",
+                                    drop: function (e, ui) {
+                                        var droppedEl = ui.draggable.parents("tr");
+                                        $("#example-advanced").treetable("move", droppedEl.data("ttId"), $(this).data("ttId"));
+                                    },
+                                    hoverClass: "accept",
+                                    over: function (e, ui) {
+                                        var droppedEl = ui.draggable.parents("tr");
+                                        if (this != droppedEl[0] && !$(this).is(".expanded")) {
+                                            $("#example-advanced").treetable("expandNode", $(this).data("ttId"));
+                                        }
+                                    }
+                                });
+                            });
+
 
                         },
                         error: function (data) {
@@ -247,7 +282,7 @@
                         url: abp.appPath + 'App/Projects/SpaceTableView',
                         dataType: "html",
                         data: { id: $("#Pid").val(), action: 2 },
-                        async: false,
+                        async: true,
                         success: function (data) {
                             //debugger
                             _modalManager.setBusy(false);
@@ -260,7 +295,8 @@
                                 dropdownAutoWidth: true,
                                 width: 'auto'
                             });
-
+                            debugger;
+                            $('#nestable').nestable()
                         },
                         error: function (data) {
                             _modalManager.setBusy(false);
@@ -273,13 +309,8 @@
 
                 if (target == "#js_pill_border_icon-12") {
                     var Kdata,
-                        kanbanWrapper = $('.kanban-wrapper'),
-                        sidebar = $('.update-item-sidebar'),
-                        datePicker = $('#due-date'),
-                        select2 = $('.select2'),
-                        commentEditor = $('.comment-editor'),
+                        kanbanWrapper = $('.nk-kanban'),
                         addNewForm = $('.add-new-board'),
-                        updateItemSidebar = $('.update-item-sidebar'),
                         addNewInput = $('.add-new-board-input');
                     kanbanEl = document.querySelector('.nk-kanban');
                     _modalManager.setBusy(true);
@@ -317,6 +348,7 @@
                         dragBoards: true,
                         boards: Kdata,
                         addItemButton: true,
+                        responsivePercentage: false,                                    // if it is true I use percentage in the width of the boards and it is not necessary gutter and widthBoard
                         itemAddOptions: {
                             enabled: true, // add a button to board for easy item creation
                             content: '+ Add another task', // text or html content of the board button
@@ -464,28 +496,25 @@
                         },
 
                     });
-                    //for (var i = 0; i < kanban.options.boards.length; i++) {
-                    //    var board = kanban.findBoard(kanban.options.boards[i].id);
-                    //    $(board).find("footer").html("<button class=\"kanban-add-task btn btn-block\"><i class=\"fas fa-plus mr-2\"></i><span>Add another task</span></button>");
-                    //}
-                    //if (kanbanWrapper.length) {
-                    //    new PerfectScrollbar(kanbanWrapper[0]);
-                    //}
+                   
+                    if (kanbanWrapper.length) {
+                        new PerfectScrollbar(kanbanWrapper[0]);
+                    }
 
                     //// Render add new inline with boards
-                    //$('.kanban-container').append(addNewForm);
+                    $('.kanban-container').append(addNewForm);
 
                     //// Change add item button to flat button
-                    //$.each($('.kanban-title-button'), function () {
-                    //    $(this).removeClass().addClass('kanban-title-button btn btn-flat-secondary btn-sm ms-50');
-                    //    Waves.init();
-                    //    Waves.attach("[class*='btn-flat-']");
-                    //});
+                    $.each($('.kanban-title-button'), function () {
+                        $(this).removeClass().addClass('kanban-title-button btn btn-flat-secondary btn-sm ms-50');
+                        Waves.init();
+                        Waves.attach("[class*='btn-flat-']");
+                    });
 
                     //// Makes kanban title editable
-                    //$(document).on('mouseenter', '.kanban-title-board', function () {
-                    //    $(this).attr('contenteditable', 'true');
-                    //});
+                    $(document).on('mouseenter', '.title', function () {
+                        $(this).attr('contenteditable', 'true');
+                    });
 
                     //// Appends delete icon with title
                     //$.each($('.kanban-board-header'), function () {
@@ -506,28 +535,28 @@
                     //});
 
                     //// Open/Cancel add new input
-                    //$('.add-new-btn, .cancel-add-new').on('click', function () {
-                    //    addNewInput.toggle();
-                    //});
+                    $('.add-new-btn, .cancel-add-new').on('click', function () {
+                        addNewInput.toggle();
+                    });
 
                     //// Add new board
-                    //addNewForm.on('submit', function (e) {
-                    //    e.preventDefault();
-                    //    var $this = $(this),
-                    //        value = $this.find('.form-control').val(),
-                    //        id = value.replace(/\s+/g, '-').toLowerCase();
-                    //    kanban.addBoards([
-                    //        {
-                    //            id: id,
-                    //            title: value
-                    //        }
-                    //    ]);
+                    addNewForm.on('submit', function (e) {
+                        e.preventDefault();
+                        var $this = $(this),
+                            value = $this.find('.form-control').val(),
+                            id = value.replace(/\s+/g, '-').toLowerCase();
+                        kanban.addBoards([
+                            {
+                                id: id,
+                                title: value
+                            }
+                        ]);
                     //    // Adds delete board option to new board & updates data-order
-                    //    $('.kanban-board:last-child').find('.kanban-board-header').append(renderBoardDropdown());
+                          $('.kanban-board:last-child').find('.kanban-board-header').append(renderBoardDropdown());
 
                     //    // Remove current append new add new form
-                    //    addNewInput.val('').css('display', 'none');
-                    //    $('.kanban-container').append(addNewForm);
+                        addNewInput.val('').css('display', 'none');
+                        $('.kanban-container').append(addNewForm);
 
                     //    // Update class & init waves
                     //    $.each($('.kanban-title-button'), function () {
@@ -535,7 +564,7 @@
                     //        Waves.init();
                     //        Waves.attach("[class*='btn-flat-']");
                     //    });
-                    //});
+                     });
 
                     //// Render custom items
                     //$.each($('.kanban-item'), function () {
@@ -665,40 +694,7 @@
             });
 
 
-            $("#example-advanced").treetable({ expandable: true });
-
-            // Highlight selected row
-            $("#example-advanced tbody").on("mousedown", "tr", function () {
-                $(".selected").not(this).removeClass("selected");
-                $(this).toggleClass("selected");
-            });
-
-            // Drag & Drop Example Code
-            $("#example-advanced .file, #example-advanced .folder").draggable({
-                helper: "clone",
-                opacity: .75,
-                refreshPositions: true,
-                revert: "invalid",
-                revertDuration: 300,
-                scroll: true
-            });
-
-            $("#example-advanced .folder").each(function () {
-                $(this).parents("#example-advanced tr").droppable({
-                    accept: ".file, .folder",
-                    drop: function (e, ui) {
-                        var droppedEl = ui.draggable.parents("tr");
-                        $("#example-advanced").treetable("move", droppedEl.data("ttId"), $(this).data("ttId"));
-                    },
-                    hoverClass: "accept",
-                    over: function (e, ui) {
-                        var droppedEl = ui.draggable.parents("tr");
-                        if (this != droppedEl[0] && !$(this).is(".expanded")) {
-                            $("#example-advanced").treetable("expandNode", $(this).data("ttId"));
-                        }
-                    }
-                });
-            });
+          
            
 
           
@@ -836,7 +832,7 @@
                                 "seperator_before": false,
                                 "seperator_after": false,
                                 "label": app.localize('Project'),
-                                icon: 'fas fa-clipboard-list',
+                                icon: 'fas fa-parking',
                                 action: function () {
                                     workManagementTree.addUnit(node.id, 2);
                                 }
@@ -969,7 +965,7 @@
                                 parent: newOu.parentId ? newOu.parentId : '#',
                                 code: newOu.code,
                                 type: newOu.type,
-                                icon: newOu.parentId == 0 ? " " : newOu.type == 2 ? "fas fa-clipboard-list" : "fas fa-folder", displayName: newOu.Name,
+                                icon: newOu.parentId == 0 ? " " : newOu.type == 2 ? "fas fa-parking text-success" : "fas fa-folder text-warning", displayName: newOu.Name,
                                 text: workManagementTree.generateTextOnTree(newOu),
                                 state: {
                                     opened: true
@@ -1008,7 +1004,7 @@
                                 parent: item.parentId ? item.parentId : '#',
                                 code: item.code,
                                 type:item.type,
-                                icon: item.parentId == 0 ? " " : item.type == 2 ? "fas fa-clipboard-list": "fas fa-folder" ,
+                                icon: item.parentId == 0 ? " " : item.type == 2 ? "fas fa-parking text-success" : "fas fa-folder text-warning" ,
                                 displayName: item.name,
                                 text: workManagementTree.generateTextOnTree(item),
                                 state: {
@@ -1049,10 +1045,10 @@
                                 },
                                 types: {
                                     "default": {
-                                        "icon": "fas fa-folder"
+                                        "icon": "fas fa-folder text-warning"
                                     },
                                     "file": {
-                                        "icon": "fas fa-clipboard-list"
+                                        "icon": "fas fa-parking text-success"
                                     }
                                 },
                                 contextmenu: {
@@ -1132,10 +1128,10 @@
                                 },
                                 types: {
                                     "default": {
-                                        "icon": "fas fa-folder"
+                                        "icon": "fas fa-folder text-warning"
                                     },
                                     "file": {
-                                        "icon": "fas fa-clipboard-list"
+                                        "icon": "fas fa-parking text-success"
                                     }
                                 },
                                 contextmenu: {

@@ -2733,8 +2733,13 @@ button, select {
     cursor: pointer;
 }
 
-
-
+.jstree-default .jstree-icon.fas {
+    font-size: 1rem;
+}
+.jstree-open > .jstree-anchor > .fa-folder:before {
+    margin-left: 2px;
+    content: "";
+}
 /*
 .kanban-container {
     width: 100% !important;
@@ -13678,10 +13683,10 @@ color: #1a104d;
     display: block;
     margin: 0;
     padding: 0;
-    max-width: 1130px;
+    /* max-width: 1130px; */
     list-style: none;
     font-size: 13px;
-    line-height: 20px
+    line-height: 20px;
 }
 
 .dd-list {
@@ -13710,7 +13715,7 @@ color: #1a104d;
     line-height: 20px
 }
 
-.dd-handle1 {
+.dd-handle {
     display: block;
     font-size: 15px;
     margin: 5px 0;
@@ -13829,7 +13834,8 @@ color: #1a104d;
 @media only screen and (min-width:700px) {
     .dd {
         float: left;
-        width: 100%;}
+        width: 100%;
+        }
 
         .dd + .dd {
             margin-left: 2%
@@ -13869,26 +13875,18 @@ color: #1a104d;
     margin: 0;
     left: 0;
     top: 0;
-    cursor: move;
+    cursor: pointer;
     width: 30px;
-    text-indent: 100%;
-    color: transparent;
+    text-indent: 30px;
     white-space: nowrap;
     overflow: hidden;
     border: 1px solid #aaa;
-    background: #bfbfbf;
-    background: -webkit-linear-gradient(top,#ddd 0,#bbb 100%);
-    background: -moz-linear-gradient(top,#ddd 0,#bbb 100%);
-    background: linear-gradient(top,#ddd 0,#bbb 100%);
-    display: inline-block;
-    font-family: FontAwesome;
-    font-style: normal;
-    font-weight: 400;
-    line-height: 1;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    font-size: 18px;
-    padding: 8px 15px
+    background: #ddd;
+    background: -webkit-linear-gradient(top, #ddd 0%, #bbb 100%);
+    background: -moz-linear-gradient(top, #ddd 0%, #bbb 100%);
+    background: linear-gradient(top, #ddd 0%, #bbb 100%);
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
 }
 
     .dd3-handle:before {

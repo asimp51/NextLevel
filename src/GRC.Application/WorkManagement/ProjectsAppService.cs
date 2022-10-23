@@ -121,8 +121,8 @@ namespace GRC.WorkManagement
 								CreatorUserId = o.CreatorUserId,
 
 							},
-							 
-							 Assignees = ObjectMapper.Map<List<UserListDto>>(Assignees),
+							 UserName = s7 == null || s7.FullName == null ? "" : s7.FullName.ToString(),
+							   Assignees = ObjectMapper.Map<List<UserListDto>>(Assignees),
 							// UserAccess= UserAccess
 						   };
 

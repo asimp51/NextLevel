@@ -916,6 +916,7 @@
     <None Include="Areas\App\Views\ProjectSubTypes\_ViewProjectSubTypeModal.cshtml" />
     <None Include="Areas\App\Views\Projects\Index.cshtml" />
     <None Include="Areas\App\Views\Projects\Setup.cshtml" />
+    <None Include="Areas\App\Views\Projects\Setup2.cshtml" />
     <None Include="Areas\App\Views\Projects\WorkManagement.cshtml" />
     <None Include="Areas\App\Views\Projects\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\Projects\_GanttView.cshtml" />

@@ -66,6 +66,8 @@
             templateSelection: formatState
 
         });
+        $("#organizationUnitId,#riskMatrixToolId").select2();
+
 
         $(document).on("click", ".addhazard", function () {
             var id = this.id;
@@ -226,6 +228,7 @@
                 $(".RiskLoading").show()
 
                 _AddObjectiveModal.open({ Title: app.localize("EnterpriseRisk") + " - " + app.localize("EnterpriseRiskDescription") });
+                abp.event.trigger('app.UpdateActivity', { id: 0 });
 
             }
             else if (target == "#tab_forms_widget_2") {
@@ -233,6 +236,7 @@
                 $(".RiskLoading").show()
 
                 _AddContextModal.open({ Title: app.localize("DepartmentalRisk") + " - " + app.localize("DepartmentalRiskDescription") });
+                abp.event.trigger('app.UpdateActivity', { id: 0 });
 
 
             }
@@ -240,6 +244,8 @@
 
                 $("#riskType").val(this.id)
                 $(".RiskLoading").show()
+                abp.event.trigger('app.UpdateActivity', { id: 0 });
+
             }
 
 

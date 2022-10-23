@@ -1,12 +1,13 @@
 ﻿@using Syncfusion.EJ2.Gantt;
 
+
 <div class="row">
     <div class="col-md-12">
-        <ejs-gantt id='Editing' dataSource="ViewBag.dataSource" gridLines="Both"
-                   treeColumnIndex="1" height="450px" allowSelection="true" highlightWeekends="true"
+        <ejs-gantt id='Editing' enableVirtualization="true"   dataSource="ViewBag.dataSource" gridLines="Both"
+                   treeColumnIndex="1" enableCriticalPath="true" renderBaseline="true" height="550px" allowSelection="true" highlightWeekends="true"
                    resources="ViewBag.projectResources"
                    projectStartDate="03/25/2019" projectEndDate="07/28/2019"
-                   toolbar="@(new List<string>() { "Add", "Edit", "Update", "Delete", "Cancel", "ExpandAll", "CollapseAll", "Indent", "Outdent" })">
+                   toolbar="@(new List<string>() { "Add", "Edit", "Update", "Delete", "Cancel", "ExpandAll", "CollapseAll", "Indent", "Outdent", "CriticalPath" })">
             <e-gantt-taskfields id="TaskId" name="TaskName" startDate="StartDate"
                                 endDate="EndDate" duration="Duration" progress="Progress" dependency="Predecessor"
                                 child="SubTasks" notes="Notes" resourceInfo="ResourceId">
@@ -43,3 +44,4 @@
         </ejs-gantt>
     </div>
 </div>
+<ejs-scripts></ejs-scripts>
