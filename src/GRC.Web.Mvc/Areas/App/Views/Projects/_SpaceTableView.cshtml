@@ -69,65 +69,81 @@ else if (action == 2)
             {
                 @foreach (var itm in Model)
                 {
-                    <li class="dd-item" data-id="@itm.Project.Id">
-                        <div class="dd-handle">
-                            <div class="row">
-                                <div class="col-md-11">
-                                    <a href="#" id="@itm.Project.Id"><span class="@itm.Project.Icon"></span> @itm.Project.Name</a>
-                                    @*<em class="pull-right badge badge-secondary">
-                                            @if (itm. == 1)
-                                            {
-                                                @itm.ObjectivePeriod
-                                            }
-                                            else
-                                            {
-                                                @itm.FromDate.Value.ToString("D") @itm.ToDate.Value.ToString("D")
-                                            }
-                                        </em>*@
-                                </div>
-                                @*<div class="col-md-3">
-                                        <div class="progress progress-striped active no-margin">
-                                            @if (itm.Progress < 30 || itm.Progress == null)
-                                            {
-                                                <div class="progress-bar progress-bar-animated progress-bar-striped bg-danger" role="progressbar" style="width:@(itm.Progress)%">@itm.Progress%</div>
-                                            }
-                                            else if (itm.Progress > 30 && itm.Progress < 70)
-                                            {
-                                                <div class="progress-bar progress-bar-animated progress-bar-striped bg-warning" role="progressbar" style="width:@(itm.Progress)%">@itm.Progress%</div>
+                    <li class="dd-item dd3-item" data-id="@itm.Project.Id">
+                        <div class="dd-handle dd3-handle" data-id="@itm.Project.Id">
+                            </div>
+                        <div class="dd3-content">
+                            @if (itm.Project.Type == 2)
+                            {
+                                <a href="#" id="@itm.Project.Id"><span class="@itm.Project.Icon text-success"></span> @itm.Project.Name</a>
+                            }
+                            else if (itm.Project.Type == 3)
+                            {
+                                <a href="#" id="@itm.Project.Id"><span class="@itm.Project.Icon text-warning"></span> @itm.Project.Name</a>
 
-                                            }
-                                            else
-                                            {
-                                                <div class="progress-bar progress-bar-animated progress-bar-striped bg-success" role="progressbar" style="width:@(itm.Progress)%">@itm.Progress%</div>
+                            }
+                            else if (itm.Project.Type == 4)
+                            {
+                                <a href="#" id="@itm.Project.Id"><span class="@itm.Project.Icon text-info"></span> @itm.Project.Name</a>
 
-                                            }
-                                        </div>
-                                    </div>*@
-                                <div class="col-md-1">
-                                    @*<h5 class="m-0">
-                                            <span class="badge badge-pill badge-danger fw-400 l-h-n">
-                                                @itm.KeyResults.Count()
-                                            </span>
-                                        </h5>*@
-                                    <div class="panel-toolbar pull-right">
-                                        <button class="btn btn-toolbar-master waves-effect waves-themed" data-toggle="dropdown">
-                                            <i class="fal fa-ellipsis-v"></i>
+                            }
+                            else
+                            {
+                                <a href="#" id="@itm.Project.Id"><span class="@itm.Project.Icon"></span> @itm.Project.Name</a>
+
+                            }
+                            @*<em class="pull-right badge badge-secondary">
+            @if (itm. == 1)
+            {
+                @itm.ObjectivePeriod
+            }
+            else
+            {
+                @itm.FromDate.Value.ToString("D") @itm.ToDate.Value.ToString("D")
+            }
+        </em>*@
+                            @*<div class="col-md-3">
+            <div class="progress progress-striped active no-margin">
+                @if (itm.Progress < 30 || itm.Progress == null)
+                {
+                    <div class="progress-bar progress-bar-animated progress-bar-striped bg-danger" role="progressbar" style="width:@(itm.Progress)%">@itm.Progress%</div>
+                }
+                else if (itm.Progress > 30 && itm.Progress < 70)
+                {
+                    <div class="progress-bar progress-bar-animated progress-bar-striped bg-warning" role="progressbar" style="width:@(itm.Progress)%">@itm.Progress%</div>
+
+                }
+                else
+                {
+                    <div class="progress-bar progress-bar-animated progress-bar-striped bg-success" role="progressbar" style="width:@(itm.Progress)%">@itm.Progress%</div>
+
+                }
+            </div>
+        </div>*@
+                            <div class="pull-right">
+                                @*<h5 class="m-0">
+                <span class="badge badge-pill badge-danger fw-400 l-h-n">
+                    @itm.KeyResults.Count()
+                </span>
+            </h5>*@
+                                <div class="panel-toolbar">
+                                    <button class="btn btn-toolbar-master waves-effect waves-themed" data-toggle="dropdown">
+                                        <i class="fal fa-ellipsis-v"></i>
+                                    </button>
+                                    <div class="dropdown-menu dropdown-menu-animated dropdown-menu-right">
+                                        <button class="dropdown-item" data-action="panel-collapse">
+                                            Collapse
                                         </button>
-                                        <div class="dropdown-menu dropdown-menu-animated dropdown-menu-right">
-                                            <button class="dropdown-item" data-action="panel-collapse">
-                                                Collapse
-                                            </button>
-                                            <button class="dropdown-item" data-action="panel-fullscreen">
-                                                Fullscreen
-                                            </button>
-                                            <div class="dropdown-divider m-0"></div>
-                                            <button class="dropdown-item" data-action="panel-close">
-                                                Close
-                                            </button>
-                                        </div>
+                                        <button class="dropdown-item" data-action="panel-fullscreen">
+                                            Fullscreen
+                                        </button>
+                                        <div class="dropdown-divider m-0"></div>
+                                        <button class="dropdown-item" data-action="panel-close">
+                                            Close
+                                        </button>
                                     </div>
-
                                 </div>
+
                             </div>
                         </div>
 

@@ -284,7 +284,6 @@
                         data: { id: $("#Pid").val(), action: 2 },
                         async: true,
                         success: function (data) {
-                            //debugger
                             _modalManager.setBusy(false);
 
                             $("#spaceList").html("");
@@ -785,6 +784,7 @@
                                 dropdownAutoWidth: true,
                                 width: 'auto'
                             });
+                            $('#nestable').nestable()
 
                         },
                         error: function (data) {
@@ -832,9 +832,22 @@
                                 "seperator_before": false,
                                 "seperator_after": false,
                                 "label": app.localize('Project'),
+                                _disabled: node.original.type == 2 ? true : false,
+
                                 icon: 'fas fa-parking',
                                 action: function () {
                                     workManagementTree.addUnit(node.id, 2);
+                                }
+                             
+                            },
+                            "Project Phase / Sub Project": {
+                                "seperator_before": false,
+                                "seperator_after": false,
+                                "label": app.localize('SubProject'),
+                                _disabled: node.parent == "#" ? true : node.original.type == 5 ? true : node.original.type == 3 ? true : false,
+                                icon: 'fas fa-step-forward',
+                                action: function () {
+                                    workManagementTree.addUnit(node.id, 5);
                                 }
                                 //action: function (data) {
                                 //    debugger
@@ -857,6 +870,7 @@
                                 //    tree.select_node($node);
                                 //}
                             },
+
                             "Folder": {
                                 "seperator_before": false,
                                 "seperator_after": false,
@@ -973,6 +987,41 @@
                             });
 
                         workManagementTree.refreshUnitCount();
+                        $.ajax({
+                            type: "POST",
+                            url: abp.appPath + 'App/Projects/SpaceTableView',
+                            dataType: "html",
+                            data: { id: $("#Pid").val(), action: 2 },
+                            async: false,
+                            success: function (data) {
+                                debugger
+                                _modalManager.setBusy(false);
+                                var id = $(".workMng").find("a.nav-link.active").attr("href")
+                                if (id != "#js_pill_border_icon-11") {
+                                    $(".workMng").find("a.nav-link.active").removeClass("active")
+                                    $(id).removeClass("active show")
+                                    var active = $(".workMng").find("a.nav-link").attr("id")
+                                    $("#" + active).addClass("active")
+                                    $("#js_pill_border_icon-11").addClass("active show")
+                                }
+
+                                $("#spaceList").html("");
+                                $("#spaceList").html(data);
+                                $("#type").select2({
+                                    templateResult: formatState2,
+                                    templateSelection: formatState2,
+                                    dropdownAutoWidth: true,
+                                    width: 'auto'
+                                });
+                                $('#nestable').nestable()
+
+                            },
+                            error: function (data) {
+                                _modalManager.setBusy(false);
+
+                            },
+                        });
+
                     }
                 });
             },
@@ -981,7 +1030,7 @@
                 debugger;
                 var itemClass = ou.parentId == 0 ? 'Projects and folders' : ou.name;
                
-                    return '<span class="ou-text" data-ou-id="' + ou.id + '">' +
+                return '<span class="ou-text" data-ou-id="' + ou.id + '" data-ou-type="' + ou.type + '">' +
                         app.htmlUtils.htmlEncodeText(itemClass) +
                         //  ' <i class="fa fa-caret-down text-muted"></i> ' +
                         ' <span style="font-size: .82em; opacity: .5;">' +
@@ -1057,7 +1106,7 @@
                                 plugins: [
                                     "contextmenu",
                                     "dnd",
-                                    "sort",
+                                  //  "sort",
                                   //  "state",
                                     "types",
                                     "wholerow",
@@ -1147,7 +1196,7 @@
                                 plugins: [
                                     "contextmenu",
                                     "dnd",
-                                    "sort",
+                                  //  "sort",
                                     "state",
                                     "types",
                                     "wholerow",

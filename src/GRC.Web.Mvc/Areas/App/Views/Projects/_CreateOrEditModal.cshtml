@@ -182,7 +182,7 @@
         <input type="hidden" value="@Model.Project.Type" id="Project_Type" name="type">
 
         <div class="form-group">
-            <label for="Project_Name">@(Model.Project.Type==2 ? L("ProjectName") : Model.Project.Type == 3 ? L("FolderName") : L("Task"))</label>
+            <label for="Project_Name">@(Model.Project.Type==2 ? L("ProjectName") : Model.Project.Type == 3 ? L("FolderName") : Model.Project.Type == 5 ? L("PhaseName") : L("Task"))</label>
             <input class="form-control" id="Project_Name" value="@Model.Project.Name" type="text" name="name" />
         </div>
         @if (Model.Project.Type == 2)
@@ -204,7 +204,32 @@
                     <label for="Project_Color">@L("Members")</label>
                     @Html.DropDownList("AssigneesId[]", new MultiSelectList(Model.ProjectUserList, "Id", "FullName", Model.SelectedAssigneesId, "Department"), @L("SelectAUser"), new { @class = "form-control", @multiple = "multiple", id = "AssigneesId" })
                 </div>
-                <input id="Project_Icon" value="fas fa-clipboard-list" type="hidden" name="icon" />
+                <input id="Project_Icon" value="fas fa-parking" type="hidden" name="icon" />
+                <input id="Project_AccessType" value="1" type="hidden" name="accessType" />
+
+
+            </div>
+        }
+        @if (Model.Project.Type == 5)
+        {
+            <div id="Pname">
+                <input type="hidden" value="1" id="Project_Status" name="status">
+
+                <div class="form-group">
+                    <label for="Project_Startdate">@L("Startdate")*</label>
+                    <input class="form-control m-input date-picker" id="Project_Startdate" type="text" required name="startdate" value="@Model.Project.Startdate" />
+                </div>
+
+                <div class="form-group">
+                    <label for="Project_Enddate">@L("Enddate")*</label>
+                    <input class="form-control m-input date-picker" id="Project_Enddate" type="text" name="enddate" required value="@Model.Project.Enddate" />
+                </div>
+
+                <div class="form-group" id="memberDiv">
+                    <label for="Project_Color">@L("Members")</label>
+                    @Html.DropDownList("AssigneesId[]", new MultiSelectList(Model.ProjectUserList, "Id", "FullName", Model.SelectedAssigneesId, "Department"), @L("SelectAUser"), new { @class = "form-control", @multiple = "multiple", id = "AssigneesId" })
+                </div>
+                <input id="Project_Icon" value="fas fa-step-forward" type="hidden" name="icon" />
                 <input id="Project_AccessType" value="1" type="hidden" name="accessType" />
 
 

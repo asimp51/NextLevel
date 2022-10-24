@@ -101,6 +101,7 @@ namespace GRC.Web.Areas.App.Controllers
 			if (id.HasValue)
 			{
 				getProjectForEditOutput = await _projectsAppService.GetProjectForEdit(new EntityDto { Id = (int)id });
+
 			}
 			else
 			{
@@ -116,8 +117,9 @@ namespace GRC.Web.Areas.App.Controllers
 			{
 				Project = getProjectForEditOutput.Project,
 				ProjectUserList = await _projectsAppService.UserListWithDepartment(),
+                Assignees= await _projectsAppService.GetProjectUsers(id.Value)
 
-			};
+            };
 
 			return PartialView("_WorkManagement", viewModel);
 		}

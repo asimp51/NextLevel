@@ -1,6 +1,8 @@
 ﻿using System;
 using Abp.Application.Services.Dto;
 using System.ComponentModel.DataAnnotations;
+using GRC.Authorization.Users.Dto;
+using System.Collections.Generic;
 
 namespace GRC.WorkManagement.Dtos
 {

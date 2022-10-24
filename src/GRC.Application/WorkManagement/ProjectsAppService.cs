@@ -68,8 +68,8 @@ namespace GRC.WorkManagement
 			_taskPriorityRepository = taskPriorityRepository;
 		  }
 
-		 public async Task<PagedResultDto<GetProjectForViewDto>> GetAll(GetAllProjectsInput input)
-         {
+		public async Task<PagedResultDto<GetProjectForViewDto>> GetAll(GetAllProjectsInput input)
+		{
 			//var UserAccess = (from o7 in _projectAssigneeRepository.GetAll()
 			//				  join o51 in _lookup_userRepository.GetAll() on o7.UserId equals o51.Id
 			//				  where o7.ProjectId == input.Id
@@ -87,44 +87,44 @@ namespace GRC.WorkManagement
 						.WhereIf(input.MinStartdateFilter != null, e => e.Startdate >= input.MinStartdateFilter)
 						.WhereIf(input.MaxStartdateFilter != null, e => e.Startdate <= input.MaxStartdateFilter)
 						.WhereIf(input.MinEnddateFilter != null, e => e.Enddate >= input.MinEnddateFilter)
-						.WhereIf(input.MaxEnddateFilter != null, e => e.Enddate <= input.MaxEnddateFilter);
-						//.Where(e => UserAccess.Contains(AbpSession.UserId.Value));
+						.WhereIf(input.MaxEnddateFilter != null, e => e.Enddate <= input.MaxEnddateFilter)
+						.Where(e => e.ParentId == null  && (e.ProjectAssignees.Any(c=>c.UserId==AbpSession.UserId)|| e.CreatorUserId== AbpSession.UserId));
 
 			var pagedAndFilteredProjects = filteredProjects
                 .OrderBy(input.Sorting ?? "id asc")
                 .PageBy(input);
 
-			var projects = from o in pagedAndFilteredProjects
-						   join o7 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o7.Id into j7
-						   from s7 in j7.DefaultIfEmpty()
+			var projects = (from o in pagedAndFilteredProjects
+							join o7 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o7.Id into j7
+							from s7 in j7.DefaultIfEmpty()
 
-						   let Assignees = (from o7 in _projectAssigneeRepository.GetAll()
-										   join o51 in _lookup_userRepository.GetAll() on o7.UserId equals o51.Id
-										   where o.Id == o7.ProjectId
-										   select o51).ToList()
-						   //let UserAccess = (from o7 in _projectAssigneeRepository.GetAll()
-									//		join o51 in _lookup_userRepository.GetAll() on o7.UserId equals o51.Id
-									//		where o.Id == o7.ProjectId
-									//		select o51.Id).ToArray()
-						   where o.Parent==null 
-						   select new GetProjectForViewDto() {
-							Project = new ProjectDto
+							let Assignees = (from o7 in _projectAssigneeRepository.GetAll()
+											 join o51 in _lookup_userRepository.GetAll() on o7.UserId equals o51.Id
+											 where o.Id == o7.ProjectId
+											 select o51).ToList()
+							//let UserAccess = (from o7 in _projectAssigneeRepository.GetAll()
+							//                  join o51 in _lookup_userRepository.GetAll() on o7.UserId equals o51.Id
+							//                  where o.Id == o7.ProjectId
+							//                  select o51.Id).ToList()
+							select new GetProjectForViewDto()
 							{
-                                Name = o.Name,
-                                Description = o.Description,
-                                AccessType = o.AccessType,
-                                Icon = o.Icon,
-                                Color = o.Color,
-                                Startdate = o.Startdate,
-                                Enddate = o.Enddate,
-                                Id = o.Id,
-								CreatorUserId = o.CreatorUserId,
+								Project = new ProjectDto
+								{
+									Name = o.Name,
+									Description = o.Description,
+									AccessType = o.AccessType,
+									Icon = o.Icon,
+									Color = o.Color,
+									Startdate = o.Startdate,
+									Enddate = o.Enddate,
+									Id = o.Id,
+									CreatorUserId = o.CreatorUserId,
 
-							},
-							 UserName = s7 == null || s7.FullName == null ? "" : s7.FullName.ToString(),
-							   Assignees = ObjectMapper.Map<List<UserListDto>>(Assignees),
-							// UserAccess= UserAccess
-						   };
+								},
+								UserName = s7 == null || s7.FullName == null ? "" : s7.FullName.ToString(),
+								Assignees = ObjectMapper.Map<List<UserListDto>>(Assignees),
+								//UserAccess= UserAccess
+							});//.Where(e=>e.UserAccess.Contains(AbpSession.UserId.Value));
 
             var totalCount = await filteredProjects.CountAsync();
 
@@ -376,7 +376,7 @@ namespace GRC.WorkManagement
         [AbpAuthorize(AppPermissions.Pages_Projects_Edit)]
         public async Task<GetProjectForEditOutput> GetProjectForEdit(EntityDto input)
         {
-            var project = await _projectRepository.FirstOrDefaultAsync(input.Id);
+            var project = await _projectRepository.FirstOrDefaultAsync(e=>e.Id==input.Id);
 
             var output = new GetProjectForEditOutput { Project = ObjectMapper.Map<CreateOrEditProjectDto>(project) };
 
@@ -515,78 +515,87 @@ namespace GRC.WorkManagement
 
 
 
-        //public async Task DeleteProject(EntityDto<int> input)
-        //{
-        //	await _projectAssigneeRepository.DeleteAsync(x => x.ProjectId == input.Id);
-        //	await _projectRepository.DeleteAsync(input.Id);
-        //}
+		//public async Task DeleteProject(EntityDto<int> input)
+		//{
+		//	await _projectAssigneeRepository.DeleteAsync(x => x.ProjectId == input.Id);
+		//	await _projectRepository.DeleteAsync(input.Id);
+		//}
 
 
-        //public async Task RemoveUserFromProject(UserToProjectInput input)
-        //{
-        //	await RemoveFromProjectAsync(input.UserId, input.ProjectId);
-        //}
+		//public async Task RemoveUserFromProject(UserToProjectInput input)
+		//{
+		//	await RemoveFromProjectAsync(input.UserId, input.ProjectId);
+		//}
 
-        //public virtual async Task RemoveFromProjectAsync(long userId, int ouId)
-        //{
-        //	await RemoveFromProjectAsync(await GetUserByIdAsync(userId), await _projectRepository.GetAsync(ouId));
-        //}
+		//public virtual async Task RemoveFromProjectAsync(long userId, int ouId)
+		//{
+		//	await RemoveFromProjectAsync(await GetUserByIdAsync(userId), await _projectRepository.GetAsync(ouId));
+		//}
 
-        //public virtual async Task<User> GetUserByIdAsync(long userId)
-        //{
-        //	User val = await UserManager.FindByIdAsync(userId.ToString());
-        //	if (val == null)
-        //	{
-        //		throw new AbpException("There is no user with id: " + userId);
-        //	}
+		//public virtual async Task<User> GetUserByIdAsync(long userId)
+		//{
+		//	User val = await UserManager.FindByIdAsync(userId.ToString());
+		//	if (val == null)
+		//	{
+		//		throw new AbpException("There is no user with id: " + userId);
+		//	}
 
-        //	return val;
-        //}
-
-
-        //public virtual async Task RemoveFromProjectAsync(User user, Project ou)
-        //{
-        //	await _projectAssigneeRepository.DeleteAsync((ProjectAssignee uou) => uou.UserId == user.Id && uou.ProjectId == ou.Id);
-        //}
-
-        //public async Task AddUsersToProject(UsersToProjectInput input)
-        //{
-        //	foreach (var userId in input.UserIds)
-        //	{
-        //		await AddToProjectAsync(userId, input.ProjectId);
-        //	}
-        //}
-        //public virtual async Task AddToProjectAsync(long userId, int ouId)
-        //{
-        //	await AddToProjectAsync(await GetUserByIdAsync(userId), await _projectRepository.GetAsync(ouId));
-        //}
-
-        //public virtual async Task AddToProjectAsync(User user, Project ou)
-        //{
-        //	List<Project> list = await GetProjectsAsync(user);
-        //	if (!list.Any((Project cou) => cou.Id == ou.Id))
-        //	{
-        //		ProjectAssignee Reviewer = new ProjectAssignee();
-        //		Reviewer.ProjectId = ou.Id;
-        //		Reviewer.UserId = user.Id;
-        //		Reviewer.TenantId = user.TenantId;
-
-        //		await _projectAssigneeRepository.InsertAsync(Reviewer);
-        //	}
-        //}
-
-        //[UnitOfWork]
-        //public virtual Task<List<Project>> GetProjectsAsync(User user)
-        //{
-        //	IQueryable<Project> source = from uou in _projectAssigneeRepository.GetAll()
-        //										  join ou in _projectRepository.GetAll() on uou.ProjectId equals ou.Id
-        //										  where uou.UserId == user.Id
-        //										  select ou;
-        //	return Task.FromResult(source.ToList());
-        //}
+		//	return val;
+		//}
 
 
-        public async Task<long[]> GetSelectedUser(int? id)
+		//public virtual async Task RemoveFromProjectAsync(User user, Project ou)
+		//{
+		//	await _projectAssigneeRepository.DeleteAsync((ProjectAssignee uou) => uou.UserId == user.Id && uou.ProjectId == ou.Id);
+		//}
+
+		//public async Task AddUsersToProject(UsersToProjectInput input)
+		//{
+		//	foreach (var userId in input.UserIds)
+		//	{
+		//		await AddToProjectAsync(userId, input.ProjectId);
+		//	}
+		//}
+		//public virtual async Task AddToProjectAsync(long userId, int ouId)
+		//{
+		//	await AddToProjectAsync(await GetUserByIdAsync(userId), await _projectRepository.GetAsync(ouId));
+		//}
+
+		//public virtual async Task AddToProjectAsync(User user, Project ou)
+		//{
+		//	List<Project> list = await GetProjectsAsync(user);
+		//	if (!list.Any((Project cou) => cou.Id == ou.Id))
+		//	{
+		//		ProjectAssignee Reviewer = new ProjectAssignee();
+		//		Reviewer.ProjectId = ou.Id;
+		//		Reviewer.UserId = user.Id;
+		//		Reviewer.TenantId = user.TenantId;
+
+		//		await _projectAssigneeRepository.InsertAsync(Reviewer);
+		//	}
+		//}
+
+		//[UnitOfWork]
+		//public virtual Task<List<Project>> GetProjectsAsync(User user)
+		//{
+		//	IQueryable<Project> source = from uou in _projectAssigneeRepository.GetAll()
+		//										  join ou in _projectRepository.GetAll() on uou.ProjectId equals ou.Id
+		//										  where uou.UserId == user.Id
+		//										  select ou;
+		//	return Task.FromResult(source.ToList());
+		//}
+		public async Task<List<UserListDto>> GetProjectUsers(int id)
+		{
+			return ObjectMapper.Map<List<UserListDto>>((from p in _projectRepository.GetAll()
+					join pa in _projectAssigneeRepository.GetAll() on p.Id equals pa.ProjectId
+					join u in _lookup_userRepository.GetAll() on pa.UserId equals u.Id
+					where p.Id == id
+					select u).ToList());
+
+
+		}
+
+		public async Task<long[]> GetSelectedUser(int? id)
 		{
 			return (from p in _projectRepository.GetAll()
 					join pa in _projectAssigneeRepository.GetAll() on p.Id equals pa.ProjectId

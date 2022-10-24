@@ -4118,7 +4118,11 @@
     <text name="RawMaterial">Raw Material</text>
     <text name="ProductServiceProject">Product Service Project</text>
     <text name="Project">Project</text>
+    <text name="SubProject">Project Phase / Sub Project</text>
+
     <text name="Folder">Folder</text>
+    <text name="PhaseName">Sub Project Name / Phase Name</text>
+
     <text name="Additem">Add item</text>
 
     <text name="WorkOrder">Work Order</text>
