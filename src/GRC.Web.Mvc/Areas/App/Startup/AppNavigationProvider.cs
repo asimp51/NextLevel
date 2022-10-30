@@ -15,6 +15,38 @@ namespace GRC.Web.Areas.App.Startup
 
             menu
                 .AddItem(new MenuItemDefinition(AppPageNames.Host.Dashboard, L("Dashboard"), url: "App/HostDashboard", icon: "fal fa-chart-line", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_Host_Dashboard)))
+//.                AddItem(new MenuItemDefinition(
+//                        AppPageNames.Common.CalenderEvents,
+//                        L("CalenderEvents"),
+//                        url: "App/CalenderEvents",
+//                        icon: "flaticon-more",
+//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_CalenderEvents)
+//                    )
+//                )
+//.                AddItem(new MenuItemDefinition(
+//                        AppPageNames.Common.Weekdays,
+//                        L("Weekdays"),
+//                        url: "App/Weekdays",
+//                        icon: "flaticon-more",
+//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Weekdays)
+//                    )
+//                )
+//.                AddItem(new MenuItemDefinition(
+//                        AppPageNames.Common.ProjectFiles,
+//                        L("ProjectFiles"),
+//                        url: "App/ProjectFiles",
+//                        icon: "flaticon-more",
+//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ProjectFiles)
+//                    )
+//                )
+//.                AddItem(new MenuItemDefinition(
+//                        AppPageNames.Common.ProjectTags,
+//                        L("ProjectTags"),
+//                        url: "App/ProjectTags",
+//                        icon: "flaticon-more",
+//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ProjectTags)
+//                    )
+//                )
 
 //.                AddItem(new MenuItemDefinition(
 //                        AppPageNames.Common.TaskDependencies,

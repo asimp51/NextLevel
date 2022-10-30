@@ -51,8 +51,8 @@ namespace GRC.WorkManagement.Exporting
                         _ => _.Project.AccessType,
                         _ => _.Project.Icon,
                         _ => _.Project.Color,
-                        _ => _timeZoneConverter.Convert(_.Project.Startdate, _abpSession.TenantId, _abpSession.GetUserId()),
-                        _ => _timeZoneConverter.Convert(_.Project.Enddate, _abpSession.TenantId, _abpSession.GetUserId())
+                       _ => _timeZoneConverter.Convert(_.Project.Startdate, _abpSession.TenantId, _abpSession.GetUserId()),
+                       _ => _timeZoneConverter.Convert(_.Project.Enddate, _abpSession.TenantId, _abpSession.GetUserId())
                         );
 
 					

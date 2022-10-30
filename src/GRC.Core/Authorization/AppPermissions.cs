@@ -6,6 +6,21 @@
     /// </summary>
     public static class AppPermissions
     {
+        public const string Pages_CalenderEvents = "Pages.CalenderEvents";
+        public const string Pages_CalenderEvents_Create = "Pages.CalenderEvents.Create";
+        public const string Pages_CalenderEvents_Edit = "Pages.CalenderEvents.Edit";
+        public const string Pages_CalenderEvents_Delete = "Pages.CalenderEvents.Delete";
+
+        public const string Pages_ProjectFiles = "Pages.ProjectFiles";
+        public const string Pages_ProjectFiles_Create = "Pages.ProjectFiles.Create";
+        public const string Pages_ProjectFiles_Edit = "Pages.ProjectFiles.Edit";
+        public const string Pages_ProjectFiles_Delete = "Pages.ProjectFiles.Delete";
+
+        public const string Pages_ProjectTags = "Pages.ProjectTags";
+        public const string Pages_ProjectTags_Create = "Pages.ProjectTags.Create";
+        public const string Pages_ProjectTags_Edit = "Pages.ProjectTags.Edit";
+        public const string Pages_ProjectTags_Delete = "Pages.ProjectTags.Delete";
+
         public const string Pages_ProjectDependencies = "Pages.ProjectDependencies";
         public const string Pages_ProjectDependencies_Create = "Pages.ProjectDependencies.Create";
         public const string Pages_ProjectDependencies_Edit = "Pages.ProjectDependencies.Edit";

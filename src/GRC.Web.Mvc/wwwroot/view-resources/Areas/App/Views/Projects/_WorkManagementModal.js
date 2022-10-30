@@ -1,7 +1,8 @@
-﻿(function ($) {
+﻿var _projectsService = abp.services.app.projects;
+
+(function ($) {
     app.modals.WorkManagementModal = function () {
 
-        var _projectsService = abp.services.app.projects;
 
         var _modalManager;
         var _$projectInformationForm = null;
@@ -182,11 +183,10 @@
 
             });
 
-
+           
 
             $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
                 var target = $(e.target).attr("href") // activated tab
-                debugger;
 
                 if (target == "#js_pill_border_icon-14") {
                     _modalManager.setBusy(true);
@@ -198,7 +198,6 @@
                         data: { id: $("#Pid").val()},
                         async: false,
                         success: function (data) {
-                            debugger
                             _modalManager.setBusy(false);
 
                             $("#GanttView").html("");
@@ -229,6 +228,12 @@
 
                             $("#spaceTable").html("");
                             $("#spaceTable").html(data);
+                            $("#type").select2({
+                                templateResult: formatState2,
+                                templateSelection: formatState2,
+                                dropdownAutoWidth: true,
+                                width: 'auto'
+                            });
                             $("#example-advanced").treetable({ expandable: true, initialState: "expanded" });
 
                             // Highlight selected row
@@ -263,8 +268,13 @@
                                     }
                                 });
                             });
+                            $(".tblData").click(function () {
 
+                                _editModal.open({ id: this.id, type: 0 });
 
+                            })
+
+                            
                         },
                         error: function (data) {
 
@@ -294,7 +304,6 @@
                                 dropdownAutoWidth: true,
                                 width: 'auto'
                             });
-                            debugger;
                             $('#nestable').nestable()
                         },
                         error: function (data) {
@@ -323,12 +332,10 @@
                         // contentType: "application/json; charset=utf-8",
                         data: { Id: $("#Pid").val()},
                         success: function (data) {
-                            debugger;
                             _modalManager.setBusy(false);
                             $("#Board").html("")
 
                        
-                            debugger
                             Kdata = JSON.parse(data.result);
 
                         
@@ -435,7 +442,6 @@
                       
                         dragEl: function (el, source) {
                             //  when an item is dragging
-                            debugger;
                             document.addEventListener('mousemove', isDragging);
 
                             var data = parseInt(el.getAttribute('data-userid'))
@@ -445,7 +451,6 @@
                         },
 
                         dragendEl: function (el) {
-                            debugger;
 
                             // when an item stops dragging
                             //  var data = parseInt(el.getAttribute('data-userid'))
@@ -706,6 +711,11 @@
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Projects/_CreateOrEditModal.js',
             modalClass: 'CreateOrEditProjectModal'
         });
+        var _editModal = new app.RightModalManager({
+            viewUrl: abp.appPath + 'App/Projects/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Projects/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditProjectModal'
+        });
 
 
         //////////////////////////////// Start side panel ////////////////////////////////////////////////
@@ -765,7 +775,7 @@
                         data: { id: $("#Pid").val(), action: 2 },
                         async: false,
                         success: function (data) {
-                            debugger
+                            
                             _modalManager.setBusy(false);
                             var id = $(".workMng").find("a.nav-link.active").attr("href")
                             if (id != "#js_pill_border_icon-11") {
@@ -796,7 +806,6 @@
             },
 
             contextMenu: function (node) {
-                debugger;
                 var items = {
                     addItem: {
                         label: app.localize('Additem'),
@@ -832,7 +841,7 @@
                                 "seperator_before": false,
                                 "seperator_after": false,
                                 "label": app.localize('Project'),
-                                _disabled: node.original.type == 2 ? true : false,
+                                _disabled: node.original.type == 2 ? true : node.original.type == 5 ? true : false,
 
                                 icon: 'fas fa-parking',
                                 action: function () {
@@ -844,8 +853,8 @@
                                 "seperator_before": false,
                                 "seperator_after": false,
                                 "label": app.localize('SubProject'),
-                                _disabled: node.parent == "#" ? true : node.original.type == 5 ? true : node.original.type == 3 ? true : false,
-                                icon: 'fas fa-step-forward',
+                                _disabled: node.parent == "#" ? true :  node.original.type == 3 ? true : false,
+                                icon: 'fas fa-caret-square-right',
                                 action: function () {
                                     workManagementTree.addUnit(node.id, 5);
                                 }
@@ -910,7 +919,7 @@
                             var instance = $.jstree.reference(data.reference);
                            
 
-                            _createOrEditModal.open({
+                            _editModal.open({
                                 id: node.id,
                                 
                             },
@@ -979,7 +988,7 @@
                                 parent: newOu.parentId ? newOu.parentId : '#',
                                 code: newOu.code,
                                 type: newOu.type,
-                                icon: newOu.parentId == 0 ? " " : newOu.type == 2 ? "fas fa-parking text-success" : "fas fa-folder text-warning", displayName: newOu.Name,
+                                icon: newOu.parentId == 0 ? " " : newOu.type == 2 ? "fas fa-parking text-success" : newOu.type == 3 ? "fas fa-folder text-warning" :"fas fa-caret-square-right text-danger", displayName: newOu.Name,
                                 text: workManagementTree.generateTextOnTree(newOu),
                                 state: {
                                     opened: true
@@ -994,7 +1003,6 @@
                             data: { id: $("#Pid").val(), action: 2 },
                             async: false,
                             success: function (data) {
-                                debugger
                                 _modalManager.setBusy(false);
                                 var id = $(".workMng").find("a.nav-link.active").attr("href")
                                 if (id != "#js_pill_border_icon-11") {
@@ -1027,8 +1035,7 @@
             },
 
             generateTextOnTree: function (ou) {
-                debugger;
-                var itemClass = ou.parentId == 0 ? 'Projects and folders' : ou.name;
+                var itemClass = ou.parentId == null ? 'Projects and folders' : ou.name;
                
                 return '<span class="ou-text" data-ou-id="' + ou.id + '" data-ou-type="' + ou.type + '">' +
                         app.htmlUtils.htmlEncodeText(itemClass) +
@@ -1042,7 +1049,6 @@
             getTreeDataFromServer: function (callback) {
                 _projectsService.getProjects({ id: $("#Pid").val() }).done(function (result) {
                     if (result.items.length == 1) {
-                        debugger;
                         var treeData = 0;
                       
                     }
@@ -1053,7 +1059,7 @@
                                 parent: item.parentId ? item.parentId : '#',
                                 code: item.code,
                                 type:item.type,
-                                icon: item.parentId == 0 ? " " : item.type == 2 ? "fas fa-parking text-success" : "fas fa-folder text-warning" ,
+                                icon: item.parentId == null ? " " : item.type == 2 ? "fas fa-parking text-success" : item.type == 3 ? "fas fa-folder text-warning" :"fas fa-caret-square-right text-danger" ,
                                 displayName: item.name,
                                 text: workManagementTree.generateTextOnTree(item),
                                 state: {
@@ -1255,3 +1261,123 @@
         };
     };
 })(jQuery);
+
+
+
+
+function actionComplete(args) {
+    debugger
+    //To update on indent,outdent,taskbar editing and predecessor drawn action
+    if (args.requestType == "indent" || args.requestType == "outdent" || args.requestType == "recordUpdate" || (args.requestType === 'save' && args.modifiedRecords) || args.requestType == "drawConnectorLine") {
+        var ganttRec = [];
+        // Dialog Editing
+        if (args.requestType == "save")
+            ganttRec.push(args.modifiedRecords);
+        else if (args.requestType == "drawConnectorLine")
+            ganttRec.push(args.currentRecord);
+        else
+            ganttRec.push(args.data); // Cell Editing
+        if (args.updatedRecords && args.updatedRecords.length)
+            ganttRec = ganttRec.concat(args.updatedRecords);
+        updateModifiedGanttRecords(ganttRec);
+    }
+    //Newly Added Record is obtained here , which can be updated to database
+    else if (args.requestType == "save" && args.addedRecord) {
+        var data = args.addedRecord.item;
+        _modalManager.setBusy(true);
+        _projectsService.UpdateGantt(
+            data
+        ).done(function (result) {
+            abp.notify.info(app.localize('SavedSuccessfully'));
+            _modalManager.setResult(result);
+
+            _modalManager.close();
+        }).always(function () {
+            _modalManager.setBusy(false);
+        });
+        //$.ajax({
+        //    type: "POST",
+        //    url: '/Gantt/Add',
+        //    data: data,
+        //    dataType: "json",
+        //});
+
+        // args.updatedRecords will have the array of dependent hierarchy of modified
+        //parents record when add new record as child of another record.
+
+        if (args.updatedRecords && args.updatedRecords.length)
+            updateModifiedGanttRecords(args.updatedRecords);
+    }
+    else if (args.requestType == "dragAndDrop") {
+        var ganttRec = [];
+        ganttRec.push(args.draggedRow);
+        if (args.updatedRecords && args.updatedRecords.length)
+            ganttRec = ganttRec.concat(args.updatedRecords);
+        updateModifiedGanttRecords(ganttRec);
+    }
+
+    //To update the database on delete action
+    else if (args.requestType == "delete") {
+        var data = args.data.item;
+      
+        abp.message.confirm(
+            '',
+            app.localize('AreYouSure'),
+            function (isConfirmed) {
+                if (isConfirmed) {
+                    _projectsService.delete({
+                        id: data.id
+                    }).done(function () {
+                        getProjects(true);
+                        abp.notify.success(app.localize('SuccessfullyDeleted'));
+                    });
+                }
+            }
+        );
+       
+        if (args.data.hasChildRecords) {
+            deleteChildRecords(args.data);
+        }
+        if (args.updatedRecords && args.updatedRecords.length)
+            updateModifiedGanttRecords(args.updatedRecords);
+    }
+}
+function updateModifiedGanttRecords(records) {
+    if (records && records.length) {
+        debugger
+        var length = records.length;
+        for (var i = 0; i < length; i++) {
+            var data = records[0][i].taskData;
+            data.StartDate = new Date(data.StartDate).toUTCString();
+            data.EndDate = new Date(data.EndDate).toUTCString();
+            _projectsService.updateGantt(
+                data
+            ).done(function () {
+
+            }).always(function () {
+            });
+           
+        }
+    }
+}
+//Delete inner level child records
+function deleteChildRecords(record) {
+    var childRecords = record.childRecords,
+        length = childRecords.length,
+        count, currentRecord;
+    for (count = 0; count < length; count++) {
+        currentRecord = childRecords[count];
+        var data = currentRecord.item;
+        $.ajax({
+            type: "POST",
+            url: '/Gantt/Delete',
+            data: data,
+            dataType: "json",
+        });
+        if (currentRecord.hasChildRecords) {
+            deleteChildRecords(currentRecord);
+        }
+    }
+}
+
+

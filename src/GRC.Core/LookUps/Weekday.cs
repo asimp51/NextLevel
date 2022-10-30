@@ -1,4 +1,5 @@
-﻿using System;
+﻿using GRC.WorkManagement;
+using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Abp.Domain.Entities.Auditing;
@@ -14,14 +15,11 @@ namespace GRC.LookUps
 
 		public virtual string DayName { get; set; }
 		
-		public virtual int? MasterRecordId { get; set; }
-		
-		public virtual int? ModuleId { get; set; }
-		
-		public virtual string ModuleName { get; set; }
-		
-		public virtual int? DayId { get; set; }
-		
 
+		public virtual int? ProjectId { get; set; }
+		
+        [ForeignKey("ProjectId")]
+		public Project ProjectFk { get; set; }
+		
     }
 }

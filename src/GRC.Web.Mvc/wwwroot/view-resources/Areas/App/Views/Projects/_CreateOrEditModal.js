@@ -42,7 +42,11 @@
                 templateSelection: formatState
 
             });
-
+            modal.find('#AssigneesId').on('select2:unselect', function (e) {
+                debugger;
+                alert("hello")
+                var id = e.params.data.id;
+            });
             $(document).on("change", 'input:radio[name="accessType"]', function () {
                 debugger;
                 if (this.value == 1)

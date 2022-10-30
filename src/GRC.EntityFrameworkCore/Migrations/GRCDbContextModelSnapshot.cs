@@ -9295,9 +9295,6 @@ namespace GRC.Migrations
                     b.Property<long?>("CreatorUserId")
                         .HasColumnType("bigint");
 
-                    b.Property<int?>("DayId")
-                        .HasColumnType("int");
-
                     b.Property<string>("DayName")
                         .HasColumnType("nvarchar(max)");
 
@@ -9316,19 +9313,15 @@ namespace GRC.Migrations
                     b.Property<long?>("LastModifierUserId")
                         .HasColumnType("bigint");
 
-                    b.Property<int?>("MasterRecordId")
+                    b.Property<int?>("ProjectId")
                         .HasColumnType("int");
-
-                    b.Property<int?>("ModuleId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("ModuleName")
-                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ProjectId");
 
                     b.HasIndex("TenantId");
 
@@ -9995,6 +9988,9 @@ namespace GRC.Migrations
                     b.Property<long?>("LastModifierUserId")
                         .HasColumnType("bigint");
 
+                    b.Property<int?>("ProjectId")
+                        .HasColumnType("int");
+
                     b.Property<int>("SerialNo")
                         .HasColumnType("int");
 
@@ -10005,6 +10001,8 @@ namespace GRC.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ProjectId");
 
                     b.HasIndex("TenantId");
 
@@ -13103,6 +13101,64 @@ namespace GRC.Migrations
                     b.ToTable("Testers");
                 });
 
+            modelBuilder.Entity("GRC.WorkManagement.CalenderEvent", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("DeleterUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DeletionTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("LastModifierUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("ProjectId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("all_day")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("event_end")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("event_start")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("title")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProjectId");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("CalenderEvents");
+                });
+
             modelBuilder.Entity("GRC.WorkManagement.Project", b =>
                 {
                     b.Property<int>("Id")
@@ -13139,8 +13195,8 @@ namespace GRC.Migrations
                     b.Property<string>("Description")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int?>("Duration")
-                        .HasColumnType("int");
+                    b.Property<decimal?>("Duration")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<DateTime?>("Enddate")
                         .HasColumnType("datetime2");
@@ -13168,6 +13224,9 @@ namespace GRC.Migrations
 
                     b.Property<int?>("ParentId")
                         .HasColumnType("int");
+
+                    b.Property<string>("Predecessor")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("Priority")
                         .HasColumnType("int");
@@ -13294,6 +13353,110 @@ namespace GRC.Migrations
                     b.HasIndex("TenantId");
 
                     b.ToTable("ProjectDependencies");
+                });
+
+            modelBuilder.Entity("GRC.WorkManagement.ProjectFile", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<byte?>("Bytes")
+                        .HasColumnType("tinyint");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("DeleterUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DeletionTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("FileExtension")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FileName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FilePath")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FileSize")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("LastModifierUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int?>("ProjectId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProjectId");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("ProjectFiles");
+                });
+
+            modelBuilder.Entity("GRC.WorkManagement.ProjectTag", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("DeleterUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DeletionTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("LastModifierUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int?>("ProjectId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Tag")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProjectId");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("ProjectTags");
                 });
 
             modelBuilder.Entity("GRC.Editions.SubscribableEdition", b =>
@@ -14382,6 +14545,13 @@ namespace GRC.Migrations
                         .HasForeignKey("UserId");
                 });
 
+            modelBuilder.Entity("GRC.LookUps.Weekday", b =>
+                {
+                    b.HasOne("GRC.WorkManagement.Project", "ProjectFk")
+                        .WithMany()
+                        .HasForeignKey("ProjectId");
+                });
+
             modelBuilder.Entity("GRC.Lookups.TblTeamMember", b =>
                 {
                     b.HasOne("GRC.LookUps.TblTeam", "TblTeamFk")
@@ -14466,6 +14636,13 @@ namespace GRC.Migrations
                     b.HasOne("GRC.MRM.Todolist", "TodolistFk")
                         .WithMany()
                         .HasForeignKey("TodolistId");
+                });
+
+            modelBuilder.Entity("GRC.MRM.TaskStatus", b =>
+                {
+                    b.HasOne("GRC.WorkManagement.Project", "ProjectFk")
+                        .WithMany()
+                        .HasForeignKey("ProjectId");
                 });
 
             modelBuilder.Entity("GRC.MRM.TodoAssignee", b =>
@@ -14715,6 +14892,15 @@ namespace GRC.Migrations
                         .HasForeignKey("RiskHazardId");
                 });
 
+            modelBuilder.Entity("GRC.WorkManagement.CalenderEvent", b =>
+                {
+                    b.HasOne("GRC.WorkManagement.Project", "ProjectFk")
+                        .WithMany()
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("GRC.WorkManagement.Project", b =>
                 {
                     b.HasOne("GRC.WorkManagement.Project", "Parent")
@@ -14737,6 +14923,20 @@ namespace GRC.Migrations
                 {
                     b.HasOne("GRC.WorkManagement.Project", "ProjectFk")
                         .WithMany("ProjectDependencies")
+                        .HasForeignKey("ProjectId");
+                });
+
+            modelBuilder.Entity("GRC.WorkManagement.ProjectFile", b =>
+                {
+                    b.HasOne("GRC.WorkManagement.Project", "ProjectFk")
+                        .WithMany("ProjectFiles")
+                        .HasForeignKey("ProjectId");
+                });
+
+            modelBuilder.Entity("GRC.WorkManagement.ProjectTag", b =>
+                {
+                    b.HasOne("GRC.WorkManagement.Project", "ProjectFk")
+                        .WithMany("ProjectTags")
                         .HasForeignKey("ProjectId");
                 });
 

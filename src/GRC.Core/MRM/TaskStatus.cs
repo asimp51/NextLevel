@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Abp.Domain.Entities.Auditing;
 using Abp.Domain.Entities;
+using GRC.WorkManagement;
 
 namespace GRC.MRM
 {
@@ -16,6 +17,11 @@ namespace GRC.MRM
 		
 		public virtual string Color { get; set; }
 		public virtual string Icon { get; set; }
+		public virtual int? ProjectId { get; set; }
+
+		[ForeignKey("ProjectId")]
+		public Project ProjectFk { get; set; }
+
 
 		public virtual int SerialNo { get; set; }
 

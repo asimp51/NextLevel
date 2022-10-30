@@ -7,11 +7,12 @@ namespace GRC.WorkManagement.Dtos
     public class ProjectDto : AuditedEntityDto
     {
 		public string Name { get; set; }
-		public  int? ParentId { get; set; }
-		public  string Code { get; set; }
 		public string Description { get; set; }
-
 		public int? AccessType { get; set; }
+
+		public int? ParentId { get; set; }
+		public  string Code { get; set; }
+
 		public int? Type { get; set; }
 		public  DateTime? Completiondate { get; set; }
 		public  int? Duration { get; set; }

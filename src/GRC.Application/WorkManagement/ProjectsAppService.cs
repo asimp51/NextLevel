@@ -29,6 +29,8 @@ using Abp.Domain.Uow;
 using Abp.UI;
 using Abp;
 using GRC.MRM.Dtos;
+using GRC.Common;
+using GRC.LookUps;
 
 namespace GRC.WorkManagement
 {
@@ -46,6 +48,11 @@ namespace GRC.WorkManagement
 		private readonly IAppNotifier _appNotifier;
 		private readonly IRepository<MRM.TaskStatus> _taskStatusRepository;
 		private readonly IRepository<TaskPriority> _taskPriorityRepository;
+		private readonly IRepository<ProjectFile> _projectFileRepository;
+		private readonly IRepository<ProjectTag> _projectTagRepository;
+		private readonly IRepository<ProjectDependency> _projectDependencyRepository;
+		private readonly IRepository<ApplicationComments> _applicationCommentsRepository;
+		private readonly IRepository<Weekday> _weekdayRepository;
 
 		public IAsyncQueryableExecuter AsyncQueryableExecuter
 		{
@@ -53,7 +60,7 @@ namespace GRC.WorkManagement
 			set;
 		}
 
-		public ProjectsAppService(IRepository<TaskPriority> taskPriorityRepository,IRepository<MRM.TaskStatus> taskStatusRepository,IAppNotifier appNotifier,IUserEmailer userEmailer,IEmailSender emailSender,IRepository<Todolist> todolistRepository,IRepository<User, long> lookup_userRepository,IRepository<ProjectAssignee> projectAssigneeRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<Project> projectRepository, IProjectsExcelExporter projectsExcelExporter ) 
+		public ProjectsAppService(IRepository<Weekday> weekdayRepository ,IRepository<ApplicationComments> applicationCommentsRepository,IRepository<ProjectDependency> projectDependencyRepository,IRepository<ProjectTag> projectTagRepository,IRepository<ProjectFile> projectFileRepository,IRepository<TaskPriority> taskPriorityRepository,IRepository<MRM.TaskStatus> taskStatusRepository,IAppNotifier appNotifier,IUserEmailer userEmailer,IEmailSender emailSender,IRepository<Todolist> todolistRepository,IRepository<User, long> lookup_userRepository,IRepository<ProjectAssignee> projectAssigneeRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<Project> projectRepository, IProjectsExcelExporter projectsExcelExporter ) 
 		  {
 			_projectRepository = projectRepository;
 			_projectsExcelExporter = projectsExcelExporter;
@@ -66,6 +73,11 @@ namespace GRC.WorkManagement
 			_appNotifier = appNotifier;
 			_taskStatusRepository = taskStatusRepository;
 			_taskPriorityRepository = taskPriorityRepository;
+			_projectFileRepository = projectFileRepository;
+			_projectTagRepository = projectTagRepository;
+			_projectDependencyRepository = projectDependencyRepository;
+			_applicationCommentsRepository = applicationCommentsRepository;
+			_weekdayRepository = weekdayRepository;
 		  }
 
 		public async Task<PagedResultDto<GetProjectForViewDto>> GetAll(GetAllProjectsInput input)
@@ -121,7 +133,7 @@ namespace GRC.WorkManagement
 									CreatorUserId = o.CreatorUserId,
 
 								},
-								UserName = s7 == null || s7.FullName == null ? "" : s7.FullName.ToString(),
+								FullName = s7 == null || s7.FullName == null ? "" : s7.FullName.ToString(),
 								Assignees = ObjectMapper.Map<List<UserListDto>>(Assignees),
 								//UserAccess= UserAccess
 							});//.Where(e=>e.UserAccess.Contains(AbpSession.UserId.Value));
@@ -143,6 +155,9 @@ namespace GRC.WorkManagement
 				   ParentId = groupedRoles.Key,
 				   count = groupedRoles.Count()
 			   }).ToDictionaryAsync(x => x.ParentId, y => y.count);
+			var fileAttacheed = await _projectFileRepository.GetAll().Where(c => c.ProjectId == input.Id).CountAsync();
+			var comments = await _applicationCommentsRepository.GetAll().Where(c => c.MasterRecordId == input.Id && c.ModuleId==(int)GRC.Status.ModuleStatusNames.ChatModuleName.Project).CountAsync();
+
 			var viewModel = from tl in  _projectRepository.GetAll() 
 
 							join o2 in _taskStatusRepository.GetAll() on tl.Status equals o2.Id into j2
@@ -181,6 +196,8 @@ namespace GRC.WorkManagement
 								 StatusName =s2 == null || s2.TaskName == null ? "" : s2.TaskName.ToString(),
 								 PriorityName = s3 == null || s3.PriorityName == null ? "" : s3.PriorityName.ToString(),
 								 Assignees = ObjectMapper.Map<List<UserListDto>>(Assignees),
+								 FileAttachedCount=fileAttacheed,
+								 CommentCount=comments,
 								 SubTaskCount = tl==null ? 0 : subTaskCounts.ContainsKey(tl.ParentId) ? subTaskCounts[tl.ParentId] : 0
 		                      };
 
@@ -189,10 +206,43 @@ namespace GRC.WorkManagement
 
 			return viewModel.AsQueryable(); ;
 		}
-
-		public async Task<List<TaskStatusDto>> GetStatus()
+		[UnitOfWork]
+		public async Task<List<TaskStatusDto>> GetStatus(int id)
 		{
-			var TaskStatusList = ObjectMapper.Map<List<TaskStatusDto>>(_taskStatusRepository.GetAll().OrderBy(c => c.SerialNo));
+			var TaskStatusList = ObjectMapper.Map<List<TaskStatusDto>>(_taskStatusRepository.GetAll().Where(c=>c.ProjectId==id).OrderBy(c => c.SerialNo));
+			if(TaskStatusList.Count()==0)
+            {
+				List<TaskStatusDto> StatusList = new List<TaskStatusDto>
+			    {
+				  new TaskStatusDto { TaskName = "New", Color ="rgb(2, 49, 232)"  },
+				  new TaskStatusDto { TaskName = "In Progress", Color = "rgb(2, 188, 212)" },
+				  new TaskStatusDto { TaskName = "On Hold", Color = "#b5bcc2" },
+				  new TaskStatusDto { TaskName = "Completed", Color = "rgb(46, 205, 111)" },
+				  new TaskStatusDto { TaskName = "Cancelled", Color = "rgb(230, 81, 0)" },
+
+		        };
+				TaskStatusList.AddRange(StatusList);
+				int i = 1;
+				foreach (var itm in TaskStatusList)
+				{
+                    MRM.TaskStatus Status = new MRM.TaskStatus();
+					Status.ProjectId = id;
+					Status.SerialNo = i;
+					Status.TaskName = itm.TaskName;
+					Status.Color = itm.Color;
+
+					if (AbpSession.TenantId != null)
+					{
+						Status.TenantId = (int?)AbpSession.TenantId;
+					}
+					await _taskStatusRepository.InsertAsync(Status);
+					await CurrentUnitOfWork.SaveChangesAsync();
+
+					i++;
+				}
+				 TaskStatusList = ObjectMapper.Map<List<TaskStatusDto>>(_taskStatusRepository.GetAll().Where(c => c.ProjectId == id).OrderBy(c => c.SerialNo));
+
+			}
 
 
 			return TaskStatusList;
@@ -224,6 +274,7 @@ namespace GRC.WorkManagement
 			   new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
 
 			};
+
 				var projects = ObjectMapper.Map<List<ProjectDto>>(await _storeProcedureRepository.GetStoreProcedureService("GetProjectChilds", parameters));
 				var data = from o in projects
 						   join o7 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o7.Id into j7
@@ -254,7 +305,7 @@ namespace GRC.WorkManagement
 								   CreationTime=o.CreationTime
 
 							   },
-							   UserName= s7 == null || s7.FullName == null ? "" : s7.FullName.ToString(),
+							   FullName = s7 == null || s7.FullName == null ? "" : s7.FullName.ToString(),
 							   Assignees = ObjectMapper.Map<List<UserListDto>>(Assignees)
 
 						   };
@@ -377,13 +428,19 @@ namespace GRC.WorkManagement
         public async Task<GetProjectForEditOutput> GetProjectForEdit(EntityDto input)
         {
             var project = await _projectRepository.FirstOrDefaultAsync(e=>e.Id==input.Id);
+			var WeekDay = await _weekdayRepository.GetAll().Where(e => e.Id == input.Id).Select(c=>c.DayName).ToArrayAsync();
 
-            var output = new GetProjectForEditOutput { Project = ObjectMapper.Map<CreateOrEditProjectDto>(project) };
+			var output = new GetProjectForEditOutput { Project = ObjectMapper.Map<CreateOrEditProjectDto>(project),WorkingDays= WeekDay };
 
             return output;
         }
+		public async Task<string[]> WorkingDays(int id)
+		{
+			var WeekDay = await _weekdayRepository.GetAll().Where(e => e.Id == id).Select(c => c.DayName).ToArrayAsync();
+			return WeekDay;
+		}
 
-        public async Task<ProjectDto> CreateOrEdit(CreateOrEditProjectDto input)
+		public async Task<ProjectDto> CreateOrEdit(CreateOrEditProjectDto input)
         {
             if (input.Id == null)
             {
@@ -462,7 +519,7 @@ namespace GRC.WorkManagement
             {
                 project.TenantId = (int?)AbpSession.TenantId;
             }
-			if(input.Type==4)
+			if(input.Type==4 || input.Type==5 || input.Type==2)
             {
 				var stastus = (from s in _taskStatusRepository.GetAll()
 							  select s.Id).FirstOrDefault();
@@ -470,6 +527,10 @@ namespace GRC.WorkManagement
 			}
             project.Code = await GetNextChildCodeAsync(project.ParentId);
             var Id = await _projectRepository.InsertAndGetIdAsync(project);
+			if (input.Startdate != null && input.Enddate!=null)
+            {
+				project.Duration = input.Enddate.Value.Subtract(input.Startdate.Value).Days;
+            }
             if (input.AssigneesId != null)
             {
                 foreach (var itm in input.AssigneesId)
@@ -484,7 +545,21 @@ namespace GRC.WorkManagement
                     await _projectAssigneeRepository.InsertAsync(Reviewer);
                 }
             }
-            await CurrentUnitOfWork.SaveChangesAsync();
+			if (input.WorkingDays != null)
+			{
+				foreach (var itm in input.WorkingDays)
+				{
+					Weekday day = new Weekday();
+					day.ProjectId = Id;
+					day.DayName = itm;
+					if (AbpSession.TenantId != null)
+					{
+						day.TenantId = (int?)AbpSession.TenantId;
+					}
+					await _weekdayRepository.InsertAsync(day);
+				}
+			}
+			await CurrentUnitOfWork.SaveChangesAsync();
 
             return ObjectMapper.Map<ProjectDto>(project);
         }
@@ -493,9 +568,15 @@ namespace GRC.WorkManagement
         public async Task<ProjectDto> UpdateProject(CreateOrEditProjectDto input)
         {
             var project = await _projectRepository.FirstOrDefaultAsync((int)input.Id);
+			if (input.Startdate != null && input.Enddate != null)
+			{
+				project.Duration = input.Enddate.Value.Subtract(input.Startdate.Value).Days;
+			}
 
-            ObjectMapper.Map(input, project);
-            if (input.AssigneesId != null)
+			ObjectMapper.Map(input, project);
+			await _projectAssigneeRepository.HardDeleteAsync(x => x.ProjectId == input.Id);
+
+			if (input.AssigneesId != null)
             {
                 foreach (var itm in input.AssigneesId)
                 {
@@ -514,77 +595,95 @@ namespace GRC.WorkManagement
         }
 
 
+		public async Task DeleteProject(EntityDto<int> input)
+		{
+			await _projectAssigneeRepository.HardDeleteAsync(x => x.ProjectId == input.Id);
+			await _projectRepository.DeleteAsync(input.Id);
+		}
 
-		//public async Task DeleteProject(EntityDto<int> input)
-		//{
-		//	await _projectAssigneeRepository.DeleteAsync(x => x.ProjectId == input.Id);
-		//	await _projectRepository.DeleteAsync(input.Id);
-		//}
+		public async Task UpdateGantt(CreateOrEditProjectDto input)
+        {
+			if(input.Id!=null)
+            {
+				var project = await _projectRepository.FirstOrDefaultAsync((int)input.Id);
+				if (input.Startdate != null && input.Enddate != null)
+				{
+					project.Duration = input.Enddate.Value.Subtract(input.Startdate.Value).Days;
+				}
 
-
-		//public async Task RemoveUserFromProject(UserToProjectInput input)
-		//{
-		//	await RemoveFromProjectAsync(input.UserId, input.ProjectId);
-		//}
-
-		//public virtual async Task RemoveFromProjectAsync(long userId, int ouId)
-		//{
-		//	await RemoveFromProjectAsync(await GetUserByIdAsync(userId), await _projectRepository.GetAsync(ouId));
-		//}
-
-		//public virtual async Task<User> GetUserByIdAsync(long userId)
-		//{
-		//	User val = await UserManager.FindByIdAsync(userId.ToString());
-		//	if (val == null)
-		//	{
-		//		throw new AbpException("There is no user with id: " + userId);
-		//	}
-
-		//	return val;
-		//}
+				ObjectMapper.Map(input, project);
+			}
+            else
+            {
+				var project = ObjectMapper.Map<Project>(input);
+				await _projectRepository.InsertAsync(project);
+			}
+		
+        }
 
 
-		//public virtual async Task RemoveFromProjectAsync(User user, Project ou)
-		//{
-		//	await _projectAssigneeRepository.DeleteAsync((ProjectAssignee uou) => uou.UserId == user.Id && uou.ProjectId == ou.Id);
-		//}
+        public async Task RemoveUserFromProject(UserToProjectInput input)
+        {
+            await RemoveFromProjectAsync(input.UserId, input.ProjectId);
+        }
 
-		//public async Task AddUsersToProject(UsersToProjectInput input)
-		//{
-		//	foreach (var userId in input.UserIds)
-		//	{
-		//		await AddToProjectAsync(userId, input.ProjectId);
-		//	}
-		//}
-		//public virtual async Task AddToProjectAsync(long userId, int ouId)
-		//{
-		//	await AddToProjectAsync(await GetUserByIdAsync(userId), await _projectRepository.GetAsync(ouId));
-		//}
+        protected virtual async Task RemoveFromProjectAsync(long userId, int ouId)
+        {
+            await RemoveFromProjectAsync(await GetUserByIdAsync(userId), await _projectRepository.GetAsync(ouId));
+        }
+		protected virtual async Task RemoveFromProjectAsync(User user, Project ou)
+		{
+			await _projectAssigneeRepository.DeleteAsync((ProjectAssignee uou) => uou.UserId == user.Id && uou.ProjectId == ou.Id);
+		}
+		protected  virtual async Task<User> GetUserByIdAsync(long userId)
+        {
+            User val = await UserManager.FindByIdAsync(userId.ToString());
+            if (val == null)
+            {
+                throw new AbpException("There is no user with id: " + userId);
+            }
 
-		//public virtual async Task AddToProjectAsync(User user, Project ou)
-		//{
-		//	List<Project> list = await GetProjectsAsync(user);
-		//	if (!list.Any((Project cou) => cou.Id == ou.Id))
-		//	{
-		//		ProjectAssignee Reviewer = new ProjectAssignee();
-		//		Reviewer.ProjectId = ou.Id;
-		//		Reviewer.UserId = user.Id;
-		//		Reviewer.TenantId = user.TenantId;
+            return val;
+        }
 
-		//		await _projectAssigneeRepository.InsertAsync(Reviewer);
-		//	}
-		//}
 
-		//[UnitOfWork]
-		//public virtual Task<List<Project>> GetProjectsAsync(User user)
-		//{
-		//	IQueryable<Project> source = from uou in _projectAssigneeRepository.GetAll()
-		//										  join ou in _projectRepository.GetAll() on uou.ProjectId equals ou.Id
-		//										  where uou.UserId == user.Id
-		//										  select ou;
-		//	return Task.FromResult(source.ToList());
-		//}
-		public async Task<List<UserListDto>> GetProjectUsers(int id)
+
+        public async Task AddUsersToProject(UsersToProjectInput input)
+        {
+            foreach (var userId in input.UserIds)
+            {
+                await AddToProjectAsync(userId, input.ProjectId);
+            }
+        }
+		protected virtual async Task AddToProjectAsync(long userId, int ouId)
+        {
+            await AddToProjectAsync(await GetUserByIdAsync(userId), await _projectRepository.GetAsync(ouId));
+        }
+
+		protected virtual async Task AddToProjectAsync(User user, Project ou)
+        {
+            List<Project> list = await GetProjectsAsync(user);
+            if (!list.Any((Project cou) => cou.Id == ou.Id))
+            {
+                ProjectAssignee Reviewer = new ProjectAssignee();
+                Reviewer.ProjectId = ou.Id;
+                Reviewer.UserId = user.Id;
+                Reviewer.TenantId = user.TenantId;
+
+                await _projectAssigneeRepository.InsertAsync(Reviewer);
+            }
+        }
+
+        [UnitOfWork]
+        protected virtual Task<List<Project>> GetProjectsAsync(User user)
+        {
+            IQueryable<Project> source = from uou in _projectAssigneeRepository.GetAll()
+                                         join ou in _projectRepository.GetAll() on uou.ProjectId equals ou.Id
+                                         where uou.UserId == user.Id
+                                         select ou;
+            return Task.FromResult(source.ToList());
+        }
+        public async Task<List<UserListDto>> GetProjectUsers(int id)
 		{
 			return ObjectMapper.Map<List<UserListDto>>((from p in _projectRepository.GetAll()
 					join pa in _projectAssigneeRepository.GetAll() on p.Id equals pa.ProjectId

@@ -121,6 +121,12 @@ namespace GRC
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditCalenderEventDto, CalenderEvent>().ReverseMap();
+            configuration.CreateMap<CalenderEventDto, CalenderEvent>().ReverseMap();
+            configuration.CreateMap<CreateOrEditProjectFileDto, ProjectFile>().ReverseMap();
+            configuration.CreateMap<ProjectFileDto, ProjectFile>().ReverseMap();
+            configuration.CreateMap<CreateOrEditProjectTagDto, ProjectTag>().ReverseMap();
+            configuration.CreateMap<ProjectTagDto, ProjectTag>().ReverseMap();
             configuration.CreateMap<CreateOrEditProjectDependencyDto, ProjectDependency>().ReverseMap();
             configuration.CreateMap<ProjectDependencyDto, ProjectDependency>().ReverseMap();
             configuration.CreateMap<CreateOrEditTaskDependencyDto, TaskDependency>().ReverseMap();

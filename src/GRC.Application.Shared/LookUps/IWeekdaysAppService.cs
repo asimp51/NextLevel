@@ -4,6 +4,7 @@ using Abp.Application.Services;
 using Abp.Application.Services.Dto;
 using GRC.LookUps.Dtos;
 using GRC.Dto;
+using System.Collections.Generic;
 
 
 namespace GRC.LookUps
@@ -22,6 +23,8 @@ namespace GRC.LookUps
 
 		Task<FileDto> GetWeekdaysToExcel(GetAllWeekdaysForExcelInput input);
 
+		
+		Task<List<WeekdayProjectLookupTableDto>> GetAllProjectForTableDropdown();
 		
     }
 }

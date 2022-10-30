@@ -1,0 +1,56 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.ProjectFiles
+@model CreateOrEditProjectFileModalViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditProjectFile")) : L("CreateNewProjectFile")))
+
+<div class="modal-body">
+        <div id="ProjectFileInformationsTab">
+            <form name="ProjectFileInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.ProjectFile.Id" />
+                }
+
+				            
+						<div class="form-group">
+							<label for="projectId">@L("Project")</label>
+							@Html.DropDownList("projectId", new SelectList(Model.ProjectFileProjectList,"Id","DisplayName", (Model.IsEditMode ? Model.ProjectFile.ProjectId.ToString() : "")),@L("SelectAProject"), new { @class = "form-control"   })
+						</div>
+
+
+				
+								<div class="form-group">
+									<label for="ProjectFile_Bytes">@L("Bytes")</label>
+									<input class="form-control m-input" id="ProjectFile_Bytes" value="@Model.ProjectFile.Bytes?.ToString(CultureInfo.InvariantCulture)" type="number" name="bytes"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="ProjectFile_FilePath">@L("FilePath")</label>
+									<input class="form-control" id="ProjectFile_FilePath" value="@Model.ProjectFile.FilePath" type="text" name="filePath"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="ProjectFile_FileExtension">@L("FileExtension")</label>
+									<input class="form-control" id="ProjectFile_FileExtension" value="@Model.ProjectFile.FileExtension" type="text" name="fileExtension"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="ProjectFile_FileName">@L("FileName")</label>
+									<input class="form-control" id="ProjectFile_FileName" value="@Model.ProjectFile.FileName" type="text" name="fileName"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="ProjectFile_FileSize">@L("FileSize")</label>
+									<input class="form-control" id="ProjectFile_FileSize" value="@Model.ProjectFile.FileSize" type="text" name="fileSize"     />
+								</div>
+					
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

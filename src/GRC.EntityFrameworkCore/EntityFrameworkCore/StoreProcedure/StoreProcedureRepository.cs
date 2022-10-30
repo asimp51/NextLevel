@@ -119,7 +119,7 @@ namespace GRC.EntityFrameworkCore.StoreProcedure
             var expandoObject = new ExpandoObject() as IDictionary<string, object>;
 
             for (var i = 0; i < reader.FieldCount; i++)
-                expandoObject.Add(reader.GetName(i), reader[i] == DBNull.Value ? 0 : reader[i]);
+                expandoObject.Add(reader.GetName(i), reader[i] == DBNull.Value ? null : reader[i]);
 
             return expandoObject;
         }

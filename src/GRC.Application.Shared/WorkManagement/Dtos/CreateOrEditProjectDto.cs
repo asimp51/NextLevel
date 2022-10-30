@@ -2,6 +2,7 @@
 using System;
 using Abp.Application.Services.Dto;
 using System.ComponentModel.DataAnnotations;
+using System.Collections.Generic;
 
 namespace GRC.WorkManagement.Dtos
 {
@@ -23,15 +24,29 @@ namespace GRC.WorkManagement.Dtos
 		public int? ParentId { get; set; }
 
 		public string Color { get; set; }
-		
-		
+
+		public string[] WorkingDays { get; set; }
+
 		public DateTime? Startdate { get; set; }
 		public long[] AssigneesId { get; set; }
 
 
 		public DateTime? Enddate { get; set; }
-		
-		
+
+        public DateTime BaselineStartDate { get; set; }
+        public DateTime BaselineEndDate { get; set; }
+        public decimal? Duration { get; set; }
+        public int Progress { get; set; }
+        public bool IsManual { get; set; }
+        public int Work { get; set; }
+        public string Predecessor { get; set; }
+        public List<GanttData> SubTasks { get; set; }
+        public long[] ResourceId { get; set; }
+        public List<ResourceModel> Resources { get; set; }
+        public string Notes { get; set; }
+        public string TaskType { get; set; }
+        public List<GanttIndicators> Indicators { get; set; }
+        public List<GanttSegment> Segments { get; set; }
 
     }
 }

@@ -11,10 +11,36 @@ namespace GRC.Web.Areas.App.Models.Projects
        public CreateOrEditProjectDto Project { get; set; }
 
         public List<dynamic> ProjectUserList { get; set; }
+        public string[] WorkingDays { get; set; }
 
         public long[] SelectedAssigneesId { get; set; }
         public List<UserListDto> Assignees { get; set; }
+        public List<Days> Days { get; private set; } = new List<Days>
+    {
+        new Days { id ="Monday" , name = "Monday" },
+        new Days { id ="Tuesday" , name = "Tuesday" },
+        new Days { id ="Wednesday" , name = "Wednesday" },
+        new Days { id ="Thursday" , name = "Thursday" },
+        new Days { id ="Friday" , name = "Friday" },
+        new Days { id = "Saturday", name = "Saturday" },
+        new Days { id = "Sunday", name = "Sunday" },
+
+
+    };
 
         public bool IsEditMode => Project.Id.HasValue;
     }
+    public class Days
+    {
+
+        public string name { get; set; }
+
+
+        public string id { get; set; }
+
+
+
+
+    }
+
 }

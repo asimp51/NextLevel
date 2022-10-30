@@ -57,7 +57,7 @@ namespace GRC.Web.Areas.App.Controllers
 
 
         [AbpMvcAuthorize(AppPermissions.Pages_Projects_Create, AppPermissions.Pages_Projects_Edit)]
-			public async Task<PartialViewResult> CreateOrEditModal(int? id,int? type,int? parentId)
+			public async Task<PartialViewResult> CreateOrEditModal(int? id,int? type,int? ParentId)
 			{
 				GetProjectForEditOutput getProjectForEditOutput;
 			
@@ -75,7 +75,7 @@ namespace GRC.Web.Areas.App.Controllers
 					getProjectForEditOutput.Project.Startdate = DateTime.Now;
 					getProjectForEditOutput.Project.Enddate = DateTime.Now;
 					getProjectForEditOutput.Project.Type = type;
-					getProjectForEditOutput.Project.ParentId = parentId;
+					getProjectForEditOutput.Project.ParentId = ParentId;
 
 				}
 				
@@ -86,7 +86,7 @@ namespace GRC.Web.Areas.App.Controllers
 				{
 					Project = getProjectForEditOutput.Project,
                     ProjectUserList = await _projectsAppService.UserListWithDepartment(),
-				    SelectedAssigneesId = parentId==null ?  await _projectsAppService.GetSelectedUser(id) : await _projectsAppService.GetSelectedUser(parentId),
+				    SelectedAssigneesId = ParentId==null ?  await _projectsAppService.GetSelectedUser(id) : await _projectsAppService.GetSelectedUser(ParentId),
 
                 };
 
@@ -116,6 +116,7 @@ namespace GRC.Web.Areas.App.Controllers
 			var viewModel = new CreateOrEditProjectModalViewModel()
 			{
 				Project = getProjectForEditOutput.Project,
+                WorkingDays=getProjectForEditOutput.WorkingDays,
 				ProjectUserList = await _projectsAppService.UserListWithDepartment(),
                 Assignees= await _projectsAppService.GetProjectUsers(id.Value)
 
@@ -158,8 +159,58 @@ namespace GRC.Web.Areas.App.Controllers
 
         public async Task<PartialViewResult> GanttView(int id)
         {
-            ViewBag.dataSource = GanttData.EditingData();
-            ViewBag.projectResources = GanttData.EditingResources();
+            var ProjectUserList = await _projectsAppService.GetProjectUsers(id); //await _projectsAppService.UserListWithDepartment();
+            List<GanttResources> GanttResourcesCollection = new List<GanttResources>();
+            List<GanttData> GanttDataCollection = new List<GanttData>();
+
+            foreach (var itm in ProjectUserList)
+             {
+                GanttResources Record = new GanttResources()
+                {
+                    ResourceId = itm.Id,
+                    ResourceName = itm.FullName
+                };
+                GanttResourcesCollection.Add(Record);
+
+            }
+            var getProjectForViewDto = await _projectsAppService.GetProjectChilds(id, 1);
+            int i = 1;
+            foreach (var itm in getProjectForViewDto)
+            {
+               var Resources = new List<GanttResources>();
+                if (i == 1)
+                {
+                    ViewBag.Startdate = itm.Project.Startdate;
+                    ViewBag.Enddate = itm.Project.Enddate;
+                }
+                else
+                {
+                    foreach (var itm1 in itm.Assignees)
+                    {
+                        var Resource = new GanttResources { ResourceId = itm1.Id, ResourceName = itm1.FullName };
+                        Resources.Add(Resource);
+                    }
+                    GanttData Record = new GanttData()
+                    {
+                        Id = itm.Project.Id,
+                        Name = itm.Project.Name,
+                        StartDate = itm.Project.Startdate,
+                        EndDate = itm.Project.Enddate,
+                        Duration = itm.Project.Duration,
+                        Progress = itm.Project.Progress,
+                        ParentId = itm.Project.ParentId,
+                        Type = itm.Project.Type,
+                        Resources = Resources
+                    };
+
+                    GanttDataCollection.Add(Record);
+                }
+                i++;
+            }
+            ViewBag.dataSource = GanttDataCollection;
+            ViewBag.projectResources = GanttResourcesCollection;
+            ViewBag.workWeek = await _projectsAppService.WorkingDays(id);
+
             return PartialView("_GanttView");
         }
 
@@ -169,9 +220,9 @@ namespace GRC.Web.Areas.App.Controllers
         {
 			var getProjectForViewDto = await _projectsAppService.GetBoard(input);
 
-            var data = getProjectForViewDto.Where(c=>c.Project.Type==4).ToList().GroupBy(x =>  x.Project.Status);
+            var data = getProjectForViewDto.Where(c => c.Project.Type == 4).ToList().GroupBy(x =>  x.Project.Status);
             var Datakanban = new List<TaskKanban>();
-            var Status = await _projectsAppService.GetStatus();
+            var Status = await _projectsAppService.GetStatus(input.Id);
             foreach (var itm in Status)
             {
                 var kanban = new TaskKanban();
@@ -288,8 +339,8 @@ namespace GRC.Web.Areas.App.Controllers
                               //  "       <li><em class=''></em><span>Design</span></li>" +
                               "  </ul>" +
                                " <ul class='kanban-item-meta-list'>" +
-                                "    <li><em class='icon ni ni-clip'></em><span>1</span></li>" +
-                                 "   <li><em class='icon ni ni-comments'></em><span>4</span></li>" +
+                                "    <li><em class='icon ni ni-clip'></em><span>"+sta.FileAttachedCount+"</span></li>" +
+                                 "   <li><em class='icon ni ni-comments'></em><span>" + sta.CommentCount + "</span></li>" +
                    "             </ul>" +
                     "        </div>";
 

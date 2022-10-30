@@ -7,43 +7,113 @@
 
 @if (action == 1)
 {
-    <table id="example-advanced" class="table m-0 table-sm  table-light table-bordered table-hover w-100 table-responsive-sm table-responsive-ms table-responsive-lg table-responsive-xl">
-        <caption>
-            <a href="#" onclick="jQuery('#example-advanced').treetable('expandAll'); return false;">Expand all</a>
-            <a href="#" onclick="jQuery('#example-advanced').treetable('collapseAll'); return false;">Collapse all</a>
-        </caption>
-        <thead>
-            <tr>
-                <th>@L("Name")</th>
-                <th>@L("Assignee")</th>
-                <th>@L("Status")</th>
-                <th>@L("Startdate")</th>
-                <th>@L("Duedate")</th>
-                <th>@L("Durantion")</th>
-                <th>@L("Importance")</th>
-                <th>@L("Predecessors")</th>
+  
+<table id="example-advanced" style="height: 550px ;overflow: auto;" class="table m-0 table-sm  table-light table-bordered table-hover w-100 table-responsive-sm table-responsive-ms table-responsive-lg table-responsive-xl">
+    <caption>
+        <a href="#" onclick="jQuery('#example-advanced').treetable('expandAll'); return false;">Expand all</a>
+        <a href="#" onclick="jQuery('#example-advanced').treetable('collapseAll'); return false;">Collapse all</a>
+    </caption>
+    <thead>
+        <tr>
+            <th>@L("Name")</th>
+            <th>@L("Assignee")</th>
+            <th>@L("Status")</th>
+            <th>@L("Startdate")</th>
+            <th>@L("Duedate")</th>
+            <th>@L("Durantion")</th>
+            <th>@L("Importance")</th>
+            <th>@L("Predecessors")</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var itm in Model)
+        {
+            int i = 1;
+
+            <tr data-tt-id='@itm.Project.Id' data-tt-parent-id='@itm.Project.ParentId' id="@itm.Project.Id" style="cursor:pointer" class="tblData">
+
+                <td>@itm.Project.Name</td>
+                <td>
+                    <div class="dropdown fs-sm d-flex align-items-center ml-6">
+                        @foreach (var itm1 in itm.Assignees)
+                        {
+                            if (i <= 4)
+                            {
+                                <a href="#" class="btn-m-s" title="@itm1.FullName">
+                                    <img src="/Profile/GetProfilePictureByUser?userId=@itm1.Id" title="@itm1.FullName" class="profile-image-sm rounded-circle" alt="@itm.FullName">
+                                </a>
+                            }
+                            else
+                            {
+                                <a href="#" class="btn-m-s fs-xs dropdown-toggle" data-toggle="dropdown" title="@itm1.FullName">
+                                    <span data-hasmore="+@(i)" class="rounded-circle profile-image-sm">
+                                        <img src="/Profile/GetProfilePictureByUser?userId=@itm1.Id" title="@itm1.FullName" class="profile-image-sm rounded-circle" alt="aa">
+                                    </span>
+                                </a>
+                                break;
+                            }
+                            i++;
+                        }
+
+
+                        <div class="dropdown-menu dropdown-md">
+                            <ul class="link-list-opt no-bdr p-3 g-2">
+                                @foreach (var itm2 in itm.Assignees.Skip(5))
+                                {
+                                    <li>
+                                        <div class="user-card mb-2">
+                                            @if (itm2.ProfilePictureId != null)
+                                            {
+                                                <div class="">
+                                                    <a href="#" class="btn-m-s" title="@itm2.FullName">
+                                                        <img src="/Profile/GetProfilePictureByUser?userId=@itm2.Id" title="@itm2.FullName" class="profile-image-sm rounded-circle" alt="@itm2.FullName">
+                                                    </a>
+                                                </div>
+                                            }
+                                            else
+                                            {
+                                                <div class="user-avatar sm bg-primary">
+                                                    <span>@itm2.Name.Take(1)+ " "+ @itm2.Surname.Take(1)</span>
+                                                </div>
+                                            }
+
+                                            <div class="user-name">
+                                                <span class="tb-lead">@itm2.FullName</span>
+                                            </div>
+                                        </div>
+                                    </li>
+                                }
+                            </ul>
+                        </div>
+                    </div>
+                </td>
+                <td>@itm.Project.Status</td>
+                <td>@(itm.Project.Startdate.HasValue ? itm.Project.Startdate.Value.ToString("dd/MM/yyyy") : String.Empty)</td>
+                <td>@(itm.Project.Enddate.HasValue ? itm.Project.Enddate.Value.ToString("dd/MM/yyyy") : String.Empty)</td>
+                <td>@itm.Project.Duration</td>
+                <td>@itm.Project.Priority</td>
+                <td></td>
             </tr>
-        </thead>
-        <tbody>
-            @foreach (var itm in Model)
-            {
 
-                <tr data-tt-id='@itm.Project.Id' data-tt-parent-id='@itm.Project.ParentId'>
+        }
 
-                    <td>@itm.Project.Name</td>
-                    <td>@itm.Project.Id</td>
-                    <td>@itm.Project.Status</td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                </tr>
+    </tbody>
+</table>
+    @*<div class="form-group">
+        <div class="input-group">
+            <input type="text" class="form-control" placeholder="Add item" id="Name" name="name">
+            <div class="input-group-prepend">
+                <span class="dropdown-toggle waves-effect waves-themed">
+                    <select class="form-control" id="type">
+                        <option value="4" selected>@L("Task")</option>
+                        <option value="2">@L("Project")</option>
+                        <option value="3">@L("Folder")</option>
 
-            }
-
-        </tbody>
-    </table>
+                    </select>
+                </span>
+            </div>
+        </div>
+    </div>*@
 }
 else if (action == 2)
 {
@@ -71,7 +141,7 @@ else if (action == 2)
                 {
                     <li class="dd-item dd3-item" data-id="@itm.Project.Id">
                         <div class="dd-handle dd3-handle" data-id="@itm.Project.Id">
-                            </div>
+                        </div>
                         <div class="dd3-content">
                             @if (itm.Project.Type == 2)
                             {
@@ -89,43 +159,43 @@ else if (action == 2)
                             }
                             else
                             {
-                                <a href="#" id="@itm.Project.Id"><span class="@itm.Project.Icon"></span> @itm.Project.Name</a>
+                                <a href="#" id="@itm.Project.Id"><span class="@itm.Project.Icon text-danger"></span> @itm.Project.Name</a>
 
                             }
                             @*<em class="pull-right badge badge-secondary">
-            @if (itm. == 1)
-            {
-                @itm.ObjectivePeriod
-            }
-            else
-            {
-                @itm.FromDate.Value.ToString("D") @itm.ToDate.Value.ToString("D")
-            }
-        </em>*@
+                                    @if (itm. == 1)
+                                    {
+                                        @itm.ObjectivePeriod
+                                    }
+                                    else
+                                    {
+                                        @itm.FromDate.Value.ToString("D") @itm.ToDate.Value.ToString("D")
+                                    }
+                                </em>*@
                             @*<div class="col-md-3">
-            <div class="progress progress-striped active no-margin">
-                @if (itm.Progress < 30 || itm.Progress == null)
-                {
-                    <div class="progress-bar progress-bar-animated progress-bar-striped bg-danger" role="progressbar" style="width:@(itm.Progress)%">@itm.Progress%</div>
-                }
-                else if (itm.Progress > 30 && itm.Progress < 70)
-                {
-                    <div class="progress-bar progress-bar-animated progress-bar-striped bg-warning" role="progressbar" style="width:@(itm.Progress)%">@itm.Progress%</div>
+                                    <div class="progress progress-striped active no-margin">
+                                        @if (itm.Progress < 30 || itm.Progress == null)
+                                        {
+                                            <div class="progress-bar progress-bar-animated progress-bar-striped bg-danger" role="progressbar" style="width:@(itm.Progress)%">@itm.Progress%</div>
+                                        }
+                                        else if (itm.Progress > 30 && itm.Progress < 70)
+                                        {
+                                            <div class="progress-bar progress-bar-animated progress-bar-striped bg-warning" role="progressbar" style="width:@(itm.Progress)%">@itm.Progress%</div>
 
-                }
-                else
-                {
-                    <div class="progress-bar progress-bar-animated progress-bar-striped bg-success" role="progressbar" style="width:@(itm.Progress)%">@itm.Progress%</div>
+                                        }
+                                        else
+                                        {
+                                            <div class="progress-bar progress-bar-animated progress-bar-striped bg-success" role="progressbar" style="width:@(itm.Progress)%">@itm.Progress%</div>
 
-                }
-            </div>
-        </div>*@
+                                        }
+                                    </div>
+                                </div>*@
                             <div class="pull-right">
                                 @*<h5 class="m-0">
-                <span class="badge badge-pill badge-danger fw-400 l-h-n">
-                    @itm.KeyResults.Count()
-                </span>
-            </h5>*@
+                                        <span class="badge badge-pill badge-danger fw-400 l-h-n">
+                                            @itm.KeyResults.Count()
+                                        </span>
+                                    </h5>*@
                                 <div class="panel-toolbar">
                                     <button class="btn btn-toolbar-master waves-effect waves-themed" data-toggle="dropdown">
                                         <i class="fal fa-ellipsis-v"></i>
@@ -162,5 +232,5 @@ else if (action == 2)
             }
 
         </ol>
-        </div>
-        }
+    </div>
+}

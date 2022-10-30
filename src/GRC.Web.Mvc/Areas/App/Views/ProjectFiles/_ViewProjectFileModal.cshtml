@@ -1,0 +1,44 @@
+﻿
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.ProjectFiles
+@model ProjectFileViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("Details")))
+
+<div class="modal-body">
+    <div id="ProjectFileInformationsTab">
+        
+        <div class="row">
+            <div class="col-6 mb-3">
+                <h6>@L("Bytes") :</h6>
+                @Model.ProjectFile.Bytes
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("FilePath") :</h6>
+                @Model.ProjectFile.FilePath
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("FileExtension") :</h6>
+                @Model.ProjectFile.FileExtension
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("FileName") :</h6>
+                @Model.ProjectFile.FileName
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("FileSize") :</h6>
+                @Model.ProjectFile.FileSize
+            </div>
+
+            <div class="col-6 mb-3">
+                <h6>(@L("Project")) @L("Name") :</h6>
+                @Model.ProjectName
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
+

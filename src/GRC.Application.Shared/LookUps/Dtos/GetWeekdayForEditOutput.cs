@@ -8,6 +8,8 @@ namespace GRC.LookUps.Dtos
     {
 		public CreateOrEditWeekdayDto Weekday { get; set; }
 
+		public string ProjectName { get; set;}
+
 
     }
 }

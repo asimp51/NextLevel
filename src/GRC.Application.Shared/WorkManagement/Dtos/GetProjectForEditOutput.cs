@@ -10,6 +10,7 @@ namespace GRC.WorkManagement.Dtos
     {
 		public CreateOrEditProjectDto Project { get; set; }
 
+        public string[] WorkingDays { get; set; }
 
     }
 }

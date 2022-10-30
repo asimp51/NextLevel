@@ -30,6 +30,34 @@ namespace GRC.Authorization
 
             var pages = context.GetPermissionOrNull(AppPermissions.Pages) ?? context.CreatePermission(AppPermissions.Pages, L("Pages"));
 
+            var calenderEvents = pages.CreateChildPermission(AppPermissions.Pages_CalenderEvents, L("CalenderEvents"));
+            calenderEvents.CreateChildPermission(AppPermissions.Pages_CalenderEvents_Create, L("CreateNewCalenderEvent"));
+            calenderEvents.CreateChildPermission(AppPermissions.Pages_CalenderEvents_Edit, L("EditCalenderEvent"));
+            calenderEvents.CreateChildPermission(AppPermissions.Pages_CalenderEvents_Delete, L("DeleteCalenderEvent"));
+
+
+
+            var weekdays = pages.CreateChildPermission(AppPermissions.Pages_Weekdays, L("Weekdays"));
+            weekdays.CreateChildPermission(AppPermissions.Pages_Weekdays_Create, L("CreateNewWeekday"));
+            weekdays.CreateChildPermission(AppPermissions.Pages_Weekdays_Edit, L("EditWeekday"));
+            weekdays.CreateChildPermission(AppPermissions.Pages_Weekdays_Delete, L("DeleteWeekday"));
+
+
+
+            var projectFiles = pages.CreateChildPermission(AppPermissions.Pages_ProjectFiles, L("ProjectFiles"));
+            projectFiles.CreateChildPermission(AppPermissions.Pages_ProjectFiles_Create, L("CreateNewProjectFile"));
+            projectFiles.CreateChildPermission(AppPermissions.Pages_ProjectFiles_Edit, L("EditProjectFile"));
+            projectFiles.CreateChildPermission(AppPermissions.Pages_ProjectFiles_Delete, L("DeleteProjectFile"));
+
+
+
+            var projectTags = pages.CreateChildPermission(AppPermissions.Pages_ProjectTags, L("ProjectTags"));
+            projectTags.CreateChildPermission(AppPermissions.Pages_ProjectTags_Create, L("CreateNewProjectTag"));
+            projectTags.CreateChildPermission(AppPermissions.Pages_ProjectTags_Edit, L("EditProjectTag"));
+            projectTags.CreateChildPermission(AppPermissions.Pages_ProjectTags_Delete, L("DeleteProjectTag"));
+
+
+
             var projectDependencies = pages.CreateChildPermission(AppPermissions.Pages_ProjectDependencies, L("ProjectDependencies"));
             projectDependencies.CreateChildPermission(AppPermissions.Pages_ProjectDependencies_Create, L("CreateNewProjectDependency"));
             projectDependencies.CreateChildPermission(AppPermissions.Pages_ProjectDependencies_Edit, L("EditProjectDependency"));

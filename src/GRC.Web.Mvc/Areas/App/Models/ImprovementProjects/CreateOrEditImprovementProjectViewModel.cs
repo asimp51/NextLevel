@@ -61,13 +61,13 @@ public List<ImprovementProjectProjectSubTypeLookupTableDto> ImprovementProjectPr
 
 		public List<Days> Days { get; private set; } = new List<Days>
 	{
-		new Days { id = 1, name = "Monday" },
-				new Days { id = 2, name = "Tuesday" },
-		new Days { id = 3, name = "Wednesday" },
-		new Days { id = 4, name = "Thursday" },
-		new Days { id = 5, name = "Friday" },
-		new Days { id = 6, name = "Saturday" },
-		new Days { id = 7, name = "Sunday" },
+		new Days { id ="Monday" , name = "Monday" },
+		new Days { id ="Tuesday" , name = "Tuesday" },
+		new Days { id ="Wednesday" , name = "Wednesday" },
+		new Days { id ="Thursday" , name = "Thursday" },
+		new Days { id ="Friday" , name = "Friday" },
+		new Days { id = "Saturday", name = "Saturday" },
+		new Days { id = "Sunday", name = "Sunday" },
 
 
 	};
@@ -79,7 +79,7 @@ public List<ImprovementProjectProjectSubTypeLookupTableDto> ImprovementProjectPr
 		public string name { get; set; }
 
 
-		public int id { get; set; }
+		public string id { get; set; }
 
 
 		

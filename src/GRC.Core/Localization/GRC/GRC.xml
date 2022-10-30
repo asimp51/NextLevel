@@ -1,6 +1,37 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="ProjectDependency">Project dependency</text>
+  <texts>    <text name="CalenderEvent">Calender event</text>
+    <text name="GRC.WorkManagement.CalenderEvent">CalenderEvent</text>
+    <text name="title">title</text>
+    <text name="description">description</text>
+    <text name="event_start">event _start</text>
+    <text name="event_end">event _end</text>
+    <text name="all_day">all _day</text>
+    <text name="Notall_day">Notall _day</text>
+    <text name="CalenderEventsHeaderInfo">Calender events header info</text>
+    <text name="CreateNewCalenderEvent">Create new calender event</text>
+    <text name="EditCalenderEvent">Edit calender event</text>
+    <text name="DeleteCalenderEvent">Delete calender event</text>
+    <text name="CalenderEvents">Calender events</text>
+    <text name="event_startRange">event _start range</text>
+    <text name="event_endRange">event _end range</text>
+    <text name="ProjectFile">Project file</text>
+    <text name="GRC.WorkManagement.ProjectFile">ProjectFile</text>
+    <text name="Bytes">Bytes</text>
+    <text name="ProjectFilesHeaderInfo">Project files header info</text>
+    <text name="CreateNewProjectFile">Create new project file</text>
+    <text name="EditProjectFile">Edit project file</text>
+    <text name="DeleteProjectFile">Delete project file</text>
+    <text name="ProjectFiles">Project files</text>
+    <text name="ProjectTag">Project tag</text>
+    <text name="GRC.WorkManagement.ProjectTag">ProjectTag</text>
+    <text name="Tag">Tag</text>
+    <text name="ProjectTagsHeaderInfo">Project tags header info</text>
+    <text name="CreateNewProjectTag">Create new project tag</text>
+    <text name="EditProjectTag">Edit project tag</text>
+    <text name="DeleteProjectTag">Delete project tag</text>
+    <text name="ProjectTags">Project tags</text>
+    <text name="ProjectDependency">Project dependency</text>
     <text name="GRC.WorkManagement.ProjectDependency">ProjectDependency</text>
     <text name="Dependency">Dependency</text>
     <text name="ProjectDependenciesHeaderInfo">Project dependencies header info</text>
@@ -48,13 +79,17 @@
     <text name="AccessType">Access Type</text>
     <text name="Startdate">Start date</text>
     <text name="Enddate">End date</text>
+    <text name="Files">Files</text>
+
     <text name="ProjectsHeaderInfo">Projects header info</text>
     <text name="CreateNewProject">Create new space</text>
         <text name="CreateProject">Create Project</text>
         <text name="CreateFolder">Create Folder</text>
+    <text name="CreateSubProject">Create Sub Project / Phase</text>
 
     <text name="EditFolder">Edit Folder</text>
     <text name="EditProject">Edit Project</text>
+    <text name="EditSubProject">Edit Sub Project / Phase</text>
 
     <text name="EditSpace">Edit Space</text>
     <text name="DeleteProject">Delete space</text>
@@ -1232,7 +1267,7 @@
     <text name="CreateNewWeekday">Create new weekday</text>
     <text name="EditWeekday">Edit weekday</text>
     <text name="DeleteWeekday">Delete weekday</text>
-    <text name="Weekdays">Weekdays</text>
+    <text name="Weekdays">Working days</text>
     <text name="ProjectBudget">Project budget</text>
     <text name="GRC.Improvement.ProjectBudget">ProjectBudget</text>
     <text name="BudgetedAmount">Budgeted amount</text>

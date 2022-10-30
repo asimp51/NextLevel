@@ -32,8 +32,9 @@ namespace GRC.WorkManagement
 		
 		public virtual DateTime? Enddate { get; set; }
         public virtual DateTime? Completiondate { get; set; }
-        public virtual int? Duration { get; set; }
+        public virtual decimal? Duration { get; set; }
 
+        public string Predecessor { get; set; }
 
         public virtual int? Progress { get; set; }
         public virtual int? Priority { get; set; }
@@ -48,6 +49,8 @@ namespace GRC.WorkManagement
         public virtual int? ParentId { get; set; }
         public virtual List<ProjectAssignee> ProjectAssignees { get; set; }
         public virtual List<ProjectDependency> ProjectDependencies { get; set; }
+        public virtual List<ProjectFile> ProjectFiles { get; set; }
+        public virtual List<ProjectTag> ProjectTags { get; set; }
 
 
         //

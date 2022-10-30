@@ -63,38 +63,11 @@
 									<input type="text" class="form-control" name="dayNameFilter" id="DayNameFilterId">
 								</div>
                             </div>
-                            <div class="col-md-3">
-                                 <div class="form-group">
-									<label  for="MinMasterRecordIdFilterId">@L("MinMax") @L("MasterRecordId")</label>
-									<div class="input-group">
-										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minMasterRecordIdFilter" id="MinMasterRecordIdFilterId"/>
-                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxMasterRecordIdFilter"  id="MaxMasterRecordIdFilterId"/>
-									</div>
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                 <div class="form-group">
-									<label  for="MinModuleIdFilterId">@L("MinMax") @L("ModuleId")</label>
-									<div class="input-group">
-										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minModuleIdFilter" id="MinModuleIdFilterId"/>
-                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxModuleIdFilter"  id="MaxModuleIdFilterId"/>
-									</div>
-                                </div>
-                            </div>
 							<div class="col-md-3">
 								<div class="form-group">
-									<label for="ModuleNameFilterId">@L("ModuleName")</label>
-									<input type="text" class="form-control" name="moduleNameFilter" id="ModuleNameFilterId">
+									<label for="ProjectNameFilterId">(@L("Project")) @L("Name")</label>
+									<input type="text" class="form-control" name="projectNameFilter" id="ProjectNameFilterId">
 								</div>
-                            </div>
-                            <div class="col-md-3">
-                                 <div class="form-group">
-									<label  for="MinDayIdFilterId">@L("MinMax") @L("DayId")</label>
-									<div class="input-group">
-										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minDayIdFilter" id="MinDayIdFilterId"/>
-                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxDayIdFilter"  id="MaxDayIdFilterId"/>
-									</div>
-                                </div>
                             </div>
                 </div>
                 <div class="row mb-4">
@@ -109,10 +82,7 @@
                         <tr>
                             <th>@L("Actions")</th>
 								<th>@L("DayName")</th>
-								<th>@L("MasterRecordId")</th>
-								<th>@L("ModuleId")</th>
-								<th>@L("ModuleName")</th>
-								<th>@L("DayId")</th>
+								<th>@L("ProjectName")</th>
                         </tr>
                     </thead>
                 </table>

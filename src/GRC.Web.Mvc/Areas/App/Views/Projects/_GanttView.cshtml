@@ -3,22 +3,25 @@
 
 <div class="row">
     <div class="col-md-12">
-        <ejs-gantt id='Editing' enableVirtualization="true"   dataSource="ViewBag.dataSource" gridLines="Both"
-                   treeColumnIndex="1" enableCriticalPath="true" renderBaseline="true" height="550px" allowSelection="true" highlightWeekends="true"
-                   resources="ViewBag.projectResources"
-                   projectStartDate="03/25/2019" projectEndDate="07/28/2019"
-                   toolbar="@(new List<string>() { "Add", "Edit", "Update", "Delete", "Cancel", "ExpandAll", "CollapseAll", "Indent", "Outdent", "CriticalPath" })">
-            <e-gantt-taskfields id="TaskId" name="TaskName" startDate="StartDate"
-                                endDate="EndDate" duration="Duration" progress="Progress" dependency="Predecessor"
-                                child="SubTasks" notes="Notes" resourceInfo="ResourceId">
+        <ejs-gantt id='Editing' enableVirtualization="true" dataSource="ViewBag.dataSource" gridLines="Both" workWeek="ViewBag.workWeek"
+                   treeColumnIndex="1" renderBaseline="true" height="550px" allowSelection="true" highlightWeekends="true"
+                   resources="ViewBag.projectResources" enableContextMenu="true" actionComplete="actionComplete"
+                   allowExcelExport="true" allowRowDragAndDrop="true" allowPdfExport="true"
+                   projectStartDate="@ViewBag.Startdate" projectEndDate="@ViewBag.Enddate"
+                   toolbar="@(new List<string>() { "Add", "Edit", "Update", "Delete", "Cancel", "ExpandAll", "CollapseAll", "Indent", "Outdent", "CriticalPath","Search" })">
+            <e-gantt-taskfields id="Id" name="Name" startDate="Startdate"
+                                endDate="Enddate" duration="Duration" progress="Progress" dependency="Predecessor"
+                                child="SubTasks" parentID="ParentId" taskType="Type" notes="Description" resourceInfo="Resources">
             </e-gantt-taskfields>
             <e-gantt-resourcefields id="ResourceId" name="ResourceName">
             </e-gantt-resourcefields>
             <e-gantt-columns>
-                <e-gantt-column field="TaskId" width="60"></e-gantt-column>
-                <e-gantt-column field="TaskName" headerText="Job Name" width="250" clipMode="EllipsisWithTooltip"></e-gantt-column>
-                <e-gantt-column field="StartDate"></e-gantt-column>
+                <e-gantt-column field="Id" width="60"></e-gantt-column>
+                <e-gantt-column field="Name" headerText="Job Name" width="250" clipMode="EllipsisWithTooltip"></e-gantt-column>
+                <e-gantt-column field="Startdate"></e-gantt-column>
+                <e-gantt-column field="Enddate"></e-gantt-column>
                 <e-gantt-column field="Duration"></e-gantt-column>
+                @*<e-gantt-column field="Type"></e-gantt-column>*@
                 <e-gantt-column field="Progress"></e-gantt-column>
                 <e-gantt-column field="Predecessor"></e-gantt-column>
             </e-gantt-columns>
@@ -28,7 +31,7 @@
                 <e-timelinesettings-toptier unit="Week" format="MMM dd, y"></e-timelinesettings-toptier>
                 <e-timelinesettings-bottomtier unit="Day"></e-timelinesettings-bottomtier>
             </e-gantt-timelinesettings>
-            <e-gantt-labelSettings leftLabel="TaskName" rightLabel="ResourceId"></e-gantt-labelSettings>
+            <e-gantt-labelSettings leftLabel="Name" rightLabel="Resources" taskLabel="${Progress}%"></e-gantt-labelSettings>
             <e-gantt-eventmarkers>
                 <e-gantt-eventmarker day="4/17/2019" label="Project approval and kick-off"></e-gantt-eventmarker>
                 <e-gantt-eventmarker day="5/3/2019" label="Foundation inspection"></e-gantt-eventmarker>
@@ -44,4 +47,32 @@
         </ejs-gantt>
     </div>
 </div>
+<script type="text/x-template" id="rightLabel">
+    <div style="margin-top=-7px;">
+        ${if(ganttProperties.resourceInfo)}
+        <div id="rightLabel">
+            ${getResourceElements(ganttProperties.resourceInfo)}
+        </div>
+        ${/if}
+    </div>
+
+
+</script>
+<script>
+    function getResourceElements(value) {
+        debugger;
+        var out = "";
+        var img = document.createElement('img');
+        img.height = 40;
+        var span = document.createElement('span');
+        span.style.marginLeft = "5px";
+        span.style.marginRight = "5px";
+        for (var index = 0; index < value.length; index++) {
+            img.src = "/Profile/GetProfilePictureByUser?userId=" + value[index].ResourceId;
+            span.innerHTML = value[index].ResourceName;
+            out = out + img.outerHTML + span.outerHTML;
+        }
+        return out;
+    }
+</script>
 <ejs-scripts></ejs-scripts>

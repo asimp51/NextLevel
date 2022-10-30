@@ -42,13 +42,7 @@
                     return {
 					filter: $('#WeekdaysTableFilter').val(),
 					dayNameFilter: $('#DayNameFilterId').val(),
-					minMasterRecordIdFilter: $('#MinMasterRecordIdFilterId').val(),
-					maxMasterRecordIdFilter: $('#MaxMasterRecordIdFilterId').val(),
-					minModuleIdFilter: $('#MinModuleIdFilterId').val(),
-					maxModuleIdFilter: $('#MaxModuleIdFilterId').val(),
-					moduleNameFilter: $('#ModuleNameFilterId').val(),
-					minDayIdFilter: $('#MinDayIdFilterId').val(),
-					maxDayIdFilter: $('#MaxDayIdFilterId').val()
+					projectNameFilter: $('#ProjectNameFilterId').val()
                     };
                 }
             },
@@ -97,23 +91,8 @@
 					},
 					{
 						targets: 2,
-						 data: "weekday.masterRecordId",
-						 name: "masterRecordId"   
-					},
-					{
-						targets: 3,
-						 data: "weekday.moduleId",
-						 name: "moduleId"   
-					},
-					{
-						targets: 4,
-						 data: "weekday.moduleName",
-						 name: "moduleName"   
-					},
-					{
-						targets: 5,
-						 data: "weekday.dayId",
-						 name: "dayId"   
+						 data: "projectName" ,
+						 name: "projectFk.name" 
 					}
             ]
         });
@@ -158,13 +137,7 @@
                 .getWeekdaysToExcel({
 				filter : $('#WeekdaysTableFilter').val(),
 					dayNameFilter: $('#DayNameFilterId').val(),
-					minMasterRecordIdFilter: $('#MinMasterRecordIdFilterId').val(),
-					maxMasterRecordIdFilter: $('#MaxMasterRecordIdFilterId').val(),
-					minModuleIdFilter: $('#MinModuleIdFilterId').val(),
-					maxModuleIdFilter: $('#MaxModuleIdFilterId').val(),
-					moduleNameFilter: $('#ModuleNameFilterId').val(),
-					minDayIdFilter: $('#MinDayIdFilterId').val(),
-					maxDayIdFilter: $('#MaxDayIdFilterId').val()
+					projectNameFilter: $('#ProjectNameFilterId').val()
 				})
                 .done(function (result) {
                     app.downloadTempFile(result);

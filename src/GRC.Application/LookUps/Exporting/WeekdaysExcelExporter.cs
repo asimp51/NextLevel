@@ -36,19 +36,13 @@ namespace GRC.LookUps.Exporting
                     AddHeader(
                         sheet,
                         L("DayName"),
-                        L("MasterRecordId"),
-                        L("ModuleId"),
-                        L("ModuleName"),
-                        L("DayId")
+                        (L("Project")) + L("Name")
                         );
 
                     AddObjects(
                         sheet, 2, weekdays,
                         _ => _.Weekday.DayName,
-                        _ => _.Weekday.MasterRecordId,
-                        _ => _.Weekday.ModuleId,
-                        _ => _.Weekday.ModuleName,
-                        _ => _.Weekday.DayId
+                        _ => _.ProjectName
                         );
 
 					

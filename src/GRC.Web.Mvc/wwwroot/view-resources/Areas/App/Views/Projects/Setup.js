@@ -1,176 +1,176 @@
 ﻿(function () {
     $(function () {
 
-        var _$taskStatusesTable = $('#TaskStatusesTable');
-        var _taskStatusesService = abp.services.app.taskStatuses;
+        //var _$taskStatusesTable = $('#TaskStatusesTable');
+        //var _taskStatusesService = abp.services.app.taskStatuses;
 
-        $('.date-picker').datetimepicker({
-            locale: abp.localization.currentLanguage.name,
-            format: 'L'
-        });
+        //$('.date-picker').datetimepicker({
+        //    locale: abp.localization.currentLanguage.name,
+        //    format: 'L'
+        //});
 
-        var _permissions = {
-            create: abp.auth.hasPermission('Pages.TaskStatuses.Create'),
-            edit: abp.auth.hasPermission('Pages.TaskStatuses.Edit'),
-            'delete': abp.auth.hasPermission('Pages.TaskStatuses.Delete')
-        };
+        //var _permissions = {
+        //    create: abp.auth.hasPermission('Pages.TaskStatuses.Create'),
+        //    edit: abp.auth.hasPermission('Pages.TaskStatuses.Edit'),
+        //    'delete': abp.auth.hasPermission('Pages.TaskStatuses.Delete')
+        //};
 
-        var _createOrEditModal = new app.ModalManager({
-            viewUrl: abp.appPath + 'App/TaskStatuses/CreateOrEditModal',
-            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/TaskStatuses/_CreateOrEditModal.js',
-            modalClass: 'CreateOrEditTaskStatusModal'
-        });
+        //var _createOrEditModal = new app.ModalManager({
+        //    viewUrl: abp.appPath + 'App/TaskStatuses/CreateOrEditModal',
+        //    scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/TaskStatuses/_CreateOrEditModal.js',
+        //    modalClass: 'CreateOrEditTaskStatusModal'
+        //});
 
-        var _viewTaskStatusModal = new app.ModalManager({
-            viewUrl: abp.appPath + 'App/TaskStatuses/ViewtaskStatusModal',
-            modalClass: 'ViewTaskStatusModal'
-        });
-
-
+        //var _viewTaskStatusModal = new app.ModalManager({
+        //    viewUrl: abp.appPath + 'App/TaskStatuses/ViewtaskStatusModal',
+        //    modalClass: 'ViewTaskStatusModal'
+        //});
 
 
-        var getDateFilter = function (element) {
-            if (element.data("DateTimePicker").date() == null) {
-                return null;
-            }
-            return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
-        }
 
-        var dataTable = _$taskStatusesTable.DataTable({
-            paging: true,
-            serverSide: true,
-            processing: true,
-            bFilter: false,
 
-            listAction: {
-                ajaxFunction: _taskStatusesService.getAll,
-                inputFilter: function () {
-                    return {
-                        filter: $('#TaskStatusesTableFilter').val(),
-                        taskNameFilter: $('#TaskNameFilterId').val(),
-                        colorFilter: $('#ColorFilterId').val()
-                    };
-                }
-            },
-            columnDefs: [
-                {
-                    width: 120,
-                    targets: 2,
-                    data: null,
-                    orderable: false,
-                    autoWidth: false,
-                    defaultContent: '',
-                    rowAction: {
-                        cssClass: '',
-                        text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
-                        items: [
-                            //{
-                            //    text: app.localize('View'),
-                            //    action: function (data) {
-                            //        _viewTaskStatusModal.open({ id: data.record.taskStatus.id });
-                            //    }
-                            //},
-                            {
-                                text: app.localize('Edit'),
-                                visible: function () {
-                                    return _permissions.edit;
-                                },
-                                action: function (data) {
-                                    _createOrEditModal.open({ id: data.record.taskStatus.id });
-                                }
-                            },
-                            {
-                                text: app.localize('Delete'),
-                                visible: function () {
-                                    return _permissions.delete;
-                                },
-                                action: function (data) {
-                                    deleteTaskStatus(data.record.taskStatus);
-                                }
-                            }]
-                    }
-                },
-                {
-                    targets: 0,
-                    data: "taskStatus.taskName",
-                    name: "taskName"
-                },
-                {
-                    targets: 1,
-                    data: "taskStatus.color",
-                    name: "color",
-                    render: (data, type, row, meta) => {
+        //var getDateFilter = function (element) {
+        //    if (element.data("DateTimePicker").date() == null) {
+        //        return null;
+        //    }
+        //    return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
+        //}
 
-                        return `<a href="javascript:void(0);" data-toggle="dropdown" aria-expanded="false" id="DIcon" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: ${data}"></a>`
+        //var dataTable = _$taskStatusesTable.DataTable({
+        //    paging: true,
+        //    serverSide: true,
+        //    processing: true,
+        //    bFilter: false,
 
-                    }
-                }
-            ]
-        });
+        //    listAction: {
+        //        ajaxFunction: _taskStatusesService.getAll,
+        //        inputFilter: function () {
+        //            return {
+        //                filter: $('#TaskStatusesTableFilter').val(),
+        //                taskNameFilter: $('#TaskNameFilterId').val(),
+        //                colorFilter: $('#ColorFilterId').val()
+        //            };
+        //        }
+        //    },
+        //    columnDefs: [
+        //        {
+        //            width: 120,
+        //            targets: 2,
+        //            data: null,
+        //            orderable: false,
+        //            autoWidth: false,
+        //            defaultContent: '',
+        //            rowAction: {
+        //                cssClass: '',
+        //                text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
+        //                items: [
+        //                    //{
+        //                    //    text: app.localize('View'),
+        //                    //    action: function (data) {
+        //                    //        _viewTaskStatusModal.open({ id: data.record.taskStatus.id });
+        //                    //    }
+        //                    //},
+        //                    {
+        //                        text: app.localize('Edit'),
+        //                        visible: function () {
+        //                            return _permissions.edit;
+        //                        },
+        //                        action: function (data) {
+        //                            _createOrEditModal.open({ id: data.record.taskStatus.id });
+        //                        }
+        //                    },
+        //                    {
+        //                        text: app.localize('Delete'),
+        //                        visible: function () {
+        //                            return _permissions.delete;
+        //                        },
+        //                        action: function (data) {
+        //                            deleteTaskStatus(data.record.taskStatus);
+        //                        }
+        //                    }]
+        //            }
+        //        },
+        //        {
+        //            targets: 0,
+        //            data: "taskStatus.taskName",
+        //            name: "taskName"
+        //        },
+        //        {
+        //            targets: 1,
+        //            data: "taskStatus.color",
+        //            name: "color",
+        //            render: (data, type, row, meta) => {
 
-        function getTaskStatuses() {
-            dataTable.ajax.reload();
-        }
+        //                return `<a href="javascript:void(0);" data-toggle="dropdown" aria-expanded="false" id="DIcon" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: ${data}"></a>`
 
-        function deleteTaskStatus(taskStatus) {
-            abp.message.confirm(
-                '',
-                app.localize('AreYouSure'),
-                function (isConfirmed) {
-                    if (isConfirmed) {
-                        _taskStatusesService.delete({
-                            id: taskStatus.id
-                        }).done(function () {
-                            getTaskStatuses(true);
-                            abp.notify.success(app.localize('SuccessfullyDeleted'));
-                        });
-                    }
-                }
-            );
-        }
+        //            }
+        //        }
+        //    ]
+        //});
 
-        $('#ShowAdvancedFiltersSpan').click(function () {
-            $('#ShowAdvancedFiltersSpan').hide();
-            $('#HideAdvancedFiltersSpan').show();
-            $('#AdvacedAuditFiltersArea').slideDown();
-        });
+        //function getTaskStatuses() {
+        //    dataTable.ajax.reload();
+        //}
 
-        $('#HideAdvancedFiltersSpan').click(function () {
-            $('#HideAdvancedFiltersSpan').hide();
-            $('#ShowAdvancedFiltersSpan').show();
-            $('#AdvacedAuditFiltersArea').slideUp();
-        });
+        //function deleteTaskStatus(taskStatus) {
+        //    abp.message.confirm(
+        //        '',
+        //        app.localize('AreYouSure'),
+        //        function (isConfirmed) {
+        //            if (isConfirmed) {
+        //                _taskStatusesService.delete({
+        //                    id: taskStatus.id
+        //                }).done(function () {
+        //                    getTaskStatuses(true);
+        //                    abp.notify.success(app.localize('SuccessfullyDeleted'));
+        //                });
+        //            }
+        //        }
+        //    );
+        //}
 
-        $('#CreateNewTaskStatusButton').click(function () {
-            _createOrEditModal.open();
-        });
+        //$('#ShowAdvancedFiltersSpan').click(function () {
+        //    $('#ShowAdvancedFiltersSpan').hide();
+        //    $('#HideAdvancedFiltersSpan').show();
+        //    $('#AdvacedAuditFiltersArea').slideDown();
+        //});
 
-        $('#ExportToExcelButton').click(function () {
-            _taskStatusesService
-                .getTaskStatusesToExcel({
-                    filter: $('#TaskStatusesTableFilter').val(),
-                    taskNameFilter: $('#TaskNameFilterId').val(),
-                    colorFilter: $('#ColorFilterId').val()
-                })
-                .done(function (result) {
-                    app.downloadTempFile(result);
-                });
-        });
+        //$('#HideAdvancedFiltersSpan').click(function () {
+        //    $('#HideAdvancedFiltersSpan').hide();
+        //    $('#ShowAdvancedFiltersSpan').show();
+        //    $('#AdvacedAuditFiltersArea').slideUp();
+        //});
 
-        abp.event.on('app.createOrEditTaskStatusModalSaved', function () {
-            getTaskStatuses();
-        });
+        //$('#CreateNewTaskStatusButton').click(function () {
+        //    _createOrEditModal.open();
+        //});
 
-        $('#GetTaskStatusesButton').click(function (e) {
-            e.preventDefault();
-            getTaskStatuses();
-        });
+        //$('#ExportToExcelButton').click(function () {
+        //    _taskStatusesService
+        //        .getTaskStatusesToExcel({
+        //            filter: $('#TaskStatusesTableFilter').val(),
+        //            taskNameFilter: $('#TaskNameFilterId').val(),
+        //            colorFilter: $('#ColorFilterId').val()
+        //        })
+        //        .done(function (result) {
+        //            app.downloadTempFile(result);
+        //        });
+        //});
 
-        $(document).keypress(function (e) {
-            if (e.which === 13) {
-                getTaskStatuses();
-            }
-        });
+        //abp.event.on('app.createOrEditTaskStatusModalSaved', function () {
+        //    getTaskStatuses();
+        //});
+
+        //$('#GetTaskStatusesButton').click(function (e) {
+        //    e.preventDefault();
+        //    getTaskStatuses();
+        //});
+
+        //$(document).keypress(function (e) {
+        //    if (e.which === 13) {
+        //        getTaskStatuses();
+        //    }
+        //});
         ///////////////////////////////////////////////////////// Document Type//////////////////////////////////////
 
 
