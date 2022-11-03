@@ -215,6 +215,64 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
 
+        public async Task<PartialViewResult> FileExplorer(int id)
+        {
+            var ProjectUserList = await _projectsAppService.GetProjectUsers(id); //await _projectsAppService.UserListWithDepartment();
+            List<GanttResources> GanttResourcesCollection = new List<GanttResources>();
+            List<GanttData> GanttDataCollection = new List<GanttData>();
+
+            foreach (var itm in ProjectUserList)
+            {
+                GanttResources Record = new GanttResources()
+                {
+                    ResourceId = itm.Id,
+                    ResourceName = itm.FullName
+                };
+                GanttResourcesCollection.Add(Record);
+
+            }
+            var getProjectForViewDto = await _projectsAppService.GetProjectChilds(id, 1);
+            int i = 1;
+            foreach (var itm in getProjectForViewDto)
+            {
+                var Resources = new List<GanttResources>();
+                if (i == 1)
+                {
+                    ViewBag.Startdate = itm.Project.Startdate;
+                    ViewBag.Enddate = itm.Project.Enddate;
+                }
+                else
+                {
+                    foreach (var itm1 in itm.Assignees)
+                    {
+                        var Resource = new GanttResources { ResourceId = itm1.Id, ResourceName = itm1.FullName };
+                        Resources.Add(Resource);
+                    }
+                    GanttData Record = new GanttData()
+                    {
+                        Id = itm.Project.Id,
+                        Name = itm.Project.Name,
+                        StartDate = itm.Project.Startdate,
+                        EndDate = itm.Project.Enddate,
+                        Duration = itm.Project.Duration,
+                        Progress = itm.Project.Progress,
+                        ParentId = itm.Project.ParentId,
+                        Type = itm.Project.Type,
+                        Resources = Resources
+                    };
+
+                    GanttDataCollection.Add(Record);
+                }
+                i++;
+            }
+            ViewBag.dataSource = GanttDataCollection;
+            ViewBag.projectResources = GanttResourcesCollection;
+            ViewBag.workWeek = await _projectsAppService.WorkingDays(id);
+
+            return PartialView("_FileExplorer");
+        }
+
+
         [HttpPost]
         public async Task<ActionResult> GetBoard(GetAllProjectsInput input)
         {
@@ -232,7 +290,7 @@ namespace GRC.Web.Areas.App.Controllers
                 "</div>"+
                 "<div class='kanban-title-content'>" +
                     "<div class='drodown'>"+
-                       " <a href='#' class='btn rounded-circle btn-icon waves-effect waves-themed' data-toggle='dropdown' aria-expanded='false'><em class='icon ni ni-more-h'></em></a>" +
+                       " <a href='#' class='btn rounded-circle btn-icon waves-effect waves-themed' data-toggle='dropdown' aria-expanded='false'><em class='icon mi ni-more-h'></em></a>" +
                         "<div class='dropdown-menu dropdown-sm'>" +
                             "<a class='dropdown-item' id='" + itm.Id + "' href='javascript:void(0)'><i class='fas fa-edit mr-1'></i>Edit Board</a>" +
                             "<a class='dropdown-item' id='" + itm.Id + "' href='javascript:void(0)'><i class='fas fa-plus mr-1'></i>Add Task</a>" +
@@ -312,7 +370,7 @@ namespace GRC.Web.Areas.App.Controllers
                               "      </div>" +
                                " </div>" +
                                "<div class='drodown'>" +
-                       " <a href='#' class='btn rounded-circle btn-icon waves-effect waves-themed mb-3' data-toggle='dropdown' aria-expanded='false'><em class='icon ni ni-more-h'></em></a>" +
+                       " <a href='#' class='btn rounded-circle btn-icon waves-effect waves-themed mb-3' data-toggle='dropdown' aria-expanded='false'><em class='icon mi ni-more-h'></em></a>" +
                         "<div class='dropdown-menu dropdown-sm'>" +
                             "<a class='dropdown-item edit' id='" + sta.Project.Id + "' href='javascript:void(0)'><i class='fas fa-edit mr-1'></i>Edit this task </ a>" +
                             "<a class='dropdown-item markComplete' id='" + sta.Project.Id + "' href='javascript:void(0)'><i class='fas fa-check-square mr-1'></i>Mark Complete </a>" +
@@ -335,12 +393,12 @@ namespace GRC.Web.Areas.App.Controllers
                             "</ul>" +
                           "  <div class='kanban-item-meta'>" +
                            "     <ul class='kanban-item-meta-list'>" +
-                            "        <li class='text-danger'><em class='icon ni ni-calendar'></em><span>2d Due</span></li>" +
+                            "        <li class='text-danger'><em class='icon mi ni-calendar'></em><span>2d Due</span></li>" +
                               //  "       <li><em class=''></em><span>Design</span></li>" +
                               "  </ul>" +
                                " <ul class='kanban-item-meta-list'>" +
-                                "    <li><em class='icon ni ni-clip'></em><span>"+sta.FileAttachedCount+"</span></li>" +
-                                 "   <li><em class='icon ni ni-comments'></em><span>" + sta.CommentCount + "</span></li>" +
+                                "    <li><em class='icon mi ni-clip'></em><span>"+sta.FileAttachedCount+"</span></li>" +
+                                 "   <li><em class='icon mi ni-comments'></em><span>" + sta.CommentCount + "</span></li>" +
                    "             </ul>" +
                     "        </div>";
 

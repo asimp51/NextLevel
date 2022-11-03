@@ -283,6 +283,32 @@
 
 
                 }
+                if (target == "#js_pill_border_icon-16") {
+                    _modalManager.setBusy(true);
+
+                    $.ajax({
+                        type: "POST",
+                        url: abp.appPath + 'App/Projects/FileExplorer',
+                        dataType: "html",
+                        data: { id: $("#Pid").val(), action: 1 },
+                        async: false,
+                        success: function (data) {
+                            //debugger
+                            _modalManager.setBusy(false);
+
+                            $("#fileExplorer").html("");
+                            $("#fileExplorer").html(data);
+                          
+
+
+                        },
+                        error: function (data) {
+
+                        },
+                    });
+
+
+                }
 
                 if (target == "#js_pill_border_icon-11") {
                     _modalManager.setBusy(true);
@@ -295,6 +321,7 @@
                         async: true,
                         success: function (data) {
                             _modalManager.setBusy(false);
+                            debugger
 
                             $("#spaceList").html("");
                             $("#spaceList").html(data);
@@ -304,7 +331,18 @@
                                 dropdownAutoWidth: true,
                                 width: 'auto'
                             });
-                            $('#nestable').nestable()
+                            $('#nestable').nestable({
+                                onDragStart: function (l, e) {
+                                    debugger
+                                    // l is the main container
+                                    // e is the element that was moved
+                                    return false;
+                                },
+                                callback: function (l, e) {
+                                    // l is the main container
+                                    // e is the element that was moved
+                                },
+                            });
                         },
                         error: function (data) {
                             _modalManager.setBusy(false);
@@ -775,7 +813,8 @@
                         data: { id: $("#Pid").val(), action: 2 },
                         async: false,
                         success: function (data) {
-                            
+                            debugger
+
                             _modalManager.setBusy(false);
                             var id = $(".workMng").find("a.nav-link.active").attr("href")
                             if (id != "#js_pill_border_icon-11") {
@@ -794,7 +833,26 @@
                                 dropdownAutoWidth: true,
                                 width: 'auto'
                             });
-                            $('#nestable').nestable()
+                            $('#nestable').nestable({
+                                beforeDragStop: function (l, e, p) {
+                                    debugger;
+                                    // l is the main container
+                                    // e is the element that was moved
+                                    // p is the place where element was moved.
+                                },
+                                //onDragStart: function (l, e, p) {
+                                //    debugger
+                                //    // l is the main container
+                                //    // e is the element that was moved
+                                //    e.find("[data-type]");
+
+                                //    return false;
+                                //},
+                                //callback: function (l, e) {
+                                //    // l is the main container
+                                //    // e is the element that was moved
+                                //},
+                            });
 
                         },
                         error: function (data) {
@@ -1343,13 +1401,11 @@ function actionComplete(args) {
     }
 }
 function updateModifiedGanttRecords(records) {
-    if (records && records.length) {
+    if (records[0] && records[0].length) {
         debugger
-        var length = records.length;
+        var length = records[0].length;
         for (var i = 0; i < length; i++) {
             var data = records[0][i].taskData;
-            data.StartDate = new Date(data.StartDate).toUTCString();
-            data.EndDate = new Date(data.EndDate).toUTCString();
             _projectsService.updateGantt(
                 data
             ).done(function () {

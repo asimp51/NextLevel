@@ -838,10 +838,18 @@
                         $("#nestable").html("");
                         $("#nestable").html(data);
                         // activate Nestable for list 1
-                        $('#nestable').nestable();
-                        //$('.dd').on('change', function () {
-                        //    return false;
-                        //});
+                        $('#nestable').nestable({
+                            onDragStart: function (l, e) {
+                                // l is the main container
+                                // e is the element that was moved
+                                return false;
+                            },
+                            callback: function (l, e) {
+                                // l is the main container
+                                // e is the element that was moved
+                            },
+                        });
+
 
 
                         $('#nestable-menu').on('click', function (e) {

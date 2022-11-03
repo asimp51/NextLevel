@@ -11,7 +11,7 @@
         foreach (var itm in Model.Objectives)
         {
     <li class="dd-item" data-id="@itm.Id">
-        <div class="dd-handle1">
+        <div class="dd-handle">
             <div class="row">
                 <div class="col-md-8">
                     @Html.Raw(Regex.Replace(itm.Description, @"<[^>]*>", String.Empty))
@@ -75,7 +75,7 @@
         {
             <ol class="dd-list">
                 <li class="dd-item" data-id="@itm1.Id">
-                    <div class="dd-handle1">
+                    <div class="dd-handle">
                         <div class="row">
                             <div class="col-md-8">
                                 <span class="font-xs text-muted">@itm1.Title</span>

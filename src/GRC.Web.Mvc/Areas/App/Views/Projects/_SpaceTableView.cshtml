@@ -139,7 +139,7 @@ else if (action == 2)
             {
                 @foreach (var itm in Model)
                 {
-                    <li class="dd-item dd3-item" data-id="@itm.Project.Id">
+                    <li class="dd-item dd3-item" data-id="@itm.Project.Id" data-type="@itm.Project.Type">
                         <div class="dd-handle dd3-handle" data-id="@itm.Project.Id">
                         </div>
                         <div class="dd3-content">

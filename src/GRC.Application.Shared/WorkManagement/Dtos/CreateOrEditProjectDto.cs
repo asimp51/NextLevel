@@ -16,8 +16,9 @@ namespace GRC.WorkManagement.Dtos
 		
 		
 		public int? AccessType { get; set; }
+        public int? SerialNo { get; set; }
 
-		public int? Type { get; set; }
+        public int? Type { get; set; }
 
 		public string Icon { get; set; }
 
