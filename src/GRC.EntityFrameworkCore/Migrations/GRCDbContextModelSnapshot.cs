@@ -2793,7 +2793,7 @@ namespace GRC.Migrations
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("MasterRecordId")
+                    b.Property<int?>("MasterRecordId")
                         .HasColumnType("int");
 
                     b.Property<string>("Message")
@@ -2801,7 +2801,7 @@ namespace GRC.Migrations
                         .HasColumnType("nvarchar(max)")
                         .HasMaxLength(4096);
 
-                    b.Property<int>("ModuleId")
+                    b.Property<int?>("ModuleId")
                         .HasColumnType("int");
 
                     b.Property<string>("ModuleName")
@@ -13362,8 +13362,11 @@ namespace GRC.Migrations
                         .HasColumnType("int")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
-                    b.Property<byte?>("Bytes")
-                        .HasColumnType("tinyint");
+                    b.Property<byte[]>("Bytes")
+                        .HasColumnType("varbinary(max)");
+
+                    b.Property<string>("ContentType")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("datetime2");
@@ -13381,9 +13384,6 @@ namespace GRC.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("FileName")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("FilePath")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("FileSize")

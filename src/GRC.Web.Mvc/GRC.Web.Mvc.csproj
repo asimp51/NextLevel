@@ -923,6 +923,8 @@
     <None Include="Areas\App\Views\Projects\_GanttView.cshtml" />
     <None Include="Areas\App\Views\Projects\_SelectIcon.cshtml" />
     <None Include="Areas\App\Views\Projects\_SpaceTableView.cshtml" />
+    <None Include="Areas\App\Views\Projects\_TransferFile.cshtml" />
+    <None Include="Areas\App\Views\Projects\_UploadFiles.cshtml" />
     <None Include="Areas\App\Views\Projects\_ViewProjectModal.cshtml" />
     <None Include="Areas\App\Views\Projects\_WorkManagement.cshtml" />
     <None Include="Areas\App\Views\ProjectTypes\CreateOrEdit.cshtml" />

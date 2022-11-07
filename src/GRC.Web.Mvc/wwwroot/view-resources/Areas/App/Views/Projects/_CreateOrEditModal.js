@@ -13,10 +13,35 @@
 
             var modal = _modalManager.getModal();
             var modalId = _modalManager.getModalId();
-            modal.find('.date-picker').datetimepicker({
-                locale: abp.localization.currentLanguage.name,
-                format: 'L'
+            modal.find('.date-picker').daterangepicker({
+                "showDropdowns": true,
+                "showWeekNumbers": true,
+                startDate: $("#Project_Startdate").val(),
+                endDate: $("#Project_Enddate").val(),
+              //  "showISOWeekNumbers": true,
+              //  "autoApply": true,
+                
+                ranges: {
+                    'Today': [moment(), moment()],
+                    'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+                    'Last 7 Days': [moment().subtract(6, 'days'), moment()],
+                    'Last 30 Days': [moment().subtract(29, 'days'), moment()],
+                    'This Month': [moment().startOf('month'), moment().endOf('month')],
+                    'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
+                },
+                "alwaysShowCalendars": true,
+                "applyButtonClasses": "btn-default shadow-0",
+                "cancelClass": "btn-success shadow-0"
+            }, function (start, end, label) {
+                $("#Project_Startdate").val(start.format('DD/MM/YYYY'));
+                $("#Project_Enddate").val(end.format('DD/MM/YYYY'));
+
+                console.log('New date range selected: ' + start.format('YYYY-MM-DD') + ' to ' + end.format('YYYY-MM-DD') + ' (predefined range: ' + label + ')');
             });
+            //modal.find('.date-picker').datetimepicker({
+            //    locale: abp.localization.currentLanguage.name,
+            //    format: 'L',
+            //});
 
             _$projectInformationForm = _modalManager.getModal().find('form[name=ProjectInformationsForm]');
             _$projectInformationForm.validate();

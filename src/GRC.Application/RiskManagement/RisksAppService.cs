@@ -279,6 +279,7 @@ namespace GRC.RiskManagement
 		public async Task<GetRiskForViewDto> GetRiskReport(int Id)
 		{
 			var filteredRiskActivities =await _riskRepository.GetAll()
+				        .Include(e=>e.UserFk)
 						.Include(e => e.OrganizationUnitFk).Include(e => e.RiskActivities)
 						.ThenInclude(e => e.RiskHazards).ThenInclude(e => e.RiskImpactFk).Include(e => e.RiskActivities)
 						.ThenInclude(e => e.RiskHazards).ThenInclude(e => e.RiskTypeFk).Include(e => e.RiskActivities)
@@ -296,6 +297,7 @@ namespace GRC.RiskManagement
 			if (id.Count() == 0)
 			{
 				var filteredRiskActivities = _riskRepository.GetAll()
+				         .Include(e => e.UserFk)
 						.Include(e => e.OrganizationUnitFk).Include(e => e.RiskActivities)
 						.ThenInclude(e => e.RiskHazards).ThenInclude(e => e.RiskImpactFk).Include(e => e.RiskActivities)
 						.ThenInclude(e => e.RiskHazards).ThenInclude(e => e.RiskTypeFk).Include(e => e.RiskActivities)

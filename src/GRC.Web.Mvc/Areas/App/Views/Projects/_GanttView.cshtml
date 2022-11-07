@@ -31,7 +31,7 @@
                 <e-timelinesettings-toptier unit="Week" format="MMM dd, y"></e-timelinesettings-toptier>
                 <e-timelinesettings-bottomtier unit="Day"></e-timelinesettings-bottomtier>
             </e-gantt-timelinesettings>
-            <e-gantt-labelSettings leftLabel="Name" rightLabel="Resources" taskLabel="${Progress}%"></e-gantt-labelSettings>
+            <e-gantt-labelSettings  rightLabel="#rightLabel" taskLabel="${Progress}%"></e-gantt-labelSettings>
             <e-gantt-eventmarkers>
                 <e-gantt-eventmarker day="4/17/2019" label="Project approval and kick-off"></e-gantt-eventmarker>
                 <e-gantt-eventmarker day="5/3/2019" label="Foundation inspection"></e-gantt-eventmarker>
@@ -64,6 +64,7 @@
         var out = "";
         var img = document.createElement('img');
         img.height = 40;
+        img.className = "profile-image-sm rounded-circle";
         var span = document.createElement('span');
         span.style.marginLeft = "5px";
         span.style.marginRight = "5px";

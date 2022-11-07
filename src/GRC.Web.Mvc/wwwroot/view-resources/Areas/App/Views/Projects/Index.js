@@ -239,12 +239,12 @@
                                 }
                             }
                             html += '<div class="dropdown-menu dropdown-md">' +
-                                '<ul class="link-list-opt no-bdr p-3 g-2">';
+                                '<ul class="link-list-opt no-bdr">';
                             for (i = 5; i < assignees.length; i++) {
                                 var profilePicture1 = "/Profile/GetProfilePictureByUser?userId=" + assignees[i].id;
 
                                 html += ' <li>' +
-                                    '<div class="user-card mb-2">';
+                                    '<div class="user-card">';
                                 if (assignees[i].profilePictureId != null) {
                                     html += '<div class="">' +
                                         ' <a href="#" class="btn-m-s" title="' + assignees[i].fullName + '">' +

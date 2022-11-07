@@ -40,11 +40,11 @@
 
         
         <div class="dropdown-menu dropdown-md">
-            <ul class="link-list-opt no-bdr p-3 g-2">
+            <ul class="link-list-opt no-bdr">
                 @foreach (var itm in Model.Assignees.Skip(5))
                 {
                     <li>
-                        <div class="user-card mb-2">
+                        <div class="user-card">
                             @if(itm.ProfilePictureId!=null)
                 {
                             <div class="">

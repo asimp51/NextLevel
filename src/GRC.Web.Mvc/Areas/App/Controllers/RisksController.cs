@@ -12,6 +12,7 @@ using Abp.Extensions;
 using Abp.Domain.Uow;
 using System.Collections.Generic;
 using GRC.Web.Areas.App.Models.RiskHazards;
+using GRC.Web.Session;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -21,11 +22,13 @@ namespace GRC.Web.Areas.App.Controllers
     {
         private readonly IRisksAppService _risksAppService;
         private readonly IRiskHazardsAppService _riskHazardsAppService;
+        private readonly IPerRequestSessionCache _sessionCache;
 
-        public RisksController(IRisksAppService risksAppService, IRiskHazardsAppService riskHazardsAppService)
+        public RisksController(IPerRequestSessionCache sessionCache,IRisksAppService risksAppService, IRiskHazardsAppService riskHazardsAppService)
         {
             _risksAppService = risksAppService;
             _riskHazardsAppService = riskHazardsAppService;
+            _sessionCache = sessionCache;
         }
 
         public ActionResult Index()
@@ -164,8 +167,8 @@ namespace GRC.Web.Areas.App.Controllers
             var Report = await _risksAppService.GetRiskReport(Id);
             var model = new RiskViewModel()
             {
-                Risks = Report.Risks
-
+                Risks = Report.Risks,
+                LoginInformations= await _sessionCache.GetCurrentLoginInformationsAsync()
             };
             
             return PartialView("_Report", model);

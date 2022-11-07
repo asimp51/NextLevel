@@ -215,59 +215,39 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
 
+        public async Task<PartialViewResult> UploadFiles(int id)
+        {
+           
+            return PartialView("_UploadFiles");
+        }
+        public async Task<PartialViewResult> TransferFile(int id,int Type)
+        {
+
+            return PartialView("_TransferFile");
+        }
+
+        [HttpPost]
+        public async Task<ActionResult> AddFile(int Id)
+        {
+
+
+          
+            
+                if (Request.Form.Files.Count > 0)
+                {
+              
+                }
+
+            
+            return Json(true);
+        }
         public async Task<PartialViewResult> FileExplorer(int id)
         {
             var ProjectUserList = await _projectsAppService.GetProjectUsers(id); //await _projectsAppService.UserListWithDepartment();
-            List<GanttResources> GanttResourcesCollection = new List<GanttResources>();
-            List<GanttData> GanttDataCollection = new List<GanttData>();
-
-            foreach (var itm in ProjectUserList)
-            {
-                GanttResources Record = new GanttResources()
-                {
-                    ResourceId = itm.Id,
-                    ResourceName = itm.FullName
-                };
-                GanttResourcesCollection.Add(Record);
-
-            }
+           
             var getProjectForViewDto = await _projectsAppService.GetProjectChilds(id, 1);
             int i = 1;
-            foreach (var itm in getProjectForViewDto)
-            {
-                var Resources = new List<GanttResources>();
-                if (i == 1)
-                {
-                    ViewBag.Startdate = itm.Project.Startdate;
-                    ViewBag.Enddate = itm.Project.Enddate;
-                }
-                else
-                {
-                    foreach (var itm1 in itm.Assignees)
-                    {
-                        var Resource = new GanttResources { ResourceId = itm1.Id, ResourceName = itm1.FullName };
-                        Resources.Add(Resource);
-                    }
-                    GanttData Record = new GanttData()
-                    {
-                        Id = itm.Project.Id,
-                        Name = itm.Project.Name,
-                        StartDate = itm.Project.Startdate,
-                        EndDate = itm.Project.Enddate,
-                        Duration = itm.Project.Duration,
-                        Progress = itm.Project.Progress,
-                        ParentId = itm.Project.ParentId,
-                        Type = itm.Project.Type,
-                        Resources = Resources
-                    };
-
-                    GanttDataCollection.Add(Record);
-                }
-                i++;
-            }
-            ViewBag.dataSource = GanttDataCollection;
-            ViewBag.projectResources = GanttResourcesCollection;
-            ViewBag.workWeek = await _projectsAppService.WorkingDays(id);
+           
 
             return PartialView("_FileExplorer");
         }
@@ -286,7 +266,7 @@ namespace GRC.Web.Areas.App.Controllers
                 var kanban = new TaskKanban();
                 string content="<div class='kanban-title-content'>"+
                     "<h6 class='title'>" + itm.TaskName + "</h6>" +
-                    "<span class='badge rounded-pill bg-outline-light text-dark'>3</span>"+
+                    "<span class='badge rounded-pill bg-outline-light text-dark'>"+ getProjectForViewDto.Where(c=>c.Project.Status==itm.Id).Count() + "</span>"+
                 "</div>"+
                 "<div class='kanban-title-content'>" +
                     "<div class='drodown'>"+
@@ -320,7 +300,8 @@ namespace GRC.Web.Areas.App.Controllers
                     kanban1.creatorid = sta.Project.CreatorUserId.ToString();
                   //  kanban1.userid = sta.as.ToString();
                     var html = "";
-
+                    var html1 = "";
+                    var html2 = "";
                     if (sta.Assignees.Count > 0)
                     {
                         foreach (var itm in sta.Assignees)
@@ -328,12 +309,41 @@ namespace GRC.Web.Areas.App.Controllers
                             if (itm.ProfilePictureId != null)
                             {
                                 var profilePicture1 = "/Profile/GetProfilePictureByUser?userId=" + itm.Id;
-                                html += "<a href='#' class='btn-m-s'><img src = '"+profilePicture1 + "' class='profile-image-sm rounded-circle'>  </a >";
+                                html += "<div class='user-avatar xs bg-primary'><span><img src = '" + profilePicture1 + "' class='profile-image-sm rounded-circle'></span></div>";
 
                             }
                             else
                             {
-                                html += "<div class='symbol symbol-light-success symbol-30 ml-3'><span class='symbol-label font-weight-bolder'>"+ string.Join(" ", itm.FullName.Split(' ').Select(name => name.Take(0))).ToUpper() +"</span></div>";
+                                html += "<div class='user-avatar xs bg-primary'><span>" +string.Join(" ", itm.FullName.Split(' ').Select(name => name.Take(0))).ToUpper() +"</span></div>";
+
+                            }
+                            if (itm.ProfilePictureId != null)
+                            {
+                                var profilePicture1 = "/Profile/GetProfilePictureByUser?userId=" + itm.Id;
+                                html1 += "      <li>" +
+                                       "         <div class='user-card'>" +
+                                        "            <div class='user-avatar sm bg-primary'>" +
+                                         "               <span><img src = '" + profilePicture1 + "' class='profile-image-sm rounded-circle'></span>" +
+                                          "          </div>" +
+                                           "         <div class='user-name'>" +
+                                            "            <span class='tb-lead'>"+itm.FullName+"</span>" +
+                                             "       </div>" +
+                                              "  </div>" +
+                            "                </li>";
+
+                            }
+                            else
+                            {
+                                html1 += "      <li>" +
+                                       "         <div class='user-card'>" +
+                                        "            <div class='user-avatar sm bg-primary'>" +
+                                         "               <span>" + string.Join(" ", itm.FullName.Split(' ').Select(name => name.Take(0))).ToUpper() + "</span></div>" + "</span>" +
+                                          "          </div>" +
+                                           "         <div class='user-name'>" +
+                                            "            <span class='tb-lead'>" + itm.FullName + "</span>" +
+                                             "       </div>" +
+                                              "  </div>" +
+                            "                </li>";
 
                             }
                         }
@@ -343,29 +353,32 @@ namespace GRC.Web.Areas.App.Controllers
                     //  var profilePicture = sta.User == null ? "/Profile/GetDefaultProfilePicture" : "/Profile/GetProfilePictureByUser?userId=" + sta.User;
                     //  var profilePicture1 = "/Profile/GetProfilePictureByUser?userId=" + sta.Creator;
                     //  var user = _userManager.GetUserById(sta.Creator.Value);
+                    if(sta.Project.Enddate.Value.Subtract(DateTime.Now).Days < 10 && sta.Project.Enddate.Value.Subtract(DateTime.Now).Days > 0)
+                    {
+                        html2 = "<li class='text-danger'><em class='icon mi ni-calendar'></em><span>"+ sta.Project.Enddate.Value.Subtract(DateTime.Now).Days + " d Due</span></li>";
+                    }
+                    else if(sta.Project.Enddate.Value.Subtract(DateTime.Now).Days  < 0)
+                    {
+                        html2 = "<li class='text-danger'><em class='icon mi ni-calendar'></em><span>" + DateTime.Now.Subtract(sta.Project.Enddate.Value).Days + " d passed</span></li>";
 
+                    }
+                    else
+                    {
+                        html2 = "<li><em class='icon mi ni-calendar'></em><span>" + sta.Project.Enddate.Value.ToString("dd/MM/yyyy") + "</span></li>";
 
+                    }
 
                     kanban1.title = "<div class='kanban-item-title'>" +
                                " <h6 class='title'> " + sta.Project.Name + "</h6>" +
                                " <div class='dropdown'> " +
                                  "   <a href='#' class='dropdown-toggle' data-toggle='dropdown'>" +
                                   "      <div class='user-avatar-group'>" +
-                                   "         <div class='user-avatar xs bg-primary'><span>A</span></div>" +
+                                   html +
                                     "    </div>" +
                                    " </a>" +
                                     "<div class='dropdown-menu dropdown-md'>" +
                                      "   <ul class='link-list-opt no-bdr p-3 g-2'>" +
-                                      "      <li>" +
-                                       "         <div class='user-card'>" +
-                                        "            <div class='user-avatar sm bg-primary'>" +
-                                         "               <span>AB</span>" +
-                                          "          </div>" +
-                                           "         <div class='user-name'>" +
-                                            "            <span class='tb-lead'>Abu Bin Ishtiyak</span>" +
-                                             "       </div>" +
-                                              "  </div>" +
-                            "                </li>" +
+                                      html1 +
                              "           </ul>" +
                               "      </div>" +
                                " </div>" +
@@ -387,15 +400,16 @@ namespace GRC.Web.Areas.App.Controllers
                       "      <div class='kanban-item-text'>" +
                        "         <p>"+sta.Project.Description+"</p>" +
                         "    </div>" +
-                         "   <ul class='kanban-item-tags'>" +
-                          "      <li><span class='badge bg-info'>Dashlite</span></li>" +
-                           "     <li><span class='badge bg-warning'>UI Design</span></li>" +
-                            "</ul>" +
+                         //"   <ul class='kanban-item-tags'>" +
+                         // "      <li><span class='badge bg-info'>Dashlite</span></li>" +
+                         //  "     <li><span class='badge bg-warning'>UI Design</span></li>" +
+                         //   "</ul>" +
                           "  <div class='kanban-item-meta'>" +
                            "     <ul class='kanban-item-meta-list'>" +
-                            "        <li class='text-danger'><em class='icon mi ni-calendar'></em><span>2d Due</span></li>" +
-                              //  "       <li><em class=''></em><span>Design</span></li>" +
-                              "  </ul>" +
+                           html2+
+                            //"        <li class='text-danger'><em class='icon mi ni-calendar'></em><span>2d Due</span></li>" +
+                            //  "       <li><em class=''></em><span>Design</span></li>" +
+                    "  </ul>" +
                                " <ul class='kanban-item-meta-list'>" +
                                 "    <li><em class='icon mi ni-clip'></em><span>"+sta.FileAttachedCount+"</span></li>" +
                                  "   <li><em class='icon mi ni-comments'></em><span>" + sta.CommentCount + "</span></li>" +

@@ -3674,6 +3674,10 @@
     <text name="InvoiceInformation">Invoice Information</text>
     <text name="InvoiceNo">Invoice No</text>
     <text name="Date">Date</text>
+    <text name="UploadFiles">Upload Files</text>
+    <text name="CopyItemTo">Copy item to......</text>
+    <text name="MoveItemTo">Move item to......</text>
+
     <text name="ThisInvoiceIsNotYours">This invoice is not yours!</text>
     <text name="UiCustomizationHeaderInfo">Change the look of UI</text>
     <text name="UiCustomization_Layout">Layout</text>

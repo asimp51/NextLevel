@@ -44,6 +44,8 @@
     <Compile Remove="Migrations\20220522195256_addprogressinDm.Designer.cs" />
     <Compile Remove="Migrations\20220830075131_changeDMDeptToOUFK.cs" />
     <Compile Remove="Migrations\20220830075131_changeDMDeptToOUFK.Designer.cs" />
+    <Compile Remove="Migrations\20221106122401_addModulreRecordIdInChat.cs" />
+    <Compile Remove="Migrations\20221106122401_addModulreRecordIdInChat.Designer.cs" />
   </ItemGroup>
   
   <ItemGroup>

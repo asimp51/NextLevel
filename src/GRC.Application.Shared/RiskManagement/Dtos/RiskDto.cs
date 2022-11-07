@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using Abp.Application.Services.Dto;
+using GRC.Authorization.Users.Dto;
 using GRC.Organizations.Dto;
 
 namespace GRC.RiskManagement.Dtos
@@ -26,6 +27,7 @@ namespace GRC.RiskManagement.Dtos
 
 		public long? OrganizationUnitId { get; set; }
 		public OrganizationUnitDto OrganizationUnitFk { get; set; }
+		public UserListDto UserFk { get; set; }
 
 		public virtual List<RiskActivityDto> RiskActivities { get; set; }
 
