@@ -38947,4 +38947,25 @@ button.close {
 .ni-x::before {
     content: "\f62a";
 }
+.w-10px {
+    width: 10px !important;
+}
+.me-3 {
+    margin-right: 0.75rem !important;
+}
+.form-check {
+    display: block;
+    min-height: 1.5rem;
+    padding-left: 2.25rem;
+    margin-bottom: 0.125rem;
+}
+ 
+.pe-2 {
+    padding-right: 0.5rem !important;
+}
+.form-check-custom {
+    display: flex;
+    align-items: center;
+    margin: 0;
+}
 ////////////////////////end dropzone FE /////////////////////////////////

@@ -13,6 +13,11 @@ using System.Collections.Generic;
 using Newtonsoft.Json;
 using GRC.MRM.Dtos;
 using System.Linq;
+using Abp.UI;
+using Abp.IO.Extensions;
+using Abp.Domain.Repositories;
+using System.IO;
+using Microsoft.AspNetCore.Http;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -21,6 +26,7 @@ namespace GRC.Web.Areas.App.Controllers
     public class ProjectsController : GRCControllerBase
     {
         private readonly IProjectsAppService _projectsAppService;
+        private readonly IRepository<ProjectFile> _projectFileRepository;
 
         public ProjectsController(IProjectsAppService projectsAppService)
         {
@@ -196,7 +202,7 @@ namespace GRC.Web.Areas.App.Controllers
                         Name = itm.Project.Name,
                         StartDate = itm.Project.Startdate,
                         EndDate = itm.Project.Enddate,
-                        Duration = itm.Project.Duration,
+                      //  Duration = itm.Project.Duration,
                         Progress = itm.Project.Progress,
                         ParentId = itm.Project.ParentId,
                         Type = itm.Project.Type,
@@ -217,7 +223,7 @@ namespace GRC.Web.Areas.App.Controllers
 
         public async Task<PartialViewResult> UploadFiles(int id)
         {
-           
+            ViewBag.Id = id;
             return PartialView("_UploadFiles");
         }
         public async Task<PartialViewResult> TransferFile(int id,int Type)
@@ -227,17 +233,51 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult> AddFile(int Id)
+        public async Task<ActionResult> AddFile(IFormCollection form)
         {
+            var Id = Convert.ToInt32(form["Id"]);
 
-
-          
-            
-                if (Request.Form.Files.Count > 0)
+            if (Request.Form.Files.Count > 0)
                 {
-              
-                }
 
+                for (int i = 0; i < Request.Form.Files.Count; i++)
+                {
+                    var file = Request.Form.Files[i];
+
+                    //Check input
+                    if (file == null)
+                    {
+                        throw new UserFriendlyException(L("File_Empty_Error"));
+                    }
+
+                    if (file.Length > 10000000) //10MB
+                    {
+                        throw new UserFriendlyException(L("File_SizeLimit_Error"));
+                    }
+
+                    byte[] fileBytes; 
+                    using (var stream = file.OpenReadStream())
+                    {
+                        fileBytes = stream.GetAllBytes();
+                        //long fileSizeibKbs = fileSizeibBytes / 1024;
+                        //long fileSizeibMbs = fileSizeibBytes / (1024 * 1024);
+                    }
+                    ProjectFile Pf = new ProjectFile();
+                    Pf.FileExtension = Path.GetExtension(file.FileName);
+                    Pf.Bytes = fileBytes;
+                    Pf.ContentType = file.ContentType;
+                    Pf.FileName = file.FileName;
+                    Pf.FileSize = file.Length;
+                    Pf.ProjectId = Id;
+                    if (AbpSession.TenantId != null)
+                    {
+                        Pf.TenantId = (int?)AbpSession.TenantId;
+                    }
+                    await _projectFileRepository.InsertAsync(Pf);
+                    await CurrentUnitOfWork.SaveChangesAsync();
+                    }
+                }
+            
             
             return Json(true);
         }
@@ -246,10 +286,10 @@ namespace GRC.Web.Areas.App.Controllers
             var ProjectUserList = await _projectsAppService.GetProjectUsers(id); //await _projectsAppService.UserListWithDepartment();
            
             var getProjectForViewDto = await _projectsAppService.GetProjectChilds(id, 1);
-            int i = 1;
-           
+            var data = getProjectForViewDto.Where(c => c.Project.Type == 3).ToList();
 
-            return PartialView("_FileExplorer");
+
+            return PartialView("_FileExplorer", data);
         }
 
 

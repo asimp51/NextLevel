@@ -15,6 +15,8 @@ namespace GRC.WorkManagement
     public interface IProjectsAppService : IApplicationService 
     {
         Task<PagedResultDto<GetProjectForViewDto>> GetAll(GetAllProjectsInput input);
+        //Task<PagedResultDto<GetProjectForViewDto>> GetProjectChilds(GetAllProjectsInput input);
+
         Task<ListResultDto<ProjectDto>> GetProjects(EntityDto input);
         Task<ProjectDto> MoveProject(MoveProjectInput input);
         Task<List<TaskStatusDto>> GetStatus(int id);

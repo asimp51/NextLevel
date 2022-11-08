@@ -160,7 +160,6 @@
                     targets: 3,
                     data: "userName",
                     render: function (userName3, type, row, meta) {
-                        debugger;
                         var $container = $("<span/>");
                         var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.project.creatorUserId;
 
@@ -219,7 +218,6 @@
                     name: "assignees",
 
                     render: function (assignees, type, row, meta) {
-                        debugger;
                         var html = "<div class='dropdown fs-sm d-flex align-items-center ml-6'>";
                         if (assignees.length > 0) {
                             for (i = 0; i <= assignees.length; i++) {

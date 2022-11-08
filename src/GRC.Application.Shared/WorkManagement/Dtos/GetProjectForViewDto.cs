@@ -11,7 +11,7 @@ namespace GRC.WorkManagement.Dtos
         public int SubTaskCount { get; set; }
         public int FileAttachedCount { get; set; }
         public int CommentCount { get; set; }
-
+        public List<ProjectFileDto> ProjectFiles { get; set; }
         public List<TaskStatusDto> ProjectStatus { get; set; }
         public List<long> UserAccess { get; set; }
    

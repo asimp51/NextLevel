@@ -20,7 +20,7 @@ namespace GRC.WorkManagement
 
 		public virtual string FileName { get; set; }
 
-		public virtual string FileSize { get; set; }
+		public virtual long FileSize { get; set; }
 
 
 		public virtual int? ProjectId { get; set; }

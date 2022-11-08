@@ -36,7 +36,6 @@ namespace GRC.WorkManagement.Exporting
                     AddHeader(
                         sheet,
                         L("Bytes"),
-                        L("FilePath"),
                         L("FileExtension"),
                         L("FileName"),
                         L("FileSize"),
@@ -46,7 +45,6 @@ namespace GRC.WorkManagement.Exporting
                     AddObjects(
                         sheet, 2, projectFiles,
                         _ => _.ProjectFile.Bytes,
-                        _ => _.ProjectFile.FilePath,
                         _ => _.ProjectFile.FileExtension,
                         _ => _.ProjectFile.FileName,
                         _ => _.ProjectFile.FileSize,
