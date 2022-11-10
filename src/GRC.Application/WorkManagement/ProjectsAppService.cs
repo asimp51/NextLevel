@@ -666,6 +666,10 @@ namespace GRC.WorkManagement
 				{
 					project.Duration = input.Enddate.Value.Subtract(input.Startdate.Value).Days;
 				}
+				input.Color = project.Color;
+				input.Icon = project.Icon;
+				input.AccessType = project.AccessType;
+				input.Status = project.Status;
 
 				ObjectMapper.Map(input, project);
 			}
@@ -677,6 +681,17 @@ namespace GRC.WorkManagement
 		
         }
 
+		public async Task<List<ProjectDto>> GetBreadcrumb(int id)
+        {
+			var project = ObjectMapper.Map<ProjectDto>(await _projectRepository.FirstOrDefaultAsync(id));
+			var cbh = new List<ProjectDto>();
+			while (project != null)
+			{
+				cbh.Insert(0, project);
+				project = ObjectMapper.Map<ProjectDto>(await _projectRepository.FirstOrDefaultAsync(id));
+			}
+			return cbh;
+		}
 
         public async Task RemoveUserFromProject(UserToProjectInput input)
         {

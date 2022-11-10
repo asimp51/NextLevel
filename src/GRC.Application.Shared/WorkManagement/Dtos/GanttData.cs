@@ -5436,8 +5436,8 @@ namespace GRC.WorkManagement.Dtos
         {
             public long ResourceId { get; set; }
             public string ResourceName { get; set; }
-            //public Nullable<int> Unit { get; set; }
-        }
+        public Nullable<int> Unit { get; set; }
+    }
 
         public class ResourceGroupCollection
         {

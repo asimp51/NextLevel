@@ -18,6 +18,7 @@ using Abp.IO.Extensions;
 using Abp.Domain.Repositories;
 using System.IO;
 using Microsoft.AspNetCore.Http;
+using System.IO.Compression;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -202,7 +203,7 @@ namespace GRC.Web.Areas.App.Controllers
                         Name = itm.Project.Name,
                         StartDate = itm.Project.Startdate,
                         EndDate = itm.Project.Enddate,
-                      //  Duration = itm.Project.Duration,
+                        Duration = itm.Project.Duration,
                         Progress = itm.Project.Progress,
                         ParentId = itm.Project.ParentId,
                         Type = itm.Project.Type,
@@ -438,6 +439,7 @@ namespace GRC.Web.Areas.App.Controllers
                       "  </div>" +
                      "       </div>" +
                       "      <div class='kanban-item-text'>" +
+                   //   "<img class='img-fluid rounded mb-50' src='' height='32'>"+
                        "         <p>"+sta.Project.Description+"</p>" +
                         "    </div>" +
                          //"   <ul class='kanban-item-tags'>" +
@@ -496,6 +498,48 @@ namespace GRC.Web.Areas.App.Controllers
             //  var dat1a= jdata.TrimStart('"').TrimEnd('"');
             return Json(json);
         }
+        //public IActionResult DownloadFile(int id)
+        //{
+        //    byte[] bytes;
+        //    string fileName, contentType;
 
+
+        //    var getdocument = _documentdata.GetDocumentbyDocumentId(id);
+
+        //    if (getdocument != null)
+        //    {
+        //        fileName = getdocument.Name;
+        //        contentType = getdocument.FileType;
+        //        bytes = getdocument.DataFiles;
+
+        //        return File(bytes, contentType: "application/octet-stream", fileName);
+        //    }
+
+        //    return Ok("Can't find the image");
+        //}
+
+
+        //public IActionResult DownloadZip()
+        //{
+        //    var zipName = $"TestFiles-{DateTime.Now.ToString("yyyy_MM_dd-HH_mm_ss")}.zip";
+        //    using (MemoryStream ms = new MemoryStream())
+        //    {
+        //        //required: using System.IO.Compression;
+        //        using (var zip = new ZipArchive(ms, ZipArchiveMode.Create, true))
+        //        {
+        //            //QUery the Products table and get all image content
+        //            _dbcontext.Products.ToList().ForEach(file =>
+        //            {
+        //                var entry = zip.CreateEntry(file.ProImageName);
+        //                using (var fileStream = new MemoryStream(file.ProImageContent))
+        //                using (var entryStream = entry.Open())
+        //                {
+        //                    fileStream.CopyTo(entryStream);
+        //                }
+        //            });
+        //        }
+        //        return File(ms.ToArray(), "application/zip", zipName);
+        //    }
+        //}
     }
 }

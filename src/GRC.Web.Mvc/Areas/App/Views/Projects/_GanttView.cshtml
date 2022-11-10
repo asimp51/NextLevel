@@ -7,7 +7,7 @@
                    treeColumnIndex="1" renderBaseline="true" height="550px" allowSelection="true" highlightWeekends="true"
                    resources="ViewBag.projectResources" enableContextMenu="true" actionComplete="actionComplete"
                    allowExcelExport="true" allowRowDragAndDrop="true" allowPdfExport="true"
-                   projectStartDate="@ViewBag.Startdate" projectEndDate="@ViewBag.Enddate"
+                   projectStartDate="3/17/2022" projectEndDate="4/17/2023"
                    toolbar="@(new List<string>() { "Add", "Edit", "Update", "Delete", "Cancel", "ExpandAll", "CollapseAll", "Indent", "Outdent", "CriticalPath","Search" })">
             <e-gantt-taskfields id="Id" name="Name" startDate="Startdate"
                                 endDate="Enddate" duration="Duration" progress="Progress" dependency="Predecessor"
@@ -32,12 +32,12 @@
                 <e-timelinesettings-bottomtier unit="Day"></e-timelinesettings-bottomtier>
             </e-gantt-timelinesettings>
             <e-gantt-labelSettings  rightLabel="#rightLabel" taskLabel="${Progress}%"></e-gantt-labelSettings>
-            <e-gantt-eventmarkers>
+            @*<e-gantt-eventmarkers>
                 <e-gantt-eventmarker day="4/17/2019" label="Project approval and kick-off"></e-gantt-eventmarker>
                 <e-gantt-eventmarker day="5/3/2019" label="Foundation inspection"></e-gantt-eventmarker>
                 <e-gantt-eventmarker day="6/7/2019" label="Site manager inspection"></e-gantt-eventmarker>
                 <e-gantt-eventmarker day="7/16/2019" label="Property handover and sign-off"></e-gantt-eventmarker>
-            </e-gantt-eventmarkers>
+            </e-gantt-eventmarkers>*@
             <e-gantt-editdialogfields>
                 <e-gantt-editdialogfield type="General"></e-gantt-editdialogfield>
                 <e-gantt-editdialogfield type="Dependency"></e-gantt-editdialogfield>
@@ -65,13 +65,13 @@
         var img = document.createElement('img');
         img.height = 40;
         img.className = "profile-image-sm rounded-circle";
-        var span = document.createElement('span');
-        span.style.marginLeft = "5px";
-        span.style.marginRight = "5px";
+       // var span = document.createElement('span');
+       // span.style.marginLeft = "5px";
+       // span.style.marginRight = "5px";
         for (var index = 0; index < value.length; index++) {
             img.src = "/Profile/GetProfilePictureByUser?userId=" + value[index].ResourceId;
-            span.innerHTML = value[index].ResourceName;
-            out = out + img.outerHTML + span.outerHTML;
+         //   span.innerHTML = value[index].ResourceName;
+            out = out + img.outerHTML;//+ span.outerHTML;
         }
         return out;
     }
