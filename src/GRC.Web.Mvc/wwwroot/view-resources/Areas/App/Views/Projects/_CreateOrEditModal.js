@@ -18,6 +18,12 @@
                 "showWeekNumbers": true,
                 startDate: $("#Project_Startdate").val(),
                 endDate: $("#Project_Enddate").val(),
+                isInvalidDate: function (date) {
+                 //   debugger
+                    if (date.day() == 0 || date.day() == 6)
+                        return true;
+                    return false;
+                        },
               //  "showISOWeekNumbers": true,
               //  "autoApply": true,
                 
@@ -33,9 +39,19 @@
                 "applyButtonClasses": "btn-default shadow-0",
                 "cancelClass": "btn-success shadow-0"
             }, function (start, end, label) {
+                debugger;
                 $("#Project_Startdate").val(start.format('DD/MM/YYYY'));
                 $("#Project_Enddate").val(end.format('DD/MM/YYYY'));
+                date1 = new Date(start);
+                date2 = new Date(end);
+                var milli_secs = date1.getTime() - date2.getTime();
 
+                // Convert the milli seconds to Days 
+                var days = milli_secs / (1000 * 3600 * 24);
+                //document.getElementById("ans").innerHTML =
+                    alert(Math.round(Math.abs(days)));
+                //var days = moment().diff(start, 'days');
+                //alert(days)
                 console.log('New date range selected: ' + start.format('YYYY-MM-DD') + ' to ' + end.format('YYYY-MM-DD') + ' (predefined range: ' + label + ')');
             });
             //modal.find('.date-picker').datetimepicker({
@@ -45,7 +61,74 @@
 
             _$projectInformationForm = _modalManager.getModal().find('form[name=ProjectInformationsForm]');
             _$projectInformationForm.validate();
-           
+
+            function calculateBusinessDays(dDate1, dDate2) {
+
+                var iWeeks, iDateDiff, iAdjust = 0;
+                if (dDate2 < dDate1) {
+                    return -1;
+                }
+
+                var iWeekday1 = dDate1.getDay();
+                var iWeekday2 = dDate2.getDay();
+
+                iWeekday1 = (iWeekday1 === 0) ? 7 : iWeekday1;
+                iWeekday2 = (iWeekday2 === 0) ? 7 : iWeekday2;
+
+                if (iWeekday1 > 5 && iWeekday2 <= 6) {
+                    iWeekday1 = 0;
+                    iAdjust = 1;
+                }
+                iWeekday2 = (iWeekday1 === 0 && iWeekday2 === 6) ? 0 : iWeekday2;
+
+                if ((iWeekday1 > 5) && (iWeekday2 > 5)) iAdjust = 1;
+
+                iWeekday1 = (iWeekday1 > 5) ? 5 : iWeekday1;
+                iWeekday2 = (iWeekday2 > 5) ? 5 : iWeekday2;
+                iWeeks = Math.floor((dDate2.getTime() - dDate1.getTime()) / 604800000);
+
+                if (iWeeks === 0 && iWeekday1 === 0 && iWeekday2 === 0
+                    && (dDate2.getTime() !== dDate1.getTime())) {
+                    iWeeks = 1;
+                }
+
+                if (iWeekday1 <= iWeekday2) {
+                    iDateDiff = (iWeeks * 5) + (iWeekday2 - iWeekday1)
+                } else {
+                    iDateDiff = ((iWeeks + 1) * 5) - (iWeekday1 - iWeekday2)
+                }
+                iDateDiff -= iAdjust
+                return (iDateDiff + 1);
+            }
+            function calcDifference() {
+                // CONVERT DATES WHICHEVER CAN BE CONSIDERED START OR END
+                // TO REMOVE MINUS SYMBOL
+                if (this.startDate.value > this.endDate.value) {
+                    this.endMoment = moment(this.startDate.value).startOf('day');
+                    this.startMoment = moment(this.endDate.value).startOf('day');
+                } else {
+                    this.startMoment = moment(this.startDate.value).startOf('day');
+                    this.endMoment = moment(this.endDate.value).startOf('day');
+                } // IF-ELSE
+
+                // this.startMoment = moment(this.startDate.value);
+                // this.endMoment = moment(this.endDate.value);
+
+                this.daysInBetween = this.endMoment.diff(this.startMoment, 'days') + 1;
+                this.weeksInBetween = this.endMoment.diff(this.startMoment, 'weeks');
+                this.weekDays = this.daysInBetween - (this.weeksInBetween * 2);
+
+                if ((this.startMoment.day() === 0 && this.endMoment.day() === 6) ||
+                    (this.startMoment.day() > this.endMoment.day())) {
+                    // IF ONE WEEKEND WAS MISSED
+                    this.weekDays -= 2;
+                } else if (this.startMoment.day() <= this.endMoment.day() &&
+                    (this.startMoment.day() === 0 || this.startMoment.day() === 6 ||
+                        this.endMoment.day() === 0 || this.endMoment.day() === 6)) {
+                    // IF EITHER OF DAYS WAS A WEEKEND
+                    this.weekDays--;
+                }
+            }
 
             function formatState(state) {
                 if (!state.id) {
@@ -69,7 +152,7 @@
             });
             modal.find('#AssigneesId').on('select2:unselect', function (e) {
                 debugger;
-                alert("hello")
+             //   alert("hello")
                 var id = e.params.data.id;
             });
             $(document).on("change", 'input:radio[name="accessType"]', function () {
@@ -78,6 +161,12 @@
                     $("#memberDiv").show();
                 else
                     $("#memberDiv").hide();
+
+            });
+            $(document).on("focusout", '.modal-title', function () {
+                debugger;
+
+                $("#Project_Name").val($(".modal-title").text());
 
             });
             $(document).on("change", 'input:radio[name="type"]', function () {
@@ -100,13 +189,121 @@
                 }
 
             });
-
             $(document).on("click", ".geticon", function (e) {
 
                 e.stopImmediatePropagation();
                 _createOrEditModalI.open();
 
             });
+            $(document).on('click', '.Myreply', function (e) {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+
+                debugger;
+                _applicationCommentsesService.createOrEdit({
+                    comment: CKEDITOR.instances.comment.getData(),
+                    masterRecordId: $("#MasterRecordId").val(),
+                    moduleId: 2,
+
+                }).done(function (data) {
+                    
+                    //abp.event.trigger('app.UpdateCommentVC', {
+                    //    MasterRecordId: $("#MasterRecordId").val(),
+                    //    ModuleId: 2
+
+                    //});
+                })
+            });
+           
+            var url = abp.appPath + 'App/ApplicationCommentses/UploadFile?MasterRecordId=' + $("#RId").val()+'&ModuleId=4';
+
+            //image upload
+            $('#commentImageUpload').fileupload({
+                url: url,
+                dataType: 'json',
+                maxFileSize: 999000,
+                dropZone: null,
+                formData: function () {
+                    let Form = new FormData();
+                    Form.append("MasterRecordId", $("#MasterRecordId").val());
+                    Form.append("ModuleId", 4);
+                    return Form;
+                },
+                done: function (e, response) {
+                  //  var jsonResult = response.result;
+
+                    //$('#CommentMessage').val('[image]{"id":"' + jsonResult.result.id + '", "name":"' + jsonResult.result.name + '", "contentType":"' + jsonResult.result.contentType + '"}');
+                    //_applicationCommentsesService.createOrEdit({
+                    //    comment: $('#CommentMessage').val(),
+                    //    masterRecordId: $("#MasterRecordId").val(),
+                    //    moduleId: 4,
+
+                    //}).done(function (data) {
+
+                    //    //abp.event.trigger('app.UpdateCommentVC', {
+                    //    //    MasterRecordId: $("#MasterRecordId").val(),
+                    //    //    ModuleId: 2
+
+                    //    //});
+                    //})
+                    $('.chat-progress-bar').hide();
+                },
+                progressall: function (e, data) {
+                    var progress = parseInt(data.loaded / data.total * 100, 10);
+                    $('.chat-progress-bar').show();
+                    $('#chatFileUploadProgress .progress-bar').css(
+                        'width',
+                        progress + '%'
+                    );
+                }
+            }).prop('disabled', !$.support.fileInput)
+                .parent()
+                .addClass($.support.fileInput ? undefined : 'disabled');
+
+            //file upload
+            $('#commentFileUpload').fileupload({
+                url: url,
+                dataType: 'json',
+                maxFileSize: 999000,
+                dropZone: null,
+                //formData: function () {
+                //    debugger;
+                //    let Form = new FormData();
+                //    Form.append("MasterRecordId", $("#MasterRecordId").val());
+                //    Form.append("ModuleId", 4);
+                //    return Form;
+                //},
+                done: function (e, response) {
+                    //var jsonResult = response.result;
+
+                    //$('#CommentMessage').val('[file]{"id":"' + jsonResult.result.id + '", "name":"' + jsonResult.result.name + '", "contentType":"' + jsonResult.result.contentType + '"}');
+                    //_applicationCommentsesService.createOrEdit({
+                    //    comment: $('#CommentMessage').val(),
+                    //    masterRecordId: $("#MasterRecordId").val(),
+                    //    moduleId: 4,
+
+                    //}).done(function (data) {
+
+                    //    //abp.event.trigger('app.UpdateCommentVC', {
+                    //    //    MasterRecordId: $("#MasterRecordId").val(),
+                    //    //    ModuleId: 2
+
+                    //    //});
+                    //})
+                    $('.chat-progress-bar').hide();
+                },
+                progressall: function (e, data) {
+                    var progress = parseInt(data.loaded / data.total * 100, 10);
+                    $('.chat-progress-bar').show();
+                    $('#chatFileUploadProgress .progress-bar').css(
+                        'width',
+                        progress + '%'
+                    );
+                }
+            }).prop('disabled', !$.support.fileInput)
+                .parent()
+                .addClass($.support.fileInput ? undefined : 'disabled');
+
             abp.event.on('app.closeIconModal', function () {
                 _createOrEditModalI.close();
             });

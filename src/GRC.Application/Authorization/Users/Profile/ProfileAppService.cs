@@ -321,15 +321,15 @@ namespace GRC.Authorization.Users.Profile
         public async Task<GetProfilePictureOutput> GetFriendProfilePicture(GetFriendProfilePictureInput input)
         {
             var friendUserIdentifier = input.ToUserIdentifier();
-            var friendShip = await _friendshipManager.GetFriendshipOrNullAsync(
-                AbpSession.ToUserIdentifier(),
-                friendUserIdentifier
-            );
+            //var friendShip = await _friendshipManager.GetFriendshipOrNullAsync(
+            //    AbpSession.ToUserIdentifier(),
+            //    friendUserIdentifier
+            //);
 
-            if (friendShip == null)
-            {
-                return new GetProfilePictureOutput(string.Empty);
-            }
+            //if (friendShip == null)
+            //{
+            //    return new GetProfilePictureOutput(string.Empty);
+            //}
 
             
             using (var profileImageService = await _profileImageServiceFactory.Get(friendUserIdentifier))

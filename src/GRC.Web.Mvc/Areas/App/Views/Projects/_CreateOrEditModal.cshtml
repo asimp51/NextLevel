@@ -1,518 +1,518 @@
 ﻿
 @using System.Globalization
 @using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Views.Shared.Components.AppComments
 @using GRC.Web.Areas.App.Models.Projects
 @model CreateOrEditProjectModalViewModel
+<form name="ProjectInformationsForm" role="form" novalidate class="form-validation">
+    @if (Model.Project.Type == 1)
+    {
+        @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel((Model.IsEditMode && Model.Project.Type == 1) ? (L("EditSpace")) : (Model.IsEditMode && Model.Project.Type == 2) ? L("EditProject") : (Model.IsEditMode && Model.Project.Type == 3) ? L("EditFolder") : (Model.IsEditMode && Model.Project.Type == 4) ? L("EditTask") : (Model.IsEditMode && Model.Project.Type == 5) ? L("EditSubProject") : (!Model.IsEditMode && Model.Project.Type == 1) ? (L("CreateNewProject")) : (!Model.IsEditMode && Model.Project.Type == 2) ? L("CreateProject") : (!Model.IsEditMode && Model.Project.Type == 3) ? L("CreateFolder") : (!Model.IsEditMode && Model.Project.Type == 5) ? L("CreateSubProject") : L("CreateTask")))
+    }
+    else
+    {
+        @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeaderProject.cshtml", new ModalHeaderViewModel((Model.IsEditMode && Model.Project.Type == 1) ? (L("EditSpace")) : (Model.IsEditMode && Model.Project.Type == 2) ? Model.Project.Name : (Model.IsEditMode && Model.Project.Type == 3) ? Model.Project.Name : (Model.IsEditMode && Model.Project.Type == 4) ? Model.Project.Name : (Model.IsEditMode && Model.Project.Type == 5) ? Model.Project.Name : (!Model.IsEditMode && Model.Project.Type == 1) ? (L("CreateNewProject")) : (!Model.IsEditMode && Model.Project.Type == 2) ? L("CreateProject") : (!Model.IsEditMode && Model.Project.Type == 3) ? L("CreateFolder") : (!Model.IsEditMode && Model.Project.Type == 5) ? L("CreateSubProject") : L("CreateTask")))
 
-@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel((Model.IsEditMode && Model.Project.Type==1) ? (L("EditSpace")) : (Model.IsEditMode && Model.Project.Type == 2) ? L("EditProject") : (Model.IsEditMode && Model.Project.Type == 3) ? L("EditFolder") : (Model.IsEditMode && Model.Project.Type == 4) ? L("EditTask") : (Model.IsEditMode && Model.Project.Type == 5) ? L("EditSubProject") :(!Model.IsEditMode && Model.Project.Type == 1) ? (L("CreateNewProject")) : (!Model.IsEditMode && Model.Project.Type == 2) ? L("CreateProject") : (!Model.IsEditMode && Model.Project.Type == 3) ? L("CreateFolder") : (!Model.IsEditMode && Model.Project.Type == 5) ? L("CreateSubProject") : L("CreateTask")))
-
-<div class="modal-body">
-    <div id="ProjectInformationsTab">
-        @if (Model.Project.Type == 1)
-        {
-        <form name="ProjectInformationsForm" role="form" novalidate class="form-validation">
-
-            @if (Model.IsEditMode)
+    }
+    <div class="modal-body">
+        <div id="ProjectInformationsTab">
+            @if (Model.Project.Type == 1)
             {
-                <input type="hidden" name="id" value="@Model.Project.Id" />
-            }
 
-            <input type="hidden" name="type" value="@Model.Project.Type" />
-
-            <div class="form-group">
-                <label for="Project_Name">@L("SpaceName")</label>
-                <input class="form-control" id="Project_Name" value="@Model.Project.Name" type="text" name="name" />
-            </div>
-
-            <div class="form-group">
-                <label for="Project_Description">@L("Description")</label>
-                <input class="form-control" id="Project_Description" value="@Model.Project.Description" type="text" name="description" />
-            </div>
-
-            <div class="form-group">
-                <label for="Project_AccessType">@L("AccessType")</label>
-                <div class="frame-wrap">
-                    <div class="demo">
-                        <div class="custom-control custom-radio">
-                            <input type="radio" class="custom-control-input" value="1" id="Project_AccessType" name="accessType" @(Model.Project.AccessType == 1 ? "checked=checked" : "") />
-                            <label class="custom-control-label" for="Project_AccessType">@L("Private")</label>
-                        </div>
-                        <div class="custom-control custom-radio">
-                            <input type="radio" class="custom-control-input" value="2" id="Project_AccessType1" name="accessType" @(Model.Project.AccessType == 2 ? "checked=checked" : "")>
-                            <label class="custom-control-label" for="Project_AccessType1">@L("Public")</label>
-                        </div>
-
-                    </div>
-                </div>
-                @*<input class="form-control m-input" id="Project_AccessType" value="@Model.Project.AccessType?.ToString(CultureInfo.InvariantCulture)" type="number" name="accessType" />*@
-            </div>
-            <div class="form-group" id="memberDiv" @(Model.Project.AccessType == 2 ? "style=display:none" : "")>
-                <label for="Project_Color">@L("Members")</label>
-                @Html.DropDownList("AssigneesId[]", new MultiSelectList(Model.ProjectUserList, "Id", "FullName", (Model.IsEditMode ? Model.SelectedAssigneesId : null), "Department"), @L("SelectAUser"), new { @class = "form-control", @multiple = "multiple", id = "AssigneesId" })
-            </div>
-            <div class="form-group mt-3">
-                @if (!Model.IsEditMode)
+                @if (Model.IsEditMode)
                 {
-                    <div class="panel-toolbar">
+                    <input type="hidden" name="id" value="@Model.Project.Id" />
+                }
 
-                        <div class="col-4 col-sm-3 col-md-3 col-lg-2 col-xl-1 d-flex justify-content-center align-items-center">
-                            <a href="javascript:void(0);" data-toggle="dropdown" aria-expanded="false" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed">
-                                <i class="fal fa-ellipsis-v btnfont"></i>
+                <input type="hidden" name="type" value="@Model.Project.Type" />
 
-                            </a>
-                            <div class="dropdown-menu " x-placement="bottom-end">
-                                <div class="dropdown-multilevel dropdown-multilevel-left">
-                                    <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px;background-color: #800000"></a>
-                                    <a href="javascript:void(0);" class="btn d-inline-block width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #e50000"></a>
-                                    <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #ff4081"></a>
-                                    <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #ff7fab"></a>
-                                    <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #f900ea"></a>
-                                    <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #ea80fc"></a>
-                                    <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #bf55ec"></a>
-                                    <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #9b59b6"></a>
-                                    <a href="javascript:void(0);" class="btn d-inline-block width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #7C4DFF"></a>
-                                    <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #0231E8"></a>
-                                    <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #81B1FF"></a>
-                                    <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #3397dd"></a>
-                                    <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #3082B7"></a>
-                                    <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #04A9F4"></a>
-                                    <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #02BCD4"></a>
-                                    <a href="javascript:void(0);" class="btn d-inline-block width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #1bbc9c"></a>
-                                    <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #2ecd6f"></a>
-                                    <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #f9d900"></a>
-                                    <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #AF7E2E"></a>
-                                    <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #ff7800"></a>
-                                    <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #E65100"></a>
-                                    <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #b5bcc2"></a>
-                                    <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #667684"></a>
-                                    <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #F64E60"></a>
-                                </div>
+                <div class="form-group">
+                    <label for="Project_Name">@L("SpaceName")</label>
+                    <input class="form-control" id="Project_Name" value="@Model.Project.Name" type="text" name="name" />
+                </div>
+
+                <div class="form-group">
+                    <label for="Project_Description">@L("Description")</label>
+                    <input class="form-control" id="Project_Description" value="@Model.Project.Description" type="text" name="description" />
+                </div>
+
+                <div class="form-group">
+                    <label for="Project_AccessType">@L("AccessType")</label>
+                    <div class="frame-wrap">
+                        <div class="demo">
+                            <div class="custom-control custom-radio">
+                                <input type="radio" class="custom-control-input" value="1" id="Project_AccessType" name="accessType" @(Model.Project.AccessType == 1 ? "checked=checked" : "") />
+                                <label class="custom-control-label" for="Project_AccessType">@L("Private")</label>
+                            </div>
+                            <div class="custom-control custom-radio">
+                                <input type="radio" class="custom-control-input" value="2" id="Project_AccessType1" name="accessType" @(Model.Project.AccessType == 2 ? "checked=checked" : "")>
+                                <label class="custom-control-label" for="Project_AccessType1">@L("Public")</label>
                             </div>
 
-                            <input id="Project_Color" value="#b5bcc2" type="hidden" name="color" />
-                            <input id="Project_Icon" value="fas fa-volume" type="hidden" name="icon" />
+                        </div>
+                    </div>
+                    @*<input class="form-control m-input" id="Project_AccessType" value="@Model.Project.AccessType?.ToString(CultureInfo.InvariantCulture)" type="number" name="accessType" />*@
+                </div>
+                <div class="form-group" id="memberDiv" @(Model.Project.AccessType == 2 ? "style=display:none" : "")>
+                    <label for="Project_Color">@L("Members")</label>
+                    @Html.DropDownList("AssigneesId[]", new MultiSelectList(Model.ProjectUserList, "Id", "FullName", (Model.IsEditMode ? Model.SelectedAssigneesId : null), "Department"), @L("SelectAUser"), new { @class = "form-control", @multiple = "multiple", id = "AssigneesId" })
+                </div>
+                <div class="form-group mt-3">
+                    @if (!Model.IsEditMode)
+                    {
+                        <div class="panel-toolbar">
 
-                            <div class="col-4 col-sm-3 col-md-3 col-lg-2 col-xl-1 d-flex justify-content-center align-items-center geticon">
-                                <a href="#" class="rounded  p-0 m-0 d-flex flex-column w-100 h-100 js-showcase-icon shadow-hover-2" data-toggle="modal" data-target="#iconModal" data-filter-tags="abacus" style="color:#b5bcc2">
-                                    <div class="rounded-top color-fusion-300 w-100">
-                                        <div id="CIcon" class="rounded-top d-flex align-items-center justify-content-center w-100 pt-3 pb-3 pr-2 pl-2 fa-3x hover-bg">
-                                            <i class="fas fa-volume"></i>
-                                        </div>
-                                    </div>
+                            <div class="col-4 col-sm-3 col-md-3 col-lg-2 col-xl-1 d-flex justify-content-center align-items-center">
+                                <a href="javascript:void(0);" data-toggle="dropdown" aria-expanded="false" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed">
+                                    <i class="fal fa-ellipsis-v btnfont"></i>
 
                                 </a>
-                            </div>
-                        </div>
+                                <div class="dropdown-menu " x-placement="bottom-end">
+                                    <div class="dropdown-multilevel dropdown-multilevel-left">
+                                        <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px;background-color: #800000"></a>
+                                        <a href="javascript:void(0);" class="btn d-inline-block width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #e50000"></a>
+                                        <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #ff4081"></a>
+                                        <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #ff7fab"></a>
+                                        <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #f900ea"></a>
+                                        <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #ea80fc"></a>
+                                        <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #bf55ec"></a>
+                                        <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #9b59b6"></a>
+                                        <a href="javascript:void(0);" class="btn d-inline-block width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #7C4DFF"></a>
+                                        <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #0231E8"></a>
+                                        <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #81B1FF"></a>
+                                        <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #3397dd"></a>
+                                        <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #3082B7"></a>
+                                        <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #04A9F4"></a>
+                                        <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #02BCD4"></a>
+                                        <a href="javascript:void(0);" class="btn d-inline-block width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #1bbc9c"></a>
+                                        <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #2ecd6f"></a>
+                                        <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #f9d900"></a>
+                                        <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #AF7E2E"></a>
+                                        <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #ff7800"></a>
+                                        <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #E65100"></a>
+                                        <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #b5bcc2"></a>
+                                        <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #667684"></a>
+                                        <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #F64E60"></a>
+                                    </div>
+                                </div>
 
-                    </div>
-                }
-                else
-                {
-            <div class="panel-toolbar">
+                                <input id="Project_Color" value="#b5bcc2" type="hidden" name="color" />
+                                <input id="Project_Icon" value="fas fa-volume" type="hidden" name="icon" />
 
-                <div class="col-4 col-sm-3 col-md-3 col-lg-2 col-xl-1 d-flex justify-content-center align-items-center">
-                    <a href="javascript:void(0);" data-toggle="dropdown" aria-expanded="false" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed">
-                        <i class="fal fa-ellipsis-v btnfont"></i>
+                                <div class="col-4 col-sm-3 col-md-3 col-lg-2 col-xl-1 d-flex justify-content-center align-items-center geticon">
+                                    <a href="#" class="rounded  p-0 m-0 d-flex flex-column w-100 h-100 js-showcase-icon shadow-hover-2" data-toggle="modal" data-target="#iconModal" data-filter-tags="abacus" style="color:#b5bcc2">
+                                        <div class="rounded-top color-fusion-300 w-100">
+                                            <div id="CIcon" class="rounded-top d-flex align-items-center justify-content-center w-100 pt-3 pb-3 pr-2 pl-2 fa-3x hover-bg">
+                                                <i class="fas fa-volume"></i>
+                                            </div>
+                                        </div>
 
-                    </a>
-                    <div class="dropdown-menu " x-placement="bottom-end">
-                        <div class="dropdown-multilevel dropdown-multilevel-left">
-                            <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px;background-color: #800000"></a>
-                            <a href="javascript:void(0);" class="btn d-inline-block width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #e50000"></a>
-                            <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #ff4081"></a>
-                            <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #ff7fab"></a>
-                            <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #f900ea"></a>
-                            <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #ea80fc"></a>
-                            <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #bf55ec"></a>
-                            <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #9b59b6"></a>
-                            <a href="javascript:void(0);" class="btn d-inline-block width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #7C4DFF"></a>
-                            <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #0231E8"></a>
-                            <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #81B1FF"></a>
-                            <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #3397dd"></a>
-                            <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #3082B7"></a>
-                            <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #04A9F4"></a>
-                            <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #02BCD4"></a>
-                            <a href="javascript:void(0);" class="btn d-inline-block width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #1bbc9c"></a>
-                            <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #2ecd6f"></a>
-                            <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #f9d900"></a>
-                            <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #AF7E2E"></a>
-                            <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #ff7800"></a>
-                            <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #E65100"></a>
-                            <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #b5bcc2"></a>
-                            <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #667684"></a>
-                            <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #F64E60"></a>
-                        </div>
-                    </div>
-
-                   
-
-                    <div class="col-4 col-sm-3 col-md-3 col-lg-2 col-xl-1 d-flex justify-content-center align-items-center geticon">
-                        <a href="#" class="rounded  p-0 m-0 d-flex flex-column w-100 h-100 js-showcase-icon shadow-hover-2" data-toggle="modal" data-target="#iconModal" data-filter-tags="abacus" >
-                            <div class="rounded-top color-fusion-300 w-100">
-                                <div id="CIcon" class="rounded-top d-flex align-items-center justify-content-center w-100 pt-3 pb-3 pr-2 pl-2 fa-3x hover-bg" style="color:@(Model.Project.Color)">
-                                    <i class="@Model.Project.Icon"></i>
+                                    </a>
                                 </div>
                             </div>
 
-                        </a>
-                    </div>
-                </div>
-
-            </div>                   
-                <input id="Project_Icon" value="@Model.Project.Icon" type="hidden" name="icon" />
-                    <input id="Project_Color" value="@Model.Project.Color" type="hidden" name="color" />
-                }
-
-            </div>
-
-
-
-        </form>
-
-        }
-        else
-        {
-    <form name="ProjectInformationsForm" role="form" novalidate class="form-validation">
-
-        @if (Model.IsEditMode)
-        {
-            <input type="hidden" name="id" value="@Model.Project.Id" />
-        }
-        <input type="hidden" name="parentId" value="@Model.Project.ParentId" />
-        <input type="hidden" value="@Model.Project.Type" id="Project_Type" name="type">
-
-        <div class="form-group">
-            <label for="Project_Name">@(Model.Project.Type==2 ? L("ProjectName") : Model.Project.Type == 3 ? L("FolderName") : Model.Project.Type == 5 ? L("PhaseName") : L("Task"))</label>
-            <input class="form-control" id="Project_Name" value="@Model.Project.Name" type="text" name="name" />
-        </div>
-        @if (Model.IsEditMode)
-        {
-            <div class="form-group">
-                <label for="Project_Description">@L("Description")</label>
-                <input class="form-control" id="Project_Description" value="@Model.Project.Description" type="text" name="description" />
-            </div>
-        }
-        @if (Model.Project.Type == 2)
-        {
-    <div id="Pname">
-
-        <div class="form-group">
-            <label for="Project_Startdate">@L("Date")*</label>
-            <input class="form-control m-input date-picker" id="Project_Date" type="text" required name="date" value="@(Model.Project.Startdate - Model.Project.Enddate)" />
-
-            <input  id="Project_Startdate" type="hidden"  name="startdate" value="@Model.Project.Startdate" />
-            <input  id="Project_Enddate" type="hidden" name="enddate"  value="@Model.Project.Enddate" />
-
-        </div>
-
-        @*<div class="form-group">
-            <label for="Project_Enddate">@L("Enddate")*</label>
-            <input class="form-control m-input date-picker" id="Project_Enddate" type="text" name="enddate" required value="@Model.Project.Enddate" />
-        </div>*@
-
-        <div class="form-group" id="memberDiv">
-            <label for="Project_Color">@L("Members")</label>
-            @Html.DropDownList("AssigneesId[]", new MultiSelectList(Model.ProjectUserList, "Id", "FullName", Model.SelectedAssigneesId, "Department"), @L("SelectAUser"), new { @class = "form-control", @multiple = "multiple", id = "AssigneesId" })
-        </div>
-        <div class="form-group">
-            <h6 class="control-label">@L("Weekdays")</h6>
-            @if (!Model.IsEditMode)
-            {
-                @foreach (var itm in Model.Days)
-                {
-                    <div class="custom-control custom-checkbox custom-control-inline">
-                        <input type="checkbox" value="@itm.id" class="custom-control-input" id="@itm.name" name="WorkingDays[]">
-                        <label class="custom-control-label" for="@itm.name">@itm.name.Substring(0, 3)</label>
-                    </div>
-
-                }
-            }
-            else
-            {
-                @foreach (var itm in Model.Days)
-                {
-                    if (Model.WorkingDays!=null && Model.WorkingDays.Contains(itm.name))
-                    {
-                        <div class="custom-control custom-checkbox custom-control-inline">
-                            <input type="checkbox" value="@itm.id" class="custom-control-input" checked readonly id="@itm.name" name="WorkingDays[]">
-                            <label class="custom-control-label" for="@itm">@itm.name.Substring(0, 3)</label>
                         </div>
                     }
                     else
                     {
-                        <div class="custom-control custom-checkbox custom-control-inline">
-                            <input type="checkbox" value="@itm.id" class="custom-control-input"  readonly id="@itm.name" name="WorkingDays[]">
-                            <label class="custom-control-label" for="@itm">@itm.name.Substring(0, 3)</label>
+                        <div class="panel-toolbar">
+
+                            <div class="col-4 col-sm-3 col-md-3 col-lg-2 col-xl-1 d-flex justify-content-center align-items-center">
+                                <a href="javascript:void(0);" data-toggle="dropdown" aria-expanded="false" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed">
+                                    <i class="fal fa-ellipsis-v btnfont"></i>
+
+                                </a>
+                                <div class="dropdown-menu " x-placement="bottom-end">
+                                    <div class="dropdown-multilevel dropdown-multilevel-left">
+                                        <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px;background-color: #800000"></a>
+                                        <a href="javascript:void(0);" class="btn d-inline-block width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #e50000"></a>
+                                        <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #ff4081"></a>
+                                        <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #ff7fab"></a>
+                                        <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #f900ea"></a>
+                                        <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #ea80fc"></a>
+                                        <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #bf55ec"></a>
+                                        <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #9b59b6"></a>
+                                        <a href="javascript:void(0);" class="btn d-inline-block width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #7C4DFF"></a>
+                                        <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #0231E8"></a>
+                                        <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #81B1FF"></a>
+                                        <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #3397dd"></a>
+                                        <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #3082B7"></a>
+                                        <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #04A9F4"></a>
+                                        <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #02BCD4"></a>
+                                        <a href="javascript:void(0);" class="btn d-inline-block width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #1bbc9c"></a>
+                                        <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #2ecd6f"></a>
+                                        <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #f9d900"></a>
+                                        <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #AF7E2E"></a>
+                                        <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #ff7800"></a>
+                                        <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #E65100"></a>
+                                        <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #b5bcc2"></a>
+                                        <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #667684"></a>
+                                        <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #F64E60"></a>
+                                    </div>
+                                </div>
+
+
+
+                                <div class="col-4 col-sm-3 col-md-3 col-lg-2 col-xl-1 d-flex justify-content-center align-items-center geticon">
+                                    <a href="#" class="rounded  p-0 m-0 d-flex flex-column w-100 h-100 js-showcase-icon shadow-hover-2" data-toggle="modal" data-target="#iconModal" data-filter-tags="abacus">
+                                        <div class="rounded-top color-fusion-300 w-100">
+                                            <div id="CIcon" class="rounded-top d-flex align-items-center justify-content-center w-100 pt-3 pb-3 pr-2 pl-2 fa-3x hover-bg" style="color:@(Model.Project.Color)">
+                                                <i class="@Model.Project.Icon"></i>
+                                            </div>
+                                        </div>
+
+                                    </a>
+                                </div>
+                            </div>
+
+                        </div>
+                        <input id="Project_Icon" value="@Model.Project.Icon" type="hidden" name="icon" />
+                        <input id="Project_Color" value="@Model.Project.Color" type="hidden" name="color" />
+                    }
+
+                </div>
+
+
+
+
+
+            }
+            else
+            {
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.Project.Id" />
+                }
+                <input type="hidden" name="parentId" value="@Model.Project.ParentId" />
+                <input type="hidden" value="@Model.Project.Type" id="Project_Type" name="type">
+                <input class="form-control" id="Project_Name" value="@Model.Project.Name" type="hidden" name="name" />
+
+                @*<div class="form-group">
+                        <label for="Project_Name">@(Model.Project.Type==2 ? L("ProjectName") : Model.Project.Type == 3 ? L("FolderName") : Model.Project.Type == 5 ? L("PhaseName") : L("Task"))</label>
+                    </div>*@
+                @if (Model.IsEditMode)
+                {
+                    <div class="form-group">
+                        <textarea class="form-control" placeholder="@L("Description")" id="Project_Description" value="@Model.Project.Description" name="description">@Model.Project.Description</textarea>
+                    </div>
+                }
+                @if (Model.Project.Type == 2)
+                {
+                    <div id="Pname">
+
+                        <div class="form-group">
+                            <label for="Project_Startdate">@L("Date")*</label>
+                            <input class="form-control m-input date-picker" id="Project_Date" type="text" required name="date" value="@(Model.Project.Startdate - Model.Project.Enddate)" />
+
+                            <input id="Project_Startdate" type="hidden" name="startdate" value="@Model.Project.Startdate" />
+                            <input id="Project_Enddate" type="hidden" name="enddate" value="@Model.Project.Enddate" />
+
+                        </div>
+
+                        @*<div class="form-group">
+                                <label for="Project_Enddate">@L("Enddate")*</label>
+                                <input class="form-control m-input date-picker" id="Project_Enddate" type="text" name="enddate" required value="@Model.Project.Enddate" />
+                            </div>*@
+
+                        <div class="form-group" id="memberDiv">
+                            <label for="Project_Color">@L("Members")</label>
+                            @Html.DropDownList("AssigneesId[]", new MultiSelectList(Model.ProjectUserList, "Id", "FullName", Model.SelectedAssigneesId, "Department"), @L("SelectAUser"), new { @class = "form-control", @multiple = "multiple", id = "AssigneesId" })
+                        </div>
+                        <div class="form-group">
+                            <h6 class="control-label">@L("Weekdays")</h6>
+                            @if (!Model.IsEditMode)
+                            {
+                                @foreach (var itm in Model.Days)
+                                {
+                                    <div class="custom-control custom-checkbox custom-control-inline">
+                                        <input type="checkbox" value="@itm.id" class="custom-control-input" id="@itm.name" name="WorkingDays[]">
+                                        <label class="custom-control-label" for="@itm.name">@itm.name.Substring(0, 3)</label>
+                                    </div>
+
+                                }
+                            }
+                            else
+                            {
+                                @foreach (var itm in Model.Days)
+                                {
+                                    if (Model.WorkingDays != null && Model.WorkingDays.Contains(itm.name))
+                                    {
+                                        <div class="custom-control custom-checkbox custom-control-inline">
+                                            <input type="checkbox" value="@itm.id" class="custom-control-input" checked readonly id="@itm.name" name="WorkingDays[]">
+                                            <label class="custom-control-label" for="@itm">@itm.name.Substring(0, 3)</label>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="custom-control custom-checkbox custom-control-inline">
+                                            <input type="checkbox" value="@itm.id" class="custom-control-input" readonly id="@itm.name" name="WorkingDays[]">
+                                            <label class="custom-control-label" for="@itm">@itm.name.Substring(0, 3)</label>
+                                        </div>
+                                    }
+
+                                }
+                            }
+
+                        </div>
+                        <input id="Project_Icon" value="fas fa-parking" type="hidden" name="icon" />
+                        <input id="Project_AccessType" value="1" type="hidden" name="accessType" />
+
+                        @if (Model.IsEditMode)
+                        {
+                            <ul class="nav nav-pills" role="tablist">
+                                @*<li class="nav-item">
+                                        <a class="nav-link active" id="subtask" data-toggle="tab" href="#js_pill_border_icon-15"><i class="fal fa fa-indent mr-1"></i>@L("SubTask")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="commnetscounts"></span></a>
+                                    </li>*@
+                                <li class="nav-item">
+                                    <a class="nav-link active" id="comments" data-toggle="tab" href="#js_pill_border_icon-5"><i class="fal fa fa-indent mr-1"></i>@L("Comments")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="commnetscounts"></span></a>
+                                </li>
+                                <li class="nav-item"><a class="nav-link" id="history" data-toggle="tab" href="#js_pill_border_icon-6"><i class="fal fa-history mr-1"></i>@L("History")</a></li>
+                                <li class="nav-item">
+                                    <a class="nav-link" data-toggle="tab" id="KR" href="#js_pill_border_icon-4"><i class="fal fa-th-list mr-1"></i>@L("Files")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="taskscounts"></span></a>
+                                </li>
+                            </ul>
+                            <div class="tab-content py-3">
+                                <div class="tab-pane fade" id="js_pill_border_icon-4" role="tabpanel">
+                                    <div id="fileManagement">
+                                        @*@await Component.InvokeAsync(typeof(KeyResultsViewComponent), new { MasterRecordId = @MasterRecordId })*@
+
+                                    </div>
+
+                                </div>
+                                <!--<div class="tab-pane fade active show" id="js_pill_border_icon-15" role="tabpanel">
+                                    <div id="panel-2" class="panel panel-sortable" data-panel-fullscreen="false" role="widget">-->
+                                @*@await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = @MasterRecordId, ModuleId = GRC.Status.ModuleStatusNames.ChatModuleName.Objective })*@
+
+
+                                <!--</div>
+                                </div>-->
+                                <div class="tab-pane fade active show" id="js_pill_border_icon-5" role="tabpanel">
+                                    <div id="panel-2" class="panel panel-sortable" data-panel-fullscreen="false" role="widget">
+
+                                        <div class="panel-container show" role="content" id="chatpanel">
+
+                                            @*@await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = @MasterRecordId, ModuleId = GRC.Status.ModuleStatusNames.ChatModuleName.Objective })*@
+
+
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="tab-pane fade" id="js_pill_border_icon-6" role="tabpanel">
+                                    @*@await Component.InvokeAsync(typeof(ObjectiveHistoryViewComponent), new { EntityId = "3" })*@
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else if (Model.Project.Type == 5)
+                {
+                    <div id="Pname">
+
+                        <div class="form-group">
+                            <label for="Project_Startdate">@L("Date")*</label>
+                            <input class="form-control m-input date-picker" id="Project_Date" type="text" required name="date" value="@(Model.Project.Startdate - Model.Project.Enddate)" />
+
+                            <input id="Project_Startdate" type="hidden" name="startdate" value="@Model.Project.Startdate" />
+                            <input id="Project_Enddate" type="hidden" name="enddate" value="@Model.Project.Enddate" />
+
+                        </div>
+                        <div class="form-group" id="memberDiv">
+                            <label for="Project_Color">@L("Members")</label>
+                            @Html.DropDownList("AssigneesId[]", new MultiSelectList(Model.ProjectUserList, "Id", "FullName", Model.SelectedAssigneesId, "Department"), @L("SelectAUser"), new { @class = "form-control", @multiple = "multiple", id = "AssigneesId" })
+                        </div>
+                        <input id="Project_Icon" value="fas fa-caret-square-right" type="hidden" name="icon" />
+                        <input id="Project_AccessType" value="1" type="hidden" name="accessType" />
+
+                        @if (Model.IsEditMode)
+                        {
+                            <ul class="nav nav-pills" role="tablist">
+                                @*<li class="nav-item">
+                                        <a class="nav-link active" id="subtask" data-toggle="tab" href="#js_pill_border_icon-15"><i class="fal fa fa-indent mr-1"></i>@L("SubTask")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="commnetscounts"></span></a>
+                                    </li>*@
+                                <li class="nav-item">
+                                    <a class="nav-link active" id="comments" data-toggle="tab" href="#js_pill_border_icon-5"><i class="fal fa fa-indent mr-1"></i>@L("Comments")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="commnetscounts"></span></a>
+                                </li>
+                                <li class="nav-item"><a class="nav-link" id="history" data-toggle="tab" href="#js_pill_border_icon-6"><i class="fal fa-history mr-1"></i>@L("History")</a></li>
+                                <li class="nav-item">
+                                    <a class="nav-link" data-toggle="tab" id="KR" href="#js_pill_border_icon-4"><i class="fal fa-th-list mr-1"></i>@L("Files")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="taskscounts"></span></a>
+                                </li>
+                            </ul>
+                            <div class="tab-content py-3">
+                                <div class="tab-pane fade" id="js_pill_border_icon-4" role="tabpanel">
+                                    <div id="fileManagement">
+                                        @*@await Component.InvokeAsync(typeof(KeyResultsViewComponent), new { MasterRecordId = @MasterRecordId })*@
+
+                                    </div>
+
+                                </div>
+                                <!--<div class="tab-pane fade active show" id="js_pill_border_icon-15" role="tabpanel">
+                                    <div id="panel-2" class="panel panel-sortable" data-panel-fullscreen="false" role="widget">-->
+                                @*@await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = @MasterRecordId, ModuleId = GRC.Status.ModuleStatusNames.ChatModuleName.Objective })*@
+
+
+                                <!--</div>
+                                </div>-->
+                                <div class="tab-pane fade active show" id="js_pill_border_icon-5" role="tabpanel">
+                                    <div id="panel-2" class="panel panel-sortable" data-panel-fullscreen="false" role="widget">
+
+                                        <div class="panel-container show" role="content" id="chatpanel">
+
+                                            @*@await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = @MasterRecordId, ModuleId = GRC.Status.ModuleStatusNames.ChatModuleName.Objective })*@
+
+
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="tab-pane fade" id="js_pill_border_icon-6" role="tabpanel">
+                                    @*@await Component.InvokeAsync(typeof(ObjectiveHistoryViewComponent), new { EntityId = "3" })*@
+                                </div>
+                            </div>
+                        }
+
+                    </div>
+                }
+                else if (Model.Project.Type == 4)
+                {
+                    <div id="Pname">
+
+                        <div class="form-group">
+                            <label for="Project_Startdate">@L("Date")*</label>
+                            <input class="form-control m-input date-picker" id="Project_Date" type="text" required name="date" value="@(Model.Project.Startdate - Model.Project.Enddate)" />
+
+                            <input id="Project_Startdate" type="hidden" name="startdate" value="@Model.Project.Startdate" />
+                            <input id="Project_Enddate" type="hidden" name="enddate" value="@Model.Project.Enddate" />
+
+                        </div>
+
+                        <div class="form-group" id="memberDiv">
+                            <label for="Project_Color">@L("Assignee")</label>
+                            @Html.DropDownList("AssigneesId[]", new MultiSelectList(Model.ProjectUserList, "Id", "FullName", Model.SelectedAssigneesId, "Department"), @L("SelectAUser"), new { @class = "form-control", @multiple = "multiple", id = "AssigneesId" })
+                        </div>
+                        <input id="Project_Icon" value="fas fa-tasks" type="hidden" name="icon" />
+                        <input id="Project_AccessType" value="1" type="hidden" name="accessType" />
+
+                        @if (Model.IsEditMode)
+                        {
+                            <ul class="nav nav-pills" role="tablist">
+                                <li class="nav-item">
+                                    <a class="nav-link active" id="comments" data-toggle="tab" href="#js_pill_border_icon-25"><i class="fal fa fa-indent mr-1"></i>@L("Comments")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="commnetscounts"></span></a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" id="subtask" data-toggle="tab" href="#js_pill_border_icon-35"><i class="fal fa fa-indent mr-1"></i>@L("SubTasks")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="commnetscounts"></span></a>
+                                </li>
+
+                                <li class="nav-item"><a class="nav-link" id="history" data-toggle="tab" href="#js_pill_border_icon-26"><i class="fal fa-history mr-1"></i>@L("History")</a></li>
+                                <li class="nav-item">
+                                    <a class="nav-link" data-toggle="tab" id="KR" href="#js_pill_border_icon-36"><i class="fal fa-th-list mr-1"></i>@L("Files")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="taskscounts"></span></a>
+                                </li>
+                            </ul>
+                            <div class="tab-content py-3">
+                                <div class="tab-pane fade" id="js_pill_border_icon-36" role="tabpanel">
+                                    <div id="fileManagement">
+                                        @*@await Component.InvokeAsync(typeof(KeyResultsViewComponent), new { MasterRecordId = @MasterRecordId })*@
+
+                                    </div>
+
+                                </div>
+                                <div class="tab-pane fade" id="js_pill_border_icon-35" role="tabpanel">
+                                    <div id="panel-2" class="panel panel-sortable" data-panel-fullscreen="false" role="widget">
+
+
+                                        @*@await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = @MasterRecordId, ModuleId = GRC.Status.ModuleStatusNames.ChatModuleName.Objective })*@
+
+
+                                    </div>
+                                </div>
+                                <div class="tab-pane fade active show" id="js_pill_border_icon-25" role="tabpanel">
+                                    <div id="panel-2" class="panel panel-sortable" data-panel-fullscreen="false" role="widget">
+
+                                        <div class="panel-container show" role="content" id="chatpanel">
+
+                                            @await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = Model.Project.Id, ModuleId = GRC.Status.ModuleStatusNames.ChatModuleName.Project })
+
+
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="tab-pane fade" id="js_pill_border_icon-26" role="tabpanel">
+                                    @*@await Component.InvokeAsync(typeof(ObjectiveHistoryViewComponent), new { EntityId = "3" })*@
+                                </div>
+                            </div>
+                        }
+
+                    </div>
+                }
+
+
+                else if (Model.Project.Type == 3)
+                {
+                    <div id="Fname">
+
+                        <div class="form-group" id="memberDiv">
+                            <label for="Project_Color">@L("Members")</label>
+                            @Html.DropDownList("AssigneesId[]", new MultiSelectList(Model.ProjectUserList, "Id", "FullName", Model.SelectedAssigneesId, "Department"), @L("SelectAUser"), new { @class = "form-control", @multiple = "multiple", id = "AssigneesId" })
+                        </div>
+                        <input id="Project_Icon" value="fas fa-folder" type="hidden" name="icon" />
+                        <input id="Project_AccessType" value="1" type="hidden" name="accessType" />
+
+                    </div>
+                    @if (Model.IsEditMode)
+                    {
+                        <ul class="nav nav-pills" role="tablist">
+                            @*<li class="nav-item">
+                                    <a class="nav-link active" id="subtask" data-toggle="tab" href="#js_pill_border_icon-15"><i class="fal fa fa-indent mr-1"></i>@L("SubTask")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="commnetscounts"></span></a>
+                                </li>*@
+                            <li class="nav-item">
+                                <a class="nav-link active" id="comments" data-toggle="tab" href="#js_pill_border_icon-5"><i class="fal fa fa-indent mr-1"></i>@L("Comments")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="commnetscounts"></span></a>
+                            </li>
+                            <li class="nav-item"><a class="nav-link" id="history" data-toggle="tab" href="#js_pill_border_icon-6"><i class="fal fa-history mr-1"></i>@L("History")</a></li>
+                            <li class="nav-item">
+                                <a class="nav-link" data-toggle="tab" id="KR" href="#js_pill_border_icon-4"><i class="fal fa-th-list mr-1"></i>@L("Files")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="taskscounts"></span></a>
+                            </li>
+                        </ul>
+                        <div class="tab-content py-3">
+                            <div class="tab-pane fade" id="js_pill_border_icon-4" role="tabpanel">
+                                <div id="fileManagement">
+                                    @*@await Component.InvokeAsync(typeof(KeyResultsViewComponent), new { MasterRecordId = @MasterRecordId })*@
+
+                                </div>
+
+                            </div>
+                            <!--<div class="tab-pane fade active show" id="js_pill_border_icon-15" role="tabpanel">
+                                <div id="panel-2" class="panel panel-sortable" data-panel-fullscreen="false" role="widget">-->
+                            @*@await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = @MasterRecordId, ModuleId = GRC.Status.ModuleStatusNames.ChatModuleName.Objective })*@
+
+
+                            <!--</div>
+                            </div>-->
+                            <div class="tab-pane fade active show" id="js_pill_border_icon-5" role="tabpanel">
+                                <div id="panel-2" class="panel panel-sortable" data-panel-fullscreen="false" role="widget">
+
+                                    <div class="panel-container show" role="content" id="chatpanel">
+
+                                        @*@await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = @MasterRecordId, ModuleId = GRC.Status.ModuleStatusNames.ChatModuleName.Objective })*@
+
+
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="tab-pane fade" id="js_pill_border_icon-6" role="tabpanel">
+                                @*@await Component.InvokeAsync(typeof(ObjectiveHistoryViewComponent), new { EntityId = "3" })*@
+                            </div>
                         </div>
                     }
 
                 }
+
+
+
+
+
+
+
             }
-
         </div>
-        <input id="Project_Icon" value="fas fa-parking" type="hidden" name="icon" />
-        <input id="Project_AccessType" value="1" type="hidden" name="accessType" />
-
-        @if (Model.IsEditMode)
-        {
-            <ul class="nav nav-pills" role="tablist">
-                <li class="nav-item">
-                    <a class="nav-link active" id="subtask" data-toggle="tab" href="#js_pill_border_icon-15"><i class="fal fa fa-indent mr-1"></i>@L("SubTask")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="commnetscounts"></span></a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" id="comments" data-toggle="tab" href="#js_pill_border_icon-5"><i class="fal fa fa-indent mr-1"></i>@L("Comments")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="commnetscounts"></span></a>
-                </li>
-                <li class="nav-item"><a class="nav-link" id="history" data-toggle="tab" href="#js_pill_border_icon-6"><i class="fal fa-history mr-1"></i>@L("History")</a></li>
-                <li class="nav-item">
-                    <a class="nav-link" data-toggle="tab" id="KR" href="#js_pill_border_icon-4"><i class="fal fa-th-list mr-1"></i>@L("Files")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="taskscounts"></span></a>
-                </li>
-            </ul>
-            <div class="tab-content py-3">
-                <div class="tab-pane fade" id="js_pill_border_icon-4" role="tabpanel">
-                    <div id="fileManagement">
-                        @*@await Component.InvokeAsync(typeof(KeyResultsViewComponent), new { MasterRecordId = @MasterRecordId })*@
-
-                    </div>
-
-                </div>
-                <div class="tab-pane fade active show" id="js_pill_border_icon-15" role="tabpanel">
-                    <div id="panel-2" class="panel panel-sortable" data-panel-fullscreen="false" role="widget">
-
-
-                        @*@await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = @MasterRecordId, ModuleId = GRC.Status.ModuleStatusNames.ChatModuleName.Objective })*@
-
-
-                    </div>
-                </div>
-                <div class="tab-pane fade" id="js_pill_border_icon-5" role="tabpanel">
-                    <div id="panel-2" class="panel panel-sortable" data-panel-fullscreen="false" role="widget">
-
-                        <div class="panel-container show" role="content" id="chatpanel">
-
-                            @*@await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = @MasterRecordId, ModuleId = GRC.Status.ModuleStatusNames.ChatModuleName.Objective })*@
-
-
-                        </div>
-                    </div>
-                </div>
-                <div class="tab-pane fade" id="js_pill_border_icon-6" role="tabpanel">
-                    @*@await Component.InvokeAsync(typeof(ObjectiveHistoryViewComponent), new { EntityId = "3" })*@
-                </div>
-            </div>
-        }
     </div>
-        }
-        else if (Model.Project.Type == 5)
-        {
-    <div id="Pname">
-
-        <div class="form-group">
-            <label for="Project_Startdate">@L("Date")*</label>
-            <input class="form-control m-input date-picker" id="Project_Date" type="text" required name="date" value="@(Model.Project.Startdate - Model.Project.Enddate)" />
-
-            <input id="Project_Startdate" type="hidden" name="startdate" value="@Model.Project.Startdate" />
-            <input id="Project_Enddate" type="hidden" name="enddate" value="@Model.Project.Enddate" />
-
-        </div>
-        <div class="form-group" id="memberDiv">
-            <label for="Project_Color">@L("Members")</label>
-            @Html.DropDownList("AssigneesId[]", new MultiSelectList(Model.ProjectUserList, "Id", "FullName", Model.SelectedAssigneesId, "Department"), @L("SelectAUser"), new { @class = "form-control", @multiple = "multiple", id = "AssigneesId" })
-        </div>
-        <input id="Project_Icon" value="fas fa-caret-square-right" type="hidden" name="icon" />
-        <input id="Project_AccessType" value="1" type="hidden" name="accessType" />
-
-        @if (Model.IsEditMode)
-        {
-            <ul class="nav nav-pills" role="tablist">
-                <li class="nav-item">
-                    <a class="nav-link active" id="subtask" data-toggle="tab" href="#js_pill_border_icon-15"><i class="fal fa fa-indent mr-1"></i>@L("SubTask")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="commnetscounts"></span></a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" id="comments" data-toggle="tab" href="#js_pill_border_icon-5"><i class="fal fa fa-indent mr-1"></i>@L("Comments")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="commnetscounts"></span></a>
-                </li>
-                <li class="nav-item"><a class="nav-link" id="history" data-toggle="tab" href="#js_pill_border_icon-6"><i class="fal fa-history mr-1"></i>@L("History")</a></li>
-                <li class="nav-item">
-                    <a class="nav-link" data-toggle="tab" id="KR" href="#js_pill_border_icon-4"><i class="fal fa-th-list mr-1"></i>@L("Files")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="taskscounts"></span></a>
-                </li>
-            </ul>
-            <div class="tab-content py-3">
-                <div class="tab-pane fade" id="js_pill_border_icon-4" role="tabpanel">
-                    <div id="fileManagement">
-                        @*@await Component.InvokeAsync(typeof(KeyResultsViewComponent), new { MasterRecordId = @MasterRecordId })*@
-
-                    </div>
-
-                </div>
-                <div class="tab-pane fade active show" id="js_pill_border_icon-15" role="tabpanel">
-                    <div id="panel-2" class="panel panel-sortable" data-panel-fullscreen="false" role="widget">
-
-
-                        @*@await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = @MasterRecordId, ModuleId = GRC.Status.ModuleStatusNames.ChatModuleName.Objective })*@
-
-
-                    </div>
-                </div>
-                <div class="tab-pane fade" id="js_pill_border_icon-5" role="tabpanel">
-                    <div id="panel-2" class="panel panel-sortable" data-panel-fullscreen="false" role="widget">
-
-                        <div class="panel-container show" role="content" id="chatpanel">
-
-                            @*@await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = @MasterRecordId, ModuleId = GRC.Status.ModuleStatusNames.ChatModuleName.Objective })*@
-
-
-                        </div>
-                    </div>
-                </div>
-                <div class="tab-pane fade" id="js_pill_border_icon-6" role="tabpanel">
-                    @*@await Component.InvokeAsync(typeof(ObjectiveHistoryViewComponent), new { EntityId = "3" })*@
-                </div>
-            </div>
-        }
-
-    </div>
-        }
-        else if (Model.Project.Type == 4)
-        {
-    <div id="Pname">
-
-        <div class="form-group">
-            <label for="Project_Startdate">@L("Date")*</label>
-            <input class="form-control m-input date-picker" id="Project_Date" type="text" required name="date" value="@(Model.Project.Startdate - Model.Project.Enddate)" />
-
-            <input id="Project_Startdate" type="hidden" name="startdate" value="@Model.Project.Startdate" />
-            <input id="Project_Enddate" type="hidden" name="enddate" value="@Model.Project.Enddate" />
-
-        </div>
-
-        <div class="form-group" id="memberDiv">
-            <label for="Project_Color">@L("Members")</label>
-            @Html.DropDownList("AssigneesId[]", new MultiSelectList(Model.ProjectUserList, "Id", "FullName", Model.SelectedAssigneesId, "Department"), @L("SelectAUser"), new { @class = "form-control", @multiple = "multiple", id = "AssigneesId" })
-        </div>
-        <input id="Project_Icon" value="fas fa-tasks" type="hidden" name="icon" />
-        <input id="Project_AccessType" value="1" type="hidden" name="accessType" />
-
-        @if (Model.IsEditMode)
-        {
-            <ul class="nav nav-pills" role="tablist">
-                <li class="nav-item">
-                    <a class="nav-link active" id="subtask" data-toggle="tab" href="#js_pill_border_icon-15"><i class="fal fa fa-indent mr-1"></i>@L("SubTask")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="commnetscounts"></span></a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" id="comments" data-toggle="tab" href="#js_pill_border_icon-5"><i class="fal fa fa-indent mr-1"></i>@L("Comments")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="commnetscounts"></span></a>
-                </li>
-                <li class="nav-item"><a class="nav-link" id="history" data-toggle="tab" href="#js_pill_border_icon-6"><i class="fal fa-history mr-1"></i>@L("History")</a></li>
-                <li class="nav-item">
-                    <a class="nav-link" data-toggle="tab" id="KR" href="#js_pill_border_icon-4"><i class="fal fa-th-list mr-1"></i>@L("Files")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="taskscounts"></span></a>
-                </li>
-            </ul>
-            <div class="tab-content py-3">
-                <div class="tab-pane fade" id="js_pill_border_icon-4" role="tabpanel">
-                    <div id="fileManagement">
-                        @*@await Component.InvokeAsync(typeof(KeyResultsViewComponent), new { MasterRecordId = @MasterRecordId })*@
-
-                    </div>
-
-                </div>
-                <div class="tab-pane fade active show" id="js_pill_border_icon-15" role="tabpanel">
-                    <div id="panel-2" class="panel panel-sortable" data-panel-fullscreen="false" role="widget">
-
-
-                        @*@await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = @MasterRecordId, ModuleId = GRC.Status.ModuleStatusNames.ChatModuleName.Objective })*@
-
-
-                    </div>
-                </div>
-                <div class="tab-pane fade" id="js_pill_border_icon-5" role="tabpanel">
-                    <div id="panel-2" class="panel panel-sortable" data-panel-fullscreen="false" role="widget">
-
-                        <div class="panel-container show" role="content" id="chatpanel">
-
-                            @*@await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = @MasterRecordId, ModuleId = GRC.Status.ModuleStatusNames.ChatModuleName.Objective })*@
-
-
-                        </div>
-                    </div>
-                </div>
-                <div class="tab-pane fade" id="js_pill_border_icon-6" role="tabpanel">
-                    @*@await Component.InvokeAsync(typeof(ObjectiveHistoryViewComponent), new { EntityId = "3" })*@
-                </div>
-            </div>
-        }
-
-    </div>
-        }
-
-
-        else if (Model.Project.Type == 3)
-        {
-            <div id="Fname">
-
-                <div class="form-group" id="memberDiv">
-                    <label for="Project_Color">@L("Members")</label>
-                    @Html.DropDownList("AssigneesId[]", new MultiSelectList(Model.ProjectUserList, "Id", "FullName", Model.SelectedAssigneesId, "Department"), @L("SelectAUser"), new { @class = "form-control", @multiple = "multiple", id = "AssigneesId" })
-                </div>
-                <input id="Project_Icon" value="fas fa-folder" type="hidden" name="icon" />
-                <input id="Project_AccessType" value="1" type="hidden" name="accessType" />
-
-            </div>
-            @if (Model.IsEditMode)
-            {
-                <ul class="nav nav-pills" role="tablist">
-                    <li class="nav-item">
-                        <a class="nav-link active" id="subtask" data-toggle="tab" href="#js_pill_border_icon-15"><i class="fal fa fa-indent mr-1"></i>@L("SubTask")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="commnetscounts"></span></a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" id="comments" data-toggle="tab" href="#js_pill_border_icon-5"><i class="fal fa fa-indent mr-1"></i>@L("Comments")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="commnetscounts"></span></a>
-                    </li>
-                    <li class="nav-item"><a class="nav-link" id="history" data-toggle="tab" href="#js_pill_border_icon-6"><i class="fal fa-history mr-1"></i>@L("History")</a></li>
-                    <li class="nav-item">
-                        <a class="nav-link" data-toggle="tab" id="KR" href="#js_pill_border_icon-4"><i class="fal fa-th-list mr-1"></i>@L("Files")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="taskscounts"></span></a>
-                    </li>
-                </ul>
-                <div class="tab-content py-3">
-                    <div class="tab-pane fade" id="js_pill_border_icon-4" role="tabpanel">
-                        <div id="fileManagement">
-                            @*@await Component.InvokeAsync(typeof(KeyResultsViewComponent), new { MasterRecordId = @MasterRecordId })*@
-
-                        </div>
-
-                    </div>
-                    <div class="tab-pane fade active show" id="js_pill_border_icon-15" role="tabpanel">
-                        <div id="panel-2" class="panel panel-sortable" data-panel-fullscreen="false" role="widget">
-
-
-                            @*@await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = @MasterRecordId, ModuleId = GRC.Status.ModuleStatusNames.ChatModuleName.Objective })*@
-
-
-                        </div>
-                    </div>
-                    <div class="tab-pane fade" id="js_pill_border_icon-5" role="tabpanel">
-                        <div id="panel-2" class="panel panel-sortable" data-panel-fullscreen="false" role="widget">
-
-                            <div class="panel-container show" role="content" id="chatpanel">
-
-                                @*@await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = @MasterRecordId, ModuleId = GRC.Status.ModuleStatusNames.ChatModuleName.Objective })*@
-
-
-                            </div>
-                        </div>
-                    </div>
-                    <div class="tab-pane fade" id="js_pill_border_icon-6" role="tabpanel">
-                        @*@await Component.InvokeAsync(typeof(ObjectiveHistoryViewComponent), new { EntityId = "3" })*@
-                    </div>
-                </div>
-            }
-
-        }
-
-
-
-
-
-    </form>
-
-        }
-    </div>
-</div>
-
+</form>
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

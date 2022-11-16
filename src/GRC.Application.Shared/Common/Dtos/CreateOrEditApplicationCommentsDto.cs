@@ -18,11 +18,18 @@ namespace GRC.Common.Dtos
 		
 		
 		public int ModuleId { get; set; }
-		
-		
-		public string FilePath { get; set; }
-		
-		
+
+
+		public virtual byte[] Bytes { get; set; }
+
+		public virtual string ContentType { get; set; }
+
+		public virtual string FileExtension { get; set; }
+
+		public virtual string FileName { get; set; }
+
+		public virtual long FileSize { get; set; }
+
 		public int ParentId { get; set; }
 		
 		

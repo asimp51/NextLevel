@@ -168,11 +168,7 @@
                                     }
                                 });
                             });
-                            $(".tblData").click(function () {
-
-                                _editModal.open({ id: this.id, type: 0 });
-
-                            })
+                            
 
                             
                         },
@@ -548,6 +544,13 @@
 
            
         };
+        $(document).on('click', '.tblData', function (e) {
+
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            _editModal.open({ id: this.id, type: 0 });
+
+        })
         var _createOrEditModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/Projects/CreateOrEditModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Projects/_CreateOrEditModal.js',

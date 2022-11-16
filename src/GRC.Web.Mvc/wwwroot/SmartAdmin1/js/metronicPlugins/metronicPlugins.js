@@ -2541,40 +2541,40 @@ var KTAppInboxLib = {
             }
         }(e)
     },
-//    initAttachments: function (e) {
-//         Dropzone.autoDiscover = false;
-//        Dropzone.options.a = false;
-//        ! function (e) {
+    initAttachments: function (e) {
+         Dropzone.autoDiscover = false;
+        Dropzone.options.a = false;
+        ! function (e) {
           
-//            var t = "#" + e.getAttribute("id"),
-//                n = e.querySelector(".dropzone-item");
-//            n.id = "";
-//            var i = n.parentNode.innerHTML;
-//            n.parentNode.innerHTML = "";
+            var t = "#" + e.getAttribute("id"),
+                n = e.querySelector(".dropzone-item");
+            n.id = "";
+            var i = n.parentNode.innerHTML;
+            n.parentNode.innerHTML = "";
            
-//            var a = new Dropzone(t, {
-//                url: "/App/InternalAuditSchedules/AddFile",
-//                parallelUploads: 20,
-//                maxFilesize: 3,
-//                autoProcessQueue: false,
-//                previewTemplate: i,
-//                previewsContainer: t + " .dropzone-items",
-//                clickable: t + "_select"
-//            });
-//            a.on("addedfile", (function(e) {
-//                document.querySelector(t + " .dropzone-item").style.display = ""
-//            })), a.on("totaluploadprogress", (function(e) {
-//                document.querySelector(t + " .progress-bar").style.width = e + "%"
-//            })), a.on("sending", (function(e) {
-//                document.querySelector(t + " .progress-bar").style.opacity = "1"
-//            })), a.on("complete", (function(e) {
-//                var n = t + " .dz-complete";
-//                setTimeout((function() {
-//                    document.querySelector(n + " .progress-bar, " + n + " .progress").style.opacity = 0
-//                }), 300)
-//            }))
-//        }(e)
-//    }
+            var a = new Dropzone(t, {
+                url: "/App/InternalAuditSchedules/AddFile",
+                parallelUploads: 1,
+                maxFilesize: 3,
+                autoProcessQueue: false,
+                previewTemplate: i,
+                previewsContainer: t + " .dropzone-items",
+                clickable: t + "_select"
+            });
+            a.on("addedfile", (function(e) {
+                document.querySelector(t + " .dropzone-item").style.display = ""
+            })), a.on("totaluploadprogress", (function(e) {
+                document.querySelector(t + " .progress-bar").style.width = e + "%"
+            })), a.on("sending", (function(e) {
+                document.querySelector(t + " .progress-bar").style.opacity = "1"
+            })), a.on("complete", (function(e) {
+                var n = t + " .dz-complete";
+                setTimeout((function() {
+                    document.querySelector(n + " .progress-bar, " + n + " .progress").style.opacity = 0
+                }), 300)
+            }))
+        }(e)
+    }
 };
 
 

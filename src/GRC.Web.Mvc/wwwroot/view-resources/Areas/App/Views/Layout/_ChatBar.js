@@ -1,5 +1,6 @@
 ﻿var chatService = abp.services.app.chat;
 var friendshipService = abp.services.app.friendship;
+var _applicationCommentsesService = abp.services.app.applicationCommentses;
 
 var chat = {
     friends: [],
@@ -84,11 +85,14 @@ var chat = {
     //Friends
     selectFriend: function (friendUserId, friendTenantId) {
         var chatUser = chat.getFriendOrNull(friendUserId, friendTenantId);
+        var profile = '/Profile/GetFriendProfilePicture?userId=' + friendUserId + '&tenantId='+friendTenantId;
         chat.selectedUser = chatUser;
         chat.changeChatUserOnLocalStorage();
         chat.user.setSelectedUserOnlineStatus(chatUser.isOnline);
 
         chat.showMessagesPanel();
+        $('#pId').css("background-image", "url(" + profile + ")");
+        $('#pId').css("background-size", "cover");
 
         $('#selectedChatUserName').text(chat.user.getShownUserName(chat.selectedUser.friendTenancyName, chat.selectedUser.friendUserName));
         $('#ChatMessage').val('');
@@ -122,6 +126,7 @@ var chat = {
     },
 
     initConversationScrollbar: function () {
+        debugger;
         var height = $('#kt_quick_sidebar').outerHeight(true) - $(".kt-messenger-conversation .kt-portlet__head").outerHeight(true) - $('.kt-messenger-conversation .kt-portlet__foot').outerHeight(true) - 75;
 
         $('.kt-messenger-conversation .kt-portlet__body').height(height + 'px');
@@ -190,7 +195,7 @@ var chat = {
     showMessagesPanel: function () {
         $('.kt-messenger-friends').hide();
         $('.kt-messenger-conversation').show(function () {
-            chat.initConversationScrollbar();
+         //   chat.initConversationScrollbar();
             chat.scrollToBottom();
         });
         $('#kt_quick_sidebar_back').removeClass("d-none");
@@ -229,6 +234,7 @@ var chat = {
     },
 
     renderFriendLists: function (friends) {
+        debugger;
         friends = chat.getFormattedFriends(friends);
 
         var acceptedFriends = _.where(friends, { state: app.consts.friendshipState.accepted });
@@ -252,6 +258,7 @@ var chat = {
 
     //Messages
     sendMessage: function () {
+        debugger
         if (!$('form[name=\'chatMessageForm\']').valid() || chat.selectedUser.state === app.consts.friendshipState.blocked) {
             return;
         }
@@ -261,15 +268,32 @@ var chat = {
         app.chat.sendMessage({
             tenantId: chat.selectedUser.friendTenantId,
             userId: chat.selectedUser.friendUserId,
-            message: $('#ChatMessage').val(),
+            message: $('#ChatMessage').text(),
             tenancyName: app.session.tenant ? app.session.tenant.tenancyName : null,
             userName: app.session.user.userName,
             profilePictureId: app.session.user.profilePictureId
         }, function () {
-            $('#ChatMessage').val('');
+            $('#ChatMessage').html('');
             $('#SendChatMessageButton').removeAttr('disabled');
         });
     },
+
+    sendAllMessage: function () {
+        debugger
+        
+
+        $('#submitreply').attr('disabled', 'disabled');
+        
+        app.chat.sendAllMessage({
+            comment: CKEDITOR.instances.comment.getData(),
+            masterRecordId: $("#MasterRecordId").val(),
+            moduleId: 4,
+        }, function () {
+            CKEDITOR.instances["comment"].setData("")
+            $('#submitreply').removeAttr('disabled');
+        });
+    },
+
 
     getFormattedMessages: function (messages) {
         $.each(messages, function (index, message) {
@@ -316,6 +340,52 @@ var chat = {
         return Mustache.render(template, messages);
     },
 
+    getAllFormattedMessages: function (messages) {
+        $.each(messages, function (index, message) {
+            debugger;
+            message.creationTime = chat.getFixedMessageTime(message.creationTime);
+            message.cssClass = message.side === app.chat.side.sender ? 'kt-chat__message--right kt-bg-light-brand' : 'kt-bg-light-success';
+            message.isIn = message.side !== app.chat.side.sender;
+            message.shownUserName = message.side === app.chat.side.sender
+                ? app.session.user.userName
+                : chat.selectedUser.friendUserName;
+
+            var readStateClass = message.receiverReadState === app.chat.readState.read ? ' kt--font-info' : ' text-muted';
+            message.readStateCheck = message.side === app.chat.side.sender ? '<i class="read-state-check fa fa-check' + readStateClass + '" aria-hidden="true"></i>' : '';
+
+            if (message.message.startsWith('[image]')) {
+                var image = JSON.parse(message.message.substring('[image]'.length));
+                var imageUrl = abp.appPath + 'App/Chat/GetImage?id=' + message.id + '&contentType=' + image.contentType;
+                var uploadedImageMsg = '<a href="' + imageUrl + '" target="_blank"><img src="' + imageUrl + '" class="chat-image-preview"></a>';
+
+                message.formattedMessage = uploadedImageMsg;
+            } else if (message.message.startsWith('[file]')) {
+                var file = JSON.parse(message.message.substring('[file]'.length));
+                var fileUrl = abp.appPath + 'App/Chat/GetFile?id=' + message.id + '&contentType=' + file.contentType;
+                var uploadedFileMsg = '<a href="' + fileUrl + '" target="_blank" class="chat-file-preview"><i class="la la-file"></i> ' + file.name + ' <i class="la la-download pull-right"></i></a>';
+
+                message.formattedMessage = uploadedFileMsg;
+            } else if (message.message.startsWith('[link]')) {
+                var linkMessage = JSON.parse(message.message.substring('[file]'.length));
+
+                message.formattedMessage = '<a href="' + linkMessage.message + '" target="_blank" class="chat-link-message"><i class="fa fa-link"></i> ' + linkMessage.message + '</a>';
+            } else {
+                message.formattedMessage = Mustache.escape(message.message);
+            }
+        });
+
+        return messages;
+    },
+
+    renderAllMessages: function (messages) {
+        messages = chat.getAllFormattedMessages(messages);
+        console.log(messages);
+        var template = $('#UserCommentMessageTemplate').html();
+        Mustache.parse(template);
+
+        return Mustache.render(template, messages);
+    },
+
     scrollToBottom: function () {
         var scrollToVal = $('.kt-messenger-conversation .kt-messenger__messages').prop('scrollHeight') + 'px';
         $('.kt-messenger-conversation .kt-messenger__messages').slimScroll({ scrollTo: scrollToVal });
@@ -341,11 +411,11 @@ var chat = {
     },
 
     bindUiEvents: function () {
-        new KTOffcanvas('kt_quick_sidebar', {
-            baseClass: 'kt-quick-panel',
-            closeBy: 'kt_quick_sidebar_close',
-            toggleBy: 'kt_quick_sidebar_toggle'
-        })
+        //new KTOffcanvas('kt_quick_sidebar', {
+        //    baseClass: 'kt-quick-panel',
+        //    closeBy: 'kt_quick_sidebar_close',
+        //    toggleBy: 'kt_quick_sidebar_toggle'
+        //})
 
         $('#kt_quick_sidebar').on('click', '#kt_quick_sidebar_back', function () {
             chat.selectedUser = null;
@@ -360,6 +430,7 @@ var chat = {
         });
 
         $('#friendListFriends,#friendListBlockeds').on('click', '.kt-widget__item', function () {
+            debugger;
             var friendUserId = $(this).attr('data-friend-user-id');
             var friendTenantId = $(this).attr('data-friend-tenant-id');
             chat.selectFriend(friendUserId, friendTenantId);
@@ -377,7 +448,7 @@ var chat = {
         });
 
         $(window).on('resize', function () {
-            chat.initConversationScrollbar();
+        //    chat.initConversationScrollbar();
         });
 
         $('#SearchChatUserButton').click(function () {
@@ -402,6 +473,9 @@ var chat = {
             chat.sendMessage();
         });
 
+        $('#submitreply').click(function (e) {
+            chat.sendAllMessage();
+        });
         $('#ChatUserSearchUserName').on('keyup', function () {
             var userName = $(this).val();
             if (userName) {
@@ -422,12 +496,12 @@ var chat = {
                 return;
             }
 
-            $('body, #kt_quick_sidebar').removeClass('kt-quick-panel--on');
-            var quickSidebarOffCanvas = new KTOffcanvas('kt_quick_sidebar');
-            quickSidebarOffCanvas.hide();
-            chat.isOpen = false;
-            chat.adjustNotifyPosition();
-            chat.changeChatPanelIsOpenOnLocalStorage();
+            //$('body, #kt_quick_sidebar').removeClass('kt-quick-panel--on');
+            //var quickSidebarOffCanvas = new KTOffcanvas('kt_quick_sidebar');
+            //quickSidebarOffCanvas.hide();
+            //chat.isOpen = false;
+            //chat.adjustNotifyPosition();
+            //chat.changeChatPanelIsOpenOnLocalStorage();
         });
 
         $('form[name=\'chatMessageForm\']').validate({
@@ -454,6 +528,7 @@ var chat = {
     registerEvents: function () {
 
         abp.event.on('app.chat.messageReceived', function (message) {
+            debugger;
             var user = chat.getFriendOrNull(message.targetUserId, message.targetTenantId);
 
             if (user) {
@@ -498,17 +573,28 @@ var chat = {
                 chat.scrollToBottom();
             }
         });
-
-        abp.event.on('app.chat.friendshipRequestReceived', function (data, isOwnRequest) {
-            if (!isOwnRequest) {
-                abp.notify.info(abp.utils.formatString(app.localize('UserSendYouAFriendshipRequest'), data.friendUserName));
-            }
-
-            if (!_.where(chat.friends, { userId: data.friendUserId, tenantId: data.friendTenantId }).length) {
-                chat.friends.push(data);
-                chat.renderFriendLists(chat.friends);
-            }
+        abp.event.on('app.chat.messageAllReceived', function (message) {
+            debugger
+            user.messages = user.messages || [];
+            user.messages.push(message);
+            chat.friends = message.assignees;
+            if (rev.findIndex(x => x.id === abp.session.userId) != -1 || full.record.project.creatorUserId == abp.session.userId) {
+            
+            var renderedMessage = chat.renderAllMessages(message);
+            $('#UserCommentMessages').append(renderedMessage);
+            $(".timeago").timeago();
+           }
         });
+        //abp.event.on('app.chat.friendshipRequestReceived', function (data, isOwnRequest) {
+        //    if (!isOwnRequest) {
+        //        abp.notify.info(abp.utils.formatString(app.localize('UserSendYouAFriendshipRequest'), data.friendUserName));
+        //    }
+
+        //    if (!_.where(chat.friends, { userId: data.friendUserId, tenantId: data.friendTenantId }).length) {
+        //        chat.friends.push(data);
+        //        chat.renderFriendLists(chat.friends);
+        //    }
+        //});
 
         abp.event.on('app.chat.userConnectionStateChanged', function (data) {
             chat.user.setFriendOnlineStatus(data.friend.userId, data.friend.tenantId, data.isConnected);
@@ -574,7 +660,7 @@ var chat = {
         userNameFilter: '',
 
         getShownUserName: function (tenanycName, userName) {
-            return (tenanycName ? tenanycName : '.') + '\\' + userName;
+            return userName; //(tenanycName ? tenanycName : '.') + '\\' + 
         },
 
         block: function (user) {
@@ -651,6 +737,7 @@ var chat = {
         },
 
         loadMessages: function (user, callback) {
+            debugger;
             chat.user.loadingPreviousUserMessages = true;
 
             var minMessageId = null;
@@ -687,6 +774,31 @@ var chat = {
                 }
             });
         },
+
+        loadAllMessages: function (user,callback) {
+            debugger;
+
+            //var minMessageId = null;
+            //if (user.messages && user.messages.length) {
+            //    minMessageId = _.min(user.messages, function (message) { return message.id; }).id;
+            //}
+            _applicationCommentsesService.getAllComments({
+                MasterRecordId: $("#MasterRecordId").val(),
+                ModuleId:$("#ModuleId").val()
+            }).done(function (result) {
+                var renderedMessages = chat.renderAllMessages(result);
+                $('#UserCommentMessages').html(renderedMessages);
+
+                $(".timeago").timeago();
+
+
+                //if (callback) {
+                //    callback();
+                //}
+            
+            });
+        },
+
 
         openSearchModal: function (tenantId) {
             var lookupModal = app.modals.LookupModal.create({
@@ -740,11 +852,11 @@ var chat = {
 
             user.isOnline = isOnline;
 
-            var statusClass = 'kt-badge kt-badge--dot kt-badge--' + (isOnline ? 'online' : 'offline');
+            var statusClass = 'd-table-cell align-middle status-sm status' + (isOnline ? 'status-success' : '');
 
             var $userItems = $('#friendListFriends div.kt-widget__item[data-friend-tenant-id="' + (tenantId ? tenantId : '') + '"][data-friend-user-id="' + userId + '"]');
             if ($userItems) {
-                $($userItems[0]).find('.kt-badge--dot').attr('class', statusClass);
+                $($userItems[0]).find('.status').attr('class', statusClass);
             }
 
             if (chat.selectedUser &&
@@ -757,7 +869,7 @@ var chat = {
 
         setSelectedUserOnlineStatus: function (isOnline) {
             if (chat.selectedUser) {
-                var statusClass = 'kt-badge kt-badge--dot kt-badge--' + (isOnline ? 'online' : 'offline');
+                var statusClass = 'd-table-cell align-middle status-sm status' + (isOnline ? 'status-success' : '');
                 $('#selectedChatUserStatus span:eq(0)').attr('class', statusClass);
                 $('#selectedChatUserStatus small:eq(0)').text(app.localize(isOnline ? 'Online' : 'Offline'));
             }
@@ -769,6 +881,9 @@ chat.init();
 
 (function ($) {
     $(function () {
+       // CKEDITOR.instances.ChatMessage.destory();
+        CKEDITOR.instances["ChatMessage"].destroy();
+
         // Change this to the location of your server-side upload handler:
         var url = abp.appPath + 'App/Chat/UploadFile';
 

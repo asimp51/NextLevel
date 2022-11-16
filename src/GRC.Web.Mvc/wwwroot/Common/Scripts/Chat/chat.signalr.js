@@ -132,6 +132,9 @@
         connection.on('getChatMessage', function (message) {
             abp.event.trigger('app.chat.messageReceived', message);
         });
+        connection.on('getAllChatMessage', function (message) {
+            abp.event.trigger('app.chat.messageAllReceived', message);
+        });
 
         connection.on('getAllFriends', function (friends) {
             abp.event.trigger('abp.chat.friendListChanged', friends);
@@ -180,6 +183,22 @@
         }
 
         chatHub.invoke('sendMessage', messageData).then(function (result) {
+            if (result) {
+                abp.notify.warn(result);
+            }
+
+            callback && callback();
+        });
+    };
+
+    app.chat.sendAllMessage = function (messageData, callback) {
+        if (chatHub.connection.connectionState !== signalR.HubConnectionState.Connected) {
+            callback && callback();
+            abp.notify.warn(app.localize('ChatIsNotConnectedWarning'));
+            return;
+        }
+
+        chatHub.invoke('sendAllMessage', messageData).then(function (result) {
             if (result) {
                 abp.notify.warn(result);
             }

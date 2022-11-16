@@ -10,6 +10,8 @@ using Abp.UI;
 using Castle.Core.Logging;
 using Castle.Windsor;
 using GRC.Chat;
+using GRC.Common;
+using GRC.Common.Dtos;
 
 namespace GRC.Web.Chat.SignalR
 {
@@ -18,6 +20,8 @@ namespace GRC.Web.Chat.SignalR
         private readonly IChatMessageManager _chatMessageManager;
         private readonly ILocalizationManager _localizationManager;
         private readonly IWindsorContainer _windsorContainer;
+        private readonly IApplicationCommentsesAppService _applicationCommentsesAppService;
+
         private bool _isCallByRelease;
         private IAbpSession ChatAbpSession { get; }
 
@@ -29,12 +33,13 @@ namespace GRC.Web.Chat.SignalR
             ILocalizationManager localizationManager,
             IWindsorContainer windsorContainer,
             IOnlineClientManager<ChatChannel> onlineClientManager,
+            IApplicationCommentsesAppService applicationCommentsesAppService,
             IClientInfoProvider clientInfoProvider) : base(onlineClientManager, clientInfoProvider)
         {
             _chatMessageManager = chatMessageManager;
             _localizationManager = localizationManager;
             _windsorContainer = windsorContainer;
-
+            _applicationCommentsesAppService = applicationCommentsesAppService;
             Logger = NullLogger.Instance;
             ChatAbpSession = NullAbpSession.Instance;
         }
@@ -65,6 +70,32 @@ namespace GRC.Web.Chat.SignalR
                 return _localizationManager.GetSource("AbpWeb").GetString("InternalServerError");
             }
         }
+
+
+        public async Task<string> SendAllMessage(CreateOrEditApplicationCommentsDto input)
+        {
+          
+            try
+            {
+               
+                    await _applicationCommentsesAppService.CreateOrEdit(input);
+                    return string.Empty;
+                
+            }
+            catch (UserFriendlyException ex)
+            {
+                //Logger.Warn("Could not send chat message to user: " + receiver);
+                Logger.Warn(ex.ToString(), ex);
+                return ex.Message;
+            }
+            catch (Exception ex)
+            {
+               // Logger.Warn("Could not send chat message to user: " + receiver);
+                Logger.Warn(ex.ToString(), ex);
+                return _localizationManager.GetSource("AbpWeb").GetString("InternalServerError");
+            }
+        }
+
 
         public void Register()
         {

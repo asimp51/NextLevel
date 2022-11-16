@@ -58,7 +58,7 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.AppComments
                  
 
             }
-            var UserComment =await _applicationCommentsesAppService.GetAllComments(MasterRecordId, ModuleId);
+            //var UserComment =await _applicationCommentsesAppService.GetAllComments(MasterRecordId, ModuleId);
             ViewBag.MasterRecordId = MasterRecordId;
             ViewBag.ModuleId = ModuleId;
 

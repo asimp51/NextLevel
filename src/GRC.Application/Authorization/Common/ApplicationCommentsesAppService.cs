@@ -21,6 +21,12 @@ using System.IO;
 using Microsoft.Extensions.Hosting;
 using GRC.Authorization.Users.Dto;
 using Abp.Domain.Uow;
+using GRC.Chat;
+using Abp.RealTime;
+using Abp.MultiTenancy;
+using GRC.Friendships.Cache;
+using GRC.WorkManagement;
+using Abp;
 
 namespace GRC.Common
 {
@@ -30,17 +36,26 @@ namespace GRC.Common
         private readonly IApplicationCommentsesExcelExporter _applicationCommentsesExcelExporter;
         private readonly IRepository<User, long> _lookup_userRepository;
         private readonly IUnitOfWorkManager _unitOfWorkManager;
-
+        private readonly IChatCommunicator _chatCommunicator;
+        private readonly IOnlineClientManager<ChatChannel> _onlineClientManager;
+        private readonly UserManager _userManager;
+        private readonly ITenantCache _tenantCache;
+        private readonly IUserFriendsCache _userFriendsCache;
+        private readonly IUserEmailer _userEmailer;
         private readonly IHostEnvironment _env;
+        private readonly IRepository<ProjectAssignee> _projectAssigneeRepository;
 
-        public ApplicationCommentsesAppService(IUnitOfWorkManager unitOfWorkManager,IHostEnvironment env, IRepository<ApplicationComments> applicationCommentsRepository, IApplicationCommentsesExcelExporter applicationCommentsesExcelExporter, IRepository<User, long> lookup_userRepository)
+        public ApplicationCommentsesAppService(IRepository<ProjectAssignee> projectAssigneeRepository,IUserEmailer userEmailer,UserManager _userManager,IOnlineClientManager<ChatChannel> onlineClientManager,IChatCommunicator chatCommunicator ,IUnitOfWorkManager unitOfWorkManager,IHostEnvironment env, IRepository<ApplicationComments> applicationCommentsRepository, IApplicationCommentsesExcelExporter applicationCommentsesExcelExporter, IRepository<User, long> lookup_userRepository)
         {
             _applicationCommentsRepository = applicationCommentsRepository;
             _applicationCommentsesExcelExporter = applicationCommentsesExcelExporter;
             _lookup_userRepository = lookup_userRepository;
             _unitOfWorkManager = unitOfWorkManager;
             _env = env;
-
+            _chatCommunicator = chatCommunicator;
+            _onlineClientManager = onlineClientManager;
+            _userEmailer = userEmailer;
+            _projectAssigneeRepository = projectAssigneeRepository;
         }
 
         public async Task<PagedResultDto<GetApplicationCommentsForViewDto>> GetAll(GetAllApplicationCommentsesInput input)
@@ -49,7 +64,7 @@ namespace GRC.Common
             var filteredApplicationCommentses = _applicationCommentsRepository.GetAll()
                         .Include(e => e.UserFk)
                         .Include(e => e.TargetUserFk)
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Comment.Contains(input.Filter) || e.ModuleName.Contains(input.Filter) || e.FilePath.Contains(input.Filter) || e.Latitude.Contains(input.Filter) || e.Longitude.Contains(input.Filter) || e.Coordinates.Contains(input.Filter))
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Comment.Contains(input.Filter) || e.ModuleName.Contains(input.Filter) ||  e.Latitude.Contains(input.Filter) || e.Longitude.Contains(input.Filter) || e.Coordinates.Contains(input.Filter))
                         .WhereIf(!string.IsNullOrWhiteSpace(input.CommentFilter), e => e.Comment == input.CommentFilter)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.LatitudeFilter), e => e.Latitude == input.LatitudeFilter)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.LongitudeFilter), e => e.Longitude == input.LongitudeFilter)
@@ -80,7 +95,6 @@ namespace GRC.Common
                                                 MasterRecordId = o.MasterRecordId,
                                                 ModuleName = o.ModuleName,
                                                 ModuleId = o.ModuleId,
-                                                FilePath = o.FilePath,
                                                 ParentId = o.ParentId,
                                                 Latitude = o.Latitude,
                                                 Longitude = o.Longitude,
@@ -171,6 +185,44 @@ namespace GRC.Common
 
                 unitOfWork.Complete();
             }
+            if(input.ModuleId==(int)GRC.Status.ModuleStatusNames.ChatModuleName.Project)
+            {
+                var sharedMessageId = Guid.NewGuid();
+                var pAssignees = _projectAssigneeRepository.GetAllIncluding(x => x.ProjectId == input.Id).Where(x=>x.UserId!=AbpSession.UserId);
+                foreach (var itm in pAssignees)
+                {
+                    var receiver = new UserIdentifier(itm.TenantId, itm.UserId.Value);
+                    var sernder = new UserIdentifier(AbpSession.TenantId, AbpSession.UserId.Value);
+
+                    var clients = _onlineClientManager.GetAllByUserId(receiver);
+                    if (clients.Any())
+                    {
+                        await _chatCommunicator.SendMessageToAll(
+                _onlineClientManager.GetAllByUserId(sernder),
+                applicationComments
+                );
+                       // await _chatCommunicator.SendMessageToAll(clients, applicationComments);
+                    }
+                }
+            }
+            //var clients = _onlineClientManager.GetAllByUserId(receiverIdentifier);
+            //if (clients.Any())
+            //{
+            //    await _chatCommunicator.SendMessageToClient(clients, sentMessage);
+            //}
+            //else if (GetUnreadMessageCount(senderIdentifier, receiverIdentifier) == 1)
+            //{
+            //    var senderTenancyName = senderIdentifier.TenantId.HasValue ?
+            //        _tenantCache.Get(senderIdentifier.TenantId.Value).TenancyName :
+            //        null;
+
+            //    await _userEmailer.TryToSendChatMessageMail(
+            //          _userManager.GetUser(receiverIdentifier),
+            //          _userManager.GetUser(senderIdentifier).UserName,
+            //          senderTenancyName,
+            //          sentMessage
+            //      );
+            //}
         }
 
         protected virtual async Task Update(CreateOrEditApplicationCommentsDto input)
@@ -190,7 +242,7 @@ namespace GRC.Common
             var filteredApplicationCommentses = _applicationCommentsRepository.GetAll()
                         .Include(e => e.UserFk)
                         .Include(e => e.TargetUserFk)
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Comment.Contains(input.Filter) || e.ModuleName.Contains(input.Filter) || e.FilePath.Contains(input.Filter) || e.Latitude.Contains(input.Filter) || e.Longitude.Contains(input.Filter) || e.Coordinates.Contains(input.Filter))
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Comment.Contains(input.Filter) || e.ModuleName.Contains(input.Filter)  || e.Latitude.Contains(input.Filter) || e.Longitude.Contains(input.Filter) || e.Coordinates.Contains(input.Filter))
                         .WhereIf(!string.IsNullOrWhiteSpace(input.CommentFilter), e => e.Comment == input.CommentFilter)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.LatitudeFilter), e => e.Latitude == input.LatitudeFilter)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.LongitudeFilter), e => e.Longitude == input.LongitudeFilter)
@@ -217,7 +269,6 @@ namespace GRC.Common
                                  MasterRecordId = o.MasterRecordId,
                                  ModuleName = o.ModuleName,
                                  ModuleId = o.ModuleId,
-                                 FilePath = o.FilePath,
                                  ParentId = o.ParentId,
                                  Latitude = o.Latitude,
                                  Longitude = o.Longitude,
@@ -261,9 +312,9 @@ namespace GRC.Common
                                        Id = o.Id,
                                        ParentId = o.ParentId,
                                        Coordinates = o.Coordinates,
-                                       FilePath = Path.Combine(_env.ContentRootPath + o.FilePath),
-                                       FileName = Path.GetFileName(Path.Combine(_env.ContentRootPath + o.FilePath)),
-                                       FileExt = Path.GetExtension(Path.Combine(_env.ContentRootPath + o.FilePath)),
+                                       //FilePath = Path.Combine(_env.ContentRootPath + o.FilePath),
+                                       //FileName = Path.GetFileName(Path.Combine(_env.ContentRootPath + o.FilePath)),
+                                       //FileExt = Path.GetExtension(Path.Combine(_env.ContentRootPath + o.FilePath)),
                                        Latitude = o.Latitude,
                                        Longitude = o.Longitude,
                                        CreationTime = o.CreationTime,

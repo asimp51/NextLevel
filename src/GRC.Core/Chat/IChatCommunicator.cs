@@ -2,6 +2,7 @@
 using System.Threading.Tasks;
 using Abp;
 using Abp.RealTime;
+using GRC.Common;
 using GRC.Friendships;
 
 namespace GRC.Chat
@@ -9,6 +10,7 @@ namespace GRC.Chat
     public interface IChatCommunicator
     {
         Task SendMessageToClient(IReadOnlyList<IOnlineClient> clients, ChatMessage message);
+        Task SendMessageToAll(IReadOnlyList<IOnlineClient> clients, ApplicationComments message);
 
         Task SendFriendshipRequestToClient(IReadOnlyList<IOnlineClient> clients, Friendship friend, bool isOwnRequest, bool isFriendOnline);
 

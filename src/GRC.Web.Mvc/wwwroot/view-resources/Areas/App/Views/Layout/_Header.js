@@ -227,14 +227,14 @@
 
         // Chat
         abp.event.on('app.chat.unreadMessageCountChanged', function (messageCount) {
-            $('#chatIconUnRead .unread-notification-count').text(messageCount);
+            $('#chatIconUnRead').text(messageCount);
 
             if (messageCount) {
-                $('#chatIconUnRead').removeClass('d-none');
-                $('#chatIcon').addClass('d-none');
+                $('#chatIconUnRead').show();
+              //  $('#chatIcon').addClass('d-none');
             } else {
-                $('#chatIconUnRead').addClass('d-none');
-                $('#chatIcon').removeClass('d-none');
+                $('#chatIconUnRead').hide();
+               // $('#chatIcon').removeClass('d-none');
             }
         });
 

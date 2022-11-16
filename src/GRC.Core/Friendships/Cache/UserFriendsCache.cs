@@ -8,6 +8,7 @@ using Abp.Domain.Uow;
 using Abp.MultiTenancy;
 using Abp.Threading;
 using GRC.Authorization.Users;
+using GRC.MultiTenancy;
 
 namespace GRC.Friendships.Cache
 {
@@ -19,6 +20,8 @@ namespace GRC.Friendships.Cache
         private readonly ITenantCache _tenantCache;
         private readonly UserManager _userManager;
         private readonly IUnitOfWorkManager _unitOfWorkManager;
+        private readonly IRepository<User,long> _userRepository;
+        private readonly TenantManager _tenantManager;
 
         private readonly object _syncObj = new object();
 
@@ -28,13 +31,17 @@ namespace GRC.Friendships.Cache
             IRepository<ChatMessage, long> chatMessageRepository,
             ITenantCache tenantCache,
             UserManager userManager,
-            IUnitOfWorkManager unitOfWorkManager)
+            TenantManager tenantManager,
+            IRepository<User, long> userRepository,
+        IUnitOfWorkManager unitOfWorkManager)
         {
             _cacheManager = cacheManager;
             _friendshipRepository = friendshipRepository;
             _chatMessageRepository = chatMessageRepository;
             _tenantCache = tenantCache;
             _userManager = userManager;
+            _tenantManager = tenantManager;
+            _userRepository = userRepository;
             _unitOfWorkManager = unitOfWorkManager;
         }
 
@@ -175,21 +182,21 @@ namespace GRC.Friendships.Cache
 
             using (_unitOfWorkManager.Current.SetTenantId(userIdentifier.TenantId))
             {
-                var friendCacheItems = _friendshipRepository.GetAll()
-                    .Where(friendship => friendship.UserId == userIdentifier.UserId)
+                var friendCacheItems = _userRepository.GetAll()
+                   .Where(friendship => friendship.Id != userIdentifier.UserId)
                     .Select(friendship => new FriendCacheItem
                     {
-                        FriendUserId = friendship.FriendUserId,
-                        FriendTenantId = friendship.FriendTenantId,
-                        State = friendship.State,
-                        FriendUserName = friendship.FriendUserName,
-                        FriendTenancyName = friendship.FriendTenancyName,
-                        FriendProfilePictureId = friendship.FriendProfilePictureId,
+                        FriendUserId = friendship.Id,
+                        FriendTenantId = friendship.TenantId,
+                        State = FriendshipState.Accepted,
+                        FriendUserName = friendship.UserName,
+                        FriendTenancyName = _tenantManager.GetByIdAsync(friendship.TenantId.Value).Result.TenancyName,
+                        FriendProfilePictureId = friendship.ProfilePictureId,
                         UnreadMessageCount = _chatMessageRepository.GetAll().Count(cm => cm.ReadState == ChatMessageReadState.Unread &&
                                                                cm.UserId == userIdentifier.UserId &&
                                                                cm.TenantId == userIdentifier.TenantId &&
-                                                               cm.TargetUserId == friendship.FriendUserId &&
-                                                               cm.TargetTenantId == friendship.FriendTenantId &&
+                                                               cm.TargetUserId == friendship.Id &&
+                                                               cm.TargetTenantId == friendship.TenantId &&
                                                                cm.Side == ChatSide.Receiver)
                     }).ToList();
 

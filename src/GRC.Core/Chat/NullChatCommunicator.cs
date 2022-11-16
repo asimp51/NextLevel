@@ -2,6 +2,7 @@
 using System.Threading.Tasks;
 using Abp;
 using Abp.RealTime;
+using GRC.Common;
 using GRC.Friendships;
 
 namespace GRC.Chat
@@ -9,6 +10,11 @@ namespace GRC.Chat
     public class NullChatCommunicator : IChatCommunicator
     {
         public async Task SendMessageToClient(IReadOnlyList<IOnlineClient> clients, ChatMessage message)
+        {
+            await Task.CompletedTask;
+        }
+
+        public async Task SendMessageToAll(IReadOnlyList<IOnlineClient> clients, ApplicationComments message)
         {
             await Task.CompletedTask;
         }

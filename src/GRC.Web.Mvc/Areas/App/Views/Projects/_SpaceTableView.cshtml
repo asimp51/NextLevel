@@ -145,21 +145,21 @@ else if (action == 2)
                         <div class="dd3-content">
                             @if (itm.Project.Type == 2)
                             {
-                                <a href="#" id="@itm.Project.Id"><span class="@itm.Project.Icon text-success"></span> @itm.Project.Name</a>
+                                <a href="#" id="@itm.Project.Id" style="color:black"><span class="@itm.Project.Icon text-success"></span> @itm.Project.Name</a>
                             }
                             else if (itm.Project.Type == 3)
                             {
-                                <a href="#" id="@itm.Project.Id"><span class="@itm.Project.Icon text-warning"></span> @itm.Project.Name</a>
+                                <a href="#" id="@itm.Project.Id" style="color:black"><span class="@itm.Project.Icon text-warning"></span> @itm.Project.Name</a>
 
                             }
                             else if (itm.Project.Type == 4)
                             {
-                                <a href="#" id="@itm.Project.Id"><span class="@itm.Project.Icon text-info"></span> @itm.Project.Name</a>
+                                <a href="#" id="@itm.Project.Id" style="color:black"><span class="@itm.Project.Icon text-info"></span> @itm.Project.Name</a>
 
                             }
                             else
                             {
-                                <a href="#" id="@itm.Project.Id"><span class="@itm.Project.Icon text-danger"></span> @itm.Project.Name</a>
+                                <a href="#" id="@itm.Project.Id" style="color:black"><span class="@itm.Project.Icon text-danger"></span> @itm.Project.Name</a>
 
                             }
                             @*<em class="pull-right badge badge-secondary">
@@ -201,16 +201,13 @@ else if (action == 2)
                                         <i class="fal fa-ellipsis-v"></i>
                                     </button>
                                     <div class="dropdown-menu dropdown-menu-animated dropdown-menu-right">
-                                        <button class="dropdown-item" data-action="panel-collapse">
-                                            Collapse
+                                        <button class="dropdown-item tblData"  id="@itm.Project.Id">
+                                            @L("Edit")
                                         </button>
-                                        <button class="dropdown-item" data-action="panel-fullscreen">
-                                            Fullscreen
+                                        <button class="dropdown-item delete"  id="@itm.Project.Id">
+                                            @L("Delete")
                                         </button>
-                                        <div class="dropdown-divider m-0"></div>
-                                        <button class="dropdown-item" data-action="panel-close">
-                                            Close
-                                        </button>
+                                        
                                     </div>
                                 </div>
 

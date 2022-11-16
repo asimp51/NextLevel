@@ -10,6 +10,8 @@ using GRC.Chat;
 using GRC.Chat.Dto;
 using GRC.Friendships;
 using GRC.Friendships.Dto;
+using GRC.Common.Dtos;
+using GRC.Common;
 
 namespace GRC.Web.Chat.SignalR
 {
@@ -44,6 +46,20 @@ namespace GRC.Web.Chat.SignalR
                 }
 
                 await signalRClient.SendAsync("getChatMessage", _objectMapper.Map<ChatMessageDto>(message));
+            }
+        }
+
+        public async Task SendMessageToAll(IReadOnlyList<IOnlineClient> clients, ApplicationComments message)
+        {
+            foreach (var client in clients)
+            {
+                var signalRClient = GetSignalRClientOrNull(client);
+                if (signalRClient == null)
+                {
+                    return;
+                }
+
+                await signalRClient.SendAsync("getAllChatMessage", _objectMapper.Map<ApplicationCommentsDto>(message));
             }
         }
 

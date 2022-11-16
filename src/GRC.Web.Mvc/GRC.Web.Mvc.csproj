@@ -337,6 +337,7 @@
     <Content Include="Areas\App\Views\Common\Modals\_ModalFooterWithSaveAndCancel.cshtml" />
     <Content Include="Areas\App\Views\Common\Modals\_ModalFooterWithSaveAndCancelAndView.cshtml" />
     <Content Include="Areas\App\Views\Common\Modals\_ModalFooterWithSaveAndReset.cshtml" />
+    <Content Include="Areas\App\Views\Common\Modals\_ModalHeaderProject.cshtml" />
     <Content Include="Areas\App\Views\Common\Modals\_ModalHeader.cshtml" />
     <Content Include="Areas\App\Views\Common\Modals\_ModalHeader1.cshtml" />
     <Content Include="Areas\App\Views\Common\Modals\_PermissionTreeModal.cshtml" />
