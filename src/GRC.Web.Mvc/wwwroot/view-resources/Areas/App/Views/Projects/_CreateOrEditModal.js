@@ -195,27 +195,27 @@
                 _createOrEditModalI.open();
 
             });
-            $(document).on('click', '.Myreply', function (e) {
-                e.preventDefault();
-                e.stopImmediatePropagation();
+            //$(document).on('click', '.Myreply', function (e) {
+            //    e.preventDefault();
+            //    e.stopImmediatePropagation();
 
-                debugger;
-                _applicationCommentsesService.createOrEdit({
-                    comment: CKEDITOR.instances.comment.getData(),
-                    masterRecordId: $("#MasterRecordId").val(),
-                    moduleId: 2,
+            //    debugger;
+            //    _applicationCommentsesService.createOrEdit({
+            //        comment: CKEDITOR.instances.comment.getData(),
+            //        masterRecordId: $("#MasterRecordId").val(),
+            //        moduleId: 2,
 
-                }).done(function (data) {
+            //    }).done(function (data) {
                     
-                    //abp.event.trigger('app.UpdateCommentVC', {
-                    //    MasterRecordId: $("#MasterRecordId").val(),
-                    //    ModuleId: 2
+            //        //abp.event.trigger('app.UpdateCommentVC', {
+            //        //    MasterRecordId: $("#MasterRecordId").val(),
+            //        //    ModuleId: 2
 
-                    //});
-                })
-            });
+            //        //});
+            //    })
+            //});
            
-            var url = abp.appPath + 'App/ApplicationCommentses/UploadFile?MasterRecordId=' + $("#RId").val()+'&ModuleId=4';
+            var url = abp.appPath + 'App/ApplicationCommentses/UploadFile';
 
             //image upload
             $('#commentImageUpload').fileupload({
@@ -223,14 +223,15 @@
                 dataType: 'json',
                 maxFileSize: 999000,
                 dropZone: null,
-                formData: function () {
-                    let Form = new FormData();
-                    Form.append("MasterRecordId", $("#MasterRecordId").val());
-                    Form.append("ModuleId", 4);
-                    return Form;
+                formData: {
+                    masterRecordId: $("#RId").val(),
+                    moduleId: $("#MId").val(),
+                    comment: '[image]'
                 },
                 done: function (e, response) {
                   //  var jsonResult = response.result;
+                    debugger;
+                    chat.sendAllMessage();
 
                     //$('#CommentMessage').val('[image]{"id":"' + jsonResult.result.id + '", "name":"' + jsonResult.result.name + '", "contentType":"' + jsonResult.result.contentType + '"}');
                     //_applicationCommentsesService.createOrEdit({
@@ -266,16 +267,16 @@
                 dataType: 'json',
                 maxFileSize: 999000,
                 dropZone: null,
-                //formData: function () {
-                //    debugger;
-                //    let Form = new FormData();
-                //    Form.append("MasterRecordId", $("#MasterRecordId").val());
-                //    Form.append("ModuleId", 4);
-                //    return Form;
-                //},
+                formData: {
+                    masterRecordId: $("#RId").val(),
+                    moduleId: $("#MId").val(),
+                    comment: '[file]'
+                },
+
                 done: function (e, response) {
                     //var jsonResult = response.result;
-
+                    debugger;
+                    chat.sendAllMessage();
                     //$('#CommentMessage').val('[file]{"id":"' + jsonResult.result.id + '", "name":"' + jsonResult.result.name + '", "contentType":"' + jsonResult.result.contentType + '"}');
                     //_applicationCommentsesService.createOrEdit({
                     //    comment: $('#CommentMessage').val(),

@@ -12,8 +12,15 @@ namespace GRC.Common.Dtos
 
 		public string ModuleName { get; set; }
 
+		public byte[] Bytes { get; set; }
+
+		public string ContentType { get; set; }
+
+		public string FileExtension { get; set; }
+
 		public string FileName { get; set; }
-		public string FileExt { get; set; }
+
+		public long FileSize { get; set; }
 
 		public int ModuleId { get; set; }
 

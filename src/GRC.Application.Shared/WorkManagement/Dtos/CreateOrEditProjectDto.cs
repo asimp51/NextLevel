@@ -18,6 +18,7 @@ namespace GRC.WorkManagement.Dtos
 		public int? AccessType { get; set; }
         public int? SerialNo { get; set; }
         public int? Status { get; set; }
+        public int? Priority { get; set; }
 
         public int? Type { get; set; }
 

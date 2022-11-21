@@ -374,74 +374,88 @@
                 }
                 else if (Model.Project.Type == 4)
                 {
-                    <div id="Pname">
+        <div id="Pname">
 
-                        <div class="form-group">
-                            <label for="Project_Startdate">@L("Date")*</label>
-                            <input class="form-control m-input date-picker" id="Project_Date" type="text" required name="date" value="@(Model.Project.Startdate - Model.Project.Enddate)" />
+            <div class="form-group">
+                <div class="row">
+                    <div class="col-md-4">
+                        <label for="Project_Startdate">@L("Date")*</label>
+                        <input class="form-control m-input date-picker" id="Project_Date" type="text" required name="date" value="@(Model.Project.Startdate - Model.Project.Enddate)" />
 
-                            <input id="Project_Startdate" type="hidden" name="startdate" value="@Model.Project.Startdate" />
-                            <input id="Project_Enddate" type="hidden" name="enddate" value="@Model.Project.Enddate" />
+                        <input id="Project_Startdate" type="hidden" name="startdate" value="@Model.Project.Startdate" />
+                        <input id="Project_Enddate" type="hidden" name="enddate" value="@Model.Project.Enddate" />
+                    </div>
+                    <div class="col-md-4">
+                        <label for="Project_Color">@L("Status")</label>
+                        @Html.DropDownList("status", new SelectList(Model.Statuses, "Id", "DisplayName", (Model.IsEditMode ? Model.Project.Status.ToString() : "")), new { @class = "form-control status-input", @required = "required" })
+                    </div>
+                    <div class="col-md-4">
+                        <label for="Project_Color">@L("Priority")</label>
+                        @Html.DropDownList("priority", new SelectList(Model.Priorities, "Id", "DisplayName", (Model.IsEditMode ? Model.Project.Priority.ToString() : "")), new { @class = "form-control priority-input", @required = "required" })
+                    </div>
+
+                </div>
+                
+
+            </div>
+            
+            <div class="form-group" id="memberDiv">
+                <label for="Project_Color">@L("Assignee")</label>
+                @Html.DropDownList("AssigneesId[]", new MultiSelectList(Model.ProjectUserList, "Id", "FullName", Model.SelectedAssigneesId, "Department"), @L("SelectAUser"), new { @class = "form-control", @multiple = "multiple", id = "AssigneesId" })
+            </div>
+            <input id="Project_Icon" value="fas fa-tasks" type="hidden" name="icon" />
+            <input id="Project_AccessType" value="1" type="hidden" name="accessType" />
+
+            @if (Model.IsEditMode)
+            {
+                <ul class="nav nav-pills" role="tablist">
+                    <li class="nav-item">
+                        <a class="nav-link active" id="comments" data-toggle="tab" href="#js_pill_border_icon-25"><i class="fal fa fa-indent mr-1"></i>@L("Comments")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="commnetscounts"></span></a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" id="subtask" data-toggle="tab" href="#js_pill_border_icon-35"><i class="fal fa fa-indent mr-1"></i>@L("SubTasks")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="taskscounts"></span></a>
+                    </li>
+
+                    <li class="nav-item"><a class="nav-link" id="history" data-toggle="tab" href="#js_pill_border_icon-26"><i class="fal fa-history mr-1"></i>@L("History")</a></li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-toggle="tab" id="KR" href="#js_pill_border_icon-36"><i class="fal fa-th-list mr-1"></i>@L("Files")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="taskscounts"></span></a>
+                    </li>
+                </ul>
+                <div class="tab-content py-3">
+                    <div class="tab-pane fade" id="js_pill_border_icon-36" role="tabpanel">
+                        <div id="fileManagement">
+                            @*@await Component.InvokeAsync(typeof(KeyResultsViewComponent), new { MasterRecordId = @MasterRecordId })*@
 
                         </div>
-
-                        <div class="form-group" id="memberDiv">
-                            <label for="Project_Color">@L("Assignee")</label>
-                            @Html.DropDownList("AssigneesId[]", new MultiSelectList(Model.ProjectUserList, "Id", "FullName", Model.SelectedAssigneesId, "Department"), @L("SelectAUser"), new { @class = "form-control", @multiple = "multiple", id = "AssigneesId" })
-                        </div>
-                        <input id="Project_Icon" value="fas fa-tasks" type="hidden" name="icon" />
-                        <input id="Project_AccessType" value="1" type="hidden" name="accessType" />
-
-                        @if (Model.IsEditMode)
-                        {
-                            <ul class="nav nav-pills" role="tablist">
-                                <li class="nav-item">
-                                    <a class="nav-link active" id="comments" data-toggle="tab" href="#js_pill_border_icon-25"><i class="fal fa fa-indent mr-1"></i>@L("Comments")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="commnetscounts"></span></a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="nav-link" id="subtask" data-toggle="tab" href="#js_pill_border_icon-35"><i class="fal fa fa-indent mr-1"></i>@L("SubTasks")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="commnetscounts"></span></a>
-                                </li>
-
-                                <li class="nav-item"><a class="nav-link" id="history" data-toggle="tab" href="#js_pill_border_icon-26"><i class="fal fa-history mr-1"></i>@L("History")</a></li>
-                                <li class="nav-item">
-                                    <a class="nav-link" data-toggle="tab" id="KR" href="#js_pill_border_icon-36"><i class="fal fa-th-list mr-1"></i>@L("Files")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="taskscounts"></span></a>
-                                </li>
-                            </ul>
-                            <div class="tab-content py-3">
-                                <div class="tab-pane fade" id="js_pill_border_icon-36" role="tabpanel">
-                                    <div id="fileManagement">
-                                        @*@await Component.InvokeAsync(typeof(KeyResultsViewComponent), new { MasterRecordId = @MasterRecordId })*@
-
-                                    </div>
-
-                                </div>
-                                <div class="tab-pane fade" id="js_pill_border_icon-35" role="tabpanel">
-                                    <div id="panel-2" class="panel panel-sortable" data-panel-fullscreen="false" role="widget">
-
-
-                                        @*@await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = @MasterRecordId, ModuleId = GRC.Status.ModuleStatusNames.ChatModuleName.Objective })*@
-
-
-                                    </div>
-                                </div>
-                                <div class="tab-pane fade active show" id="js_pill_border_icon-25" role="tabpanel">
-                                    <div id="panel-2" class="panel panel-sortable" data-panel-fullscreen="false" role="widget">
-
-                                        <div class="panel-container show" role="content" id="chatpanel">
-
-                                            @await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = Model.Project.Id, ModuleId = GRC.Status.ModuleStatusNames.ChatModuleName.Project })
-
-
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="tab-pane fade" id="js_pill_border_icon-26" role="tabpanel">
-                                    @*@await Component.InvokeAsync(typeof(ObjectiveHistoryViewComponent), new { EntityId = "3" })*@
-                                </div>
-                            </div>
-                        }
 
                     </div>
+                    <div class="tab-pane fade" id="js_pill_border_icon-35" role="tabpanel">
+                        <div id="panel-2" class="panel panel-sortable" data-panel-fullscreen="false" role="widget">
+
+
+                            @*@await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = @MasterRecordId, ModuleId = GRC.Status.ModuleStatusNames.ChatModuleName.Objective })*@
+
+
+                        </div>
+                    </div>
+                    <div class="tab-pane fade active show" id="js_pill_border_icon-25" role="tabpanel">
+                        <div id="panel-2" class="panel panel-sortable" data-panel-fullscreen="false" role="widget">
+
+                            <div class="panel-container show" role="content" id="chatpanel">
+
+                                @await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = Model.Project.Id, ModuleId = GRC.Status.ModuleStatusNames.ChatModuleName.Project })
+
+
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="js_pill_border_icon-26" role="tabpanel">
+                        @*@await Component.InvokeAsync(typeof(ObjectiveHistoryViewComponent), new { EntityId = "3" })*@
+                    </div>
+                </div>
+            }
+
+        </div>
                 }
 
 

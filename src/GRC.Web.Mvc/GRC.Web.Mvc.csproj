@@ -1017,7 +1017,7 @@
     <None Include="Areas\App\Views\Shared\Components\AppTodo\Default.cshtml" />
     <None Include="Areas\App\Views\Shared\Components\AppTopBar\Default.cshtml" />
     <Content Include="Areas\App\Views\Common\Modals\Empty\README.txt" />
-    <Content Include="Areas\App\Views\Shared\Components\CustomizableDashboard\Index.cshtml" />
+    <None Include="Areas\App\Views\Shared\Components\CustomizableDashboard\Index.cshtml" />
     <Content Include="Areas\App\Views\Shared\Components\CustomizableDashboard\Widgets\AuditByDepartmentChart.cshtml" />
     <Content Include="Areas\App\Views\Shared\Components\CustomizableDashboard\Widgets\AuditChartYTD.cshtml" />
     <Content Include="Areas\App\Views\Shared\Components\CustomizableDashboard\Widgets\AuditCount.cshtml" />

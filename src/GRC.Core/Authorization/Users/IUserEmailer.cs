@@ -1,6 +1,7 @@
 ﻿using System.Text;
 using System.Threading.Tasks;
 using GRC.Chat;
+using GRC.Common;
 
 namespace GRC.Authorization.Users
 {
@@ -32,5 +33,9 @@ namespace GRC.Authorization.Users
         /// <param name="senderTenancyName"></param>
         /// <param name="chatMessage"></param>
         Task TryToSendChatMessageMail(User user, string senderUsername, string senderTenancyName, ChatMessage chatMessage);
+
+
+        Task TryToSendCommentMessageMail(User user, string senderUsername, string senderTenancyName, ApplicationComments chatMessage);
+
     }
 }

@@ -158,11 +158,18 @@ namespace GRC.Web.Startup
             //};
             services.AddMemoryCache();
             services.AddDataProtection();
-            services.AddProgressiveWebApp();
+             services.AddProgressiveWebApp();
+            //services.AddProgressiveWebApp(new PwaOptions
+            //{
+            //    CacheId = "Worker " + 1.5,
+            //    Strategy = ServiceWorkerStrategy.CacheFirst,
+            //    RoutesToPreCache = "/Home/Contact, /Home/About",
+            //     OfflineRoute = "fallBack.html",
+            //});
             //only for test site
-          //  services.AddSameSiteCookiePolicy();
+            //  services.AddSameSiteCookiePolicy();
 
-           
+
             //    new PwaOptions
             //{
             //    Strategy = ServiceWorkerStrategy.NetworkFirst
@@ -233,8 +240,11 @@ namespace GRC.Web.Startup
 
             services.AddScoped<IWebResourceManager, WebResourceManager>();
 
-            services.AddSignalR();
-
+             services.AddSignalR();
+            //services.AddSignalR(options =>
+            //{
+            //    options.EnableDetailedErrors = true;
+            //});
             if (WebConsts.GraphQL.Enabled)
             {
                 services.AddAndConfigureGraphQL();

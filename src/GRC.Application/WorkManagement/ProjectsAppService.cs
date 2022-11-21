@@ -261,7 +261,7 @@ namespace GRC.WorkManagement
 			return viewModel.AsQueryable(); ;
 		}
 		[UnitOfWork]
-		public async Task<List<TaskStatusDto>> GetStatus(int id)
+		public async Task<List<TaskStatusDto>> GetStatus(int? id)
 		{
 			var TaskStatusList = ObjectMapper.Map<List<TaskStatusDto>>(_taskStatusRepository.GetAll().Where(c=>c.ProjectId==id).OrderBy(c => c.SerialNo));
 			if(TaskStatusList.Count()==0)
@@ -301,6 +301,63 @@ namespace GRC.WorkManagement
 
 			return TaskStatusList;
 		}
+		public async Task<List<DocumentManagementUserLookupTableDto>> GetStatuses(int? id)
+		{
+			var TaskStatusList = ObjectMapper.Map<List<TaskStatusDto>>(_taskStatusRepository.GetAll().Where(c => c.ProjectId == id).OrderBy(c => c.SerialNo));
+			if (TaskStatusList.Count() == 0)
+			{
+				List<TaskStatusDto> StatusList = new List<TaskStatusDto>
+				{
+				  new TaskStatusDto { TaskName = "New", Color ="rgb(2, 49, 232)"  },
+				  new TaskStatusDto { TaskName = "In Progress", Color = "rgb(2, 188, 212)" },
+				  new TaskStatusDto { TaskName = "On Hold", Color = "#b5bcc2" },
+				  new TaskStatusDto { TaskName = "Completed", Color = "rgb(46, 205, 111)" },
+				  new TaskStatusDto { TaskName = "Cancelled", Color = "rgb(230, 81, 0)" },
+
+				};
+				TaskStatusList.AddRange(StatusList);
+				int i = 1;
+				foreach (var itm in TaskStatusList)
+				{
+					MRM.TaskStatus Status = new MRM.TaskStatus();
+					Status.ProjectId = id;
+					Status.SerialNo = i;
+					Status.TaskName = itm.TaskName;
+					Status.Color = itm.Color;
+
+					if (AbpSession.TenantId != null)
+					{
+						Status.TenantId = (int?)AbpSession.TenantId;
+					}
+					await _taskStatusRepository.InsertAsync(Status);
+					await CurrentUnitOfWork.SaveChangesAsync();
+
+					i++;
+				}
+				TaskStatusList = ObjectMapper.Map<List<TaskStatusDto>>(_taskStatusRepository.GetAll().Where(c => c.ProjectId == id).OrderBy(c => c.SerialNo));
+
+			}
+
+			return  TaskStatusList
+								.Select(user => new DocumentManagementUserLookupTableDto
+								{
+									Id = user.Id,
+									DisplayName = user == null || user.TaskName == null ? "" : user.TaskName.ToString()
+								}).ToList();
+		}
+		public async Task<List<DocumentManagementUserLookupTableDto>> GetPriorities()
+		{
+			return await _taskPriorityRepository.GetAll()
+					.Select(user => new DocumentManagementUserLookupTableDto
+					{
+						Id = user.Id,
+						DisplayName = user == null || user.PriorityName == null ? "" : user.PriorityName.ToString()
+					}).ToListAsync();
+		}
+
+
+
+	
 
 		public async Task<ListResultDto<ProjectDto>> GetProjects(EntityDto input)
 		{

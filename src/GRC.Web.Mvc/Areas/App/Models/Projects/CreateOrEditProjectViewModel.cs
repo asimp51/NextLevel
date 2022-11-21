@@ -3,12 +3,16 @@
 using Abp.Extensions;
 using System.Collections.Generic;
 using GRC.Authorization.Users.Dto;
+using GRC.MRM.Dtos;
+using GRC.DocumentControl.Dtos;
 
 namespace GRC.Web.Areas.App.Models.Projects
 {
     public class CreateOrEditProjectModalViewModel
     {
        public CreateOrEditProjectDto Project { get; set; }
+        public List<DocumentManagementUserLookupTableDto> Statuses { get; set; }
+        public List<DocumentManagementUserLookupTableDto> Priorities { get; set; }
 
         public List<dynamic> ProjectUserList { get; set; }
         public string[] WorkingDays { get; set; }

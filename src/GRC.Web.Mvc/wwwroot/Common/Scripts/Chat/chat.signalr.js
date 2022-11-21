@@ -177,12 +177,14 @@
 
     app.chat.sendMessage = function (messageData, callback) {
         if (chatHub.connection.connectionState !== signalR.HubConnectionState.Connected) {
+            debugger
             callback && callback();
             abp.notify.warn(app.localize('ChatIsNotConnectedWarning'));
             return;
         }
 
         chatHub.invoke('sendMessage', messageData).then(function (result) {
+            debugger
             if (result) {
                 abp.notify.warn(result);
             }
@@ -193,12 +195,14 @@
 
     app.chat.sendAllMessage = function (messageData, callback) {
         if (chatHub.connection.connectionState !== signalR.HubConnectionState.Connected) {
+            debugger
             callback && callback();
             abp.notify.warn(app.localize('ChatIsNotConnectedWarning'));
             return;
         }
 
         chatHub.invoke('sendAllMessage', messageData).then(function (result) {
+            debugger
             if (result) {
                 abp.notify.warn(result);
             }

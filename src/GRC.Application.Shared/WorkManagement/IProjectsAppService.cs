@@ -9,6 +9,7 @@ using System.Web.Mvc;
 using System.Linq;
 using GRC.MRM.Dtos;
 using GRC.Authorization.Users.Dto;
+using GRC.DocumentControl.Dtos;
 
 namespace GRC.WorkManagement
 {
@@ -19,7 +20,11 @@ namespace GRC.WorkManagement
 
         Task<ListResultDto<ProjectDto>> GetProjects(EntityDto input);
         Task<ProjectDto> MoveProject(MoveProjectInput input);
-        Task<List<TaskStatusDto>> GetStatus(int id);
+        Task<List<TaskStatusDto>> GetStatus(int? id);
+        Task<List<DocumentManagementUserLookupTableDto>> GetStatuses(int? id);
+
+        Task<List<DocumentManagementUserLookupTableDto>> GetPriorities();
+
         Task<List<UserListDto>> GetProjectUsers(int id);
         Task<GetProjectForViewDto> GetProjectForView(int id);
         Task<List<GetProjectForViewDto>> GetProjectChilds(int id, int action);

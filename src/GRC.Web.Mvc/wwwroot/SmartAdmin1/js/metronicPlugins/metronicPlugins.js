@@ -2292,7 +2292,6 @@ var KTAppInboxLib = {
     initEditor: function(e, t) {
         ! function(e, t) {
             if (e) {
-                debugger
            
                 var n = new Quill("#" + t, {
                         modules: {

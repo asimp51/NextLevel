@@ -4,7 +4,7 @@
 @using Abp.Extensions
 @using GRC.Common.Dtos
 @using GRC.DocumentControl.Dtos
-@model IEnumerable<GetApplicationCommentsForViewDto>
+@model List<GetApplicationCommentsForViewDto>
 @{
     int? MasterRecordId = ViewBag.MasterRecordId;
     int? ModuleId = ViewBag.ModuleId;
@@ -17,15 +17,16 @@
     List<CreateOrEditDocumentManagementReviewerDto> MemberedReviewers = ViewBag.MemberedReviewers == null ? null : ViewBag.MemberedReviewers;
 }
 <input type="hidden" id="RId" value="@MasterRecordId" />
+<input type="hidden" id="MId" value="@ModuleId" />
 
 @if (ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Objective || ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Project || ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Task || ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Risk)
 {
     <script>
-        $("#commnetscounts").html(@Model.Count())
+        @*$("#commnetscounts").html(@Model.Count())*@
 
     </script>
 
-   
+
     <div class="panel-container show" role="content">
         <div class="loader"><i class="fal fa-spinner-third fa-spin-4x fs-xxl"></i></div>
         <div class="panel-content p-0">
@@ -34,7 +35,7 @@
                     <div id="UserCommentMessages" class="w-100 p-4">
 
                     </div>
-                   
+
                 </div>
             </div>
         </div>
@@ -59,7 +60,7 @@
                 @*<div class="custom-control custom-checkbox custom-control-inline ml-auto hidden-sm-down">
                         <input type="checkbox" class="custom-control-input" id="defaultInline1">
                     </div>*@
-                <a id="submitreply" href="#" class="btn btn-success waves-effect waves-themed Myreply">
+                <a id="submitreply" href="#" class="btn btn-sm btn-success waves-effect waves-themed Myreply">
                     @L("Post")
                 </a>
             </div>
@@ -72,7 +73,7 @@
                                         <div class="d-flex flex-row w-100 py-4 px-4">
 
                                     <div class="d-inline-block align-middle status status-sm status-success mr-3">
-                                        <span class="profile-image profile-image-md rounded-circle d-block mt-1" style="background-image:url('/Profile/GetFriendProfilePicture?userId={{targetUserId}}'); background-size: cover;"></span>
+                                        <span class="profile-image profile-image-md rounded-circle d-block mt-1" style="background-image:url('/Profile/GetProfilePictureByUser?userId={{targetUserId}}'); background-size: cover;"></span>
                                     </div>
                                     <div class="mb-0 flex-1 text-dark">
                                         <div class="d-flex">
@@ -159,7 +160,7 @@ else if (ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document)
                 @*<div class="custom-control custom-checkbox custom-control-inline ml-auto hidden-sm-down">
                         <input type="checkbox" class="custom-control-input" id="defaultInline1">
                     </div>*@
-                <a id="submitreply" href="#" class="btn btn-success waves-effect waves-themed Myreply">
+                <a id="submitreply" href="#" class="btn btn-sm btn-success waves-effect waves-themed Myreply">
                     @L("Post")
                 </a>
             </div>
@@ -321,6 +322,7 @@ else
 
 <script type="text/javascript">
 
+    chat.user.loadAllMessages();
     CKEDITOR.replace('comment', {
         height: '100px',
 

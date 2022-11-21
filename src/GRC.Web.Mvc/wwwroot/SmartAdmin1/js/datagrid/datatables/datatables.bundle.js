@@ -289,7 +289,6 @@
 	}
 
 	function R(t) {
-		debugger;
 		var e, n, o = I.defaults.oLanguage,
 			r = o.sDecimal;
 		r && Le(r), t && (e = t.sZeroRecords, !t.sEmptyTable && e && "No data available in table" === o.sEmptyTable && ie(t, t, "sZeroRecords", "sEmptyTable"), !t.sLoadingRecords && e && "Loading..." === o.sLoadingRecords && ie(t, t, "sZeroRecords", "sLoadingRecords"), t.sInfoThousands && (t.sThousands = t.sInfoThousands), (n = t.sDecimal) && r !== n && Le(n))

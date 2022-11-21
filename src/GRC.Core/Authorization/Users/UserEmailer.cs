@@ -18,6 +18,7 @@ using System.Net.Mail;
 using System.Web;
 using Abp.Runtime.Security;
 using GRC.Net.Emailing;
+using GRC.Common;
 
 namespace GRC.Authorization.Users
 {
@@ -177,6 +178,26 @@ namespace GRC.Authorization.Users
                 mailMessage.AppendLine("<b>" + L("Sender") + "</b>: " + senderTenancyName + "/" + senderUsername + "<br />");
                 mailMessage.AppendLine("<b>" + L("Time") + "</b>: " + chatMessage.CreationTime.ToUniversalTime().ToString("yyyy-MM-dd HH:mm:ss") + " UTC<br />");
                 mailMessage.AppendLine("<b>" + L("Message") + "</b>: " + chatMessage.Message + "<br />");
+                mailMessage.AppendLine("<br />");
+
+                await ReplaceBodyAndSend(user.EmailAddress, L("NewChatMessageEmail_Subject"), emailTemplate, mailMessage);
+            }
+            catch (Exception exception)
+            {
+                Logger.Error(exception.Message, exception);
+            }
+        }
+
+        public async Task TryToSendCommentMessageMail(User user, string senderUsername, string senderTenancyName, ApplicationComments chatMessage)
+        {
+            try
+            {
+                var emailTemplate = GetTitleAndSubTitle(user.TenantId, L("NewChatMessageEmail_Title"), L("NewChatMessageEmail_SubTitle"));
+                var mailMessage = new StringBuilder();
+
+                mailMessage.AppendLine("<b>" + L("Sender") + "</b>: " + senderTenancyName + "/" + senderUsername + "<br />");
+                mailMessage.AppendLine("<b>" + L("Time") + "</b>: " + chatMessage.CreationTime.ToUniversalTime().ToString("yyyy-MM-dd HH:mm:ss") + " UTC<br />");
+                mailMessage.AppendLine("<b>" + L("Message") + "</b>: " + chatMessage.Comment + "<br />");
                 mailMessage.AppendLine("<br />");
 
                 await ReplaceBodyAndSend(user.EmailAddress, L("NewChatMessageEmail_Subject"), emailTemplate, mailMessage);

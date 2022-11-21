@@ -1,4 +1,5 @@
 ﻿var _projectsService = abp.services.app.projects;
+var _taskStatusesService = abp.services.app.taskStatuses;
 
 (function ($) {
     app.modals.WorkManagementModal = function () {
@@ -315,11 +316,18 @@
                             addNew.querySelector('textarea').focus();
                             addNew.addEventListener('submit', function (e) {
                                 e.preventDefault();
-                                var currentBoard = $(".kanban-board[data-id='" + boardId + "']");
-                                kanban.addElement(boardId, {
-                                    title: "<span class='kanban-text'>" + e.target[0].value + '</span>',
-                                    id: boardId + '-' + currentBoard.find('.kanban-item').length + 1
+                                _taskStatusesService.createOrEdit({
+                                    taskName: e.target[0].value
+                                }).done(function () {
+                                    abp.event.trigger('app.UpdateBoard');
+                                }).always(function () {
                                 });
+
+                                //var currentBoard = $(".kanban-board[data-id='" + boardId + "']");
+                                //kanban.addElement(boardId, {
+                                //    title: "<span class='kanban-text'>" + e.target[0].value + '</span>',
+                                //    id: boardId + '-' + currentBoard.find('.kanban-item').length + 1
+                                //});
 
                               //  currentBoard.find('.kanban-item:last-child .kanban-text').before(renderDropdown());
                                 addNew.remove();
@@ -428,31 +436,37 @@
                         addNewInput.toggle();
                     });
 
-                    //// Add new board
                     // Add new board
                     addNewForm.on('submit', function (e) {
                         e.preventDefault();
                         var $this = $(this),
                             value = $this.find('.form-control').val(),
                             id = value.replace(/\s+/g, '-').toLowerCase();
-                        kanban.addBoards([
-                            {
-                                id: id,
-                                title: value
-                            }
-                        ]);
+                        _taskStatusesService.createOrEdit({
+                            taskName: e.target[0].value
+                        }).done(function () {
+                            abp.event.trigger('app.UpdateBoard');
+                        }).always(function () {
+
+                        });
+                        //kanban.addBoards([
+                        //    {
+                        //        id: id,
+                        //        title: value
+                        //    }
+                        //]);
                         // Adds delete board option to new board & updates data-order
 
-                        // Remove current append new add new form
-                        addNewInput.val('').css('display', 'none');
-                        $('.kanban-container').append(addNewForm);
+                        //// Remove current append new add new form
+                        //addNewInput.val('').css('display', 'none');
+                        //$('.kanban-container').append(addNewForm);
 
-                        // Update class & init waves
-                        $.each($('.kanban-title-button'), function () {
-                            $(this).removeClass().addClass('kanban-title-button btn btn-flat-secondary btn-sm ms-50');
-                            Waves.init();
-                            Waves.attach("[class*='btn-flat-']");
-                        });
+                        //// Update class & init waves
+                        //$.each($('.kanban-title-button'), function () {
+                        //    $(this).removeClass().addClass('kanban-title-button btn btn-flat-secondary btn-sm ms-50');
+                        //    Waves.init();
+                        //    Waves.attach("[class*='btn-flat-']");
+                        //});
                     });
 
                  
@@ -536,13 +550,6 @@
             });
 
 
-          
-           
-
-          
-           
-
-           
         };
         $(document).on('click', '.tblData', function (e) {
 
@@ -550,11 +557,323 @@
             e.stopImmediatePropagation();
             _editModal.open({ id: this.id, type: 0 });
 
-        })
+        });
+
+        $(document).on('keypress', '#submitreply', function (e) {
+            if (e.which === 13) {
+                e.preventDefault();
+                chat.sendAllMessage();
+            }
+        });
+        $(document).on('click', '#submitreply', function (e) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            chat.sendAllMessage();
+        });
         var _createOrEditModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/Projects/CreateOrEditModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Projects/_CreateOrEditModal.js',
             modalClass: 'CreateOrEditProjectModal'
+        });
+        abp.event.on('app.UpdateBoard', function (data) {
+            var Kdata,
+
+                kanbanEl = document.querySelector('.nk-kanban');
+            _modalManager.setBusy(true);
+
+            $.ajax({
+                type: "POST",
+                url: abp.appPath + 'App/Projects/GetBoard',
+                dataType: "json",
+                traditional: true,
+                async: false,
+                // contentType: "application/json; charset=utf-8",
+                data: { Id: $("#Pid").val() },
+                success: function (data) {
+                    _modalManager.setBusy(false);
+                    $("#Board").html("")
+                    debugger;
+
+
+                    Kdata = JSON.parse(data.result);
+
+
+
+                },
+                error: function (data) {
+                    abp.ui.clearBusy();
+
+                },
+            });
+            debugger;
+            var kanbanWrapper = $('.nk-kanban');
+            var addNewForm = $('.add-new-board');
+            var addNewInput = $('.add-new-board-input');
+            var kanban = new jKanban({
+                element: '.nk-kanban',
+                gutter: '15px',
+                widthBoard: '250px',
+                dragItems: true,                                         // if false, all items are not draggable
+                dragBoards: true,
+                boards: Kdata,
+                addItemButton: true,
+                responsivePercentage: false,                                    // if it is true I use percentage in the width of the boards and it is not necessary gutter and widthBoard
+                itemAddOptions: {
+                    enabled: true, // add a button to board for easy item creation
+                    content: '+ Add another task', // text or html content of the board button
+                    class: 'kanban-add-task btn btn-block', // default class of the button
+                    footer: true // position the button on footer
+                },
+                buttonContent: '+',
+                buttonClick: function (el, boardId) {
+                    var addNew = document.createElement('form');
+                    addNew.setAttribute('class', 'new-item-form');
+                    addNew.innerHTML =
+                        '<div class="mb-2">' +
+                        '<textarea class="form-control add-new-item" rows="2" placeholder="Add Task" required></textarea>' +
+                        '</div>' +
+                        '<div class="mb-2">' +
+                        '<button type="submit" class="btn btn-primary btn-sm mr-2">Add</button>' +
+                        '<button type="button" class="btn btn-outline-secondary btn-sm cancel-add-item">Cancel</button>' +
+                        '</div>';
+                    kanban.addForm(boardId, addNew);
+                    addNew.querySelector('textarea').focus();
+                    addNew.addEventListener('submit', function (e) {
+                        e.preventDefault();
+                        _taskStatusesService.createOrEdit({
+                            taskName: e.target[0].value
+                        }).done(function () {
+                            abp.event.trigger('app.UpdateBoard');
+                        }).always(function () {
+                        });
+
+                        //var currentBoard = $(".kanban-board[data-id='" + boardId + "']");
+                        //kanban.addElement(boardId, {
+                        //    title: "<span class='kanban-text'>" + e.target[0].value + '</span>',
+                        //    id: boardId + '-' + currentBoard.find('.kanban-item').length + 1
+                        //});
+
+                        //  currentBoard.find('.kanban-item:last-child .kanban-text').before(renderDropdown());
+                        addNew.remove();
+                    });
+                    $(document).on('click', '.cancel-add-item', function () {
+                        $(this).closest(addNew).toggle();
+                    });
+                },
+
+                dragEl: function (el, source) {
+                    //  when an item is dragging
+                    //document.addEventListener('mousemove', isDragging);
+
+                    //var data = parseInt(el.getAttribute('data-userid'))
+                    //if (data != abp.session.userId)
+                    //    kanban.drake.cancel(true);
+                    //return;
+                },
+
+                dragendEl: function (el) {
+
+                    // when an item stops dragging
+                    //  var data = parseInt(el.getAttribute('data-userid'))
+                    //  if (data == abp.session.userId)
+                    document.removeEventListener('mousemove', isDragging);
+
+                },
+
+                dropEl: function (el, target, source, sibling) {
+                    // when an item is dropped
+                    var sourceId = $(source).closest("div.kanban-board").attr("data-id"),
+                        targetId = $(target).closest("div.kanban-board").attr("data-id");
+                    var data = parseInt(el.getAttribute('data-userid'));
+                    var id = el.getAttribute('data-eid');
+                    if (targetId == "5") {
+                        kanban.drake.cancel(true);
+                    }
+                    else if (data == abp.session.userId)
+                        if (source === target) {
+                            kanban.drake.cancel(true);
+                        }
+                        else {
+                            _todolistsService.update({
+                                id: id,
+                                status: targetId
+                            }).done(function (data) {
+                                abp.notify.success(app.localize('SavedSuccessfully'));
+                                debugger;
+                                abp.event.trigger('app.UpdateTodoVC', { TaskId: id });
+                                abp.event.trigger('app.UpdateKanbanBoard');
+
+
+                            }).always(function () {
+                                abp.ui.clearBusy();
+                            });
+                        }
+
+                },
+
+                dragBoard: function (el, source) {
+                    // when a board is dragging
+                },
+
+                dragendBoard: function (el) {
+                    // when a board stops dragging
+
+                },
+
+            });
+
+            if (kanbanWrapper.length) {
+                new PerfectScrollbar(kanbanWrapper[0]);
+            }
+
+            //// Render add new inline with boards
+            $('.kanban-container').append(addNewForm);
+
+            //// Change add item button to flat button
+            $.each($('.kanban-title-button'), function () {
+                $(this).removeClass().addClass('kanban-title-button btn btn-flat-secondary btn-sm ms-50');
+                Waves.init();
+                Waves.attach("[class*='btn-flat-']");
+            });
+
+            //// Makes kanban title editable
+            $(document).on('mouseenter', '.title', function () {
+                $(this).attr('contenteditable', 'true');
+            });
+
+
+            //// Deletes Board
+            $(document).on('click', '.delete-board', function () {
+                var id = $(this).closest('.kanban-board').data('id');
+                kanban.removeBoard(id);
+            });
+
+            //// Delete task
+            $(document).on('click', '.dropdown-item.delete-task', function () {
+                openSidebar = true;
+                var id = $(this).closest('.kanban-item').data('eid');
+                kanban.removeElement(id);
+            });
+
+            //// Open/Cancel add new input
+            $('.add-new-btn, .cancel-add-new').on('click', function () {
+                addNewInput.toggle();
+            });
+
+            // Add new board
+            addNewForm.on('submit', function (e) {
+                e.preventDefault();
+                var $this = $(this),
+                    value = $this.find('.form-control').val(),
+                    id = value.replace(/\s+/g, '-').toLowerCase();
+                _taskStatusesService.createOrEdit({
+                    taskName: e.target[0].value
+                }).done(function () {
+                    abp.event.trigger('app.UpdateBoard');
+                }).always(function () {
+
+                });
+                //kanban.addBoards([
+                //    {
+                //        id: id,
+                //        title: value
+                //    }
+                //]);
+                // Adds delete board option to new board & updates data-order
+
+                //// Remove current append new add new form
+                //addNewInput.val('').css('display', 'none');
+                //$('.kanban-container').append(addNewForm);
+
+                //// Update class & init waves
+                //$.each($('.kanban-title-button'), function () {
+                //    $(this).removeClass().addClass('kanban-title-button btn btn-flat-secondary btn-sm ms-50');
+                //    Waves.init();
+                //    Waves.attach("[class*='btn-flat-']");
+                //});
+            });
+
+
+            var x = document.getElementsByClassName("kanban-container");
+            var i;
+            for (i = 0; i < x.length; i++) {
+                var _attribute = x[i].getAttribute("class");
+                x[i].setAttribute("class", _attribute + " full-height");
+            }
+
+            var x = document.getElementsByClassName("kanban-board");
+            var i;
+            for (i = 0; i < x.length; i++) {
+                var _attribute = x[i].getAttribute("class");
+                x[i].setAttribute("class", _attribute + " board-full-height");
+            }
+
+            var x = document.getElementsByClassName("kanban-drag");
+            var i;
+            for (i = 0; i < x.length; i++) {
+                var _attribute = x[i].getAttribute("class");
+                x[i].setAttribute("class", _attribute + " drag-full-height");
+            }
+            const kanbanHeight = kanbanEl.getAttribute('data-kt-jkanban-height');
+
+            const allBoards = kanbanEl.querySelectorAll('.kanban-drag');
+            allBoards.forEach(board => {
+                board.style.maxHeight = kanbanHeight + 'px';
+            });
+
+            const isDragging = (e) => {
+                const allBoards = kanbanEl.querySelectorAll('.kanban-drag');
+                allBoards.forEach(board => {
+                    // Get inner item element
+                    debugger;
+                    const dragItem = board.querySelector('.gu-transit');
+
+                    // Stop drag on inactive board
+                    if (!dragItem) {
+                        return;
+                    }
+
+                    // Get jKanban drag container
+                    const containerRect = board.getBoundingClientRect();
+
+                    // Get inner item size
+                    const itemSize = dragItem.offsetHeight;
+
+                    // Get dragging element position
+                    const dragMirror = document.querySelector('.gu-mirror');
+                    const mirrorRect = dragMirror.getBoundingClientRect();
+
+                    // Calculate drag element vs jKanban container
+                    const topDiff = mirrorRect.top - containerRect.top;
+                    const bottomDiff = containerRect.bottom - mirrorRect.bottom;
+
+                    // Scroll container
+                    if (topDiff <= itemSize) {
+                        // Scroll up if item at top of container
+                        board.scroll({
+                            top: board.scrollTop - 3,
+                        });
+                    } else if (bottomDiff <= itemSize) {
+                        // Scroll down if item at bottom of container
+                        board.scroll({
+                            top: board.scrollTop + 3,
+                        });
+                    } else {
+                        // Stop scroll if item in middle of container
+                        board.scroll({
+                            top: board.scrollTop,
+                        });
+                    }
+                });
+            }
+
+
+
+        });
+         var _createOrEditBoardModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/TaskStatuses/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/TaskStatuses/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditTaskStatusModal'
         });
         var _editModal = new app.RightModalManager({
             viewUrl: abp.appPath + 'App/Projects/CreateOrEditModal',

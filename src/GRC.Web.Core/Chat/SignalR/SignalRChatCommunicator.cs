@@ -12,6 +12,7 @@ using GRC.Friendships;
 using GRC.Friendships.Dto;
 using GRC.Common.Dtos;
 using GRC.Common;
+using System;
 
 namespace GRC.Web.Chat.SignalR
 {
@@ -58,8 +59,14 @@ namespace GRC.Web.Chat.SignalR
                 {
                     return;
                 }
-
-                await signalRClient.SendAsync("getAllChatMessage", _objectMapper.Map<ApplicationCommentsDto>(message));
+                try
+                {
+                    await signalRClient.SendAsync("getAllChatMessage", _objectMapper.Map<ApplicationCommentsDto>(message));
+                }
+                catch(Exception ex)
+                {
+                    throw ex;
+                }
             }
         }
 

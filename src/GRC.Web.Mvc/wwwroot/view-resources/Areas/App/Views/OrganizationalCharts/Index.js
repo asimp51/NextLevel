@@ -153,7 +153,7 @@
                             var fullName = data.result[i].FullName;
                             var designation = data.result[i].DesignationTitle.toString();
                             var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + user + "&profilePictureId=" + data.result[i].ProfilePictureId;
-                            var parentId = data.result[i].ParentId != 0 ? data.result[i].ParentId.toString() : '';
+                            var parentId = data.result[i].ParentId != null ? data.result[i].ParentId.toString() : '';
                             var html = `<div class="card-body">
                                         <div class="d-flex flex-row pb-3 pt-2  border-top-0 border-left-0 border-right-0">
                                             <div class="d-inline-block align-middle">

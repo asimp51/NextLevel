@@ -40,7 +40,12 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.AppComments
             ViewBag.MemberedReviewers = null;
             ViewBag.Approver = Approver;
             ViewBag.DocController = DocController;
+            var input = new ApplicationCommentsDto
+            {
+                MasterRecordId = MasterRecordId,
+                ModuleId = ModuleId
 
+            };
             ViewBag.CreatorId = CreatorId;
 
             
@@ -58,11 +63,11 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.AppComments
                  
 
             }
-            //var UserComment =await _applicationCommentsesAppService.GetAllComments(MasterRecordId, ModuleId);
+          //  var UserComment =await _applicationCommentsesAppService.GetAllComments(input);
             ViewBag.MasterRecordId = MasterRecordId;
             ViewBag.ModuleId = ModuleId;
-
-            return View(UserComment);
+             return View(new List<GetApplicationCommentsForViewDto>());
+          //  return View();
         }
     }
 }

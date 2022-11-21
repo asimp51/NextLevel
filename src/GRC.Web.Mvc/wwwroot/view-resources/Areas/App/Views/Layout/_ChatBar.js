@@ -280,14 +280,13 @@ var chat = {
 
     sendAllMessage: function () {
         debugger
-        
-
+       
         $('#submitreply').attr('disabled', 'disabled');
-        
+      
         app.chat.sendAllMessage({
-            comment: CKEDITOR.instances.comment.getData(),
-            masterRecordId: $("#MasterRecordId").val(),
-            moduleId: 4,
+            comment:CKEDITOR.instances.comment.getData(),
+            masterRecordId: parseInt($("#RId").val()),
+            moduleId: 4
         }, function () {
             CKEDITOR.instances["comment"].setData("")
             $('#submitreply').removeAttr('disabled');
@@ -340,41 +339,63 @@ var chat = {
         return Mustache.render(template, messages);
     },
 
-    getAllFormattedMessages: function (messages) {
-        $.each(messages, function (index, message) {
+    getAllFormattedMessages: function (applicationComments) {
+        $.each(applicationComments, function (index, message) {
             debugger;
-            message.creationTime = chat.getFixedMessageTime(message.creationTime);
-            message.cssClass = message.side === app.chat.side.sender ? 'kt-chat__message--right kt-bg-light-brand' : 'kt-bg-light-success';
-            message.isIn = message.side !== app.chat.side.sender;
-            message.shownUserName = message.side === app.chat.side.sender
-                ? app.session.user.userName
-                : chat.selectedUser.friendUserName;
+            message.creationTime = chat.getFixedMessageTime(message.applicationComments.creationTime);
+           // message.cssClass = message.side === app.chat.side.sender ? 'kt-chat__message--right kt-bg-light-brand' : 'kt-bg-light-success';
+          //  message.isIn = message.side !== app.chat.side.sender;
+            message.shownUserName = message.userName;
+            message.targetUserId = message.applicationComments.userId;
+         //   var readStateClass = message.receiverReadState === app.chat.readState.read ? ' kt--font-info' : ' text-muted';
+         //   message.readStateCheck = message.side === app.chat.side.sender ? '<i class="read-state-check fa fa-check' + readStateClass + '" aria-hidden="true"></i>' : '';
 
-            var readStateClass = message.receiverReadState === app.chat.readState.read ? ' kt--font-info' : ' text-muted';
-            message.readStateCheck = message.side === app.chat.side.sender ? '<i class="read-state-check fa fa-check' + readStateClass + '" aria-hidden="true"></i>' : '';
+            if (message.applicationComments.comment == '[image]') {
+                //<div class="d-flex mt-3 flex-wrap">
+                //    <div class="btn-group mr-1 mt-1" role="group" aria-label="Button group with nested dropdown ">
+                //        <button type="button" class="btn btn-default btn-xs btn-block px-1 py-1 fw-500 waves-effect waves-themed" data-action="toggle">
+                //            <span class="d-block text-truncate text-truncate-sm">
+                //                <i class="fal fa-file-pdf mr-1 color-danger-700"></i> Report-2013-demographic-repo
+                //            </span>
+                //        </button>
+                //        <div class="btn-group show" role="group">
+                //            <button id="btnGroupDrop1" type="button" class="btn btn-default btn-xs dropdown-toggle px-2 js-waves-off" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true"></button>
+                //            <div class="dropdown-menu p-0 fs-xs show" aria-labelledby="btnGroupDrop1" x-placement="bottom-start" style="position: absolute; will-change: top, left; top: 27px; left: 0px;">
+                //                <a class="dropdown-item px-3 py-2" href="#">Forward</a>
+                //                <a class="dropdown-item px-3 py-2" href="#">Open</a>
+                //                <a class="dropdown-item px-3 py-2" href="#">Delete</a>
+                //            </div>
+                //        </div>
+                //    </div>
+                //</div>
+                //var image = JSON.parse(message.message.substring('[image]'.length));
+               // var imageUrl = abp.appPath + 'App/Chat/GetImage?id=' + message.id + '&contentType=' + image.contentType;
+                var imgSrc = String.Format("data:{0};base64,{1}", message.applicationComments.contentType, message.applicationComments.bytes);
 
-            if (message.message.startsWith('[image]')) {
-                var image = JSON.parse(message.message.substring('[image]'.length));
-                var imageUrl = abp.appPath + 'App/Chat/GetImage?id=' + message.id + '&contentType=' + image.contentType;
-                var uploadedImageMsg = '<a href="' + imageUrl + '" target="_blank"><img src="' + imageUrl + '" class="chat-image-preview"></a>';
+                var uploadedImageMsg = '<a href="' + imgSrc + '" target="_blank"><img src="' + imgSrc + '" class="chat-image-preview"></a>';
 
                 message.formattedMessage = uploadedImageMsg;
-            } else if (message.message.startsWith('[file]')) {
-                var file = JSON.parse(message.message.substring('[file]'.length));
-                var fileUrl = abp.appPath + 'App/Chat/GetFile?id=' + message.id + '&contentType=' + file.contentType;
-                var uploadedFileMsg = '<a href="' + fileUrl + '" target="_blank" class="chat-file-preview"><i class="la la-file"></i> ' + file.name + ' <i class="la la-download pull-right"></i></a>';
+            }
+            else if (message.applicationComments.comment == '[file]') {
+                //var file = JSON.parse(message.message.substring('[file]'.length));
+                //var fileUrl = abp.appPath + 'App/Chat/GetFile?id=' + message.id + '&contentType=' + file.contentType;
+                var imgSrc = String.Format("data:{0};base64,{1}", message.applicationComments.contentType, message.applicationComments.bytes);
+
+                var uploadedFileMsg = '<a href="' + imgSrc + '" target="_blank" class="chat-file-preview"><i class="la la-file"></i> ' + file.name + ' <i class="la la-download pull-right"></i></a>';
 
                 message.formattedMessage = uploadedFileMsg;
-            } else if (message.message.startsWith('[link]')) {
-                var linkMessage = JSON.parse(message.message.substring('[file]'.length));
+            }
+            //else if (message.message.startsWith('[link]')) {
+            //    var linkMessage = JSON.parse(message.message.substring('[file]'.length));
 
-                message.formattedMessage = '<a href="' + linkMessage.message + '" target="_blank" class="chat-link-message"><i class="fa fa-link"></i> ' + linkMessage.message + '</a>';
-            } else {
-                message.formattedMessage = Mustache.escape(message.message);
+            //    message.formattedMessage = '<a href="' + linkMessage.message + '" target="_blank" class="chat-link-message"><i class="fa fa-link"></i> ' + linkMessage.message + '</a>';
+            //}
+            else {
+                message.formattedMessage = Mustache.escape(message.applicationComments.comment);
             }
         });
 
-        return messages;
+        return applicationComments;
     },
 
     renderAllMessages: function (messages) {
@@ -472,10 +493,7 @@ var chat = {
         $('#SendChatMessageButton').click(function (e) {
             chat.sendMessage();
         });
-
-        $('#submitreply').click(function (e) {
-            chat.sendAllMessage();
-        });
+      
         $('#ChatUserSearchUserName').on('keyup', function () {
             var userName = $(this).val();
             if (userName) {
@@ -573,17 +591,35 @@ var chat = {
                 chat.scrollToBottom();
             }
         });
+
         abp.event.on('app.chat.messageAllReceived', function (message) {
             debugger
             user.messages = user.messages || [];
             user.messages.push(message);
             chat.friends = message.assignees;
-            if (rev.findIndex(x => x.id === abp.session.userId) != -1 || full.record.project.creatorUserId == abp.session.userId) {
-            
+            for(i = 0; i < chat.friends.length;i++) {
+            abp.notify.info(
+                abp.utils.formatString('{0}: {1}', user.friendUserName, abp.utils.truncateString(message.message, 100)),
+                null,
+                {
+                    onclick: function () {
+                        if (!$('body').hasClass('kt-quick-panel--on')) {
+                            $('body').addClass('kt-quick-panel--on');
+                            chat.isOpen = true;
+                            chat.changeChatPanelIsOpenOnLocalStorage();
+                        }
+
+                        chat.showMessagesPanel();
+
+                        chat.selectFriend(user.friendUserId, user.friendTenantId);
+                        chat.changeChatPanelPinned(true);
+                    }
+                });
+        }
             var renderedMessage = chat.renderAllMessages(message);
             $('#UserCommentMessages').append(renderedMessage);
             $(".timeago").timeago();
-           }
+           
         });
         //abp.event.on('app.chat.friendshipRequestReceived', function (data, isOwnRequest) {
         //    if (!isOwnRequest) {
@@ -641,8 +677,8 @@ var chat = {
             $('#chat_is_connecting_icon').hide();
             $('#kt_quick_sidebar_toggle').removeClass('d-none');
             chat.getFriendsAndSettings(function () {
-                chat.bindUiEvents();
-                chat.loadLastState();
+               chat.bindUiEvents();
+              //  chat.loadLastState();
             });
         });
     },
@@ -775,17 +811,22 @@ var chat = {
             });
         },
 
-        loadAllMessages: function (user,callback) {
-            debugger;
+        loadAllMessages: function () {
 
             //var minMessageId = null;
             //if (user.messages && user.messages.length) {
             //    minMessageId = _.min(user.messages, function (message) { return message.id; }).id;
             //}
             _applicationCommentsesService.getAllComments({
-                MasterRecordId: $("#MasterRecordId").val(),
-                ModuleId:$("#ModuleId").val()
+                masterRecordId: parseInt($("#RId").val()),
+                moduleId: parseInt($("#MId").val())
             }).done(function (result) {
+                debugger;
+                //if (!user.messages) {
+                //    user.messages = [];
+                //}
+
+                //user.messages = result.items.concat(user.messages);
                 var renderedMessages = chat.renderAllMessages(result);
                 $('#UserCommentMessages').html(renderedMessages);
 

@@ -30,7 +30,7 @@ namespace GRC.Web.Areas.App.Controllers
 
         [HttpPost]
         [AbpMvcAuthorize]
-        public async Task<JsonResult> UploadFile(int MasterRecordId, int ModuleId)
+        public async Task<JsonResult> UploadFile(ApplicationCommentsDto input)
         {
             
 
@@ -57,9 +57,10 @@ namespace GRC.Web.Areas.App.Controllers
 
                 var applicationComments = new CreateOrEditApplicationCommentsDto
                 {
-                MasterRecordId=MasterRecordId,
-                ModuleId=ModuleId,
+                MasterRecordId=input.MasterRecordId,
+                ModuleId=input.ModuleId,
                 Bytes= fileBytes,
+                Comment=input.Comment,
                 ContentType=file.ContentType,
                 FileExtension= Path.GetExtension(file.FileName),
                 FileName = file.FileName,

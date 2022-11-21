@@ -228,9 +228,10 @@ namespace GRC.Web.Areas.App.Controllers
 
 
 		[HttpPost]
-		public async Task<PartialViewResult> GetComments(int? MasterRecordId)
+		public async Task<PartialViewResult> GetComments(ApplicationCommentsDto input)
 		{
-			var UserComment = await _applicationCommentsesAppService.GetAllComments(MasterRecordId,2);
+			input.ModuleId = 2;
+			var UserComment = await _applicationCommentsesAppService.GetAllComments(input);
 
 			return PartialView("_GetComments", UserComment);
 		}
