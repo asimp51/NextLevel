@@ -45,7 +45,6 @@
             serverSide: true,
             processing: true,
             bFilter: false,
-
             listAction: {
                 ajaxFunction: _projectsService.getAll,
                 inputFilter: function () {
@@ -219,52 +218,56 @@
 
                     render: function (assignees, type, row, meta) {
                         var html = "<div class='dropdown fs-sm d-flex align-items-center ml-6'>";
+                        var html1 = '<div class="dropdown-menu dropdown-md">' +
+                            '<ul class="link-list-opt no-bdr">';
+                        var html3 = "";
                         if (assignees.length > 0) {
-                            for (i = 0; i <= assignees.length; i++) {
+                            for (i = 0; i < assignees.length; i++) {
                                 var profilePicture1 = "/Profile/GetProfilePictureByUser?userId=" + assignees[i].id;
 
                                 if (i < 4) {
 
                                     html += '<a href="#" class="btn-m-s" title="' + assignees[i].fullName + '"><img src = "' + profilePicture1 + '" class="profile-image-sm rounded-circle">  </a >';
                                 }
-                                else {
+                                else if (i == 4) {
                                     html += '<a href="#" class="btn-m-s fs-xs dropdown-toggle" data-toggle="dropdown" title="' + assignees[i].fullName + '">' +
                                         '<span data-hasmore="+' + (i + 1) + '" class="rounded-circle profile-image-sm">' +
                                         '<img src="' + profilePicture1 + '" title="' + assignees[i].fullName + '" class="profile-image-sm rounded-circle" alt="aa">' +
                                         '</span>' +
                                         '</a>';
-                                    break;
-                                }
-                            }
-                            html += '<div class="dropdown-menu dropdown-md">' +
-                                '<ul class="link-list-opt no-bdr">';
-                            for (i = 5; i < assignees.length; i++) {
-                                var profilePicture1 = "/Profile/GetProfilePictureByUser?userId=" + assignees[i].id;
-
-                                html += ' <li>' +
-                                    '<div class="user-card">';
-                                if (assignees[i].profilePictureId != null) {
-                                    html += '<div class="">' +
-                                        ' <a href="#" class="btn-m-s" title="' + assignees[i].fullName + '">' +
-                                        '<img src="' + profilePicture1 + '" title="' + assignees[i].fullName + '" class="profile-image-sm rounded-circle" alt="' + assignees[i].fullName + '">' +
-                                        '</a>' +
-                                        ' </div>';
                                 }
                                 else {
-                                    html += '<div class="user-avatar sm bg-primary">' +
-                                        '<span>"' + assignees[i].name.charAt(0).toUpperCase() + ' " "' + assignees[i].surname.charAt(0).toUpperCase() + '"</span>' +
-                                        '</div>';
-                                }
 
-                                html += '<div class="user-name">' +
-                                    ' <span class="tb-lead">' + assignees[i].fullName + '</span>' +
-                                    '  </div>' +
-                                    '  </div>' +
-                                    ' </li>';
+
+                                    var profilePicture1 = "/Profile/GetProfilePictureByUser?userId=" + assignees[i].id;
+
+                                    html3 += ' <li>' +
+                                        '<div class="user-card">';
+                                    if (assignees[i].profilePictureId != null) {
+                                        html3 += '<div class="">' +
+                                            ' <a href="#" class="btn-m-s" title="' + assignees[i].fullName + '">' +
+                                            '<img src="' + profilePicture1 + '" title="' + assignees[i].fullName + '" class="profile-image-sm rounded-circle" alt="' + assignees[i].fullName + '">' +
+                                            '</a>' +
+                                            ' </div>';
+                                    }
+                                    else {
+                                        html3 += '<div class="user-avatar sm bg-primary">' +
+                                            '<span>"' + assignees[i].name.charAt(0).toUpperCase() + ' " "' + assignees[i].surname.charAt(0).toUpperCase() + '"</span>' +
+                                            '</div>';
+                                    }
+
+                                    html3 += '<div class="user-name">' +
+                                        ' <span class="tb-lead">' + assignees[i].fullName + '</span>' +
+                                        '  </div>' +
+                                        '  </div>' +
+                                        ' </li>';
+                                }
                             }
-                            html += '</ul>' +
+
+
+                            return html + html1 + html3 + '</ul>' +
                                 '</div>';
-                            return html;
+
 
                         }
                         else {

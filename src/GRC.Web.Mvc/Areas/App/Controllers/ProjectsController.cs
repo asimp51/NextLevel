@@ -315,9 +315,9 @@ namespace GRC.Web.Areas.App.Controllers
                     "<div class='drodown'>"+
                        " <a href='#' class='btn rounded-circle btn-icon waves-effect waves-themed' data-toggle='dropdown' aria-expanded='false'><em class='icon mi ni-more-h'></em></a>" +
                         "<div class='dropdown-menu dropdown-sm'>" +
-                            "<a class='dropdown-item' id='" + itm.Id + "' href='javascript:void(0)'><i class='fas fa-edit mr-1'></i>Edit Board</a>" +
-                            "<a class='dropdown-item' id='" + itm.Id + "' href='javascript:void(0)'><i class='fas fa-plus mr-1'></i>Add Task</a>" +
-                                    "<a class='dropdown-item' id='" + itm.Id + "' href='javascript:void(0)'><i class='fas fa-trash mr-1'></i>Delete</a>" +
+                            "<a class='dropdown-item editboard' data-name='" + itm.TaskName + "' id='" + itm.Id + "' href='javascript:void(0)'><i class='fas fa-edit mr-1'></i>Edit Board</a>" +
+                            "<a class='dropdown-item addtask' id='" + itm.Id + "' href='javascript:void(0)'><i class='fas fa-plus mr-1'></i>Add Task</a>" +
+                                    "<a class='dropdown-item deleteboard' id='" + itm.Id + "' href='javascript:void(0)'><i class='fas fa-trash mr-1'></i>Delete</a>" +
                                  "</div>"+
                      
                       "  </div>" +
@@ -326,7 +326,7 @@ namespace GRC.Web.Areas.App.Controllers
                 kanban.id = itm.Id.ToString();
                 kanban.title1 = itm.Id.ToString();
                 kanban.title = content;//(itm.TaskName == "New" ? itm.StatusName + "<span class='badge bg-primary-500 ml-2'>" + viewModel.Where(c => c.StatusName == "New").Count() + "</span>" : itm.StatusName == "In Progress" ? itm.StatusName + "<span class='badge bg-primary-500 ml-2'>" + viewModel.Where(c => c.StatusName == "In Progress").Count() + "</span>" : itm.StatusName == "On Hold" ? itm.StatusName + "<span class='badge bg-primary-500 ml-2'>" + viewModel.Where(c => c.StatusName == "On Hold").Count() + "</span>" : itm.StatusName == "Overdue" ? itm.StatusName + "<span class='badge bg-primary-500 ml-2'>" + viewModel.Where(c => c.StatusName == "Overdue").Count() + "</span>" : itm.StatusName + "<span class='badge bg-primary-500 ml-2'>" + viewModel.Where(c => c.StatusName == "Completed").Count() + "</span>");
-                kanban.@class = "";//(itm.StatusName == "New" ? "light-primary" : itm.StatusName == "In Progress" ? "light-warning" : itm.StatusName == "On Hold" ? "light-dark" : itm.StatusName == "Overdue" ? "light-danger" : "light-success");
+                kanban.@class = "_light"+itm.Id +"_"+ itm.Color.Substring(1);//(itm.StatusName == "New" ? "light-primary" : itm.StatusName == "In Progress" ? "light-warning" : itm.StatusName == "On Hold" ? "light-dark" : itm.StatusName == "Overdue" ? "light-danger" : "light-success");
                 Datakanban.Add(kanban);
 
             }
@@ -347,48 +347,72 @@ namespace GRC.Web.Areas.App.Controllers
                     var html2 = "";
                     if (sta.Assignees.Count > 0)
                     {
+                        int i = 1;
                         foreach (var itm in sta.Assignees)
                         {
-                            if (itm.ProfilePictureId != null)
+                            if (i < 2)
                             {
-                                var profilePicture1 = "/Profile/GetProfilePictureByUser?userId=" + itm.Id;
-                                html += "<div class='user-avatar xs bg-primary'><span><img src = '" + profilePicture1 + "' class='profile-image-sm rounded-circle'></span></div>";
+                                if (itm.ProfilePictureId != null)
+                                {
+                                    var profilePicture1 = "/Profile/GetProfilePictureByUser?userId=" + itm.Id;
+                                    html += "<div class='user-avatar xs'><span><img src = '" + profilePicture1 + "' class='profile-image-sm rounded-circle'></span></div>";
 
+                                }
+                                else
+                                {
+                                    html += "<div class='user-avatar xs'><span>" + string.Join(" ", itm.FullName.Split(' ').Select(name => name.Take(0))).ToUpper() + "</span></div>";
+
+                                }
                             }
+                            else if (i == 2)
+                            {
+                                if (itm.ProfilePictureId != null)
+                                {
+                                    var profilePicture1 = "/Profile/GetProfilePictureByUser?userId=" + itm.Id;
+                                    html += "<div class='user-avatar xs'><span data-hasmore='" + (i) + "+' class='rounded-circle profile-image-sm'><img src = '" + profilePicture1 + "' class='profile-image-sm rounded-circle'></span></div>";
+
+                                }
+                                else
+                                {
+                                    html += "<div class='user-avatar xs'><span data-hasmore='" + (i + 1) + "' class='rounded-circle profile-image-sm'>" + string.Join(" ", itm.FullName.Split(' ').Select(name => name.Take(0))).ToUpper() + "</span></div>";
+
+                                }
+                            }
+                            
                             else
                             {
-                                html += "<div class='user-avatar xs bg-primary'><span>" +string.Join(" ", itm.FullName.Split(' ').Select(name => name.Take(0))).ToUpper() +"</span></div>";
 
-                            }
-                            if (itm.ProfilePictureId != null)
-                            {
-                                var profilePicture1 = "/Profile/GetProfilePictureByUser?userId=" + itm.Id;
-                                html1 += "      <li>" +
-                                       "         <div class='user-card'>" +
-                                        "            <div class='user-avatar sm bg-primary'>" +
-                                         "               <span><img src = '" + profilePicture1 + "' class='profile-image-sm rounded-circle'></span>" +
-                                          "          </div>" +
-                                           "         <div class='user-name'>" +
-                                            "            <span class='tb-lead'>"+itm.FullName+"</span>" +
-                                             "       </div>" +
-                                              "  </div>" +
-                            "                </li>";
+                                if (itm.ProfilePictureId != null)
+                                {
+                                    var profilePicture1 = "/Profile/GetProfilePictureByUser?userId=" + itm.Id;
+                                    html1 += "      <li>" +
+                                           "         <div class='user-card'>" +
+                                            "            <div class='user-avatar sm'>" +
+                                             "               <span><img src = '" + profilePicture1 + "' class='profile-image-sm rounded-circle'></span>" +
+                                              "          </div>" +
+                                               "         <div class='user-name'>" +
+                                                "            <span class='tb-lead'>" + itm.FullName + "</span>" +
+                                                 "       </div>" +
+                                                  "  </div>" +
+                                "                </li>";
 
-                            }
-                            else
-                            {
-                                html1 += "      <li>" +
-                                       "         <div class='user-card'>" +
-                                        "            <div class='user-avatar sm bg-primary'>" +
-                                         "               <span>" + string.Join(" ", itm.FullName.Split(' ').Select(name => name.Take(0))).ToUpper() + "</span></div>" + "</span>" +
-                                          "          </div>" +
-                                           "         <div class='user-name'>" +
-                                            "            <span class='tb-lead'>" + itm.FullName + "</span>" +
-                                             "       </div>" +
-                                              "  </div>" +
-                            "                </li>";
+                                }
+                                else
+                                {
+                                    html1 += "      <li>" +
+                                           "         <div class='user-card'>" +
+                                            "            <div class='user-avatar sm'>" +
+                                             "               <span>" + string.Join(" ", itm.FullName.Split(' ').Select(name => name.Take(0))).ToUpper() + "</span></div>" + "</span>" +
+                                              "          </div>" +
+                                               "         <div class='user-name'>" +
+                                                "            <span class='tb-lead'>" + itm.FullName + "</span>" +
+                                                 "       </div>" +
+                                                  "  </div>" +
+                                "                </li>";
 
+                                }
                             }
+                            i++;
                         }
                     }
 

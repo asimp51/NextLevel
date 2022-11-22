@@ -234,7 +234,6 @@ var chat = {
     },
 
     renderFriendLists: function (friends) {
-        debugger;
         friends = chat.getFormattedFriends(friends);
 
         var acceptedFriends = _.where(friends, { state: app.consts.friendshipState.accepted });

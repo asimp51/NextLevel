@@ -47,8 +47,9 @@
 				taskStatus
 			 ).done(function () {
                abp.notify.info(app.localize('SavedSuccessfully'));
-               _modalManager.close();
-               abp.event.trigger('app.createOrEditTaskStatusModalSaved');
+                 _modalManager.close();
+                 abp.event.trigger('app.UpdateBoard');
+               //abp.event.trigger('app.createOrEditTaskStatusModalSaved');
 			 }).always(function () {
                _modalManager.setBusy(false);
 			});

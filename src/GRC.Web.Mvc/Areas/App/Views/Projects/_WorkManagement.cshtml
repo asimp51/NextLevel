@@ -9,8 +9,8 @@
 }
 <div class="modal-header">
     <div class="rounded-top color-fusion-300">
-        <div class="rounded-top d-flex align-items-center justify-content-center w-100 pr-2 pl-2 fa-2x hover-bg" style="color:rgb(27, 188, 156)">
-            <i class="fas fa-american-sign-language-interpreting"></i>
+        <div class="rounded-top d-flex align-items-center justify-content-center w-100 pr-2 pl-2 fa-2x hover-bg" style="color:@Model.Project.Color">
+            <i class="@Model.Project.Icon"></i>
         </div>
     </div>
     <h3 class="modal-title">
@@ -22,51 +22,59 @@
         {
             if (i <= 4)
             {
-                <a href="#" class="btn-m-s"  title="@itm.FullName">
-                    <img src="/Profile/GetProfilePictureByUser?userId=@itm.Id" title="@itm.FullName" class="profile-image-sm rounded-circle" alt="@itm.FullName">
+                @if(itm.ProfilePictureId!=null)
+             {
+                <a href="#" class="btn-m-s" title="@itm.FullName">
+                   <img src="/Profile/GetProfilePictureByUser?userId=@itm.Id" title="@itm.FullName" class="profile-image-sm rounded-circle" alt="@itm.FullName">
                 </a>
-            }
+             }
+               else
+               {
+                 <a href="#" class="btn-m-s" title="@itm.FullName">
+                 <span title="Mike Greenberg" class="user-avatar xs bg-success" alt="@itm.FullName">@itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)</span>        </a>
+              }
+           }
             else
             {
-                <a href="#" class="btn-m-s fs-xs dropdown-toggle" data-toggle="dropdown" title="@itm.FullName">
-                    <span data-hasmore="+@(i)" class="rounded-circle profile-image-sm">
-                        <img src="/Profile/GetProfilePictureByUser?userId=@itm.Id" title="@itm.FullName" class="profile-image-sm rounded-circle" alt="aa">
-                    </span>
-                </a>
+        <a href="#" class="btn-m-s fs-xs dropdown-toggle" data-toggle="dropdown" title="@itm.FullName">
+            <span data-hasmore="+@(i)" class="rounded-circle profile-image-sm">
+                <img src="/Profile/GetProfilePictureByUser?userId=@itm.Id" title="@itm.FullName" class="profile-image-sm rounded-circle" alt="aa">
+            </span>
+        </a>
                 break;
             }
             i++;
         }
 
-        
+
         <div class="dropdown-menu dropdown-md">
             <ul class="link-list-opt no-bdr">
                 @foreach (var itm in Model.Assignees.Skip(5))
                 {
-                    <li>
-                        <div class="user-card">
-                            @if(itm.ProfilePictureId!=null)
+                <li>
+                    <div class="user-card">
+                        @if(itm.ProfilePictureId!=null)
                 {
-                            <div class="">
-                                <a href="#" class="btn-m-s" title="@itm.FullName">
-                                    <img src="/Profile/GetProfilePictureByUser?userId=@itm.Id" title="@itm.FullName" class="profile-image-sm rounded-circle" alt="@itm.FullName">
-                                </a>
-                            </div>
+                        <div class="">
+                            <a href="#" class="btn-m-s" title="@itm.FullName">
+                                <img src="/Profile/GetProfilePictureByUser?userId=@itm.Id" title="@itm.FullName" class="profile-image-sm rounded-circle" alt="@itm.FullName">
+                            </a>
+                        </div>
                 }
                 else
                 {
-                        <div class="user-avatar sm bg-primary">
+                        <div class="user-avatar sm">
                             <span>@itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)</span>
                         </div>
                 }
-                          
-                            <div class="user-name">
-                                <span class="tb-lead">@itm.FullName</span>
-                            </div>
+
+                        <div class="user-name">
+                            <span class="tb-lead">@itm.FullName</span>
                         </div>
-                    </li>
+                    </div>
+                </li>
                 }
-                </ul>
+            </ul>
         </div>
     </div>
 
@@ -75,7 +83,10 @@
     <button type="button" class="close" data-dismiss="modal" aria-hidden="true">x</button>
 </div>
 <div class="modal-body">
-    <input type="hidden" id="Pid" value="@Model.Project.Id"/>
+    <input type="hidden" id="Pid" value="@Model.Project.Id" />
+    <input type="hidden" id="Ptype" value="@Model.Project.Type" />
+    <input type="hidden" id="Picon" value="@Model.Project.Icon" />
+
     <div class="row">
         <div class="col-xl-2 mt-3">
             <div id="WorkForceManagementTree"></div>
@@ -113,25 +124,25 @@
 
                     </div>
                     <div class="tab-pane fade" id="js_pill_border_icon-12" role="tabpanel">
-             <div class="row">
-                <div class="col-12">
-                    <form class="add-new-board">
-                        <label class="add-new-btn mb-2" for="add-new-board-input">
-                            <i class="fas fa-plus align-middle"></i>
-                            <span class="align-middle">Add new</span>
-                        </label>
-                        <input type="text"
-                               class="form-control add-new-board-input mb-50"
-                               placeholder="Add Board Title"
-                               id="add-new-board-input"
-                               required style="display: none;" />
-                        <div class="mb-1 add-new-board-input" style="display: none;">
-                            <button class="btn btn-primary btn-sm me-75">Add</button>
-                            <button type="button" class="btn btn-outline-secondary btn-sm cancel-add-new">Cancel</button>
-                        </div>
-                    </form>
-                </div>
-            </div>
+                        @*<div class="row">
+                            <div class="col-12">
+                                <form class="add-new-board">
+                                    <label class="add-new-btn mb-2" for="add-new-board-input">
+                                        <i class="fas fa-plus align-middle"></i>
+                                        <span class="align-middle">Add new</span>
+                                    </label>
+                                    <input type="text"
+                                           class="form-control add-new-board-input mb-50"
+                                           placeholder="Add Board Title"
+                                           id="add-new-board-input"
+                                           required style="display: none;" />
+                                    <div class="mb-1 add-new-board-input" style="display: none;">
+                                        <button class="btn btn-primary btn-sm me-75">Add</button>
+                                        <button type="button" class="btn btn-outline-secondary btn-sm cancel-add-new">Cancel</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>*@
                         <div id="Board" class="nk-kanban">
 
                         </div>

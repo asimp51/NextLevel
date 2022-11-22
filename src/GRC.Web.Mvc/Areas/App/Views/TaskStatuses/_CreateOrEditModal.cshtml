@@ -4,7 +4,7 @@
 @using GRC.Web.Areas.App.Models.TaskStatuses
 @model CreateOrEditTaskStatusModalViewModel
 
-@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditTaskStatus")) : L("CreateNewTaskStatus")))
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditBoard")) : L("CreateNewBoard")))
 
 <div class="modal-body">
         <div id="TaskStatusInformationsTab">
@@ -14,6 +14,8 @@
                 {
                     <input type="hidden" name="id" value="@Model.TaskStatus.Id" />
                 }
+                <input type="hidden" name="projectId" value="@Model.TaskStatus.ProjectId" />
+                <input type="hidden" name="serialNo" value="@Model.TaskStatus.SerialNo" />
 
 
 

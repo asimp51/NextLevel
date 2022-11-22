@@ -95,8 +95,9 @@ namespace GRC.MRM
 		 protected virtual async Task Create(CreateOrEditTaskStatusDto input)
          {
             var taskStatus = ObjectMapper.Map<TaskStatus>(input);
+		var status=	_taskStatusRepository.GetAll().OrderByDescending(c=>c.SerialNo).FirstOrDefault();
+			taskStatus.SerialNo = status.SerialNo + 1;
 
-			
 			if (AbpSession.TenantId != null)
 			{
 				taskStatus.TenantId = (int?) AbpSession.TenantId;

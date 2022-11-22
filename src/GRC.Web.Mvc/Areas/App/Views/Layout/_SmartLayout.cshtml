@@ -271,7 +271,7 @@
     <!-- BEGIN Messenger -->
     @if (isChatEnabled)
     {
-        @await Html.PartialAsync("~/Areas/App/Views/Layout/_ChatBar.cshtml")
+    @await Html.PartialAsync("~/Areas/App/Views/Layout/_ChatBar.cshtml")
     }
 
     <!-- END Messenger -->
@@ -828,7 +828,7 @@
                 </div>
                 <div class="flex-1" style="overflow-y: auto;">
                     <div id='fake_textarea' class="form-control rounded-0 w-100 h-100 border-0 py-3" contenteditable tabindex="5">
-                       
+
                     </div>
                 </div>
                 <div class="px-3 py-4 d-flex flex-row align-items-center flex-wrap flex-shrink-0">
@@ -924,12 +924,12 @@
 
     @if (isChatEnabled)
     {
-        <script src="@(ApplicationPath)view-resources/Areas/App/Views/Layout/_ChatBar.js" asp-append-version="true"></script>
-        <script src="@(ApplicationPath)Common/Scripts/Chat/chat.signalr.js" asp-append-version="true"></script>
+    <script src="@(ApplicationPath)view-resources/Areas/App/Views/Layout/_ChatBar.js" asp-append-version="true"></script>
+    <script src="@(ApplicationPath)Common/Scripts/Chat/chat.signalr.js" asp-append-version="true"></script>
     }
     @if (await SettingManager.GetSettingValueAsync<bool>(AppSettings.UserManagement.SessionTimeOut.IsEnabled) && AbpSession.UserId.HasValue)
     {
-        <script src="@(ApplicationPath)view-resources/Areas/App/Views/_Bundles/InactivityController.min.js" asp-append-version="true"></script>
+    <script src="@(ApplicationPath)view-resources/Areas/App/Views/_Bundles/InactivityController.min.js" asp-append-version="true"></script>
     }
     <script src="~@ScriptPaths.JQuery_Validation_Localization" asp-append-version="true"></script>
     <script src="~@ScriptPaths.Bootstrap_Select_Localization" asp-append-version="true"></script>

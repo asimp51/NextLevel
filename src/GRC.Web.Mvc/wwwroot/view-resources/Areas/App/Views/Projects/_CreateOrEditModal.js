@@ -144,6 +144,40 @@
 
             }
 
+            function formatState3(state) {
+                var data = state.text.split('_');
+
+
+
+                var $state = $(
+                    '<div><span class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed mr-1" style="margin: 1px; background-color:' + data[1] + ' "> </span>'  + data[0]+'</div>');
+                return $state;
+
+            }
+
+            function formatState2(state) {
+               var data= state.text.split('_');
+                 
+
+                
+                                var $state = $(
+                                    '<span><i style="color:' + data[1] + '" class="fas fa-flag mr-1"></i> ' + data[0] + '</span>');
+                return $state;
+
+            }
+            modal.find("#status").select2({
+                dropdownParent: $('#' + modalId),
+                templateResult: formatState3,
+                templateSelection: formatState3
+
+            });
+            modal.find("#priority").select2({
+                dropdownParent: $('#' + modalId),
+                templateResult: formatState2,
+                templateSelection: formatState2
+
+            });
+
             modal.find("#AssigneesId").select2({
                 dropdownParent: $('#' + modalId),
                 templateResult: formatState,
@@ -163,10 +197,10 @@
                     $("#memberDiv").hide();
 
             });
-            $(document).on("focusout", '.modal-title', function () {
+            $(document).on("focusout", '#ProjectName', function () {
                 debugger;
 
-                $("#Project_Name").val($(".modal-title").text());
+                $("#Project_Name").val($("#ProjectName").val());
 
             });
             $(document).on("change", 'input:radio[name="type"]', function () {
@@ -333,6 +367,10 @@
 
         this.save = function () {
             if (!_$projectInformationForm.valid()) {
+                return;
+            }
+            if ($('#ProjectName').val() == '') {
+                abp.message.error(app.localize('{0}IsRequired', app.localize('Name')));
                 return;
             }
             debugger;

@@ -21,6 +21,10 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                 profileId = '<span class="mr-3"><i class="fas fa-parking mr-1"></i> ' + state.text + '</span>'
 
             }
+            else if (state.id == 5) {
+                profileId = '<span class="mr-3"><i class="fas fa-caret-square-right mr-1"></i> ' + state.text + '</span>'
+
+            }
             else if (state.id == 3) {
                 profileId = '<span class="mr-3"><i class="fas fa-folder mr-1"></i> ' + state.text + '</span>'
 
@@ -34,6 +38,11 @@ var _taskStatusesService = abp.services.app.taskStatuses;
 
         }
 
+          var _createOrEditBoardModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/TaskStatuses/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/TaskStatuses/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditTaskStatusModal'
+        });
    
         var _createModal = new app.RightModalManager({
             viewUrl: abp.appPath + "App/Projects/GetProjectActivityModel",
@@ -55,6 +64,8 @@ var _taskStatusesService = abp.services.app.taskStatuses;
 
         this.init = function (modalManager) {
             _modalManager = modalManager;
+            new PerfectScrollbar('#WorkForceManagementTree');
+
 
 			var modal = _modalManager.getModal();
             modal.find('.date-picker').datetimepicker({
@@ -90,7 +101,6 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                 var target = $(e.target).attr("href") // activated tab
 
                 if (target == "#js_pill_border_icon-14") {
-                    _modalManager.setBusy(true);
 
                     $.ajax({
                         type: "POST",
@@ -99,7 +109,6 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                         data: { id: $("#Pid").val()},
                         async: false,
                         success: function (data) {
-                            _modalManager.setBusy(false);
 
                             $("#GanttView").html("");
                             $("#GanttView").html(data);
@@ -115,7 +124,6 @@ var _taskStatusesService = abp.services.app.taskStatuses;
 
                 }
                 if (target == "#js_pill_border_icon-15") {
-                    _modalManager.setBusy(true);
 
                     $.ajax({
                         type: "POST",
@@ -125,7 +133,6 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                         async: false,
                         success: function (data) {
                             //debugger
-                            _modalManager.setBusy(false);
 
                             $("#spaceTable").html("");
                             $("#spaceTable").html(data);
@@ -209,7 +216,6 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                 }
 
                 if (target == "#js_pill_border_icon-11") {
-                    _modalManager.setBusy(true);
 
                     $.ajax({
                         type: "POST",
@@ -218,7 +224,6 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                         data: { id: $("#Pid").val(), action: 2 },
                         async: true,
                         success: function (data) {
-                            _modalManager.setBusy(false);
                             debugger
 
                             $("#spaceList").html("");
@@ -229,6 +234,8 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                                 dropdownAutoWidth: true,
                                 width: 'auto'
                             });
+                         
+                            
                             $('#nestable').nestable({
                                 onDragStart: function (l, e) {
                                     debugger
@@ -284,7 +291,7 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                     debugger;
                       var  kanbanWrapper = $('.nk-kanban');
                        var addNewForm = $('.add-new-board');
-                      var  addNewInput = $('.add-new-board-input');
+               //     addNewInput.toggle();
                     var kanban = new jKanban({
                         element: '.nk-kanban',
                         gutter: '15px',
@@ -316,8 +323,11 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                             addNew.querySelector('textarea').focus();
                             addNew.addEventListener('submit', function (e) {
                                 e.preventDefault();
-                                _taskStatusesService.createOrEdit({
-                                    taskName: e.target[0].value
+                                _projectsService.createOrEdit({
+                                    name: e.target[0].value,
+                                    parentId:$("#Pid").val(),
+                                    type: 4,
+                                    icon: "fas fa-tasks"
                                 }).done(function () {
                                     abp.event.trigger('app.UpdateBoard');
                                 }).always(function () {
@@ -397,13 +407,38 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                         },
 
                     });
-                   
+
+                    debugger;
+                    var titles = document.getElementsByClassName("kanban-board-header");
+                    if (titles.length == 0) {
+                        return;
+                    }
+                    else {
+                        for (i = 0; i < titles.length; i++) {
+
+                            var color = titles[i].className.split('_');
+                            var cls = titles[i].className.split(' ');
+                          //  alert($("." + titles[i].className))
+                           // console.log($("." + titles[i].className))
+                            $("." + cls[0] + "." + cls[1]).css("border-top-color", "#"+color[2]);
+                        }
+                    }
                     if (kanbanWrapper.length) {
                         new PerfectScrollbar(kanbanWrapper[0]);
                     }
 
                     //// Render add new inline with boards
-                    $('.kanban-container').append(addNewForm);
+                    $('.kanban-container').append('<form class="add-new-board">'+
+                                   ' <label class="add-new-btn mb-2" for="add-new-board-input">'+
+                                      '  <i class="fal fa-plus align-middle"></i>' +
+                                       ' <span class="align-middle">Add new</span>' +
+                                  '  </label > ' +
+                                 '   <input type="text" class="form-control add-new-board-input mb-50" placeholder="Add Board Title" id="add-new-board-input" required style="display: none;" />' +
+                                  '  <div class="mb-1 add-new-board-input" style="display: none;">' +
+                                     '   <button class="btn btn-primary btn-sm me-75 add-new">Add</button>' +
+                        '  <button type="button" class="btn btn-outline-secondary btn-sm cancel-add-new">Cancel</button>' +
+                        '  </div>' +
+                               '  </form>');
 
                     //// Change add item button to flat button
                     $.each($('.kanban-title-button'), function () {
@@ -413,9 +448,9 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                     });
 
                     //// Makes kanban title editable
-                    $(document).on('mouseenter', '.title', function () {
-                        $(this).attr('contenteditable', 'true');
-                    });
+                    //$(document).on('mouseenter', '.title', function () {
+                    //    $(this).attr('contenteditable', 'true');
+                    //});
 
                    
                     //// Deletes Board
@@ -430,46 +465,26 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                         var id = $(this).closest('.kanban-item').data('eid');
                         kanban.removeElement(id);
                     });
+                
+                    $(document).on('click', '.editboard', function (e) {
+                        debugger
+                        var name = $(this).data("name");
+                        if (name != "Completed") {
+                            e.preventDefault();
+                            _createOrEditBoardModal.open({ id: this.id, projectId: $("#Pid").val() })
+                        }
+                        else {
+                            abp.notify.warn(app.localize('Youcannotdelete'));
 
-                    //// Open/Cancel add new input
-                    $('.add-new-btn, .cancel-add-new').on('click', function () {
-                        addNewInput.toggle();
+                        }
                     });
-
                     // Add new board
-                    addNewForm.on('submit', function (e) {
+                    $(document).on('click', '.add-new-btn', function (e) {
+                        debugger
                         e.preventDefault();
-                        var $this = $(this),
-                            value = $this.find('.form-control').val(),
-                            id = value.replace(/\s+/g, '-').toLowerCase();
-                        _taskStatusesService.createOrEdit({
-                            taskName: e.target[0].value
-                        }).done(function () {
-                            abp.event.trigger('app.UpdateBoard');
-                        }).always(function () {
+                        _createOrEditBoardModal.open({ projectId: $("#Pid").val() })
 
-                        });
-                        //kanban.addBoards([
-                        //    {
-                        //        id: id,
-                        //        title: value
-                        //    }
-                        //]);
-                        // Adds delete board option to new board & updates data-order
-
-                        //// Remove current append new add new form
-                        //addNewInput.val('').css('display', 'none');
-                        //$('.kanban-container').append(addNewForm);
-
-                        //// Update class & init waves
-                        //$.each($('.kanban-title-button'), function () {
-                        //    $(this).removeClass().addClass('kanban-title-button btn btn-flat-secondary btn-sm ms-50');
-                        //    Waves.init();
-                        //    Waves.attach("[class*='btn-flat-']");
-                        //});
                     });
-
-                 
                     var x = document.getElementsByClassName("kanban-container");
                     var i;
                     for (i = 0; i < x.length; i++) {
@@ -551,13 +566,7 @@ var _taskStatusesService = abp.services.app.taskStatuses;
 
 
         };
-        $(document).on('click', '.tblData', function (e) {
-
-            e.preventDefault();
-            e.stopImmediatePropagation();
-            _editModal.open({ id: this.id, type: 0 });
-
-        });
+       
 
         $(document).on('keypress', '#submitreply', function (e) {
             if (e.which === 13) {
@@ -608,7 +617,7 @@ var _taskStatusesService = abp.services.app.taskStatuses;
             debugger;
             var kanbanWrapper = $('.nk-kanban');
             var addNewForm = $('.add-new-board');
-            var addNewInput = $('.add-new-board-input');
+            //     addNewInput.toggle();
             var kanban = new jKanban({
                 element: '.nk-kanban',
                 gutter: '15px',
@@ -640,8 +649,11 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                     addNew.querySelector('textarea').focus();
                     addNew.addEventListener('submit', function (e) {
                         e.preventDefault();
-                        _taskStatusesService.createOrEdit({
-                            taskName: e.target[0].value
+                        _projectsService.createOrEdit({
+                            name: e.target[0].value,
+                            parentId: $("#Pid").val(),
+                            type: 4,
+                            icon:"fas fa-tasks"
                         }).done(function () {
                             abp.event.trigger('app.UpdateBoard');
                         }).always(function () {
@@ -721,13 +733,28 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                 },
 
             });
-
+            debugger;
+            var titles = document.getElementsByClassName("kanban-board-header");
+            if (titles.length == 0) {
+                return;
+            }
+            
             if (kanbanWrapper.length) {
                 new PerfectScrollbar(kanbanWrapper[0]);
             }
 
             //// Render add new inline with boards
-            $('.kanban-container').append(addNewForm);
+            $('.kanban-container').append('<form class="add-new-board">' +
+                ' <label class="add-new-btn mb-2" for="add-new-board-input">' +
+                '  <i class="fal fa-plus align-middle"></i>' +
+                ' <span class="align-middle">Add new</span>' +
+                '  </label > ' +
+                '   <input type="text" class="form-control add-new-board-input mb-50" placeholder="Add Board Title" id="add-new-board-input" required style="display: none;" />' +
+                '  <div class="mb-1 add-new-board-input" style="display: none;">' +
+                '   <button class="btn btn-primary btn-sm me-75 add-new">Add</button>' +
+                '  <button type="button" class="btn btn-outline-secondary btn-sm cancel-add-new">Cancel</button>' +
+                '  </div>' +
+                '  </form>');
 
             //// Change add item button to flat button
             $.each($('.kanban-title-button'), function () {
@@ -737,9 +764,9 @@ var _taskStatusesService = abp.services.app.taskStatuses;
             });
 
             //// Makes kanban title editable
-            $(document).on('mouseenter', '.title', function () {
-                $(this).attr('contenteditable', 'true');
-            });
+            //$(document).on('mouseenter', '.title', function () {
+            //    $(this).attr('contenteditable', 'true');
+            //});
 
 
             //// Deletes Board
@@ -755,44 +782,14 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                 kanban.removeElement(id);
             });
 
-            //// Open/Cancel add new input
-            $('.add-new-btn, .cancel-add-new').on('click', function () {
-                addNewInput.toggle();
-            });
 
             // Add new board
-            addNewForm.on('submit', function (e) {
+            $(document).on('click', '.add-new-btn', function (e) {
+                debugger
                 e.preventDefault();
-                var $this = $(this),
-                    value = $this.find('.form-control').val(),
-                    id = value.replace(/\s+/g, '-').toLowerCase();
-                _taskStatusesService.createOrEdit({
-                    taskName: e.target[0].value
-                }).done(function () {
-                    abp.event.trigger('app.UpdateBoard');
-                }).always(function () {
+                _createOrEditBoardModal.open({ projectId: $("#Pid").val() })
 
-                });
-                //kanban.addBoards([
-                //    {
-                //        id: id,
-                //        title: value
-                //    }
-                //]);
-                // Adds delete board option to new board & updates data-order
-
-                //// Remove current append new add new form
-                //addNewInput.val('').css('display', 'none');
-                //$('.kanban-container').append(addNewForm);
-
-                //// Update class & init waves
-                //$.each($('.kanban-title-button'), function () {
-                //    $(this).removeClass().addClass('kanban-title-button btn btn-flat-secondary btn-sm ms-50');
-                //    Waves.init();
-                //    Waves.attach("[class*='btn-flat-']");
-                //});
             });
-
 
             var x = document.getElementsByClassName("kanban-container");
             var i;
@@ -869,6 +866,7 @@ var _taskStatusesService = abp.services.app.taskStatuses;
 
 
 
+
         });
          var _createOrEditBoardModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/TaskStatuses/CreateOrEditModal',
@@ -881,57 +879,568 @@ var _taskStatusesService = abp.services.app.taskStatuses;
             modalClass: 'CreateOrEditProjectModal'
         });
 
-
         //////////////////////////////// Start side panel ////////////////////////////////////////////////
 
+      //  abp.event.on('app.workManagementTree', function () {
+            var workManagementTree = {
 
-        var workManagementTree = {
+                $tree: $('#WorkForceManagementTree'),
 
-            $tree: $('#WorkForceManagementTree'),
+                $emptyInfo: $('#WorkForceManagementTreeEmpty'),
 
-            $emptyInfo: $('#WorkForceManagementTreeEmpty'),
+                show: function () {
+                    workManagementTree.$emptyInfo.hide();
+                    workManagementTree.$tree.show();
+                },
 
-            show: function () {
-                workManagementTree.$emptyInfo.hide();
-                workManagementTree.$tree.show();
-            },
-
-            hide: function () {
-                workManagementTree.$emptyInfo.show();
-                workManagementTree.$tree.hide();
-            },
+                hide: function () {
+                    workManagementTree.$emptyInfo.show();
+                    workManagementTree.$tree.hide();
+                },
 
 
-            setUnitCount: function (unitCount) {
-                workManagementTree.unitCount = unitCount;
-                if (unitCount) {
-                    workManagementTree.show();
-                } else {
-                    workManagementTree.hide();
-                }
-            },
-
-            refreshUnitCount: function () {
-                workManagementTree.setUnitCount(workManagementTree.$tree.jstree('get_json').length);
-            },
-
-            selectedOu: {
-                id: null,
-                displayName: null,
-                code: null,
-
-                set: function (ouInTree) {
-                    if (!ouInTree) {
-                        workManagementTree.selectedOu.id = null;
-                        workManagementTree.selectedOu.displayName = null;
-                        workManagementTree.selectedOu.code = null;
+                setUnitCount: function (unitCount) {
+                    workManagementTree.unitCount = unitCount;
+                    if (unitCount) {
+                        workManagementTree.show();
                     } else {
-                        workManagementTree.selectedOu.id = ouInTree.id;
-                        workManagementTree.selectedOu.displayName = ouInTree.original.displayName;
-                        workManagementTree.selectedOu.code = ouInTree.original.code;
+                        workManagementTree.hide();
                     }
-                    if (ouInTree!=null)
-                    $("#Pid").val(ouInTree.id)
+                },
+
+                refreshUnitCount: function () {
+                    workManagementTree.setUnitCount(workManagementTree.$tree.jstree('get_json').length);
+                },
+
+                selectedOu: {
+                    id: null,
+                    displayName: null,
+                    code: null,
+
+                    set: function (ouInTree) {
+                        if (!ouInTree) {
+                            workManagementTree.selectedOu.id = null;
+                            workManagementTree.selectedOu.displayName = null;
+                            workManagementTree.selectedOu.code = null;
+                        } else {
+                            workManagementTree.selectedOu.id = ouInTree.id;
+                            workManagementTree.selectedOu.displayName = ouInTree.original.displayName;
+                            workManagementTree.selectedOu.code = ouInTree.original.code;
+                            $("#Pid").val(ouInTree.id)
+                            $("#Ptype").val(ouInTree.original.type)
+                            $("#Picon").val(ouInTree.original.icon)
+
+                        }
+                        if (ouInTree != null)
+
+                            $.ajax({
+                                type: "POST",
+                                url: abp.appPath + 'App/Projects/SpaceTableView',
+                                dataType: "html",
+                                data: { id: $("#Pid").val(), action: 2 },
+                                async: false,
+                                success: function (data) {
+                                    debugger
+
+                                    var id = $(".workMng").find("a.nav-link.active").attr("href")
+                                    if (id != "#js_pill_border_icon-11") {
+                                        $(".workMng").find("a.nav-link.active").removeClass("active")
+                                        $(id).removeClass("active show")
+                                        var active = $(".workMng").find("a.nav-link").attr("id")
+                                        $("#" + active).addClass("active")
+                                        $("#js_pill_border_icon-11").addClass("active show")
+                                    }
+
+                                    $("#spaceList").html("");
+                                    $("#spaceList").html(data);
+                                    $("#type").select2({
+                                        templateResult: formatState2,
+                                        templateSelection: formatState2,
+                                        dropdownAutoWidth: true,
+                                        width: 'auto'
+                                    });
+
+                                    $('#nestable').nestable({
+                                        beforeDragStop: function (l, e, p) {
+                                            debugger;
+                                            // l is the main container
+                                            // e is the element that was moved
+                                            // p is the place where element was moved.
+                                        },
+                                        //onDragStart: function (l, e, p) {
+                                        //    debugger
+                                        //    // l is the main container
+                                        //    // e is the element that was moved
+                                        //    e.find("[data-type]");
+
+                                        //    return false;
+                                        //},
+                                        //callback: function (l, e) {
+                                        //    // l is the main container
+                                        //    // e is the element that was moved
+                                        //},
+                                    });
+
+                                },
+                                error: function (data) {
+                                    _modalManager.setBusy(false);
+
+                                },
+                            });
+                    }
+                },
+
+                contextMenu: function (node) {
+                    var items = {
+                        addItem: {
+                            label: app.localize('Additem'),
+                            icon: 'la la-pencil',
+                            //  _disabled: !_permissions.manageworkManagementTree,
+                            action: false,
+                            "submenu": {
+                                "Task": {
+                                    "seperator_before": false,
+                                    "seperator_after": false,
+                                    "label": app.localize('Task'),
+                                    icon: 'fas fa-tasks',
+                                    _disabled: node.parent == "#" ? true : false,
+                                    action: function () {
+                                        workManagementTree.addUnit(node.id, 4);
+                                    }
+                                    //action: function (data) {
+                                    //    debugger;
+                                    //    var instance = $.jstree.reference(data.reference);
+
+
+                                    //    _createOrEditModal.open({
+                                    //        parentId: node.parent,
+                                    //        type:4
+                                    //    },
+                                    //        function (updatedOu) {
+                                    //            node.original.displayName = updatedOu.displayName;
+                                    //            instance.rename_node(node, workManagementTree.generateTextOnTree(updatedOu));
+                                    //        });
+                                    //}
+                                },
+                                "Project": {
+                                    "seperator_before": false,
+                                    "seperator_after": false,
+                                    "label": app.localize('Project'),
+                                    _disabled: node.original.type == 2 ? true : node.original.type == 5 ? true : false,
+
+                                    icon: 'fas fa-parking',
+                                    action: function () {
+                                        workManagementTree.addUnit(node.id, 2);
+                                    }
+
+                                },
+                                "Project Phase / Sub Project": {
+                                    "seperator_before": false,
+                                    "seperator_after": false,
+                                    "label": app.localize('SubProject'),
+                                    _disabled: node.parent == "#" ? true : node.original.type == 3 ? true : false,
+                                    icon: 'fas fa-caret-square-right',
+                                    action: function () {
+                                        workManagementTree.addUnit(node.id, 5);
+                                    }
+                                    //action: function (data) {
+                                    //    debugger
+                                    //    var instance = $.jstree.reference(data.reference);
+
+
+                                    //    _createOrEditModal.open({
+                                    //        parentId: node.parent,
+                                    //        type: 2
+
+                                    //    },
+                                    //        function (updatedOu) {
+                                    //            node.original.displayName = updatedOu.displayName;
+                                    //            instance.rename_node(node, workManagementTree.generateTextOnTree(updatedOu));
+                                    //        });
+                                    //}
+                                    //action: function (obj) {
+                                    //    $node = tree.create_node($node, { text: app.localize('Project'), type: 'file', icon: 'fas fa-clipboard-list' });
+                                    //    tree.deselect_all();
+                                    //    tree.select_node($node);
+                                    //}
+                                },
+
+                                "Folder": {
+                                    "seperator_before": false,
+                                    "seperator_after": false,
+                                    "label": app.localize('Folder'),
+                                    icon: 'fas fa-folder',
+                                    action: function () {
+                                        workManagementTree.addUnit(node.id, 3);
+                                    }
+                                    //action: function (data) {
+                                    //    debugger
+                                    //    var instance = $.jstree.reference(data.reference);
+
+
+                                    //    _createOrEditModal.open({
+                                    //        parentId: node.parent,
+                                    //        type: 3
+
+                                    //    },
+                                    //        function (updatedOu) {
+                                    //            node.original.displayName = updatedOu.displayName;
+                                    //            instance.rename_node(node, workManagementTree.generateTextOnTree(updatedOu));
+                                    //        });
+                                    //}
+                                    //action: function (obj) {
+                                    //    $node = tree.create_node($node, { text: app.localize('Folder'), type: 'default' });
+                                    //    tree.deselect_all();
+                                    //    tree.select_node($node);
+                                    //}
+                                }
+                            }
+                        },
+                        editUnit: {
+                            label: app.localize('Edit'),
+                            icon: 'la la-pencil',
+                            _disabled: node.parent == "#" ? true : false,
+                            action: function (data) {
+                                var instance = $.jstree.reference(data.reference);
+
+
+                                _editModal.open({
+                                    id: node.id,
+
+                                },
+                                    function (updatedOu) {
+                                        node.original.displayName = updatedOu.displayName;
+                                        instance.rename_node(node, workManagementTree.generateTextOnTree(updatedOu));
+                                    });
+                            }
+                        },
+
+                        //addSubUnit: {
+                        //    label: app.localize('AddSubUnit'),
+                        //    icon: 'la la-plus',
+                        //    _disabled: node.parent == "#" ? true : false,
+                        //    action: function () {
+                        //        workManagementTree.addUnit(node.id);
+                        //    }
+                        //},
+
+
+
+                        'delete': {
+                            label: app.localize("Delete"),
+                            icon: 'la la-remove',
+                            _disabled: node.parent == "#" ? true : false,
+                            action: function (data) {
+                                var instance = $.jstree.reference(data.reference);
+
+                                abp.message.confirm(
+                                    app.localize('OrganizationUnitDeleteWarningMessage', node.original.displayName),
+                                    app.localize('AreYouSure'),
+                                    function (isConfirmed) {
+                                        if (isConfirmed) {
+                                            _projectsService.delete({
+                                                id: node.id
+                                            }).done(function () {
+                                                abp.notify.success(app.localize('SuccessfullyDeleted'));
+                                                instance.delete_node(node);
+                                                workManagementTree.refreshUnitCount();
+                                            }).fail(function (err) {
+                                                setTimeout(function () { abp.message.error(err.message); }, 500);
+                                            });
+                                        }
+                                    }
+                                );
+                            }
+                        }
+                    };
+
+
+                    return items;
+                },
+
+                addUnit: function (parentId, type) {
+                    var instance = $.jstree.reference(workManagementTree.$tree);
+
+                    _createOrEditModal.open({
+                        parentId: parentId,
+                        type: type
+                    }, function (newOu) {
+                        debugger;
+                        if (newOu.type != 4) {
+                            instance.create_node(
+                                parentId ? instance.get_node(parentId) : '#',
+                                {
+                                    id: newOu.id,
+                                    parent: newOu.parentId ? newOu.parentId : '#',
+                                    code: newOu.code,
+                                    type: newOu.type,
+                                    icon: newOu.parentId == 0 ? " " : newOu.type == 2 ? "fas fa-parking text-success" : newOu.type == 3 ? "fas fa-folder text-warning" : "fas fa-caret-square-right text-danger", displayName: newOu.Name,
+                                    text: workManagementTree.generateTextOnTree(newOu),
+                                    state: {
+                                        opened: true
+                                    }
+                                });
+
+                            workManagementTree.refreshUnitCount();
+                            $.ajax({
+                                type: "POST",
+                                url: abp.appPath + 'App/Projects/SpaceTableView',
+                                dataType: "html",
+                                data: { id: $("#Pid").val(), action: 2 },
+                                async: false,
+                                success: function (data) {
+                                    var id = $(".workMng").find("a.nav-link.active").attr("href")
+                                    if (id != "#js_pill_border_icon-11") {
+                                        $(".workMng").find("a.nav-link.active").removeClass("active")
+                                        $(id).removeClass("active show")
+                                        var active = $(".workMng").find("a.nav-link").attr("id")
+                                        $("#" + active).addClass("active")
+                                        $("#js_pill_border_icon-11").addClass("active show")
+                                    }
+
+                                    $("#spaceList").html("");
+                                    $("#spaceList").html(data);
+                                    $("#type").select2({
+                                        templateResult: formatState2,
+                                        templateSelection: formatState2,
+                                        dropdownAutoWidth: true,
+                                        width: 'auto'
+                                    });
+                                    $('#nestable').nestable()
+
+                                },
+                                error: function (data) {
+                                    _modalManager.setBusy(false);
+
+                                },
+                            });
+
+                        }
+                    });
+                },
+
+                generateTextOnTree: function (ou) {
+                    var itemClass = ou.parentId == null ? 'Projects and folders' : ou.name;
+
+                    return '<span class="ou-text" data-ou-id="' + ou.id + '" data-ou-type="' + ou.type + '">' +
+                        app.htmlUtils.htmlEncodeText(itemClass.slice(0, 20)) +
+                        //  ' <i class="fa fa-caret-down text-muted"></i> ' +
+                        ' <span style="font-size: .82em; opacity: .5;">' +
+                        '</span></span>'
+
+                },
+
+
+                getTreeDataFromServer: function (callback) {
+                    debugger;
+                    _projectsService.getProjects({ id: $("#Pid").val() }).done(function (result) {
+                        if (result.items.length == 1) {
+                            var treeData = 0;
+
+                        }
+                        else {
+                            treeData = _.map(result.items, function (item) {
+                                return {
+                                    id: item.id,
+                                    parent: item.parentId ? item.parentId : '#',
+                                    code: item.code,
+                                    type: item.type,
+                                    icon: item.parentId == null ? " " : item.type == 2 ? "fas fa-parking text-success" : item.type == 3 ? "fas fa-folder text-warning" : "fas fa-caret-square-right text-danger",
+                                    displayName: item.name,
+                                    text: workManagementTree.generateTextOnTree(item),
+                                    state: {
+                                        opened: true,
+                                        disabled: item.type == 1 ? true :false
+                                    },
+                                    li_attr: { icon: item.icon, title: item.name },
+                                };
+                            });
+
+                        }
+                        callback(treeData);
+
+                    });
+                },
+
+                init: function () {
+                    debugger
+                    workManagementTree.getTreeDataFromServer(function (treeData) {
+
+                        if (treeData == 0) {
+                            //   workManagementTree.setUnitCount(0);
+
+                            workManagementTree.$emptyInfo
+                                .on('changed.jstree', function (e, data) {
+                                    if (data.selected.length != 1) {
+                                        workManagementTree.selectedOu.set(null);
+                                    } else {
+                                        var selectedNode = data.instance.get_node(data.selected[0]);
+                                        workManagementTree.selectedOu.set(selectedNode);
+                                    }
+                                })
+                                .jstree({
+                                    'core': {
+                                        //  data: treeData,
+                                        multiple: false,
+                                        check_callback: function (operation, node, node_parent, node_position, more) {
+                                            return true;
+                                        }
+                                    },
+                                    types: {
+                                        "default": {
+                                            "icon": "fas fa-folder text-warning"
+                                        },
+                                        "file": {
+                                            "icon": "fas fa-parking text-success"
+                                        }
+                                    },
+                                    contextmenu: {
+                                        items: workManagementTree.contextMenu
+                                    },
+                                    plugins: [
+                                        "contextmenu",
+                                        "dnd",
+                                        //  "sort",
+                                        //  "state",
+                                        "types",
+                                        "wholerow",
+                                        "node_customize"
+                                    ]
+                                });
+
+                            $('.addPF').click(function () {
+                                _createOrEditModal.open({ parentId: this.id, type: 0 });
+                            });
+
+                            workManagementTree.$emptyInfo.on('click', '.ou-text .fa-caret-down', function (e) {
+                                e.preventDefault();
+
+                                var ouId = $(this).closest('.ou-text').attr('data-ou-id');
+                                setTimeout(function () {
+                                    workManagementTree.$emptyInfo.jstree('show_contextmenu', ouId);
+                                }, 100);
+                            });
+                        }
+                        else {
+                            workManagementTree.setUnitCount(treeData.length);
+                            debugger;
+                            workManagementTree.$tree
+                                .on('changed.jstree', function (e, data) {
+                                    if (data.selected.length != 1) {
+                                        workManagementTree.selectedOu.set(null);
+                                    } else {
+                                        var selectedNode = data.instance.get_node(data.selected[0]);
+                                        workManagementTree.selectedOu.set(selectedNode);
+                                    }
+                                })
+                                .on('move_node.jstree', function (e, data) {
+
+                                    var parentNodeName = (!data.parent || data.parent == '#')
+                                        ? app.localize('Root')
+                                        : workManagementTree.$tree.jstree('get_node', data.parent).original.displayName;
+
+                                    abp.message.confirm(
+                                        app.localize('OrganizationUnitMoveConfirmMessage', data.node.original.displayName, parentNodeName),
+                                        app.localize('AreYouSure'),
+                                        function (isConfirmed) {
+                                            if (isConfirmed) {
+                                                _projectService.moveProject({
+                                                    id: data.node.id,
+                                                    newParentId: data.parent === '#' ? null : data.parent
+                                                }).done(function () {
+                                                    abp.notify.success(app.localize('SuccessfullyMoved'));
+                                                    workManagementTree.reload();
+                                                }).fail(function (err) {
+                                                    workManagementTree.$tree.jstree('refresh'); //rollback
+                                                    setTimeout(function () { abp.message.error(err.message); }, 500);
+                                                });
+                                            } else {
+                                                workManagementTree.$tree.jstree('refresh'); //rollback
+                                            }
+                                        }
+                                    );
+                                })
+                                .jstree({
+                                    'core': {
+                                        data: treeData,
+                                        multiple: false,
+                                        check_callback: function (operation, node, node_parent, node_position, more) {
+                                            return true;
+                                        }
+                                    },
+                                    types: {
+                                        "default": {
+                                            "icon": "fas fa-folder text-warning"
+                                        },
+                                        "file": {
+                                            "icon": "fas fa-parking text-success"
+                                        }
+                                    },
+                                    contextmenu: {
+                                        items: workManagementTree.contextMenu
+                                    },
+                                    sort: function (node1, node2) {
+                                        if (this.get_node(node2).original.displayName < this.get_node(node1).original.displayName) {
+                                            return 1;
+                                        }
+
+                                        return -1;
+                                    },
+                                    plugins: [
+                                        "contextmenu",
+                                        "dnd",
+                                        //  "sort",
+                                        "state",
+                                        "types",
+                                        "wholerow",
+                                        "node_customize"
+                                    ]
+                                });
+
+                            $('.addPF').click(function () {
+                                debugger;
+                                _createOrEditModal.open({ id: this.id, type: 0 });
+                            });
+
+                            workManagementTree.$tree.on('click', '.ou-text .fa-caret-down', function (e) {
+                                e.preventDefault();
+                                alert("hello")
+                                var ouId = $(this).closest('.ou-text').attr('data-ou-id');
+                                setTimeout(function () {
+                                    workManagementTree.$tree.jstree('show_contextmenu', ouId);
+                                }, 100);
+                            });
+                        }
+
+                    });
+                },
+
+                reload: function () {
+                    workManagementTree.getTreeDataFromServer(function (treeData) {
+                        workManagementTree.setUnitCount(treeData.length);
+                        workManagementTree.$tree.jstree(true).settings.core.data = treeData;
+                        workManagementTree.$tree.jstree('refresh');
+                    });
+                }
+            };
+
+            workManagementTree.init();
+      //  });
+               /////////////////////////////////////////  End side panel  /////////////////////////////////////////////////////////
+
+        $(document).on('click', '.tblData', function (e) {
+            debugger;
+            e.preventDefault();
+            e.stopImmediatePropagation();
+          
+            _editModal.open({
+                id: this.id,
+
+            },
+                function (updatedOu) {
+                    debugger;
+                  //  workManagementTree.refreshUnitCount();
+                    workManagementTree.reload();
                     $.ajax({
                         type: "POST",
                         url: abp.appPath + 'App/Projects/SpaceTableView',
@@ -939,14 +1448,11 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                         data: { id: $("#Pid").val(), action: 2 },
                         async: false,
                         success: function (data) {
-                            debugger
-
-                            _modalManager.setBusy(false);
                             var id = $(".workMng").find("a.nav-link.active").attr("href")
                             if (id != "#js_pill_border_icon-11") {
                                 $(".workMng").find("a.nav-link.active").removeClass("active")
                                 $(id).removeClass("active show")
-                                var active=$(".workMng").find("a.nav-link").attr("id")
+                                var active = $(".workMng").find("a.nav-link").attr("id")
                                 $("#" + active).addClass("active")
                                 $("#js_pill_border_icon-11").addClass("active show")
                             }
@@ -959,26 +1465,7 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                                 dropdownAutoWidth: true,
                                 width: 'auto'
                             });
-                            $('#nestable').nestable({
-                                beforeDragStop: function (l, e, p) {
-                                    debugger;
-                                    // l is the main container
-                                    // e is the element that was moved
-                                    // p is the place where element was moved.
-                                },
-                                //onDragStart: function (l, e, p) {
-                                //    debugger
-                                //    // l is the main container
-                                //    // e is the element that was moved
-                                //    e.find("[data-type]");
-
-                                //    return false;
-                                //},
-                                //callback: function (l, e) {
-                                //    // l is the main container
-                                //    // e is the element that was moved
-                                //},
-                            });
+                            $('#nestable').nestable()
 
                         },
                         error: function (data) {
@@ -986,445 +1473,31 @@ var _taskStatusesService = abp.services.app.taskStatuses;
 
                         },
                     });
+                });
+
+        });
+       
+
+        $(document).on('focusout', '#Name', function () {
+            if (this.value != "") {
+                if (($("#Ptype").val() == "2" && $('select#type option:selected').val() == "2") || ($("#Ptype").val() == "5" && $("select#type option:selected").val() == "2")) {
+                    abp.notify.warn(app.localize('Youcannotcreateproject'));
+
                 }
-            },
-
-            contextMenu: function (node) {
-                var items = {
-                    addItem: {
-                        label: app.localize('Additem'),
-                        icon: 'la la-pencil',
-                      //  _disabled: !_permissions.manageworkManagementTree,
-                        action: false,
-                        "submenu": {
-                            "Task": {
-                                "seperator_before": false,
-                                "seperator_after": false,
-                                "label": app.localize('Task'),
-                                icon: 'fas fa-tasks',
-                                _disabled: node.parent == "#" ? true : false,
-                                action: function () {
-                                    workManagementTree.addUnit(node.id ,4);
-                             }
-                                //action: function (data) {
-                                //    debugger;
-                                //    var instance = $.jstree.reference(data.reference);
-
-
-                                //    _createOrEditModal.open({
-                                //        parentId: node.parent,
-                                //        type:4
-                                //    },
-                                //        function (updatedOu) {
-                                //            node.original.displayName = updatedOu.displayName;
-                                //            instance.rename_node(node, workManagementTree.generateTextOnTree(updatedOu));
-                                //        });
-                                //}
-                            },
-                            "Project": {
-                                "seperator_before": false,
-                                "seperator_after": false,
-                                "label": app.localize('Project'),
-                                _disabled: node.original.type == 2 ? true : node.original.type == 5 ? true : false,
-
-                                icon: 'fas fa-parking',
-                                action: function () {
-                                    workManagementTree.addUnit(node.id, 2);
-                                }
-                             
-                            },
-                            "Project Phase / Sub Project": {
-                                "seperator_before": false,
-                                "seperator_after": false,
-                                "label": app.localize('SubProject'),
-                                _disabled: node.parent == "#" ? true :  node.original.type == 3 ? true : false,
-                                icon: 'fas fa-caret-square-right',
-                                action: function () {
-                                    workManagementTree.addUnit(node.id, 5);
-                                }
-                                //action: function (data) {
-                                //    debugger
-                                //    var instance = $.jstree.reference(data.reference);
-
-
-                                //    _createOrEditModal.open({
-                                //        parentId: node.parent,
-                                //        type: 2
-
-                                //    },
-                                //        function (updatedOu) {
-                                //            node.original.displayName = updatedOu.displayName;
-                                //            instance.rename_node(node, workManagementTree.generateTextOnTree(updatedOu));
-                                //        });
-                                //}
-                                //action: function (obj) {
-                                //    $node = tree.create_node($node, { text: app.localize('Project'), type: 'file', icon: 'fas fa-clipboard-list' });
-                                //    tree.deselect_all();
-                                //    tree.select_node($node);
-                                //}
-                            },
-
-                            "Folder": {
-                                "seperator_before": false,
-                                "seperator_after": false,
-                                "label": app.localize('Folder'),
-                                icon: 'fas fa-folder',
-                                action: function () {
-                                    workManagementTree.addUnit(node.id, 3);
-                                }
-                                //action: function (data) {
-                                //    debugger
-                                //    var instance = $.jstree.reference(data.reference);
-
-
-                                //    _createOrEditModal.open({
-                                //        parentId: node.parent,
-                                //        type: 3
-
-                                //    },
-                                //        function (updatedOu) {
-                                //            node.original.displayName = updatedOu.displayName;
-                                //            instance.rename_node(node, workManagementTree.generateTextOnTree(updatedOu));
-                                //        });
-                                //}
-                                //action: function (obj) {
-                                //    $node = tree.create_node($node, { text: app.localize('Folder'), type: 'default' });
-                                //    tree.deselect_all();
-                                //    tree.select_node($node);
-                                //}
-                            }
-                        }
-                    },
-                    editUnit: {
-                        label: app.localize('Edit'),
-                        icon: 'la la-pencil',
-                        _disabled: node.parent=="#" ? true : false,
-                        action: function (data) {
-                            var instance = $.jstree.reference(data.reference);
-                           
-
-                            _editModal.open({
-                                id: node.id,
-                                
-                            },
-                                function (updatedOu) {
-                                    node.original.displayName = updatedOu.displayName;
-                                    instance.rename_node(node, workManagementTree.generateTextOnTree(updatedOu));
-                                });
-                        }
-                    },
-
-                    //addSubUnit: {
-                    //    label: app.localize('AddSubUnit'),
-                    //    icon: 'la la-plus',
-                    //    _disabled: node.parent == "#" ? true : false,
-                    //    action: function () {
-                    //        workManagementTree.addUnit(node.id);
-                    //    }
-                    //},
-
-                   
-
-                    'delete': {
-                        label: app.localize("Delete"),
-                        icon: 'la la-remove',
-                        _disabled: node.parent == "#" ? true : false,
-                        action: function (data) {
-                            var instance = $.jstree.reference(data.reference);
-
-                            abp.message.confirm(
-                                app.localize('OrganizationUnitDeleteWarningMessage', node.original.displayName),
-                                app.localize('AreYouSure'),
-                                function (isConfirmed) {
-                                    if (isConfirmed) {
-                                        _projectsService.delete({
-                                            id: node.id
-                                        }).done(function () {
-                                            abp.notify.success(app.localize('SuccessfullyDeleted'));
-                                            instance.delete_node(node);
-                                            workManagementTree.refreshUnitCount();
-                                        }).fail(function (err) {
-                                            setTimeout(function () { abp.message.error(err.message); }, 500);
-                                        });
-                                    }
-                                }
-                            );
-                        }
-                    }
-                };
-
-
-                return items;
-            },
-
-            addUnit: function (parentId,type) {
-                var instance = $.jstree.reference(workManagementTree.$tree);
-
-                _createOrEditModal.open({
-                    parentId: parentId,
-                    type: type
-                }, function (newOu) {
-                    if (newOu.type != 4) {
-                        instance.create_node(
-                            parentId ? instance.get_node(parentId) : '#',
-                            {
-                                id: newOu.id,
-                                parent: newOu.parentId ? newOu.parentId : '#',
-                                code: newOu.code,
-                                type: newOu.type,
-                                icon: newOu.parentId == 0 ? " " : newOu.type == 2 ? "fas fa-parking text-success" : newOu.type == 3 ? "fas fa-folder text-warning" :"fas fa-caret-square-right text-danger", displayName: newOu.Name,
-                                text: workManagementTree.generateTextOnTree(newOu),
-                                state: {
-                                    opened: true
-                                }
-                            });
-
-                        workManagementTree.refreshUnitCount();
-                        $.ajax({
-                            type: "POST",
-                            url: abp.appPath + 'App/Projects/SpaceTableView',
-                            dataType: "html",
-                            data: { id: $("#Pid").val(), action: 2 },
-                            async: false,
-                            success: function (data) {
-                                _modalManager.setBusy(false);
-                                var id = $(".workMng").find("a.nav-link.active").attr("href")
-                                if (id != "#js_pill_border_icon-11") {
-                                    $(".workMng").find("a.nav-link.active").removeClass("active")
-                                    $(id).removeClass("active show")
-                                    var active = $(".workMng").find("a.nav-link").attr("id")
-                                    $("#" + active).addClass("active")
-                                    $("#js_pill_border_icon-11").addClass("active show")
-                                }
-
-                                $("#spaceList").html("");
-                                $("#spaceList").html(data);
-                                $("#type").select2({
-                                    templateResult: formatState2,
-                                    templateSelection: formatState2,
-                                    dropdownAutoWidth: true,
-                                    width: 'auto'
-                                });
-                                $('#nestable').nestable()
-
-                            },
-                            error: function (data) {
-                                _modalManager.setBusy(false);
-
-                            },
-                        });
-
-                    }
-                });
-            },
-
-            generateTextOnTree: function (ou) {
-                var itemClass = ou.parentId == null ? 'Projects and folders' : ou.name;
-               
-                return '<span class="ou-text" data-ou-id="' + ou.id + '" data-ou-type="' + ou.type + '">' +
-                        app.htmlUtils.htmlEncodeText(itemClass) +
-                        //  ' <i class="fa fa-caret-down text-muted"></i> ' +
-                        ' <span style="font-size: .82em; opacity: .5;">' +
-                        '</span></span>'
-                
-            },
-
-
-            getTreeDataFromServer: function (callback) {
-                _projectsService.getProjects({ id: $("#Pid").val() }).done(function (result) {
-                    if (result.items.length == 1) {
-                        var treeData = 0;
-                      
-                    }
-                    else {
-                         treeData = _.map(result.items, function (item) {
-                            return {
-                                id: item.id,
-                                parent: item.parentId ? item.parentId : '#',
-                                code: item.code,
-                                type:item.type,
-                                icon: item.parentId == null ? " " : item.type == 2 ? "fas fa-parking text-success" : item.type == 3 ? "fas fa-folder text-warning" :"fas fa-caret-square-right text-danger" ,
-                                displayName: item.name,
-                                text: workManagementTree.generateTextOnTree(item),
-                                state: {
-                                    opened: true
-                                },
-                                li_attr: { icon: item.icon },
-                            };
-                        });
-
-                    }
-                    callback(treeData);
-
-                });
-            },
-
-            init: function () {
-                workManagementTree.getTreeDataFromServer(function (treeData) {
-
-                    if (treeData == 0) {
-                     //   workManagementTree.setUnitCount(0);
-
-                        workManagementTree.$emptyInfo
-                            .on('changed.jstree', function (e, data) {
-                                if (data.selected.length != 1) {
-                                    workManagementTree.selectedOu.set(null);
-                                } else {
-                                    var selectedNode = data.instance.get_node(data.selected[0]);
-                                    workManagementTree.selectedOu.set(selectedNode);
-                                }
-                            })
-                            .jstree({
-                                'core': {
-                                  //  data: treeData,
-                                    multiple: false,
-                                    check_callback: function (operation, node, node_parent, node_position, more) {
-                                        return true;
-                                    }
-                                },
-                                types: {
-                                    "default": {
-                                        "icon": "fas fa-folder text-warning"
-                                    },
-                                    "file": {
-                                        "icon": "fas fa-parking text-success"
-                                    }
-                                },
-                                contextmenu: {
-                                    items: workManagementTree.contextMenu
-                                },
-                                plugins: [
-                                    "contextmenu",
-                                    "dnd",
-                                  //  "sort",
-                                  //  "state",
-                                    "types",
-                                    "wholerow",
-                                    "node_customize"
-                                ]
-                            });
-
-                        $('.addPF').click(function () {
-                            _createOrEditModal.open({ parentId: this.id, type: 0 });
-                        });
-
-                        workManagementTree.$emptyInfo.on('click', '.ou-text .fa-caret-down', function (e) {
-                            e.preventDefault();
-
-                            var ouId = $(this).closest('.ou-text').attr('data-ou-id');
-                            setTimeout(function () {
-                                workManagementTree.$emptyInfo.jstree('show_contextmenu', ouId);
-                            }, 100);
-                        });
-                    }
-                    else
-                    {
-                        workManagementTree.setUnitCount(treeData.length);
-                        debugger;
-                        workManagementTree.$tree
-                            .on('changed.jstree', function (e, data) {
-                                if (data.selected.length != 1) {
-                                    workManagementTree.selectedOu.set(null);
-                                } else {
-                                    var selectedNode = data.instance.get_node(data.selected[0]);
-                                    workManagementTree.selectedOu.set(selectedNode);
-                                }
-                            })
-                            .on('move_node.jstree', function (e, data) {
-
-                                var parentNodeName = (!data.parent || data.parent == '#')
-                                    ? app.localize('Root')
-                                    : workManagementTree.$tree.jstree('get_node', data.parent).original.displayName;
-
-                                abp.message.confirm(
-                                    app.localize('OrganizationUnitMoveConfirmMessage', data.node.original.displayName, parentNodeName),
-                                    app.localize('AreYouSure'),
-                                    function (isConfirmed) {
-                                        if (isConfirmed) {
-                                            _projectService.moveProject({
-                                                id: data.node.id,
-                                                newParentId: data.parent === '#' ? null : data.parent
-                                            }).done(function () {
-                                                abp.notify.success(app.localize('SuccessfullyMoved'));
-                                                workManagementTree.reload();
-                                            }).fail(function (err) {
-                                                workManagementTree.$tree.jstree('refresh'); //rollback
-                                                setTimeout(function () { abp.message.error(err.message); }, 500);
-                                            });
-                                        } else {
-                                            workManagementTree.$tree.jstree('refresh'); //rollback
-                                        }
-                                    }
-                                );
-                            })
-                            .jstree({
-                                'core': {
-                                    data: treeData,
-                                    multiple: false,
-                                    check_callback: function (operation, node, node_parent, node_position, more) {
-                                        return true;
-                                    }
-                                },
-                                types: {
-                                    "default": {
-                                        "icon": "fas fa-folder text-warning"
-                                    },
-                                    "file": {
-                                        "icon": "fas fa-parking text-success"
-                                    }
-                                },
-                                contextmenu: {
-                                    items: workManagementTree.contextMenu
-                                },
-                                sort: function (node1, node2) {
-                                    if (this.get_node(node2).original.displayName < this.get_node(node1).original.displayName) {
-                                        return 1;
-                                    }
-
-                                    return -1;
-                                },
-                                plugins: [
-                                    "contextmenu",
-                                    "dnd",
-                                  //  "sort",
-                                    "state",
-                                    "types",
-                                    "wholerow",
-                                    "node_customize"
-                                ]
-                            });
-
-                        $('.addPF').click(function () {
-                            debugger;
-                            _createOrEditModal.open({ id: this.id, type: 0 });
-                        });
-
-                        workManagementTree.$tree.on('click', '.ou-text .fa-caret-down', function (e) {
-                            e.preventDefault();
-                            alert("hello")
-                            var ouId = $(this).closest('.ou-text').attr('data-ou-id');
-                            setTimeout(function () {
-                                workManagementTree.$tree.jstree('show_contextmenu', ouId);
-                            }, 100);
-                        });
-                    }
-                   
-                });
-            },
-
-            reload: function () {
-                workManagementTree.getTreeDataFromServer(function (treeData) {
-                    workManagementTree.setUnitCount(treeData.length);
-                    workManagementTree.$tree.jstree(true).settings.core.data = treeData;
-                    workManagementTree.$tree.jstree('refresh');
-                });
+                else {
+                    _projectsService.createOrEdit({
+                        type: $("select#type option:selected").val(),
+                        name: $("#Name").val(),
+                        parentId: $("#Pid").val(),
+                        icon: $("select#type option:selected").val() == 2 ? "fas fa-parking text-success" : $("select#type option:selected").val() == 3 ? "fas fa-folder text-warning" : $("select#type option:selected").val() == 4 ? "fas fa-tasks  text-info" : "fas fa-caret-square-right text-danger",
+                    }).done(function () {
+                        abp.notify.info(app.localize('SavedSuccessfully'));
+                        abp.event.trigger('app.createOrEditProjectModalSaved');
+                    }).always(function () {
+                    });
+                }
             }
-        };
-
-        workManagementTree.init();
-
-
-        /////////////////////////////////////////  End side panel  /////////////////////////////////////////////////////////
+        })
         this.save = function () {
             if (!_$projectInformationForm.valid()) {
                 return;
@@ -1445,7 +1518,6 @@ var _taskStatusesService = abp.services.app.taskStatuses;
         };
     };
 })(jQuery);
-
 
 
 

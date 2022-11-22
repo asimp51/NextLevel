@@ -9,11 +9,12 @@ namespace GRC.MRM.Dtos
     {
 
 		public string TaskName { get; set; }
-		
-		
+		public  int SerialNo { get; set; }
+		public  string Icon { get; set; }
 		public string Color { get; set; }
-		
-		
+		public  int? ProjectId { get; set; }
 
-    }
+
+
+	}
 }

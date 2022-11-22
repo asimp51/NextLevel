@@ -268,11 +268,11 @@ namespace GRC.WorkManagement
             {
 				List<TaskStatusDto> StatusList = new List<TaskStatusDto>
 			    {
-				  new TaskStatusDto { TaskName = "New", Color ="rgb(2, 49, 232)"  },
-				  new TaskStatusDto { TaskName = "In Progress", Color = "rgb(2, 188, 212)" },
-				  new TaskStatusDto { TaskName = "On Hold", Color = "#b5bcc2" },
-				  new TaskStatusDto { TaskName = "Completed", Color = "rgb(46, 205, 111)" },
-				  new TaskStatusDto { TaskName = "Cancelled", Color = "rgb(230, 81, 0)" },
+				  new TaskStatusDto { TaskName = "New", Color ="#6576ff"  },
+				  new TaskStatusDto { TaskName = "Working On It", Color = "#02BCD4" },
+				  new TaskStatusDto { TaskName = "On Hold", Color = "#E80231" },
+				  new TaskStatusDto { TaskName = "Completed", Color = "#2ECD6F" },
+				//  new TaskStatusDto { TaskName = "Cancelled", Color = "rgb(230, 81, 0)" },
 
 		        };
 				TaskStatusList.AddRange(StatusList);
@@ -308,11 +308,10 @@ namespace GRC.WorkManagement
 			{
 				List<TaskStatusDto> StatusList = new List<TaskStatusDto>
 				{
-				  new TaskStatusDto { TaskName = "New", Color ="rgb(2, 49, 232)"  },
-				  new TaskStatusDto { TaskName = "In Progress", Color = "rgb(2, 188, 212)" },
-				  new TaskStatusDto { TaskName = "On Hold", Color = "#b5bcc2" },
-				  new TaskStatusDto { TaskName = "Completed", Color = "rgb(46, 205, 111)" },
-				  new TaskStatusDto { TaskName = "Cancelled", Color = "rgb(230, 81, 0)" },
+				 new TaskStatusDto { TaskName = "New", Color ="#6576ff"  },
+				  new TaskStatusDto { TaskName = "Working On It", Color = "#02BCD4" },
+				  new TaskStatusDto { TaskName = "On Hold", Color = "#E80231" },
+				  new TaskStatusDto { TaskName = "Completed", Color = "#2ECD6F" },
 
 				};
 				TaskStatusList.AddRange(StatusList);
@@ -342,7 +341,7 @@ namespace GRC.WorkManagement
 								.Select(user => new DocumentManagementUserLookupTableDto
 								{
 									Id = user.Id,
-									DisplayName = user == null || user.TaskName == null ? "" : user.TaskName.ToString()
+									DisplayName =user.TaskName+"_"+user.Color 
 								}).ToList();
 		}
 		public async Task<List<DocumentManagementUserLookupTableDto>> GetPriorities()
@@ -351,7 +350,7 @@ namespace GRC.WorkManagement
 					.Select(user => new DocumentManagementUserLookupTableDto
 					{
 						Id = user.Id,
-						DisplayName = user == null || user.PriorityName == null ? "" : user.PriorityName.ToString()
+						DisplayName = user.PriorityName + "_" + user.Color
 					}).ToListAsync();
 		}
 
@@ -627,15 +626,21 @@ namespace GRC.WorkManagement
         [AbpAuthorize(AppPermissions.Pages_Projects_Create)]
         public async Task<ProjectDto> CreateProject(CreateOrEditProjectDto input)
         {
-            var project = ObjectMapper.Map<Project>(input);
+			if (input.Startdate == null && input.Enddate == null)
+			{
+				input.Startdate = DateTime.Now;
+				input.Enddate = DateTime.Now;
+
+			}
+			var project = ObjectMapper.Map<Project>(input);
             if (AbpSession.TenantId != null)
             {
                 project.TenantId = (int?)AbpSession.TenantId;
             }
 			if(input.Type==4 || input.Type==5 || input.Type==2)
             {
-				var stastus = (from s in _taskStatusRepository.GetAll()
-							  select s.Id).FirstOrDefault();
+				var data=await GetStatus(input.ParentId);
+				var stastus = data.FirstOrDefault().Id;
 				project.Status = stastus;
 			}
             project.Code = await GetNextChildCodeAsync(project.ParentId);
@@ -644,6 +649,7 @@ namespace GRC.WorkManagement
             {
 				project.Duration = input.Enddate.Value.Subtract(input.Startdate.Value).Days;
             }
+            
             if (input.AssigneesId != null)
             {
                 foreach (var itm in input.AssigneesId)
@@ -658,7 +664,7 @@ namespace GRC.WorkManagement
                     await _projectAssigneeRepository.InsertAsync(Reviewer);
                 }
             }
-			if (input.WorkingDays != null)
+			if (input.WorkingDays != null && input.Type==2)
 			{
 				foreach (var itm in input.WorkingDays)
 				{

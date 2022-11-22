@@ -739,6 +739,7 @@
     <text name="DeleteTaskPriority">Delete priority</text>
     <text name="TaskPriorities">priorities</text>
     <text name="SelectColor">Select color</text>
+    <text name="Youcannotcreateproject">You cannot create project!</text>
 
     <text name="GRC.MRM.TaskStatus">TaskStatus</text>
     <text name="TaskName">Task name</text>
@@ -3014,6 +3015,10 @@
     <text name="Public">Public</text>
 
     <text name="Name">Name</text>
+    <text name="Youcannotdelete">You cannot delete</text>
+
+    <text name="CreateNewBoard">Create new board</text>
+    <text name="EditBoard">Edit board</text>
 
     <text name="SpaceName">Space name</text>
 

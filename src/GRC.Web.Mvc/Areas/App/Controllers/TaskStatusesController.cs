@@ -35,7 +35,7 @@ namespace GRC.Web.Areas.App.Controllers
        
 
 			 [AbpMvcAuthorize(AppPermissions.Pages_TaskStatuses_Create, AppPermissions.Pages_TaskStatuses_Edit)]
-			public async Task<PartialViewResult> CreateOrEditModal(int? id)
+			public async Task<PartialViewResult> CreateOrEditModal(int? id,int? projectId)
 			{
 				GetTaskStatusForEditOutput getTaskStatusForEditOutput;
 
@@ -44,13 +44,17 @@ namespace GRC.Web.Areas.App.Controllers
 				}
 				else {
 					getTaskStatusForEditOutput = new GetTaskStatusForEditOutput{
-						TaskStatus = new CreateOrEditTaskStatusDto()
+						TaskStatus = new CreateOrEditTaskStatusDto
+                        {
+                            ProjectId= projectId
+                        }
 					};
 				}
 
 				var viewModel = new CreateOrEditTaskStatusModalViewModel()
 				{
-					TaskStatus = getTaskStatusForEditOutput.TaskStatus,                
+					TaskStatus = getTaskStatusForEditOutput.TaskStatus,  
+                    
 				};
 
 				return PartialView("_CreateOrEditModal", viewModel);

@@ -27,6 +27,7 @@ using Abp.MultiTenancy;
 using GRC.Friendships.Cache;
 using GRC.WorkManagement;
 using Abp;
+using System.Text.RegularExpressions;
 
 namespace GRC.Common
 {
@@ -321,7 +322,7 @@ namespace GRC.Common
                                        ApplicationComments = new ApplicationCommentsDto
                                        {
                                            UserId = o.UserId,
-                                           Comment = o.Comment,
+                                           Comment = StripHTML(o.Comment),
                                            Id = o.Id,
                                            ParentId = o.ParentId,
                                            Coordinates = o.Coordinates,
@@ -390,5 +391,9 @@ namespace GRC.Common
             return result;
         }
 
+        public static string StripHTML(string input)
+        {
+            return Regex.Replace(input, "<.*?>", String.Empty);
+        }
     }
 }
