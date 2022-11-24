@@ -53,10 +53,94 @@
                     </div>
                     @*<input class="form-control m-input" id="Project_AccessType" value="@Model.Project.AccessType?.ToString(CultureInfo.InvariantCulture)" type="number" name="accessType" />*@
                 </div>
+                
                 <div class="form-group" id="memberDiv" @(Model.Project.AccessType == 2 ? "style=display:none" : "")>
-                    <label for="Project_Color">@L("Members")</label>
-                    @Html.DropDownList("AssigneesId[]", new MultiSelectList(Model.ProjectUserList, "Id", "FullName", (Model.IsEditMode ? Model.SelectedAssigneesId : null), "Department"), @L("SelectAUser"), new { @class = "form-control", @multiple = "multiple", id = "AssigneesId" })
+                    <div class="text-center">
+                        <div class="text-left fw-400 ">
+                            <div class="text-secondary mb-1">@L("Members")</div>
+                            <div class="fs-sm d-flex align-items-center" id="userlist">
+                                @foreach (var itm in Model.ProjectUserList)
+                                {
+                                    if (Model.SelectedAssigneesId != null && Model.SelectedAssigneesId.ToList().Contains((long)itm.Id))
+                                    {
+                                        @if (itm.ProfilePictureId != null)
+                                        {
+                                            <a href="#" id="us@(itm.Id)" class="btn-m-s" title="@itm.FullName">
+                                                <img src="/Profile/GetProfilePictureByUser?userId=@itm.Id" title="@itm.FullName" class="profile-image-sm rounded-circle" alt="@itm.FullName">
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            <a href="#" id="us@(itm.Id)" class="btn-m-s" title="@itm.FullName">
+                                                <span title="@itm.FullName" class="user-avatar xs bg-success" alt="@itm.FullName">@itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)</span>
+                                            </a>
+                                        }
+                                    }
+
+                                }
+
+                            </div>
+                        </div>
+                    </div>
+                    <div class="select-beauty" data-instance="#example">
+                        <button class="btn btn-default btn-sm btn-icon rounded-circle waves-effect waves-themed"><i class="fas fa-plus"></i></button>
+                        <ul class="hide">
+                            @foreach (var itm in Model.ProjectUserList)
+                            {
+                                if (Model.SelectedAssigneesId != null && Model.SelectedAssigneesId.ToList().Contains((long)itm.Id))
+                                {
+                                    @if (itm.ProfilePictureId != null)
+                                    {
+                                        <li class="active">
+                                            <a href="#" data-value="@itm.Id" class="btn-m-s selectU" title="@itm.FullName">
+                                                <img src="/Profile/GetProfilePictureByUser?userId=@itm.Id" title="@itm.FullName" class="profile-image-sm rounded-circle" alt="@itm.FullName">
+                                                @itm.FullName
+                                            </a>
+
+                                        </li>
+                                    }
+                                    else
+                                    {
+                                        <li class="active">
+                                            <a href="#" data-value="@itm.Id" class="btn-m-s selectU" title="@itm.FullName">
+                                                <span title="@itm.FullName" class="user-avatar xs bg-success" alt="@itm.FullName">@itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)</span>
+                                                @itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)
+                                            </a>
+
+                                        </li>
+                                    }
+                                }
+                                else
+                                {
+                                    @if (itm.ProfilePictureId != null)
+                                    {
+                                        <li>
+                                            <a href="#" data-value="@itm.Id" class="btn-m-s selectU" title="@itm.FullName">
+                                                <img src="/Profile/GetProfilePictureByUser?userId=@itm.Id" title="@itm.FullName" class="profile-image-sm rounded-circle" alt="@itm.FullName">
+                                                @itm.FullName
+                                            </a>
+
+                                        </li>
+                                    }
+                                    else
+                                    {
+                                        <li>
+                                            <a href="#" data-value="@itm.Id" class="btn-m-s selectU" title="@itm.FullName">
+                                                <span title="Mike Greenberg" class="user-avatar xs bg-success" alt="@itm.FullName">@itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)</span>
+                                                @itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)
+                                            </a>
+
+                                        </li>
+                                    }
+                                }
+                            }
+
+
+                        </ul>
+                    </div>
+
                 </div>
+
                 <div class="form-group mt-3">
                     @if (!Model.IsEditMode)
                     {
@@ -189,8 +273,8 @@
                 <input class="form-control" id="Project_Name" value="@Model.Project.Name" type="hidden" name="name" />
 
                 @*<div class="form-group">
-                        <label for="Project_Name">@(Model.Project.Type==2 ? L("ProjectName") : Model.Project.Type == 3 ? L("FolderName") : Model.Project.Type == 5 ? L("PhaseName") : L("Task"))</label>
-                    </div>*@
+                <label for="Project_Name">@(Model.Project.Type==2 ? L("ProjectName") : Model.Project.Type == 3 ? L("FolderName") : Model.Project.Type == 5 ? L("PhaseName") : L("Task"))</label>
+            </div>*@
                 @if (Model.IsEditMode)
                 {
                     <div class="form-group">
@@ -199,240 +283,321 @@
                 }
                 @if (Model.Project.Type == 2)
                 {
-                    <div id="Pname">
+        <div id="Pname">
 
-                        <div class="form-group">
-                            <label for="Project_Startdate">@L("Date")*</label>
-                            <input class="form-control m-input date-picker" id="Project_Date" type="text" required name="date" value="@(Model.Project.Startdate - Model.Project.Enddate)" />
+            <div class="form-group">
+                <label for="Project_Startdate">@L("Date")*</label>
+                <input class="form-control m-input date-picker" id="Project_Date" type="text" required name="date" value="@(Model.Project.Startdate - Model.Project.Enddate)" />
 
-                            <input id="Project_Startdate" type="hidden" name="startdate" value="@Model.Project.Startdate" />
-                            <input id="Project_Enddate" type="hidden" name="enddate" value="@Model.Project.Enddate" />
+                <input id="Project_Startdate" type="hidden" name="startdate" value="@Model.Project.Startdate" />
+                <input id="Project_Enddate" type="hidden" name="enddate" value="@Model.Project.Enddate" />
 
-                        </div>
+            </div>
 
-                        @*<div class="form-group">
-                                <label for="Project_Enddate">@L("Enddate")*</label>
-                                <input class="form-control m-input date-picker" id="Project_Enddate" type="text" name="enddate" required value="@Model.Project.Enddate" />
-                            </div>*@
+            @*<div class="form-group">
+            <label for="Project_Enddate">@L("Enddate")*</label>
+            <input class="form-control m-input date-picker" id="Project_Enddate" type="text" name="enddate" required value="@Model.Project.Enddate" />
+        </div>*@
 
-                        <div class="form-group" id="memberDiv">
-                            <label for="Project_Color">@L("Members")</label>
-                            @Html.DropDownList("AssigneesId[]", new MultiSelectList(Model.ProjectUserList, "Id", "FullName", Model.SelectedAssigneesId, "Department"), @L("SelectAUser"), new { @class = "form-control", @multiple = "multiple", id = "AssigneesId" })
-                        </div>
-                        <div class="form-group">
-                            <h6 class="control-label">@L("Weekdays")</h6>
-                            @if (!Model.IsEditMode)
+            <div class="form-group" id="memberDiv">
+                <div class="text-center">
+                    <div class="text-left fw-400 ">
+                        <div class="text-secondary mb-1">@L("Members")</div>
+                        <div class="fs-sm d-flex align-items-center" id="userlist">
+                            @foreach (var itm in Model.ProjectUserList)
                             {
-                                @foreach (var itm in Model.Days)
+                                if (Model.SelectedAssigneesId != null && Model.SelectedAssigneesId.ToList().Contains((long)itm.Id))
                                 {
-                                    <div class="custom-control custom-checkbox custom-control-inline">
-                                        <input type="checkbox" value="@itm.id" class="custom-control-input" id="@itm.name" name="WorkingDays[]">
-                                        <label class="custom-control-label" for="@itm.name">@itm.name.Substring(0, 3)</label>
-                                    </div>
+                                    @if (itm.ProfilePictureId != null)
+                                    {
+                                        <a href="#" id="us@(itm.Id)" class="btn-m-s" title="@itm.FullName">
+                                            <img src="/Profile/GetProfilePictureByUser?userId=@itm.Id" title="@itm.FullName" class="profile-image-sm rounded-circle" alt="@itm.FullName">
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <a href="#" id="us@(itm.Id)" class="btn-m-s" title="@itm.FullName">
+                                            <span title="@itm.FullName" class="user-avatar xs bg-success" alt="@itm.FullName">@itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)</span>
+                                        </a>
+                                    }
+                                }
 
+                            }
+
+                        </div>
+                    </div>
+                </div>
+                <div class="select-beauty" data-instance="#example">
+                    <button class="btn btn-default btn-sm btn-icon rounded-circle waves-effect waves-themed"><i class="fas fa-plus"></i></button>
+                    <ul class="hide">
+                        @foreach (var itm in Model.ProjectUserList)
+                        {
+                            if (Model.SelectedAssigneesId != null && Model.SelectedAssigneesId.ToList().Contains((long)itm.Id))
+                            {
+                                @if (itm.ProfilePictureId != null)
+                                {
+                                    <li class="active">
+                                        <a href="#" data-value="@itm.Id" class="btn-m-s selectU" title="@itm.FullName">
+                                            <img src="/Profile/GetProfilePictureByUser?userId=@itm.Id" title="@itm.FullName" class="profile-image-sm rounded-circle" alt="@itm.FullName">
+                                            @itm.FullName
+                                        </a>
+
+                                    </li>
+                                }
+                                else
+                                {
+                                    <li class="active">
+                                        <a href="#" data-value="@itm.Id" class="btn-m-s selectU" title="@itm.FullName">
+                                            <span title="@itm.FullName" class="user-avatar xs bg-success" alt="@itm.FullName">@itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)</span>
+                                            @itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)
+                                        </a>
+
+                                    </li>
                                 }
                             }
                             else
                             {
-                                @foreach (var itm in Model.Days)
+                                @if (itm.ProfilePictureId != null)
                                 {
-                                    if (Model.WorkingDays != null && Model.WorkingDays.Contains(itm.name))
-                                    {
-                                        <div class="custom-control custom-checkbox custom-control-inline">
-                                            <input type="checkbox" value="@itm.id" class="custom-control-input" checked readonly id="@itm.name" name="WorkingDays[]">
-                                            <label class="custom-control-label" for="@itm">@itm.name.Substring(0, 3)</label>
-                                        </div>
-                                    }
-                                    else
-                                    {
-                                        <div class="custom-control custom-checkbox custom-control-inline">
-                                            <input type="checkbox" value="@itm.id" class="custom-control-input" readonly id="@itm.name" name="WorkingDays[]">
-                                            <label class="custom-control-label" for="@itm">@itm.name.Substring(0, 3)</label>
-                                        </div>
-                                    }
+                                    <li>
+                                        <a href="#" data-value="@itm.Id" class="btn-m-s selectU" title="@itm.FullName">
+                                            <img src="/Profile/GetProfilePictureByUser?userId=@itm.Id" title="@itm.FullName" class="profile-image-sm rounded-circle" alt="@itm.FullName">
+                                            @itm.FullName
+                                        </a>
 
+                                    </li>
+                                }
+                                else
+                                {
+                                    <li>
+                                        <a href="#" data-value="@itm.Id" class="btn-m-s selectU" title="@itm.FullName">
+                                            <span title="Mike Greenberg" class="user-avatar xs bg-success" alt="@itm.FullName">@itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)</span>
+                                            @itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)
+                                        </a>
+
+                                    </li>
                                 }
                             }
-
-                        </div>
-                        <input id="Project_Icon" value="fas fa-parking" type="hidden" name="icon" />
-                        <input id="Project_AccessType" value="1" type="hidden" name="accessType" />
-
-                        @if (Model.IsEditMode)
-                        {
-                    <ul class="nav nav-pills" role="tablist">
-                        <li class="nav-item">
-                            <a class="nav-link active" id="comments" data-toggle="tab" href="#js_pill_border_icon-5"><i class="fal fa fa-indent mr-1"></i>@L("Comments")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="commnetscounts"></span></a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" id="subtask" data-toggle="tab" href="#js_pill_border_icon-115"><i class="fal fa fa-indent mr-1"></i>@L("Tasks")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="taskscounts"></span></a>
-                        </li>
-                       
-                        <li class="nav-item"><a class="nav-link" id="history" data-toggle="tab" href="#js_pill_border_icon-6"><i class="fal fa-history mr-1"></i>@L("History")</a></li>
-                        <li class="nav-item">
-                            <a class="nav-link" data-toggle="tab" id="KR" href="#js_pill_border_icon-4"><i class="fal fa-th-list mr-1"></i>@L("Files")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="taskscounts"></span></a>
-                        </li>
-                    </ul>
-                            <div class="tab-content py-3">
-                                <div class="tab-pane fade" id="js_pill_border_icon-4" role="tabpanel">
-                                    <div id="fileManagement">
-                                        @*@await Component.InvokeAsync(typeof(KeyResultsViewComponent), new { MasterRecordId = @MasterRecordId })*@
-
-                                    </div>
-
-                                </div>
-                                <div class="tab-pane fade" id="js_pill_border_icon-115" role="tabpanel">
-                                    
-                                </div>
-                                <div class="tab-pane fade active show" id="js_pill_border_icon-5" role="tabpanel">
-                                    <div id="panel-2" class="panel panel-sortable" data-panel-fullscreen="false" role="widget">
-
-                                        <div class="panel-container show" role="content" id="chatpanel">
-
-                                            @*@await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = @MasterRecordId, ModuleId = GRC.Status.ModuleStatusNames.ChatModuleName.Objective })*@
-
-
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="tab-pane fade" id="js_pill_border_icon-6" role="tabpanel">
-                                    @*@await Component.InvokeAsync(typeof(ObjectiveHistoryViewComponent), new { EntityId = "3" })*@
-                                </div>
-                            </div>
-                        }
-                    </div>
-                }
-                else if (Model.Project.Type == 5)
-                {
-                    <div id="Pname">
-
-                        <div class="form-group">
-                            <label for="Project_Startdate">@L("Date")*</label>
-                            <input class="form-control m-input date-picker" id="Project_Date" type="text" required name="date" value="@(Model.Project.Startdate - Model.Project.Enddate)" />
-
-                            <input id="Project_Startdate" type="hidden" name="startdate" value="@Model.Project.Startdate" />
-                            <input id="Project_Enddate" type="hidden" name="enddate" value="@Model.Project.Enddate" />
-
-                        </div>
-                        <div class="form-group" id="memberDiv">
-                            <label for="Project_Color">@L("Members")</label>
-                            @Html.DropDownList("AssigneesId[]", new MultiSelectList(Model.ProjectUserList, "Id", "FullName", Model.SelectedAssigneesId, "Department"), @L("SelectAUser"), new { @class = "form-control", @multiple = "multiple", id = "AssigneesId" })
-                        </div>
-                        <input id="Project_Icon" value="fas fa-caret-square-right" type="hidden" name="icon" />
-                        <input id="Project_AccessType" value="1" type="hidden" name="accessType" />
-
-                        @if (Model.IsEditMode)
-                        {
-                    <ul class="nav nav-pills" role="tablist">
-                        <li class="nav-item">
-                            <a class="nav-link active" id="comments" data-toggle="tab" href="#js_pill_border_icon-5"><i class="fal fa fa-indent mr-1"></i>@L("Comments")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="commnetscounts"></span></a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" id="subtask" data-toggle="tab" href="#js_pill_border_icon-115"><i class="fal fa fa-indent mr-1"></i>@L("Tasks")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="taskscounts"></span></a>
-                        </li>
-
-                        <li class="nav-item"><a class="nav-link" id="history" data-toggle="tab" href="#js_pill_border_icon-6"><i class="fal fa-history mr-1"></i>@L("History")</a></li>
-                        <li class="nav-item">
-                            <a class="nav-link" data-toggle="tab" id="KR" href="#js_pill_border_icon-4"><i class="fal fa-th-list mr-1"></i>@L("Files")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="taskscounts"></span></a>
-                        </li>
-                    </ul>
-                            <div class="tab-content py-3">
-                                <div class="tab-pane fade" id="js_pill_border_icon-4" role="tabpanel">
-                                    <div id="fileManagement">
-                                        @*@await Component.InvokeAsync(typeof(KeyResultsViewComponent), new { MasterRecordId = @MasterRecordId })*@
-
-                                    </div>
-
-                                </div>
-                                <div class="tab-pane fade" id="js_pill_border_icon-115" role="tabpanel">
-                                   
-                                </div>
-                                <div class="tab-pane fade active show" id="js_pill_border_icon-5" role="tabpanel">
-                                    <div id="panel-2" class="panel panel-sortable" data-panel-fullscreen="false" role="widget">
-
-                                        <div class="panel-container show" role="content" id="chatpanel">
-
-                                            @await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = Model.Project.Id, ModuleId = GRC.Status.ModuleStatusNames.ChatModuleName.Project })
-
-
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="tab-pane fade" id="js_pill_border_icon-6" role="tabpanel">
-                                    @*@await Component.InvokeAsync(typeof(ObjectiveHistoryViewComponent), new { EntityId = "3" })*@
-                                </div>
-                            </div>
                         }
 
-                    </div>
-                }
-                else if (Model.Project.Type == 4)
-                {
-        <div id="Pname">
+
+                    </ul>
+                </div>
+
+            </div>
 
             <div class="form-group">
-                <div class="row">
-                    <div class="col-md-4">
-                        <label for="Project_Startdate">@L("Date")*</label>
-                        <input class="form-control m-input date-picker" id="Project_Date" type="text" required name="date" value="@(Model.Project.Startdate - Model.Project.Enddate)" />
+                <h6 class="control-label">@L("Weekdays")</h6>
+                @if (!Model.IsEditMode)
+                {
+                    @foreach (var itm in Model.Days)
+                    {
+                        <div class="custom-control custom-checkbox custom-control-inline">
+                            <input type="checkbox" value="@itm.id" class="custom-control-input" id="@itm.name" name="WorkingDays[]">
+                            <label class="custom-control-label" for="@itm.name">@itm.name.Substring(0, 3)</label>
+                        </div>
 
-                        <input id="Project_Startdate" type="hidden" name="startdate" value="@Model.Project.Startdate" />
-                        <input id="Project_Enddate" type="hidden" name="enddate" value="@Model.Project.Enddate" />
-                    </div>
-                    <div class="col-md-4">
-                        <label for="Project_Color">@L("Status")</label>
-                        @Html.DropDownList("status", new SelectList(Model.Statuses, "Id", "DisplayName", (Model.IsEditMode ? Model.Project.Status.ToString() : "")), new { @class = "form-control status-input", @required = "required" })
-                    </div>
-                    <div class="col-md-4">
-                        <label for="Project_Color">@L("Priority")</label>
-                        @Html.DropDownList("priority", new SelectList(Model.Priorities, "Id", "DisplayName", (Model.IsEditMode ? Model.Project.Priority.ToString() : "")), new { @class = "form-control priority-input", @required = "required" })
-                    </div>
+                    }
+                }
+                else
+                {
+                    @foreach (var itm in Model.Days)
+                    {
+                        if (Model.WorkingDays != null && Model.WorkingDays.Contains(itm.name))
+                        {
+                            <div class="custom-control custom-checkbox custom-control-inline">
+                                <input type="checkbox" value="@itm.id" class="custom-control-input" checked readonly id="@itm.name" name="WorkingDays[]">
+                                <label class="custom-control-label" for="@itm">@itm.name.Substring(0, 3)</label>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="custom-control custom-checkbox custom-control-inline">
+                                <input type="checkbox" value="@itm.id" class="custom-control-input" readonly id="@itm.name" name="WorkingDays[]">
+                                <label class="custom-control-label" for="@itm">@itm.name.Substring(0, 3)</label>
+                            </div>
+                        }
 
-                </div>
-                
+                    }
+                }
 
             </div>
-            
-            <div class="form-group" id="memberDiv">
-                <label for="Project_Color">@L("Assignee")</label>
-                @Html.DropDownList("AssigneesId[]", new MultiSelectList(Model.ProjectUserList, "Id", "FullName", Model.SelectedAssigneesId, "Department"), @L("SelectAUser"), new { @class = "form-control", @multiple = "multiple", id = "AssigneesId" })
-            </div>
-            <input id="Project_Icon" value="fas fa-tasks" type="hidden" name="icon" />
+            <input id="Project_Icon" value="fas fa-parking" type="hidden" name="icon" />
             <input id="Project_AccessType" value="1" type="hidden" name="accessType" />
 
             @if (Model.IsEditMode)
             {
                 <ul class="nav nav-pills" role="tablist">
                     <li class="nav-item">
-                        <a class="nav-link active" id="comments" data-toggle="tab" href="#js_pill_border_icon-25"><i class="fal fa fa-indent mr-1"></i>@L("Comments")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="commnetscounts"></span></a>
+                        <a class="nav-link active" id="comments" data-toggle="tab" href="#js_pill_border_icon-5"><i class="fal fa fa-indent mr-1"></i>@L("Comments")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="commnetscounts"></span></a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" id="subtask" data-toggle="tab" href="#js_pill_border_icon-35"><i class="fal fa fa-indent mr-1"></i>@L("SubTasks")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="taskscounts"></span></a>
+                        <a class="nav-link" id="subtask" data-toggle="tab" href="#js_pill_border_icon-115"><i class="fal fa fa-indent mr-1"></i>@L("Tasks")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="taskscounts"></span></a>
                     </li>
 
-                    <li class="nav-item"><a class="nav-link" id="history" data-toggle="tab" href="#js_pill_border_icon-26"><i class="fal fa-history mr-1"></i>@L("History")</a></li>
+                    <li class="nav-item"><a class="nav-link" id="history" data-toggle="tab" href="#js_pill_border_icon-6"><i class="fal fa-history mr-1"></i>@L("History")</a></li>
                     <li class="nav-item">
-                        <a class="nav-link" data-toggle="tab" id="KR" href="#js_pill_border_icon-36"><i class="fal fa-th-list mr-1"></i>@L("Files")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="taskscounts"></span></a>
+                        <a class="nav-link" data-toggle="tab" id="KR" href="#js_pill_border_icon-4"><i class="fal fa-th-list mr-1"></i>@L("Files")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="taskscounts"></span></a>
                     </li>
                 </ul>
                 <div class="tab-content py-3">
-                    <div class="tab-pane fade" id="js_pill_border_icon-36" role="tabpanel">
+                    <div class="tab-pane fade" id="js_pill_border_icon-4" role="tabpanel">
                         <div id="fileManagement">
                             @*@await Component.InvokeAsync(typeof(KeyResultsViewComponent), new { MasterRecordId = @MasterRecordId })*@
 
                         </div>
 
                     </div>
-                    <div class="tab-pane fade" id="js_pill_border_icon-35" role="tabpanel">
+                    <div class="tab-pane fade" id="js_pill_border_icon-115" role="tabpanel">
+
+                    </div>
+                    <div class="tab-pane fade active show" id="js_pill_border_icon-5" role="tabpanel">
                         <div id="panel-2" class="panel panel-sortable" data-panel-fullscreen="false" role="widget">
 
+                            <div class="panel-container show" role="content" id="chatpanel">
 
-                            @*@await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = @MasterRecordId, ModuleId = GRC.Status.ModuleStatusNames.ChatModuleName.Objective })*@
+                                @*@await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = @MasterRecordId, ModuleId = GRC.Status.ModuleStatusNames.ChatModuleName.Objective })*@
 
+
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="js_pill_border_icon-6" role="tabpanel">
+                        @*@await Component.InvokeAsync(typeof(ObjectiveHistoryViewComponent), new { EntityId = "3" })*@
+                    </div>
+                </div>
+            }
+        </div>
+                }
+                else if (Model.Project.Type == 5)
+                {
+        <div id="Pname">
+
+            @*<div class="form-group">
+                <label for="Project_Startdate">@L("Date")*</label>
+                <input class="form-control m-input date-picker" id="Project_Date" type="text" required name="date" value="@(Model.Project.Startdate - Model.Project.Enddate)" />
+
+                <input id="Project_Startdate" type="hidden" name="startdate" value="@Model.Project.Startdate" />
+                <input id="Project_Enddate" type="hidden" name="enddate" value="@Model.Project.Enddate" />
+
+            </div>*@
+            @*<div class="form-group" id="memberDiv">
+                <div class="text-center">
+                    <div class="text-left fw-400 ">
+                        <div class="text-secondary mb-1">@L("Members")</div>
+                        <div class="fs-sm d-flex align-items-center" id="userlist">
+                            @foreach (var itm in Model.ProjectUserList)
+                            {
+                                if (Model.SelectedAssigneesId != null && Model.SelectedAssigneesId.ToList().Contains((long)itm.Id))
+                                {
+                                    @if (itm.ProfilePictureId != null)
+                                    {
+                                        <a href="#" id="us@(itm.Id)" class="btn-m-s" title="@itm.FullName">
+                                            <img src="/Profile/GetProfilePictureByUser?userId=@itm.Id" title="@itm.FullName" class="profile-image-sm rounded-circle" alt="@itm.FullName">
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <a href="#" id="us@(itm.Id)" class="btn-m-s" title="@itm.FullName">
+                                            <span title="@itm.FullName" class="user-avatar xs bg-success" alt="@itm.FullName">@itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)</span>
+                                        </a>
+                                    }
+                                }
+
+                            }
 
                         </div>
                     </div>
-                    <div class="tab-pane fade active show" id="js_pill_border_icon-25" role="tabpanel">
+                </div>
+                <div class="select-beauty" data-instance="#example">
+                    <button class="btn btn-default btn-sm btn-icon rounded-circle waves-effect waves-themed"><i class="fas fa-plus"></i></button>
+                    <ul class="hide">
+                        @foreach (var itm in Model.ProjectUserList)
+                        {
+                            if (Model.SelectedAssigneesId != null && Model.SelectedAssigneesId.ToList().Contains((long)itm.Id))
+                            {
+                                @if (itm.ProfilePictureId != null)
+                                {
+                                    <li class="active">
+                                        <a href="#" data-value="@itm.Id" class="btn-m-s selectU" title="@itm.FullName">
+                                            <img src="/Profile/GetProfilePictureByUser?userId=@itm.Id" title="@itm.FullName" class="profile-image-sm rounded-circle" alt="@itm.FullName">
+                                            @itm.FullName
+                                        </a>
+
+                                    </li>
+                                }
+                                else
+                                {
+                                    <li class="active">
+                                        <a href="#" data-value="@itm.Id" class="btn-m-s selectU" title="@itm.FullName">
+                                            <span title="@itm.FullName" class="user-avatar xs bg-success" alt="@itm.FullName">@itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)</span>
+                                            @itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)
+                                        </a>
+
+                                    </li>
+                                }
+                            }
+                            else
+                            {
+                                @if (itm.ProfilePictureId != null)
+                                {
+                                    <li>
+                                        <a href="#" data-value="@itm.Id" class="btn-m-s selectU" title="@itm.FullName">
+                                            <img src="/Profile/GetProfilePictureByUser?userId=@itm.Id" title="@itm.FullName" class="profile-image-sm rounded-circle" alt="@itm.FullName">
+                                            @itm.FullName
+                                        </a>
+
+                                    </li>
+                                }
+                                else
+                                {
+                                    <li>
+                                        <a href="#" data-value="@itm.Id" class="btn-m-s selectU" title="@itm.FullName">
+                                            <span title="Mike Greenberg" class="user-avatar xs bg-success" alt="@itm.FullName">@itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)</span>
+                                            @itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)
+                                        </a>
+
+                                    </li>
+                                }
+                            }
+                        }
+
+
+                    </ul>
+                </div>
+
+            </div>*@
+
+            <input id="Project_Icon" value="fas fa-caret-square-right" type="hidden" name="icon" />
+            <input id="Project_AccessType" value="1" type="hidden" name="accessType" />
+
+            @if (Model.IsEditMode)
+            {
+                <ul class="nav nav-pills" role="tablist">
+                    <li class="nav-item">
+                        <a class="nav-link active" id="comments" data-toggle="tab" href="#js_pill_border_icon-5"><i class="fal fa fa-indent mr-1"></i>@L("Comments")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="commnetscounts"></span></a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" id="subtask" data-toggle="tab" href="#js_pill_border_icon-115"><i class="fal fa fa-indent mr-1"></i>@L("Tasks")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="taskscounts"></span></a>
+                    </li>
+
+                    <li class="nav-item"><a class="nav-link" id="history" data-toggle="tab" href="#js_pill_border_icon-6"><i class="fal fa-history mr-1"></i>@L("History")</a></li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-toggle="tab" id="KR" href="#js_pill_border_icon-4"><i class="fal fa-th-list mr-1"></i>@L("Files")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="taskscounts"></span></a>
+                    </li>
+                </ul>
+                <div class="tab-content py-3">
+                    <div class="tab-pane fade" id="js_pill_border_icon-4" role="tabpanel">
+                        <div id="fileManagement">
+                            @*@await Component.InvokeAsync(typeof(KeyResultsViewComponent), new { MasterRecordId = @MasterRecordId })*@
+
+                        </div>
+
+                    </div>
+                    <div class="tab-pane fade" id="js_pill_border_icon-115" role="tabpanel">
+
+                    </div>
+                    <div class="tab-pane fade active show" id="js_pill_border_icon-5" role="tabpanel">
                         <div id="panel-2" class="panel panel-sortable" data-panel-fullscreen="false" role="widget">
 
                             <div class="panel-container show" role="content" id="chatpanel">
@@ -443,7 +608,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="tab-pane fade" id="js_pill_border_icon-26" role="tabpanel">
+                    <div class="tab-pane fade" id="js_pill_border_icon-6" role="tabpanel">
                         @*@await Component.InvokeAsync(typeof(ObjectiveHistoryViewComponent), new { EntityId = "3" })*@
                     </div>
                 </div>
@@ -451,35 +616,288 @@
 
         </div>
                 }
+                else if (Model.Project.Type == 4)
+                {
+                    <div id="Pname">
+
+                        <div class="form-group">
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <label for="Project_Startdate">@L("Date")*</label>
+                                    <input class="form-control m-input date-picker" id="Project_Date" type="text" required name="date" value="@(Model.Project.Startdate - Model.Project.Enddate)" />
+
+                                    <input id="Project_Startdate" type="hidden" name="startdate" value="@Model.Project.Startdate" />
+                                    <input id="Project_Enddate" type="hidden" name="enddate" value="@Model.Project.Enddate" />
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="Project_Color">@L("Status")</label>
+                                    @Html.DropDownList("status", new SelectList(Model.Statuses, "Id", "DisplayName", (Model.IsEditMode ? Model.Project.Status.ToString() : "")), new { @class = "form-control status-input", @required = "required" })
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="Project_Color">@L("Priority")</label>
+                                    @Html.DropDownList("priority", new SelectList(Model.Priorities, "Id", "DisplayName", (Model.IsEditMode ? Model.Project.Priority.ToString() : "")), new { @class = "form-control priority-input", @required = "required" })
+                                </div>
+                                <div class="col-md-2">
+                                    <label for="Project_Color">@L("Duration")</label>
+                                    <input id="Project_Duration" class="form-control" type="text" name="duration" readonly value="@Model.Project.Duration" />
+                                </div>
+                            </div>
+
+
+                        </div>
+
+                        <div class="form-group" id="memberDiv">
+                            <div class="text-center">
+                                <div class="text-left fw-400 ">
+                                    <div class="text-secondary mb-1">@L("Assignee")</div>
+                                    <div class="fs-sm d-flex align-items-center" id="userlist">
+                                        @foreach (var itm in Model.ProjectUserList)
+                                        {
+                                            if (Model.SelectedAssigneesId != null && Model.SelectedAssigneesId.ToList().Contains((long)itm.Id))
+                                            {
+                                                @if (itm.ProfilePictureId != null)
+                                                {
+                                                    <a href="#" id="us@(itm.Id)" class="btn-m-s" title="@itm.FullName">
+                                                        <img src="/Profile/GetProfilePictureByUser?userId=@itm.Id" title="@itm.FullName" class="profile-image-sm rounded-circle" alt="@itm.FullName">
+                                                    </a>
+                                                }
+                                                else
+                                                {
+                                                    <a href="#" id="us@(itm.Id)" class="btn-m-s" title="@itm.FullName">
+                                                        <span title="@itm.FullName" class="user-avatar xs bg-success" alt="@itm.FullName">@itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)</span>
+                                                    </a>
+                                                }
+                                            }
+
+                                        }
+
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="select-beauty" data-instance="#example">
+                                <button class="btn btn-default btn-sm btn-icon rounded-circle waves-effect waves-themed"><i class="fas fa-plus"></i></button>
+                                <ul class="hide">
+                                    @foreach (var itm in Model.ProjectUserList)
+                                    {
+                                        if (Model.SelectedAssigneesId != null && Model.SelectedAssigneesId.ToList().Contains((long)itm.Id))
+                                        {
+                                            @if (itm.ProfilePictureId != null)
+                                            {
+                                                <li class="active">
+                                                    <a href="#" data-value="@itm.Id" class="btn-m-s selectU" title="@itm.FullName">
+                                                        <img src="/Profile/GetProfilePictureByUser?userId=@itm.Id" title="@itm.FullName" class="profile-image-sm rounded-circle" alt="@itm.FullName">
+                                                        @itm.FullName
+                                                    </a>
+
+                                                </li>
+                                            }
+                                            else
+                                            {
+                                                <li class="active">
+                                                    <a href="#" data-value="@itm.Id" class="btn-m-s selectU" title="@itm.FullName">
+                                                        <span title="@itm.FullName" class="user-avatar xs bg-success" alt="@itm.FullName">@itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)</span>
+                                                        @itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)
+                                                    </a>
+
+                                                </li>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            @if (itm.ProfilePictureId != null)
+                                            {
+                                                <li>
+                                                    <a href="#" data-value="@itm.Id" class="btn-m-s selectU" title="@itm.FullName">
+                                                        <img src="/Profile/GetProfilePictureByUser?userId=@itm.Id" title="@itm.FullName" class="profile-image-sm rounded-circle" alt="@itm.FullName">
+                                                        @itm.FullName
+                                                    </a>
+
+                                                </li>
+                                            }
+                                            else
+                                            {
+                                                <li>
+                                                    <a href="#" data-value="@itm.Id" class="btn-m-s selectU" title="@itm.FullName">
+                                                        <span title="Mike Greenberg" class="user-avatar xs bg-success" alt="@itm.FullName">@itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)</span>
+                                                        @itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)
+                                                    </a>
+
+                                                </li>
+                                            }
+                                        }
+                                    }
+
+
+                                </ul>
+                            </div>
+
+                        </div>
+                        <input id="Project_Icon" value="fas fa-tasks" type="hidden" name="icon" />
+                        <input id="Project_AccessType" value="1" type="hidden" name="accessType" />
+
+                        @if (Model.IsEditMode)
+                        {
+                            <ul class="nav nav-pills" role="tablist">
+                                <li class="nav-item">
+                                    <a class="nav-link active" id="comments" data-toggle="tab" href="#js_pill_border_icon-25"><i class="fal fa fa-indent mr-1"></i>@L("Comments")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="commnetscounts"></span></a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" id="subtask" data-toggle="tab" href="#js_pill_border_icon-35"><i class="fal fa fa-indent mr-1"></i>@L("SubTasks")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="taskscounts"></span></a>
+                                </li>
+
+                                <li class="nav-item"><a class="nav-link" id="history" data-toggle="tab" href="#js_pill_border_icon-26"><i class="fal fa-history mr-1"></i>@L("History")</a></li>
+                                <li class="nav-item">
+                                    <a class="nav-link" data-toggle="tab" id="KR" href="#js_pill_border_icon-36"><i class="fal fa-th-list mr-1"></i>@L("Files")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="taskscounts"></span></a>
+                                </li>
+                            </ul>
+                            <div class="tab-content py-3">
+                                <div class="tab-pane fade" id="js_pill_border_icon-36" role="tabpanel">
+                                    <div id="fileManagement">
+                                        @*@await Component.InvokeAsync(typeof(KeyResultsViewComponent), new { MasterRecordId = @MasterRecordId })*@
+
+                                    </div>
+
+                                </div>
+                                <div class="tab-pane fade" id="js_pill_border_icon-35" role="tabpanel">
+                                    <div id="panel-2" class="panel panel-sortable" data-panel-fullscreen="false" role="widget">
+
+
+                                        @*@await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = @MasterRecordId, ModuleId = GRC.Status.ModuleStatusNames.ChatModuleName.Objective })*@
+
+
+                                    </div>
+                                </div>
+                                <div class="tab-pane fade active show" id="js_pill_border_icon-25" role="tabpanel">
+                                    <div id="panel-2" class="panel panel-sortable" data-panel-fullscreen="false" role="widget">
+
+                                        <div class="panel-container show" role="content" id="chatpanel">
+
+                                            @await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = Model.Project.Id, ModuleId = GRC.Status.ModuleStatusNames.ChatModuleName.Project })
+
+
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="tab-pane fade" id="js_pill_border_icon-26" role="tabpanel">
+                                    @*@await Component.InvokeAsync(typeof(ObjectiveHistoryViewComponent), new { EntityId = "3" })*@
+                                </div>
+                            </div>
+                        }
+
+                    </div>
+                }
 
 
                 else if (Model.Project.Type == 3)
                 {
-                    <div id="Fname">
+        <div id="Fname">
 
-                        <div class="form-group" id="memberDiv">
-                            <label for="Project_Color">@L("Members")</label>
-                            @Html.DropDownList("AssigneesId[]", new MultiSelectList(Model.ProjectUserList, "Id", "FullName", Model.SelectedAssigneesId, "Department"), @L("SelectAUser"), new { @class = "form-control", @multiple = "multiple", id = "AssigneesId" })
+            <div class="form-group" id="memberDiv">
+                <div class="text-center">
+                    <div class="text-left fw-400 ">
+                        <div class="text-secondary mb-1">@L("Members")</div>
+                        <div class="fs-sm d-flex align-items-center" id="userlist">
+                            @foreach (var itm in Model.ProjectUserList)
+                            {
+                                if (Model.SelectedAssigneesId != null && Model.SelectedAssigneesId.ToList().Contains((long)itm.Id))
+                                {
+                                    @if (itm.ProfilePictureId != null)
+                                    {
+                                        <a href="#" id="us@(itm.Id)" class="btn-m-s" title="@itm.FullName">
+                                            <img src="/Profile/GetProfilePictureByUser?userId=@itm.Id" title="@itm.FullName" class="profile-image-sm rounded-circle" alt="@itm.FullName">
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <a href="#" id="us@(itm.Id)" class="btn-m-s" title="@itm.FullName">
+                                            <span title="@itm.FullName" class="user-avatar xs bg-success" alt="@itm.FullName">@itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)</span>
+                                        </a>
+                                    }
+                                }
+
+                            }
+
                         </div>
-                        <input id="Project_Icon" value="fas fa-folder" type="hidden" name="icon" />
-                        <input id="Project_AccessType" value="1" type="hidden" name="accessType" />
-
                     </div>
+                </div>
+                <div class="select-beauty" data-instance="#example">
+                    <button class="btn btn-default btn-sm btn-icon rounded-circle waves-effect waves-themed"><i class="fas fa-plus"></i></button>
+                    <ul class="hide">
+                        @foreach (var itm in Model.ProjectUserList)
+                        {
+                            if (Model.SelectedAssigneesId != null && Model.SelectedAssigneesId.ToList().Contains((long)itm.Id))
+                            {
+                                @if (itm.ProfilePictureId != null)
+                                {
+                                    <li class="active">
+                                        <a href="#" data-value="@itm.Id" class="btn-m-s selectU" title="@itm.FullName">
+                                            <img src="/Profile/GetProfilePictureByUser?userId=@itm.Id" title="@itm.FullName" class="profile-image-sm rounded-circle" alt="@itm.FullName">
+                                            @itm.FullName
+                                        </a>
+
+                                    </li>
+                                }
+                                else
+                                {
+                                    <li class="active">
+                                        <a href="#" data-value="@itm.Id" class="btn-m-s selectU" title="@itm.FullName">
+                                            <span title="@itm.FullName" class="user-avatar xs bg-success" alt="@itm.FullName">@itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)</span>
+                                            @itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)
+                                        </a>
+
+                                    </li>
+                                }
+                            }
+                            else
+                            {
+                                @if (itm.ProfilePictureId != null)
+                                {
+                                    <li>
+                                        <a href="#" data-value="@itm.Id" class="btn-m-s selectU" title="@itm.FullName">
+                                            <img src="/Profile/GetProfilePictureByUser?userId=@itm.Id" title="@itm.FullName" class="profile-image-sm rounded-circle" alt="@itm.FullName">
+                                            @itm.FullName
+                                        </a>
+
+                                    </li>
+                                }
+                                else
+                                {
+                                    <li>
+                                        <a href="#" data-value="@itm.Id" class="btn-m-s selectU" title="@itm.FullName">
+                                            <span title="Mike Greenberg" class="user-avatar xs bg-success" alt="@itm.FullName">@itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)</span>
+                                            @itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)
+                                        </a>
+
+                                    </li>
+                                }
+                            }
+                        }
+
+
+                    </ul>
+                </div>
+
+            </div>
+
+            <input id="Project_Icon" value="fas fa-folder" type="hidden" name="icon" />
+            <input id="Project_AccessType" value="1" type="hidden" name="accessType" />
+
+        </div>
                     @if (Model.IsEditMode)
                     {
-        <ul class="nav nav-pills" role="tablist">
-            <li class="nav-item">
-                <a class="nav-link active" id="comments" data-toggle="tab" href="#js_pill_border_icon-5"><i class="fal fa fa-indent mr-1"></i>@L("Comments")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="commnetscounts"></span></a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link" id="subtask" data-toggle="tab" href="#js_pill_border_icon-115"><i class="fal fa fa-indent mr-1"></i>@L("Tasks")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="taskscounts"></span></a>
-            </li>
+                        <ul class="nav nav-pills" role="tablist">
+                            <li class="nav-item">
+                                <a class="nav-link active" id="comments" data-toggle="tab" href="#js_pill_border_icon-5"><i class="fal fa fa-indent mr-1"></i>@L("Comments")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="commnetscounts"></span></a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" id="subtask" data-toggle="tab" href="#js_pill_border_icon-115"><i class="fal fa fa-indent mr-1"></i>@L("Tasks")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="taskscounts"></span></a>
+                            </li>
 
-            <li class="nav-item"><a class="nav-link" id="history" data-toggle="tab" href="#js_pill_border_icon-6"><i class="fal fa-history mr-1"></i>@L("History")</a></li>
-            <li class="nav-item">
-                <a class="nav-link" data-toggle="tab" id="KR" href="#js_pill_border_icon-4"><i class="fal fa-th-list mr-1"></i>@L("Files")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="taskscounts"></span></a>
-            </li>
-        </ul>
+                            <li class="nav-item"><a class="nav-link" id="history" data-toggle="tab" href="#js_pill_border_icon-6"><i class="fal fa-history mr-1"></i>@L("History")</a></li>
+                            <li class="nav-item">
+                                <a class="nav-link" data-toggle="tab" id="KR" href="#js_pill_border_icon-4"><i class="fal fa-th-list mr-1"></i>@L("Files")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="taskscounts"></span></a>
+                            </li>
+                        </ul>
                         <div class="tab-content py-3">
                             <div class="tab-pane fade" id="js_pill_border_icon-4" role="tabpanel">
                                 <div id="fileManagement">
@@ -489,7 +907,7 @@
 
                             </div>
                             <div class="tab-pane fade" id="js_pill_border_icon-115" role="tabpanel">
-                                
+
                             </div>
                             <div class="tab-pane fade active show" id="js_pill_border_icon-5" role="tabpanel">
                                 <div id="panel-2" class="panel panel-sortable" data-panel-fullscreen="false" role="widget">

@@ -630,10 +630,13 @@ namespace GRC.WorkManagement
 			{
 				input.Startdate = DateTime.Now;
 				input.Enddate = DateTime.Now;
+				input.Duration = input.Enddate.Value.Subtract(input.Startdate.Value).Days;
+
 
 			}
 			var project = ObjectMapper.Map<Project>(input);
-            if (AbpSession.TenantId != null)
+			
+			if (AbpSession.TenantId != null)
             {
                 project.TenantId = (int?)AbpSession.TenantId;
             }
@@ -644,11 +647,12 @@ namespace GRC.WorkManagement
 				project.Status = stastus;
 			}
             project.Code = await GetNextChildCodeAsync(project.ParentId);
+            //if (input.Startdate != null && input.Enddate != null)
+            //{
+            //    project.Duration = input.Enddate.Value.Subtract(input.Startdate.Value).Days;
+            //}
             var Id = await _projectRepository.InsertAndGetIdAsync(project);
-			if (input.Startdate != null && input.Enddate!=null)
-            {
-				project.Duration = input.Enddate.Value.Subtract(input.Startdate.Value).Days;
-            }
+			
             
             if (input.AssigneesId != null)
             {
@@ -713,6 +717,31 @@ namespace GRC.WorkManagement
             return await CreateProjectDto(project);
         }
 
+		public async Task<ProjectDto> Update(CreateOrEditProjectDto input)
+		{
+			var project = await _projectRepository.FirstOrDefaultAsync((int)input.Id);
+			project.Status = input.Status;
+
+			await _projectRepository.UpdateAsync(project);
+			await _projectAssigneeRepository.HardDeleteAsync(x => x.ProjectId == input.Id);
+
+			if (input.AssigneesId != null)
+			{
+				foreach (var itm in input.AssigneesId)
+				{
+					ProjectAssignee Reviewer = new ProjectAssignee();
+					Reviewer.ProjectId = input.Id;
+					Reviewer.UserId = itm;
+					if (AbpSession.TenantId != null)
+					{
+						Reviewer.TenantId = (int?)AbpSession.TenantId;
+					}
+					await _projectAssigneeRepository.InsertAsync(Reviewer);
+				}
+			}
+
+			return await CreateProjectDto(project);
+		}
 
 		public async Task DeleteProject(EntityDto<int> input)
 		{

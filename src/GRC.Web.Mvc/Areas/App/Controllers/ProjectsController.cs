@@ -341,7 +341,7 @@ namespace GRC.Web.Areas.App.Controllers
                     var kanban1 = new TaskKanban();
                     kanban1.id = sta.Project.Id.ToString();
                     kanban1.creatorid = sta.Project.CreatorUserId.ToString();
-                  //  kanban1.userid = sta.as.ToString();
+                    kanban1.userid = String.Join(",", sta.Assignees.Select(c=>c.Id)); 
                     var html = "";
                     var html1 = "";
                     var html2 = "";
@@ -452,12 +452,12 @@ namespace GRC.Web.Areas.App.Controllers
                                "<div class='drodown'>" +
                        " <a href='#' class='btn rounded-circle btn-icon waves-effect waves-themed mb-3' data-toggle='dropdown' aria-expanded='false'><em class='icon mi ni-more-h'></em></a>" +
                         "<div class='dropdown-menu dropdown-sm'>" +
-                            "<a class='dropdown-item edit' id='" + sta.Project.Id + "' href='javascript:void(0)'><i class='fas fa-edit mr-1'></i>Edit this task </ a>" +
+                            "<a class='dropdown-item tblData' id='" + sta.Project.Id + "' href='javascript:void(0)'><i class='fas fa-edit mr-1'></i>Edit this task </ a>" +
                             "<a class='dropdown-item markComplete' id='" + sta.Project.Id + "' href='javascript:void(0)'><i class='fas fa-check-square mr-1'></i>Mark Complete </a>" +
-                                    "<a class='dropdown-item viewDetail' id='" + sta.Project.Id + "' href='javascript:void(0)'><i class='fas fa-eye mr-1'></i>View Details </ a>" +
-                                      "<a class='dropdown-item openTab' id='" + sta.Project.Id + "' href='javascript:void(0)'><i class='fas fa-expand-arrows-alt mr-1'></i>Open in New Tab</a>" +
-                            "<a class='dropdown-item duplicate' id='" + sta.Project.Id + "' href='javascript:void(0)'><i class='fas fa-copy mr-1'></i>Duplicate task</a>" +
-                                    "<a class='dropdown-item copy' id='" + sta.Project.Id + "' href='javascript:void(0)'><i class='fas fa-link mr-1'></i>Copy task link</a>" +
+                                //    "<a class='dropdown-item viewDetail' id='" + sta.Project.Id + "' href='javascript:void(0)'><i class='fas fa-eye mr-1'></i>View Details </ a>" +
+                                //      "<a class='dropdown-item openTab' id='" + sta.Project.Id + "' href='javascript:void(0)'><i class='fas fa-expand-arrows-alt mr-1'></i>Open in New Tab</a>" +
+                         //   "<a class='dropdown-item duplicate' id='" + sta.Project.Id + "' href='javascript:void(0)'><i class='fas fa-copy mr-1'></i>Duplicate task</a>" +
+                            //        "<a class='dropdown-item copy' id='" + sta.Project.Id + "' href='javascript:void(0)'><i class='fas fa-link mr-1'></i>Copy task link</a>" +
                                                                   "<a class='dropdown-item delete' href='javascript:void(0)'><i class='fas fa-trash mr-1'></i>Delete</a>" +
 
                                     "</div>" +

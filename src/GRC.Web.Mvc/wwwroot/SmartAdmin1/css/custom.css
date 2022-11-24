@@ -13910,8 +13910,53 @@ color: #1a104d;
     display: block
 }
 
-.dd3-handle:before {
-    content: 'Ã¢â€°Â¡';
+.avatar {
+    white-space: nowrap;
+    background-color: #C3C3C3;
+    border-radius: 50%;
+    position: relative;
+    cursor: pointer;
+    color: #FFF;
+    display: -webkit-inline-box;
+    display: -webkit-inline-flex;
+    display: -ms-inline-flexbox;
+    display: inline-flex;
+    font-size: 1rem;
+    text-align: center;
+    vertical-align: middle;
+    font-weight: 600;
+}
+
+.ms-50 {
+    margin-left: 0.5rem !important;
+}
+
+.avatar-add-member {
+    background-color: rgba(108, 117, 125, 0.12);
+}
+
+.avatar .avatar-content {
+    width: 32px;
+    height: 32px;
+    display: -webkit-box;
+    display: -webkit-flex;
+    display: -ms-flexbox;
+    display: flex;
+    -webkit-box-pack: center;
+    -webkit-justify-content: center;
+    -ms-flex-pack: center;
+    justify-content: center;
+    -webkit-box-align: center;
+    -webkit-align-items: center;
+    -ms-flex-align: center;
+    align-items: center;
+    border-radius: 50%;
+    font-size: .857rem;
+}
+
+
+/*.dd3-handle:before {
+    content: '≡';
     display: block;
     position: absolute;
     left: 0;
@@ -13923,7 +13968,7 @@ color: #1a104d;
     font-size: 20px;
     font-weight: normal;
 }
-
+*/
     .dd3-handle:hover:before {
         color: #C27616
     }

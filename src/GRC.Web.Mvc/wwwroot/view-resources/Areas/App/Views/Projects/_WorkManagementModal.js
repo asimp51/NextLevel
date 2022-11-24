@@ -325,7 +325,7 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                                 e.preventDefault();
                                 _projectsService.createOrEdit({
                                     name: e.target[0].value,
-                                    parentId:$("#Pid").val(),
+                                    parentId: $("#Pid").val(),
                                     type: 4,
                                     icon: "fas fa-tasks"
                                 }).done(function () {
@@ -339,17 +339,24 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                                 //    id: boardId + '-' + currentBoard.find('.kanban-item').length + 1
                                 //});
 
-                              //  currentBoard.find('.kanban-item:last-child .kanban-text').before(renderDropdown());
+                                //  currentBoard.find('.kanban-item:last-child .kanban-text').before(renderDropdown());
                                 addNew.remove();
                             });
                             $(document).on('click', '.cancel-add-item', function () {
                                 $(this).closest(addNew).toggle();
                             });
                         },
-                      
+
                         dragEl: function (el, source) {
                             //  when an item is dragging
                             //document.addEventListener('mousemove', isDragging);
+                            debugger;
+
+                            var str = el.getAttribute('data-userid').split(',');
+                            const toNumbers = str.map((i) => Number(i));
+                            if ((toNumbers.indexOf(abp.session.userId) == -1)) {
+                                kanban.drake.cancel(true);
+                            }
 
                             //var data = parseInt(el.getAttribute('data-userid'))
                             //if (data != abp.session.userId)
@@ -368,42 +375,52 @@ var _taskStatusesService = abp.services.app.taskStatuses;
 
                         dropEl: function (el, target, source, sibling) {
                             // when an item is dropped
+                            debugger;
+
                             var sourceId = $(source).closest("div.kanban-board").attr("data-id"),
                                 targetId = $(target).closest("div.kanban-board").attr("data-id");
                             var data = parseInt(el.getAttribute('data-userid'));
+                            var str = el.getAttribute('data-userid').split(',');
+                            const toNumbers = str.map((i) => Number(i));
+
                             var id = el.getAttribute('data-eid');
                             if (targetId == "5") {
                                 kanban.drake.cancel(true);
                             }
-                            else if (data == abp.session.userId)
-                                if (source === target) {
-                                    kanban.drake.cancel(true);
-                                }
-                                else {
-                                    _todolistsService.update({
+                            else if ((toNumbers.indexOf(abp.session.userId) > -1)) {
+
+                                //if (source === target) {
+                                //    kanban.drake.cancel(true);
+                                //}
+                                //else {
+                                    _projectsService.update({
                                         id: id,
-                                        status: targetId
-                                    }).done(function (data) {
-                                        abp.notify.success(app.localize('SavedSuccessfully'));
-                                        debugger;
-                                        abp.event.trigger('app.UpdateTodoVC', { TaskId: id });
-                                        abp.event.trigger('app.UpdateKanbanBoard');
-
-
+                                        status: targetId,
+                                        parentId: $("#Pid").val(),
+                                        type: 4,
+                                        icon: "fas fa-tasks"
+                                    }).done(function () {
+                                        abp.event.trigger('app.UpdateBoard');
                                     }).always(function () {
-                                        abp.ui.clearBusy();
                                     });
-                                }
+
+                           //     }
+                            }
 
                         },
 
                         dragBoard: function (el, source) {
                             // when a board is dragging
+                            debugger;
+                            var str = el.getAttribute('data-userid').split(',');
+                            if ($.inArray(abp.session.userId, str) !== -1) {
+                                kanban.drake.cancel(true);
+                            }
                         },
 
                         dragendBoard: function (el) {
                             // when a board stops dragging
-                          
+
                         },
 
                     });
@@ -425,6 +442,7 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                     }
                     if (kanbanWrapper.length) {
                         new PerfectScrollbar(kanbanWrapper[0]);
+
                     }
 
                     //// Render add new inline with boards
@@ -653,7 +671,7 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                             name: e.target[0].value,
                             parentId: $("#Pid").val(),
                             type: 4,
-                            icon:"fas fa-tasks"
+                            icon: "fas fa-tasks"
                         }).done(function () {
                             abp.event.trigger('app.UpdateBoard');
                         }).always(function () {
@@ -676,7 +694,14 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                 dragEl: function (el, source) {
                     //  when an item is dragging
                     //document.addEventListener('mousemove', isDragging);
-
+                    debugger;
+                     
+                    var str = el.getAttribute('data-userid').split(',');
+                    const toNumbers = str.map((i) => Number(i));
+                    if ((toNumbers.indexOf(abp.session.userId) == -1)) {
+                        kanban.drake.cancel(true);
+                    }
+                   
                     //var data = parseInt(el.getAttribute('data-userid'))
                     //if (data != abp.session.userId)
                     //    kanban.drake.cancel(true);
@@ -694,37 +719,47 @@ var _taskStatusesService = abp.services.app.taskStatuses;
 
                 dropEl: function (el, target, source, sibling) {
                     // when an item is dropped
+                    debugger;
+
                     var sourceId = $(source).closest("div.kanban-board").attr("data-id"),
                         targetId = $(target).closest("div.kanban-board").attr("data-id");
                     var data = parseInt(el.getAttribute('data-userid'));
+                    var str = el.getAttribute('data-userid').split(',');
+                    const toNumbers = str.map((i) => Number(i));
+
                     var id = el.getAttribute('data-eid');
                     if (targetId == "5") {
                         kanban.drake.cancel(true);
                     }
-                    else if (data == abp.session.userId)
-                        if (source === target) {
-                            kanban.drake.cancel(true);
-                        }
-                        else {
-                            _todolistsService.update({
-                                id: id,
-                                status: targetId
-                            }).done(function (data) {
-                                abp.notify.success(app.localize('SavedSuccessfully'));
-                                debugger;
-                                abp.event.trigger('app.UpdateTodoVC', { TaskId: id });
-                                abp.event.trigger('app.UpdateKanbanBoard');
+                    else if ((toNumbers.indexOf(abp.session.userId) > -1)) {
 
+                        //if (source === target) {
+                        //    kanban.drake.cancel(true);
+                        //}
+                        //else {
+                        _projectsService.update({
+                            id: id,
+                            status: targetId,
+                            parentId: $("#Pid").val(),
+                            type: 4,
+                            icon: "fas fa-tasks"
+                        }).done(function () {
+                            abp.event.trigger('app.UpdateBoard');
+                        }).always(function () {
+                        });
 
-                            }).always(function () {
-                                abp.ui.clearBusy();
-                            });
-                        }
+                        //     }
+                    }
 
                 },
 
                 dragBoard: function (el, source) {
                     // when a board is dragging
+                    debugger;
+                    var str = el.getAttribute('data-userid').split(',');
+                    if ($.inArray(abp.session.userId, str) !== -1) {
+                        kanban.drake.cancel(true);
+                    }
                 },
 
                 dragendBoard: function (el) {
@@ -738,7 +773,16 @@ var _taskStatusesService = abp.services.app.taskStatuses;
             if (titles.length == 0) {
                 return;
             }
-            
+            else {
+                for (i = 0; i < titles.length; i++) {
+
+                    var color = titles[i].className.split('_');
+                    var cls = titles[i].className.split(' ');
+                    //  alert($("." + titles[i].className))
+                    // console.log($("." + titles[i].className))
+                    $("." + cls[0] + "." + cls[1]).css("border-top-color", "#" + color[2]);
+                }
+            }
             if (kanbanWrapper.length) {
                 new PerfectScrollbar(kanbanWrapper[0]);
             }

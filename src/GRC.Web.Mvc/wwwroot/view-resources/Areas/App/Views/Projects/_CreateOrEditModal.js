@@ -6,7 +6,7 @@
         var _modalManager;
         var _$projectInformationForm = null;
 
-		
+        var beauty;
 
         this.init = function (modalManager) {
             _modalManager = modalManager;
@@ -18,6 +18,9 @@
                 "showWeekNumbers": true,
                 startDate: $("#Project_Startdate").val(),
                 endDate: $("#Project_Enddate").val(),
+                locale: {
+                    format: 'L'
+                },
                 isInvalidDate: function (date) {
                  //   debugger
                     if (date.day() == 0 || date.day() == 6)
@@ -40,8 +43,8 @@
                 "cancelClass": "btn-success shadow-0"
             }, function (start, end, label) {
                 debugger;
-                $("#Project_Startdate").val(start.format('DD/MM/YYYY'));
-                $("#Project_Enddate").val(end.format('DD/MM/YYYY'));
+                $("#Project_Startdate").val(start.format('MM/DD/YYYY'));
+                $("#Project_Enddate").val(end.format('MM/DD/YYYY'));
                 date1 = new Date(start);
                 date2 = new Date(end);
                 var milli_secs = date1.getTime() - date2.getTime();
@@ -49,7 +52,7 @@
                 // Convert the milli seconds to Days 
                 var days = milli_secs / (1000 * 3600 * 24);
                 //document.getElementById("ans").innerHTML =
-                    alert(Math.round(Math.abs(days)));
+                $("#Project_Duration").val((Math.round(Math.abs(days))));
                 //var days = moment().diff(start, 'days');
                 //alert(days)
                 console.log('New date range selected: ' + start.format('YYYY-MM-DD') + ' to ' + end.format('YYYY-MM-DD') + ' (predefined range: ' + label + ')');
@@ -58,6 +61,10 @@
             //    locale: abp.localization.currentLanguage.name,
             //    format: 'L',
             //});
+
+            beauty = new SelectBeauty({
+                el: '#example' // required
+            });
 
             _$projectInformationForm = _modalManager.getModal().find('form[name=ProjectInformationsForm]');
             _$projectInformationForm.validate();
@@ -375,7 +382,11 @@
             }
             debugger;
             var project = _$projectInformationForm.serializeFormToObject();
-			
+            var array = $.map(beauty.selected, function (value, index) {
+                  return [index];
+            });
+            project.AssigneesId = array;
+
 			 _modalManager.setBusy(true);
 			 _projectsService.createOrEdit(
 				project
