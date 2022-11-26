@@ -1563,85 +1563,97 @@ var _taskStatusesService = abp.services.app.taskStatuses;
     };
 })(jQuery);
 
-
-
-function actionComplete(args) {
+function actionBegin(args) {
     debugger
-    //To update on indent,outdent,taskbar editing and predecessor drawn action
-    if (args.requestType == "indent" || args.requestType == "outdent" || args.requestType == "recordUpdate" || (args.requestType === 'save' && args.modifiedRecords) || args.requestType == "drawConnectorLine") {
-        var ganttRec = [];
-        // Dialog Editing
-        if (args.requestType == "save")
-            ganttRec.push(args.modifiedRecords);
-        else if (args.requestType == "drawConnectorLine")
-            ganttRec.push(args.currentRecord);
-        else
-            ganttRec.push(args.data); // Cell Editing
-        if (args.updatedRecords && args.updatedRecords.length)
-            ganttRec = ganttRec.concat(args.updatedRecords);
-        updateModifiedGanttRecords(ganttRec);
-    }
-    //Newly Added Record is obtained here , which can be updated to database
-    else if (args.requestType == "save" && args.addedRecord) {
-        var data = args.addedRecord.item;
-        _modalManager.setBusy(true);
-        _projectsService.UpdateGantt(
-            data
-        ).done(function (result) {
-            abp.notify.info(app.localize('SavedSuccessfully'));
-            _modalManager.setResult(result);
+    if (args.requestType == "beforeOpenEditDialog" || args.requestType == "beforeOpenAddDialog") {
 
-            _modalManager.close();
-        }).always(function () {
-            _modalManager.setBusy(false);
-        });
-        //$.ajax({
-        //    type: "POST",
-        //    url: '/Gantt/Add',
-        //    data: data,
-        //    dataType: "json",
-        //});
+        args.cancel = true;
 
-        // args.updatedRecords will have the array of dependent hierarchy of modified
-        //parents record when add new record as child of another record.
+        app.modals.WorkManagementModal._createOrEditModal.open({ parentId: $("#Pid").val(), type: $("#Ptype") });
 
-        if (args.updatedRecords && args.updatedRecords.length)
-            updateModifiedGanttRecords(args.updatedRecords);
-    }
-    else if (args.requestType == "dragAndDrop") {
-        var ganttRec = [];
-        ganttRec.push(args.draggedRow);
-        if (args.updatedRecords && args.updatedRecords.length)
-            ganttRec = ganttRec.concat(args.updatedRecords);
-        updateModifiedGanttRecords(ganttRec);
     }
 
-    //To update the database on delete action
-    else if (args.requestType == "delete") {
-        var data = args.data.item;
-      
-        abp.message.confirm(
-            '',
-            app.localize('AreYouSure'),
-            function (isConfirmed) {
-                if (isConfirmed) {
-                    _projectsService.delete({
-                        id: data.id
-                    }).done(function () {
-                        getProjects(true);
-                        abp.notify.success(app.localize('SuccessfullyDeleted'));
-                    });
-                }
-            }
-        );
-       
-        if (args.data.hasChildRecords) {
-            deleteChildRecords(args.data);
-        }
-        if (args.updatedRecords && args.updatedRecords.length)
-            updateModifiedGanttRecords(args.updatedRecords);
-    }
 }
+
+//function actionComplete(args) {
+//    debugger
+//    //To update on indent,outdent,taskbar editing and predecessor drawn action
+//    if (args.requestType == "indent" || args.requestType == "outdent" || args.requestType == "recordUpdate" || (args.requestType === 'save' && args.modifiedRecords) || args.requestType == "drawConnectorLine") {
+
+
+//        var ganttRec = [];
+//        // Dialog Editing
+//        if (args.requestType == "save")
+//            ganttRec.push(args.modifiedRecords);
+//        else if (args.requestType == "drawConnectorLine")
+//            ganttRec.push(args.currentRecord);
+//        else
+//            ganttRec.push(args.data); // Cell Editing
+//        if (args.updatedRecords && args.updatedRecords.length)
+//            ganttRec = ganttRec.concat(args.updatedRecords);
+//        updateModifiedGanttRecords(ganttRec);
+//    }
+//    //Newly Added Record is obtained here , which can be updated to database
+//    else if (args.requestType == "save" && args.addedRecord) {
+//        var data = args.addedRecord.item;
+//        _modalManager.setBusy(true);
+//        _projectsService.UpdateGantt(
+//            data
+//        ).done(function (result) {
+//            abp.notify.info(app.localize('SavedSuccessfully'));
+//            _modalManager.setResult(result);
+
+//            _modalManager.close();
+//        }).always(function () {
+//            _modalManager.setBusy(false);
+//        });
+//        //$.ajax({
+//        //    type: "POST",
+//        //    url: '/Gantt/Add',
+//        //    data: data,
+//        //    dataType: "json",
+//        //});
+
+//        // args.updatedRecords will have the array of dependent hierarchy of modified
+//        //parents record when add new record as child of another record.
+
+//        if (args.updatedRecords && args.updatedRecords.length)
+//            updateModifiedGanttRecords(args.updatedRecords);
+//    }
+//    else if (args.requestType == "dragAndDrop") {
+//        var ganttRec = [];
+//        ganttRec.push(args.draggedRow);
+//        if (args.updatedRecords && args.updatedRecords.length)
+//            ganttRec = ganttRec.concat(args.updatedRecords);
+//        updateModifiedGanttRecords(ganttRec);
+//    }
+
+//    //To update the database on delete action
+//    else if (args.requestType == "delete") {
+//        var data = args.data.item;
+      
+//        abp.message.confirm(
+//            '',
+//            app.localize('AreYouSure'),
+//            function (isConfirmed) {
+//                if (isConfirmed) {
+//                    _projectsService.delete({
+//                        id: data.id
+//                    }).done(function () {
+//                        getProjects(true);
+//                        abp.notify.success(app.localize('SuccessfullyDeleted'));
+//                    });
+//                }
+//            }
+//        );
+       
+//        if (args.data.hasChildRecords) {
+//            deleteChildRecords(args.data);
+//        }
+//        if (args.updatedRecords && args.updatedRecords.length)
+//            updateModifiedGanttRecords(args.updatedRecords);
+//    }
+//}
 function updateModifiedGanttRecords(records) {
     if (records[0] && records[0].length) {
         debugger

@@ -94,7 +94,7 @@ namespace GRC.Web.Areas.App.Controllers
 					Project = getProjectForEditOutput.Project,
                     ProjectUserList = await _projectsAppService.UserListWithDepartment(),
 				    SelectedAssigneesId = ParentId==null ?  await _projectsAppService.GetSelectedUser(id) : await _projectsAppService.GetSelectedUser(ParentId),
-                    Statuses =  await _projectsAppService.GetStatuses(id),
+                    Statuses =  await _projectsAppService.GetStatuses(getProjectForEditOutput.Project.ParentId),
                     Priorities = await _projectsAppService.GetPriorities(),
 
             };
