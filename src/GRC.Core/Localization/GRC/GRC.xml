@@ -3014,6 +3014,7 @@
     <text name="Private">Private</text>
     <text name="Public">Public</text>
     <text name="SharedWithMe">Shared with me</text>
+    <text name="GoToFullDetails">Go to full details</text>
 
     <text name="Name">Name</text>
     <text name="Youcannotdelete">You cannot delete</text>

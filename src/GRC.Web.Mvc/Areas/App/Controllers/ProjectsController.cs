@@ -29,9 +29,10 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IProjectsAppService _projectsAppService;
         private readonly IRepository<ProjectFile> _projectFileRepository;
 
-        public ProjectsController(IProjectsAppService projectsAppService)
+        public ProjectsController(IRepository<ProjectFile> projectFileRepository,IProjectsAppService projectsAppService)
         {
             _projectsAppService = projectsAppService;
+            _projectFileRepository = projectFileRepository;
         }
 
         public ActionResult Index()
@@ -92,7 +93,7 @@ namespace GRC.Web.Areas.App.Controllers
 			var viewModel = new CreateOrEditProjectModalViewModel()
 				{
 					Project = getProjectForEditOutput.Project,
-                    ProjectUserList = await _projectsAppService.UserListWithDepartment(),
+                    ProjectUserList = await _projectsAppService.UserListWithDepartment(id),
 				    SelectedAssigneesId = ParentId==null ?  await _projectsAppService.GetSelectedUser(id) : await _projectsAppService.GetSelectedUser(ParentId),
                     Statuses =  await _projectsAppService.GetStatuses(getProjectForEditOutput.Project.ParentId),
                     Priorities = await _projectsAppService.GetPriorities(),
@@ -126,7 +127,7 @@ namespace GRC.Web.Areas.App.Controllers
 			{
 				Project = getProjectForEditOutput.Project,
                 WorkingDays=getProjectForEditOutput.WorkingDays,
-				ProjectUserList = await _projectsAppService.UserListWithDepartment(),
+				ProjectUserList = await _projectsAppService.UserListWithDepartment(id),
                 Assignees= await _projectsAppService.GetProjectUsers(id.Value)
 
             };
@@ -182,18 +183,16 @@ namespace GRC.Web.Areas.App.Controllers
                 GanttResourcesCollection.Add(Record);
 
             }
+            var projectParent = await _projectsAppService.GetProjectParent(id);
+
+            ViewBag.Startdate = projectParent.FirstOrDefault().Project.Startdate;
+            ViewBag.Enddate = projectParent.FirstOrDefault().Project.Enddate;
+           
             var getProjectForViewDto = await _projectsAppService.GetProjectChilds(id, 1);
-            int i = 1;
             foreach (var itm in getProjectForViewDto)
             {
                var Resources = new List<GanttResources>();
-                if (i == 1)
-                {
-                    ViewBag.Startdate = itm.Project.Startdate;
-                    ViewBag.Enddate = itm.Project.Enddate;
-                }
-                else
-                {
+                                                
                     foreach (var itm1 in itm.Assignees)
                     {
                         var Resource = new GanttResources { ResourceId = itm1.Id, ResourceName = itm1.FullName };
@@ -213,8 +212,7 @@ namespace GRC.Web.Areas.App.Controllers
                     };
 
                     GanttDataCollection.Add(Record);
-                }
-                i++;
+                
             }
             ViewBag.dataSource = GanttDataCollection;
             ViewBag.projectResources = GanttResourcesCollection;

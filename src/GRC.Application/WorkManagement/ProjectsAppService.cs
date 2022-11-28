@@ -145,6 +145,70 @@ namespace GRC.WorkManagement
                 await projects.ToListAsync()
             );
          }
+
+		public async Task<PagedResultDto<GetProjectForViewDto>> GetAllShared(GetAllProjectsInput input)
+		{
+			
+			var filteredProjects = _projectRepository.GetAll()
+						 .Include(e => e.ProjectAssignees)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Name.Contains(input.Filter) || e.Description.Contains(input.Filter) || e.Icon.Contains(input.Filter) || e.Color.Contains(input.Filter))
+						.WhereIf(!string.IsNullOrWhiteSpace(input.NameFilter), e => e.Name == input.NameFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter)
+						.WhereIf(input.MinAccessTypeFilter != null, e => e.AccessType >= input.MinAccessTypeFilter)
+						.WhereIf(input.MaxAccessTypeFilter != null, e => e.AccessType <= input.MaxAccessTypeFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.IconFilter), e => e.Icon == input.IconFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.ColorFilter), e => e.Color == input.ColorFilter)
+						.WhereIf(input.MinStartdateFilter != null, e => e.Startdate >= input.MinStartdateFilter)
+						.WhereIf(input.MaxStartdateFilter != null, e => e.Startdate <= input.MaxStartdateFilter)
+						.WhereIf(input.MinEnddateFilter != null, e => e.Enddate >= input.MinEnddateFilter)
+						.WhereIf(input.MaxEnddateFilter != null, e => e.Enddate <= input.MaxEnddateFilter)
+						.Where(e => e.ParentId != null && e.ProjectAssignees.Any(c => c.UserId == AbpSession.UserId) && (e.Type==4 || e.Type==3 |e.Type==2) && e.ParentId !=e.Id);
+
+			var pagedAndFilteredProjects = filteredProjects
+				.OrderBy(input.Sorting ?? "id asc")
+				.PageBy(input);
+
+			var projects = (from o in pagedAndFilteredProjects
+							join o7 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o7.Id into j7
+							from s7 in j7.DefaultIfEmpty()
+
+							let Assignees = (from o7 in _projectAssigneeRepository.GetAll()
+											 join o51 in _lookup_userRepository.GetAll() on o7.UserId equals o51.Id
+											 where o.Id == o7.ProjectId
+											 select o51).ToList()
+							//let UserAccess = (from o7 in _projectAssigneeRepository.GetAll()
+							//                  join o51 in _lookup_userRepository.GetAll() on o7.UserId equals o51.Id
+							//                  where o.Id == o7.ProjectId
+							//                  select o51.Id).ToList()
+							select new GetProjectForViewDto()
+							{
+								Project = new ProjectDto
+								{
+									Name = o.Name,
+									Description = o.Description,
+									AccessType = o.AccessType,
+									Icon = o.Icon,
+									Color = o.Color,
+									Startdate = o.Startdate,
+									Enddate = o.Enddate,
+									Id = o.Id,
+									CreatorUserId = o.CreatorUserId,
+									Type=o.Type
+
+								},
+								FullName = s7 == null || s7.FullName == null ? "" : s7.FullName.ToString(),
+								Assignees = ObjectMapper.Map<List<UserListDto>>(Assignees),
+								//UserAccess= UserAccess
+							});//.Where(e=>e.UserAccess.Contains(AbpSession.UserId.Value));
+
+			var totalCount = await filteredProjects.CountAsync();
+
+			return new PagedResultDto<GetProjectForViewDto>(
+				totalCount,
+				await projects.ToListAsync()
+			);
+		}
+
 		//public async Task<PagedResultDto<GetProjectForViewDto>> GetProjectChilds(GetAllProjectsInput input)
 		//{
 
@@ -197,7 +261,7 @@ namespace GRC.WorkManagement
 		//		await data.ToListAsync()
 		//	);
 		//}
-			
+
 
 
 		public async Task<IQueryable<GetProjectForViewDto>> GetBoard(GetAllProjectsInput input)
@@ -466,6 +530,55 @@ namespace GRC.WorkManagement
 
 		}
 
+		public async Task<List<GetProjectForViewDto>> GetProjectParent(int Id)
+		{
+			var parameters = new SqlParameter[] {
+				new  SqlParameter("@Id", Id),
+			   new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+
+			};
+
+				var projects = ObjectMapper.Map<List<ProjectDto>>(await _storeProcedureRepository.GetStoreProcedureService("GetProjectParents", parameters));
+				var data = from o in projects
+						   join o7 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o7.Id into j7
+						   from s7 in j7.DefaultIfEmpty()
+
+						   let Assignees = (from o7 in _projectAssigneeRepository.GetAll()
+											join o51 in _lookup_userRepository.GetAll() on o7.UserId equals o51.Id
+											where o.Id == o7.ProjectId
+											select o51).ToList()
+						   select new GetProjectForViewDto()
+						   {
+							   Project = new ProjectDto
+							   {
+								   Name = o.Name,
+								   Description = o.Description,
+								   AccessType = o.AccessType,
+								   Icon = o.Icon,
+								   Color = o.Color,
+								   Startdate = o.Startdate,
+								   Enddate = o.Enddate,
+								   Id = o.Id,
+								   CreatorUserId = o.CreatorUserId,
+								   Type = o.Type,
+								   Status = o.Status,
+								   Priority = o.Priority,
+								   Progress = o.Progress,
+								   ParentId = o.ParentId,
+								   CreationTime = o.CreationTime,
+								   Duration = o.Duration
+							   },
+							   FullName = s7 == null || s7.FullName == null ? "" : s7.FullName.ToString(),
+							   Assignees = ObjectMapper.Map<List<UserListDto>>(Assignees),
+							   ProjectFiles = ObjectMapper.Map<List<ProjectFileDto>>(_projectFileRepository.GetAll().Where(c => c.ProjectId == Id).ToList())
+
+
+						   };
+				return data.ToList();
+
+			
+		}
+
 		public async Task<ProjectDto> MoveProject(MoveProjectInput input)
 		{
 			await MoveAsync(input.Id, input.NewParentId);
@@ -518,14 +631,32 @@ namespace GRC.WorkManagement
         }
 
 
-        public async Task<List<dynamic>> UserListWithDepartment()
+        public async Task<List<dynamic>> UserListWithDepartment(int? Id)
         {
-            var parameters = new SqlParameter[] {
-                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
-            };
-            return await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters);
+			if(Id.HasValue)
+			{ 
+				var parameters1 = new SqlParameter[] {
+				new  SqlParameter("@Id", Id),
+				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+			};
+				var projects = ObjectMapper.Map<List<ProjectDto>>(await _storeProcedureRepository.GetStoreProcedureService("GetSapceId", parameters1));
+			
+				var parameters = new SqlParameter[] {
+				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0),
+				new  SqlParameter("@ProjectId", projects.FirstOrDefault().Id)
 
+			};
 
+				return await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartmentForProject", parameters);
+			}
+			else
+            {
+				var parameters = new SqlParameter[] {
+				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+			};
+				return await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters);
+			}
+          
         }
         public async Task<GetProjectForViewDto> GetProjectForView(int id)
         {

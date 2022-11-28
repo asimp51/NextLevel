@@ -5,9 +5,9 @@
     <div class="col-md-12">
         <ejs-gantt id='Editing' enableVirtualization="true" dataSource="ViewBag.dataSource" gridLines="Both" workWeek="ViewBag.workWeek"
                    treeColumnIndex="1" renderBaseline="true" height="550px" allowSelection="true" highlightWeekends="true"
-                   resources="ViewBag.projectResources" enableContextMenu="true" actionComplete="actionComplete"
+                   resources="ViewBag.projectResources" enableContextMenu="true" actionComplete="actionComplete" actionBegin="actionBegin"
                    allowExcelExport="true" allowRowDragAndDrop="true" allowPdfExport="true"
-                   projectStartDate="3/17/2022" projectEndDate="4/17/2023"
+                   projectStartDate="@ViewBag.Startdate" projectEndDate="@ViewBag.Enddate"
                    toolbar="@(new List<string>() { "Add", "Edit", "Update", "Delete", "Cancel", "ExpandAll", "CollapseAll", "Indent", "Outdent", "CriticalPath","Search" })">
             <e-gantt-taskfields id="Id" name="Name" startDate="Startdate"
                                 endDate="Enddate" duration="Duration" progress="Progress" dependency="Predecessor"
@@ -60,7 +60,6 @@
 </script>
 <script>
     function getResourceElements(value) {
-        debugger;
         var out = "";
         var img = document.createElement('img');
         img.height = 40;

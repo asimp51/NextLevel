@@ -647,7 +647,7 @@
                                 </div>
                                 <div class="col-md-2">
                                     <label for="Project_Color">@L("Duration")</label>
-                                    <input id="Project_Duration" class="form-control" type="text" name="duration" readonly value="@Model.Project.Duration" />
+                                    <input id="Project_Duration" class="form-control" type="text" name="duration" readonly value="@((int?)Model.Project.Duration)" />
                                 </div>
                             </div>
 
@@ -662,6 +662,7 @@
                                         <div class="select-beauty ml-2" data-instance="#example">
                                             <button class="btn btn-default btn-sm btn-icon rounded-circle waves-effect waves-themed"><i class="fas fa-plus"></i></button>
                                             <ul class="hide">
+
                                                 @foreach (var itm in Model.ProjectUserList)
                                                 {
                                                     if (Model.SelectedAssigneesId != null && Model.SelectedAssigneesId.ToList().Contains((long)itm.Id))

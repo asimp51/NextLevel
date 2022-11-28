@@ -49,7 +49,8 @@
         }
 
         const dropzones = []
-        $('.dropzone').each(function (i, el) {
+        $('.cardrop').each(function (i, el) {
+            debugger;
             const name = 'g_' + $(el).data('field')
             var myDropzone = new Dropzone(el, {
                 url: "/App/CorrectiveActions/AddFile",

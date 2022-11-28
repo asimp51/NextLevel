@@ -8,6 +8,92 @@
 {
     <link rel="stylesheet" href="~/assets/fancybox/source/jquery.fancybox.css" asp-append-version="true">
     <link rel="stylesheet" href="~/lib/owl.carousel/dist/assets/owl.carousel.css" asp-append-version="true">
+@*<style>
+    .flex-root {
+        -webkit-box-flex: 1;
+        flex: 1;
+        -ms-flex: 1 0 0px;
+    }
+    .flex-column {
+        -webkit-box-orient: vertical !important;
+        -webkit-box-direction: normal !important;
+        -ms-flex-direction: column !important;
+        flex-direction: column !important;
+    }
+    .d-flex {
+        /* display: -webkit-box !important; */
+        display: -ms-flexbox !important;
+        display: flex !important;
+    }
+    .flex-row-fluid {
+        -webkit-box-flex: 1;
+        flex: 1 auto;
+        -ms-flex: 1 0 0px;
+        min-width: 0;
+    }
+    .bgi-position-center {
+        background-position: center;
+    }
+    .bgi-size-cover {
+        background-size: cover;
+    }
+    *, *::before, *::after {
+        -webkit-box-sizing: border-box;
+        box-sizing: border-box;
+    }
+    .text-center {
+        text-align: center !important;
+    }
+    .error.error-6 .error-title {
+        font-size: 10rem !important;
+    }
+    .error.error-6 .error-title {
+        font-size: 5rem !important;
+    }
+    .font-weight-boldest {
+        font-weight: 700;
+    }
+    .text-white {
+        color: #ffffff !important;
+    }
+    .mb-12, .my-12 {
+        margin-bottom: 3rem !important;
+    }
+    h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
+        margin-bottom: 0.5rem;
+        font-weight: 500;
+        line-height: 1.2;
+    }
+    .display-4 {
+        font-size: 2.5rem !important;
+    }
+    .font-weight-bold {
+        font-weight: 500 !important;
+    }
+    .display-4 {
+        font-size: 2.5rem;
+        font-weight: 300;
+        line-height: 1.2;
+    }
+    p {
+        margin-top: 0;
+        margin-bottom: 1rem;
+    }
+    body {
+        display: -webkit-box;
+    }
+    html, body {
+        height: 100%;
+        margin: 0px;
+        padding: 0px;
+        font-size: 13px !important;
+        font-weight: 400;
+        font-family: Poppins, Helvetica, "sans-serif";
+        -ms-text-size-adjust: 100%;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+</style>*@
 }
 @section Scripts
 {
@@ -19,302 +105,862 @@
         });
     </script>
 }
-<!-- BEGIN SERVICE BOX -->
-<div class="row service-box margin-bottom-40">
-    <div class="col-md-4 col-sm-4">
-        <div class="service-box-heading">
-            <em><i class="fa fa-location-arrow blue"></i></em>
-            <span>SOLID Architecture</span>
-        </div>
-        <p>Lorem ipsum dolor sit amet, dolore eiusmod quis tempor incididunt ut et dolore Ut veniam unde nostrudlaboris. Sed unde omnis iste natus error sit voluptatem.</p>
-    </div>
-    <div class="col-md-4 col-sm-4">
-        <div class="service-box-heading">
-            <em><i class="fa fa-bar-chart-o red"></i></em>
-            <span>Powerful Design</span>
-        </div>
-        <p>Lorem ipsum dolor sit amet, dolore eiusmod quis tempor incididunt ut et dolore Ut veniam unde nostrudlaboris. Sed unde omnis iste natus error sit voluptatem.</p>
-    </div>
-    <div class="col-md-4 col-sm-4">
-        <div class="service-box-heading">
-            <em><i class="fa fa-book green"></i></em>
-            <span>Well Documented</span>
-        </div>
-        <p>Lorem ipsum dolor sit amet, dolore eiusmod quis tempor incididunt ut et dolore Ut veniam unde nostrudlaboris. Sed unde omnis iste natus error sit voluptatem.</p>
-    </div>
-</div>
-<!-- END SERVICE BOX -->
-<!-- BEGIN BLOCKQUOTE BLOCK -->
-<div class="row quote-v1 margin-bottom-30">
-    <div class="col-md-12">
-        <span>ASP.NET Iteration Zero - Starting point for your next web project!</span>
-    </div>
-</div>
-<!-- END BLOCKQUOTE BLOCK -->
-<!-- BEGIN RECENT WORKS -->
-<div class="row recent-work margin-bottom-40">
-    <div class="col-md-3">
-        <h2><a href="portfolio.html">Recent Works</a></h2>
-        <p>Lorem ipsum dolor sit amet, dolore eiusmod quis tempor incididunt ut et dolore Ut veniam unde voluptatem. Sed unde omnis iste natus error sit voluptatem.</p>
-    </div>
-    <div class="col-md-9">
-        <div class="owl-carousel owl-carousel3">
-            <div class="recent-work-item">
-                <em>
-                    <img src="~/metronic/assets/frontend/pages/img/works/img1.jpg" alt="Amazing Project" class="img-responsive">
-                    <a href="portfolio-item.html"><i class="fa fa-link" aria-label="@L("Link")"></i></a>
-                    <a href="~/metronic/assets/frontend/pages/img/works/img1.jpg" class="fancybox-button" title="Project Name #1" data-rel="fancybox-button"><i class="fa fa-search" aria-label="@L("Search")"></i></a>
-                </em>
-                <a class="recent-work-description" href="javascript:;">
-                    <strong>Amazing Project</strong>
-                    <b>Agenda corp.</b>
-                </a>
-            </div>
-            <div class="recent-work-item">
-                <em>
-                    <img src="~/metronic/assets/frontend/pages/img/works/img2.jpg" alt="Amazing Project" class="img-responsive">
-                    <a href="portfolio-item.html"><i class="fa fa-link" aria-label="@L("Link")"></i></a>
-                    <a href="~/metronic/assets/frontend/pages/img/works/img2.jpg" class="fancybox-button" title="Project Name #2" data-rel="fancybox-button"><i class="fa fa-search" aria-label="@L("Search")"></i></a>
-                </em>
-                <a class="recent-work-description" href="javascript:;">
-                    <strong>Amazing Project</strong>
-                    <b>Agenda corp.</b>
-                </a>
-            </div>
-            <div class="recent-work-item">
-                <em>
-                    <img src="~/metronic/assets/frontend/pages/img/works/img3.jpg" alt="Amazing Project" class="img-responsive">
-                    <a href="portfolio-item.html"><i class="fa fa-link" aria-label="@L("Link")"></i></a>
-                    <a href="~/metronic/assets/frontend/pages/img/works/img3.jpg" class="fancybox-button" title="Project Name #3" data-rel="fancybox-button"><i class="fa fa-search" aria-label="@L("Search")"></i></a>
-                </em>
-                <a class="recent-work-description" href="javascript:;">
-                    <strong>Amazing Project</strong>
-                    <b>Agenda corp.</b>
-                </a>
-            </div>
-            <div class="recent-work-item">
-                <em>
-                    <img src="~/metronic/assets/frontend/pages/img/works/img4.jpg" alt="Amazing Project" class="img-responsive">
-                    <a href="portfolio-item.html"><i class="fa fa-link" aria-label="@L("Link")"></i></a>
-                    <a href="~/metronic/assets/frontend/pages/img/works/img4.jpg" class="fancybox-button" title="Project Name #4" data-rel="fancybox-button"><i class="fa fa-search" aria-label="@L("Search")"></i></a>
-                </em>
-                <a class="recent-work-description" href="javascript:;">
-                    <strong>Amazing Project</strong>
-                    <b>Agenda corp.</b>
-                </a>
-            </div>
-            <div class="recent-work-item">
-                <em>
-                    <img src="~/metronic/assets/frontend/pages/img/works/img5.jpg" alt="Amazing Project" class="img-responsive">
-                    <a href="portfolio-item.html"><i class="fa fa-link" aria-label="@L("Link")"></i></a>
-                    <a href="~/metronic/assets/frontend/pages/img/works/img5.jpg" class="fancybox-button" title="Project Name #5" data-rel="fancybox-button"><i class="fa fa-search" aria-label="@L("Search")"></i></a>
-                </em>
-                <a class="recent-work-description" href="javascript:;">
-                    <strong>Amazing Project</strong>
-                    <b>Agenda corp.</b>
-                </a>
-            </div>
-            <div class="recent-work-item">
-                <em>
-                    <img src="~/metronic/assets/frontend/pages/img/works/img6.jpg" alt="Amazing Project" class="img-responsive">
-                    <a href="portfolio-item.html"><i class="fa fa-link" aria-label="@L("Link")"></i></a>
-                    <a href="~/metronic/assets/frontend/pages/img/works/img6.jpg" class="fancybox-button" title="Project Name #6" data-rel="fancybox-button"><i class="fa fa-search" aria-label="@L("Search")"></i></a>
-                </em>
-                <a class="recent-work-description" href="javascript:;">
-                    <strong>Amazing Project</strong>
-                    <b>Agenda corp.</b>
-                </a>
-            </div>
-            <div class="recent-work-item">
-                <em>
-                    <img src="~/metronic/assets/frontend/pages/img/works/img3.jpg" alt="Amazing Project" class="img-responsive">
-                    <a href="portfolio-item.html"><i class="fa fa-link" aria-label="@L("Link")"></i></a>
-                    <a href="~/metronic/assets/frontend/pages/img/works/img3.jpg" class="fancybox-button" title="Project Name #3" data-rel="fancybox-button"><i class="fa fa-search" aria-label="@L("Search")"></i></a>
-                </em>
-                <a class="recent-work-description" href="javascript:;">
-                    <strong>Amazing Project</strong>
-                    <b>Agenda corp.</b>
-                </a>
-            </div>
-            <div class="recent-work-item">
-                <em>
-                    <img src="~/metronic/assets/frontend/pages/img/works/img4.jpg" alt="Amazing Project" class="img-responsive">
-                    <a href="portfolio-item.html"><i class="fa fa-link" aria-label="Link"></i></a>
-                    <a href="~/metronic/assets/frontend/pages/img/works/img4.jpg" class="fancybox-button" title="Project Name #4" data-rel="fancybox-button"><i class="fa fa-search" aria-label="@L("Search")"></i></a>
-                </em>
-                <a class="recent-work-description" href="javascript:;">
-                    <strong>Amazing Project</strong>
-                    <b>Agenda corp.</b>
-                </a>
-            </div>
-        </div>
-    </div>
-</div>
-<!-- END RECENT WORKS -->
-<!-- BEGIN TABS AND TESTIMONIALS -->
-<div class="row mix-block margin-bottom-40">
-    <!-- TABS -->
-    <div class="col-md-7 tab-style-1">
-        <ul class="nav nav-tabs">
-            <li class="active"><a href="#tab-1" data-toggle="tab">Multipurpose</a></li>
-            <li><a href="#tab-2" data-toggle="tab">Documented</a></li>
-            <li><a href="#tab-3" data-toggle="tab">Responsive</a></li>
-            <li><a href="#tab-4" data-toggle="tab">Clean & Fresh</a></li>
-        </ul>
-        <div class="tab-content">
-            <div class="tab-pane row fade in active" id="tab-1">
-                <div class="col-md-3 col-sm-3">
-                    <a href="metronic/assets/frontend/pages/img/photos/img7.jpg" class="fancybox-button" title="Image Title" data-rel="fancybox-button">
-                        <img class="img-responsive" src="~/metronic/assets/frontend/pages/img/photos/img7.jpg" alt="">
-                    </a>
-                </div>
-                <div class="col-md-9 col-sm-9">
-                    <p class="margin-bottom-10">Raw denim you probably haven't heard of them jean shorts Austin. Nesciunt tofu stumptown aliqua, retro synth master cleanse. Mustache cliche tempor, williamsburg carles vegan helvetica. Cosby sweater eu banh mi, qui irure terry richardson ex squid Aliquip placeat salvia cillum iphone.</p>
-                    <p><a class="more" href="javascript:;">Read more <i class="icon-angle-right"></i></a></p>
-                </div>
-            </div>
-            <div class="tab-pane row fade" id="tab-2">
-                <div class="col-md-9 col-sm-9">
-                    <p>Food truck fixie locavore, accusamus mcsweeney's marfa nulla single-origin coffee squid. Exercitation +1 labore velit, blog sartorial PBR leggings next level wes anderson artisan four loko farm-to-table craft beer twee. Qui photo booth letterpress, commodo enim craft beer mlkshk aliquip jean shorts ullamco ad vinyl cillum PBR. Homo nostrud organic, assumenda labore aesthetic magna delectus mollit. Keytar helvetica VHS salvia..</p>
-                </div>
-                <div class="col-md-3 col-sm-3">
-                    <a href="/metronic/assets/frontend/pages/img/photos/img10.jpg" class="fancybox-button" title="Image Title" data-rel="fancybox-button">
-                        <img class="img-responsive" src="~/metronic/assets/frontend/pages/img/photos/img10.jpg" alt="">
-                    </a>
-                </div>
-            </div>
-            <div class="tab-pane fade" id="tab-3">
-                <p>Etsy mixtape wayfarers, ethical wes anderson tofu before they sold out mcsweeney's organic lomo retro fanny pack lo-fi farm-to-table readymade. Messenger bag gentrify pitchfork tattooed craft beer, iphone skateboard locavore carles etsy salvia banksy hoodie helvetica. DIY synth PBR banksy irony. Leggings gentrify squid 8-bit cred pitchfork. Williamsburg banh mi whatever gluten-free, carles pitchfork biodiesel fixie etsy retro mlkshk vice blog. Scenester cred you probably haven't heard of them, vinyl craft beer blog stumptown. Pitchfork sustainable tofu synth chambray yr.</p>
-            </div>
-            <div class="tab-pane fade" id="tab-4">
-                <p>Trust fund seitan letterpress, keytar raw denim keffiyeh etsy art party before they sold out master cleanse gluten-free squid scenester freegan cosby sweater. Fanny pack portland seitan DIY, art party locavore wolf cliche high life echo park Austin. Cred vinyl keffiyeh DIY salvia PBR, banh mi before they sold out farm-to-table VHS viral locavore cosby sweater. Lomo wolf viral, mustache readymade thundercats keffiyeh craft beer marfa ethical. Wolf salvia freegan, sartorial keffiyeh echo park vegan.</p>
-            </div>
-        </div>
-    </div>
-    <!-- END TABS -->
-    <!-- TESTIMONIALS -->
-    <div class="col-md-5 testimonials-v1">
-        <div id="myCarousel" class="carousel slide">
-            <!-- Carousel items -->
-            <div class="carousel-inner">
-                <div class="active item">
-                    <blockquote><p>Denim you probably haven't heard of. Lorem ipsum dolor met consectetur adipisicing sit amet, consectetur adipisicing elit, of them jean shorts sed magna aliqua. Lorem ipsum dolor met.</p></blockquote>
-                    <div class="carousel-info">
-                        <img class="pull-left" src="~/metronic/assets/frontend/pages/img/people/img1-small.jpg" alt="">
-                        <div class="pull-left">
-                            <span class="testimonials-name">Lina Mars</span>
-                            <span class="testimonials-post">Commercial Director</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="item">
-                    <blockquote><p>Raw denim you Mustache cliche tempor, williamsburg carles vegan helvetica probably haven't heard of them jean shorts austin. Nesciunt tofu stumptown aliqua, retro synth master cleanse. Mustache cliche tempor, williamsburg carles vegan helvetica.</p></blockquote>
-                    <div class="carousel-info">
-                        <img class="pull-left" src="~/metronic/assets/frontend/pages/img/people/img5-small.jpg" alt="">
-                        <div class="pull-left">
-                            <span class="testimonials-name">Kate Ford</span>
-                            <span class="testimonials-post">Commercial Director</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="item">
-                    <blockquote><p>Reprehenderit butcher stache cliche tempor, williamsburg carles vegan helvetica.retro keffiyeh dreamcatcher synth. Cosby sweater eu banh mi, qui irure terry richardson ex squid Aliquip placeat salvia cillum iphone.</p></blockquote>
-                    <div class="carousel-info">
-                        <img class="pull-left" src="~/metronic/assets/frontend/pages/img/people/img2-small.jpg" alt="">
-                        <div class="pull-left">
-                            <span class="testimonials-name">Jake Witson</span>
-                            <span class="testimonials-post">Commercial Director</span>
+
+<!--<div class="flex-column flex-root">-->
+    <!--begin::Error-->
+    <!--<div class="error error-6 d-flex flex-row-fluid bgi-size-cover bgi-position-center" style="background-image: url(https://preview.keenthemes.com/metronic/theme/html/demo5/dist/assets/media/error/bg6.jpg);height:100%">-->
+        <!--begin::Content-->
+        <!--<div class="d-flex flex-column flex-row-fluid text-center">
+            <h1 class="error-title font-weight-boldest text-white mb-12" style="margin-top: 12rem;">Website Is Under Maintenance</h1>
+            <p class="display-4 font-weight-bold text-white">We are improving our website.We'll be back soon.....</p>
+        </div>-->
+        <!--end::Content-->
+    <!--</div>-->
+    <!--end::Error-->
+<!--</div>-->
+
+<section class="banner-section">
+    <div class="home-carousel owl-theme owl-carousel">
+        <div class="slide-item">
+            <div class="image-layer" data-background="images/bg/1.jpg"></div>
+            <div class="auto-container">
+                <div class="row clearfix">
+                    <div class="col-xl-8 col-lg-12 col-md-12 content-column">
+                        <div class="content-box">
+                            <h1>Make a Good Plan & <br> Grow Your Business</h1>
+                            <p>We have almost 35+ years of experience for <br>providing consulting services solutions</p>
+                            <div class="btn-box">
+                                <a href="#" class="cs-btn-one btn-gradient-color">Get a Quote</a>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
-            <!-- Carousel nav -->
-            <a class="left-btn" href="#myCarousel" data-slide="prev"></a>
-            <a class="right-btn" href="#myCarousel" data-slide="next"></a>
         </div>
-    </div>
-    <!-- END TESTIMONIALS -->
-</div>
-<!-- END TABS AND TESTIMONIALS -->
-<!-- BEGIN STEPS -->
-<div class="row margin-bottom-40 front-steps-wrapper front-steps-count-3">
-    <div class="col-md-4 col-sm-4 front-step-col">
-        <div class="front-step front-step1">
-            <h2>Goal definition</h2>
-            <p>Lorem ipsum dolor sit amet sit consectetur adipisicing eiusmod tempor.</p>
+        <div class="slide-item">
+            <div class="image-layer" data-background="images/bg/2.jpg"></div>
+            <div class="auto-container">
+                <div class="row clearfix">
+                    <div class="col-xl-8 col-lg-12 col-md-12 content-column">
+                        <div class="content-box">
+                            <h1>Make a Good Plan & <br> Grow Your Business</h1>
+                            <p>We have almost 35+ years of experience for <br>providing consulting services solutions</p>
+                            <div class="btn-box">
+                                <a href="#" class="cs-btn-one btn-gradient-color">Get a Quote</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
-    </div>
-    <div class="col-md-4 col-sm-4 front-step-col">
-        <div class="front-step front-step2">
-            <h2>Analyse</h2>
-            <p>Lorem ipsum dolor sit amet sit consectetur adipisicing eiusmod tempor.</p>
-        </div>
-    </div>
-    <div class="col-md-4 col-sm-4 front-step-col">
-        <div class="front-step front-step3">
-            <h2>Implementation</h2>
-            <p>Lorem ipsum dolor sit amet sit consectetur adipisicing eiusmod tempor.</p>
-        </div>
-    </div>
-</div>
-<!-- END STEPS -->
-<!-- BEGIN CLIENTS -->
-<div class="row margin-bottom-40 our-clients">
-    <div class="col-md-3">
-        <h2><a href="javascript:;">Our Clients</a></h2>
-        <p>Lorem dipsum folor margade sitede lametep eiusmod psumquis dolore.</p>
-    </div>
-    <div class="col-md-9">
-        <div class="owl-carousel owl-carousel6-brands">
-            <div class="client-item">
-                <a href="javascript:;">
-                    <img src="~/metronic/assets/frontend/pages/img/clients/client_1_gray.png" class="img-responsive" alt="">
-                    <img src="~/metronic/assets/frontend/pages/img/clients/client_1.png" class="color-img img-responsive" alt="">
-                </a>
-            </div>
-            <div class="client-item">
-                <a href="javascript:;">
-                    <img src="~/metronic/assets/frontend/pages/img/clients/client_2_gray.png" class="img-responsive" alt="">
-                    <img src="~/metronic/assets/frontend/pages/img/clients/client_2.png" class="color-img img-responsive" alt="">
-                </a>
-            </div>
-            <div class="client-item">
-                <a href="javascript:;">
-                    <img src="~/metronic/assets/frontend/pages/img/clients/client_3_gray.png" class="img-responsive" alt="">
-                    <img src="~/metronic/assets/frontend/pages/img/clients/client_3.png" class="color-img img-responsive" alt="">
-                </a>
-            </div>
-            <div class="client-item">
-                <a href="javascript:;">
-                    <img src="~/metronic/assets/frontend/pages/img/clients/client_4_gray.png" class="img-responsive" alt="">
-                    <img src="~/metronic/assets/frontend/pages/img/clients/client_4.png" class="color-img img-responsive" alt="">
-                </a>
-            </div>
-            <div class="client-item">
-                <a href="javascript:;">
-                    <img src="~/metronic/assets/frontend/pages/img/clients/client_5_gray.png" class="img-responsive" alt="">
-                    <img src="~/metronic/assets/frontend/pages/img/clients/client_5.png" class="color-img img-responsive" alt="">
-                </a>
-            </div>
-            <div class="client-item">
-                <a href="javascript:;">
-                    <img src="~/metronic/assets/frontend/pages/img/clients/client_6_gray.png" class="img-responsive" alt="">
-                    <img src="~/metronic/assets/frontend/pages/img/clients/client_6.png" class="color-img img-responsive" alt="">
-                </a>
-            </div>
-            <div class="client-item">
-                <a href="javascript:;">
-                    <img src="~/metronic/assets/frontend/pages/img/clients/client_7_gray.png" class="img-responsive" alt="">
-                    <img src="~/metronic/assets/frontend/pages/img/clients/client_7.png" class="color-img img-responsive" alt="">
-                </a>
-            </div>
-            <div class="client-item">
-                <a href="javascript:;">
-                    <img src="~/metronic/assets/frontend/pages/img/clients/client_8_gray.png" class="img-responsive" alt="">
-                    <img src="~/metronic/assets/frontend/pages/img/clients/client_8.png" class="color-img img-responsive" alt="">
-                </a>
+        <div class="slide-item">
+            <div class="image-layer" data-background="images/bg/3.jpg"></div>
+            <div class="auto-container">
+                <div class="row clearfix">
+                    <div class="col-xl-8 col-lg-12 col-md-12 content-column">
+                        <div class="content-box">
+                            <h1>Make a Good Plan & <br> Grow Your Business</h1>
+                            <p>We have almost 35+ years of experience for <br>providing consulting services solutions</p>
+                            <div class="btn-box">
+                                <a href="#" class="cs-btn-one btn-gradient-color">Get a Quote</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
-</div>
-<!-- END CLIENTS -->
+</section>
+<!-- Home Slider End -->
+<!-- Feature Section Start -->
+<section class="feature-section pdt-110 pdb-130 bg-silver-light bg-no-repeat" data-background="images/bg/abs-bg5.png">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-6 col-xl-4">
+                <div class="feature-box mrb-lg-60">
+                    <div class="feature-thumb">
+                        <img class="img-full" src="images/feature/f1.png" alt="">
+                    </div>
+                    <div class="feature-content">
+                        <div class="title">
+                            <h3>Creative Design</h3>
+                        </div>
+                        <div class="para">
+                            <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Est amet similique ipsum reprehenderit sed.</p>
+                        </div>
+                        <div class="link">
+                            <a href="#"><i class="fas fa-long-arrow-alt-right"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-xl-4">
+                <div class="feature-box mrb-lg-60">
+                    <div class="feature-thumb">
+                        <img class="img-full" src="images/feature/f2.png" alt="">
+                    </div>
+                    <div class="feature-content">
+                        <div class="title">
+                            <h3>Complete Analysis</h3>
+                        </div>
+                        <div class="para">
+                            <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Est amet similique ipsum reprehenderit sed.</p>
+                        </div>
+                        <div class="link">
+                            <a href="#"><i class="fas fa-long-arrow-alt-right"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-xl-4">
+                <div class="feature-box">
+                    <div class="feature-thumb">
+                        <img class="img-full" src="images/feature/f3.png" alt="">
+                    </div>
+                    <div class="feature-content">
+                        <div class="title">
+                            <h3>Optimal Solution</h3>
+                        </div>
+                        <div class="para">
+                            <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Est amet similique ipsum reprehenderit sed.</p>
+                        </div>
+                        <div class="link">
+                            <a href="#"><i class="fas fa-long-arrow-alt-right"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- Feature Section End -->
+<!-- About Section Start -->
+<section class="about-section anim-object pdt-110 pdb-50 pdb-lg-80">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-12 col-xl-6">
+                <div class="about-image-block mrb-lg-60">
+                    <img class="img-full" src="images/about/2.png" alt="">
+                </div>
+            </div>
+            <div class="col-md-12 col-xl-6">
+                <h2 class="title-under-line mrb-70">We have 32+ <span class="f-weight-400">Years Business Experiences</span></h2>
+                <h5 class="mrb-30 text-primary-color">Trusted Business Consulting Service Provider</h5>
+                <p class="mrb-40">Distinctively exploit optimal alignments for intuitive. Quickly coordinate business applications through revolutionary catalysts for chang the Seamlessly optimal testing procedures whereas processes. Synerg stically evolve 2.0 technologies rather than just in web & apps development optimal alignments for intuitive.</p>
+                <div class="signature mrb-30"><img src="images/about/signature.png" alt=""></div>
+                <a href="#" class="cs-btn-one btn-gradient-color btn-lg">Read More</a>
+            </div>
+        </div>
+        <div class="row mrt-100 mrt-lg-90">
+            <div class="col-md-6 col-lg-6 col-xl-3">
+                <div class="funfact mrb-lg-30 mrb-60">
+                    <div class="icon">
+                        <span class="webexflaticon flaticon-man-2"></span>
+                    </div>
+                    <h2 class="counter">1450</h2>
+                    <h5 class="title">Happy Customers</h5>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-6 col-xl-3">
+                <div class="funfact mrb-lg-30 mrb-60">
+                    <div class="icon">
+                        <span class="webexflaticon flaticon-like-3"></span>
+                    </div>
+                    <h2 class="counter">1864</h2>
+                    <h5 class="title">Peoples Likes</h5>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-6 col-xl-3">
+                <div class="funfact mrb-lg-30 mrb-60">
+                    <div class="icon">
+                        <span class="webexflaticon flaticon-trophy-1"></span>
+                    </div>
+                    <h2 class="counter">1280</h2>
+                    <h5 class="title">Awards Achieved</h5>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-6 col-xl-3">
+                <div class="funfact mrb-lg-30 mrb-60">
+                    <div class="icon">
+                        <span class="webexflaticon flaticon-briefcase-1"></span>
+                    </div>
+                    <h2 class="counter">32</h2>
+                    <h5 class="title">Experiences</h5>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- About Section End -->
+<!-- Service Section Start -->
+<section class="serivce-section bg-silver-light pdt-105 pdb-80" data-background="images/bg/abs-bg7.png">
+    <div class="section-title">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-5">
+                    <div class="section-title-left-part mrb-sm-30">
+                        <div class="section-left-sub-title mb-20">
+                            <h5 class="sub-title text-primary-color">Service We Offer</h5>
+                        </div>
+                        <h2 class="title">Our Services</h2>
+                    </div>
+                </div>
+                <div class="offset-lg-1 col-lg-6">
+                    <div class="section-title-right-part">
+                        <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Eos aperiam porro necessitatibus, consequuntur, reiciendis dolore doloribus id repellendus tempora vitae quia voluptas ipsum eligendi hic.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="section-content">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6 col-xl-3">
+                    <div class="service-box">
+                        <div class="service-icon">
+                            <span class="webexflaticon flaticon-plan"></span>
+                        </div>
+                        <div class="service-content">
+                            <div class="title">
+                                <a href="#"><h3>Online Business</h3></a>
+                            </div>
+                            <div class="para">
+                                <p>We always provide people a complete solution focused of any business.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-xl-3">
+                    <div class="service-box">
+                        <div class="service-icon">
+                            <span class="webexflaticon flaticon-meeting"></span>
+                        </div>
+                        <div class="service-content">
+                            <div class="title">
+                                <a href="#"><h3>Human Resource</h3></a>
+                            </div>
+                            <div class="para">
+                                <p>We always provide people a complete solution focused of any business.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-xl-3">
+                    <div class="service-box">
+                        <div class="service-icon">
+                            <span class="webexflaticon flaticon-growth"></span>
+                        </div>
+                        <div class="service-content">
+                            <div class="title">
+                                <a href="#"><h3>Market Research</h3></a>
+                            </div>
+                            <div class="para">
+                                <p>We always provide people a complete solution focused of any business.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-xl-3">
+                    <div class="service-box">
+                        <div class="service-icon">
+                            <span class="webexflaticon flaticon-benchmark"></span>
+                        </div>
+                        <div class="service-content">
+                            <div class="title">
+                                <a href="#"><h3>Business Strategy</h3></a>
+                            </div>
+                            <div class="para">
+                                <p>We always provide people a complete solution focused of any business.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-xl-3">
+                    <div class="service-box">
+                        <div class="service-icon">
+                            <span class="webexflaticon flaticon-search-1"></span>
+                        </div>
+                        <div class="service-content">
+                            <div class="title">
+                                <a href="#"><h3>Project Managment</h3></a>
+                            </div>
+                            <div class="para">
+                                <p>We always provide people a complete solution focused of any business.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-xl-3">
+                    <div class="service-box">
+                        <div class="service-icon">
+                            <span class="webexflaticon flaticon-wallet"></span>
+                        </div>
+                        <div class="service-content">
+                            <div class="title">
+                                <a href="#"><h3>Money Management</h3></a>
+                            </div>
+                            <div class="para">
+                                <p>We always provide people a complete solution focused of any business.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-xl-3">
+                    <div class="service-box">
+                        <div class="service-icon">
+                            <span class="webexflaticon flaticon-profits"></span>
+                        </div>
+                        <div class="service-content">
+                            <div class="title">
+                                <a href="#"><h3>Online Marketing</h3></a>
+                            </div>
+                            <div class="para">
+                                <p>We always provide people a complete solution focused of any business.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-xl-3">
+                    <div class="service-box">
+                        <div class="service-icon">
+                            <span class="webexflaticon flaticon-medal-1"></span>
+                        </div>
+                        <div class="service-content">
+                            <div class="title">
+                                <a href="#"><h3>Business Insurance</h3></a>
+                            </div>
+                            <div class="para">
+                                <p>We always provide people a complete solution focused of any business.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- Service Section End -->
+<!-- Team Section Titile Start -->
+<section class="pdt-110 pdb-150 section-white-typo" data-background="images/bg/5.jpg" data-overlay-dark="8">
+    <div class="section-title text-center wow fadeInUp" data-wow-delay="0ms" data-wow-duration="1500ms">
+        <div class="container">
+            <div class="row">
+                <div class="col"></div>
+                <div class="col-lg-8 col-xl-6">
+                    <div class="section-title-block">
+                        <h5 class="text-primary-color anim-box-objects line-both-side mrb-15">Meet Our Team</h5>
+                        <h2>We Have a Professional Consulting Team</h2>
+                    </div>
+                </div>
+                <div class="col"></div>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- Team Section Titile End -->
+<!-- Team Section Start -->
+<section class="pdt-0 pdb-210 pdb-md-110 minus-mrt-130 bg-pos-center-bottom" data-background="images/bg/abs-bg1.png">
+    <div class="section-content">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6 col-lg-6 col-xl-3">
+                    <div class="team-block mrb-30">
+                        <div class="team-upper-part">
+                            <img class="img-full" src="images/team/team01.jpg" alt="">
+                        </div>
+                        <div class="team-bottom-part">
+                            <h4 class="team-title mrb-5"><a href="page-single-team.html">Jack Mehoff</a></h4>
+                            <h6 class="designation">Engineer</h6>
+                            <ul class="social-list vertical-style list-sm">
+                                <li><a href="#"><i class="fab fa-facebook"></i></a></li>
+                                <li><a href="#"><i class="fab fa-twitter"></i></a></li>
+                                <li><a href="#"><i class="fab fa-instagram"></i></a></li>
+                                <li><a href="#"><i class="fab fa-google-plus"></i></a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-6 col-xl-3">
+                    <div class="team-block mrb-30">
+                        <div class="team-upper-part">
+                            <img class="img-full" src="images/team/team02.jpg" alt="">
+                        </div>
+                        <div class="team-bottom-part">
+                            <h4 class="team-title mrb-5"><a href="page-single-team.html">Jack Mehoff</a></h4>
+                            <h6 class="designation">Engineer</h6>
+                            <ul class="social-list vertical-style list-sm">
+                                <li><a href="#"><i class="fab fa-facebook"></i></a></li>
+                                <li><a href="#"><i class="fab fa-twitter"></i></a></li>
+                                <li><a href="#"><i class="fab fa-instagram"></i></a></li>
+                                <li><a href="#"><i class="fab fa-google-plus"></i></a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-6 col-xl-3">
+                    <div class="team-block mrb-30">
+                        <div class="team-upper-part">
+                            <img class="img-full" src="images/team/team03.jpg" alt="">
+                        </div>
+                        <div class="team-bottom-part">
+                            <h4 class="team-title mrb-5"><a href="page-single-team.html">Jack Mehoff</a></h4>
+                            <h6 class="designation">Engineer</h6>
+                            <ul class="social-list vertical-style list-sm">
+                                <li><a href="#"><i class="fab fa-facebook"></i></a></li>
+                                <li><a href="#"><i class="fab fa-twitter"></i></a></li>
+                                <li><a href="#"><i class="fab fa-instagram"></i></a></li>
+                                <li><a href="#"><i class="fab fa-google-plus"></i></a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-6 col-xl-3">
+                    <div class="team-block mrb-30">
+                        <div class="team-upper-part">
+                            <img class="img-full" src="images/team/team04.jpg" alt="">
+                        </div>
+                        <div class="team-bottom-part">
+                            <h4 class="team-title mrb-5"><a href="page-single-team.html">Jack Mehoff</a></h4>
+                            <h6 class="designation">Engineer</h6>
+                            <ul class="social-list vertical-style list-sm">
+                                <li><a href="#"><i class="fab fa-facebook"></i></a></li>
+                                <li><a href="#"><i class="fab fa-twitter"></i></a></li>
+                                <li><a href="#"><i class="fab fa-instagram"></i></a></li>
+                                <li><a href="#"><i class="fab fa-google-plus"></i></a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row align-items-center pdt-80">
+                <div class="col-md-12 col-xl-6">
+                    <h5 class="mrb-15 text-primary-color sub-title-side-line">Professional Skills</h5>
+                    <h2 class="mrb-30">We Help You to Grow <br><span class="f-weight-400">Your Business</span> Quickly</h2>
+                    <p class="mrb-30">Distinctively exploit optimal alignments for intuitive. Quickly coordinate business applications through revolutionary cataly technologies rather than development optimal alignments for intuitive.</p>
+                    <div class="skills mrb-lg-60">
+                        <div class="skill-item">
+                            <div class="skill-header">
+                                <h6 class="skill-title">Business Consulting</h6>
+                                <div class="skill-percentage">
+                                    <div class="count-box"><span class="count-text" data-speed="2100" data-stop="85">0</span>%</div>
+                                </div>
+                            </div>
+                            <div class="skill-bar">
+                                <div class="bar-inner">
+                                    <div class="bar progress-line" data-width="85"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="skill-item">
+                            <div class="skill-header">
+                                <h6 class="skill-title">Market Analysis</h6>
+                                <div class="skill-percentage">
+                                    <div class="count-box"><span class="count-text" data-speed="2000" data-stop="96">0</span>%</div>
+                                </div>
+                            </div>
+                            <div class="skill-bar">
+                                <div class="bar-inner">
+                                    <div class="bar progress-line" data-width="96"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="skill-item">
+                            <div class="skill-header">
+                                <h6 class="skill-title">Money Management</h6>
+                                <div class="skill-percentage">
+                                    <div class="count-box"><span class="count-text" data-speed="1900" data-stop="90">0</span>%</div>
+                                </div>
+                            </div>
+                            <div class="skill-bar">
+                                <div class="bar-inner">
+                                    <div class="bar progress-line" data-width="90"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="skill-item">
+                            <div class="skill-header">
+                                <h6 class="skill-title">Business Growth</h6>
+                                <div class="skill-percentage">
+                                    <div class="count-box"><span class="count-text" data-speed="1800" data-stop="88">0</span>%</div>
+                                </div>
+                            </div>
+                            <div class="skill-bar">
+                                <div class="bar-inner">
+                                    <div class="bar progress-line" data-width="88"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-12 col-xl-6">
+                    <div class="about-image-block">
+                        <img class="img-full" src="images/about/ab3.jpg" alt="">
+                        <div class="call-us-now">
+                            <p class="call-us-title mrb-5 text-white">Call Us Now</p>
+                            <h3 class="number mrt-0 text-white">+01 225 445</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- Team Section End -->
+<!-- Divider Section Start -->
+<section class="pdb-110" data-background="images/bg/3.jpg" data-overlay-dark="8">
+    <div class="section-content">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="popup-video-block video-popup">
+                        <img class="img-full d-none d-lg-block" src="images/bg/vid.jpg" alt="">
+                        <a href="https://www.youtube.com/watch?v=Fvae8nxzVz4" class="popup-video popup-youtube">
+                            <i class="webexflaticon flaticon-play-button-2" aria-hidden="true"></i>
+                            <span class="pulse-animation"></span>
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-4 mrb-sm-110">
+                    <div class="request-a-call-back-form">
+                        <h3 class="mrt-0 mrb-20 solid-bottom-line">Feel Free to Contact Us</h3>
+                        <p class="mrb-30">Distinctively exploit optimal alignments for intuitive coordinate business applications technologies</p>
+                        <form action="#">
+                            <div class="row">
+                                <div class="col-lg-12">
+                                    <div class="form-group">
+                                        <input type="text" placeholder="Name" class="form-control">
+                                    </div>
+                                </div>
+                                <div class="col-lg-12">
+                                    <div class="form-group">
+                                        <input type="text" placeholder="Phone" class="form-control">
+                                    </div>
+                                </div>
+                                <div class="col-lg-12">
+                                    <div class="form-group">
+                                        <input type="email" placeholder="Email" class="form-control">
+                                    </div>
+                                </div>
+                                <div class="col-lg-12">
+                                    <div class="form-group">
+                                        <select name="categories" class="custom-select-categories" required="">
+                                            <option value="">Choose Service Type</option>
+                                            <option>Computer</option>
+                                            <option>Business</option>
+                                            <option>Chemistry</option>
+                                            <option>Physics</option>
+                                            <option>Photoshop</option>
+                                            <option>Management</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-lg-12">
+                                    <div class="form-group mrb-0">
+                                        <button type="submit" class="cs-btn-one btn-primary-color btn-md btn-block">Request for Submit</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- Divider Section End -->
+<!-- Case Study Section Start -->
+<section class="case-study-section anim-object2 pdt-105">
+    <div class="section-title">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-5">
+                    <div class="section-title-left-part mrb-sm-30">
+                        <div class="section-left-sub-title mb-20">
+                            <h5 class="sub-title text-primary-color">Project Completed</h5>
+                        </div>
+                        <h2 class="title">Consulting Area</h2>
+                    </div>
+                </div>
+                <div class="offset-lg-1 col-lg-6">
+                    <div class="section-title-right-part">
+                        <p class="">Lorem ipsum dolor sit amet, consectetur adipisicing elit. Eos aperiam porro necessitatibus, consequuntur, reiciendis dolore doloribus id repellendus tempora vitae quia voluptas ipsum eligendi hic.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="section-content">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="owl-carousel project-items-4col long-gap-left">
+                    <div class="case-study-item">
+                        <div class="case-study-thumb">
+                            <img class="img-full" src="images/case-study/case-study_01.jpg" alt="">
+                            <div class="case-study-link-icon">
+                                <a href="page-single-case-study.html"><i class="webex-icon-attachment1"></i></a>
+                            </div>
+                            <div class="case-study-details p-4">
+                                <h6 class="case-study-category side-line mrb-5">Consulting</h6>
+                                <h4 class="case-study-title">Business Solution</h4>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="case-study-item">
+                        <div class="case-study-thumb">
+                            <img class="img-full" src="images/case-study/case-study_02.jpg" alt="">
+                            <div class="case-study-link-icon">
+                                <a href="page-single-case-study.html"><i class="webex-icon-attachment1"></i></a>
+                            </div>
+                            <div class="case-study-details p-4">
+                                <h6 class="case-study-category side-line mrb-5">Consulting</h6>
+                                <h4 class="case-study-title">Business Solution</h4>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="case-study-item">
+                        <div class="case-study-thumb">
+                            <img class="img-full" src="images/case-study/case-study_03.jpg" alt="">
+                            <div class="case-study-link-icon">
+                                <a href="page-single-case-study.html"><i class="webex-icon-attachment1"></i></a>
+                            </div>
+                            <div class="case-study-details p-4">
+                                <h6 class="case-study-category side-line mrb-5">Consulting</h6>
+                                <h4 class="case-study-title">Business Solution</h4>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="case-study-item">
+                        <div class="case-study-thumb">
+                            <img class="img-full" src="images/case-study/case-study_04.jpg" alt="">
+                            <div class="case-study-link-icon">
+                                <a href="page-single-case-study.html"><i class="webex-icon-attachment1"></i></a>
+                            </div>
+                            <div class="case-study-details p-4">
+                                <h6 class="case-study-category side-line mrb-5">Consulting</h6>
+                                <h4 class="case-study-title">Business Solution</h4>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="case-study-item">
+                        <div class="case-study-thumb">
+                            <img class="img-full" src="images/case-study/case-study_05.jpg" alt="">
+                            <div class="case-study-link-icon">
+                                <a href="page-single-case-study.html"><i class="webex-icon-attachment1"></i></a>
+                            </div>
+                            <div class="case-study-details p-4">
+                                <h6 class="case-study-category side-line mrb-5">Consulting</h6>
+                                <h4 class="case-study-title">Business Solution</h4>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="case-study-item">
+                        <div class="case-study-thumb">
+                            <img class="img-full" src="images/case-study/case-study_01.jpg" alt="">
+                            <div class="case-study-link-icon">
+                                <a href="page-single-case-study.html"><i class="webex-icon-attachment1"></i></a>
+                            </div>
+                            <div class="case-study-details p-4">
+                                <h6 class="case-study-category side-line mrb-5">Consulting</h6>
+                                <h4 class="case-study-title">Business Solution</h4>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- Case Study Section End -->
+<!-- Clients Section Start -->
+<section class="pdt-60 pdb-90">
+    <div class="section-content">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-12">
+                    <div class="owl-carousel client-items">
+                        <div class="client-item">
+                            <img src="images/clients/client1.png" alt="">
+                        </div>
+                        <div class="client-item">
+                            <img src="images/clients/client2.png" alt="">
+                        </div>
+                        <div class="client-item">
+                            <img src="images/clients/client4.png" alt="">
+                        </div>
+                        <div class="client-item">
+                            <img src="images/clients/client5.png" alt="">
+                        </div>
+                        <div class="client-item">
+                            <img src="images/clients/client1.png" alt="">
+                        </div>
+                        <div class="client-item">
+                            <img src="images/clients/client6.png" alt="">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- Clients Section End -->
+<!-- News Section Start -->
+<section class="bg-silver-light pdt-105 pdb-80" data-background="images/bg/abs-bg4.png">
+    <div class="section-title mrb-30 mrb-md-60">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-8 col-xl-6">
+                    <h5 class="mrb-15 text-primary-color sub-title-side-line">News And Updates</h5>
+                    <h2 class="mrb-30">Let's Checkout our All Latest News</h2>
+                </div>
+                <div class="col-lg-4 col-xl-6 align-self-center text-left text-lg-right">
+                    <a href="#" class="cs-btn-one btn-gradient-color btn-md">All News</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="section-content">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6 col-lg-6 col-xl-4">
+                    <div class="news-wrapper mrb-30 mrb-sm-40">
+                        <div class="news-thumb">
+                            <img class="img-full" src="images/news/01.jpg" alt="">
+                            <div class="news-top-meta">
+                                <span class="entry-category">Business</span>
+                            </div>
+                        </div>
+                        <div class="news-details">
+                            <div class="news-description mb-20">
+                                <h4 class="the-title mrb-30"><a href="#">Tech Entrepreneur Credits Paper For Success</a></h4>
+                                <div class="news-bottom-meta">
+                                    <span class="entry-date mrr-20"><i class="far fa-calendar-alt mrr-10 text-primary-color"></i>01 Jan, 2020</span>
+                                    <span class="entry-author"><i class="far fa-user mrr-10 text-primary-color"></i>Admin</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-6 col-xl-4">
+                    <div class="news-wrapper mrb-30 mrb-sm-40">
+                        <div class="news-thumb">
+                            <img class="img-full" src="images/news/02.jpg" alt="">
+                            <div class="news-top-meta">
+                                <span class="entry-category">Business</span>
+                            </div>
+                        </div>
+                        <div class="news-details">
+                            <div class="news-description mb-20">
+                                <h4 class="the-title mrb-30"><a href="#">Tech Entrepreneur Credits Paper For Success</a></h4>
+                                <div class="news-bottom-meta">
+                                    <span class="entry-date mrr-20"><i class="far fa-calendar-alt mrr-10 text-primary-color"></i>01 Jan, 2020</span>
+                                    <span class="entry-author"><i class="far fa-user mrr-10 text-primary-color"></i>Admin</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-6 col-xl-4">
+                    <div class="news-wrapper mrb-30 mrb-sm-40">
+                        <div class="news-thumb">
+                            <img class="img-full" src="images/news/03.jpg" alt="">
+                            <div class="news-top-meta">
+                                <span class="entry-category">Business</span>
+                            </div>
+                        </div>
+                        <div class="news-details">
+                            <div class="news-description mb-20">
+                                <h4 class="the-title mrb-30"><a href="#">Tech Entrepreneur Credits Paper For Success</a></h4>
+                                <div class="news-bottom-meta">
+                                    <span class="entry-date mrr-20"><i class="far fa-calendar-alt mrr-10 text-primary-color"></i>01 Jan, 2020</span>
+                                    <span class="entry-author"><i class="far fa-user mrr-10 text-primary-color"></i>Admin</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- News Section End -->
+<!-- Testimonials Section Start -->
+<section class="request-a-call-back pdt-80 pdb-110 pdb-lg-70" data-background="images/bg/abs-bg7.png">
+    <div class="section-title text-center wow fadeInUp" data-wow-delay="0ms" data-wow-duration="1500ms">
+        <div class="container">
+            <div class="row">
+                <div class="col"></div>
+                <div class="col-lg-8">
+                    <div class="title-box-center">
+                        <h5 class="shadow-text">Reviews</h5>
+                        <h5 class="sub-title-center text-primary-color line-top-center mrb-30">Testimonials</h5>
+                        <h2 class="title">What People and Clients Think About Us?</h2>
+                    </div>
+                </div>
+                <div class="col"></div>
+            </div>
+        </div>
+    </div>
+    <div class="section-content">
+        <div class="container">
+            <div class="row">
+                <div class="owl-carousel testimonial-items-2col mrb-lg-40">
+                    <div class="testimonial-item">
+                        <span class="quote-icon fas fa-quote-right"></span>
+                        <div class="testimonial-thumb">
+                            <img src="images/testimonials/testimonial-img1.jpg" alt="">
+                        </div>
+                        <h4 class="client-name">Aurther Maxwell</h4>
+                        <h6 class="client-designation">CEO, Apple Inc.</h6>
+                        <div class="testimonial-content">
+                            <p class="comments">Lorem ipsum dolor sit amet, consectetur adipisicing elit oluptatibus blanditiis amet optio fugiat nisi est repellendus iusto quis harum laboriosam nostrum unde distinctio</p>
+                            <ul class="star-rating">
+                                <li><i class="webex-icon-star-full text-primary-color"></i></li>
+                                <li><i class="webex-icon-star-full text-primary-color"></i></li>
+                                <li><i class="webex-icon-star-full text-primary-color"></i></li>
+                                <li><i class="webex-icon-star-half text-primary-color"></i></li>
+                                <li><i class="webex-icon-star-empty text-primary-color"></i></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="testimonial-item">
+                        <span class="quote-icon fas fa-quote-right"></span>
+                        <div class="testimonial-thumb">
+                            <img src="images/testimonials/testimonial-img2.jpg" alt="">
+                        </div>
+                        <h4 class="client-name">Aurther Maxwell</h4>
+                        <h6 class="client-designation">CEO, Apple Inc.</h6>
+                        <div class="testimonial-content">
+                            <p class="comments">Lorem ipsum dolor sit amet, consectetur adipisicing elit oluptatibus blanditiis amet optio fugiat nisi est repellendus iusto quis harum laboriosam nostrum unde distinctio</p>
+                            <ul class="star-rating">
+                                <li><i class="webex-icon-star-full text-primary-color"></i></li>
+                                <li><i class="webex-icon-star-full text-primary-color"></i></li>
+                                <li><i class="webex-icon-star-full text-primary-color"></i></li>
+                                <li><i class="webex-icon-star-half text-primary-color"></i></li>
+                                <li><i class="webex-icon-star-empty text-primary-color"></i></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="testimonial-item">
+                        <span class="quote-icon fas fa-quote-right"></span>
+                        <div class="testimonial-thumb">
+                            <img src="images/testimonials/testimonial-img3.jpg" alt="">
+                        </div>
+                        <h4 class="client-name">Aurther Maxwell</h4>
+                        <h6 class="client-designation">CEO, Apple Inc.</h6>
+                        <div class="testimonial-content">
+                            <p class="comments">Lorem ipsum dolor sit amet, consectetur adipisicing elit oluptatibus blanditiis amet optio fugiat nisi est repellendus iusto quis harum laboriosam nostrum unde distinctio</p>
+                            <ul class="star-rating">
+                                <li><i class="webex-icon-star-full text-primary-color"></i></li>
+                                <li><i class="webex-icon-star-full text-primary-color"></i></li>
+                                <li><i class="webex-icon-star-full text-primary-color"></i></li>
+                                <li><i class="webex-icon-star-half text-primary-color"></i></li>
+                                <li><i class="webex-icon-star-empty text-primary-color"></i></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

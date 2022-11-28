@@ -2,6 +2,9 @@
     $(function () {
 
         var _$projectsTable = $('#ProjectsTable');
+        var _$shareProjectsTable = $('#ShareProjectsTable');
+
+
         var _projectsService = abp.services.app.projects;
 
         $('.date-picker').datetimepicker({
@@ -278,6 +281,124 @@
                     }
                 },
 
+
+            ]
+        });
+
+        var dataTable2 = _$shareProjectsTable.DataTable({
+            paging: true,
+            serverSide: true,
+            processing: true,
+            bFilter: false,
+            listAction: {
+                ajaxFunction: _projectsService.getAllShared,
+                inputFilter: function () {
+                    return {
+                        filter: $('#ProjectsTableFilter').val(),
+                        nameFilter: $('#NameFilterId').val(),
+                        descriptionFilter: $('#DescriptionFilterId').val(),
+                        minAccessTypeFilter: $('#MinAccessTypeFilterId').val(),
+                        maxAccessTypeFilter: $('#MaxAccessTypeFilterId').val(),
+                        iconFilter: $('#IconFilterId').val(),
+                        colorFilter: $('#ColorFilterId').val(),
+                        //minStartdateFilter: getDateFilter($('#MinStartdateFilterId')),
+                        //maxStartdateFilter: getDateFilter($('#MaxStartdateFilterId')),
+                        //minEnddateFilter: getDateFilter($('#MinEnddateFilterId')),
+                        //maxEnddateFilter: getDateFilter($('#MaxEnddateFilterId'))
+                    };
+                }
+            },
+            columnDefs: [
+                {
+                    //  width: 120,
+                    targets: 4,
+                    data: null,
+                    orderable: false,
+                    autoWidth: false,
+                    defaultContent: '',
+                    rowAction: {
+                        cssClass: '',
+                        text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
+                        items: [
+                            {
+                                text: app.localize('GoToFullDetails'),
+                                visible: function (full) {
+                                    debugger
+                                    var rev = full.record.assignees;
+                                    if (rev.findIndex(x => x.id === abp.session.userId) != -1) {
+                                        return true
+                                    }
+
+                                    else {
+                                        return false;
+                                    }
+
+                                },
+                                action: function (data) {
+                                    if (data.record.project.type == 4) {
+                                        _createOrEditModal.open({ id: data.record.project.id, type: 1 });
+                                    }
+                                    else {
+                                        _workManagementModal.open({ id: data.record.project.id });
+
+                                    }
+                                }
+                            },
+
+                        ]
+
+                    }
+                },
+                {
+                    targets: 0,
+                    data: "project.name",
+                    name: "name",
+                    //render: (data, type, row, meta) => {
+                    //    return ` <div class="col-4 col-sm-3 col-md-3 col-lg-2 col-xl-1 ml-5 d-flex justify-content-center align-items-center">
+                    //        <a href="#" class="rounded  p-0 m-0 d-flex flex-column w-100 h-100 js-showcase-icon shadow-hover-2" >
+                    //            <div class="rounded-top color-fusion-300 w-100">
+                    //                <div class="rounded-top d-flex align-items-center justify-content-center w-100 pr-2 pl-2 fa-2x hover-bg" style="color:${row.project.color}">
+                    //                    <i class='${row.project.icon}'></i>
+                    //                </div>
+                    //            </div>
+
+                    //        </a><span class="ml-5">${data}</span>
+                    //    </div> `
+                    // }
+                },
+                {
+                    targets: 1,
+                    data: "project.description",
+                    name: "description"
+                },
+                {
+                    targets: 2,
+                    data: "userName",
+                    render: function (userName3, type, row, meta) {
+                        var $container = $("<span/>");
+                        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.project.creatorUserId;
+
+                        if (profilePicture) {
+                            var $link = $("<a/>").attr("href", profilePicture).attr("target", "_blank");
+                            var $img = $("<img/>")
+                                .addClass("profile-image-sm rounded-circle mr-2")
+                                .attr("src", profilePicture);
+
+                            $link.append($img);
+                            $container.append($link);
+                        }
+
+                        $container.append(userName3);
+                        return $container[0].outerHTML;
+                    }
+                },
+                {
+                    targets: 3,
+                    data: "project.creationTime",
+                    render: function (creationTime) {
+                        return moment(creationTime).format('L');
+                    }
+                },
 
             ]
         });

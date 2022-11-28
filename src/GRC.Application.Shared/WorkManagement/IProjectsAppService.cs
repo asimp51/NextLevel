@@ -16,7 +16,7 @@ namespace GRC.WorkManagement
     public interface IProjectsAppService : IApplicationService 
     {
         Task<PagedResultDto<GetProjectForViewDto>> GetAll(GetAllProjectsInput input);
-        //Task<PagedResultDto<GetProjectForViewDto>> GetProjectChilds(GetAllProjectsInput input);
+        Task<PagedResultDto<GetProjectForViewDto>> GetAllShared(GetAllProjectsInput input);
 
         Task<ListResultDto<ProjectDto>> GetProjects(EntityDto input);
         Task<ProjectDto> MoveProject(MoveProjectInput input);
@@ -28,9 +28,10 @@ namespace GRC.WorkManagement
         Task<List<UserListDto>> GetProjectUsers(int id);
         Task<GetProjectForViewDto> GetProjectForView(int id);
         Task<List<GetProjectForViewDto>> GetProjectChilds(int id, int action);
+        Task<List<GetProjectForViewDto>> GetProjectParent(int id);
         Task<IQueryable<GetProjectForViewDto>> GetBoard(GetAllProjectsInput input);
 
-        Task<List<dynamic>> UserListWithDepartment();
+        Task<List<dynamic>> UserListWithDepartment(int? Id);
         Task<string[]> WorkingDays(int id);
         Task<GetProjectForEditOutput> GetProjectForEdit(EntityDto input);
 

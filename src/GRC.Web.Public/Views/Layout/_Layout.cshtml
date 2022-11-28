@@ -14,15 +14,15 @@
 <html lang="en" @(CultureHelper.IsRtl ? "dir=\"rtl\"" : "" )>
 <head>
     <meta charset="utf-8">
-    <title>GRC</title>
+    <title>Think Prox</title>
 
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
     <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
 
     @* Fill these meta tags upon your project specification *@
-    <meta content="GRC" name="description">
-    <meta content="GRC" name="keywords">
-    <meta content="GRC" name="author">
+    <meta content="ThinkProx" name="description">
+    <meta content="ThinkProx" name="keywords">
+    <meta content="ThinkProx" name="author">
 
     @* You can enable and fill these lines according to documentation on http://ogp.me/
         <meta property="og:site_name" content="-CUSTOMER VALUE-">
@@ -34,18 +34,19 @@
 
     <link rel="shortcut icon" href="~/favicon.ico">
 
-    <link rel="stylesheet" href="~/fonts/fonts-open-sans.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/fonts/fonts-ptsans-narrow.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/fonts/fonts-sourcesans-pro.css" asp-append-version="true" />
+    @*<link rel="stylesheet" href="~/fonts/fonts-open-sans.css" asp-append-version="true" />
+        <link rel="stylesheet" href="~/fonts/fonts-ptsans-narrow.css" asp-append-version="true" />
+        <link rel="stylesheet" href="~/fonts/fonts-sourcesans-pro.css" asp-append-version="true" />*@
 
-    <link rel="stylesheet" href="~/view-resources/Views/_Bundles/frontend-libs@(CultureHelper.IsRtl ? "-rtl" : "").min.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/view-resources/Views/_Bundles/frontend-metronic@(CultureHelper.IsRtl ? "-rtl" : "").min.css" asp-append-version="true" />
+    @*<link rel="stylesheet" href="~/view-resources/Views/_Bundles/frontend-libs@(CultureHelper.IsRtl ? "-rtl" : "").min.css" asp-append-version="true" />
+        <link rel="stylesheet" href="~/view-resources/Views/_Bundles/frontend-metronic@(CultureHelper.IsRtl ? "-rtl" : "").min.css" asp-append-version="true" />*@
 
     @await RenderSectionAsync("Styles", false)
 
-    <link rel="stylesheet" href="~/Common/_Bundles/common-styles.min.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/view-resources/Views/Layout/layout.min.css" asp-append-version="true" />
-
+    @*<link rel="stylesheet" href="~/Common/_Bundles/common-styles.min.css" asp-append-version="true" />
+        <link rel="stylesheet" href="~/view-resources/Views/Layout/layout.min.css" asp-append-version="true" />*@
+    <link rel="stylesheet" href="~/novaly/css/style.css" asp-append-version="true" />
+        <link rel="stylesheet" href="~/novaly/css/responsive.css" asp-append-version="true" />
     <script type="text/javascript">
         @* This is used to get the application's root path from javascript.
         It's useful if you're running application in a virtual directory under IIS. *@
@@ -53,19 +54,28 @@
     </script>
 
 </head>
-<body class="corporate">
+<body>
+    <!-- Preloader Start -->
+    <div class="preloader"></div>
+    <!-- Preloader End -->
+    <!-- header Start -->
 
     @await Component.InvokeAsync(typeof(HeaderViewComponent), new { currentPageName = ViewBag.CurrentPageName })
+    <!-- header End -->
 
-    <div class="main">
-        <div class="container">
-            @RenderBody()
-        </div>
-    </div>
+    @RenderBody()
+
 
     @await Html.PartialAsync("~/Views/Layout/_Footer.cshtml")
-
-    <script src="~/view-resources/Views/_Bundles/frontend-libs.min.js" asp-append-version="true"></script>
+    <!-- BACK TO TOP SECTION -->
+    <div class="back-to-top bg-gradient-color">
+        <i class="fab fa-angle-up"></i>
+    </div>
+    @*<script src="~/view-resources/Views/_Bundles/frontend-libs.min.js" asp-append-version="true"></script>*@
+    <script src="~/novaly/js/jquery.v1.12.4.min.js" asp-append-version="true"></script>
+    <script src="~/novaly/js/bootstrap.min.js" asp-append-version="true"></script>
+    <script src="~/novaly/js/jquery-core-plugins.js" asp-append-version="true"></script>
+    <script src="~/novaly/js/main.js" asp-append-version="true"></script>
 
     <script type="text/javascript">
         abp.localization.defaultSourceName = '@LocalizationSourceName';
@@ -76,7 +86,7 @@
     <!-- Dynamic scripts of ABP system (They are created on runtime and can not be bundled) -->
     <script src="~/AbpScripts/GetScripts?_v=@AppTimes.StartupTime.Ticks" type="text/javascript"></script>
 
-    <script src="~/view-resources/Views/_Bundles/frontend-metronic.min.js" asp-append-version="true"></script>
+    @*<script src="~/view-resources/Views/_Bundles/frontend-metronic.min.js" asp-append-version="true"></script>*@
 
     <script type="text/javascript">
         $(function () {
