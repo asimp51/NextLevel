@@ -55,16 +55,16 @@
                     </div>
                     <div class="nk-fmg-actions">
                         <ul class="nk-block-tools g-3">
-                            <li>
+                            @*<li>
                                 <div class="dropdown">
                                     <a id="id=" kt_file_manager_new_folder" class="btn btn-light">
                                         <em class="icon mi ni-plus"></em>
                                         <span>Create</span>
                                     </a>
                                 </div>
-                            </li>
+                            </li>*@
                             <li>
-                                <a id="file-upload" class="btn btn-info">
+                                <a id="file-upload" href="#" class="btn btn-xs btn-outline-primary waves-effect waves-themed">
                                     <em class="icon mi ni-upload-cloud"></em>
                                     <span>Upload</span>
                                 </a>
@@ -73,7 +73,7 @@
                     </div>
                 </div>
                 <div class="nk-fmg-body-content">
-                    <div class="nk-block-head nk-block-head-sm">
+                    <!--<div class="nk-block-head nk-block-head-sm">
                         <div class="nk-block-between position-relative">
                             <div class="nk-block-head-content">
                                 <h3 class="nk-block-title page-title">
@@ -99,7 +99,7 @@
                                                             <em class="icon mi ni-upload-cloud"></em>
                                                             <span>Upload File</span>
                                                         </a>
-                                                    </li>
+                                                    </li>-->
                                                     @*<li>
                                                     <a href="#">
                                                         <em class="icon mi ni-file-plus"></em>
@@ -112,7 +112,7 @@
                                                         <span>Create Folder</span>
                                                     </a>
                                                 </li>*@
-                                                </ul>
+                                                <!--</ul>
                                             </div>
                                         </div>
                                     </li>
@@ -135,7 +135,7 @@
                                 </div>
                             </div>
                         </div>
-                    </div>
+                    </div>-->
                     <div class="nk-fmg-listing nk-block-lg">
                         <div class="nk-block-head-xs">
                             <div class="nk-block-between g-2">
@@ -1132,7 +1132,7 @@
                                                     </td>
                                                     <!--end::Members-->
                                                     <!--begin::Last modified-->
-                                                    <td>@(itm.Project.LastModificationTime==null ? itm.Project.CreationTime.ToString("dddd, dd MMMM yyyy HH:mm tt") : itm.Project.LastModificationTime.Value.ToString("dddd, dd MMMM yyyy HH:mm: tt"))</td>
+                                                    <td>@(itm.Project.LastModificationTime == null ? itm.Project.CreationTime.ToString("dddd, dd MMMM yyyy HH:mm tt") : itm.Project.LastModificationTime.Value.ToString("dddd, dd MMMM yyyy HH:mm: tt"))</td>
                                                     <!--end::Last modified-->
                                                     <!--begin::Actions-->
                                                     <td class="text-end" data-kt-filemanager-table="action_dropdown">
@@ -1295,7 +1295,7 @@
                                                 </tr>
 
                                             }
-                                        }
+
                                         @foreach (var itm1 in Model.FirstOrDefault().ProjectFiles)
                                         {
                                             <tr>
@@ -1356,7 +1356,7 @@
                                                 </td>
                                                 <!--end::Members-->
                                                 <!--begin::Last modified-->
-                                                <td>@(itm1.LastModificationTime==null ? itm1.CreationTime.ToString("dddd, dd MMMM yyyy HH:mm tt") : itm1.LastModificationTime.Value.ToString("dddd, dd MMMM yyyy HH:mm: tt"))</td>
+                                                <td>@(itm1.LastModificationTime == null ? itm1.CreationTime.ToString("dddd, dd MMMM yyyy HH:mm tt") : itm1.LastModificationTime.Value.ToString("dddd, dd MMMM yyyy HH:mm: tt"))</td>
                                                 <!--end::Last modified-->
                                                 <!--begin::Actions-->
                                                 <td class="text-end" data-kt-filemanager-table="action_dropdown">
@@ -1427,7 +1427,11 @@
                                             //}
 
                                         }
-
+                                        }
+                                        else
+            {
+                <tr><td colspan="5" style="text-align:center">No record found</td></tr>
+            }
                                     </tbody>
                                 </table>
                                 @*@if (Model.Count > 0)

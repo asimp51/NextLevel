@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using Abp;
 using Abp.RealTime;
 using GRC.Common;
+using GRC.Common.Dtos;
 using GRC.Friendships;
 
 namespace GRC.Chat
@@ -14,7 +15,7 @@ namespace GRC.Chat
             await Task.CompletedTask;
         }
 
-        public async Task SendMessageToAll(IReadOnlyList<IOnlineClient> clients, ApplicationComments message)
+        public async Task SendMessageToAll(IReadOnlyList<IOnlineClient> clients, GetApplicationCommentsForViewDto message)
         {
             await Task.CompletedTask;
         }

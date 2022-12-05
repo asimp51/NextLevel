@@ -69,7 +69,7 @@
             columnDefs: [
                 {
                     //  width: 120,
-                    targets: 7,
+                    targets: 6,
                     data: null,
                     orderable: false,
                     autoWidth: false,
@@ -123,43 +123,37 @@
                     targets: 0,
                     data: "project.name",
                     name: "name",
-                    //render: (data, type, row, meta) => {
-                    //    return ` <div class="col-4 col-sm-3 col-md-3 col-lg-2 col-xl-1 ml-5 d-flex justify-content-center align-items-center">
-                    //        <a href="#" class="rounded  p-0 m-0 d-flex flex-column w-100 h-100 js-showcase-icon shadow-hover-2" >
-                    //            <div class="rounded-top color-fusion-300 w-100">
-                    //                <div class="rounded-top d-flex align-items-center justify-content-center w-100 pr-2 pl-2 fa-2x hover-bg" style="color:${row.project.color}">
-                    //                    <i class='${row.project.icon}'></i>
-                    //                </div>
-                    //            </div>
-
-                    //        </a><span class="ml-5">${data}</span>
-                    //    </div> `
-                    // }
+                    render: (data, type, row, meta) => {
+                        return `<a href="#" class="rounded  p-0 m-0 d-flex flex-column w-100 h-100 js-showcase-icon" >
+                              
+<span class="ml-5"><i class="jstree-icon jstree-themeicon ${row.project.icon}  jstree-themeicon-custom mr-2 mt-1" style="color:${row.project.color}" role="presentation"></i>${data}</span>
+                            </a> `
+                    }
                 },
                 {
                     targets: 1,
                     data: "project.description",
                     name: "description"
                 },
+                //{
+                //    targets: 2,
+                //    data: "project.name",
+                //    name: "name",
+                //    render: (data, type, row, meta) => {
+                //        return ` <div class="col-4 col-sm-3 col-md-3 col-lg-2 col-xl-1 ml-5 d-flex justify-content-center align-items-center">
+                //                <a href="#" class="rounded  p-0 m-0 d-flex flex-column w-100 h-100 js-showcase-icon shadow-hover-2" >
+                //                    <div class="rounded-top color-fusion-300 w-100">
+                //                        <div class="rounded-top d-flex align-items-center justify-content-center w-100 pr-2 pl-2 fa-2x hover-bg" style="color:${row.project.color}">
+                //                            <i class='${row.project.icon}'></i>
+                //                        </div>
+                //                    </div>
+
+                //                </a>
+                //            </div> `
+                //    }
+                //},
                 {
                     targets: 2,
-                    data: "project.name",
-                    name: "name",
-                    render: (data, type, row, meta) => {
-                        return ` <div class="col-4 col-sm-3 col-md-3 col-lg-2 col-xl-1 ml-5 d-flex justify-content-center align-items-center">
-                            <a href="#" class="rounded  p-0 m-0 d-flex flex-column w-100 h-100 js-showcase-icon shadow-hover-2" >
-                                <div class="rounded-top color-fusion-300 w-100">
-                                    <div class="rounded-top d-flex align-items-center justify-content-center w-100 pr-2 pl-2 fa-2x hover-bg" style="color:${row.project.color}">
-                                        <i class='${row.project.icon}'></i>
-                                    </div>
-                                </div>
-
-                            </a>
-                        </div> `
-                    }
-                },
-                {
-                    targets: 3,
                     data: "userName",
                     render: function (userName3, type, row, meta) {
                         var $container = $("<span/>");
@@ -180,14 +174,14 @@
                     }
                 },
                 {
-                    targets: 4,
+                    targets: 3,
                     data: "project.creationTime",
                     render: function (creationTime) {
                         return moment(creationTime).format('L');
                     }
                 },
                 {
-                    targets: 5,
+                    targets: 4,
                     data: "project.accessType",
                     name: "accessType",
                     render: (data, type, row, meta) => {
@@ -215,12 +209,12 @@
 
                 },
                 {
-                    targets: 6,
+                    targets: 5,
                     data: "assignees",
                     name: "assignees",
 
                     render: function (assignees, type, row, meta) {
-                        var html = "<div class='dropdown fs-sm d-flex align-items-center ml-6'>";
+                        var html = "<div class='dropdown fs-sm d-flex align-items-center'>";
                         var html1 = '<div class="dropdown-menu dropdown-md">' +
                             '<ul class="link-list-opt no-bdr">';
                         var html3 = "";
@@ -311,7 +305,7 @@
             columnDefs: [
                 {
                     //  width: 120,
-                    targets: 4,
+                    targets: 3,
                     data: null,
                     orderable: false,
                     autoWidth: false,
@@ -323,8 +317,8 @@
                             {
                                 text: app.localize('GoToFullDetails'),
                                 visible: function (full) {
-                                    debugger
                                     var rev = full.record.assignees;
+
                                     if (rev.findIndex(x => x.id === abp.session.userId) != -1) {
                                         return true
                                     }
@@ -336,16 +330,23 @@
                                 },
                                 action: function (data) {
                                     if (data.record.project.type == 4) {
-                                        _createOrEditModal.open({ id: data.record.project.id, type: 1 });
+                                        _createOrEditModal.open({ id: data.record.project.id, type: 4 });
                                     }
+
                                     else {
                                         _workManagementModal.open({ id: data.record.project.id });
-
                                     }
                                 }
                             },
-
-                        ]
+                            {
+                                text: app.localize('Delete'),
+                                visible: function () {
+                                    return _permissions.delete;
+                                },
+                                action: function (data) {
+                                    deleteProject(data.record.project);
+                                }
+                            }]
 
                     }
                 },
@@ -353,26 +354,33 @@
                     targets: 0,
                     data: "project.name",
                     name: "name",
-                    //render: (data, type, row, meta) => {
-                    //    return ` <div class="col-4 col-sm-3 col-md-3 col-lg-2 col-xl-1 ml-5 d-flex justify-content-center align-items-center">
-                    //        <a href="#" class="rounded  p-0 m-0 d-flex flex-column w-100 h-100 js-showcase-icon shadow-hover-2" >
-                    //            <div class="rounded-top color-fusion-300 w-100">
-                    //                <div class="rounded-top d-flex align-items-center justify-content-center w-100 pr-2 pl-2 fa-2x hover-bg" style="color:${row.project.color}">
-                    //                    <i class='${row.project.icon}'></i>
-                    //                </div>
-                    //            </div>
-
-                    //        </a><span class="ml-5">${data}</span>
-                    //    </div> `
-                    // }
+                    render: (data, type, row, meta) => {
+                        if (row.project.type == 2) {
+                            return `<a href="#" class="rounded  p-0 m-0 d-flex flex-column w-100 h-100 js-showcase-icon" >
+                              
+<span class="ml-5"><i class="jstree-icon jstree-themeicon ${row.project.icon} text-success jstree-themeicon-custom mr-2 mt-1" role="presentation"></i>${data}</span>
+                            </a>
+                         `
+                        }
+                        else if (row.project.type == 3) {
+                            return `<a href="#" class="rounded  p-0 m-0 d-flex flex-column w-100 h-100 js-showcase-icon" >
+                              
+<span class="ml-5"><i class="jstree-icon jstree-themeicon ${row.project.icon} text-warning jstree-themeicon-custom mr-2 mt-1" role="presentation"></i>${data}</span>
+                            </a>
+                         `
+                        }
+                        else if (row.project.type == 4) {
+                            return `<a href="#" class="rounded  p-0 m-0 d-flex flex-column w-100 h-100 js-showcase-icon" >
+                              
+<span class="ml-5"><i class="jstree-icon jstree-themeicon ${row.project.icon} text-info jstree-themeicon-custom mr-2 mt-1" role="presentation"></i>${data}</span>
+                            </a>
+                         `
+                        }
+                    }
                 },
+
                 {
                     targets: 1,
-                    data: "project.description",
-                    name: "description"
-                },
-                {
-                    targets: 2,
                     data: "userName",
                     render: function (userName3, type, row, meta) {
                         var $container = $("<span/>");
@@ -393,7 +401,7 @@
                     }
                 },
                 {
-                    targets: 3,
+                    targets: 2,
                     data: "project.creationTime",
                     render: function (creationTime) {
                         return moment(creationTime).format('L');
@@ -424,6 +432,17 @@
             );
         }
 
+        $(document).on('keypress', '#submitreply', function (e) {
+            if (e.which === 13) {
+                e.preventDefault();
+                chat.sendAllMessage();
+            }
+        });
+        $(document).on('click', '#submitreply', function (e) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            chat.sendAllMessage();
+        });
         $('#ShowAdvancedFiltersSpan').click(function () {
             $('#ShowAdvancedFiltersSpan').hide();
             $('#HideAdvancedFiltersSpan').show();
@@ -475,6 +494,207 @@
             }
         });
 
+        /*calendar */
+        var todayDate = moment().startOf('day');
+        var YM = todayDate.format('YYYY-MM');
+        var YESTERDAY = todayDate.clone().subtract(1, 'day').format('YYYY-MM-DD');
+        var TODAY = todayDate.format('YYYY-MM-DD');
+        var TOMORROW = todayDate.clone().add(1, 'day').format('YYYY-MM-DD');
+
+
+        var todayDate = moment().startOf('day');
+        var YM = todayDate.format('YYYY-MM');
+        var YESTERDAY = todayDate.clone().subtract(1, 'day').format('YYYY-MM-DD');
+        var TODAY = todayDate.format('YYYY-MM-DD');
+        var TOMORROW = todayDate.clone().add(1, 'day').format('YYYY-MM-DD');
+
+
+        var calendarEl = document.getElementById('calendar');
+
+        var calendar = new FullCalendar.Calendar(calendarEl,
+            {
+                plugins: ['dayGrid', 'list', 'timeGrid', 'interaction', 'bootstrap'],
+                themeSystem: 'bootstrap',
+                timeZone: 'UTC',
+                //dateAlignment: "month", //week, month
+                buttonText:
+                {
+                    today: 'today',
+                    month: 'month',
+                    week: 'week',
+                    day: 'day',
+                    list: 'list'
+                },
+                eventTimeFormat:
+                {
+                    hour: 'numeric',
+                    minute: '2-digit',
+                    meridiem: 'short'
+                },
+                navLinks: true,
+                header:
+                {
+                    left: 'prev,next today addEventButton',
+                    center: 'title',
+                    right: 'dayGridMonth,timeGridWeek,timeGridDay,listWeek'
+                },
+                footer:
+                {
+                    left: '',
+                    center: '',
+                    right: ''
+                },
+                customButtons:
+                {
+                    addEventButton:
+                    {
+                        text: '+',
+                        click: function () {
+                            var dateStr = prompt('Enter a date in YYYY-MM-DD format');
+                            var date = new Date(dateStr + 'T00:00:00'); // will be in local time
+
+                            if (!isNaN(date.valueOf())) { // valid?
+                                calendar.addEvent(
+                                    {
+                                        title: 'dynamic event',
+                                        start: date,
+                                        allDay: true
+                                    });
+                                alert('Great. Now, update your database...');
+                            }
+                            else {
+                                alert('Invalid date.');
+                            }
+                        }
+                    }
+                },
+                //height: 700,
+                editable: true,
+                eventLimit: true, // allow "more" link when too many events
+                views:
+                {
+                    sevenDays:
+                    {
+                        type: 'agenda',
+                        buttonText: '7 Days',
+                        visibleRange: function (currentDate) {
+                            return {
+                                start: currentDate.clone().subtract(2, 'days'),
+                                end: currentDate.clone().add(5, 'days'),
+                            };
+                        },
+                        duration:
+                        {
+                            days: 7
+                        },
+                        dateIncrement:
+                        {
+                            days: 1
+                        },
+                    },
+                },
+                events: [
+                    {
+                        title: 'All Day Event',
+                        start: YM + '-01',
+                        description: 'This is a test description', //this is currently bugged: https://github.com/fullcalendar/fullcalendar/issues/1795
+                        className: "border-warning bg-warning text-dark"
+                    },
+                    {
+                        title: 'Reporting',
+                        start: YM + '-14T13:30:00',
+                        end: YM + '-14',
+                        className: "bg-white border-primary text-primary"
+                    },
+                    {
+                        title: 'Company Trip',
+                        start: YM + '-02',
+                        end: YM + '-03',
+                        className: "bg-primary border-primary text-white"
+                    },
+                    {
+                        title: 'NextGen Expo 2019 - Product Release',
+                        start: YM + '-03',
+                        end: YM + '-05',
+                        className: "bg-info border-info text-white"
+                    },
+                    {
+                        title: 'Dinner',
+                        start: YM + '-12',
+                        end: YM + '-10'
+                    },
+                    {
+                        id: 999,
+                        title: 'Repeating Event',
+                        start: YM + '-09T16:00:00',
+                        className: "bg-danger border-danger text-white"
+                    },
+                    {
+                        id: 1000,
+                        title: 'Repeating Event',
+                        start: YM + '-16T16:00:00'
+                    },
+                    {
+                        title: 'Conference',
+                        start: YESTERDAY,
+                        end: TOMORROW,
+                        className: "bg-success border-success text-white"
+                    },
+                    {
+                        title: 'Meeting',
+                        start: TODAY + 'T10:30:00',
+                        end: TODAY + 'T12:30:00',
+                        className: "bg-primary text-white border-primary"
+                    },
+                    {
+                        title: 'Lunch',
+                        start: TODAY + 'T12:00:00',
+                        className: "bg-info border-info"
+                    },
+                    {
+                        title: 'Meeting',
+                        start: TODAY + 'T14:30:00',
+                        className: "bg-warning text-dark border-warning"
+                    },
+                    {
+                        title: 'Happy Hour',
+                        start: TODAY + 'T17:30:00',
+                        className: "bg-success border-success text-white"
+                    },
+                    {
+                        title: 'Dinner',
+                        start: TODAY + 'T20:00:00',
+                        className: "bg-danger border-danger text-white"
+                    },
+                    {
+                        title: 'Birthday Party',
+                        start: TOMORROW + 'T07:00:00',
+                        className: "bg-primary text-white border-primary text-white"
+                    },
+                    {
+                        title: 'Gotbootstrap Meeting',
+                        url: 'http://gotbootstrap.com/',
+                        start: YM + '-28',
+                        className: "bg-info border-info text-white"
+                    }],
+                /*eventClick:  function(info) {
+                    $('#calendarModal .modal-title .js-event-title').text(info.event.title);
+                    $('#calendarModal .js-event-description').text(info.event.description);
+                    $('#calendarModal .js-event-url').attr('href',info.event.url);
+                    $('#calendarModal').modal();
+                    console.log(info.event.className);
+                    console.log(info.event.title);
+                    console.log(info.event.description);
+                    console.log(info.event.url);
+                },*/
+                /*viewRender: function(view) {
+                    localStorage.setItem('calendarDefaultView',view.name);
+                    $('.fc-toolbar .btn-primary').removeClass('btn-primary').addClass('btn-outline-secondary');
+                },*/
+
+            });
+
+        calendar.render();
 
 
     });

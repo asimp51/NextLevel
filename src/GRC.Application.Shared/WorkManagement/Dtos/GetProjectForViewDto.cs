@@ -1,4 +1,5 @@
 ﻿using GRC.Authorization.Users.Dto;
+using GRC.DocumentControl.Dtos;
 using GRC.MRM.Dtos;
 using System.Collections.Generic;
 
@@ -16,9 +17,13 @@ namespace GRC.WorkManagement.Dtos
         public List<long> UserAccess { get; set; }
    
         public string FullName { get; set; }
+        public string PriorityColor { get; set; }
+
         public string PriorityName { get; set; }
 
         public string StatusName { get; set; }
+        public string StatusColor { get; set; }
+
         public List<UserListDto> Assignees { get; set; }
 
     }

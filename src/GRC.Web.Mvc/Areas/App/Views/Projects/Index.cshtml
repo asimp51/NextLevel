@@ -18,6 +18,8 @@
 
     <script src="~/lib/jquery-treetable/ludo-jquery-treetable-73690a9/jquery.treetable.js" charset="utf-8"></script>
     <script src="~/lib/jstree/jstree.bundle49d8.js" charset="utf-8" asp-append-version="true"></script>
+    <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+    <script src="~/lib/panzoom/panzoom.js"></script>
     <script abp-src="/view-resources/Areas/App/Views/Projects/Index.js" asp-append-version="true"></script>
 }
 
@@ -36,6 +38,24 @@
 <style>
     .vakata-context {
         z-index: 1100
+    }
+    .google-visualization-orgchart-nodesel {
+        /* border: 2px solid #e3ca4b; */
+        /* background-color: #fff7ae; */
+        /* background: -webkit-gradient(linear, left top, left bottom, from(#fff7ae), to(#eee79e)); */
+    }
+    .google-visualization-orgchart-node {
+        text-align: center;
+        vertical-align: middle;
+        font-family: arial,helvetica;
+        cursor: default;
+        border: 2px solid #b5d9ea;
+        -moz-border-radius: 5px;
+        -webkit-border-radius: 5px;
+        -webkit-box-shadow: rgb(0 0 0 / 50%) 3px 3px 3px;
+        -moz-box-shadow: rgba(0, 0, 0, 0.5) 3px 3px 3px;
+        /* background-color: #edf7ff; */
+        /* background: -webkit-gradient(linear, left top, left bottom, from(#edf7ff), to(#cde7ee)); */
     }
 </style>
 
@@ -57,9 +77,9 @@
         <div class="panel-content">
 
             <ul class="nav nav-pills mt-3" role="tablist">
-                <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#js_pill_border_icon-21"><i class="fal fa-th-list mr-1"></i>@L("List")</a></li>
-                <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-23"><i class="fal fa fa-indent mr-1"></i>@L("SharedWithMe")</a></li>
-                @*<li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-24"><i class="fal fa fa-indent mr-1"></i>@L("Analytics")</a></li>*@
+                <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#js_pill_border_icon-21"><i class="fal fa-th-list mr-1"></i>@L("MySpace")</a></li>
+                <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-23"><i class="fas fa-user-friends mr-1"></i>@L("SharedWithMe")</a></li>
+                <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-24"><i class="fal fa fa-indent mr-1"></i>@L("Analytics")</a></li>
 
 
 
@@ -95,41 +115,19 @@
                         </thead>
                     </table>
                 </div>
-                @*<div class="tab-pane fade" id="js_pill_border_icon-23" role="tabpanel">
-                        <div id="nestable-menu">
-                            <button type="button" class="btn btn-default" data-action="expand-all">
-                                Expand All
-                            </button>
-                            <button type="button" class="btn btn-default" data-action="collapse-all">
-                                Collapse All
-                            </button>
+
+                <div class="tab-pane fade" id="js_pill_border_icon-24" role="tabpanel">
+                    <div id="panel-3" class="panel">
+                        <div class="panel-hdr">
+                            <h2 class="js-get-date"></h2>
                         </div>
-                        <div class="row">
-
-
-                            <div class="col-sm-6 col-lg-2">
-
-
-
+                        <div class="panel-container show">
+                            <div class="panel-content">
+                                <div id="calendar"></div>
                             </div>
-
-                            <div class="col-sm-6 col-lg-10">
-
-
-                                <div class="dd" id="nestable">
-                                </div>
-
-                            </div>
-
-
-
-
                         </div>
                     </div>
-
-                    <div class="tab-pane fade" id="js_pill_border_icon-14" role="tabpanel">
-
-                    </div>*@
+                </div>
 
 
             </div>

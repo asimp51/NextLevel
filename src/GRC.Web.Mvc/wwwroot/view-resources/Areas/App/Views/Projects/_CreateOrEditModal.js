@@ -2,6 +2,11 @@
     app.modals.CreateOrEditProjectModal = function () {
 
         var _projectsService = abp.services.app.projects;
+        var _$entityChangeHistoryTable = $('#EntityChangeHistory');
+        var _$applicationCommentsesTable = $('#Attachement');
+
+        var _entityTypeFullName = 'GRC.WorkManagement.Project';
+        var _auditLogService = abp.services.app.auditLog;
 
         var _modalManager;
         var _$projectInformationForm = null;
@@ -21,12 +26,12 @@
                 locale: {
                     format: 'L'
                 },
-                isInvalidDate: function (date) {
-                 //   debugger
-                    if (date.day() == 0 || date.day() == 6)
-                        return true;
-                    return false;
-                        },
+                //isInvalidDate: function (date) {
+                // //   debugger
+                //    if (date.day() == 0 || date.day() == 6)
+                //        return true;
+                //    return false;
+                //        },
               //  "showISOWeekNumbers": true,
               //  "autoApply": true,
                 
@@ -57,10 +62,133 @@
                 //alert(days)
                 console.log('New date range selected: ' + start.format('YYYY-MM-DD') + ' to ' + end.format('YYYY-MM-DD') + ' (predefined range: ' + label + ')');
             });
+            _args = _modalManager.getArgs();
+
             //modal.find('.date-picker').datetimepicker({
             //    locale: abp.localization.currentLanguage.name,
             //    format: 'L',
             //});
+            var dataTable = _$applicationCommentsesTable.DataTable({
+                paging: true,
+                serverSide: true,
+                processing: true,
+                listAction: {
+                    ajaxFunction: _applicationCommentsesService.getAll,
+                    inputFilter: function () {
+                        return {
+                            filter: $('#ApplicationCommentsesTableFilter').val(),
+                            commentFilter: $('#CommentFilterId').val(),
+                            latitudeFilter: $('#LatitudeFilterId').val(),
+                            longitudeFilter: $('#LongitudeFilterId').val(),
+                            coordinatesFilter: $('#CoordinatesFilterId').val(),
+                            minReadStateFilter: $('#MinReadStateFilterId').val(),
+                            maxReadStateFilter: $('#MaxReadStateFilterId').val(),
+                            minReceiverReadStateFilter: $('#MinReceiverReadStateFilterId').val(),
+                            id: _args.id,
+                            moduleId: 4,
+
+                            maxReceiverReadStateFilter: $('#MaxReceiverReadStateFilterId').val(),
+                            userNameFilter: $('#UserNameFilterId').val(),
+                            userName2Filter: $('#UserName2FilterId').val()
+                        };
+                    }
+                },
+                columnDefs: [
+                    {
+                        targets: 0,
+                        data: null,
+                        orderable: false,
+                        defaultContent: '',
+                        rowAction: {
+                            element: $("<div/>")
+                                .addClass("text-center")
+                                .append($("<a/>")
+                                    .addClass("btn btn-outline-primary btn-sm btn-icon")
+                                    .attr("title", app.localize("Download"))
+                                    .append($("<i/>").addClass("fas fa-download"))
+                            ).click(function () {
+                                    debugger
+                                    DownloadFile($(this).data());
+                                })
+                        }
+                    },
+                    {
+                        targets: 1,
+                        data: "applicationComments.fileName",
+                        name: "fileName"
+                    },
+                    {
+                        targets: 2,
+                        data: "applicationComments.creationTime",
+                        render: function (creationTime) {
+                            return moment(creationTime).format('L LT');
+                        }
+                    },
+                   
+                ]
+            });
+
+
+
+
+
+
+            _dataTable = _$entityChangeHistoryTable.DataTable({
+                paging: true,
+                serverSide: true,
+                processing: true,
+                lengthChange: false,
+                bFilter: false,
+                pageLength: 10,
+                listAction: {
+                    ajaxFunction: _auditLogService.getEntityTypeChanges,
+                    inputFilter: function () {
+                        debugger;
+                        return {
+                            entityTypeFullName: _entityTypeFullName,
+                            entityId: _args.id
+                        };
+                    }
+                },
+                columnDefs: [
+                    {
+                        targets: 0,
+                        data: null,
+                        orderable: false,
+                        defaultContent: '',
+                        rowAction: {
+                            element: $("<div/>")
+                                .addClass("text-center")
+                                .append($("<button/>")
+                                    .addClass("btn btn-outline-primary btn-sm btn-icon")
+                                    .attr("title", app.localize("EntityChangeDetail"))
+                                    .append($("<i/>").addClass("la la-search"))
+                                ).click(function () {
+                                    showEntityChangeDetails($(this).data());
+                                })
+                        }
+                    },
+                    {
+                        targets: 1,
+                        data: "changeTypeName",
+                        orderable: false,
+                        render: function (changeTypeName) {
+                            return app.localize(changeTypeName);
+                        }
+                    },
+                    {
+                        targets: 2,
+                        data: "userName"
+                    },
+                    {
+                        targets: 3,
+                        data: "changeTime",
+                        render: function (changeTime) {
+                            return moment(changeTime).format('L LT');
+                        }
+                    }
+                ]
+            });
 
             beauty = new SelectBeauty({
                 el: '#example' // required
@@ -171,6 +299,22 @@
                                     '<span><i style="color:' + data[1] + '" class="fas fa-flag mr-1"></i> ' + data[0] + '</span>');
                 return $state;
 
+            }
+
+            function DownloadFile(entityChange) {
+                var a = document.createElement("a"); //Create <a>
+                var link = "data:"+entityChange.applicationComments.contentType + ";base64," + entityChange.applicationComments.bytes;
+                a.href = link;  //Image Base64 Goes here
+                a.download = entityChange.applicationComments.fileName; //File name Here
+                a.click();
+            }
+            function showEntityChangeDetails(entityChange) {
+                var entityChangeDetailModal = new app.ModalManager({
+                    viewUrl: abp.appPath + 'App/AuditLogs/EntityChangeDetailModal',
+                    modalClass: 'EntityChangeDetailModal'
+                });
+
+                entityChangeDetailModal.open({ entityChangeListDto: entityChange });
             }
             modal.find("#status").select2({
                 dropdownParent: $('#' + modalId),
@@ -391,7 +535,7 @@
 			 _projectsService.createOrEdit(
 				project
              ).done(function (result) {
-                 abp.notify.info(app.localize('SavedSuccessfully'));
+                 abp.notify.success(app.localize('SavedSuccessfully'));
                  _modalManager.setResult(result);
 
                _modalManager.close();

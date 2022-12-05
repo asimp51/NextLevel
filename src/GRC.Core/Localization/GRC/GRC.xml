@@ -47,7 +47,11 @@
     <text name="Importance">Importance</text>
     <text name="Predecessors">Predecessors</text>
     <text name="Assignee">Assignee</text>
+    <text name="Share">Share</text>
 
+    <text name="AddAssignee">Assign To</text>
+
+    
 
     <text name="TaskDependenciesHeaderInfo">Task dependencies header info</text>
     <text name="CreateNewTaskDependency">Create new task dependency</text>
@@ -3013,10 +3017,18 @@
     <text name="UserName">User name</text>
     <text name="Private">Private</text>
     <text name="Public">Public</text>
+    <text name="MySpace">My Space</text>
+
     <text name="SharedWithMe">Shared with me</text>
     <text name="GoToFullDetails">Go to full details</text>
 
+    <text name="ThisViewisonlyAvailableforProject">This view is only available for project!</text>
+    <text name="ThisViewisNotAvailableForFolder">This view is not available for folder!</text>
+
     <text name="Name">Name</text>
+
+    <text name="HolidayCalender">Holidays Calender</text>
+
     <text name="Youcannotdelete">You cannot delete</text>
 
     <text name="CreateNewBoard">Create new board</text>

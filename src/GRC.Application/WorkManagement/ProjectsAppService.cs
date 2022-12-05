@@ -273,8 +273,8 @@ namespace GRC.WorkManagement
 				   ParentId = groupedRoles.Key,
 				   count = groupedRoles.Count()
 			   }).ToDictionaryAsync(x => x.ParentId, y => y.count);
-			var fileAttacheed = await _projectFileRepository.GetAll().Where(c => c.ProjectId == input.Id).CountAsync();
-			var comments = await _applicationCommentsRepository.GetAll().Where(c => c.MasterRecordId == input.Id && c.ModuleId==(int)GRC.Status.ModuleStatusNames.ChatModuleName.Project).CountAsync();
+		//	var fileAttacheed = //await _projectFileRepository.GetAll().Where(c => c.ProjectId == input.Id).CountAsync();
+		//	var comments = await _applicationCommentsRepository.GetAll().Where(c => c.MasterRecordId == input.Id && c.ModuleId==(int)GRC.Status.ModuleStatusNames.ChatModuleName.Project).CountAsync();
 
 			var viewModel = from tl in  _projectRepository.GetAll() 
 
@@ -288,6 +288,7 @@ namespace GRC.WorkManagement
                                              join o51 in _lookup_userRepository.GetAll() on o7.UserId equals o51.Id
                                              where tl.Id == o7.ProjectId
                                              select o51).ToList()
+                            
 
                 			 where tl.ParentId==input.Id
 
@@ -314,8 +315,8 @@ namespace GRC.WorkManagement
 								 StatusName =s2 == null || s2.TaskName == null ? "" : s2.TaskName.ToString(),
 								 PriorityName = s3 == null || s3.PriorityName == null ? "" : s3.PriorityName.ToString(),
 								 Assignees = ObjectMapper.Map<List<UserListDto>>(Assignees),
-								 FileAttachedCount=fileAttacheed,
-								 CommentCount=comments,
+								 FileAttachedCount=  _applicationCommentsRepository.GetAll().Where(c => c.MasterRecordId == tl.Id && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Project  && (c.Comment.Contains("[file]") || c.Comment.Contains("[image]"))).Count(),
+								 CommentCount = _applicationCommentsRepository.GetAll().Where(c => c.MasterRecordId == tl.Id && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Project).Count(),
 								 SubTaskCount = tl==null ? 0 : subTaskCounts.ContainsKey(tl.ParentId) ? subTaskCounts[tl.ParentId] : 0
 		                      };
 
@@ -451,13 +452,21 @@ namespace GRC.WorkManagement
 
 				var projects = ObjectMapper.Map<List<ProjectDto>>(await _storeProcedureRepository.GetStoreProcedureService("GetProjectChilds", parameters));
 				var data = from o in projects
+						  
 						   join o7 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o7.Id into j7
 						   from s7 in j7.DefaultIfEmpty()
+
+						   join o4 in _taskStatusRepository.GetAll() on o.Status equals o4.Id into j4
+						   from s4 in j4.DefaultIfEmpty()
+
+						   join o5 in _taskPriorityRepository.GetAll() on o.Priority equals o5.Id into j5
+						   from s5 in j5.DefaultIfEmpty()
 
 						   let Assignees = (from o7 in _projectAssigneeRepository.GetAll()
 											join o51 in _lookup_userRepository.GetAll() on o7.UserId equals o51.Id
 											where o.Id == o7.ProjectId
 											select o51).ToList()
+                          
 						   select new GetProjectForViewDto()
 						   {
 							   Project = new ProjectDto
@@ -481,6 +490,11 @@ namespace GRC.WorkManagement
 							   },
 							   FullName = s7 == null || s7.FullName == null ? "" : s7.FullName.ToString(),
 							   Assignees = ObjectMapper.Map<List<UserListDto>>(Assignees),
+							   StatusName = s4 == null || s4.TaskName == null ? "" : s4.TaskName.ToString(),
+							   PriorityName = s5 == null || s5.PriorityName == null ? "" : s5.PriorityName.ToString(),
+							   StatusColor= s4 == null || s4.Color == null ? "" : s4.Color.ToString(),
+							   PriorityColor = s5 == null || s5.Color == null ? "" : s5.Color.ToString(),
+
 							   ProjectFiles = ObjectMapper.Map<List<ProjectFileDto>>(_projectFileRepository.GetAll().Where(c => c.ProjectId == Id).ToList())
 
 
@@ -493,6 +507,11 @@ namespace GRC.WorkManagement
 				var data = from o in _projectRepository.GetAll()
 						   join o7 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o7.Id into j7
 						   from s7 in j7.DefaultIfEmpty()
+						   join o4 in _taskStatusRepository.GetAll() on o.Status equals o4.Id into j4
+						   from s4 in j4.DefaultIfEmpty()
+
+						   join o5 in _taskPriorityRepository.GetAll() on o.Priority equals o5.Id into j5
+						   from s5 in j5.DefaultIfEmpty()
 
 						   let Assignees = (from o7 in _projectAssigneeRepository.GetAll()
 											join o51 in _lookup_userRepository.GetAll() on o7.UserId equals o51.Id
@@ -520,7 +539,12 @@ namespace GRC.WorkManagement
 
 							   },
 
-							   Assignees = ObjectMapper.Map<List<UserListDto>>(Assignees)
+							   Assignees = ObjectMapper.Map<List<UserListDto>>(Assignees),
+								StatusName = s4 == null || s4.TaskName == null ? "" : s4.TaskName.ToString(),
+							   PriorityName = s5 == null || s5.PriorityName == null ? "" : s5.PriorityName.ToString(),
+							   StatusColor = s4 == null || s4.Color == null ? "" : s4.Color.ToString(),
+							   PriorityColor = s5 == null || s5.Color == null ? "" : s5.Color.ToString(),
+							   ProjectFiles = ObjectMapper.Map<List<ProjectFileDto>>(_projectFileRepository.GetAll().Where(c => c.ProjectId == Id).ToList())
 
 						   };
 				return data.ToList();
@@ -530,7 +554,7 @@ namespace GRC.WorkManagement
 
 		}
 
-		public async Task<List<GetProjectForViewDto>> GetProjectParent(int Id)
+		public async Task<GetProjectForViewDto> GetProjectParent(int Id)
 		{
 			var parameters = new SqlParameter[] {
 				new  SqlParameter("@Id", Id),
@@ -574,11 +598,23 @@ namespace GRC.WorkManagement
 
 
 						   };
-				return data.ToList();
+				return data.FirstOrDefault();
 
 			
 		}
 
+		public async Task<object> GetProjectTreeForView(int? id)
+		{
+			var parameters = new SqlParameter[] {
+			 new  SqlParameter("@Id", id),
+				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+			};
+
+			var data = await _storeProcedureRepository.GetStoreProcedureService("GetProjectChildsInc", parameters);
+
+			return data;
+
+		}
 		public async Task<ProjectDto> MoveProject(MoveProjectInput input)
 		{
 			await MoveAsync(input.Id, input.NewParentId);
@@ -679,7 +715,7 @@ namespace GRC.WorkManagement
         }
 		public async Task<string[]> WorkingDays(int id)
 		{
-			var WeekDay = await _weekdayRepository.GetAll().Where(e => e.Id == id).Select(c => c.DayName).ToArrayAsync();
+			var WeekDay = await _weekdayRepository.GetAll().Where(e => e.ProjectId == id).Select(c => c.DayName).ToArrayAsync();
 			return WeekDay;
 		}
 

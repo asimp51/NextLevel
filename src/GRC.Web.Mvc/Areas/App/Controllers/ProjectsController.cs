@@ -19,6 +19,7 @@ using Abp.Domain.Repositories;
 using System.IO;
 using Microsoft.AspNetCore.Http;
 using System.IO.Compression;
+using System.Text;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -72,8 +73,9 @@ namespace GRC.Web.Areas.App.Controllers
 				if (id.HasValue)
 				{
 					getProjectForEditOutput = await _projectsAppService.GetProjectForEdit(new EntityDto { Id = (int)id });
-
-				}
+                var ParentType = await _projectsAppService.GetProjectForEdit(new EntityDto { Id = (int)getProjectForEditOutput.Project.ParentId });
+                ViewBag.ParentType = ParentType.Project.Type;
+            }
 				else
 				{
 					getProjectForEditOutput = new GetProjectForEditOutput
@@ -84,8 +86,9 @@ namespace GRC.Web.Areas.App.Controllers
 					getProjectForEditOutput.Project.Enddate = DateTime.Now;
 					getProjectForEditOutput.Project.Type = type;
 					getProjectForEditOutput.Project.ParentId = ParentId;
-
-				}
+                var ParentType = await _projectsAppService.GetProjectForEdit(new EntityDto { Id = (int)ParentId });
+                ViewBag.ParentType = ParentType.Project.Type;
+            }
 				
 
 
@@ -100,7 +103,7 @@ namespace GRC.Web.Areas.App.Controllers
 
             };
 
-				return PartialView("_CreateOrEditModal", viewModel);
+            return PartialView("_CreateOrEditModal", viewModel);
 			}
 
 
@@ -167,12 +170,12 @@ namespace GRC.Web.Areas.App.Controllers
 			return PartialView("_SpaceTableView", getProjectForViewDto);
 		}
 
-        public async Task<PartialViewResult> GanttView(int id)
+        public async Task<PartialViewResult> GanttView(int id, int type)
         {
-            var ProjectUserList = await _projectsAppService.GetProjectUsers(id); //await _projectsAppService.UserListWithDepartment();
+            var ProjectUserList = await _projectsAppService.UserListWithDepartment(null); //await _projectsAppService.UserListWithDepartment();
             List<GanttResources> GanttResourcesCollection = new List<GanttResources>();
             List<GanttData> GanttDataCollection = new List<GanttData>();
-
+            GetProjectForViewDto projectParent = new GetProjectForViewDto();
             foreach (var itm in ProjectUserList)
              {
                 GanttResources Record = new GanttResources()
@@ -183,16 +186,27 @@ namespace GRC.Web.Areas.App.Controllers
                 GanttResourcesCollection.Add(Record);
 
             }
-            var projectParent = await _projectsAppService.GetProjectParent(id);
+            if (type == 2)
+            {
+                 projectParent = await _projectsAppService.GetProjectForView(id);
 
-            ViewBag.Startdate = projectParent.FirstOrDefault().Project.Startdate;
-            ViewBag.Enddate = projectParent.FirstOrDefault().Project.Enddate;
-           
-            var getProjectForViewDto = await _projectsAppService.GetProjectChilds(id, 1);
+                ViewBag.Startdate = projectParent.Project.Startdate.Value.ToString("MM/dd/yyyy");
+                ViewBag.Enddate = projectParent.Project.Enddate.Value.ToString("MM/dd/yyyy");
+            }
+            else
+            {
+                 projectParent = await _projectsAppService.GetProjectParent(id);
+
+                ViewBag.Startdate = projectParent.Project.Startdate.Value.ToString("MM/dd/yyyy");
+                ViewBag.Enddate = projectParent.Project.Enddate.Value.ToString("MM/dd/yyyy");
+
+            }
+            var getProjectForViewDto = await _projectsAppService.GetProjectChilds(projectParent.Project.Id, 1);
             foreach (var itm in getProjectForViewDto)
             {
                var Resources = new List<GanttResources>();
-                                                
+                if (itm.Project.Type != 3)
+                {
                     foreach (var itm1 in itm.Assignees)
                     {
                         var Resource = new GanttResources { ResourceId = itm1.Id, ResourceName = itm1.FullName };
@@ -212,6 +226,7 @@ namespace GRC.Web.Areas.App.Controllers
                     };
 
                     GanttDataCollection.Add(Record);
+                }
                 
             }
             ViewBag.dataSource = GanttDataCollection;
@@ -293,6 +308,15 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("_FileExplorer", data);
         }
 
+        public async Task<JsonResult> ViewProjectTree(int? Id)
+        {
+         
+            var fw = await _projectsAppService.GetProjectTreeForView(Id);//await _organizationalChartsAppService.GetAllList();
+          
+            return Json(fw);
+
+
+        }
 
         [HttpPost]
         public async Task<ActionResult> GetBoard(GetAllProjectsInput input)
@@ -522,48 +546,48 @@ namespace GRC.Web.Areas.App.Controllers
             //  var dat1a= jdata.TrimStart('"').TrimEnd('"');
             return Json(json);
         }
-        //public IActionResult DownloadFile(int id)
-        //{
-        //    byte[] bytes;
-        //    string fileName, contentType;
+        public IActionResult DownloadFile(int id)
+        {
+            byte[] bytes;
+            string fileName, contentType;
 
 
-        //    var getdocument = _documentdata.GetDocumentbyDocumentId(id);
+            //var getdocument = _documentdata.GetDocumentbyDocumentId(id);
 
-        //    if (getdocument != null)
-        //    {
-        //        fileName = getdocument.Name;
-        //        contentType = getdocument.FileType;
-        //        bytes = getdocument.DataFiles;
+            //if (getdocument != null)
+            //{
+            //    fileName = getdocument.Name;
+            //    contentType = getdocument.FileType;
+            //    bytes = getdocument.DataFiles;
 
-        //        return File(bytes, contentType: "application/octet-stream", fileName);
-        //    }
+            //    return File(bytes, contentType: "application/octet-stream", fileName);
+            //}
 
-        //    return Ok("Can't find the image");
-        //}
+            return Ok("Can't find the image");
+        }
 
 
-        //public IActionResult DownloadZip()
-        //{
-        //    var zipName = $"TestFiles-{DateTime.Now.ToString("yyyy_MM_dd-HH_mm_ss")}.zip";
-        //    using (MemoryStream ms = new MemoryStream())
-        //    {
-        //        //required: using System.IO.Compression;
-        //        using (var zip = new ZipArchive(ms, ZipArchiveMode.Create, true))
-        //        {
-        //            //QUery the Products table and get all image content
-        //            _dbcontext.Products.ToList().ForEach(file =>
-        //            {
-        //                var entry = zip.CreateEntry(file.ProImageName);
-        //                using (var fileStream = new MemoryStream(file.ProImageContent))
-        //                using (var entryStream = entry.Open())
-        //                {
-        //                    fileStream.CopyTo(entryStream);
-        //                }
-        //            });
-        //        }
-        //        return File(ms.ToArray(), "application/zip", zipName);
-        //    }
-        //}
+        public IActionResult DownloadZip()
+        {
+            var zipName = $"TestFiles-{DateTime.Now.ToString("yyyy_MM_dd-HH_mm_ss")}.zip";
+            using (MemoryStream ms = new MemoryStream())
+            {
+                //required: using System.IO.Compression;
+                //using (var zip = new ZipArchive(ms, ZipArchiveMode.Create, true))
+                //{
+                //    //QUery the Products table and get all image content
+                //    _dbcontext.Products.ToList().ForEach(file =>
+                //    {
+                //        var entry = zip.CreateEntry(file.ProImageName);
+                //        using (var fileStream = new MemoryStream(file.ProImageContent))
+                //        using (var entryStream = entry.Open())
+                //        {
+                //            fileStream.CopyTo(entryStream);
+                //        }
+                //    });
+                //}
+                return File(ms.ToArray(), "application/zip", zipName);
+            }
+        }
     }
 }

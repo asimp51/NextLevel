@@ -83,6 +83,7 @@
     <button type="button" class="close" data-dismiss="modal" aria-hidden="true">x</button>
 </div>
 <div class="modal-body">
+    <input type="hidden" id="Sid" value="@Model.Project.Id" />
     <input type="hidden" id="Pid" value="@Model.Project.Id" />
     <input type="hidden" id="Ptype" value="@Model.Project.Type" />
     <input type="hidden" id="Picon" value="@Model.Project.Icon" />
@@ -120,63 +121,18 @@
                 </ul>
                 <div class="tab-content py-3">
                     <div class="tab-pane fade active show" id="js_pill_border_icon-11" role="tabpanel">
-                        <div id="spaceList"></div>
+                        <div id="spaceList" style="height:600px"></div>
 
                     </div>
                     <div class="tab-pane fade" id="js_pill_border_icon-12" role="tabpanel">
-                        @*<div class="row">
-                            <div class="col-12">
-                                <form class="add-new-board">
-                                    <label class="add-new-btn mb-2" for="add-new-board-input">
-                                        <i class="fas fa-plus align-middle"></i>
-                                        <span class="align-middle">Add new</span>
-                                    </label>
-                                    <input type="text"
-                                           class="form-control add-new-board-input mb-50"
-                                           placeholder="Add Board Title"
-                                           id="add-new-board-input"
-                                           required style="display: none;" />
-                                    <div class="mb-1 add-new-board-input" style="display: none;">
-                                        <button class="btn btn-primary btn-sm me-75">Add</button>
-                                        <button type="button" class="btn btn-outline-secondary btn-sm cancel-add-new">Cancel</button>
-                                    </div>
-                                </form>
-                            </div>
-                        </div>*@
+                       
                         <div id="Board" class="nk-kanban" style="height:600px">
 
                         </div>
                     </div>
                     <div class="tab-pane fade" id="js_pill_border_icon-13" role="tabpanel">
-                        <div id="nestable-menu">
-                            <button type="button" class="btn btn-default" data-action="expand-all">
-                                Expand All
-                            </button>
-                            <button type="button" class="btn btn-default" data-action="collapse-all">
-                                Collapse All
-                            </button>
-                        </div>
-                        <div class="row">
+                        <div id="chart_div" style="height:600px"></div>
 
-
-                            <div class="col-sm-6 col-lg-2">
-
-
-
-                            </div>
-
-                            <div class="col-sm-6 col-lg-10">
-
-
-                                <div class="dd" id="nestable">
-                                </div>
-
-                            </div>
-
-
-
-
-                        </div>
                     </div>
 
                     <div class="tab-pane fade" id="js_pill_border_icon-14" role="tabpanel">
@@ -186,10 +142,10 @@
                     </div>
 
                     <div class="tab-pane fade" id="js_pill_border_icon-15" role="tabpanel">
-                        <div id="spaceTable"></div>
+                        <div id="spaceTable" style="height:600px"></div>
                     </div>
                     <div class="tab-pane fade" id="js_pill_border_icon-16" role="tabpanel">
-                        <div id="fileExplorer"></div>
+                        <div id="fileExplorer" style="height:600px"></div>
                     </div>
 
                 </div>
@@ -201,4 +157,4 @@
     </div>
 </div>
 
-@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
+@*@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")*@

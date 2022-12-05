@@ -37,6 +37,101 @@ var _taskStatusesService = abp.services.app.taskStatuses;
             return $state;
 
         }
+        function drawChart() {
+
+            $.ajax({
+                dataType: "json",
+                type: "post",
+                url: abp.appPath + "App/Projects/ViewProjectTree",
+                data: { id: $("#Pid").val() },
+                async: false,
+                success: function (data) {
+                    debugger;
+                    var chartdata = new google.visualization.DataTable();
+                    chartdata.addColumn('string', 'Name');
+                    chartdata.addColumn('string', 'Manager');
+                    chartdata.addColumn('string', 'ToolTip');
+                    $("#chart_div").html("");
+
+
+                    for (var i = 0; i < data.result.length; i++) {
+                        if (i == 0) {
+                            var id = data.result[i].Id.toString();
+                            var user = data.result[i].Icon;
+                            var type = data.result[i].Type;
+                            var fullName = data.result[i].Name;
+                            var parentId = data.result[i].ParentId != null ? data.result[i].ParentId.toString() : '';
+                            var html = `<div class="card-body">
+                                        <div class="d-flex flex-row pb-3 pt-2  border-top-0 border-left-0 border-right-0">
+                                            
+                                            <h5 class="mb-0 flex-1 text-dark fw-500" style="white-space:nowrap">
+                                                <small class="m-0 l-h-n" style="white-space:nowrap">
+                                              <span class="${type == 2 ? "fas fa-parking text-success" : type == 3 ? "fas fa-folder text-warning" : type == 4 ? "fas fa-tasks text-info" : "fas fa-caret-square-right text-danger"}"></span>   ${fullName}
+
+                                                </small>
+                                           </h5>
+
+                                        </div>
+
+                                        <div>
+<a id="${parentId}" data-type="${type}" href="javascript:void(0);" class="addProject"><i class= "fal fa-plus-square" ></i></a>
+<a id="${id}" href="javascript:void(0);" class="tblData"><i class= "fal fa-eye" ></i></a>
+<a id="${id}" href="javascript:void(0);" class="delete"><i class= "fal fa-trash-alt" ></i></a>
+                                           
+                                        </div>
+                                    </div>`;
+
+                            chartdata.addRows([[{
+                                v: id,
+                                f: html
+                            }, null, user]]);
+                        }
+                        else {
+                            var id = data.result[i].Id.toString();
+                            var user = data.result[i].Icon;
+                            var type = data.result[i].Type;
+                            var fullName = data.result[i].Name;
+                            var parentId = data.result[i].ParentId != null ? data.result[i].ParentId.toString() : '';
+                            var html = `<div class="card-body">
+                                        <div class="d-flex flex-row pb-3 pt-2  border-top-0 border-left-0 border-right-0">
+                                            
+                                            <h5 class="mb-0 flex-1 text-dark fw-500" style="white-space:nowrap">
+                                                <small class="m-0 l-h-n" style="white-space:nowrap">
+                                              <span class="${type == 2 ? "fas fa-parking text-success" : type == 3 ? "fas fa-folder text-warning" : type == 4 ? "fas fa-tasks text-info" : "fas fa-caret-square-right text-danger"}"></span>   ${fullName}
+
+                                                </small>
+                                           </h5>
+
+                                        </div>
+
+                                        <div>
+<a id="${parentId}" data-type="${type}" href="javascript:void(0);" class="addProject"><i class= "fal fa-plus-square" ></i></a>
+<a id="${id}" href="javascript:void(0);" class="tblData"><i class= "fal fa-eye" ></i></a>
+<a id="${id}" href="javascript:void(0);" class="delete"><i class= "fal fa-trash-alt" ></i></a>
+                                           
+                                        </div>
+                                    </div>`;
+
+                            chartdata.addRows([[{
+                                v: id,
+                                f: html
+                            }, parentId, user]]);
+                        }
+
+                }
+                    // Create the chart.
+                    var chart = new google.visualization.OrgChart(document.getElementById('chart_div'));
+                    // Draw the chart, setting the allowHtml option to true for the tooltips.
+                    chart.draw(chartdata, { 'allowHtml': true, 'allowCollapse': true });
+                    $("#orgChart").contentZoomSlider({
+                        toolContainer: ".zoom-tool-bar"
+                    });
+                }
+            });
+
+
+        }
+
 
           var _createOrEditBoardModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/TaskStatuses/CreateOrEditModal',
@@ -62,6 +157,9 @@ var _taskStatusesService = abp.services.app.taskStatuses;
             _uploadFiles.open({ id: $("#Pid").val() })
         });
 
+        $(document).on("click", '.addProject' ,function () {
+            _createOrEditModal.open({ parentId: this.id, type: $(this).data("type") });
+        });
         this.init = function (modalManager) {
             _modalManager = modalManager;
             new PerfectScrollbar('#WorkForceManagementTree');
@@ -101,35 +199,41 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                 var target = $(e.target).attr("href") // activated tab
 
                 if (target == "#js_pill_border_icon-14") {
+                    debugger;
+                    if ($("#Ptype").val() != "3") {
+                        $.ajax({
+                            type: "POST",
+                            url: abp.appPath + 'App/Projects/GanttView',
+                            dataType: "html",
+                            data: { id: $("#Pid").val(), type: $("#Ptype").val()},
+                            async: false,
+                            success: function (data) {
 
-                    $.ajax({
-                        type: "POST",
-                        url: abp.appPath + 'App/Projects/GanttView',
-                        dataType: "html",
-                        data: { id: $("#Pid").val()},
-                        async: false,
-                        success: function (data) {
+                                $("#GanttView").html("");
+                                $("#GanttView").html(data);
 
-                            $("#GanttView").html("");
-                            $("#GanttView").html(data);
-                         
 
-                        },
-                        error: function (data) {
-                            _modalManager.setBusy(false);
+                            },
+                            error: function (data) {
+                                _modalManager.setBusy(false);
 
-                        },
-                    });
+                            },
+                        });
+                    }
+                    else {
+                        $("#GanttView").html("");
 
+                        abp.message.warn(app.localize("ThisViewisNotAvailableForFolder"))
+                    }
 
                 }
-                if (target == "#js_pill_border_icon-15") {
+                else if (target == "#js_pill_border_icon-15") {
 
                     $.ajax({
                         type: "POST",
                         url: abp.appPath + 'App/Projects/SpaceTableView',
                         dataType: "html",
-                        data: { id: $("#Pid").val(), action:1 },
+                        data: { id: $("#Pid").val(), action: 1 },
                         async: false,
                         success: function (data) {
                             //debugger
@@ -142,6 +246,8 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                                 dropdownAutoWidth: true,
                                 width: 'auto'
                             });
+                            new PerfectScrollbar('#spaceTable');
+
                             $("#example-advanced").treetable({ expandable: true, initialState: "expanded" });
 
                             // Highlight selected row
@@ -176,9 +282,9 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                                     }
                                 });
                             });
-                            
 
-                            
+
+
                         },
                         error: function (data) {
 
@@ -187,7 +293,7 @@ var _taskStatusesService = abp.services.app.taskStatuses;
 
 
                 }
-                if (target == "#js_pill_border_icon-16") {
+                else if (target == "#js_pill_border_icon-16") {
                     _modalManager.setBusy(true);
 
                     $.ajax({
@@ -202,6 +308,8 @@ var _taskStatusesService = abp.services.app.taskStatuses;
 
                             $("#fileExplorer").html("");
                             $("#fileExplorer").html(data);
+                            new PerfectScrollbar('#fileExplorer');
+
                             KTFileManagerList.init();
 
 
@@ -215,7 +323,7 @@ var _taskStatusesService = abp.services.app.taskStatuses;
 
                 }
 
-                if (target == "#js_pill_border_icon-11") {
+                else if (target == "#js_pill_border_icon-11") {
 
                     $.ajax({
                         type: "POST",
@@ -228,14 +336,16 @@ var _taskStatusesService = abp.services.app.taskStatuses;
 
                             $("#spaceList").html("");
                             $("#spaceList").html(data);
+                            new PerfectScrollbar('#spaceList');
+
                             $("#type").select2({
                                 templateResult: formatState2,
                                 templateSelection: formatState2,
                                 dropdownAutoWidth: true,
                                 width: 'auto'
                             });
-                         
-                            
+
+
                             $('#nestable').nestable({
                                 onDragStart: function (l, e) {
                                     debugger
@@ -258,10 +368,10 @@ var _taskStatusesService = abp.services.app.taskStatuses;
 
                 }
 
-                if (target == "#js_pill_border_icon-12") {
+                else if (target == "#js_pill_border_icon-12") {
                     var Kdata,
-                     
-                    kanbanEl = document.querySelector('.nk-kanban');
+
+                        kanbanEl = document.querySelector('.nk-kanban');
                     _modalManager.setBusy(true);
 
                     $.ajax({
@@ -271,16 +381,16 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                         traditional: true,
                         async: false,
                         // contentType: "application/json; charset=utf-8",
-                        data: { Id: $("#Pid").val()},
+                        data: { Id: $("#Pid").val() },
                         success: function (data) {
                             _modalManager.setBusy(false);
                             $("#Board").html("")
                             debugger;
 
-                       
+
                             Kdata = JSON.parse(data.result);
 
-                        
+
 
                         },
                         error: function (data) {
@@ -289,9 +399,9 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                         },
                     });
                     debugger;
-                      var  kanbanWrapper = $('.nk-kanban');
-                       var addNewForm = $('.add-new-board');
-               //     addNewInput.toggle();
+                    var kanbanWrapper = $('.nk-kanban');
+                    var addNewForm = $('.add-new-board');
+                    //     addNewInput.toggle();
                     var kanban = new jKanban({
                         element: '.nk-kanban',
                         gutter: '15px',
@@ -393,18 +503,18 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                                 //    kanban.drake.cancel(true);
                                 //}
                                 //else {
-                                    _projectsService.update({
-                                        id: id,
-                                        status: targetId,
-                                        parentId: $("#Pid").val(),
-                                        type: 4,
-                                        icon: "fas fa-tasks"
-                                    }).done(function () {
-                                        abp.event.trigger('app.UpdateBoard');
-                                    }).always(function () {
-                                    });
+                                _projectsService.update({
+                                    id: id,
+                                    status: targetId,
+                                    parentId: $("#Pid").val(),
+                                    type: 4,
+                                    icon: "fas fa-tasks"
+                                }).done(function () {
+                                    abp.event.trigger('app.UpdateBoard');
+                                }).always(function () {
+                                });
 
-                           //     }
+                                //     }
                             }
 
                         },
@@ -435,9 +545,9 @@ var _taskStatusesService = abp.services.app.taskStatuses;
 
                             var color = titles[i].className.split('_');
                             var cls = titles[i].className.split(' ');
-                          //  alert($("." + titles[i].className))
-                           // console.log($("." + titles[i].className))
-                            $("." + cls[0] + "." + cls[1]).css("border-top-color", "#"+color[2]);
+                            //  alert($("." + titles[i].className))
+                            // console.log($("." + titles[i].className))
+                            $("." + cls[0] + "." + cls[1]).css("border-top-color", "#" + color[2]);
                         }
                     }
                     if (kanbanWrapper.length) {
@@ -446,17 +556,17 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                     }
 
                     //// Render add new inline with boards
-                    $('.kanban-container').append('<form class="add-new-board">'+
-                                   ' <label class="add-new-btn mb-2" for="add-new-board-input">'+
-                                      '  <i class="fal fa-plus align-middle"></i>' +
-                                       ' <span class="align-middle">Add new</span>' +
-                                  '  </label > ' +
-                                 '   <input type="text" class="form-control add-new-board-input mb-50" placeholder="Add Board Title" id="add-new-board-input" required style="display: none;" />' +
-                                  '  <div class="mb-1 add-new-board-input" style="display: none;">' +
-                                     '   <button class="btn btn-primary btn-sm me-75 add-new">Add</button>' +
+                    $('.kanban-container').append('<form class="add-new-board">' +
+                        ' <label class="add-new-btn mb-2" for="add-new-board-input">' +
+                        '  <i class="fal fa-plus align-middle"></i>' +
+                        ' <span class="align-middle">Add new</span>' +
+                        '  </label > ' +
+                        '   <input type="text" class="form-control add-new-board-input mb-50" placeholder="Add Board Title" id="add-new-board-input" required style="display: none;" />' +
+                        '  <div class="mb-1 add-new-board-input" style="display: none;">' +
+                        '   <button class="btn btn-primary btn-sm me-75 add-new">Add</button>' +
                         '  <button type="button" class="btn btn-outline-secondary btn-sm cancel-add-new">Cancel</button>' +
                         '  </div>' +
-                               '  </form>');
+                        '  </form>');
 
                     //// Change add item button to flat button
                     $.each($('.kanban-title-button'), function () {
@@ -470,7 +580,7 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                     //    $(this).attr('contenteditable', 'true');
                     //});
 
-                   
+
                     //// Deletes Board
                     $(document).on('click', '.delete-board', function () {
                         var id = $(this).closest('.kanban-board').data('id');
@@ -483,7 +593,7 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                         var id = $(this).closest('.kanban-item').data('eid');
                         kanban.removeElement(id);
                     });
-                
+
                     $(document).on('click', '.editboard', function (e) {
                         debugger
                         var name = $(this).data("name");
@@ -579,6 +689,29 @@ var _taskStatusesService = abp.services.app.taskStatuses;
 
 
                 }
+                else {
+
+                    google.charts.load('current', { packages: ["orgchart"] });
+                    google.charts.setOnLoadCallback(drawChart);
+
+                    const element = document.getElementById('chart_div')
+                    
+
+                    $("#chart_div").contentZoomSlider({
+                        toolContainer: ".zoom-tool-bar"
+                    });
+                    const zoomInButton = document.getElementById('zoom-in');
+                    const zoomOutButton = document.getElementById('zoom-out');
+                    const resetButton = document.getElementById('reset');
+                    const panzoom = Panzoom(element);
+                    const parent = element.parentElement
+                    // No function bind needed
+                    parent.addEventListener('wheel', panzoom.zoomWithWheel);
+                    zoomInButton.addEventListener('click', panzoom.zoomIn)
+                    zoomOutButton.addEventListener('click', panzoom.zoomOut)
+                    resetButton.addEventListener('click', panzoom.reset)
+
+                }
 
             });
 
@@ -586,17 +719,7 @@ var _taskStatusesService = abp.services.app.taskStatuses;
         };
        
 
-        $(document).on('keypress', '#submitreply', function (e) {
-            if (e.which === 13) {
-                e.preventDefault();
-                chat.sendAllMessage();
-            }
-        });
-        $(document).on('click', '#submitreply', function (e) {
-            e.preventDefault();
-            e.stopImmediatePropagation();
-            chat.sendAllMessage();
-        });
+     
         var _createOrEditModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/Projects/CreateOrEditModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Projects/_CreateOrEditModal.js',
@@ -1049,7 +1172,7 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                                     icon: 'fas fa-tasks',
                                     _disabled: node.parent == "#" ? true : false,
                                     action: function () {
-                                        workManagementTree.addUnit(node.id, 4);
+                                        workManagementTree.addUnit(node.id.includes("j") ? node.a_attr.id : node.id , 4);
                                     }
                                     //action: function (data) {
                                     //    debugger;
@@ -1074,7 +1197,8 @@ var _taskStatusesService = abp.services.app.taskStatuses;
 
                                     icon: 'fas fa-parking',
                                     action: function () {
-                                        workManagementTree.addUnit(node.id, 2);
+                                        debugger;
+                                        workManagementTree.addUnit(node.id.includes("j") ? node.a_attr.id : node.id, 2);
                                     }
 
                                 },
@@ -1085,7 +1209,7 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                                     _disabled: node.parent == "#" ? true : node.original.type == 3 ? true : false,
                                     icon: 'fas fa-caret-square-right',
                                     action: function () {
-                                        workManagementTree.addUnit(node.id, 5);
+                                        workManagementTree.addUnit(node.id.includes("j") ? node.a_attr.id : node.id, 5);
                                     }
                                     //action: function (data) {
                                     //    debugger
@@ -1115,7 +1239,7 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                                     "label": app.localize('Folder'),
                                     icon: 'fas fa-folder',
                                     action: function () {
-                                        workManagementTree.addUnit(node.id, 3);
+                                        workManagementTree.addUnit(node.id.includes("j") ? node.a_attr.id : node.id, 3);
                                     }
                                     //action: function (data) {
                                     //    debugger
@@ -1149,7 +1273,7 @@ var _taskStatusesService = abp.services.app.taskStatuses;
 
 
                                 _editModal.open({
-                                    id: node.id,
+                                    id: node.id.includes("j") ? node.a_attr.id : node.id,
 
                                 },
                                     function (updatedOu) {
@@ -1183,7 +1307,7 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                                     function (isConfirmed) {
                                         if (isConfirmed) {
                                             _projectsService.delete({
-                                                id: node.id
+                                                id: node.id.includes("j") ? node.a_attr.id : node.id
                                             }).done(function () {
                                                 abp.notify.success(app.localize('SuccessfullyDeleted'));
                                                 instance.delete_node(node);
@@ -1277,9 +1401,25 @@ var _taskStatusesService = abp.services.app.taskStatuses;
 
                 getTreeDataFromServer: function (callback) {
                     debugger;
-                    _projectsService.getProjects({ id: $("#Pid").val() }).done(function (result) {
+                    _projectsService.getProjects({ id: $("#Sid").val() }).done(function (result) {
                         if (result.items.length == 1) {
-                            var treeData = 0;
+                            treeData = _.map(result.items, function (item) {
+                                return {
+                                    id: item.id,
+                                    parent: item.parentId ? item.parentId : '#',
+                                    code: item.code,
+                                    type: item.type,
+                                    icon: item.parentId == null ? " " : item.type == 2 ? "fas fa-parking text-success" : item.type == 3 ? "fas fa-folder text-warning" : "fas fa-caret-square-right text-danger",
+                                    displayName: item.name,
+                                    text: workManagementTree.generateTextOnTree(item),
+                                    state: {
+                                        opened: true,
+                                        disabled: item.type == 1 ? true : false
+                                    },
+                                    li_attr: { icon: item.icon, title: item.name },
+                                };
+                            });
+
 
                         }
                         else {
@@ -1309,8 +1449,8 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                 init: function () {
                     debugger
                     workManagementTree.getTreeDataFromServer(function (treeData) {
-
-                        if (treeData == 0) {
+                        debugger;
+                        if (treeData.length == 1) {
                             //   workManagementTree.setUnitCount(0);
 
                             workManagementTree.$emptyInfo
@@ -1318,13 +1458,13 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                                     if (data.selected.length != 1) {
                                         workManagementTree.selectedOu.set(null);
                                     } else {
-                                        var selectedNode = data.instance.get_node(data.selected[0]);
+                                        var selectedNode = data.instance.get_node(data.selected[0] );
                                         workManagementTree.selectedOu.set(selectedNode);
                                     }
                                 })
                                 .jstree({
                                     'core': {
-                                        //  data: treeData,
+                                        // data: treeData,
                                         multiple: false,
                                         check_callback: function (operation, node, node_parent, node_position, more) {
                                             return true;
@@ -1607,22 +1747,22 @@ function actionComplete(args) {
             ganttRec.push(args.data); // Cell Editing
         if (args.updatedRecords && args.updatedRecords.length)
             ganttRec = ganttRec.concat(args.updatedRecords);
-     //   updateModifiedGanttRecords(ganttRec);
+           updateModifiedGanttRecords(ganttRec);
     }
     //Newly Added Record is obtained here , which can be updated to database
     else if (args.requestType == "save" && args.addedRecord) {
         var data = args.addedRecord.item;
         _modalManager.setBusy(true);
-        //_projectsService.UpdateGantt(
-        //    data
-        //).done(function (result) {
-        //    abp.notify.info(app.localize('SavedSuccessfully'));
-        //    _modalManager.setResult(result);
+        _projectsService.UpdateGantt(
+            data
+        ).done(function (result) {
+            abp.notify.info(app.localize('SavedSuccessfully'));
+            _modalManager.setResult(result);
 
-        //    _modalManager.close();
-        //}).always(function () {
-        //    _modalManager.setBusy(false);
-        //});
+            _modalManager.close();
+        }).always(function () {
+            _modalManager.setBusy(false);
+        });
        
 
         // args.updatedRecords will have the array of dependent hierarchy of modified
@@ -1744,7 +1884,7 @@ var KTFileManagerList = function () {
             "deferLoading": [57, 100],
             "scrollY": "700px",
             "scrollCollapse": true,
-            'pageLength': 10,
+            'pageLength': 5,
              bFilter: false,
             'ordering': false,
             'columns': [
@@ -1769,7 +1909,7 @@ var KTFileManagerList = function () {
             'order': [],
             serverSide: false,
             "deferLoading": [57, 100],
-            'pageLength': 10,
+            'pageLength': 5,
             "lengthChange": false,
             'ordering': false,
              bFilter: false,

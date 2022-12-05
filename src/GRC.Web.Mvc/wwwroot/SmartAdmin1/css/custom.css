@@ -13680,11 +13680,11 @@ color: #1a104d;
 .dd-empty, .dd-item, .dd-placeholder {
     display: block;
     position: relative;
-    margin: 0;
+    /* margin: 0; */
     padding: 0;
     min-height: 20px;
     font-size: 13px;
-    line-height: 20px
+    line-height: 20px;
 }
 
 .dd-handle {
@@ -13844,7 +13844,7 @@ color: #1a104d;
 .dd3-content {
     display: block;
     margin: 5px 0;
-    padding: 6px 10px 8px 40px;
+    padding: 6px 10px 2px 40px;
     font-size: 12px;
     color: #333;
     text-decoration: none;
@@ -13956,7 +13956,7 @@ color: #1a104d;
 
 
 /*.dd3-handle:before {
-    content: '≡';
+    content: 'â‰¡';
     display: block;
     position: absolute;
     left: 0;

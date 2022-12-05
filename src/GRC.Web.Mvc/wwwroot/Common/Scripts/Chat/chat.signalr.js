@@ -176,8 +176,8 @@
     }
 
     app.chat.sendMessage = function (messageData, callback) {
+        debugger
         if (chatHub.connection.connectionState !== signalR.HubConnectionState.Connected) {
-            debugger
             callback && callback();
             abp.notify.warn(app.localize('ChatIsNotConnectedWarning'));
             return;
@@ -194,8 +194,8 @@
     };
 
     app.chat.sendAllMessage = function (messageData, callback) {
+        debugger
         if (chatHub.connection.connectionState !== signalR.HubConnectionState.Connected) {
-            debugger
             callback && callback();
             abp.notify.warn(app.localize('ChatIsNotConnectedWarning'));
             return;

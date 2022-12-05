@@ -84,6 +84,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\GRC.Application.Shared\GRC.Application.Shared.csproj" />
     <ProjectReference Include="..\GRC.Core.Shared\GRC.Core.Shared.csproj" />
   </ItemGroup>
 

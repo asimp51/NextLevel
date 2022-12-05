@@ -10,10 +10,12 @@ namespace GRC.Common.Dtos
 		public string CommentFilter { get; set; }
 
 		public string LatitudeFilter { get; set; }
+		public int ModuleId { get; set; }
 
 		public string LongitudeFilter { get; set; }
 
 		public string CoordinatesFilter { get; set; }
+		public int? Id { get; set; }
 
 		public int? MaxReadStateFilter { get; set; }
 		public int? MinReadStateFilter { get; set; }

@@ -17,6 +17,7 @@ namespace GRC.WorkManagement
     {
         Task<PagedResultDto<GetProjectForViewDto>> GetAll(GetAllProjectsInput input);
         Task<PagedResultDto<GetProjectForViewDto>> GetAllShared(GetAllProjectsInput input);
+        Task<object> GetProjectTreeForView(int? id);
 
         Task<ListResultDto<ProjectDto>> GetProjects(EntityDto input);
         Task<ProjectDto> MoveProject(MoveProjectInput input);
@@ -28,7 +29,7 @@ namespace GRC.WorkManagement
         Task<List<UserListDto>> GetProjectUsers(int id);
         Task<GetProjectForViewDto> GetProjectForView(int id);
         Task<List<GetProjectForViewDto>> GetProjectChilds(int id, int action);
-        Task<List<GetProjectForViewDto>> GetProjectParent(int id);
+        Task<GetProjectForViewDto> GetProjectParent(int id);
         Task<IQueryable<GetProjectForViewDto>> GetBoard(GetAllProjectsInput input);
 
         Task<List<dynamic>> UserListWithDepartment(int? Id);

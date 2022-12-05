@@ -50,7 +50,7 @@ namespace GRC.Web.Chat.SignalR
             }
         }
 
-        public async Task SendMessageToAll(IReadOnlyList<IOnlineClient> clients, ApplicationComments message)
+        public async Task SendMessageToAll(IReadOnlyList<IOnlineClient> clients, GetApplicationCommentsForViewDto message)
         {
             foreach (var client in clients)
             {
@@ -61,7 +61,7 @@ namespace GRC.Web.Chat.SignalR
                 }
                 try
                 {
-                    await signalRClient.SendAsync("getAllChatMessage", _objectMapper.Map<ApplicationCommentsDto>(message));
+                    await signalRClient.SendAsync("getAllChatMessage", message);
                 }
                 catch(Exception ex)
                 {

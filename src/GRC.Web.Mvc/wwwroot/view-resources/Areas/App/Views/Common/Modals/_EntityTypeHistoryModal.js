@@ -49,6 +49,7 @@
                 serverSide: true,
                 processing: true,
                 lengthChange: false,
+                bFilter: false,
                 pageLength: _options.pageSize,
                 deferLoading: _options.loadOnStartup ? null : 0,
                 listAction: {

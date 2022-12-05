@@ -59,7 +59,6 @@
     <div class="preloader"></div>
     <!-- Preloader End -->
     <!-- header Start -->
-
     @await Component.InvokeAsync(typeof(HeaderViewComponent), new { currentPageName = ViewBag.CurrentPageName })
     <!-- header End -->
 
@@ -75,7 +74,6 @@
     <script src="~/novaly/js/jquery.v1.12.4.min.js" asp-append-version="true"></script>
     <script src="~/novaly/js/bootstrap.min.js" asp-append-version="true"></script>
     <script src="~/novaly/js/jquery-core-plugins.js" asp-append-version="true"></script>
-    <script src="~/novaly/js/main.js" asp-append-version="true"></script>
 
     <script type="text/javascript">
         abp.localization.defaultSourceName = '@LocalizationSourceName';
@@ -84,14 +82,15 @@
     </script>
 
     <!-- Dynamic scripts of ABP system (They are created on runtime and can not be bundled) -->
-    <script src="~/AbpScripts/GetScripts?_v=@AppTimes.StartupTime.Ticks" type="text/javascript"></script>
+    <script src="~/AbpScripts/GetScripts" type="text/javascript"></script>
+    <script src="~/novaly/js/main.js" asp-append-version="true"></script>
 
     @*<script src="~/view-resources/Views/_Bundles/frontend-metronic.min.js" asp-append-version="true"></script>*@
 
     <script type="text/javascript">
-        $(function () {
-            Layout.init();
-        });
+        //$(function () {
+        //    Layout.init();
+        //});
     </script>
 
     @await RenderSectionAsync("Scripts", false)

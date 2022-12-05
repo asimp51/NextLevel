@@ -3,8 +3,8 @@
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("ChangeLogs") + " : " + @L(Model.EntityTypeFullName) + "  (" + Model.EntityTypeDescription + ")"))
 
 <div class="modal-body">
-    <div class="row align-items-center">
-        <table class="entity-type-history-table table table-striped table-bordered  table-sm table-hover">
+    <div class="row">
+        <table class="entity-type-history-table table m-0 table-sm table-striped table-light table-bordered table-hover w-100 table-responsive-sm table-responsive-ms table-responsive-lg table-responsive-xl">
             <thead>
                 <tr>
                     <th></th>
