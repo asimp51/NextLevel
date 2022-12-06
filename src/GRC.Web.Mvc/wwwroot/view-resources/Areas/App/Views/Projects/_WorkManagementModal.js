@@ -1406,7 +1406,7 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                             treeData = _.map(result.items, function (item) {
                                 return {
                                     id: item.id,
-                                    parent: item.parentId ? item.parentId : '#',
+                                    parent: item.rowNo != 1 ? item.parentId : '#', //item.parentId ? item.parentId : '#',
                                     code: item.code,
                                     type: item.type,
                                     icon: item.parentId == null ? " " : item.type == 2 ? "fas fa-parking text-success" : item.type == 3 ? "fas fa-folder text-warning" : "fas fa-caret-square-right text-danger",
@@ -1426,7 +1426,7 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                             treeData = _.map(result.items, function (item) {
                                 return {
                                     id: item.id,
-                                    parent: item.parentId ? item.parentId : '#',
+                                    parent: item.rowNo != 1 ? item.parentId : '#', //item.parentId ? item.parentId : '#',
                                     code: item.code,
                                     type: item.type,
                                     icon: item.parentId == null ? " " : item.type == 2 ? "fas fa-parking text-success" : item.type == 3 ? "fas fa-folder text-warning" : "fas fa-caret-square-right text-danger",
@@ -1449,7 +1449,6 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                 init: function () {
                     debugger
                     workManagementTree.getTreeDataFromServer(function (treeData) {
-                        debugger;
                         if (treeData.length == 1) {
                             //   workManagementTree.setUnitCount(0);
 

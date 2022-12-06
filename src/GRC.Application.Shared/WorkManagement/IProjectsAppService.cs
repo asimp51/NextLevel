@@ -32,7 +32,7 @@ namespace GRC.WorkManagement
         Task<GetProjectForViewDto> GetProjectParent(int id);
         Task<IQueryable<GetProjectForViewDto>> GetBoard(GetAllProjectsInput input);
 
-        Task<List<dynamic>> UserListWithDepartment(int? Id);
+        Task<List<dynamic>> UserListWithDepartment(int? Id, int? type);
         Task<string[]> WorkingDays(int id);
         Task<GetProjectForEditOutput> GetProjectForEdit(EntityDto input);
 

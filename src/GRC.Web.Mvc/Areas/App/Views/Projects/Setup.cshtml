@@ -30,37 +30,22 @@
 
 
         <ul class="nav nav-tabs mt-3" role="tablist">
-            @*<li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#tab_direction-1" role="tab" aria-selected="true">@L("Status")</a></li>*@
             <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#tab_direction-2" role="tab" aria-selected="false">@L("Priority")</a></li>
+            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-1" role="tab" aria-selected="true">@L("HolidayCalender")</a></li>
+
         </ul>
         <div class="tab-content p-3">
-            <!--<div class="tab-pane fade active show" id="tab_direction-1" role="tabpanel">
-                <div id="panel-1" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
-
+            <div class="tab-pane fade" id="tab_direction-1" role="tabpanel">
+                <div id="panel-3" class="">
+                  
                     <div class="panel-container show">
                         <div class="panel-content">
-                          
-                            @if (IsGranted(AppPermissions.Pages_TaskStatuses_Create))
-                            {
-                                <button style="float:left" id="CreateNewTaskStatusButton" class="btn btn-sm btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewTaskStatus")</button>
-                            }
-                            <table id="TaskStatusesTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">
-                                <thead>
-                                    <tr>
-                                        <th>@L("Status")</th>
-                                        <th>@L("Color")</th>
-                                        <th>@L("Actions")</th>
-
-                                    </tr>
-                                </thead>
-                            </table>-->
-
-
-                            <!-- datatable end -->
-                        <!--</div>
+                            <div id="calendar"></div>
+                        </div>
                     </div>
                 </div>
-            </div>-->
+
+            </div>
             <div class="tab-pane fade active show" id="tab_direction-2" role="tabpanel">
                 <div id="panel-2" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
 

@@ -50,6 +50,9 @@ namespace GRC.WorkManagement.Dtos
         public string TaskType { get; set; }
         public List<GanttIndicators> Indicators { get; set; }
         public List<GanttSegment> Segments { get; set; }
-
+        public virtual List<ProjectAssigneeDto> ProjectAssignees { get; set; }
+        public virtual List<ProjectDependencyDto> ProjectDependencies { get; set; }
+        public virtual List<ProjectFileDto> ProjectFiles { get; set; }
+        public virtual List<ProjectTagDto> ProjectTags { get; set; }
     }
 }

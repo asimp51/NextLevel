@@ -667,27 +667,27 @@ namespace GRC.WorkManagement
         }
 
 
-        public async Task<List<dynamic>> UserListWithDepartment(int? Id)
+        public async Task<List<dynamic>> UserListWithDepartment(int? Id,int ?type)
         {
-			if(Id.HasValue)
-			{ 
-				var parameters1 = new SqlParameter[] {
-				new  SqlParameter("@Id", Id),
-				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
-			};
-				var projects = ObjectMapper.Map<List<ProjectDto>>(await _storeProcedureRepository.GetStoreProcedureService("GetSapceId", parameters1));
-			
-				var parameters = new SqlParameter[] {
-				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0),
-				new  SqlParameter("@ProjectId", projects.FirstOrDefault().Id)
-
-			};
-
-				return await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartmentForProject", parameters);
-			}
-			else
+            if ((Id.HasValue && type != 4 && type !=1) || (type == 5 || type == 3 ||type == 2))
             {
-				var parameters = new SqlParameter[] {
+                var parameters1 = new SqlParameter[] {
+                new  SqlParameter("@Id", Id),
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
+                var projects = ObjectMapper.Map<List<ProjectDto>>(await _storeProcedureRepository.GetStoreProcedureService("GetSapceId", parameters1));
+
+                var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0),
+                new  SqlParameter("@ProjectId", projects.FirstOrDefault().Id)
+
+            };
+
+                return await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartmentForProject", parameters);
+            }
+            else
+            {
+                var parameters = new SqlParameter[] {
 				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
 			};
 				return await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters);
@@ -819,22 +819,42 @@ namespace GRC.WorkManagement
             //    project.Duration = input.Enddate.Value.Subtract(input.Startdate.Value).Days;
             //}
             var Id = await _projectRepository.InsertAndGetIdAsync(project);
-			
-            
-            if (input.AssigneesId != null)
+
+			if (project.AccessType == 1 && project.Type == 1)
+			{
+				if (input.AssigneesId != null)
+				{
+					foreach (var itm in input.AssigneesId)
+					{
+						ProjectAssignee Reviewer = new ProjectAssignee();
+						Reviewer.ProjectId = Id;
+						Reviewer.UserId = itm;
+						if (AbpSession.TenantId != null)
+						{
+							Reviewer.TenantId = (int?)AbpSession.TenantId;
+						}
+						await _projectAssigneeRepository.InsertAsync(Reviewer);
+					}
+				}
+			}
+            else
             {
-                foreach (var itm in input.AssigneesId)
-                {
-                    ProjectAssignee Reviewer = new ProjectAssignee();
-                    Reviewer.ProjectId = Id;
-                    Reviewer.UserId = itm;
-                    if (AbpSession.TenantId != null)
-                    {
-                        Reviewer.TenantId = (int?)AbpSession.TenantId;
-                    }
-                    await _projectAssigneeRepository.InsertAsync(Reviewer);
-                }
-            }
+				if (input.AssigneesId != null)
+				{
+					foreach (var itm in input.AssigneesId)
+					{
+						ProjectAssignee Reviewer = new ProjectAssignee();
+						Reviewer.ProjectId = Id;
+						Reviewer.UserId = itm;
+						if (AbpSession.TenantId != null)
+						{
+							Reviewer.TenantId = (int?)AbpSession.TenantId;
+						}
+						await _projectAssigneeRepository.InsertAsync(Reviewer);
+					}
+				}
+
+			}
 			if (input.WorkingDays != null && input.Type==2)
 			{
 				foreach (var itm in input.WorkingDays)

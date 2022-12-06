@@ -73,8 +73,11 @@ namespace GRC.Web.Areas.App.Controllers
 				if (id.HasValue)
 				{
 					getProjectForEditOutput = await _projectsAppService.GetProjectForEdit(new EntityDto { Id = (int)id });
-                var ParentType = await _projectsAppService.GetProjectForEdit(new EntityDto { Id = (int)getProjectForEditOutput.Project.ParentId });
-                ViewBag.ParentType = ParentType.Project.Type;
+                //if (getProjectForEditOutput.Project.ParentId != null)
+                //{
+                //    var ParentType = await _projectsAppService.GetProjectForEdit(new EntityDto { Id = (int)getProjectForEditOutput.Project.ParentId });
+                //    ViewBag.ParentType = ParentType.Project.Type;
+                //}
             }
 				else
 				{
@@ -86,8 +89,11 @@ namespace GRC.Web.Areas.App.Controllers
 					getProjectForEditOutput.Project.Enddate = DateTime.Now;
 					getProjectForEditOutput.Project.Type = type;
 					getProjectForEditOutput.Project.ParentId = ParentId;
-                var ParentType = await _projectsAppService.GetProjectForEdit(new EntityDto { Id = (int)ParentId });
-                ViewBag.ParentType = ParentType.Project.Type;
+                //if (ParentId != null)
+                //{
+                //    var ParentType = await _projectsAppService.GetProjectForEdit(new EntityDto { Id = (int)ParentId });
+                //    ViewBag.ParentType = ParentType.Project.Type;
+                //}
             }
 				
 
@@ -96,8 +102,8 @@ namespace GRC.Web.Areas.App.Controllers
 			var viewModel = new CreateOrEditProjectModalViewModel()
 				{
 					Project = getProjectForEditOutput.Project,
-                    ProjectUserList = await _projectsAppService.UserListWithDepartment(id),
-				    SelectedAssigneesId = ParentId==null ?  await _projectsAppService.GetSelectedUser(id) : await _projectsAppService.GetSelectedUser(ParentId),
+                    ProjectUserList = await _projectsAppService.UserListWithDepartment(id.HasValue ? id : ParentId,id.HasValue ? getProjectForEditOutput.Project.Type : type),
+				    SelectedAssigneesId =   await _projectsAppService.GetSelectedUser(id),//ParentId==null ? : await _projectsAppService.GetSelectedUser(ParentId),
                     Statuses =  await _projectsAppService.GetStatuses(getProjectForEditOutput.Project.ParentId),
                     Priorities = await _projectsAppService.GetPriorities(),
 
@@ -130,7 +136,7 @@ namespace GRC.Web.Areas.App.Controllers
 			{
 				Project = getProjectForEditOutput.Project,
                 WorkingDays=getProjectForEditOutput.WorkingDays,
-				ProjectUserList = await _projectsAppService.UserListWithDepartment(id),
+				ProjectUserList = await _projectsAppService.UserListWithDepartment(id, getProjectForEditOutput.Project.Type),
                 Assignees= await _projectsAppService.GetProjectUsers(id.Value)
 
             };
@@ -172,7 +178,7 @@ namespace GRC.Web.Areas.App.Controllers
 
         public async Task<PartialViewResult> GanttView(int id, int type)
         {
-            var ProjectUserList = await _projectsAppService.UserListWithDepartment(null); //await _projectsAppService.UserListWithDepartment();
+            var ProjectUserList = await _projectsAppService.UserListWithDepartment(id, type); //await _projectsAppService.UserListWithDepartment();
             List<GanttResources> GanttResourcesCollection = new List<GanttResources>();
             List<GanttData> GanttDataCollection = new List<GanttData>();
             GetProjectForViewDto projectParent = new GetProjectForViewDto();

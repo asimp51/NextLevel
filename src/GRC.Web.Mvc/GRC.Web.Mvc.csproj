@@ -329,6 +329,7 @@
     <Content Include="Areas\App\Views\Common\Modals\_EntityTypeHistoryModal.cshtml" />
     <Content Include="Areas\App\Views\Common\Modals\_InactivityControllerNotifyModal.cshtml" />
     <Content Include="Areas\App\Views\Common\Modals\_LookupModal.cshtml" />
+    <Content Include="Areas\App\Views\Common\Modals\_ModalFooterWithSave.cshtml" />
     <Content Include="Areas\App\Views\Common\Modals\_ModalFooterWithClose.cshtml" />
     <Content Include="Areas\App\Views\Common\Modals\_ModalFooterWithNotifyAndEdit.cshtml" />
     <Content Include="Areas\App\Views\Common\Modals\_ModalFooterWithNotifyAndEnd.cshtml" />
