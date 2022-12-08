@@ -39,6 +39,12 @@ namespace GRC.WorkManagement
         Task<ProjectDto> CreateOrEdit(CreateOrEditProjectDto input);
         Task UpdateGantt(CreateOrEditProjectDto input);
 
+        Task<dynamic> WMByStatusChart(int id);
+
+        Task<dynamic> WMCountChart(int id);
+        Task<dynamic> WMUserByStatusChart(int id);
+
+
         Task<ProjectDto> Update(CreateOrEditProjectDto input);
 
         Task<long[]> GetSelectedUser(int? id);

@@ -322,6 +322,27 @@ var _taskStatusesService = abp.services.app.taskStatuses;
 
 
                 }
+                else if (target == "#js_pill_border_icon-17") {
+                    abp.ui.setBusy();
+
+                    $.ajax({
+                        url: abp.appPath + "App/Projects/GetStatsVC",
+                        type: 'POST',
+                        datatype: 'html',
+                        data: { Id: $("#Pid").val() },
+                        success: function (data) {
+                            abp.ui.clearBusy();
+
+                            $("#AnalyticsData").html("");
+                            $("#AnalyticsData").html(data);
+
+
+                        }
+
+                    });
+
+
+                }
 
                 else if (target == "#js_pill_border_icon-11") {
 

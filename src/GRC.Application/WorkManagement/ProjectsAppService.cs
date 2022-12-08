@@ -936,6 +936,46 @@ namespace GRC.WorkManagement
 			await _projectRepository.DeleteAsync(input.Id);
 		}
 
+		public async Task<dynamic> WMUserByStatusChart(int id)
+		{
+			var parameters = new SqlParameter[] {
+				new  SqlParameter("@Id", id),
+				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+			};
+
+			var data = await _storeProcedureRepository.GetStoreProcedureService("DMCategoryByDepartmentChart", parameters);
+
+			return data;
+
+		}
+
+		public async Task<dynamic> WMByStatusChart(int id)
+		{
+			var parameters = new SqlParameter[] {
+				new  SqlParameter("@Id", id),
+				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+			};
+
+			var data = await _storeProcedureRepository.GetStoreProcedureService("WMBByStatus", parameters);
+
+			return data;
+
+		}
+
+		public async Task<dynamic> WMCountChart(int id)
+		{
+			var parameters = new SqlParameter[] {
+				new  SqlParameter("@Id", id),
+				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+			};
+
+			var data = await _storeProcedureRepository.GetStoreProcedureService("WMBByStatus", parameters);
+
+			return data;
+
+		}
+
+
 		public async Task UpdateGantt(CreateOrEditProjectDto input)
         {
 			if(input.Id!=null)

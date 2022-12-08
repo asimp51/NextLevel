@@ -255,6 +255,12 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
         [HttpPost]
+        public async Task<ViewComponentResult> GetStatsVC(int id)
+        {
+
+            return ViewComponent("ProjectStats", new { Id = id });
+        }
+        [HttpPost]
         public async Task<ActionResult> AddFile(IFormCollection form)
         {
             var Id = Convert.ToInt32(form["Id"]);
