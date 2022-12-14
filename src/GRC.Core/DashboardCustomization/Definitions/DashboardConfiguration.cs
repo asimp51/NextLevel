@@ -328,47 +328,47 @@ namespace GRC.DashboardCustomization.Definitions
 
             #region HostWidgets
 
-            //var hostWidgetsDefaultPermission = new List<string>
-            //{
-            //    AppPermissions.Pages_Administration_Host_Dashboard
-            //};
+            var hostWidgetsDefaultPermission = new List<string>
+            {
+                AppPermissions.Pages_Administration_Host_Dashboard
+            };
 
-            //var incomeStatistics = new WidgetDefinition(
-            //    GRCDashboardCustomizationConsts.Widgets.Host.IncomeStatistics,
-            //    "WidgetIncomeStatistics",
-            //    side: MultiTenancySides.Host,
-            //    permissions: hostWidgetsDefaultPermission);
+            var incomeStatistics = new WidgetDefinition(
+                GRCDashboardCustomizationConsts.Widgets.Host.IncomeStatistics,
+                "WidgetIncomeStatistics",
+                side: MultiTenancySides.Host,
+                permissions: hostWidgetsDefaultPermission);
 
-            //var hostTopStats = new WidgetDefinition(
-            //    GRCDashboardCustomizationConsts.Widgets.Host.TopStats,
-            //    "WidgetTopStats",
-            //    side: MultiTenancySides.Host,
-            //    permissions: hostWidgetsDefaultPermission);
+            var hostTopStats = new WidgetDefinition(
+                GRCDashboardCustomizationConsts.Widgets.Host.TopStats,
+                "WidgetTopStats",
+                side: MultiTenancySides.Host,
+                permissions: hostWidgetsDefaultPermission);
 
-            //var editionStatistics = new WidgetDefinition(
-            //    GRCDashboardCustomizationConsts.Widgets.Host.EditionStatistics,
-            //    "WidgetEditionStatistics",
-            //    side: MultiTenancySides.Host,
-            //    permissions: hostWidgetsDefaultPermission);
+            var editionStatistics = new WidgetDefinition(
+                GRCDashboardCustomizationConsts.Widgets.Host.EditionStatistics,
+                "WidgetEditionStatistics",
+                side: MultiTenancySides.Host,
+                permissions: hostWidgetsDefaultPermission);
 
-            //var subscriptionExpiringTenants = new WidgetDefinition(
-            //    GRCDashboardCustomizationConsts.Widgets.Host.SubscriptionExpiringTenants,
-            //    "WidgetSubscriptionExpiringTenants",
-            //    side: MultiTenancySides.Host,
-            //    permissions: hostWidgetsDefaultPermission);
+            var subscriptionExpiringTenants = new WidgetDefinition(
+                GRCDashboardCustomizationConsts.Widgets.Host.SubscriptionExpiringTenants,
+                "WidgetSubscriptionExpiringTenants",
+                side: MultiTenancySides.Host,
+                permissions: hostWidgetsDefaultPermission);
 
-            //var recentTenants = new WidgetDefinition(
-            //    GRCDashboardCustomizationConsts.Widgets.Host.RecentTenants,
-            //    "WidgetRecentTenants",
-            //    side: MultiTenancySides.Host,
-            //    usedWidgetFilters: new List<string>() { dateRangeFilter.Id },
-            //    permissions: hostWidgetsDefaultPermission);
+            var recentTenants = new WidgetDefinition(
+                GRCDashboardCustomizationConsts.Widgets.Host.RecentTenants,
+                "WidgetRecentTenants",
+                side: MultiTenancySides.Host,
+                usedWidgetFilters: new List<string>() { dateRangeFilter.Id },
+                permissions: hostWidgetsDefaultPermission);
 
-            //WidgetDefinitions.Add(incomeStatistics);
-            //WidgetDefinitions.Add(hostTopStats);
-            //WidgetDefinitions.Add(editionStatistics);
-            //WidgetDefinitions.Add(subscriptionExpiringTenants);
-            //WidgetDefinitions.Add(recentTenants);
+            WidgetDefinitions.Add(incomeStatistics);
+            WidgetDefinitions.Add(hostTopStats);
+            WidgetDefinitions.Add(editionStatistics);
+            WidgetDefinitions.Add(subscriptionExpiringTenants);
+            WidgetDefinitions.Add(recentTenants);
 
             // Add your host side widgets here
 
@@ -413,18 +413,18 @@ namespace GRC.DashboardCustomization.Definitions
 
             DashboardDefinitions.Add(defaultTenantDashboard);
 
-            //var defaultHostDashboard = new DashboardDefinition(
-            //    GRCDashboardCustomizationConsts.DashboardNames.DefaultHostDashboard,
-            //    new List<string>
-            //    {
-            //        incomeStatistics.Id,
-            //        hostTopStats.Id,
-            //        editionStatistics.Id,
-            //        subscriptionExpiringTenants.Id,
-            //        recentTenants.Id,
-            //    });
+            var defaultHostDashboard = new DashboardDefinition(
+                GRCDashboardCustomizationConsts.DashboardNames.DefaultHostDashboard,
+                new List<string>
+                {
+                    incomeStatistics.Id,
+                    hostTopStats.Id,
+                    editionStatistics.Id,
+                    subscriptionExpiringTenants.Id,
+                    recentTenants.Id,
+                });
 
-            //DashboardDefinitions.Add(defaultHostDashboard);
+            DashboardDefinitions.Add(defaultHostDashboard);
 
             // Add your dashboard definiton here
 

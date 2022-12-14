@@ -31,6 +31,7 @@ namespace GRC.RiskManagement
 		 private readonly IRepository<Risk> _riskRepository;
 		private readonly IRepository<RiskActivity> _riskActivityRepository;
 		private readonly IStoreProcedureRepository _storeProcedureRepository;
+		private readonly IRepository<RiskMatrix> _riskMatrixRepository;
 
 		private readonly IRisksExcelExporter _risksExcelExporter;
 		 private readonly IRepository<OrganizationUnit,long> _lookup_organizationUnitRepository;
@@ -38,7 +39,7 @@ namespace GRC.RiskManagement
 		private readonly IRepository<IssueCategory, int> _lookup_issueCategoryRepository;
 		private readonly IRepository<User, long> _lookup_userRepository;
 
-		public RisksAppService(IRepository<User, long> lookup_userRepository,IRepository<IssueCategory, int> lookup_issueCategoryRepository,IRepository<IssueType, int> lookup_issueTypeRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<RiskActivity> riskActivityRepository,IRepository<Risk> riskRepository, IRisksExcelExporter risksExcelExporter , IRepository<OrganizationUnit, long> lookup_organizationUnitRepository) 
+		public RisksAppService(IRepository<RiskMatrix> riskMatrixRepository,IRepository<User, long> lookup_userRepository,IRepository<IssueCategory, int> lookup_issueCategoryRepository,IRepository<IssueType, int> lookup_issueTypeRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<RiskActivity> riskActivityRepository,IRepository<Risk> riskRepository, IRisksExcelExporter risksExcelExporter , IRepository<OrganizationUnit, long> lookup_organizationUnitRepository) 
 		  {
 			_riskRepository = riskRepository;
 			_lookup_userRepository = lookup_userRepository;
@@ -48,6 +49,7 @@ namespace GRC.RiskManagement
 			_lookup_issueTypeRepository = lookup_issueTypeRepository;
 			_lookup_issueCategoryRepository = lookup_issueCategoryRepository;
 			_storeProcedureRepository = storeProcedureRepository;
+			_riskMatrixRepository = riskMatrixRepository;
 		  }
 
 		 public async Task<PagedResultDto<GetRiskForViewDto>> GetAll(GetAllRisksInput input)
@@ -80,6 +82,9 @@ namespace GRC.RiskManagement
 						join o2 in _lookup_userRepository.GetAll() on o.ApprovalId equals o2.Id into j2
 						from s2 in j2.DefaultIfEmpty()
 
+						join o3 in _riskMatrixRepository.GetAll() on o.RiskMatrixToolId equals o3.Id into j3
+						from s3 in j3.DefaultIfEmpty()
+
 						select new GetRiskForViewDto() {
 							Risk = new RiskDto
 							{
@@ -97,7 +102,7 @@ namespace GRC.RiskManagement
 								
 							},
 							UserName = s2 == null || s2.FullName == null ? "" : s2.FullName.ToString(),
-
+							ToolName=s3==null || s3.Name==null ?"" :s3.Name.ToString(),
 							OrganizationUnitDisplayName = s1 == null || s1.DisplayName == null ? "" : s1.DisplayName.ToString()
 						};
 
@@ -287,8 +292,12 @@ namespace GRC.RiskManagement
 					    .ThenInclude(e => e.RiskHazards).ThenInclude(e => e.RiskControls).Include(e => e.RiskActivities)
 						.ThenInclude(e => e.RiskHazards).ThenInclude(e => e.RiskHazardResponsibilties).ThenInclude(e => e.UserFk)
 						.Where(e => e.Id== Id).ToListAsync();
+			string toolname = (from a in filteredRiskActivities
+									 join o3 in _riskMatrixRepository.GetAll() on a.RiskMatrixToolId equals o3.Id into j3
+									 from s3 in j3.DefaultIfEmpty() 
+									 select s3.Name).FirstOrDefault();
 
-			var output = new GetRiskForViewDto { Risks = ObjectMapper.Map<List<RiskDto>>(filteredRiskActivities) };
+			var output = new GetRiskForViewDto { Risks = ObjectMapper.Map<List<RiskDto>>(filteredRiskActivities),ToolName= toolname };
 			return output;
 		}
 

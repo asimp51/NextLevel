@@ -53,6 +53,7 @@
 
             $('input[name=usernameOrEmailAddress]').val(userInfo.userName);
             $('#userName').text(userInfo.userName);
+            $('#userName1').text(userInfo.userName);
 
             $('#tenantName').text(userInfo.tenant ? userInfo.tenant : "Host");
 

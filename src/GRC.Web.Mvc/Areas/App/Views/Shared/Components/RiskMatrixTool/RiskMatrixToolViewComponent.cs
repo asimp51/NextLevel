@@ -48,6 +48,8 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskMatrixTool
         {
             ViewBag.MatrixId = id;
             ViewBag.IsHeatMap = IsHeatMap;
+            ViewBag.IsTool = IsTool;
+
             ViewBag.data = null;
             ViewBag.data1 = null;
 

@@ -13,6 +13,7 @@ using Abp.Extensions;
 using Microsoft.EntityFrameworkCore;
 using GRC.Authorization.Roles;
 using GRC.Authorization.Users;
+using System.Collections.Generic;
 
 namespace GRC.Organizations
 {
@@ -46,22 +47,26 @@ namespace GRC.Organizations
         {
             var organizationUnits = await _organizationUnitRepository.GetAllListAsync();
             //this section need to fixed
-            var organizationUnitMemberCounts = await _userRepository.GetAll()
-                .GroupBy(x => x.OrganizationUnitId)
-                .Select(groupedUsers => new
-                {
-                    organizationUnitId = groupedUsers.Key,
-                    count = groupedUsers.Count()
-                }).ToDictionaryAsync(x => x.organizationUnitId, y => y.count);
+            Dictionary<long?, int> organizationUnitMemberCounts = new Dictionary<long?, int>();
+            Dictionary<long, int> organizationUnitRoleCounts = new Dictionary<long, int>();
+            if (organizationUnits.Count() != 0)
+            {
+                organizationUnitMemberCounts = await _userRepository.GetAll()
+                    .GroupBy(x => x.OrganizationUnitId)
+                    .Select(groupedUsers => new
+                    {
+                        organizationUnitId = groupedUsers.Key,
+                        count = groupedUsers.Count()
+                    }).ToDictionaryAsync(x => x.organizationUnitId, y => y.count);
 
-            var organizationUnitRoleCounts = await _organizationUnitRoleRepository.GetAll()
-                .GroupBy(x => x.OrganizationUnitId)
-                .Select(groupedRoles => new
-                {
-                    organizationUnitId = groupedRoles.Key,
-                    count = groupedRoles.Count()
-                }).ToDictionaryAsync(x => x.organizationUnitId, y => y.count);
-
+                organizationUnitRoleCounts = await _organizationUnitRoleRepository.GetAll()
+                   .GroupBy(x => x.OrganizationUnitId)
+                   .Select(groupedRoles => new
+                   {
+                       organizationUnitId = groupedRoles.Key,
+                       count = groupedRoles.Count()
+                   }).ToDictionaryAsync(x => x.organizationUnitId, y => y.count);
+            }
             return new ListResultDto<OrganizationUnitDto>(
                 organizationUnits.Select(ou =>
                 {

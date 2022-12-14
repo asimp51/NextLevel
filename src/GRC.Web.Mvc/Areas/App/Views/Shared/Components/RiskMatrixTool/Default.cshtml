@@ -11,10 +11,11 @@
 @{
     int? MatrixId = ViewBag.MatrixId;
     bool IsHeatMap = ViewBag.IsHeatMap;
+    bool IsTool = ViewBag.IsTool;
 
 }
 <input type="hidden" id="MatrixId" value="@MatrixId" />
-@if (!Model.IsTool)
+@if (!Model.IsTool && !IsHeatMap)
 {
     <table id="MG" class="table m-0 table-bordered table-sm">
         <tr>
@@ -81,122 +82,216 @@
         }
     </table>
 
-            }
-            else if (IsHeatMap)
-            {
-                @using GRC.RiskManagement.Dtos;
-                IEnumerable<dynamic> data= ViewBag.data;
-                IEnumerable<dynamic> data1 = ViewBag.data1;
+}
+else if (IsHeatMap && !IsTool)
+{
+    @using GRC.RiskManagement.Dtos;
+    IEnumerable<dynamic> data = ViewBag.data;
+    IEnumerable<dynamic> data1 = ViewBag.data1;
 
-                string RiskCode = ViewBag.RiskCode;
+    string RiskCode = ViewBag.RiskCode;
+
+
+        <div class="panel-hdr mt-2">
+            <h2>
+                <div class="">
+
+                    <h6><span class="btn btn-xs btn-dark">@L("InherentRisk")</span></h6>
+                    <h6> <span class="btn btn-xs btn-outline-default">@L("ResidualRisk")</span></h6>
+
+                </div>
+            </h2>
+        </div>
+
+
+
+        <div id="controlTree">
+            <table id="MG" class="table m-0 table-bordered table-sm">
+                <tr>
+                    <td rowspan="2" style="vertical-align: middle; font-size: large;" align="center">Likelihood</td>
+                    <td colspan="5" style="text-align: center; font-size: large;">Consequences</td>
+                </tr>
+                <tr class="CNL">
+                    @{
+                        int j = 0;
+                    }
+                    @foreach (var it in Model.ConsequencesList)
+                    {
+                        <input type="hidden" id="CTId@(j)" value="@it.Id" />
+
+                        <input type="hidden" id="CTName@(j)" value="@it.Name" />
+                        <input type="hidden" id="CTDesc@(j)" value="@it.Description" />
+
+                        <td class="rmcclass" id="@(j)" style="font-size: medium;"><a id="C@(j)" class="btn  btn-md btn-block waves-effect waves-themed" href="#">@it.Name</a></td>
+                        j++;
+                    }
+                </tr>
+                @{
+                    int i = 0;
+                    int l = 0;
+                }
+                @foreach (var it in Model.LikelihoodList)
+                {
+                    int[] FIR = { 10, 16, 20, 23, 25 };
+                    int[] SR = { 7, 12, 17, 21, 24 };
+                    int[] TR = { 5, 6, 13, 18, 22 };
+                    int[] FOR = { 2, 4, 9, 14, 19 };
+                    int[] FFR = { 1, 3, 8, 11, 15 };
+                    //int[] R = { 10, 16, 20, 23, 25, 7, 12, 17, 21, 24, 5, 6, 13, 18, 22, 2, 4, 9, 14, 19, 1, 3, 8, 11, 15 };
+                    int[] R = { 9, 16, 20, 23, 25, 7, 13, 18, 21, 24, 4, 11, 15, 19, 22, 2, 6, 12, 14, 17, 1, 3, 5, 8, 10 };
+
+                    <tr class="LHL">
+                        <input type="hidden" id="LHTId@(l)" value="@it.Id" />
+                        <input type="hidden" id="LHTName@(l)" value="@it.Name" />
+                        <input type="hidden" id="LHTDesc@(l)" value="@it.Description" />
+
+                        <td class="rmlclass" id="@(l)"><a id="L@(l)" class="btn btn-md btn-block waves-effect waves-themed" href="#">@it.Name</a></td>
+                        @foreach (var itm in Model.LegendKeyList)
+                        {
+                            int k = itm.Min.Value;
+                            for (; k <= itm.Max; k++)
+                            {
+                                if (k == R[i] && itm.IsActive == true)
+                                {
+                                    int? cnt = data.ToList().Where(c => c.BaseMatrixScore == R[i]).Select(k => k.count).FirstOrDefault();
+                                    int? cnt1 = data1.ToList().Where(c => c.ResidualMatrixScore == R[i]).Select(k => k.count).FirstOrDefault();
+
+                                    <td class="lknclass" id="M@(R[i])" style="background-color:@itm.Color"><button id="LK@(itm.Id)" data-Id="@itm.Id" data-name="@itm.Name" data-color="@itm.Color" data-value="@R[i]" class="btn btn-md btn-block waves-effect waves-themed" href="#"><span class="badge badge-dark" style="font-size:inherit">@cnt</span><span class="badge badge-light" style="font-size:inherit">@cnt1</span> </button></td>
+                                    if (i < 24)
+                                    {
+                                        i++;
+
+                                    }
+                                }
+
+                            }
+                        }
+
+
+                    </tr>
+                    l++;
+
+                }
+            </table>
+        </div>
+
+}
+
+else if (IsHeatMap)
+{
+    @using GRC.RiskManagement.Dtos;
+    IEnumerable<dynamic> data = ViewBag.data;
+    IEnumerable<dynamic> data1 = ViewBag.data1;
+
+    string RiskCode = ViewBag.RiskCode;
 
     @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel((RiskCode)))
 
-<div class="modal-body">
-    <div class="panel-hdr">
-        <h2>
-            <div class="">
+    <div class="modal-body">
+        <div class="panel-hdr">
+            <h2>
+                <div class="">
 
-                <h6><span class="btn btn-xs btn-dark">@L("InherentRisk")</span></h6>
-                <h6> <span class="btn btn-xs btn-outline-default">@L("ResidualRisk")</span></h6>
+                    <h6><span class="btn btn-xs btn-dark">@L("InherentRisk")</span></h6>
+                    <h6> <span class="btn btn-xs btn-outline-default">@L("ResidualRisk")</span></h6>
 
+                </div>
+            </h2>
+            <div class="panel-toolbar">
+
+                <button id="download" class="btn btn-icon btn-md btn-outline-dark mr-1 shadow-0 waves-effect waves-themed">
+                    <i class="fal fa-download"></i>
+                </button>
+                <button id="print" class="btn btn-icon btn-md btn-outline-dark mr-1 shadow-0 waves-effect waves-themed">
+                    <i class="fal fa-print"></i>
+                </button>
             </div>
-        </h2>
-        <div class="panel-toolbar">
-
-            <button id="download" class="btn btn-icon btn-md btn-outline-dark mr-1 shadow-0 waves-effect waves-themed">
-                <i class="fal fa-download"></i>
-            </button>
-            <button id="print" class="btn btn-icon btn-md btn-outline-dark mr-1 shadow-0 waves-effect waves-themed">
-                <i class="fal fa-print"></i>
-            </button>
         </div>
-    </div>
 
-    
 
-    <div id="controlTree">
-        <table id="MG" class="table m-0 table-bordered table-sm">
-            <tr>
-                <td rowspan="2" style="vertical-align: middle; font-size: large;" align="center">Likelihood</td>
-                <td colspan="5" style="text-align: center; font-size: large;">Consequences</td>
-            </tr>
-            <tr class="CNL">
-                @{
-                    int j = 0;
-                }
-                @foreach (var it in Model.ConsequencesList)
-                {
-                <input type="hidden" id="CTId@(j)" value="@it.Id" />
 
-                <input type="hidden" id="CTName@(j)" value="@it.Name" />
-                <input type="hidden" id="CTDesc@(j)" value="@it.Description" />
-
-                <td class="rmcclass" id="@(j)" style="font-size: medium;"><a id="C@(j)" class="btn  btn-md btn-block waves-effect waves-themed" href="#">@it.Name</a></td>
-                    j++;
-                }
-            </tr>
-            @{
-                int i = 0;
-                int l = 0;
-            }
-            @foreach (var it in Model.LikelihoodList)
-            {
-                int[] FIR = { 10, 16, 20, 23, 25 };
-                int[] SR = { 7, 12, 17, 21, 24 };
-                int[] TR = { 5, 6, 13, 18, 22 };
-                int[] FOR = { 2, 4, 9, 14, 19 };
-                int[] FFR = { 1, 3, 8, 11, 15 };
-                //int[] R = { 10, 16, 20, 23, 25, 7, 12, 17, 21, 24, 5, 6, 13, 18, 22, 2, 4, 9, 14, 19, 1, 3, 8, 11, 15 };
-                int[] R = { 9, 16, 20, 23, 25, 7, 13, 18, 21, 24, 4, 11, 15, 19, 22, 2, 6, 12, 14, 17, 1, 3, 5, 8, 10 };
-
-            <tr class="LHL">
-                <input type="hidden" id="LHTId@(l)" value="@it.Id" />
-                <input type="hidden" id="LHTName@(l)" value="@it.Name" />
-                <input type="hidden" id="LHTDesc@(l)" value="@it.Description" />
-
-                <td class="rmlclass" id="@(l)"><a id="L@(l)" class="btn btn-md btn-block waves-effect waves-themed" href="#">@it.Name</a></td>
-                @foreach (var itm in Model.LegendKeyList)
-                    {
-                        int k = itm.Min.Value;
-                        for (; k <= itm.Max; k++)
-                        {
-                            if (k == R[i] && itm.IsActive == true)
-                            {
-                                int? cnt = data.ToList().Where(c => c.BaseMatrixScore == R[i]).Select(k => k.count).FirstOrDefault();
-                                int? cnt1 = data1.ToList().Where(c => c.ResidualMatrixScore == R[i]).Select(k => k.count).FirstOrDefault();
-
-                <td class="lknclass" id="M@(R[i])" style="background-color:@itm.Color"><button id="LK@(itm.Id)" data-Id="@itm.Id" data-name="@itm.Name" data-color="@itm.Color" data-value="@R[i]" class="btn btn-md btn-block waves-effect waves-themed" href="#"><span class="badge badge-dark" style="font-size:inherit">@cnt</span><span class="badge badge-light" style="font-size:inherit">@cnt1</span> </button></td>
-                                if (i < 24)
-                                {
-                                    i++;
-
-                                }
-                            }
-
-                        }
+        <div id="controlTree">
+            <table id="MG" class="table m-0 table-bordered table-sm">
+                <tr>
+                    <td rowspan="2" style="vertical-align: middle; font-size: large;" align="center">Likelihood</td>
+                    <td colspan="5" style="text-align: center; font-size: large;">Consequences</td>
+                </tr>
+                <tr class="CNL">
+                    @{
+                        int j = 0;
                     }
+                    @foreach (var it in Model.ConsequencesList)
+                    {
+                        <input type="hidden" id="CTId@(j)" value="@it.Id" />
+
+                        <input type="hidden" id="CTName@(j)" value="@it.Name" />
+                        <input type="hidden" id="CTDesc@(j)" value="@it.Description" />
+
+                        <td class="rmcclass" id="@(j)" style="font-size: medium;"><a id="C@(j)" class="btn  btn-md btn-block waves-effect waves-themed" href="#">@it.Name</a></td>
+                        j++;
+                    }
+                </tr>
+                @{
+                    int i = 0;
+                    int l = 0;
+                }
+                @foreach (var it in Model.LikelihoodList)
+                {
+                    int[] FIR = { 10, 16, 20, 23, 25 };
+                    int[] SR = { 7, 12, 17, 21, 24 };
+                    int[] TR = { 5, 6, 13, 18, 22 };
+                    int[] FOR = { 2, 4, 9, 14, 19 };
+                    int[] FFR = { 1, 3, 8, 11, 15 };
+                    //int[] R = { 10, 16, 20, 23, 25, 7, 12, 17, 21, 24, 5, 6, 13, 18, 22, 2, 4, 9, 14, 19, 1, 3, 8, 11, 15 };
+                    int[] R = { 9, 16, 20, 23, 25, 7, 13, 18, 21, 24, 4, 11, 15, 19, 22, 2, 6, 12, 14, 17, 1, 3, 5, 8, 10 };
+
+                    <tr class="LHL">
+                        <input type="hidden" id="LHTId@(l)" value="@it.Id" />
+                        <input type="hidden" id="LHTName@(l)" value="@it.Name" />
+                        <input type="hidden" id="LHTDesc@(l)" value="@it.Description" />
+
+                        <td class="rmlclass" id="@(l)"><a id="L@(l)" class="btn btn-md btn-block waves-effect waves-themed" href="#">@it.Name</a></td>
+                        @foreach (var itm in Model.LegendKeyList)
+                        {
+                            int k = itm.Min.Value;
+                            for (; k <= itm.Max; k++)
+                            {
+                                if (k == R[i] && itm.IsActive == true)
+                                {
+                                    int? cnt = data.ToList().Where(c => c.BaseMatrixScore == R[i]).Select(k => k.count).FirstOrDefault();
+                                    int? cnt1 = data1.ToList().Where(c => c.ResidualMatrixScore == R[i]).Select(k => k.count).FirstOrDefault();
+
+                                    <td class="lknclass" id="M@(R[i])" style="background-color:@itm.Color"><button id="LK@(itm.Id)" data-Id="@itm.Id" data-name="@itm.Name" data-color="@itm.Color" data-value="@R[i]" class="btn btn-md btn-block waves-effect waves-themed" href="#"><span class="badge badge-dark" style="font-size:inherit">@cnt</span><span class="badge badge-light" style="font-size:inherit">@cnt1</span> </button></td>
+                                    if (i < 24)
+                                    {
+                                        i++;
+
+                                    }
+                                }
+
+                            }
+                        }
 
 
-            </tr>
-                l++;
+                    </tr>
+                    l++;
 
-            }
-        </table>
-    </div>
-    <script>
-        $('#download').click(function () {
-            html2canvas(document.querySelector("#controlTree")).then(canvas => {
-                var base64 = canvas.toDataURL('image/png');
-                var a = document.createElement('a');
-                // toDataURL defaults to png, so we need to request a jpeg, then convert for file download.
-                a.href = canvas.toDataURL("image/png").replace("image/png", "image/octet-stream");
-                a.download = 'Correlation.jpg';
-                a.click();
+                }
+            </table>
+        </div>
+        <script>
+            $('#download').click(function () {
+                html2canvas(document.querySelector("#controlTree")).then(canvas => {
+                    var base64 = canvas.toDataURL('image/png');
+                    var a = document.createElement('a');
+                    // toDataURL defaults to png, so we need to request a jpeg, then convert for file download.
+                    a.href = canvas.toDataURL("image/png").replace("image/png", "image/octet-stream");
+                    a.download = 'Correlation.jpg';
+                    a.click();
+                });
             });
-        });
-    </script>
-</div>
+        </script>
+    </div>
 
     @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
 }
@@ -288,7 +383,7 @@ else
                     {
                         if (k == R[i] && itm.IsActive == true)
                         {
-                                <td class="lknclass" id="LK@(itm.Id)" data-name="@itm.Name" data-color="@itm.Color" data-value="@R[i]" style="background-color:@itm.Color">@R[i]</td>
+                            <td class="lknclass" id="LK@(itm.Id)" data-name="@itm.Name" data-color="@itm.Color" data-value="@R[i]" style="background-color:@itm.Color">@R[i]</td>
                             if (i < 24)
                             {
                                 i++;

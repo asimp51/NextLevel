@@ -168,7 +168,8 @@ namespace GRC.Web.Areas.App.Controllers
             var model = new RiskViewModel()
             {
                 Risks = Report.Risks,
-                LoginInformations= await _sessionCache.GetCurrentLoginInformationsAsync()
+                LoginInformations= await _sessionCache.GetCurrentLoginInformationsAsync(),
+                ToolName=Report.ToolName
             };
             
             return PartialView("_Report", model);

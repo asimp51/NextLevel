@@ -9,6 +9,7 @@ namespace GRC.RiskManagement.Dtos
 		public string OrganizationUnitDisplayName { get; set;}
         public RiskActivityDto RiskActivity { get; set; }
         public string UserName { get; set; }
+        public string ToolName { get; set; }
 
         public List<RiskDto> Risks { get; set; }
 

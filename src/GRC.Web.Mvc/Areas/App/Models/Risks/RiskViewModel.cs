@@ -7,6 +7,8 @@ namespace GRC.Web.Areas.App.Models.Risks
     public class RiskViewModel : GetRiskForViewDto
     {
         public List<RiskDto> Risks { get; set; }
+        public string ToolName { get; set; }
+
         public GetCurrentLoginInformationsOutput LoginInformations { get; set; }
 
         public string GetLogoUrl(string appPath, string logoSkin)

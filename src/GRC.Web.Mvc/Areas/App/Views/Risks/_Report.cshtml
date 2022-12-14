@@ -11,21 +11,21 @@
 }
 
     @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(""))
-    <div class="modal-body">
+<div class="modal-body">
         <div>
             <table>
                 <tr>
-                    <td><img src="~/Images/Picture1.jpg" style="width: 756px;"/></td>
+                    <td><img src="~/Images/Picture1.jpg" style="width: 756px;" /></td>
                 </tr>
                 <tr style="background-color: lightgrey; font-size: medium;">
                     <td><p>This document contains confidential information about the organization’s operations and controls. Neither this document, nor the information contained herein may be reproduced or disclosed to any unauthorized party without the consent of the management</p></td>
                 </tr>
-                <tr style="background-color: royalblue;" >
+                <tr style="background-color: royalblue;">
                     <td>
-                        <p style="font-size: xxx-large;font-weight: bold;">
+                        <p style="font-size: xxx-large;font-weight: bold;color:white">
                             RISK REPORT
 
-                        </p><br /><h1>@(Model.Risks[0].RiskType==1 ?"Operational Risk" : Model.Risks[0].RiskType == 2 ?"Demartmental Risk" :"Enterprise Risk")- @Model.Risks[0].RiskCode</h1>
+                        </p><h1 style="color:white">@(Model.Risks[0].RiskType==1 ?"Operational Risk" : Model.Risks[0].RiskType == 2 ?"Demartmental Risk" :"Enterprise Risk")- @Model.Risks[0].RiskCode</h1>
                     </td>
                 </tr>
 
@@ -37,15 +37,15 @@
                         <h2 class="keep-print-font fw-500 mb-0 text-primary flex-1 position-relative">
                             @Model.LoginInformations.Tenant.Name
                             @*<small class="text-muted mb-0 fs-xs">
-                                227 Cobblestone Road 30000 Bedrock, Cobblestone County
-                            </small>*@
+                            227 Cobblestone Road 30000 Bedrock, Cobblestone County
+                        </small>*@
                             <img id="barcode" alt="" class="position-absolute pos-top pos-right height-3 mt-1 hidden-md-down" src="@Model.GetLogoUrl(ApplicationPath,"")">
                         </h2>
                     </div>
                     <h3 class="fw-300 display-4 fw-500 color-primary-600 keep-print-font pt-4 l-h-n m-0">
                         Risk Report Summary
                     </h3>
-                    
+
                 </div>
             </div>
             <div class="row">
@@ -56,7 +56,7 @@
                             <tbody>
                                 <tr>
                                     <td>
-                                        <strong>Title:</strong>                                    
+                                        <strong>Title:</strong>
                                     </td>
                                     <td>
                                         @Model.Risks[0].Title
@@ -84,7 +84,7 @@
                                         <strong>Risk Matrix Tool:</strong>
                                     </td>
                                     <td>
-                                        USD
+                                        @Model.ToolName
                                     </td>
                                 </tr>
                                 <tr>
@@ -92,7 +92,7 @@
                                         <strong>Next Review Date</strong>
                                     </td>
                                     <td>
-                                        @Model.Risks[0].NextRiskDate
+                                        @Model.Risks[0].NextRiskDate.Value.ToString("MMMM dd, yyyy")
                                     </td>
                                 </tr>
                             </tbody>
@@ -103,18 +103,18 @@
             <div class="row">
                 <div class="col-sm-6">
                     <div class="table-responsive">
-                        <table class="table mt-5">
+                        <table class="table-sm mt-5">
                             <tbody>
                                 <tr>
                                     <td class="text-center fw-700">
-                                            <div class="p-3 bg-primary-300 rounded overflow-hidden position-relative text-white mb-g">
-                                                <div class="">
-                                                    <h3 class="display-4 d-block l-h-n m-0 fw-500">
-                                                        @Model.Risks[0].RiskActivities.Count
-                                                        <small class="m-0 l-h-n">@L("TotalActivities")</small>
-                                                    </h3>
-                                                </div>
+                                        <div class="p-3 bg-primary-300 rounded overflow-hidden position-relative text-white mb-g">
+                                            <div class="">
+                                                <h3 class="display-4 d-block l-h-n m-0 fw-500">
+                                                    @Model.Risks[0].RiskActivities.Count
+                                                    <small class="m-0 l-h-n">@L("TotalActivities")</small>
+                                                </h3>
                                             </div>
+                                        </div>
                                     </td>
                                     <td class="text-center fw-700">
                                         <div class="p-3 bg-primary-300 rounded overflow-hidden position-relative text-white mb-g">
@@ -127,81 +127,281 @@
                                         </div>
                                     </td>
                                 </tr>
-                               
+
                             </tbody>
                         </table>
                     </div>
                 </div>
             </div>
             <div class="row">
-                <div class="col-sm-4 ml-sm-auto">
-                    <table class="table table-clean">
+                <div class="col-sm-12 ml-sm-auto">
+                    <table class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 table-responsive-sm table-responsive-ms table-responsive-lg table-responsive-xl">
+                        <thead>
+                            <tr>
+                                <th></th>
+                                <th>@L("BaseRisk")</th>
+                                <th>@L("ResidualRisk")</th>
+
+                            </tr>
+                        </thead>
                         <tbody>
-                            <tr>
-                                <td class="text-left">
-                                    <strong>Subtotal</strong>
-                                </td>
-                                <td class="text-right">$8,497.00</td>
-                            </tr>
-                            <tr>
-                                <td class="text-left">
-                                    <strong>Discount (20%)</strong>
-                                </td>
-                                <td class="text-right">$1,699.40</td>
-                            </tr>
-                            <tr>
-                                <td class="text-left">
-                                    <strong>VAT (10%)</strong>
-                                </td>
-                                <td class="text-right">$679.76</td>
-                            </tr>
-                            <tr class="table-scale-border-top border-left-0 border-right-0 border-bottom-0">
-                                <td class="text-left keep-print-font">
-                                    <h4 class="m-0 fw-700 h2 keep-print-font color-primary-700">Total</h4>
-                                </td>
-                                <td class="text-right keep-print-font">
-                                    <h4 class="m-0 fw-700 h2 keep-print-font">$7,477.36</h4>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td class="text-left">
-                                    <strong>Paid</strong>
-                                </td>
-                                <td class="text-right">
-                                    <strong>$0</strong>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td class="text-left keep-print-font">
-                                    <h4 class="m-0 fw-700 h2 keep-print-font color-primary-700">Amount Due</h4>
-                                </td>
-                                <td class="text-right keep-print-font">
-                                    <h4 class="m-0 fw-700 h2 keep-print-font text-danger">$7,477.36</h4>
-                                </td>
-                            </tr>
+                            @foreach (var itm in Model.Risks[0].RiskActivities)
+                            {
+                                foreach (var itm1 in itm.RiskHazards)
+                                {
+                                    @if (itm1.BaseRiskRatingName != null)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <div class="col-6 col-xl-3 d-sm-flex align-items-center">
+                                                    <div class="p-2 mr-3  rounded" style="background-color:@(itm1.ResidualRiskRatingColor)">
+                                                        <span class="peity-bar" data-peity="{&quot;fill&quot;: [&quot;#fff&quot;], &quot;width&quot;: 27, &quot;height&quot;: 27 }" style="display: none;">5,3,1,7,9</span><svg class="peity" height="27" width="27"><rect data-value="5" fill="#fff" x="0.54" y="12" width="4.32" height="15"></rect><rect data-value="3" fill="#fff" x="5.94" y="18" width="4.319999999999999" height="9"></rect><rect data-value="1" fill="#fff" x="11.34" y="24" width="4.32" height="3"></rect><rect data-value="7" fill="#fff" x="16.740000000000002" y="6" width="4.319999999999997" height="21"></rect><rect data-value="9" fill="#fff" x="22.139999999999997" y="0" width="4.320000000000004" height="27"></rect></svg>
+                                                    </div>
+                                                    <div>
+                                                        <label class="fs-sm mb-0" style="white-space: nowrap;">  @itm1.ResidualRiskRatingName</label>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                @itm1.BaseMatrixScore
+
+                                            </td>
+                                            <td>
+                                                @itm1.ResidualMatrixScore
+
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            }
+
                         </tbody>
                     </table>
                 </div>
             </div>
+            <div class="row mt-3">
+                <div class="col-md-12">
+
+                    @await Component.InvokeAsync(typeof(RiskAnalyticsViewComponent), new { RiskId = Model.Risks[0].Id })
+
+                </div>
+            </div>
+            @*<div class="row mt-3">
+                <div class="col-md-12">
+                    @await Component.InvokeAsync(typeof(RiskMatrixToolViewComponent), new { id = Model.Risks[0].RiskMatrixToolId })
+
+
+                </div>
+            </div>*@
             <div class="row">
                 <div class="col-sm-12">
-                    <h4 class="py-5 text-primary">
-                        Fred, thank you very much. We really appreciate your business.
-                        <br>
-                        Please send payments before the due date.
-                    </h4>
-                    <p class="mt-2 text-muted mb-0">
-                        Payment details: ACC:123006705 IBAN:US100000060345 SWIFT:BOA447
-                    </p>
+                    @await Component.InvokeAsync(typeof(RiskMatrixToolViewComponent), new { id = Model.Risks[0].RiskMatrixToolId, RiskId = Model.Risks[0].Id, IsHeatMap = true, IsReset = true, IsTool = false })
+
+                </div>
+            </div>
+            <div class="row mt-3">
+                <div class="col-md-12">
+                    @*<table class="table m-0 table-sm table-striped table-light table-bordered  w-100 table-responsive-sm table-responsive-ms table-responsive-lg table-responsive-xl" style="height: 42px;">
+            <tbody>
+                <tr>
+                    <td style="width: 114px;">
+                        <p><strong>FINANCIAL RISK</strong></p>
+                        <p><strong>&nbsp;</strong></p>
+                        <p><strong>&nbsp;</strong></p>
+                    </td>
+
+                    <td style="width: 314px;"></td>
+                    <td style="width: 114px;">
+                        <p><strong>FINANCIAL RISK</strong></p>
+                        <p><strong>&nbsp;</strong></p>
+                        <p><strong>&nbsp;</strong></p>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        <p><strong>RISK ID: 213567-01</strong></p>
+        <p><strong>&nbsp;</strong></p>
+        <p><strong>&nbsp;</strong></p>
+        <p><strong>&nbsp;</strong></p>
+        <p>&nbsp;</p>*@
+
+                    @foreach (var itm in Model.Risks[0].RiskActivities)
+                    {
+
+                        @foreach (var itm1 in itm.RiskHazards)
+                        {
+                    <div class="mt-4">
+                        <table class="table m-0 table-sm table-striped  table-bordered  w-100 table-responsive-sm table-responsive-ms table-responsive-lg table-responsive-xl">
+                            <tbody>
+                                <tr>
+                                    <td width="156">
+                                        <p><strong>Activity</strong></p>
+                                    </td>
+                                    <td colspan="4" width="468">
+                                        <p>@itm.Activity</p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td width="156">
+                                        <p><strong>Risk</strong></p>
+                                        <p>(Child Risk ID)</p>
+                                        <p>&nbsp;</p>
+                                    </td>
+                                    <td colspan="4" width="468">
+                                        <p><strong>@itm1.Description </strong></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td width="156">
+                                        <p><strong>Risk Context / Reasonable Worst-Case Scenario</strong></p>
+                                    </td>
+                                    <td colspan="4" width="468">
+                                        <p>@itm1.ExistingControls</p>
+                                        <p>&nbsp;</p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td width="156">
+                                        <p><strong>Existing Controls Effectiveness</strong></p>
+                                    </td>
+                                    <td colspan="4" width="468">
+                                        <table class="table m-0 table-sm table-striped  table-bordered  w-100 table-responsive-sm table-responsive-ms table-responsive-lg table-responsive-xl">
+                                            @foreach (var itm2 in itm1.RiskControls)
+                                            {
+                                                <tr>
+                                                    <td>@itm2.Description</td>
+                                                    <td>
+                                                        <div class="d-flex flex-wrap js-update-hdr-color radiobx">
+
+                                                            <div class="col-md-2 custom-control custom-radio radio radiobtn cl1">
+                                                                <input type="radio" id="customRadio1@(itm2.Id)" name="controlLimit" value="3" data-Id="@itm2.Id" class="custom-control-input ctrl" @Html.Raw(itm2.ControlLimit == 3 ? "checked=\"checked\"" : "")>
+                                                                <label class="custom-control-label" for="customRadio1@(itm2.Id)"></label>
+                                                            </div>
+
+                                                            <div class="col-md-2 custom-control custom-radio radio radiobtn cl2">
+                                                                <input type="radio" id="customRadio2@(itm2.Id)" name="controlLimit" value="2" data-Id="@itm2.Id" class="custom-control-input ctrl" @Html.Raw(itm2.ControlLimit == 2 ? "checked=\"checked\"" : "")>
+                                                                <label class="custom-control-label" for="customRadio2@(itm2.Id)"></label>
+                                                            </div>
+
+                                                            <div class="col-md-2 custom-control custom-radio radio radiobtn cl3">
+                                                                <input type="radio" id="customRadio3@(itm2.Id)" name="controlLimit" value="1" data-Id="@itm2.Id" class="custom-control-input ctrl" @Html.Raw(itm2.ControlLimit == 1 ? "checked=\"checked\"" : "")>
+                                                                <label class="custom-control-label" for="customRadio3@(itm2.Id)"></label>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </table>
+
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td width="156">
+                                        <p><strong>Base Risk Rating </strong></p>
+                                    </td>
+                                    <td width="204">
+                                        <div class="col-6 col-xl-3 d-sm-flex align-items-center">
+                                            <div class="p-2 mr-3  rounded" style="background-color:@(itm1.BaseRiskRatingColor)">
+                                                <span class="peity-bar" data-peity="{&quot;fill&quot;: [&quot;#fff&quot;], &quot;width&quot;: 27, &quot;height&quot;: 27 }" style="display: none;">5,3,1,7,9</span><svg class="peity" height="27" width="27"><rect data-value="5" fill="#fff" x="0.54" y="12" width="4.32" height="15"></rect><rect data-value="3" fill="#fff" x="5.94" y="18" width="4.319999999999999" height="9"></rect><rect data-value="1" fill="#fff" x="11.34" y="24" width="4.32" height="3"></rect><rect data-value="7" fill="#fff" x="16.740000000000002" y="6" width="4.319999999999997" height="21"></rect><rect data-value="9" fill="#fff" x="22.139999999999997" y="0" width="4.320000000000004" height="27"></rect></svg>
+                                            </div>
+                                            <div>
+                                                <label class="fs-sm mb-0" style="white-space: nowrap;">  @itm1.BaseRiskRatingName</label>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td width="126">
+                                        <p><strong>Is the Base Risk Acceptable?</strong></p>
+                                    </td>
+                                    <td colspan="2" width="137">
+                                        <p>
+                                            @(itm1.IsBaseRiskAcceptable == 1 ?"Yes" :"No")
+                                        </p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td width="156">
+                                        <p><strong>Risk Mitigation Plan</strong></p>
+
+                                    </td>
+                                    <td colspan="4" width="468">
+                                        <table class="table m-0 table-sm table-striped  table-bordered  w-100 table-responsive-sm table-responsive-ms table-responsive-lg table-responsive-xl">
+                                            @foreach (var itm3 in itm1.RiskMitigations)
+                                            {
+                                                <tr>
+                                                    <td>@(itm3.ControlId==1 ? "Elimination" : itm3.ControlId == 2 ? "Substitution" : itm3.ControlId == 3 ? "Engineering/ Maint. Controls" : itm3.ControlId == 4 ? "Administrative Controls" : itm3.ControlId == 5 ? "PPE's" : "Risk Sharing")</td>
+                                                    <td>
+                                                        @itm3.Description
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </table>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td width="156">
+                                        <p><strong>Residual Risk Rating </strong></p>
+                                    </td>
+                                    <td width="204">
+                                        <div class="col-6 col-xl-3 d-sm-flex align-items-center">
+                                            <div class="p-2 mr-3  rounded" style="background-color:@(itm1.ResidualRiskRatingColor)">
+                                                <span class="peity-bar" data-peity="{&quot;fill&quot;: [&quot;#fff&quot;], &quot;width&quot;: 27, &quot;height&quot;: 27 }" style="display: none;">5,3,1,7,9</span><svg class="peity" height="27" width="27"><rect data-value="5" fill="#fff" x="0.54" y="12" width="4.32" height="15"></rect><rect data-value="3" fill="#fff" x="5.94" y="18" width="4.319999999999999" height="9"></rect><rect data-value="1" fill="#fff" x="11.34" y="24" width="4.32" height="3"></rect><rect data-value="7" fill="#fff" x="16.740000000000002" y="6" width="4.319999999999997" height="21"></rect><rect data-value="9" fill="#fff" x="22.139999999999997" y="0" width="4.320000000000004" height="27"></rect></svg>
+                                            </div>
+                                            <div>
+                                                <label class="fs-sm mb-0" style="white-space: nowrap;">  @itm1.ResidualRiskRatingName</label>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td colspan="2" width="133">
+                                        <p><strong>Is the Residual Risk Acceptable?</strong></p>
+                                    </td>
+                                    <td width="131">
+                                        <p>
+                                            @(itm1.IsResidualRiskAcceptable == 1 ?"Yes" :"No")
+                                        </p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td width="156">
+                                        <p><strong>Contingency Plan</strong></p>
+                                    </td>
+                                    <td colspan="4" width="468">
+                                        <p>&nbsp;</p>
+                                        <p>Not applicable</p>
+                                        <p>&nbsp;</p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td width="156">
+                                        <p><strong>Last Reviewed On</strong></p>
+                                    </td>
+                                    <td colspan="4" width="468">
+                                        <p>December 23, 2021</p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td width="156">
+                                        <p><strong>Next Review Date</strong></p>
+                                    </td>
+                                    <td colspan="4" width="468">
+                                        <p>December 23, 2022</p>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                                }
+
+
+                    }
                 </div>
             </div>
         </div>
-  
-      
 
-    @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
+
+
+        @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
+
 </div>
-
 
 @section Scripts
 {
@@ -227,3 +427,7 @@
         });
     </script>
 }
+
+
+
+

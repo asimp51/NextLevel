@@ -40,6 +40,7 @@ using System.Net;
 
 using GRC.Status;
 using System.Collections;
+using AspNetCore.Reporting;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -1290,6 +1291,18 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("_ByDocTypeCount");
         }
 
+        [HttpPost]
+        public async Task<ActionResult> Print()
+        {
+            string mime = "";
+            int ext = 1;
+            var path = _env.ContentRootPath + "\\wwwroot\\Reports\\RiskReport.rdlc";
+            Dictionary<string,string> parameters = new Dictionary<string, string>();
+            parameters.Add("asd", "Risk");
+            LocalReport report = new LocalReport(path);
+           var resutl= report.Execute(RenderType.Pdf, ext, parameters, mime);
+            return File(resutl.MainStream,"application/pdf");
+        }
 
         [HttpPost]
         public async Task<ActionResult> DMCategoryByDepartmentChart()

@@ -165,6 +165,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Content Remove="wwwroot\Reports\RiskReport.rdlc" />
     <Content Remove="wwwroot\swagger\ui\index.html" />
   </ItemGroup>
 
@@ -1281,6 +1282,7 @@
     <None Include="wwwroot\assets\js\pages\widgetsc3e8.js" />
     <None Include="wwwroot\assets\js\scripts.bundlec3e8.js" />
     <None Include="wwwroot\Plugins\.gitkeep" />
+    <None Include="wwwroot\Reports\RiskReport.rdlc" />
     <None Update="Dockerfile">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
@@ -1307,7 +1309,6 @@
     <PackageReference Include="ClosedXML" Version="0.95.4" />
     <PackageReference Include="ExcelDataReader" Version="3.6.0" />
     <PackageReference Include="ExcelDataReader.DataSet" Version="3.6.0" />
-    <PackageReference Include="FreeSpire.Office" Version="4.3.1" />
     <PackageReference Include="Ical.Net" Version="4.2.0" />
     <PackageReference Include="Json.Net" Version="1.0.33" />
     <PackageReference Include="MariGold.OpenXHTML" Version="2.7.0" />
@@ -1322,6 +1323,7 @@
     <PackageReference Include="OpenXmlPowerTools-NetStandard" Version="4.4.21" />
     <PackageReference Include="PeachPied.WordPress.AspNetCore" Version="5.9.0-preview15" />
     <PackageReference Include="PowerfulExtensions" Version="1.0.5" />
+    <PackageReference Include="QuestPDF" Version="2022.11.0" />
     <PackageReference Include="Syncfusion.Compression.Net.Core" Version="19.4.0.38" />
     <PackageReference Include="Syncfusion.DocIO.Net.Core" Version="19.4.0.38" />
     <PackageReference Include="Syncfusion.DocIORenderer.Net.Core" Version="19.4.0.38" />
@@ -1334,6 +1336,7 @@
     <PackageReference Include="Syncfusion.Presentation.Net.Core" Version="19.4.0.38" />
     <PackageReference Include="Syncfusion.XlsIO.Net.Core" Version="19.4.0.38" />
     <PackageReference Include="Syncfusion.XlsIORenderer.Net.Core" Version="19.4.0.38" />
+    <PackageReference Include="System.CodeDom" Version="5.0.0" />
     <PackageReference Include="System.Data.OleDb" Version="5.0.0" />
     <PackageReference Include="WebEssentials.AspNetCore.PWA" Version="1.0.65" />
   </ItemGroup>
