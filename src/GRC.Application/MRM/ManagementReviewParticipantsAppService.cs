@@ -114,7 +114,7 @@ namespace GRC.MRM
 		 [AbpAuthorize(AppPermissions.Pages_ManagementReviewParticipants_Delete)]
          public async Task Delete(EntityDto input)
          {
-            await _managementReviewParticipantRepository.DeleteAsync(input.Id);
+            await _managementReviewParticipantRepository.DeleteAsync(c=>c.ManagementReviewId==input.Id);
          } 
 
 		public async Task<FileDto> GetManagementReviewParticipantsToExcel(GetAllManagementReviewParticipantsForExcelInput input)

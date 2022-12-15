@@ -59,8 +59,9 @@ namespace GRC.MRM
                                 MeetingAgenda = o.MeetingAgenda,
                                 Id = o.Id
 							},
-                         	LTMeetingTypeMeetingTypeName = o.LTMeetingTypeFk.MeetingTypeName 
-						};
+                         	LTMeetingTypeMeetingTypeName = o.LTMeetingTypeFk.MeetingTypeName ,
+							 MeetingTypeId=o.LTMeetingTypeFk.Id
+						 };
 
             var totalCount = await filteredMeetingAgendas.CountAsync();
 

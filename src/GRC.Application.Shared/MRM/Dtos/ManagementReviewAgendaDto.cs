@@ -4,7 +4,7 @@ using Abp.Application.Services.Dto;
 
 namespace GRC.MRM.Dtos
 {
-    public class ManagementReviewAgendaDto : EntityDto
+    public class ManagementReviewAgendaDto : AuditedEntityDto
     {
 		public int ManagementReviewId { get; set; }
 

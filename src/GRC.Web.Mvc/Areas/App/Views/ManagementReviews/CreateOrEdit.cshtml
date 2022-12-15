@@ -107,30 +107,17 @@
                             </div>
                         </div>
                         <div class="form-row">
-                            <div class="col-md-3 mb-3">
-                                <label class="form-label" for="ManagementReview_StartTime">@L("StartDateTime")<span class="text-danger">*</span></label>
-                                <div class="input-group">
-                                    <div class="input-group-prepend">
-                                        <span class="input-group-text fs-sm">
-                                            <i class="fal fa-calendar"></i>
-                                        </span>
-                                    </div>
-                                    <input class="form-control form-control-sm m-input date-picker" id="ManagementReview_StartTime" required type="text" name="startTimeS" value=@(Model.IsEditMode ? Model.ManagementReview.StartTime.ToString("dd'/'MM'/'yyyy HH:mm") : "")>
+                            <div class="col-md-6 mb-3">
+                                <div class="form-group">
+                                    <label for="Project_Startdate">@L("Date")*</label>
+                                    <input class="form-control m-input date-picker" id="Project_Date" type="text" required name="date" value="@(Model.ManagementReview.StartTime.ToString("dd'/'MM'/'yyyy HH:mm a")) - @(Model.ManagementReview.EndTime.ToString("dd'/'MM'/'yyyy HH:mm a"))" />
+                                    <input id="ManagementReview_StartTime" type="hidden" name="startTimeS" value=@(Model.ManagementReview.StartTime.ToString("dd'/'MM'/'yyyy HH:mm a"))>
+                                    <input id="ManagementReview_EndTime" type="hidden" name="endTimeS" value=@(Model.ManagementReview.EndTime.ToString("dd'/'MM'/'yyyy HH:mm a"))>
+
 
                                 </div>
+                                @*<input id="Project_Duration" class="form-control" type="hidden" name="duration" readonly value="@(Model.IsEditMode ?(int?)Model.ManagementReview.Duration : 1)" />*@
 
-                            </div>
-                            <div class="col-md-3 mb-3">
-                                <label class="form-label" for="ManagementReview_StartTime">@L("EndDateTime")<span class="text-danger">*</span></label>
-                                <div class="input-group">
-                                    <div class="input-group-prepend">
-                                        <span class="input-group-text fs-sm">
-                                            <i class="fal fa-calendar"></i>
-                                        </span>
-                                    </div>
-                                    <input class="form-control form-control-sm m-input date-picker" id="ManagementReview_EndTime" required type="text" name="endTimeS" value=@(Model.IsEditMode ? Model.ManagementReview.EndTime.ToString("dd'/'MM'/'yyyy HH:mm") : "")>
-
-                                </div>
 
                             </div>
                         </div>
@@ -162,43 +149,10 @@
                                 {
                                     <label class="form-label" for="ManagementReview_MeetingLocation">@L("Participants")</label>
 
-                                    <select id="Participant" placeholder="Select Attendees" class="select2" multiple>
-                                        @foreach (var flag in Model.Participant)
-                                        {
-                                            if (Model.MemberedAttendee != null)
-                                            {
-                                                if (Model.MemberedAttendee != null && Model.MemberedAttendee.Contains(flag.Id))
-                                                {
-                                                    <option value="@flag.Id" selected="selected" title="@flag.ProfilePictureId">
-                                                        @*<span>
-                                                                <img height="50" width="50" src="@Url.Action("GetProfilePictureByUser", "Profile", new { userId = @flag.Id })" alt="me" class="online" />
-                                                            </span>*@
-                                                        @flag.FullName
-                                                    </option>
-                                                }
-                                                else
-                                                {
-                                                    if (Model.MemberedParticipant != null && Model.MemberedParticipant.Contains(flag.Id))
-                                                    {
-                                                        <option value="@flag.Id" title="@flag.ProfilePictureId">
-                                                            @*<span>
-                                                                    <img height="50" width="50" src="@Url.Action("GetProfilePictureByUser", "Profile", new { userId = @flag.Id })" alt="me" class="online" />
-                                                                </span>*@
-                                                            @flag.FullName
-                                                        </option>
-                                                    }
-                                                }
-                                            }
+                                    @Html.DropDownList("Participant[]", new MultiSelectList(Model.Participant, "Id", "FullName", Model.MemberedParticipant, "Department"), @L("SelectInvitees"), new { @class = "form-control", @multiple = "multiple", id = "Participant" })
 
 
-                                        }
-                                    </select>
-                                    @*<div class="col-lg-2">
-                                            <div class="progress vertical bottom">
-                                                <div class="progress-bar bg-color-teal" data-transitiongoal="@Model.ManagementReview.Progress" aria-valuenow="@Model.ManagementReview.Progress" style="height: @Model.ManagementReview.Progress%;">@Model.ManagementReview.Progress%</div>
-                                            </div>
 
-                                        </div>*@
                                 }
 
 

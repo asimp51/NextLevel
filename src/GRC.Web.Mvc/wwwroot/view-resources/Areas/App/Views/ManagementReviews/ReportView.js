@@ -159,27 +159,27 @@
             }
             $('#meetingTypeId,#organizationUnitId').removeAttr('disabled');
             debugger;
-            //var sig = instance.getSignatureString();
-            //if (sig == "[]") {
-            //    abp.notify.warn(app.localize('Pleasesignthedocument'));
-            //    return;
-            //}
-            //$("#Signature").val(sig)
-            //$('.sigPad').signaturePad({
-            //    displayOnly: true
-            //}).regenerate(sig);
+            var sig = instance.getSignatureString();
+            if (sig == "[]") {
+                abp.notify.warn(app.localize('Pleasesignthedocument'));
+                return;
+            }
+            $("#Signature").val(sig)
+            $('.sigPad').signaturePad({
+                displayOnly: true
+            }).regenerate(sig);
             
           //  $('#templateMRM').text($("div.templateMRM").html());
 
             var managementReview = _$managementReviewInformationForm.serializeFormToObject();
-            var Participant = [];// $('#MemberedAuditCriteria').find('option').map(function () { return this.value }).get().join(", ");
-            managementReview.TemplateMRM = $('#templateMRM').val();
+         //   var Participant = [];// $('#MemberedAuditCriteria').find('option').map(function () { return this.value }).get().join(", ");
+            managementReview.TemplateMRM = $('#tempMRM').html();
 
-            $("#Participant :selected").each(function () {
-                Participant.push(this.value);
-            });
-            debugger;
-            managementReview.Participant = Participant,
+            //$("#Participant :selected").each(function () {
+            //    Participant.push(this.value);
+            //});
+            //debugger;
+            //managementReview.Participant = Participant,
                 Agenda = [];
             for (i in managementReview.Repeated) {
                 var json = {};

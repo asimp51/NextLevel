@@ -182,7 +182,7 @@ table.dataTable.table-sm .sorting_desc:after {
  top:5px
 }
 table.table-bordered.dataTable {
- border-right-width:0
+ /* border-right-width:0; */
 }
 table.table-bordered.dataTable td,
 table.table-bordered.dataTable th {

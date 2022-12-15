@@ -7,7 +7,7 @@ using Abp.Domain.Entities;
 namespace GRC.MRM
 {
 	[Table("ManagementReviewAgendas")]
-    public class ManagementReviewAgenda : Entity , IMayHaveTenant
+    public class ManagementReviewAgenda : FullAuditedEntity, IMayHaveTenant
     {
 			public int? TenantId { get; set; }
 			

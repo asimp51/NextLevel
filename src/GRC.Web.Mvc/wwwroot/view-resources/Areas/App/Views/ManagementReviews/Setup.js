@@ -61,7 +61,7 @@
                     defaultContent: '',
                     rowAction: {
                         cssClass: '',
-                        text: '<i class="fal fa-ellipsis-v"></i> <span class="caret"></span>',
+                        text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
                         items: [
                             {
                                 text: app.localize('View'),
@@ -245,7 +245,7 @@
                     if (last !== group) {
 
                         $(rows).eq(i).before(
-                            '<tr class="group"><td colspan="5" style="font-weight:700;background-color:#d36969;color:#fff">' + group + '</td></tr>'
+                            '<tr class="group"><td colspan="5" style="font-weight:700;background-color:#1DD1A1;color:#fff">' + group + '</td></tr>'
                         );
 
                         last = group;
@@ -254,9 +254,31 @@
             },
             columnDefs: [
                 {
+                    //  width: 120,
+                    targets: 2,
+                    data: null,
+                    orderable: false,
+                    autoWidth: false,
+                    defaultContent: '',
+                    render: function (data, type, full, meta) {
+                        return '\
+                	<div class="input-group-append">\
+                                           <ul class="dropdown-menu">\
+                                       <li display="'+ _permissions.edit + '"><a id="' + full.meetingAgenda.id + '" class="createag">' + app.localize('Edit') + '</a></li>\
+                                         <li display="'+ _permissions.delete + '"><a  class="delAgenda" id=' + full.meetingAgenda.id + '>' + app.localize('Delete') + '</a></li>\
+                                        </ul >\
+                                    <button class="btn1 btn-xs dropdown-toggle dropdown-toggle-split waves-effect waves-themed" data-toggle="dropdown" aria-haspopup="false" aria-expanded="false">\
+                                    <i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>\
+                                       </button></div >\
+                ';
+                    },
+                },
+
+                {
                     targets: 0,
                     data: "meetingAgenda.meetingAgenda",
-                    name: "meetingAgenda"
+                    name: "meetingAgenda",
+                    orderable: false
                 },
                 {
                     targets: 1,
@@ -294,7 +316,7 @@
                     defaultContent: '',
                     rowAction: {
                         cssClass: '',
-                        text: '<i class="fal fa-ellipsis-v"></i> <span class="caret"></span>',
+                        text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
                         items: [
                             //{
                             //    text: app.localize('View'),

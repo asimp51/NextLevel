@@ -3,6 +3,7 @@
         var _managementReviewsService = abp.services.app.managementReviews;
         var _managementReviewAgendasService = abp.services.app.managementReviewAgendas;
         var _meetingAttendeesService = abp.services.app.meetingAttendees;
+        var _managementReviewParticipantsService = abp.services.app.managementReviewParticipants;
 
         var _$managementReviewInformationForm = $('form[name=ManagementReviewInformationsForm]');
         _$managementReviewInformationForm.validate();
@@ -11,11 +12,45 @@
         //    enableTime: true,
         //    dateFormat: "m/d/Y H:i",
         //});
+        $('.date-picker').daterangepicker({
+            "showDropdowns": true,
+            "showWeekNumbers": true,
+            timePicker: true,
+            //    startDate: $("#ManagementReview_StartTime").val(),
+            //     endDate: $("#ManagementReview_EndTime").val(),
+            locale: {
+                format: 'DD/MM/YYYY hh:mm a'
+            },
+            ranges: {
+                'Today': [moment(), moment()],
 
-        $('.date-picker').datetimepicker({
-            locale: abp.localization.currentLanguage.name,
-            format: 'DD/MM/YYYY hh:mm a'
+            },
+
+
+            "alwaysShowCalendars": true,
+            "applyButtonClasses": "btn-default shadow-0",
+            "cancelClass": "btn-success shadow-0"
+        }, function (start, end, label) {
+            debugger;
+            $("#ManagementReview_StartTime").val(start.format('DD/MM/YYYY hh:mm a'));
+            $("#ManagementReview_EndTime").val(end.format('DD/MM/YYYY hh:mm a'));
+            date1 = new Date(start);
+            date2 = new Date(end);
+            var milli_secs = date1.getTime() - date2.getTime();
+
+            // Convert the milli seconds to Days 
+            var days = milli_secs / (1000 * 3600 * 24);
+            //document.getElementById("ans").innerHTML =
+            $("#ManagmentReview_Duration").val((Math.round(Math.abs(days))));
+            //var days = moment().diff(start, 'days');
+            //alert(days)
+            console.log('New date range selected: ' + start.format('YYYY-MM-DD') + ' to ' + end.format('YYYY-MM-DD') + ' (predefined range: ' + label + ')');
         });
+
+        //$('.date-picker').datetimepicker({
+        //    locale: abp.localization.currentLanguage.name,
+        //    format: 'DD/MM/YYYY hh:mm a'
+        //});
         function formatState(item) {
             if (typeof item.children != 'undefined') {
 
@@ -61,10 +96,7 @@
 
 
 
-        $('.date-picker').datetimepicker({
-            locale: abp.localization.currentLanguage.name,
-            format: 'DD/MM/YYYY hh:mm'
-        });
+
 
         $("#meetingTypeId").select2().on('select2:open', () => {
 
@@ -82,7 +114,8 @@
 
         $("#Participant").select2({
             templateResult: formatState,
-            templateSelection: formatState
+            templateSelection: formatState,
+            placeholder: $("#IsEdit").val() == "true" ? app.localize('SelectAttendees') : app.localize('SelectInvitees')
 
         });
         $('#Participant').on('select2:select', function (e) {
@@ -90,10 +123,10 @@
             var data = e.params.data;
             if ($("#IsEdit").val() == "true") {
                 json = {};
-                json["UserId"] = data.id;
+                json["ParticipantId"] = data.id;
                 json["ManagementReviewId"] = $("#id").val();
                 abp.ui.setBusy();
-                _meetingAttendeesService.createOrEdit(
+                _managementReviewParticipantsService.createOrEdit(
                     json
                 ).done(function () {
                     abp.notify.info(app.localize('SavedSuccessfully'));
@@ -108,23 +141,23 @@
             }
 
         });
-        $('#Participant').on('select2-selecting', function (e) {
-            debugger;
-            var $select = $(this);
-            if (e.val == undefined) {
-                e.preventDefault();
-                var childIds = $.map(e.choice.children, function (child) {
-                    return child.id;
-                });
-                $select.select2('val', $select.select2('val').concat(childIds));
-                $select.select2('close');
-            }
-        });
+        //$('#Participant').on('select2-selecting', function (e) {
+        //    debugger;
+        //    var $select = $(this);
+        //    if (e.val == undefined) {
+        //        e.preventDefault();
+        //        var childIds = $.map(e.choice.children, function (child) {
+        //            return child.id;
+        //        });
+        //        $select.select2('val', $select.select2('val').concat(childIds));
+        //        $select.select2('close');
+        //    }
+        //});
         $('#Participant').on('select2:unselect', function (e) {
             debugger
             var data = e.params.data;
             if ($("#IsEdit").val() == "true") {
-                _meetingAttendeesService.delete({
+                _managementReviewParticipantsService.delete({
                     id: data.id
                 }).done(function () {
                     //  getMeetingAttendees(true);
@@ -569,7 +602,7 @@
                 return;
             }
             $('#meetingTypeId,#organizationUnitId').removeAttr('disabled');
-
+            debugger;
             $('#templateMRM').val($('.templateMRM').html())
             var managementReview = _$managementReviewInformationForm.serializeFormToObject();
             //    var Participant = [];// $('#MemberedAuditCriteria').find('option').map(function () { return this.value }).get().join(", ");

@@ -74,26 +74,22 @@ namespace GRC.Web.Areas.App.Controllers
 			public async Task<ActionResult> CreateOrEdit(int? id)
 			{
 				GetManagementReviewForEditOutput getManagementReviewForEditOutput;
-              List<long> MemberedParticipant = null;
-            List<long> MemberedAttendee = null;
+            long[] MemberedParticipant = null;
 
-
-            if (id.HasValue){
+             if (id.HasValue){
                 getManagementReviewForEditOutput = await _managementReviewsAppService.GetManagementReviewForEdit(new EntityDto { Id = (int)id });
-                MemberedAttendee = (from o in _meetingAttendeeRepository.GetAll()
-                                       where o.ManagementReviewId == id
-                                       select Convert.ToInt64(o.UserId)).ToList();
+                
                 MemberedParticipant = (from o in _managementReviewParticipantRepository.GetAll()
                                        where o.ManagementReviewId == id
-                                       select Convert.ToInt64(o.ParticipantId)).ToList();
+                                       select Convert.ToInt64(o.ParticipantId)).ToArray();
                
             }
 				else {
 					getManagementReviewForEditOutput = new GetManagementReviewForEditOutput{
 						ManagementReview = new CreateOrEditManagementReviewDto()
 					};
-                //	getManagementReviewForEditOutput.ManagementReview.StartTime = DateTime.Now;
-                //	getManagementReviewForEditOutput.ManagementReview.EndTime = DateTime.Now;
+                	getManagementReviewForEditOutput.ManagementReview.StartTime = DateTime.Now;
+                	getManagementReviewForEditOutput.ManagementReview.EndTime = DateTime.Now;
 
             }
 
@@ -107,9 +103,7 @@ namespace GRC.Web.Areas.App.Controllers
 					ManagementReviewOrganizationUnitList = await _managementReviewsAppService.GetAllOrganizationUnitForTableDropdown(),
 					ManagementReviewLTMonitoringFrequencyList = await _managementReviewsAppService.GetAllLTMonitoringFrequencyForTableDropdown(),
                     Participant = await _managementReviewsAppService.UserListWithDepartment(),
-               
-                MemberedParticipant = MemberedParticipant,
-                MemberedAttendee= MemberedAttendee
+                   MemberedParticipant = MemberedParticipant,
             };
 
 				return View(viewModel);
