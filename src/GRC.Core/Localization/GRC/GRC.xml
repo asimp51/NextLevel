@@ -3662,6 +3662,9 @@
     <text name="YourPhoneNumberIsNotVerified">Your phone number is not verified</text>
     <text name="WrongSmsVerificationCode">Wrong verification code!</text>
     <text name="SelectUsers">Select users</text>
+    <text name="SelectInvitees">Select invitees</text>
+    <text name="SelectAttendees">Select attendees</text>
+
     <text name="OrganizationUnits">Departments</text>
     <text name="YouCanManageUsersOrganizationUnitsFromOrganizationUnitsPage">You can manage User's department From Departments page.</text>
     <text name="DemoUiComponents">Demo UI Components</text>

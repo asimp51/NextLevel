@@ -74,7 +74,6 @@ namespace GRC.Web.Areas.App.Controllers
 			public async Task<ActionResult> CreateOrEdit(int? id)
 			{
 				GetManagementReviewForEditOutput getManagementReviewForEditOutput;
-            List<User> Participants = null;
               List<long> MemberedParticipant = null;
             List<long> MemberedAttendee = null;
 
@@ -97,7 +96,6 @@ namespace GRC.Web.Areas.App.Controllers
                 //	getManagementReviewForEditOutput.ManagementReview.EndTime = DateTime.Now;
 
             }
-            Participants = _userRepository.GetAllList();
 
             var viewModel = new CreateOrEditManagementReviewViewModel()
 				{
@@ -108,7 +106,7 @@ namespace GRC.Web.Areas.App.Controllers
 					ManagementReviewLTMeetingTypeList = await _managementReviewsAppService.GetAllLTMeetingTypeForTableDropdown(),
 					ManagementReviewOrganizationUnitList = await _managementReviewsAppService.GetAllOrganizationUnitForTableDropdown(),
 					ManagementReviewLTMonitoringFrequencyList = await _managementReviewsAppService.GetAllLTMonitoringFrequencyForTableDropdown(),
-                Participant = Participants,
+                    Participant = await _managementReviewsAppService.UserListWithDepartment(),
                
                 MemberedParticipant = MemberedParticipant,
                 MemberedAttendee= MemberedAttendee

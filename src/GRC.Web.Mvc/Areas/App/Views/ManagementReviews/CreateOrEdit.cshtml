@@ -12,7 +12,7 @@
 {
     <script abp-src="/view-resources/Areas/App/Views/ManagementReviews/CreateOrEdit.js" asp-append-version="true"></script>
     <script abp-src="/lib/ion.rangeSlider/js/ion.rangeSlider.min.js" asp-append-version="true"></script>
-    
+
 
 }
 
@@ -29,11 +29,12 @@
 <div class="row border">
     <div class="col-lg-12 mt-3">
         <div id="panel-1" class="" data-panel-sortable data-panel-collapsed data-panel-fullscreen data-panel-close data-panel-locked data-panel-refresh data-panel-reset data-panel-color>
+
             <!--<h2>
-        @L("ManagementReview") <span class="fw-300">-->
+            @L("ManagementReview") <span class="fw-300">-->
             @*<i>Table</i>*@
             <!--</span>
-    </h2>-->
+            </h2>-->
             @if (Model.IsEditMode)
             {
                 <div class="row fs-b fw-300">
@@ -49,232 +50,207 @@
                         <div id="MRMProgress" class="progress-bar progress-bar-striped bg-primary-500 progress-bar-animated" role="progressbar" style="width: @(Model.ManagementReview.Progress)%;" aria-valuenow="@Model.ManagementReview.Progress" aria-valuemin="0" aria-valuemax="100">@Model.ManagementReview.Progress%</div>
                     </div>
                 </div>
-                    }
+            }
 
-                    <div class="panel-container show">
+            <div class="panel-container show">
 
-                        <form name="ManagementReviewInformationsForm" class="needs-validation" novalidate="">
-                            <div class="panel-content">
-                                <div style="display:none" name="templateMRM" id="templateMRM"></div>
-                                @if (Model.IsEditMode)
+                <form name="ManagementReviewInformationsForm" class="needs-validation" novalidate="">
+                    <div class="panel-content">
+                        <div style="display:none" name="templateMRM" id="templateMRM"></div>
+                        @if (Model.IsEditMode)
+                        {
+                            <input type="hidden" id="id" name="id" value="@Model.ManagementReview.Id" />
+                            <input type="hidden" id="IsEdit" value="true" />
+                        }
+                        <input type="hidden" id="repeaterlength" name="repeaterlength" value="" />
+                        <input name="progress" type="hidden" value="@Model.ManagementReview.Progress" />
+
+                        <input type="hidden" id="agendatitle" />
+                        <input type="hidden" id="agendaNoteId" />
+                        <input type="hidden" id="Signature" name="signature" value="@Model.ManagementReview.Signature" />
+                        <div class="form-row">
+
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">@L("MRMCode") <span class="text-danger">*</span> </label>
+                                <input type="text" class="form-control form-control-sm" name="mRMCode" id="mRMCode" placeholder="Auto Generated Id" readonly value="@Model.ManagementReview.MRMCode">
+
+                            </div>
+                        </div>
+                        <div class="form-row">
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label" for="validationCustom01">@L("MeetingObjective") <span class="text-danger">*</span> </label>
+                                <input type="text" class="form-control form-control-sm" name="objective" id="objective" value="@Model.ManagementReview.Objective" placeholder="@L("MeetingPurpose")" required="">
+                                <div class="valid-feedback">
+                                    Looks good!
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-row">
+
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label" for="ManagementReview_MeetingType">@L("MeetingType")<span class="text-danger">*</span></label>
+                                @Html.DropDownList("meetingTypeId", new SelectList(Model.ManagementReviewLTMeetingTypeList, "Id", "DisplayName", (Model.IsEditMode ? Model.ManagementReview.MeetingTypeId.ToString() : "")), @L("SelectALTMeetingType"), new { @class = "form-control form-control-sm", @required = "required" })
+
+                                <div class="invalid-feedback">
+                                    Please provide a Meeting Type.
+                                </div>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label" for="ManagementReview_Department">@L("Department")<span class="text-danger">*</span></label>
+                                @Html.DropDownList("organizationUnitId", new SelectList(Model.ManagementReviewOrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.ManagementReview.OrganizationUnitId.ToString() : "")), @L("SelectAOrganizationUnit"), new { @class = "form-control form-control-sm", @required = "required" })
+
+                                @*, @required = "required",@disabled = @Model.IsEditMode ? "disabled" : ""*@
+                                <div class="invalid-feedback">
+                                    Please provide a Department.
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label" for="ManagementReview_StartTime">@L("StartDateTime")<span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text fs-sm">
+                                            <i class="fal fa-calendar"></i>
+                                        </span>
+                                    </div>
+                                    <input class="form-control form-control-sm m-input date-picker" id="ManagementReview_StartTime" required type="text" name="startTimeS" value=@(Model.IsEditMode ? Model.ManagementReview.StartTime.ToString("dd'/'MM'/'yyyy HH:mm") : "")>
+
+                                </div>
+
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label" for="ManagementReview_StartTime">@L("EndDateTime")<span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text fs-sm">
+                                            <i class="fal fa-calendar"></i>
+                                        </span>
+                                    </div>
+                                    <input class="form-control form-control-sm m-input date-picker" id="ManagementReview_EndTime" required type="text" name="endTimeS" value=@(Model.IsEditMode ? Model.ManagementReview.EndTime.ToString("dd'/'MM'/'yyyy HH:mm") : "")>
+
+                                </div>
+
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label" for="ManagementReview_MeetingLocation">@L("MeetingLocation / Link")</label>
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text">
+                                            <i class="fal fa-map-marker" aria-hidden="true"></i>
+                                        </span>
+                                    </div>
+                                    <textarea class="form-control form-control-sm" aria-label="With textarea" id="ManagementReview_MeetingLocation" required value="@Model.ManagementReview.MeetingLocation" type="text" name="meetingLocation">@Model.ManagementReview.MeetingLocation</textarea>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="col-md-6 mb-3">
+
+
+                                @if (!Model.IsEditMode)
                                 {
-                                    <input type="hidden" id="id" name="id" value="@Model.ManagementReview.Id" />
-                                    <input type="hidden" id="IsEdit" value="true" />
+                                    <label class="form-label" for="ManagementReview_MeetingLocation">@L("Invitees")</label>
+                                    @Html.DropDownList("Participant[]", new MultiSelectList(Model.Participant, "Id", "FullName", "", "Department"), @L("SelectInvitees"), new { @class = "form-control", @multiple = "multiple", id = "Participant" })
+
+
                                 }
-                                <input type="hidden" id="repeaterlength" name="repeaterlength" value="" />
-                                <input name="progress" type="hidden" value="@Model.ManagementReview.Progress" />
+                                else
+                                {
+                                    <label class="form-label" for="ManagementReview_MeetingLocation">@L("Participants")</label>
 
-                                <input type="hidden" id="agendatitle" />
-                                <input type="hidden" id="agendaNoteId" />
-                                <input type="hidden" id="Signature" name="signature" value="@Model.ManagementReview.Signature" />
-                                <div class="form-row">
-
-                                    <div class="col-md-3 mb-3">
-                                        <label class="form-label" for="validationCustom01">@L("MRMCode") <span class="text-danger">*</span> </label>
-                                        <input type="text" class="form-control form-control-sm" name="mRMCode" id="mRMCode" placeholder="Auto Generated Id" readonly value="@Model.ManagementReview.MRMCode" placeholder="@L("MRMCode")" required>
-
-                                    </div>
-                                </div>
-                                <div class="form-row">
-
-                                    <div class="col-md-6 mb-3">
-                                        <label class="form-label" for="validationCustom01">@L("MeetingObjective") <span class="text-danger">*</span> </label>
-                                        <input type="text" class="form-control form-control-sm" name="objective" id="objective" value="@Model.ManagementReview.Objective" placeholder="@L("MeetingPurpose")" required="">
-                                        <div class="valid-feedback">
-                                            Looks good!
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="form-row">
-
-                                    <div class="col-md-3 mb-3">
-                                        <label class="form-label" for="ManagementReview_MeetingType">@L("MeetingType")<span class="text-danger">*</span></label>
-                                        @Html.DropDownList("meetingTypeId", new SelectList(Model.ManagementReviewLTMeetingTypeList, "Id", "DisplayName", (Model.IsEditMode ? Model.ManagementReview.MeetingTypeId.ToString() : "")), @L("SelectALTMeetingType"), new { @class = "form-control form-control-sm", @required = "required" })
-
-                                        <div class="invalid-feedback">
-                                            Please provide a Meeting Type.
-                                        </div>
-                                    </div>
-                                    <div class="col-md-3 mb-3">
-                                        <label class="form-label" for="ManagementReview_Department">@L("Department")<span class="text-danger">*</span></label>
-                                        @Html.DropDownList("organizationUnitId", new SelectList(Model.ManagementReviewOrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.ManagementReview.OrganizationUnitId.ToString() : "")), @L("SelectAOrganizationUnit"), new { @class = "form-control form-control-sm", @required = "required" })
-
-                                        @*, @required = "required",@disabled = @Model.IsEditMode ? "disabled" : ""*@
-                                        <div class="invalid-feedback">
-                                            Please provide a Department.
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="form-row">
-                                    <div class="col-md-3 mb-3">
-                                        <label class="form-label" for="ManagementReview_StartTime">@L("StartDateTime")<span class="text-danger">*</span></label>
-                                        <div class="input-group">
-                                            <div class="input-group-prepend">
-                                                <span class="input-group-text fs-sm">
-                                                    <i class="fal fa-calendar"></i>
-                                                </span>
-                                            </div>
-                                            <input class="form-control form-control-sm m-input date-picker" id="ManagementReview_StartTime" required type="text" name="startTimeS" value=@(Model.IsEditMode ? Model.ManagementReview.StartTime.ToString("dd'/'MM'/'yyyy HH:mm") : "")>
-
-                                        </div>
-
-                                    </div>
-                                    <div class="col-md-3 mb-3">
-                                        <label class="form-label" for="ManagementReview_StartTime">@L("EndDateTime")<span class="text-danger">*</span></label>
-                                        <div class="input-group">
-                                            <div class="input-group-prepend">
-                                                <span class="input-group-text fs-sm">
-                                                    <i class="fal fa-calendar"></i>
-                                                </span>
-                                            </div>
-                                            <input class="form-control form-control-sm m-input date-picker" id="ManagementReview_EndTime" required type="text" name="endTimeS" value=@(Model.IsEditMode ? Model.ManagementReview.EndTime.ToString("dd'/'MM'/'yyyy HH:mm") : "")>
-
-                                        </div>
-
-                                    </div>
-                                </div>
-                                <div class="form-row">
-                                    <div class="col-md-6 mb-3">
-                                        <label class="form-label" for="ManagementReview_MeetingLocation">@L("MeetingLocation / Link")</label>
-                                        <div class="input-group">
-                                            <div class="input-group-prepend">
-                                                <span class="input-group-text">
-                                                    <i class="fal fa-map-marker" aria-hidden="true"></i>
-                                                </span>
-                                            </div>
-                                            <textarea class="form-control form-control-sm" aria-label="With textarea" id="ManagementReview_MeetingLocation" required value="@Model.ManagementReview.MeetingLocation" type="text" name="meetingLocation">@Model.ManagementReview.MeetingLocation</textarea>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="form-row">
-                                    <div class="col-md-6 mb-3">
-
-
-                                        @if (!Model.IsEditMode)
+                                    <select id="Participant" placeholder="Select Attendees" class="select2" multiple>
+                                        @foreach (var flag in Model.Participant)
                                         {
-                                            <label class="form-label" for="ManagementReview_MeetingLocation">@L("Invitees")</label>
-
-                                            <select id="Participant" placeholder="Select Invitees" class="select2" multiple>
-                                                @foreach (var flag in Model.Participant)
+                                            if (Model.MemberedAttendee != null)
+                                            {
+                                                if (Model.MemberedAttendee != null && Model.MemberedAttendee.Contains(flag.Id))
                                                 {
-
+                                                    <option value="@flag.Id" selected="selected" title="@flag.ProfilePictureId">
+                                                        @*<span>
+                                                                <img height="50" width="50" src="@Url.Action("GetProfilePictureByUser", "Profile", new { userId = @flag.Id })" alt="me" class="online" />
+                                                            </span>*@
+                                                        @flag.FullName
+                                                    </option>
+                                                }
+                                                else
+                                                {
                                                     if (Model.MemberedParticipant != null && Model.MemberedParticipant.Contains(flag.Id))
-                                                    {
-                                                        var profileId = @flag.ProfilePictureId;
-                                                        <option value="@flag.Id" selected="selected" title="@flag.ProfilePictureId">
-                                                            @*<span>
-                                        <img height="50" width="50" src="@Url.Action("GetProfilePictureByUser", "Profile", new { userId = @flag.Id })" alt="me" class="online" />
-                                    </span>*@
-                                                            @flag.FullName
-                                                        </option>
-                                                    }
-                                                    else
                                                     {
                                                         <option value="@flag.Id" title="@flag.ProfilePictureId">
                                                             @*<span>
-                                        <img height="50" width="50" src="@Url.Action("GetProfilePictureByUser", "Profile", new { userId = @flag.Id })" alt="me" class="online" />
-                                    </span>*@
+                                                                    <img height="50" width="50" src="@Url.Action("GetProfilePictureByUser", "Profile", new { userId = @flag.Id })" alt="me" class="online" />
+                                                                </span>*@
                                                             @flag.FullName
                                                         </option>
-
                                                     }
-
                                                 }
-                                            </select>
-                                        }
-                                        else
-                                        {
-                                            <label class="form-label" for="ManagementReview_MeetingLocation">@L("Participants")</label>
-
-                                            <select id="Participant" placeholder="Select Attendees" class="select2" multiple>
-                                                @foreach (var flag in Model.Participant)
-                                                {
-                                                    if (Model.MemberedAttendee != null)
-                                                    {
-                                                        if (Model.MemberedAttendee != null && Model.MemberedAttendee.Contains(flag.Id))
-                                                        {
-                                                            <option value="@flag.Id" selected="selected" title="@flag.ProfilePictureId">
-                                                                @*<span>
-                                            <img height="50" width="50" src="@Url.Action("GetProfilePictureByUser", "Profile", new { userId = @flag.Id })" alt="me" class="online" />
-                                        </span>*@
-                                                                @flag.FullName
-                                                            </option>
-                                                        }
-                                                        else
-                                                        {
-                                                            if (Model.MemberedParticipant != null && Model.MemberedParticipant.Contains(flag.Id))
-                                                            {
-                                                                <option value="@flag.Id" title="@flag.ProfilePictureId">
-                                                                    @*<span>
-                                                <img height="50" width="50" src="@Url.Action("GetProfilePictureByUser", "Profile", new { userId = @flag.Id })" alt="me" class="online" />
-                                            </span>*@
-                                                                    @flag.FullName
-                                                                </option>
-                                                            }
-                                                        }
-                                                    }
-
-
-                                                }
-                                            </select>
-                                            @*<div class="col-lg-2">
-                        <div class="progress vertical bottom">
-                            <div class="progress-bar bg-color-teal" data-transitiongoal="@Model.ManagementReview.Progress" aria-valuenow="@Model.ManagementReview.Progress" style="height: @Model.ManagementReview.Progress%;">@Model.ManagementReview.Progress%</div>
-                        </div>
-
-                    </div>*@
-                                        }
-
-
-                                    </div>
-                                </div>
-                                <div class="form-row">
-                                    <div class="col-md-6 mb-3">
-                                        <div id="ManagementAgenda">
-
-
-                                            @if (Model.IsEditMode)
-                                            {
-                                                @await Component.InvokeAsync("MeetingAgenda", new { meetingtypeId = Model.ManagementReview.MeetingTypeId, isEdit = true, id = Model.ManagementReview.Id })
-
-
                                             }
-                                        </div>
 
-                                    </div>
+
+                                        }
+                                    </select>
+                                    @*<div class="col-lg-2">
+                                            <div class="progress vertical bottom">
+                                                <div class="progress-bar bg-color-teal" data-transitiongoal="@Model.ManagementReview.Progress" aria-valuenow="@Model.ManagementReview.Progress" style="height: @Model.ManagementReview.Progress%;">@Model.ManagementReview.Progress%</div>
+                                            </div>
+
+                                        </div>*@
+                                }
+
+
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="col-md-6 mb-3">
+                                <div id="ManagementAgenda">
+
+
+                                    @if (Model.IsEditMode)
+                                    {
+                                        @await Component.InvokeAsync("MeetingAgenda", new { meetingtypeId = Model.ManagementReview.MeetingTypeId, isEdit = true, id = Model.ManagementReview.Id })
+
+
+                                    }
                                 </div>
-                                @*<div class="panel-content float-right">
 
-
-        </div>*@
                             </div>
-                            <div class="">
-                                @if (!Model.ManagementReview.IsCompleted && Model.IsEditMode)
-                                {
-                                    <input type="hidden" name="isCompleted" id="IsCompleted" />
-                                    <p class="demo" style="float:right">
-                                        <button type="button" id="ViewMinutes" class="btn btn-primary ml-auto waves-effect waves-themed"><i class="fa fa-eye"></i> @L("ViewMinutes")</button>
-                                    </p>
-
-                                }
-                                else if (!Model.ManagementReview.IsCompleted)
-                                {
-                                    <div class="frame-wrap mb-0 w-100">
-                                        <p class="demo" style="float:right">
-                                            <button type="button" id="reportBtn" class="btn btn-primary mr-auto waves-effect waves-themed"><i class="fa fa-eye"></i> @L("ViewAgendaReport")</button>
-                                            @*<button id="saveBtn" class="btn btn-primary mr-auto waves-effect waves-themed" type="submit">@L("SaveAndNotify")</button>*@
-                                        </p>
-                                    </div>
+                        </div>
+                        @*<div class="panel-content float-right">
 
 
-                                }
-                            </div>
-                        </form>
-
+                            </div>*@
                     </div>
-                </div>
+                    <div class="">
+                        @if (!Model.ManagementReview.IsCompleted && Model.IsEditMode)
+                        {
+                            <input type="hidden" name="isCompleted" id="IsCompleted" />
+                            <p class="demo" style="float:right">
+                                <button type="button" id="ViewMinutes" class="btn btn-primary ml-auto waves-effect waves-themed"><i class="fa fa-eye"></i> @L("ViewMinutes")</button>
+                            </p>
+
+                        }
+                        else if (!Model.ManagementReview.IsCompleted)
+                        {
+                            <div class="frame-wrap mb-0 w-100">
+                                <p class="demo" style="float:right">
+                                    <button type="button" id="reportBtn" class="btn btn-primary mr-auto waves-effect waves-themed"><i class="fa fa-eye"></i> @L("ViewAgendaReport")</button>
+                                    @*<button id="saveBtn" class="btn btn-primary mr-auto waves-effect waves-themed" type="submit">@L("SaveAndNotify")</button>*@
+                                </p>
+                            </div>
+
+
+                        }
+                    </div>
+                </form>
 
             </div>
+        </div>
+
+    </div>
 </div>
 
 

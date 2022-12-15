@@ -1704,7 +1704,7 @@ namespace GRC.Web.Areas.App.Startup
                           //   .AddItem(new MenuItemDefinition(AppPageNames.Common.InternalAuditPlans, L("InternalAuditPlans"), url: "App/InternalAuditPlans", icon: "flaticon-more", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_InternalAuditPlans))))
                           //.AddItem(new MenuItemDefinition(AppPageNames.Application.InternalAuditChecklistMaster, L("InternalAuditChecklistMaster"), url: "App/ContextOfOrganization", icon: "fas fa-bomb", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_InternalAuditPlans))))
 
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.MRM, L("Meetings"), icon: "fal fa-handshake", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ManagementReviews))
+                          .AddItem(new MenuItemDefinition(AppPageNames.Application.MRM, L("Meetings"), icon: "fal fa-users", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ManagementReviews))
 
                           .AddItem(new MenuItemDefinition(AppPageNames.Common.ManagementReviews, L("Dashboard"), url: "App/ManagementReviews", icon: "fal fa-users", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ManagementReviews)))
                           .AddItem(new MenuItemDefinition(AppPageNames.Application.MeetingSetup, L("Setup"), url: "App/ManagementReviews/Setup", icon: "fa fa-wrench"))

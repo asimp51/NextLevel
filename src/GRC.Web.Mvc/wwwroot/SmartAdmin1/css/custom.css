@@ -39017,3 +39017,25 @@ button.close {
 
 
 ////////////////////////end dropzone FE /////////////////////////////////
+
+
+
+
+.my_select2_optgroup_selected {
+    background-color: #ddd;
+}
+
+.my_select2_optgroup_hovered {
+    color: #FFF;
+    background-color: #5897fb !important;
+    cursor: pointer;
+}
+
+strong.select2-results__group {
+    padding: 0 !important;
+}
+
+.my_select2_optgroup {
+    display: block;
+    padding: 6px;
+}

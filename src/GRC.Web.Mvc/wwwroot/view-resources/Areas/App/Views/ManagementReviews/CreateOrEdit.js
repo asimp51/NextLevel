@@ -16,34 +16,47 @@
             locale: abp.localization.currentLanguage.name,
             format: 'DD/MM/YYYY hh:mm a'
         });
-        function formatState(state) {
-            if (!state.id) {
-                return state.text;
+        function formatState(item) {
+            if (typeof item.children != 'undefined') {
+
+                var s = $(item.element).find('option').length - $(item.element).find('option:selected').length;
+                // My optgroup element
+                var el = $('<span class="my_select2_optgroup' + (s ? '' : ' my_select2_optgroup_selected') + '">' + item.text + '</span>');
+
+                // Click event
+                el.click(function () {
+                    // Select all optgroup child if there aren't, else deselect all
+                    $('#Participant').find('optgroup[label="' + $(this).text() + '"] option').prop(
+                        'selected',
+                        $(item.element).find('option').length - $(item.element).find('option:selected').length
+                    );
+                    // Trigger change event + close dropdown
+                    $('#Participant').change();
+                    $('#Participant').select2('close');
+                });
+
+                // Hover events to properly manage display 
+                el.mouseover(function () {
+                    $('li.select2-results__option--highlighted').removeClass('select2-results__option--highlighted');
+                });
+                el.hover(function () {
+                    el.addClass('my_select2_optgroup_hovered');
+                }, function () {
+                    el.removeClass('my_select2_optgroup_hovered');
+                });
+                return el;
             }
-            var profileId = (state.element.title == "" ? null : state.element.title)
-            var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + state.id + "&profilePictureId=" + profileId;
+            if (!item.id) {
+                return item.text;
+            }
+            var profileId = (item.element.title == "" ? null : item.element.title)
+            var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + item.id + "&profilePictureId=" + profileId;
 
             var $state = $(
-                '<span><img src="' + profilePicture + '" class="profile-image-sm rounded-circle" /> ' + state.text + '</span>'
+                '<span><img src="' + profilePicture + '" class="profile-image-sm rounded-circle" /> ' + item.text + '</span>'
             );
             return $state;
 
-        }
-        function formatState1(state) {
-            if (!state.id) {
-                return state.text;
-            }
-            var profileId = (state.element.title == "" ? null : state.element.title)
-            var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + state.id + "&profilePictureId=" + profileId;
-            var $state = $(
-                '<span><img class="profile-image-sm rounded-circle" /> <span></span></span>'
-            );
-
-            // Use .text() instead of HTML string concatenation to avoid script injection issues
-            $state.find("span").text(state.text);
-            $state.find("img").attr("src", profilePicture);
-
-            return $state;
         }
 
 
@@ -94,6 +107,18 @@
                 });
             }
 
+        });
+        $('#Participant').on('select2-selecting', function (e) {
+            debugger;
+            var $select = $(this);
+            if (e.val == undefined) {
+                e.preventDefault();
+                var childIds = $.map(e.choice.children, function (child) {
+                    return child.id;
+                });
+                $select.select2('val', $select.select2('val').concat(childIds));
+                $select.select2('close');
+            }
         });
         $('#Participant').on('select2:unselect', function (e) {
             debugger
@@ -547,13 +572,13 @@
 
             $('#templateMRM').val($('.templateMRM').html())
             var managementReview = _$managementReviewInformationForm.serializeFormToObject();
-            var Participant = [];// $('#MemberedAuditCriteria').find('option').map(function () { return this.value }).get().join(", ");
+            //    var Participant = [];// $('#MemberedAuditCriteria').find('option').map(function () { return this.value }).get().join(", ");
 
-            $("#Participant :selected").each(function () {
-                Participant.push(this.value);
-            });
+            //$("#Participant :selected").each(function () {
+            //    Participant.push(this.value);
+            //});
             managementReview.TemplateMRM = $('.templateMRM').html(),
-                managementReview.Participant = Participant,
+                //  managementReview.Participant = Participant,
                 Agenda = [];
             for (i in managementReview.Repeated) {
                 var json = {};

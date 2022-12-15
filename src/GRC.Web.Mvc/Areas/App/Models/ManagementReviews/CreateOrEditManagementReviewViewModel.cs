@@ -15,7 +15,7 @@ namespace GRC.Web.Areas.App.Models.ManagementReviews
 
 		public string LTMonitoringFrequencyFrequencyName { get; set;}
 
-        public List<User> Participant { get; set; }
+        public List<dynamic> Participant { get; set; }
         public List<long> MemberedParticipant { get; set; }
         public List<int> Minutes { get; set; }
 
