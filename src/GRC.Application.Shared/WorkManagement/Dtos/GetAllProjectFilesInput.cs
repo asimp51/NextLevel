@@ -6,6 +6,9 @@ namespace GRC.WorkManagement.Dtos
     public class GetAllProjectFilesInput : PagedAndSortedResultRequestDto
     {
 		public string Filter { get; set; }
+		public  int? ModuleId { get; set; }
+
+		public  int? RecordId { get; set; }
 
 		public byte? MaxBytesFilter { get; set; }
 		public byte? MinBytesFilter { get; set; }

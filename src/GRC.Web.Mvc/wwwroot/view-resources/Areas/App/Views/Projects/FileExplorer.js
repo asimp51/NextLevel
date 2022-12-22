@@ -4,14 +4,16 @@
 
         var _modalManager;
         var _$projectInformationForm = null;
+       
 
-
-
+       
         this.init = function (modalManager) {
             _modalManager = modalManager;
 
             var modal = _modalManager.getModal();
             var modalId = _modalManager.getModalId();
+           
+           
            
         };
         const e = "#kt_modal_upload_dropzone",
@@ -27,8 +29,8 @@
             parallelUploads: 10,
             previewTemplate: n,
             maxFilesize: 10,
-            autoProcessQueue: !1,
-            autoQueue: !1,
+            autoProcessQueue: false,
+            autoQueue: false,
             uploadMultiple: true,
             //   clickable: true,
             //   addRemoveLinks: true,

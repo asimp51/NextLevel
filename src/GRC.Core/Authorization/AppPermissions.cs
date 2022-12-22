@@ -6,6 +6,11 @@
     /// </summary>
     public static class AppPermissions
     {
+        public const string Pages_ProjectFileWorkflows = "Pages.ProjectFileWorkflows";
+        public const string Pages_ProjectFileWorkflows_Create = "Pages.ProjectFileWorkflows.Create";
+        public const string Pages_ProjectFileWorkflows_Edit = "Pages.ProjectFileWorkflows.Edit";
+        public const string Pages_ProjectFileWorkflows_Delete = "Pages.ProjectFileWorkflows.Delete";
+
         public const string Pages_CalenderEvents = "Pages.CalenderEvents";
         public const string Pages_CalenderEvents_Create = "Pages.CalenderEvents.Create";
         public const string Pages_CalenderEvents_Edit = "Pages.CalenderEvents.Edit";

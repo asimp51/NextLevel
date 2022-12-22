@@ -24,6 +24,7 @@ namespace GRC.EntityHistory
 
         public static readonly Type[] HostSideTrackedTypes =
         {
+            typeof(ProjectFileWorkflow),
             typeof(Project),
             typeof(ProjectAssignee),
             typeof(ProjectFile),
@@ -52,6 +53,7 @@ namespace GRC.EntityHistory
 
         public static readonly Type[] TenantSideTrackedTypes =
         {
+            typeof(ProjectFileWorkflow),
             typeof(Project),
             typeof(ProjectAssignee),
             typeof(ProjectFile),

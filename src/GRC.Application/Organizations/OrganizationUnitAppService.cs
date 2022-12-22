@@ -14,6 +14,8 @@ using Microsoft.EntityFrameworkCore;
 using GRC.Authorization.Roles;
 using GRC.Authorization.Users;
 using System.Collections.Generic;
+using GRC.WorkManagement;
+using Abp.Linq;
 
 namespace GRC.Organizations
 {
@@ -26,6 +28,7 @@ namespace GRC.Organizations
         private readonly IRepository<OrganizationUnitRole, long> _organizationUnitRoleRepository;
         private readonly RoleManager _roleManager;
         private readonly IRepository<User, long> _userRepository;
+        private readonly IRepository<Project> _projectRepository;
 
         public OrganizationUnitAppService(
             OrganizationUnitManager organizationUnitManager,
@@ -33,7 +36,8 @@ namespace GRC.Organizations
             IRepository<UserOrganizationUnit, long> userOrganizationUnitRepository,
             RoleManager roleManager,
             IRepository<OrganizationUnitRole, long> organizationUnitRoleRepository,
-            IRepository<User, long> userRepository)
+            IRepository<User, long> userRepository,
+            IRepository<Project> projectRepository)
         {
             _organizationUnitManager = organizationUnitManager;
             _organizationUnitRepository = organizationUnitRepository;
@@ -41,8 +45,13 @@ namespace GRC.Organizations
             _roleManager = roleManager;
             _organizationUnitRoleRepository = organizationUnitRoleRepository;
             _userRepository = userRepository;
+            _projectRepository = projectRepository;
         }
-
+        public IAsyncQueryableExecuter AsyncQueryableExecuter
+        {
+            get;
+            set;
+        }
         public async Task<ListResultDto<OrganizationUnitDto>> GetOrganizationUnits()
         {
             var organizationUnits = await _organizationUnitRepository.GetAllListAsync();
@@ -133,6 +142,20 @@ namespace GRC.Organizations
             await _organizationUnitManager.CreateAsync(organizationUnit);
             await CurrentUnitOfWork.SaveChangesAsync();
 
+          
+            var project = new Project();
+            project.Name = input.DisplayName;
+            project.Icon = "fas fa-door-closed";
+            if (AbpSession.TenantId != null)
+            {
+                project.TenantId = (int?)AbpSession.TenantId;
+            }
+            
+            project.Code = await GetNextChildCodeAsync(project.ParentId);
+            project.AccessType = 2;
+            project.Type = 1;
+            await _projectRepository.InsertAsync(project);
+
             return ObjectMapper.Map<OrganizationUnitDto>(organizationUnit);
         }
 
@@ -157,7 +180,30 @@ namespace GRC.Organizations
                 await _organizationUnitRepository.GetAsync(input.Id)
                 );
         }
+        public virtual async Task<string> GetNextChildCodeAsync(int? parentId)
+        {
+            Project project = await GetLastChildOrNullAsync(parentId);
+            if (project == null)
+            {
+                string parentCode = (!parentId.HasValue) ? null : (await GetCodeAsync(parentId.Value));
+                return Project.AppendCode(parentCode, Project.CreateCode(1));
+            }
 
+            return Project.CalculateNextCode(project.Code);
+        }
+        public virtual async Task<Project> GetLastChildOrNullAsync(int? parentId)
+        {
+            IOrderedQueryable<Project> queryable = from ou in _projectRepository.GetAll()
+                                                   where ou.ParentId == parentId
+                                                   orderby ou.Code descending
+                                                   select ou;
+            return await AsyncQueryableExecuter.FirstOrDefaultAsync(queryable);
+        }
+
+        public virtual async Task<string> GetCodeAsync(int id)
+        {
+            return (await _projectRepository.GetAsync(id)).Code;
+        }
         [AbpAuthorize(AppPermissions.Pages_Administration_OrganizationUnits_ManageOrganizationTree)]
         public async Task DeleteOrganizationUnit(EntityDto<long> input)
         {

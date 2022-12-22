@@ -52,7 +52,7 @@ namespace GRC.Web.Areas.App.Controllers
 				{
 					ProjectFile = getProjectFileForEditOutput.ProjectFile,
 					ProjectName = getProjectFileForEditOutput.ProjectName,
-					ProjectFileProjectList = await _projectFilesAppService.GetAllProjectForTableDropdown(),                
+				//	ProjectFileProjectList = await _projectFilesAppService.GetAllProjectForTableDropdown((int)getProjectFileForEditOutput.ProjectFile.RecordId),                
 				};
 
 				return PartialView("_CreateOrEditModal", viewModel);
@@ -61,18 +61,33 @@ namespace GRC.Web.Areas.App.Controllers
 
         public async Task<PartialViewResult> ViewProjectFileModal(int id)
         {
-			var getProjectFileForViewDto = await _projectFilesAppService.GetProjectFileForView(id);
+            var getProjectFileForViewDto = await _projectFilesAppService.GetProjectFileForView(id);
 
             var model = new ProjectFileViewModel()
             {
                 ProjectFile = getProjectFileForViewDto.ProjectFile
-                , ProjectName = getProjectFileForViewDto.ProjectName 
+                ,
+                ProjectName = getProjectFileForViewDto.ProjectName
 
             };
 
             return PartialView("_ViewProjectFileModal", model);
         }
 
+        public async Task<PartialViewResult> ProjectFileApprovalModal(int id,string type)
+        {
+            ViewBag.Type = type;
+            var getProjectFileForViewDto = await _projectFilesAppService.GetProjectFileForEdit(new EntityDto { Id = (int)id });
+
+            var model = new GetProjectFileForEditOutput()
+            {
+                ProjectFile = getProjectFileForViewDto.ProjectFile,
+                ProjectName = getProjectFileForViewDto.ProjectName
+
+            };
+
+            return PartialView("_ProjectFileApprovalModal", model);
+        }
 
     }
 }

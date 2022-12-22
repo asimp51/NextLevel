@@ -16,6 +16,14 @@ namespace GRC.Web.Areas.App.Startup
             menu
                 .AddItem(new MenuItemDefinition(AppPageNames.Host.Dashboard, L("Dashboard"), url: "App/HostDashboard", icon: "fal fa-chart-line", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_Host_Dashboard)))
 //.                AddItem(new MenuItemDefinition(
+//                        AppPageNames.Common.ProjectFileWorkflows,
+//                        L("ProjectFileWorkflows"),
+//                        url: "App/ProjectFileWorkflows",
+//                        icon: "flaticon-more",
+//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ProjectFileWorkflows)
+//                    )
+//                )
+//.                AddItem(new MenuItemDefinition(
 //                        AppPageNames.Common.CalenderEvents,
 //                        L("CalenderEvents"),
 //                        url: "App/CalenderEvents",

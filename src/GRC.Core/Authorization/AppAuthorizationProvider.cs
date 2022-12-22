@@ -30,6 +30,13 @@ namespace GRC.Authorization
 
             var pages = context.GetPermissionOrNull(AppPermissions.Pages) ?? context.CreatePermission(AppPermissions.Pages, L("Pages"));
 
+            var projectFileWorkflows = pages.CreateChildPermission(AppPermissions.Pages_ProjectFileWorkflows, L("ProjectFileWorkflows"));
+            projectFileWorkflows.CreateChildPermission(AppPermissions.Pages_ProjectFileWorkflows_Create, L("CreateNewProjectFileWorkflow"));
+            projectFileWorkflows.CreateChildPermission(AppPermissions.Pages_ProjectFileWorkflows_Edit, L("EditProjectFileWorkflow"));
+            projectFileWorkflows.CreateChildPermission(AppPermissions.Pages_ProjectFileWorkflows_Delete, L("DeleteProjectFileWorkflow"));
+
+
+
             var calenderEvents = pages.CreateChildPermission(AppPermissions.Pages_CalenderEvents, L("CalenderEvents"));
             calenderEvents.CreateChildPermission(AppPermissions.Pages_CalenderEvents_Create, L("CreateNewCalenderEvent"));
             calenderEvents.CreateChildPermission(AppPermissions.Pages_CalenderEvents_Edit, L("EditCalenderEvent"));

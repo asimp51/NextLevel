@@ -26,7 +26,7 @@
         };
 
 		          $('#OpenProjectLookupTableButton').click(function () {
-
+                      debugger;
             var projectFile = _$projectFileInformationForm.serializeFormToObject();
 
             _ProjectFileprojectLookupTableModal.open({ id: projectFile.projectId, displayName: projectFile.projectName }, function (data) {

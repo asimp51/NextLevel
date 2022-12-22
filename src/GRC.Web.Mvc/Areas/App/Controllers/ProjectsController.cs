@@ -248,10 +248,14 @@ namespace GRC.Web.Areas.App.Controllers
             ViewBag.Id = id;
             return PartialView("_UploadFiles");
         }
-        public async Task<PartialViewResult> TransferFile(int id,int Type)
+        public async Task<PartialViewResult> TransferFile(int id,int? Type)
         {
+            ViewBag.Type = Type;
+            var projectParent = await _projectsAppService.GetProjectParent(id);
 
-            return PartialView("_TransferFile");
+            var getProjectForViewDto = await _projectsAppService.GetProjectChilds(projectParent.Project.Id, 1);
+            var data = getProjectForViewDto.Where(c => c.Project.Type == 3).ToList();
+            return PartialView("_TransferFile", data);
         }
 
         [HttpPost]
@@ -296,7 +300,8 @@ namespace GRC.Web.Areas.App.Controllers
                     Pf.ContentType = file.ContentType;
                     Pf.FileName = file.FileName;
                     Pf.FileSize = file.Length;
-                    Pf.ProjectId = Id;
+                    Pf.RecordId = Id;
+                    Pf.ModuleId = (int?)GRC.Status.ModuleStatusNames.ChatModuleName.Project;
                     if (AbpSession.TenantId != null)
                     {
                         Pf.TenantId = (int?)AbpSession.TenantId;

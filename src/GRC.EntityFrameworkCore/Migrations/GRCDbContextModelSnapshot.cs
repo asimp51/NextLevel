@@ -13413,6 +13413,12 @@ namespace GRC.Migrations
                     b.Property<DateTime?>("DeletionTime")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("DocumentNo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("DueDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("FileExtension")
                         .HasColumnType("nvarchar(max)");
 
@@ -13421,6 +13427,105 @@ namespace GRC.Migrations
 
                     b.Property<long>("FileSize")
                         .HasColumnType("bigint");
+
+                    b.Property<int?>("FlowType")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsApproval")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsApproved")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsLock")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("LastModifierUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int?>("ModuleId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("MoveAfter")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("MoveAfterId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("MoveAfterName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("OCRLanguage")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("ParentId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ProjectId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("RecordId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("RetentionDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("RetentionMoveTo")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("RetentionType")
+                        .HasColumnType("bit");
+
+                    b.Property<bool?>("ShowMetadata")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Tags")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ParentId");
+
+                    b.HasIndex("ProjectId");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("ProjectFiles");
+                });
+
+            modelBuilder.Entity("GRC.WorkManagement.ProjectFileWorkflow", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<string>("Comment")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("DeleterUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DeletionTime")
+                        .HasColumnType("datetime2");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
@@ -13431,19 +13536,27 @@ namespace GRC.Migrations
                     b.Property<long?>("LastModifierUserId")
                         .HasColumnType("bigint");
 
-                    b.Property<int?>("ProjectId")
+                    b.Property<int?>("ProjectFileId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("Status")
                         .HasColumnType("int");
 
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
 
+                    b.Property<long?>("UserId")
+                        .HasColumnType("bigint");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("ProjectId");
+                    b.HasIndex("ProjectFileId");
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("ProjectFiles");
+                    b.HasIndex("UserId");
+
+                    b.ToTable("ProjectFileWorkflows");
                 });
 
             modelBuilder.Entity("GRC.WorkManagement.ProjectTag", b =>
@@ -14961,9 +15074,24 @@ namespace GRC.Migrations
 
             modelBuilder.Entity("GRC.WorkManagement.ProjectFile", b =>
                 {
-                    b.HasOne("GRC.WorkManagement.Project", "ProjectFk")
+                    b.HasOne("GRC.WorkManagement.ProjectFile", "Parent")
+                        .WithMany()
+                        .HasForeignKey("ParentId");
+
+                    b.HasOne("GRC.WorkManagement.Project", null)
                         .WithMany("ProjectFiles")
                         .HasForeignKey("ProjectId");
+                });
+
+            modelBuilder.Entity("GRC.WorkManagement.ProjectFileWorkflow", b =>
+                {
+                    b.HasOne("GRC.WorkManagement.ProjectFile", "ProjectFileFk")
+                        .WithMany()
+                        .HasForeignKey("ProjectFileId");
+
+                    b.HasOne("GRC.Authorization.Users.User", "UserFk")
+                        .WithMany()
+                        .HasForeignKey("UserId");
                 });
 
             modelBuilder.Entity("GRC.WorkManagement.ProjectTag", b =>

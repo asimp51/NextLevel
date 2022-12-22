@@ -63,6 +63,8 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<ProjectFileWorkflow> ProjectFileWorkflows { get; set; }
+
         public virtual DbSet<CalenderEvent> CalenderEvents { get; set; }
 
         public virtual DbSet<ProjectFile> ProjectFiles { get; set; }
@@ -759,7 +761,12 @@ namespace GRC.EntityFrameworkCore
            
            
            
-            modelBuilder.Entity<CalenderEvent>(c =>
+           
+            modelBuilder.Entity<ProjectFileWorkflow>(p =>
+            {
+                p.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<CalenderEvent>(c =>
             {
                 c.HasIndex(e => new { e.TenantId });
             });

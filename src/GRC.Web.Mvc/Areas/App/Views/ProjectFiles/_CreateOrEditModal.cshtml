@@ -4,53 +4,167 @@
 @using GRC.Web.Areas.App.Models.ProjectFiles
 @model CreateOrEditProjectFileModalViewModel
 
-@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditProjectFile")) : L("CreateNewProjectFile")))
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("ApprovalWorkflowfor") + " " + Model.ProjectFile.FileName))
 
 <div class="modal-body">
-        <div id="ProjectFileInformationsTab">
-            <form name="ProjectFileInformationsForm" role="form" novalidate class="form-validation">
+    <div id="ProjectFileInformationsTab">
+        <form name="ProjectFileInformationsForm" role="form" novalidate class="form-validation">
 
-                @if (Model.IsEditMode)
-                {
-                    <input type="hidden" name="id" value="@Model.ProjectFile.Id" />
-                }
-
-				            
-						<div class="form-group">
-							<label for="projectId">@L("Project")</label>
-							@Html.DropDownList("projectId", new SelectList(Model.ProjectFileProjectList,"Id","DisplayName", (Model.IsEditMode ? Model.ProjectFile.ProjectId.ToString() : "")),@L("SelectAProject"), new { @class = "form-control"   })
-						</div>
+            @if (Model.IsEditMode)
+            {
+                <input type="hidden" name="id" value="@Model.ProjectFile.Id" />
+            }
 
 
-				
-								<div class="form-group">
-									<label for="ProjectFile_Bytes">@L("Bytes")</label>
-									<input class="form-control m-input" id="ProjectFile_Bytes" value="@Model.ProjectFile.Bytes?.ToString(CultureInfo.InvariantCulture)" type="number" name="bytes"  />
-								</div>
-					
-								<div class="form-group">
-									<label for="ProjectFile_FilePath">@L("FilePath")</label>
-									<input class="form-control" id="ProjectFile_FilePath" value="@Model.ProjectFile.FilePath" type="text" name="filePath"     />
-								</div>
-					
-								<div class="form-group">
-									<label for="ProjectFile_FileExtension">@L("FileExtension")</label>
-									<input class="form-control" id="ProjectFile_FileExtension" value="@Model.ProjectFile.FileExtension" type="text" name="fileExtension"     />
-								</div>
-					
-								<div class="form-group">
-									<label for="ProjectFile_FileName">@L("FileName")</label>
-									<input class="form-control" id="ProjectFile_FileName" value="@Model.ProjectFile.FileName" type="text" name="fileName"     />
-								</div>
-					
-								<div class="form-group">
-									<label for="ProjectFile_FileSize">@L("FileSize")</label>
-									<input class="form-control" id="ProjectFile_FileSize" value="@Model.ProjectFile.FileSize" type="text" name="fileSize"     />
-								</div>
-					
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="form-group">
+                        <label class="form-label" for="ProjectFile_Resolution">@L("Resolution")</label>
+                        <textarea class="form-control panel-tag" id="ProjectFile_Resolution" value="@Model.ProjectFile.Resolution" type="text" name="resolution">@Model.ProjectFile.Resolution</textarea>
+                    </div>
+                </div>
+                <div class="col-md-8 mt-2">
+                    <label class="form-label" for="ProjectFile_Resolution">@L("Type")</label>
 
-            </form>
-        </div>
+                    <div class="frame-wrap">
+                        <div class="form-check-inline ml-auto">
+                            <div class="custom-control custom-radio">
+                                <input type="radio" id="customRadio30" value="1" name="flowType" class="custom-control-input" @Html.Raw(Model.ProjectFile.FlowType == 1 ? "checked=\"checked\"" : "")>
+                                <label class="custom-control-label" for="customRadio30">@L("Parallel")</label>
+                            </div>
+                        </div>
+                        <div class="form-check-inline">
+                            <div class="custom-control custom-radio">
+                                <input type="radio" id="customRadio4" value="2" name="flowType" class="custom-control-input" @Html.Raw(Model.ProjectFile.FlowType == 2 ? "checked=\"checked\"" : "")>
+                                <label class="custom-control-label" for="customRadio4">@L("Serial")</label>
+                            </div>
+                        </div>
+                    </div>
+
+
+                </div>
+                <div class="col-md-4 mt-5">
+                    <div class="custom-control custom-switch">
+                        <input id="ProjectFile_MoveAfter" class="custom-control-input" value="false" type="checkbox" name="moveAfter" @Html.Raw(Model.ProjectFile.MoveAfter ? "checked=\"checked\"" : "")>
+
+                        <label class="custom-control-label" for="ProjectFile_MoveAfter">@L("MoveAfterApproval")</label>
+                    </div>
+
+
+                </div>
+                <div class="col-md-12 mt-2" id="ProjectFile_MoveAfterId" @Html.Raw(Model.ProjectFile.MoveAfter == false ? ("style=display:none") : ("style=display:block;"))>
+                    <label class="form-label" for="ProjectFile_MoveAfter">@L("MoveAfterApprovalEveryone")</label>
+                    @*@Html.DropDownList("moveAfterId", new SelectList(Model.ProjectFileProjectList, "Id", "DisplayName", (Model.IsEditMode ? Model.ProjectFile.MoveAfterId.ToString() : "")), @L("ChooseAFolder"), new { @class = "form-control" })*@
+
+                    <input placeholder="@L("ChooseAFolder")" class="form-control" value="@Model.ProjectFile.MoveAfterName" id="OpenProjectLookupTableButton" readonly type="text" name="moveAfterName" />
+        <input type="hidden" id="MoveAfterId" name="moveAfterId" value="@Model.ProjectFile.MoveAfterId" />
+
+                </div>
+                <div class="col-md-12 mt-3">
+                    <div id="kt_repeater_1">
+
+                        <div data-repeater-list="Repeated">
+
+                            <div data-repeater-item="" class="row mb-2">
+                                <input type="hidden" name="id" value="" />
+                                <div class="col-md-11">
+                                    <div class="form-group">
+                                        <input placeholder="Add Agenda Item" class="form-control" required id="invitees" type="text" name="invitees" />
+
+                                    </div>
+                                </div>
+                                <div class="col-md-1">
+                                    <a href="javascript:void(0);" data-repeater-delete="" class="btn btn-md btn-icon waves-effect waves-themed" style="color: #F64E60 ">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </a>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-4">
+
+                                <a data-repeater-create="" href="javascript:void(0);" class="btn btn-outline-primary btn-xs btn-icon rounded-circle waves-effect waves-themed">
+                                    <i class="fas fa-plus"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+
+        </form>
+    </div>
 </div>
+<script>
+
+    $("input[name='moveAfter']").on('change', function (event, state) {
+        debugger;
+        if (event.target.checked) {
+            $("#ProjectFile_MoveAfterId").show();
+        }
+        else {
+
+            $("#ProjectFile_MoveAfterId").hide();
+
+        }
+
+
+    });
+
+
+
+
+
+
+    $('#kt_repeater_1').repeater({
+        initEmpty: false,
+
+        defaultValues: {
+            'text-input': 'foo'
+        },
+
+        show: function () {
+            $(this).slideDown();
+        },
+
+        hide: function (deleteElement) {
+            var params = [this];
+            debugger
+            var id = "";
+            if ($(this).find("input").length != 0) {
+                id = $(this).find("input").val();
+            }
+            if (id != "") {
+                abp.message.confirm(
+                    '',
+                    app.localize('AreYouSure'),
+                    function (isConfirmed) {
+                        if (isConfirmed) {
+                            _meetingAgendasService.delete({
+                                id: id
+                            }).done(function () {
+                                $(this).slideUp(deleteElement);
+                                abp.event.trigger('app.createOrEditMeetingAgendaModalSaved');
+
+                                abp.notify.success(app.localize('SuccessfullyDeleted'));
+
+                            });
+                        }
+                    }
+                );
+            }
+            else {
+                $(this).slideUp(deleteElement);
+
+            }
+        }
+    });
+
+</script>
 
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

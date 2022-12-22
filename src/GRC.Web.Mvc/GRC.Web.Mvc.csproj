@@ -907,6 +907,13 @@
     <None Include="Areas\App\Views\ProjectBudgets\ViewProjectBudget.cshtml" />
     <None Include="Areas\App\Views\ProjectBudgets\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\ProjectBudgets\_ViewProjectBudgetModal.cshtml" />
+    <None Include="Areas\App\Views\ProjectDependencies\Index.cshtml" />
+    <None Include="Areas\App\Views\ProjectDependencies\_CreateOrEditModal.cshtml" />
+    <None Include="Areas\App\Views\ProjectDependencies\_ViewProjectDependencyModal.cshtml" />
+    <None Include="Areas\App\Views\ProjectFiles\Index.cshtml" />
+    <None Include="Areas\App\Views\ProjectFiles\_CreateOrEditModal.cshtml" />
+    <None Include="Areas\App\Views\ProjectFiles\_ProjectFileApprovalModal.cshtml" />
+    <None Include="Areas\App\Views\ProjectFiles\_ViewProjectFileModal.cshtml" />
     <None Include="Areas\App\Views\ProjectGoals\CreateOrEdit.cshtml" />
     <None Include="Areas\App\Views\ProjectGoals\Index.cshtml" />
     <None Include="Areas\App\Views\ProjectGoals\ViewProjectGoal.cshtml" />
@@ -932,6 +939,9 @@
     <None Include="Areas\App\Views\Projects\_UploadFiles.cshtml" />
     <None Include="Areas\App\Views\Projects\_ViewProjectModal.cshtml" />
     <None Include="Areas\App\Views\Projects\_WorkManagement.cshtml" />
+    <None Include="Areas\App\Views\ProjectTags\Index.cshtml" />
+    <None Include="Areas\App\Views\ProjectTags\_CreateOrEditModal.cshtml" />
+    <None Include="Areas\App\Views\ProjectTags\_ViewProjectTagModal.cshtml" />
     <None Include="Areas\App\Views\ProjectTypes\CreateOrEdit.cshtml" />
     <None Include="Areas\App\Views\ProjectTypes\Index.cshtml" />
     <None Include="Areas\App\Views\ProjectTypes\ViewProjectType.cshtml" />

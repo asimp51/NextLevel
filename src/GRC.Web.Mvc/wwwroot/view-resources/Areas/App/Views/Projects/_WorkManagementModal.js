@@ -151,6 +151,64 @@ var _taskStatusesService = abp.services.app.taskStatuses;
             modalClass: "UploadFileModal"
         });
 
+        var _viewProjectFileModal = new app.XLModalManager({
+            viewUrl: abp.appPath + 'App/ProjectFiles/ViewprojectFileModal',
+            modalClass: 'ViewProjectFileModal'
+        });
+        var _transferFileModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/Projects/TransferFile',
+            modalClass: 'TransferFileModal'
+        });
+
+        var _createOrEditModal1 = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/ProjectFiles/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ProjectFiles/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditProjectFileModal'
+        });
+
+        var _ProjectFileApprovalModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/ProjectFiles/ProjectFileApprovalModal',
+            modalClass: 'ViewProjectFileModal'
+        });
+        
+        $(document).on("click", ".approval", function (event) {
+            event.stopImmediatePropagation()
+            _createOrEditModal1.open({ id: this.id });
+
+         //   _ProjectFileApprovalModal.open({ id: this.id, type: $(this).data("type")});
+
+        });
+        $(document).on("click", ".move,.copy", function (event) {
+            event.stopImmediatePropagation()
+            _transferFileModal.open({ id: $("#Pid").val(),Type:$(this).data("type")});
+
+        });
+        $(document).on("click", ".lock", function (event) {
+            event.stopImmediatePropagation()
+            
+            abp.message.confirm($(this).data("name")
+                ,
+                app.localize('AreYouSureWantLockFile'),
+                function (isConfirmed) {
+                    if (isConfirmed) {
+                        //_projectsService.delete({
+                        //    id: project.id
+                        //}).done(function () {
+                        //    getProjects(true);
+                        //    abp.notify.success(app.localize('SuccessfullyDeleted'));
+                        //});
+                    }
+                }
+            );
+        });
+
+
+
+        $(document).on("click", ".detail", function (event) {
+            event.stopImmediatePropagation()
+            _viewProjectFileModal.open({ id: this.id });
+
+        });
         $(document).on("click", "#file-upload", function (event) {
             event.stopImmediatePropagation()
 

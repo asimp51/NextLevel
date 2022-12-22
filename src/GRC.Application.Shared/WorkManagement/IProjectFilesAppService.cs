@@ -24,7 +24,7 @@ namespace GRC.WorkManagement
 		Task<FileDto> GetProjectFilesToExcel(GetAllProjectFilesForExcelInput input);
 
 		
-		Task<List<ProjectFileProjectLookupTableDto>> GetAllProjectForTableDropdown();
+		Task<List<ProjectFileProjectLookupTableDto>> GetAllProjectForTableDropdown(int id);
 		
     }
 }

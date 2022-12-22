@@ -36545,6 +36545,7 @@ button.close {
 
         .nk-file-name-text a.title:hover {
             color: #6576ff;
+            
         }
 
 .nk-file-name-sub {
@@ -36773,6 +36774,9 @@ button.close {
         .nk-files-view-list .nk-file.selected {
             background: #e3e7fe;
         }
+      /*  .nk-files-view-list .nk-file > div:hover {
+            background: #cfeee6;
+        }*/
 
             .nk-files-view-list .nk-file.selected > div {
                 background: transparent;
@@ -37104,7 +37108,13 @@ button.close {
         width: 100%;
     }
 }
-
+.small {
+    font-size: 85%;
+}
+.bg-lighter:hover {
+    --bs-bg-opacity: 1;
+    background-color: rgba(var(--bs-lighter-rgb), var(--bs-bg-opacity)) !important;
+}
 .nk-upload-form {
     margin-bottom: 2.25rem;
 }
@@ -38888,25 +38898,28 @@ button.close {
             display: none;
         }
 
-        .dropzone.dropzone-queue .dropzone-panel .dropzone-upload,
-        .dropzone.dropzone-queue .dropzone-panel .dropzone-remove-all {
+        /*.dropzone.dropzone-queue*/ .dropzone-panel .dropzone-upload,
+      /*  .dropzone.dropzone-queue*/ .dropzone-panel .dropzone-remove-all {
             display: none;
         }
 
-        .dropzone.dropzone-queue .dropzone-item {
-            display: flex;
-            align-items: center;
-            margin-top: 0.75rem;
-            border-radius: 0.475rem;
-            padding: 0.5rem 1rem;
-            background-color: var(--kt-gray-100);
-        }
+        /*.dropzone.dropzone-queue*/
+.dropzone-item {
+    display: flex;
+    align-items: center;
+    margin-top: 0.75rem;
+    border-radius: 0.475rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid #e5e9f2;
+    background-color: var(--kt-gray-100);
+}
 
-            .dropzone.dropzone-queue .dropzone-item .dropzone-file {
+
+            /*.dropzone.dropzone-queue*/ .dropzone-item .dropzone-file {
                 flex-grow: 1;
             }
 
-                .dropzone.dropzone-queue .dropzone-item .dropzone-file .dropzone-filename {
+              /*  .dropzone.dropzone-queue*/ .dropzone-item .dropzone-file .dropzone-filename {
                     font-size: 0.9rem;
                     font-weight: 500;
                     color: var(--kt-gray-600);
@@ -38914,11 +38927,11 @@ button.close {
                     margin-right: 0.5rem;
                 }
 
-                    .dropzone.dropzone-queue .dropzone-item .dropzone-file .dropzone-filename:hover {
+                   /* .dropzone.dropzone-queue*/ .dropzone-item .dropzone-file .dropzone-filename:hover {
                         color: var(--kt-primary);
                     }
 
-                .dropzone.dropzone-queue .dropzone-item .dropzone-file .dropzone-error {
+                /*.dropzone.dropzone-queue*/ .dropzone-item .dropzone-file .dropzone-error {
                     margin-top: 0.25rem;
                     font-size: 0.9rem;
                     font-weight: 400;
@@ -38926,30 +38939,30 @@ button.close {
                     text-overflow: ellipsis;
                 }
 
-            .dropzone.dropzone-queue .dropzone-item .dropzone-progress {
+           /* .dropzone.dropzone-queue*/ .dropzone-item .dropzone-progress {
                 width: 15%;
             }
 
-                .dropzone.dropzone-queue .dropzone-item .dropzone-progress .progress {
+               /* .dropzone.dropzone-queue*/ .dropzone-item .dropzone-progress .progress {
                     height: 5px;
                     transition: all 0.2s ease-in-out;
                 }
 
 @media (prefers-reduced-motion: reduce) {
-    .dropzone.dropzone-queue .dropzone-item .dropzone-progress .progress {
+   /* .dropzone.dropzone-queue*/ .dropzone-item .dropzone-progress .progress {
         transition: none;
     }
 }
 
-.dropzone.dropzone-queue .dropzone-item .dropzone-toolbar {
+/*.dropzone.dropzone-queue*/ .dropzone-item .dropzone-toolbar {
     margin-left: 1rem;
     display: flex;
     flex-wrap: nowrap;
 }
 
-    .dropzone.dropzone-queue .dropzone-item .dropzone-toolbar .dropzone-start,
-    .dropzone.dropzone-queue .dropzone-item .dropzone-toolbar .dropzone-cancel,
-    .dropzone.dropzone-queue .dropzone-item .dropzone-toolbar .dropzone-delete {
+    /*.dropzone.dropzone-queue*/ .dropzone-item .dropzone-toolbar .dropzone-start,
+    /*.dropzone.dropzone-queue*/ .dropzone-item .dropzone-toolbar .dropzone-cancel,
+    /*.dropzone.dropzone-queue*/ .dropzone-item .dropzone-toolbar .dropzone-delete {
         height: 25px;
         width: 25px;
         display: inline-flex;
@@ -38959,27 +38972,27 @@ button.close {
         transition: color 0.2s ease;
     }
 
-        .dropzone.dropzone-queue .dropzone-item .dropzone-toolbar .dropzone-start i,
-        .dropzone.dropzone-queue .dropzone-item .dropzone-toolbar .dropzone-cancel i,
-        .dropzone.dropzone-queue .dropzone-item .dropzone-toolbar .dropzone-delete i {
+       /* .dropzone.dropzone-queue*/ .dropzone-item .dropzone-toolbar .dropzone-start i,
+        /*.dropzone.dropzone-queue*/ .dropzone-item .dropzone-toolbar .dropzone-cancel i,
+        /*.dropzone.dropzone-queue*/ .dropzone-item .dropzone-toolbar .dropzone-delete i {
             transition: color 0.2s ease;
             font-size: 0.8rem;
             color: var(--kt-gray-600);
         }
 
-        .dropzone.dropzone-queue .dropzone-item .dropzone-toolbar .dropzone-start:hover,
-        .dropzone.dropzone-queue .dropzone-item .dropzone-toolbar .dropzone-cancel:hover,
-        .dropzone.dropzone-queue .dropzone-item .dropzone-toolbar .dropzone-delete:hover {
+        /*.dropzone.dropzone-queue*/ .dropzone-item .dropzone-toolbar .dropzone-start:hover,
+       /* .dropzone.dropzone-queue*/ .dropzone-item .dropzone-toolbar .dropzone-cancel:hover,
+        /*.dropzone.dropzone-queue*/ .dropzone-item .dropzone-toolbar .dropzone-delete:hover {
             transition: color 0.2s ease;
         }
 
-            .dropzone.dropzone-queue .dropzone-item .dropzone-toolbar .dropzone-start:hover i,
-            .dropzone.dropzone-queue .dropzone-item .dropzone-toolbar .dropzone-cancel:hover i,
-            .dropzone.dropzone-queue .dropzone-item .dropzone-toolbar .dropzone-delete:hover i {
+            /*.dropzone.dropzone-queue*/ .dropzone-item .dropzone-toolbar .dropzone-start:hover i,
+            /*.dropzone.dropzone-queue*/ .dropzone-item .dropzone-toolbar .dropzone-cancel:hover i,
+            /*.dropzone.dropzone-queue*/ .dropzone-item .dropzone-toolbar .dropzone-delete:hover i {
                 color: var(--kt-primary);
             }
 
-    .dropzone.dropzone-queue .dropzone-item .dropzone-toolbar .dropzone-start {
+    /*.dropzone.dropzone-queue*/ .dropzone-item .dropzone-toolbar .dropzone-start {
         transition: color 0.2s ease;
     }
 /*i.bi, i[class^=fonticon-], i[class*=" fonticon-"], i[class^=fa-], i[class*=" fa-"], i[class^=la-], i[class*=" la-"] {

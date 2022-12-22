@@ -1,42 +1,111 @@
 ﻿
 @using GRC.Web.Areas.App.Models.Common.Modals
 @using GRC.Web.Areas.App.Models.ProjectFiles
+@using GRC.Web.Areas.App.Views.Shared.Components.UserSignature
+
 @model ProjectFileViewModel
 
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("Details")))
 
+
 <div class="modal-body">
     <div id="ProjectFileInformationsTab">
-        
+
         <div class="row">
-            <div class="col-6 mb-3">
-                <h6>@L("Bytes") :</h6>
-                @Model.ProjectFile.Bytes
-            </div>
-            <div class="col-6 mb-3">
-                <h6>@L("FilePath") :</h6>
-                @Model.ProjectFile.FilePath
-            </div>
-            <div class="col-6 mb-3">
-                <h6>@L("FileExtension") :</h6>
-                @Model.ProjectFile.FileExtension
-            </div>
-            <div class="col-6 mb-3">
-                <h6>@L("FileName") :</h6>
-                @Model.ProjectFile.FileName
-            </div>
-            <div class="col-6 mb-3">
-                <h6>@L("FileSize") :</h6>
-                @Model.ProjectFile.FileSize
-            </div>
+            <div class="col-lg-12 col-xl-8 order-lg-3 order-xl-2">
+                <div class="card mb-2">
+                    <div class="card-body">
+                        <a href="javascript:void(0);" class="d-flex flex-row align-items-center">
+                            <div class="icon-stack display-3 flex-shrink-0">
+                                <i class="fal fa-circle icon-stack-3x opacity-100 color-primary-400"></i>
+                                <i class="@((Model.ProjectFile.FileExtension==".docx" ||Model.ProjectFile.FileExtension==".doc") ? "fas fa-file-word" :(Model.ProjectFile.FileExtension==".xlsx" ||Model.ProjectFile.FileExtension==".xls") ? "fas fa-file-excel" : Model.ProjectFile.FileExtension==".pdf" ? "fas fa-file-pdf" :(Model.ProjectFile.FileExtension==".pptx" ||Model.ProjectFile.FileExtension==".ppt") ? "fas fa-file-powerpoint" : Model.ProjectFile.FileExtension==".zip"  ? "fas fa-file-archive" :"") icon-stack-1x opacity-100 color-primary-500"></i>
+                            </div>
+                            <div class="ml-3">
+                                <h3>
+                                    @Model.ProjectFile.FileName
+                                </h3>
+                                <h6>@L("Notes") :@Model.ProjectFile.Notes</h6>
 
-            <div class="col-6 mb-3">
-                <h6>(@L("Project")) @L("Name") :</h6>
-                @Model.ProjectName
-            </div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+                <div class="card mb-g">
+                    <div class="card-body pb-0 px-4">
+                        <div class="row">
+                            <div class="col-12 mb-3">
+                                <h6><strong>@L("Tags")</strong> :</h6>
+                                @Model.ProjectFile.Tags
+                            </div>
+                            <div class="col-12 mb-3">
+                                <h6>
+                                    <strong> @L("SignedBy")</strong> :                         @await Component.InvokeAsync(typeof(UserSignatureViewComponent), new { Id = Convert.ToInt32(Model.ProjectFile.CreatorUserId) })
+                                </h6>
+                            </div>
+                            <div class="col-6 mb-3">
+                                <h6><strong>@L("DocumentID")</strong> :</h6>
+                                @Model.ProjectFile.Id
+                            </div>
+                            <div class="col-6 mb-3">
+                                <h6><strong>@L("Date")</strong> :</h6>
+                                @Model.ProjectFile.CreationTime
+                            </div>
+                            <div class="col-6 mb-3">
+                                <h6><strong>@L("DueDate1")</strong> :</h6>
+                                @Model.ProjectFile.DueDate
+                            </div>
 
+                            <div class="col-6 mb-3">
+                                <h6><strong>@L("DocumentNo") </strong>:</h6>
+                                @Model.ProjectFile.DocumentNo
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            <div class="col-lg-6 col-xl-4 order-lg-2 order-xl-3">
+                <div class="card mb-2">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-12 mb-3">
+                                <h3 class="text-primary">@L("Reminders")</h3>
+                                <button type="button" class="btn btn-md  waves-effect waves-themed"><span class="fas fa-bell mr-1"></span>@L("AddNewReminder")</button>
+                            </div>
+                            <div class="col-12  mb-3">
+                                <h3 class="text-primary">@L("SharedTo")</h3>
+                                <button type="button" class="btn btn-md  waves-effect waves-themed"><span class="fas fa-share-alt mr-1"></span>@L("Edit")</button>
+                            </div>
+                            <div class="col-12 mb-3">
+                                <h3 class="text-primary">@L("Retention")</h3>
+                                <button type="button" class="btn btn-md  waves-effect waves-themed"><span class="fas fa-clock mr-1"></span>@L("Infinite")</button>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+                <button type="button" data-name="@Model.ProjectFile.FileName" class="btn btn-primary btn-sm btn-block waves-effect waves-themed lock">
+                    @L("LockFile")
+                </button>
+                <button type="button" class="btn btn-primary btn-sm btn-block waves-effect waves-themed upload">
+                    @L("UploadNewVersion")
+                </button>
+                <button type="button" id="@Model.ProjectFile.Id" data-approval="@(!Model.ProjectFile.IsApproval ? "approval" : "view") " class="btn btn-primary btn-sm btn-block waves-effect waves-themed approval">
+                  @(!Model.ProjectFile.IsApproval ? L("StartApprovalWorkflow") : L("ViewApprovalWorkflow"))  
+                </button> 
+                <hr />
+                <button type="button" id="@Model.ProjectFile.Id" class="btn btn-default btn-sm btn-block waves-effect waves-themed view">
+                    @L("View")
+                </button>
+                <button type="button" id="@Model.ProjectFile.Id" class="btn btn-default btn-sm btn-block waves-effect waves-themed edit">
+                    @L("Edit")
+                </button>
+
+            </div>
         </div>
-
     </div>
 </div>
 

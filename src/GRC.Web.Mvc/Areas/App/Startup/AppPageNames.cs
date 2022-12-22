@@ -4,6 +4,7 @@
     {
         public static class Common
         {
+            public const string ProjectFileWorkflows = "WorkManagement.ProjectFileWorkflows";
             public const string CalenderEvents = "WorkManagement.CalenderEvents";
             public const string ProjectFiles = "WorkManagement.ProjectFiles";
             public const string ProjectTags = "WorkManagement.ProjectTags";

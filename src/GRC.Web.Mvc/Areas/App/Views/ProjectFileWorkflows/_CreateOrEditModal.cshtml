@@ -1,0 +1,46 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.ProjectFileWorkflows
+@model CreateOrEditProjectFileWorkflowModalViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditProjectFileWorkflow")) : L("CreateNewProjectFileWorkflow")))
+
+<div class="modal-body">
+        <div id="ProjectFileWorkflowInformationsTab">
+            <form name="ProjectFileWorkflowInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.ProjectFileWorkflow.Id" />
+                }
+
+				            
+						<div class="form-group">
+							<label for="userId">@L("User")</label>
+							@Html.DropDownList("userId", new SelectList(Model.ProjectFileWorkflowUserList,"Id","DisplayName", (Model.IsEditMode ? Model.ProjectFileWorkflow.UserId.ToString() : "")),@L("SelectAUser"), new { @class = "form-control"   })
+						</div>
+            
+						<div class="form-group">
+							<label for="projectFileId">@L("ProjectFile")</label>
+							@Html.DropDownList("projectFileId", new SelectList(Model.ProjectFileWorkflowProjectFileList,"Id","DisplayName", (Model.IsEditMode ? Model.ProjectFileWorkflow.ProjectFileId.ToString() : "")),@L("SelectAProjectFile"), new { @class = "form-control"   })
+						</div>
+
+
+				
+								<div class="form-group">
+									<label for="ProjectFileWorkflow_Comment">@L("Comment")</label>
+									<input class="form-control" id="ProjectFileWorkflow_Comment" value="@Model.ProjectFileWorkflow.Comment" type="text" name="comment"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="ProjectFileWorkflow_Status">@L("Status")</label>
+									<input class="form-control m-input" id="ProjectFileWorkflow_Status" value="@Model.ProjectFileWorkflow.Status?.ToString(CultureInfo.InvariantCulture)" type="number" name="status"  />
+								</div>
+					
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")
