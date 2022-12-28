@@ -7,12 +7,14 @@ namespace GRC.Web.Areas.App.Models.ProjectFiles
 {
     public class CreateOrEditProjectFileModalViewModel
     {
-       public CreateOrEditProjectFileDto ProjectFile { get; set; }
+       public CreateProjectFileDto ProjectFile { get; set; }
 
 	   		public string ProjectName { get; set;}
 
+        public List<dynamic> ProjectFileUserList { get; set; }
 
-       public List<ProjectFileProjectLookupTableDto> ProjectFileProjectList { get; set;}
+        public List<ProjectFileWorkflowDto> SelectedApproversId { get; set; }
+        public List<ProjectFileProjectLookupTableDto> ProjectFileProjectList { get; set;}
 
 
 	   public bool IsEditMode => ProjectFile.Id.HasValue;

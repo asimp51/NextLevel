@@ -6,7 +6,7 @@ namespace GRC.WorkManagement.Dtos
 {
     public class GetProjectFileForEditOutput
     {
-		public CreateOrEditProjectFileDto ProjectFile { get; set; }
+		public CreateProjectFileDto ProjectFile { get; set; }
 
 		public string ProjectName { get; set;}
 

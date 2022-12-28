@@ -47,7 +47,7 @@ namespace GRC.WorkManagement
 
         Task<ProjectDto> Update(CreateOrEditProjectDto input);
 
-        Task<long[]> GetSelectedUser(int? id);
+        Task<long?[]> GetSelectedUser(int? id);
 
         Task Delete(EntityDto input);
 

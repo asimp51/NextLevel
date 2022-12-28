@@ -31,13 +31,12 @@ namespace GRC.Web.Areas.App.Views.Projects.Components.ProjectStats
 
         public ProjectStatsViewComponent(IProjectsAppService projectsAppService)
         {
+            
             _projectsAppService = projectsAppService;
 
         }
         public async Task<IViewComponentResult> InvokeAsync(int Id)
         {
-
-
 
             IEnumerable<dynamic> StatusData = await _projectsAppService.WMByStatusChart(Id);
 

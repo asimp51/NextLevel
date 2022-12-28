@@ -30,6 +30,16 @@ namespace GRC.WorkManagement
 		
         [ForeignKey("ProjectFileId")]
 		public ProjectFile ProjectFileFk { get; set; }
-		
-    }
+		public byte[] Bytes { get; set; }
+
+		public string ContentType { get; set; }
+
+		public string FileExtension { get; set; }
+
+		public string FileName { get; set; }
+
+		public  long? FileSize { get; set; }
+		public  bool ActivateFlow { get; set; }
+
+	}
 }

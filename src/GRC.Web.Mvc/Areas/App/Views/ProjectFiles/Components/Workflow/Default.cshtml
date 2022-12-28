@@ -1,0 +1,137 @@
+﻿
+@using GRC.Web.Areas.App.Models.ProjectFiles
+@model ProjectFileViewModel
+<div class="d-flex flex-column justify-content-center p-4">
+
+    <h3 class="text-dark mb-0 fw-700  mt-3">
+        @L("Usersinthisapprovalworkflow")
+    </h3>
+   
+        <ul class="resolution-invitees" style="padding:0">
+           
+                @foreach (var itm in Model.ProjectFile.ProjectFileWorkflows)
+                {
+            <li class="mt-2">
+                @if (itm.Status == null && itm.ActivateFlow == true)
+                {
+                    <div class="resolution-status-small"><span class="status-ball yellow" title="Pending"></span></div>
+                    <div class="resolution-invitee">
+                        <div class="resolution-invitee-name">
+                            @itm.UserFk.EmailAddress     (@itm.UserFk.FullName)
+                        </div>
+                    </div>
+                }
+                else if (itm.Status == null && itm.ActivateFlow == false)
+                {
+                    <div class="resolution-status-small"><span class="status-ball yellow-border" title="Pending"></span></div>
+                    <div class="resolution-invitee">
+                        <div class="resolution-invitee-name">
+                            @itm.UserFk.EmailAddress     (@itm.UserFk.FullName)
+                        </div>
+                    </div>
+                }
+                else if (itm.Status == 1)
+                {
+                    <div class="resolution-status-small"><span class="status-ball green" title="Approved"></span></div>
+                    <div class="resolution-invitee">
+                        <div class="resolution-invitee-name">
+                            @itm.UserFk.EmailAddress     (@itm.UserFk.FullName)
+                        </div>
+                        @if (itm.LastModificationTime != null)
+                        {
+                            <div class="resolution-response mt-2">
+                                <div><img src="~/Images/resolution-invite-time.svg" alt="Resolution Time" class="logo"></div>
+                                <div class="ml-2">
+                                    @itm.LastModificationTime.Value.ToString("f")
+
+                                </div>
+                            </div>
+                        }
+                        @if (itm.Comment != null)
+                        {
+                            <div class="resolution-response mt-2">
+                                <div><img src="~/Images/resolution-invite-comment.svg" alt="Resolution Time" class="logo"></div>
+                                <div class="ml-2">@itm.Comment</div>
+                            </div>
+                        }
+                        @if (itm.FileName != null)
+                        {
+                            <div class="resolution-response mt-2">
+                                <div><img src="~/Images/resolution-invite-attachment.svg" alt="Resolution Time" class="logo"></div>
+                                <div class="ml-2"><a href="#">@itm.FileName</a></div>
+                            </div>
+                        }
+                    </div>
+
+                }
+                else
+                {
+                    <div class="resolution-status-small"><span class="status-ball red" title="Rejected"></span></div>
+                    <div class="resolution-invitee">
+                        <div class="resolution-invitee-name">
+                            @itm.UserFk.EmailAddress     (@itm.UserFk.FullName)
+                        </div>
+                        @if (itm.LastModificationTime != null)
+                        {
+                            <div class="resolution-response mt-2">
+                                <div><img src="~/Images/resolution-invite-time.svg" alt="Resolution Time" class="logo"></div>
+                                <div class="ml-2">
+                                    @itm.LastModificationTime.Value.ToString("f")
+
+                                </div>
+                            </div>
+                        }
+                        @if (itm.Comment != null)
+                        {
+                            <div class="resolution-response mt-2">
+                                <div><img src="~/Images/resolution-invite-comment.svg" alt="Resolution Time" class="logo"></div>
+                                <div class="ml-2">@itm.Comment</div>
+                            </div>
+                        }
+                        @if (itm.FileName != null)
+                        {
+                            <div class="resolution-response mt-2">
+                                <div><img src="~/Images/resolution-invite-attachment.svg" alt="Resolution Time" class="logo"></div>
+                                <div class="ml-2"><a href="#">@itm.FileName</a></div>
+                            </div>
+                        }
+                    </div>
+                }
+            </li>
+                }
+            
+
+        </ul>
+    
+
+    <div id="formDiv" @(Model.ProjectFile.ProjectFileWorkflows.Where(c => c.UserId == AbpSession.UserId).FirstOrDefault().Status != null ? "style=display:none" : "")>
+        <form name="ProjectFileWorkflowInformationsForm" role="form" novalidate class="form-validation" enctype="multipart/form-data">
+
+
+            <input type="hidden" name="id" value="@Model.ProjectFile.ProjectFileWorkflows.Where(c => c.UserId == AbpSession.UserId).FirstOrDefault().Id" />
+            <input type="hidden" name="projectFileId" value="@Model.ProjectFile.Id" />
+            <input type="hidden" name="userId" value="@AbpSession.UserId" />
+            <input type="hidden" name="activateFlow" value="@(Model.ProjectFile.ProjectFileWorkflows.Where(c => c.UserId == AbpSession.UserId).FirstOrDefault().ActivateFlow ? "true" :"false")" />
+            <input type="hidden" name="flow" value="@Model.ProjectFile.FlowType" />
+
+            <div class="form-group">
+                <label class="form-label" for="ProjectFileWorkflow_Comment">@L("Comment")</label>
+                <textarea class="form-control" id="ProjectFileWorkflow_Comment" value="" type="text" name="comment"></textarea>
+            </div>
+
+            @*<div class="form-group mb-0">
+                    <label class="form-label"></label>
+                    <div class="custom-file">
+                        <input type="file" class="custom-file-input" id="customFile">
+                        <label class="custom-file-label" for="customFile">Choose file</label>
+                    </div>
+                </div>*@
+            <div class="form-group">
+                <label class="form-label" for="example-fileinput">Add File (Optional)</label>
+                <input type="file" id="fileinput" class="form-control-file">
+            </div>
+
+        </form>
+
+    </div>
+</div>

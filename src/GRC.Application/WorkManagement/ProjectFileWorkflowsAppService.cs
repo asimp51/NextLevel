@@ -19,26 +19,35 @@ using GRC.Authorization;
 using Abp.Extensions;
 using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
+using Abp.Net.Mail;
+using GRC.Notifications;
+using System.Net.Mail;
+using Abp.Notifications;
 
 namespace GRC.WorkManagement
 {
-	[AbpAuthorize(AppPermissions.Pages_ProjectFileWorkflows)]
     public class ProjectFileWorkflowsAppService : GRCAppServiceBase, IProjectFileWorkflowsAppService
     {
 		 private readonly IRepository<ProjectFileWorkflow> _projectFileWorkflowRepository;
 		 private readonly IProjectFileWorkflowsExcelExporter _projectFileWorkflowsExcelExporter;
 		 private readonly IRepository<User,long> _lookup_userRepository;
 		 private readonly IRepository<ProjectFile,int> _lookup_projectFileRepository;
-		 
+		private readonly IEmailSender _emailSender;
+		private readonly IUserEmailer _userEmailer;
+		private readonly IAppNotifier _appNotifier;
+		private readonly UserManager _userManager;
 
-		  public ProjectFileWorkflowsAppService(IRepository<ProjectFileWorkflow> projectFileWorkflowRepository, IProjectFileWorkflowsExcelExporter projectFileWorkflowsExcelExporter , IRepository<User, long> lookup_userRepository, IRepository<ProjectFile, int> lookup_projectFileRepository) 
+		public ProjectFileWorkflowsAppService(UserManager userManager, IAppNotifier appNotifier, IUserEmailer userEmailer, IEmailSender emailSender, IRepository<ProjectFileWorkflow> projectFileWorkflowRepository, IProjectFileWorkflowsExcelExporter projectFileWorkflowsExcelExporter , IRepository<User, long> lookup_userRepository, IRepository<ProjectFile, int> lookup_projectFileRepository) 
 		  {
 			_projectFileWorkflowRepository = projectFileWorkflowRepository;
 			_projectFileWorkflowsExcelExporter = projectFileWorkflowsExcelExporter;
 			_lookup_userRepository = lookup_userRepository;
 		_lookup_projectFileRepository = lookup_projectFileRepository;
-		
-		  }
+			_emailSender = emailSender;
+			_userEmailer = userEmailer;
+			_appNotifier = appNotifier;
+			_userManager = userManager;
+		}
 
 		 public async Task<PagedResultDto<GetProjectFileWorkflowForViewDto>> GetAll(GetAllProjectFileWorkflowsInput input)
          {
@@ -99,12 +108,21 @@ namespace GRC.WorkManagement
             {
                 var _lookupProjectFile = await _lookup_projectFileRepository.FirstOrDefaultAsync((int)output.ProjectFileWorkflow.ProjectFileId);
                 output.ProjectFileFileName = _lookupProjectFile?.FileName?.ToString();
-            }
-			
-            return output;
+				output.ProjectFile = ObjectMapper.Map<ProjectFileDto>(_lookupProjectFile);
+
+			}
+
+			return output;
          }
-		 
-		 [AbpAuthorize(AppPermissions.Pages_ProjectFileWorkflows_Edit)]
+
+		public int GetMyPendingApproval()
+		{
+
+			return _projectFileWorkflowRepository.GetAll().Where(c=>c.UserId==AbpSession.UserId && c.Status==null && c.ActivateFlow==true).Count();
+
+
+		}
+		[AbpAuthorize(AppPermissions.Pages_ProjectFileWorkflows_Edit)]
 		 public async Task<GetProjectFileWorkflowForEditOutput> GetProjectFileWorkflowForEdit(EntityDto input)
          {
             var projectFileWorkflow = await _projectFileWorkflowRepository.FirstOrDefaultAsync(input.Id);
@@ -154,11 +172,45 @@ namespace GRC.WorkManagement
 		 [AbpAuthorize(AppPermissions.Pages_ProjectFileWorkflows_Edit)]
 		 protected virtual async Task Update(CreateOrEditProjectFileWorkflowDto input)
          {
-            var projectFileWorkflow = await _projectFileWorkflowRepository.FirstOrDefaultAsync((int)input.Id);
-             ObjectMapper.Map(input, projectFileWorkflow);
-         }
+			var projectFileWorkflow = await _projectFileWorkflowRepository.FirstOrDefaultAsync((int)input.Id);
+			ObjectMapper.Map(input, projectFileWorkflow);
+			 await CurrentUnitOfWork.SaveChangesAsync();
 
-		 [AbpAuthorize(AppPermissions.Pages_ProjectFileWorkflows_Delete)]
+			var projectFile = _lookup_projectFileRepository.GetAll()
+				.Include(c => c.ProjectFileWorkflows).ThenInclude(c => c.UserFk).Where(c => c.Id == input.ProjectFileId).FirstOrDefault();
+			if ((projectFile.FlowType==2 && input.Status==2) || (projectFile.FlowType == 1 && projectFile.ProjectFileWorkflows.All(c=>c.Status!=null) && projectFile.ProjectFileWorkflows.Any(c => c.Status == 2)))
+            {
+				projectFile.ResolutionStatus = 3;
+				await _lookup_projectFileRepository.UpdateAsync(projectFile);
+
+			}
+			else if(projectFile.FlowType == 2 && input.Status == 1)
+            {
+				projectFile.ResolutionStatus = 1;
+				await _lookup_projectFileRepository.UpdateAsync(projectFile);
+				var userdata = projectFile.ProjectFileWorkflows.Where(c => c.Status == null).FirstOrDefault();
+				userdata.ActivateFlow = true;
+				var user = await UserManager.GetUserByIdAsync((long)userdata.UserId);
+				var usermain = await UserManager.GetUserByIdAsync((long)userdata.CreatorUserId);
+				await _projectFileWorkflowRepository.UpdateAsync(userdata);
+				await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), projectFile.FileName + " need your approval", NotificationSeverity.Info);
+
+				MailMessage mail = new MailMessage
+				{
+					Subject = "File that need my approval",
+					Body = "hello",//mailMessage.ToString(),
+					IsBodyHtml = true,
+					To = { user.EmailAddress },
+					From = new MailAddress(usermain.EmailAddress)
+				};
+				await _emailSender.SendAsync(mail);
+			}
+
+
+
+		}
+
+	[AbpAuthorize(AppPermissions.Pages_ProjectFileWorkflows_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _projectFileWorkflowRepository.DeleteAsync(input.Id);

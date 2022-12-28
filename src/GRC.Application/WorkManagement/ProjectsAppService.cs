@@ -46,6 +46,7 @@ namespace GRC.WorkManagement
 		private readonly IEmailSender _emailSender;
 		private readonly IUserEmailer _userEmailer;
 		private readonly IAppNotifier _appNotifier;
+		private readonly UserManager _userManager;
 		private readonly IRepository<MRM.TaskStatus> _taskStatusRepository;
 		private readonly IRepository<TaskPriority> _taskPriorityRepository;
 		private readonly IRepository<ProjectFile> _projectFileRepository;
@@ -60,7 +61,7 @@ namespace GRC.WorkManagement
 			set;
 		}
 
-		public ProjectsAppService(IRepository<Weekday> weekdayRepository ,IRepository<ApplicationComments> applicationCommentsRepository,IRepository<ProjectDependency> projectDependencyRepository,IRepository<ProjectTag> projectTagRepository,IRepository<ProjectFile> projectFileRepository,IRepository<TaskPriority> taskPriorityRepository,IRepository<MRM.TaskStatus> taskStatusRepository,IAppNotifier appNotifier,IUserEmailer userEmailer,IEmailSender emailSender,IRepository<Todolist> todolistRepository,IRepository<User, long> lookup_userRepository,IRepository<ProjectAssignee> projectAssigneeRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<Project> projectRepository, IProjectsExcelExporter projectsExcelExporter ) 
+		public ProjectsAppService(UserManager userManager,IRepository<Weekday> weekdayRepository ,IRepository<ApplicationComments> applicationCommentsRepository,IRepository<ProjectDependency> projectDependencyRepository,IRepository<ProjectTag> projectTagRepository,IRepository<ProjectFile> projectFileRepository,IRepository<TaskPriority> taskPriorityRepository,IRepository<MRM.TaskStatus> taskStatusRepository,IAppNotifier appNotifier,IUserEmailer userEmailer,IEmailSender emailSender,IRepository<Todolist> todolistRepository,IRepository<User, long> lookup_userRepository,IRepository<ProjectAssignee> projectAssigneeRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<Project> projectRepository, IProjectsExcelExporter projectsExcelExporter ) 
 		  {
 			_projectRepository = projectRepository;
 			_projectsExcelExporter = projectsExcelExporter;
@@ -69,6 +70,7 @@ namespace GRC.WorkManagement
 			_lookup_userRepository = lookup_userRepository;
 			_todolistRepository = todolistRepository;
 			_emailSender = emailSender;
+			_userManager = userManager;
 			_userEmailer = userEmailer;
 			_appNotifier = appNotifier;
 			_taskStatusRepository = taskStatusRepository;
@@ -502,7 +504,7 @@ namespace GRC.WorkManagement
 				return data.ToList();
 
 			}
-            else
+            else if(action==2)
             {
 				var data = from o in _projectRepository.GetAll()
 						   join o7 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o7.Id into j7
@@ -550,7 +552,59 @@ namespace GRC.WorkManagement
 				return data.ToList();
 
 			}
+            else
+            {
+				var parameters1 = new SqlParameter[] {
+				new  SqlParameter("@Id", Id),
+				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+			};
+				var space = ObjectMapper.Map<List<ProjectDto>>(await _storeProcedureRepository.GetStoreProcedureService("GetSapceId", parameters1));
 
+				var data = from o in _projectRepository.GetAll()
+						   join o7 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o7.Id into j7
+						   from s7 in j7.DefaultIfEmpty()
+						   join o4 in _taskStatusRepository.GetAll() on o.Status equals o4.Id into j4
+						   from s4 in j4.DefaultIfEmpty()
+
+						   join o5 in _taskPriorityRepository.GetAll() on o.Priority equals o5.Id into j5
+						   from s5 in j5.DefaultIfEmpty()
+
+						   let Assignees = (from o7 in _projectAssigneeRepository.GetAll()
+											join o51 in _lookup_userRepository.GetAll() on o7.UserId equals o51.Id
+											where o.Id == o7.ProjectId
+											select o51).ToList()
+						   where o.ParentId == space.FirstOrDefault().Id
+						   select new GetProjectForViewDto()
+						   {
+							   Project = new ProjectDto
+							   {
+								   Name = o.Name,
+								   Description = o.Description,
+								   AccessType = o.AccessType,
+								   Icon = o.Icon,
+								   Color = o.Color,
+								   Startdate = o.Startdate,
+								   Enddate = o.Enddate,
+								   Id = o.Id,
+								   CreatorUserId = o.CreatorUserId,
+								   Type = o.Type,
+								   Status = o.Status,
+								   Priority = o.Priority,
+								   Progress = o.Progress,
+								   ParentId = o.ParentId
+
+							   },
+
+							   Assignees = ObjectMapper.Map<List<UserListDto>>(Assignees),
+							   StatusName = s4 == null || s4.TaskName == null ? "" : s4.TaskName.ToString(),
+							   PriorityName = s5 == null || s5.PriorityName == null ? "" : s5.PriorityName.ToString(),
+							   StatusColor = s4 == null || s4.Color == null ? "" : s4.Color.ToString(),
+							   PriorityColor = s5 == null || s5.Color == null ? "" : s5.Color.ToString(),
+							   ProjectFiles = ObjectMapper.Map<List<ProjectFileDto>>(_projectFileRepository.GetAll().Where(c => c.RecordId == Id && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Project).ToList())
+
+						   };
+				return data.ToList();
+			}
 
 		}
 
@@ -1084,13 +1138,13 @@ namespace GRC.WorkManagement
 
 		}
 
-		public async Task<long[]> GetSelectedUser(int? id)
+		public async Task<long?[]> GetSelectedUser(int? id)
 		{
 			return (from p in _projectRepository.GetAll()
 					join pa in _projectAssigneeRepository.GetAll() on p.Id equals pa.ProjectId
-					join u in _lookup_userRepository.GetAll() on pa.UserId equals u.Id
+				//	join u in _lookup_userRepository.GetAll() on pa.UserId equals u.Id
 					where p.Id == id
-					select u.Id).ToArray();
+					select pa.UserId).ToArray();
 					 
 			
 		}

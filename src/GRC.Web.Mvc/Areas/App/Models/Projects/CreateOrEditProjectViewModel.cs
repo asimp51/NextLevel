@@ -17,7 +17,7 @@ namespace GRC.Web.Areas.App.Models.Projects
         public List<dynamic> ProjectUserList { get; set; }
         public string[] WorkingDays { get; set; }
 
-        public long[] SelectedAssigneesId { get; set; }
+        public long?[] SelectedAssigneesId { get; set; }
         public List<UserListDto> Assignees { get; set; }
         public List<Days> Days { get; private set; } = new List<Days>
     {

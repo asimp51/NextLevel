@@ -12,6 +12,10 @@
     <text name="CalenderEvent">Calender event</text>
     <text name="GRC.WorkManagement.CalenderEvent">CalenderEvent</text>
     <text name="title">title</text>
+    <text name="ApprovalStatus">Approval Status</text>
+    <text name="MyDecision">My Decision</text>
+    <text name="DecisionTime">Decision Time</text>
+
     <text name="description">description</text>
     <text name="event_start">event _start</text>
     <text name="event_end">event _end</text>
@@ -1006,6 +1010,9 @@
     <text name="InternalCA">Internal CA</text>
     <text name="ExternalCA">External CA</text>
     <text name="Approved">Approved</text>
+    <text name="Rejected">Rejected</text>
+    <text name="Pending">Pending</text>
+
     <text name="MakeFlowChart">Make Flowchart</text>
 
     <text name="SelecttheChecklistType">Select the checklist type</text>
@@ -3487,10 +3494,18 @@
     <text name="ApplicationLogo">Application Logo</text>
     <text name="CustomCSS">Custom CSS</text>
     <text name="Upload">Upload</text>
+    <text name="Filesthatneedmyapproval">Files that need my approval</text>
+    <text name="Myapprovalhistory">My approval history</text>
+
+    <text name="MyApprovals">My Approvals</text>
     <text name="ChooseAFolder">Choose a folder</text>
 
     <text name="Download">Download</text>
+    <text name="Usersinthisapprovalworkflow">Users in this approval workflow</text>
+
     <text name="Resolution">Resolution</text>
+    <text name="YourDecision">Your Decision</text>
+    <text name="ResolutionResult">Resolution Result</text>
     <text name="Parallel">Parallel</text>
     <text name="Serial">Serial</text>
     <text name="MoveAfterApproval">Move after approval</text>

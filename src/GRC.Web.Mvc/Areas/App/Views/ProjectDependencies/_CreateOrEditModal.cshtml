@@ -16,10 +16,28 @@
                 }
 
 				            
-						<div class="form-group">
-							<label for="projectId">@L("Project")</label>
-							@Html.DropDownList("projectId", new SelectList(Model.ProjectDependencyProjectList,"Id","DisplayName", (Model.IsEditMode ? Model.ProjectDependency.ProjectId.ToString() : "")),@L("SelectAProject"), new { @class = "form-control"   })
-						</div>
+								<div class="form-group m-form__group">
+										<label for="ProjectName">@L("Project")</label>
+									    <div class="input-group">
+											<input class="form-control" id="ProjectName" name="projectName" value="@Model.ProjectName" type="text" disabled>
+										<div class="input-group-append">
+											<button class="btn btn-primary blue" id="OpenProjectLookupTableButton" type="button"><i class="fa fa-search"></i> @L("Pick")</button>
+										</div> 
+										<div class="input-group-prepend">
+											<button class="btn btn-danger btn-icon" type="button" id="ClearProjectNameButton"><i class="fa fa-times"></i></button>
+										</div>
+									</div>
+								</div>
+
+								@if (Model.IsEditMode)
+								{
+									<input class="form-control" id="ProjectDependency_ProjectId" value="@Model.ProjectDependency.ProjectId" type="text" name="projectId"  hidden/>
+								}
+								 else
+								{ 
+									<input class="form-control" id="ProjectDependency_ProjectId" value="" type="text" name="projectId"  hidden/>
+								}
+
 
 
 				

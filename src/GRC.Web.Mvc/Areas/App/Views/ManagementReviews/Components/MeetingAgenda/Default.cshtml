@@ -125,9 +125,8 @@ else
                 int i = 1;
                 @foreach (var itm in Model)
                 {
-                    <div class="form-row" data-repeater-item="">
+                    <div class="row" data-repeater-item="">
                         <input type="hidden" id="AgendaId" name="AgendaId" />
-                        @*<label class="col-md-2 control-label">Meeting Agenda</label>*@
                             <div class="col-md-12 mb-3">
                                 <div class="form-group">
                                     <div class="input-group">
@@ -155,22 +154,13 @@ else
                                 </div>
                             </div>
                         </div>
-                        @*<div class="easy-pie-chart txt-color-orange easyPieChart" id="P@(itm.Id)" data-percent="@itm.Progress" data-pie-size="60">
-                                <span class="percent percent-sign txt-color-orange" id="S@(itm.Id)">@itm.Progress</span>
-                            </div>*@
-
-                        @*<div class="col-md-2">*@
-                        @*<div class='progress progress-xs' data-progressbar-value='0'><div class='progress-bar'></div></div>*@
-                        @*<div class="easy-pie-chart txt-color-orange easyPieChart" data-percent="@itm.Progress" data-pie-size="60">
-                                <span class="percent percent-sign txt-color-orange">@itm.Progress</span>
-                            </div>*@
-                        @*</div>*@
+                  
                     i = i + 1;
                 }
             }
             else
             {
-                <div class="form-row" data-repeater-item="">
+                <div class="row" data-repeater-item="">
                     <input type="hidden" id="AgendaId" name="AgendaId" />
                         <div class="col-md-12 mb-3">
                             <div class="form-group">
@@ -201,7 +191,7 @@ else
 
         </div>
 
-        <div class="form-row">
+        <div class="row">
             <div class="col-md-4 mb-3">
                 <div data-repeater-create="" class="deletebutton btn btn-primary">
                     <i class="la la-plus"></i>Add Agenda Item

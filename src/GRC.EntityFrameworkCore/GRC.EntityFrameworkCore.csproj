@@ -46,6 +46,12 @@
     <Compile Remove="Migrations\20220830075131_changeDMDeptToOUFK.Designer.cs" />
     <Compile Remove="Migrations\20221106122401_addModulreRecordIdInChat.cs" />
     <Compile Remove="Migrations\20221106122401_addModulreRecordIdInChat.Designer.cs" />
+    <Compile Remove="Migrations\20221228080027_addFileRelatedFieldinPFWTable1.cs" />
+    <Compile Remove="Migrations\20221228080027_addFileRelatedFieldinPFWTable1.Designer.cs" />
+    <Compile Remove="Migrations\20221228080645_addFileRelatedFieldinPFWTable1.cs" />
+    <Compile Remove="Migrations\20221228080645_addFileRelatedFieldinPFWTable1.Designer.cs" />
+    <Compile Remove="Migrations\20221228081934_addFileRelatedFieldinPFWTable1.cs" />
+    <Compile Remove="Migrations\20221228081934_addFileRelatedFieldinPFWTable1.Designer.cs" />
   </ItemGroup>
   
   <ItemGroup>

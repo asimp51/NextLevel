@@ -4,7 +4,6 @@ using Abp.Application.Services;
 using Abp.Application.Services.Dto;
 using GRC.WorkManagement.Dtos;
 using GRC.Dto;
-using System.Collections.Generic;
 
 
 namespace GRC.WorkManagement
@@ -24,7 +23,7 @@ namespace GRC.WorkManagement
 		Task<FileDto> GetProjectDependenciesToExcel(GetAllProjectDependenciesForExcelInput input);
 
 		
-		Task<List<ProjectDependencyProjectLookupTableDto>> GetAllProjectForTableDropdown();
+		Task<PagedResultDto<ProjectDependencyProjectLookupTableDto>> GetAllProjectForLookupTable(GetAllForLookupTableInput input);
 		
     }
 }

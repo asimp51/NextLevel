@@ -10,17 +10,17 @@
 
 <div class="modal-body">
     <div id="ProjectFileInformationsTab">
-      
+      <input type="hidden" id="mdlprojectfileId" value="@Model.ProjectFile.Id"/>
             <div class="row">
                 <div class="col-lg-12 col-xl-12 order-lg-1 order-xl-1">
-                    <div class="card mb-g rounded-top">
+                    <div class=" mb-g rounded-top">
                         <div class="row no-gutters row-grid">
                             <div class="col-12">
                                 <div class="d-flex flex-column align-items-center justify-content-center p-4">
-                                    <img src="~/Images/approve.svg" class="rounded-circle shadow-2 img-thumbnail" alt="">
+                                    <img src="~/Images/approve.svg" class="rounded-circle img-thumbnail" alt="">
                                     <h5 class="mb-0 fw-700 text-center mt-3">
                                         Next Level is asking You to approve a document
-                                        <small class="text-muted mb-0">Location: Accounting</small>
+                                        <small class="mb-0">Location: @Model.ProjectName</small>
                                     </h5>
 
                                 </div>
@@ -35,11 +35,40 @@
                                         </div>
                                     </div>
                                 </div>
+                                <div class="d-flex flex-column justify-content-center p-4">
+
+                                    <h3 class="text-info mb-0 fw-700  mt-3">
+                                        @L("Resolution")
+                                    </h3>
+                                    <p class="mb-0">@Model.ProjectFile.Resolution</p>
+                                </div>
+
 
                             </div>
 
+                            <div class="col-12" id="DecisionResult" @(Model.ProjectFile.ProjectFileWorkflows.Where(c => c.UserId == AbpSession.UserId).FirstOrDefault().Status == null ? "style=display:none" : "")>
+                                @if (Model.ProjectFile.ProjectFileWorkflows.Where(c => c.UserId == AbpSession.UserId).FirstOrDefault().Status != null)
+                                {
+                                    @await Component.InvokeAsync("DecisionResult", new { id = Model.ProjectFile.Id })
+                                }
+                            </div>
+
+                          <div class="col-12" id="ResolutionResult" @(Model.ProjectFile.ProjectFileWorkflows.Where(c => c.UserId == AbpSession.UserId).FirstOrDefault().Status == null ? "style=display:none" : "")>
+
+            @if (Model.ProjectFile.ProjectFileWorkflows.Where(c => c.UserId == AbpSession.UserId).FirstOrDefault().Status != null)
+            {
+                @await Component.InvokeAsync("ResolutionResult", new { id = Model.ProjectFile.Id })
+            }
+        </div>
+
+                          <div class="col-12 mt-3" id="Workflow">
+
+                              @await Component.InvokeAsync("Workflow", new { id = Model.ProjectFile.Id })
+
+                          </div>
+                       
                         </div>
-                    </div>
+                        </div>
 
                 </div>
 
@@ -47,5 +76,8 @@
        
     </div>
 </div>
-@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
+@if(Model.ProjectFile.ProjectFileWorkflows.Where(c => c.UserId == AbpSession.UserId).FirstOrDefault().Status == null && Model.ProjectFile.ResolutionStatus!=3)
+        { 
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithApproveAndReject.cshtml")
+}
 

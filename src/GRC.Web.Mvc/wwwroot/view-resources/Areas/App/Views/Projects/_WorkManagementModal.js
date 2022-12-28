@@ -171,6 +171,7 @@ var _taskStatusesService = abp.services.app.taskStatuses;
             modalClass: 'ViewProjectFileModal'
         });
         
+      
         $(document).on("click", ".approval", function (event) {
             event.stopImmediatePropagation()
             _createOrEditModal1.open({ id: this.id });

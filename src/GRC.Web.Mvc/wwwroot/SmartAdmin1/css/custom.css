@@ -39052,3 +39052,94 @@ strong.select2-results__group {
     display: block;
     padding: 6px;
 }
+
+
+.resolution-status {
+/*    font-size: 1.6rem;
+*/    display: -webkit-box;
+    display: -ms-flexbox;
+    display: flex;
+    -webkit-box-orient: horizontal;
+    -webkit-box-direction: normal;
+    -ms-flex-direction: row;
+    flex-direction: row;
+    -webkit-box-align: center;
+    -ms-flex-align: center;
+    align-items: center;
+/*    margin-top: 1rem;
+*/}
+img {
+    display: inline-block;
+    vertical-align: middle;
+}
+
+.resolution-invitees {
+    /* margin-left: 0; */
+    /* margin-bottom: 3rem; */
+}
+
+    .resolution-invitees li {
+        display: -webkit-box;
+        display: -ms-flexbox;
+        display: flex;
+        -webkit-box-orient: horizontal;
+        -webkit-box-direction: normal;
+        -ms-flex-direction: row;
+        flex-direction: row;
+    }
+        .resolution-invitees li .resolution-status-small {
+            -webkit-box-flex: 0;
+            -ms-flex: 0 0 2.2rem;
+            flex: 0 0 2.2rem;
+        }
+        .resolution-invitees li .resolution-invitee {
+            -webkit-box-flex: 1;
+            -ms-flex: 1 1;
+            flex: 1 1;
+        }
+
+.status-ball.green, .status-square.green {
+    background-color: #00aa00;
+}
+.status-ball {
+    border-radius: 50%;
+}
+.status-ball, .status-square {
+    display: inline-block;
+    width: .6rem;
+    height: 0.6rem;
+    background: blue;
+}
+    .status-ball.yellow, .status-square.yellow {
+        background-color: #fabd17;
+    }
+    .status-ball.red, .status-square.red {
+        background-color: #cc0000;
+    }
+.resolution-invitees li .resolution-invitee .resolution-response img {
+    display: block;
+    width: 15px;
+}
+    .status-ball.green, .status-square.green {
+        background-color: #00aa00;
+    }
+
+    .status-ball.yellow-border, .status-square.yellow-border {
+        background-color: transparent;
+        border: 2px solid #fabd17;
+    }
+
+
+.resolution-invitees li .resolution-invitee .resolution-response {
+    color: #767676;
+    display: -webkit-box;
+    display: -ms-flexbox;
+    display: flex;
+    -webkit-box-orient: horizontal;
+    -webkit-box-direction: normal;
+    -ms-flex-direction: row;
+    flex-direction: row;
+    -webkit-box-align: center;
+    -ms-flex-align: center;
+    align-items: center;
+}

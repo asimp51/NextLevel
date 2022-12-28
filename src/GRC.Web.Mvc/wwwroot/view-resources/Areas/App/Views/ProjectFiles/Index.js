@@ -1,9 +1,12 @@
 ﻿(function () {
     $(function () {
 
-        var _$projectFilesTable = $('#ProjectFilesTable');
+        var _$myApprovalTable = $('#MyApproval');
+        var _$myApprovalHistoryTable = $('#MyApprovalHistory');
+
         var _projectFilesService = abp.services.app.projectFiles;
-		
+        var _projectFileWorkflowsService = abp.services.app.projectFileWorkflows;
+
         $('.date-picker').datetimepicker({
             locale: abp.localization.currentLanguage.name,
             format: 'L'
@@ -15,166 +18,256 @@
             'delete': abp.auth.hasPermission('Pages.ProjectFiles.Delete')
         };
 
-         var _createOrEditModal = new app.ModalManager({
+        var _createOrEditModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/ProjectFiles/CreateOrEditModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ProjectFiles/_CreateOrEditModal.js',
             modalClass: 'CreateOrEditProjectFileModal'
-        });       
+        });
 
-		 var _viewProjectFileModal = new app.ModalManager({
+        var _viewProjectFileModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/ProjectFiles/ViewprojectFileModal',
             modalClass: 'ViewProjectFileModal'
         });
 
-		
-		
+        var _ProjectFileApprovalModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/ProjectFiles/ProjectFileApprovalModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ProjectFiles/_CreateOrEditModal.js',
+            modalClass: 'ProjectFileApprovalModal'
+        });
+
 
         var getDateFilter = function (element) {
             if (element.data("DateTimePicker").date() == null) {
                 return null;
             }
-            return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z"); 
+            return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
         }
 
-        var dataTable = _$projectFilesTable.DataTable({
+        var dataTable = _$myApprovalTable.DataTable({
             paging: true,
             serverSide: true,
             processing: true,
+            bFilter: false,
             listAction: {
-                ajaxFunction: _projectFilesService.getAll,
+                ajaxFunction: _projectFilesService.myApproval,
                 inputFilter: function () {
                     return {
-					filter: $('#ProjectFilesTableFilter').val(),
-					minBytesFilter: $('#MinBytesFilterId').val(),
-					maxBytesFilter: $('#MaxBytesFilterId').val(),
-					filePathFilter: $('#FilePathFilterId').val(),
-					fileExtensionFilter: $('#FileExtensionFilterId').val(),
-					fileNameFilter: $('#FileNameFilterId').val(),
-					fileSizeFilter: $('#FileSizeFilterId').val(),
-					projectNameFilter: $('#ProjectNameFilterId').val()
+                        filter: $('#ProjectFilesTableFilter').val(),
+                        minBytesFilter: $('#MinBytesFilterId').val(),
+                        maxBytesFilter: $('#MaxBytesFilterId').val(),
+                        filePathFilter: $('#FilePathFilterId').val(),
+                        fileExtensionFilter: $('#FileExtensionFilterId').val(),
+                        fileNameFilter: $('#FileNameFilterId').val(),
+                        fileSizeFilter: $('#FileSizeFilterId').val(),
+                        projectNameFilter: $('#ProjectNameFilterId').val()
                     };
                 }
             },
             columnDefs: [
                 {
                     width: 120,
-                    targets: 0,
+                    targets: 4,
                     data: null,
                     orderable: false,
                     autoWidth: false,
                     defaultContent: '',
                     rowAction: {
-                        cssClass: 'btn btn-brand dropdown-toggle',
-                        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
+                        cssClass: '',
+                        text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
                         items: [
-						{
-                                text: app.localize('View'),
+                            {
+                                text: app.localize('Open'),
                                 action: function (data) {
-                                    _viewProjectFileModal.open({ id: data.record.projectFile.id });
+                                    _ProjectFileApprovalModal.open({ id: data.record.projectFile.id });
                                 }
-                        },
-						{
-                            text: app.localize('Edit'),
-                            visible: function () {
-                                return _permissions.edit;
                             },
-                            action: function (data) {
-                            _createOrEditModal.open({ id: data.record.projectFile.id });                                
-                            }
-                        }, 
-						{
-                            text: app.localize('Delete'),
-                            visible: function () {
-                                return _permissions.delete;
-                            },
-                            action: function (data) {
-                                deleteProjectFile(data.record.projectFile);
-                            }
-                        }]
+                            {}]
+                        //{
+                        //                      text: app.localize('Edit'),
+                        //                      visible: function () {
+                        //                          return _permissions.edit;
+                        //                      },
+                        //                      action: function (data) {
+                        //                      _createOrEditModal.open({ id: data.record.projectFile.id });                                
+                        //                      }
+                        //                  }, 
+                        //    {
+                        //                          text: app.localize(''),
+                        //                          visible: function () {
+                        //                              return _permissions.delete;
+                        //                          },
+                        //                          action: function (data) {
+                        //                              deleteProjectFile(data.record.projectFile);
+                        //                          }
+                        //}
                     }
                 },
-					{
-						targets: 1,
-						 data: "projectFile.bytes",
-						 name: "bytes"   
-					},
-					{
-						targets: 2,
-						 data: "projectFile.filePath",
-						 name: "filePath"   
-					},
-					{
-						targets: 3,
-						 data: "projectFile.fileExtension",
-						 name: "fileExtension"   
-					},
-					{
-						targets: 4,
-						 data: "projectFile.fileName",
-						 name: "fileName"   
-					},
-					{
-						targets: 5,
-						 data: "projectFile.fileSize",
-						 name: "fileSize"   
-					},
-					{
-						targets: 6,
-						 data: "projectName" ,
-						 name: "projectFk.name" 
-					}
+
+
+
+                {
+                    targets: 0,
+                    data: "projectFile.fileName",
+                    name: "fileName"
+                },
+
+                {
+                    targets: 1,
+                    data: "projectName",
+                    name: "projectFk.name"
+                },
+                {
+                    targets: 2,
+                    data: "fullName",
+                    render: function (userName3, type, row, meta) {
+                        var $container = $("<span/>");
+                        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.projectFile.creatorUserId;
+
+                        if (profilePicture) {
+                            var $link = $("<a/>").attr("href", profilePicture).attr("target", "_blank");
+                            var $img = $("<img/>")
+                                .addClass("profile-image-sm rounded-circle mr-2")
+                                .attr("src", profilePicture);
+
+                            $link.append($img);
+                            $container.append($link);
+                        }
+
+                        $container.append(userName3);
+                        return $container[0].outerHTML;
+                    }
+                },
+                {
+                    targets: 3,
+                    data: "projectFile.creationTime",
+                    render: function (creationTime) {
+                        return moment(creationTime).format('L LT');
+                    }
+                }
             ]
         });
 
         function getProjectFiles() {
             dataTable.ajax.reload();
         }
+        abp.event.on('app.decisionResultVC', function () {
+            debugger
+            $.ajax({
+                method: 'POST',
+                url: abp.appPath + "App/ProjectFiles/DecisionResultVC",
+                datatype: 'html',
+                async: true,
+                data: { id: $("#mdlprojectfileId").val() },
+                success: function (response) {
+                    $("#DecisionResult").html("")
+                    $("#DecisionResult").show()
 
-        function deleteProjectFile(projectFile) {
-            abp.message.confirm(
-                '',
-                app.localize('AreYouSure'),
-                function (isConfirmed) {
-                    if (isConfirmed) {
-                        _projectFilesService.delete({
-                            id: projectFile.id
-                        }).done(function () {
-                            getProjectFiles(true);
-                            abp.notify.success(app.localize('SuccessfullyDeleted'));
-                        });
-                    }
+                    $("#DecisionResult").html(response)
                 }
-            );
-        }
+            });
+        });
+        abp.event.on('app.resolutionResultVC', function () {
+            $.ajax({
+                method: 'POST',
+                url: abp.appPath + "App/ProjectFiles/ResolutionResultVC",
+                datatype: 'html',
+                async: true,
+                data: { id: $("#mdlprojectfileId").val() },
+                success: function (response) {
+                    $("#ResolutionResult").html("")
+                    $("#ResolutionResult").show()
 
-		$('#ShowAdvancedFiltersSpan').click(function () {
-            $('#ShowAdvancedFiltersSpan').hide();
-            $('#HideAdvancedFiltersSpan').show();
-            $('#AdvacedAuditFiltersArea').slideDown();
+                    $("#ResolutionResult").html(response)
+                }
+            });
+        });
+        abp.event.on('app.workflowVC', function () {
+            $.ajax({
+                method: 'POST',
+                url: abp.appPath + "App/ProjectFiles/WorkflowVC",
+                datatype: 'html',
+                async: true,
+                data: { id: $("#mdlprojectfileId").val() },
+                success: function (response) {
+                    $("#Workflow").html("")
+                    $("#Workflow").html(response)
+                }
+            });
         });
 
-        $('#HideAdvancedFiltersSpan').click(function () {
-            $('#HideAdvancedFiltersSpan').hide();
-            $('#ShowAdvancedFiltersSpan').show();
-            $('#AdvacedAuditFiltersArea').slideUp();
+        $(document).on("click", '#btnApprove', function () {
+            let Form = new FormData($('form[name=ProjectFileWorkflowInformationsForm]')[0]);
+            //  Form.append('Id', $("id").val());
+            var file = $('#fileinput')[0].files;
+
+            debugger
+            Form.append("MyFile", file[0]);
+            Form.append("status", 1);
+
+            $.ajax({
+                method: 'POST',
+                url: abp.appPath + "App/ProjectFileWorkflows/AddFile",
+                datatype: 'Json',
+                data: Form,
+                processData: false,
+                contentType: false,
+                success: function (response) {
+                    debugger;
+                    $(".modal-footer").hide();
+                    dataTable.ajax.reload();
+                    dataTable1.ajax.reload();
+                    chat.user.loadApproverMessages();
+                    $("#formDiv").hide()
+
+                    abp.event.trigger('app.decisionResultVC');
+                    abp.event.trigger('app.resolutionResultVC');
+                    abp.event.trigger('app.workflowVC');
+
+                }
+            });
+
         });
+        $(document).on("click", '#btnReject', function () {
+            let Form = new FormData($('form[name=ProjectFileWorkflowInformationsForm]')[0]);
+            //  Form.append('Id', $("id").val());
+            var file = $('#fileinput')[0].files;
 
-        $('#CreateNewProjectFileButton').click(function () {
-            _createOrEditModal.open();
-        });        
+            debugger
+            Form.append("MyFile", file[0]);
+            Form.append("status", 2);
 
-		$('#ExportToExcelButton').click(function () {
+            $.ajax({
+                method: 'POST',
+                url: abp.appPath + "App/ProjectFileWorkflows/AddFile",
+                datatype: 'Json',
+                data: Form,
+                processData: false,
+                contentType: false,
+                success: function (response) {
+                    $(".modal-footer").hide();
+                    dataTable.ajax.reload();
+                    dataTable1.ajax.reload();
+                    chat.user.loadApproverMessages();
+                    $("#formDiv").hide()
+                    abp.event.trigger('app.decisionResultVC');
+                    abp.event.trigger('app.resolutionResultVC');
+                    abp.event.trigger('app.workflowVC');
+
+                }
+            });
+        });
+        $('#ExportToExcelButton').click(function () {
             _projectFilesService
                 .getProjectFilesToExcel({
-				filter : $('#ProjectFilesTableFilter').val(),
-					minBytesFilter: $('#MinBytesFilterId').val(),
-					maxBytesFilter: $('#MaxBytesFilterId').val(),
-					filePathFilter: $('#FilePathFilterId').val(),
-					fileExtensionFilter: $('#FileExtensionFilterId').val(),
-					fileNameFilter: $('#FileNameFilterId').val(),
-					fileSizeFilter: $('#FileSizeFilterId').val(),
-					projectNameFilter: $('#ProjectNameFilterId').val()
-				})
+                    filter: $('#ProjectFilesTableFilter').val(),
+                    minBytesFilter: $('#MinBytesFilterId').val(),
+                    maxBytesFilter: $('#MaxBytesFilterId').val(),
+                    filePathFilter: $('#FilePathFilterId').val(),
+                    fileExtensionFilter: $('#FileExtensionFilterId').val(),
+                    fileNameFilter: $('#FileNameFilterId').val(),
+                    fileSizeFilter: $('#FileSizeFilterId').val(),
+                    projectNameFilter: $('#ProjectNameFilterId').val()
+                })
                 .done(function (result) {
                     app.downloadTempFile(result);
                 });
@@ -184,15 +277,162 @@
             getProjectFiles();
         });
 
-		$('#GetProjectFilesButton').click(function (e) {
-            e.preventDefault();
-            getProjectFiles();
+        var dataTable1 = _$myApprovalHistoryTable.DataTable({
+            paging: true,
+            serverSide: true,
+            processing: true,
+            bFilter: false,
+            listAction: {
+                ajaxFunction: _projectFilesService.myApprovalHistory,
+                inputFilter: function () {
+                    return {
+                        filter: $('#ProjectFilesTableFilter').val(),
+                        minBytesFilter: $('#MinBytesFilterId').val(),
+                        maxBytesFilter: $('#MaxBytesFilterId').val(),
+                        filePathFilter: $('#FilePathFilterId').val(),
+                        fileExtensionFilter: $('#FileExtensionFilterId').val(),
+                        fileNameFilter: $('#FileNameFilterId').val(),
+                        fileSizeFilter: $('#FileSizeFilterId').val(),
+                        projectNameFilter: $('#ProjectNameFilterId').val()
+                    };
+                }
+            },
+            columnDefs: [
+                {
+                    width: 120,
+                    targets: 7,
+                    data: null,
+                    orderable: false,
+                    autoWidth: false,
+                    defaultContent: '',
+                    rowAction: {
+                        cssClass: '',
+                        text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
+                        items: [
+                            {
+                                text: app.localize('View'),
+                                action: function (data) {
+                                    _ProjectFileApprovalModal.open({ id: data.record.projectFile.id });
+                                }
+                            },
+                            {}]
+                        //{
+                        //                      text: app.localize('Edit'),
+                        //                      visible: function () {
+                        //                          return _permissions.edit;
+                        //                      },
+                        //                      action: function (data) {
+                        //                      _createOrEditModal.open({ id: data.record.projectFile.id });                                
+                        //                      }
+                        //                  }, 
+                        //    {
+                        //                          text: app.localize(''),
+                        //                          visible: function () {
+                        //                              return _permissions.delete;
+                        //                          },
+                        //                          action: function (data) {
+                        //                              deleteProjectFile(data.record.projectFile);
+                        //                          }
+                        //}
+                    }
+                },
+
+
+                {
+                    targets: 0,
+                    data: "projectFile.fileName",
+                    name: "fileName"
+                },
+
+                {
+                    targets: 1,
+                    data: "projectName",
+                    name: "projectFk.name"
+                },
+                {
+                    targets: 2,
+                    data: "projectFile.resolutionStatus",
+                    name: "resolutionStatus",
+                    render: (data, type, row, meta) => {
+                        var Type = {
+                            1:
+                            {
+                                'title': 'Pending',
+                                'class': 'label kt-badge kt-badge--warning kt-badge--inline'
+                            },
+                            2:
+                            {
+                                'title': 'Approved',
+                                'class': 'label kt-badge kt-badge--success kt-badge--inline'
+                            },
+                            3:
+                            {
+                                'title': 'Rejected',
+                                'class': 'label kt-badge kt-badge--danger kt-badge--inline'
+                            },
+
+
+
+                        };
+                        if (typeof Type[data] === 'undefined') {
+                            return data;
+                        }
+                        return '<span class="' + Type[data].class + '">' + Type[data].title + '</span>';
+
+
+                    }
+                },
+                {
+                    targets: 3,
+                    data: "approvalStatusName",
+                    name: "projectFk.approvalStatusName",
+                    render: function (approvalStatusName) {
+                        if (approvalStatusName == "Approved")
+                            return '<span class="label kt-badge kt-badge--success kt-badge--inline">' + approvalStatusName + '</span>';
+                        else
+                            return '<span class="label kt-badge kt-badge--danger kt-badge--inline">' + approvalStatusName + '</span>';
+
+                    }
+
+                },
+                {
+                    targets: 4,
+                    data: "lastModificationTime",
+                    render: function (lastModificationTime) {
+                        return moment(lastModificationTime).format('L LT');
+                    }
+                },
+
+                {
+                    targets: 5,
+                    data: "fullName",
+                    render: function (userName3, type, row, meta) {
+                        var $container = $("<span/>");
+                        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.projectFile.creatorUserId;
+
+                        if (profilePicture) {
+                            var $link = $("<a/>").attr("href", profilePicture).attr("target", "_blank");
+                            var $img = $("<img/>")
+                                .addClass("profile-image-sm rounded-circle mr-2")
+                                .attr("src", profilePicture);
+
+                            $link.append($img);
+                            $container.append($link);
+                        }
+
+                        $container.append(userName3);
+                        return $container[0].outerHTML;
+                    }
+                },
+                {
+                    targets: 6,
+                    data: "projectFile.creationTime",
+                    render: function (creationTime) {
+                        return moment(creationTime).format('L LT');
+                    }
+                }
+            ]
         });
 
-		$(document).keypress(function(e) {
-		  if(e.which === 13) {
-			getProjectFiles();
-		  }
-		});
     });
 })();

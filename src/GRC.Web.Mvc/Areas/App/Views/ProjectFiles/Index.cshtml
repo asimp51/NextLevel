@@ -9,116 +9,74 @@
 {
     <script abp-src="/view-resources/Areas/App/Views/ProjectFiles/Index.js" asp-append-version="true"></script>
 }
-<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
+<div class="subheader">
+    <h1 class="subheader-title">
+        <i class="subheader-icon fas fa-file-signature"></i>@L("MyApprovals") @*<span class="fw-300">@L("ItStartsWithUs")</span>*@
+    </h1>
+
+</div>
+<div class="row border">
+    <div class="col-lg-12">
 
 
-                <div class="kt-subheader kt-grid__item">
-                  <div class="@(await GetContainerClass())">
-                    <div class="kt-subheader__main">
-                        <h3 class="kt-subheader__title">
-                            <span>@L("ProjectFiles")</span>
-                        </h3>
-                        <span class="kt-subheader__separator kt-subheader__separator--v"></span>
-                        <span class="kt-subheader__desc">
-                            @L("ProjectFilesHeaderInfo")
-                        </span>
-                    </div>
-                    <div class="kt-subheader__toolbar">
-                        <div class="kt-subheader__wrapper">
-                            <button id="ExportToExcelButton" class="btn btn-outline-success"><i class="fa fa-file-excel"></i> @L("ExportToExcel")</button>
-            @if (IsGranted(AppPermissions.Pages_ProjectFiles_Create))
-                            {
-                                <button id="CreateNewProjectFileButton" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewProjectFile")</button>                
-                            }
-                        </div>
-                    </div>
-                  </div>
-                </div>
-            
-<div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">   
-    <div class="kt-portlet kt-portlet--mobile">
-        <div class="kt-portlet__body">
-            <div class="kt-form">
-                <div class="row align-items-center mb-4">
-                    <div class="col-xl-12">
-                        <div class="form-group align-items-center">
-                            <div class="input-group">
-                                <input type="text" id="ProjectFilesTableFilter" class="form-control m-input" placeholder="@L("SearchWithThreeDot")" value="@Model.FilterText">
-                                <span class="input-group-btn">
-                                    <button id="GetProjectFilesButton" class="btn btn-primary" type="submit"><i class="flaticon-search-1"></i></button>
-                                </span>
-                            </div>
+        <ul class="nav nav-tabs mt-3" role="tablist">
+            <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#tab_direction-1" role="tab" aria-selected="false">@L("Filesthatneedmyapproval")</a></li>
+            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-2" role="tab" aria-selected="true">@L("Myapprovalhistory")</a></li>
+
+        </ul>
+        <div class="tab-content p-3">
+            <div class="tab-pane fade active show" id="tab_direction-1" role="tabpanel">
+                <div id="panel-3" class="">
+
+                    <div class="panel-container show">
+                        <div class="panel-content">
+                            <table id="MyApproval" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">
+                                <thead>
+                                    <tr>
+                                        <th>@L("FileName")</th>
+                                        <th>@L("Location")</th>
+                                        <th>@L("CreatedBy")</th>
+                                        <th>@L("CreationTime")</th>
+                                        <th>@L("Actions")</th>
+
+                                    </tr>
+                                </thead>
+                            </table>
                         </div>
                     </div>
                 </div>
-			</div>
-                <div id="AdvacedAuditFiltersArea" style="display: none" class="row mb-4">
-                    <div class="col-md-12">
-						<div class="kt-separator kt-separator--border-dashed"></div>
-					</div>
 
-                            <div class="col-md-3">
-                                 <div class="form-group">
-									<label  for="MinBytesFilterId">@L("MinMax") @L("Bytes")</label>
-									<div class="input-group">
-										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minBytesFilter" id="MinBytesFilterId"/>
-                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxBytesFilter"  id="MaxBytesFilterId"/>
-									</div>
-                                </div>
-                            </div>
-							<div class="col-md-3">
-								<div class="form-group">
-									<label for="FilePathFilterId">@L("FilePath")</label>
-									<input type="text" class="form-control" name="filePathFilter" id="FilePathFilterId">
-								</div>
-                            </div>
-							<div class="col-md-3">
-								<div class="form-group">
-									<label for="FileExtensionFilterId">@L("FileExtension")</label>
-									<input type="text" class="form-control" name="fileExtensionFilter" id="FileExtensionFilterId">
-								</div>
-                            </div>
-							<div class="col-md-3">
-								<div class="form-group">
-									<label for="FileNameFilterId">@L("FileName")</label>
-									<input type="text" class="form-control" name="fileNameFilter" id="FileNameFilterId">
-								</div>
-                            </div>
-							<div class="col-md-3">
-								<div class="form-group">
-									<label for="FileSizeFilterId">@L("FileSize")</label>
-									<input type="text" class="form-control" name="fileSizeFilter" id="FileSizeFilterId">
-								</div>
-                            </div>
-							<div class="col-md-3">
-								<div class="form-group">
-									<label for="ProjectNameFilterId">(@L("Project")) @L("Name")</label>
-									<input type="text" class="form-control" name="projectNameFilter" id="ProjectNameFilterId">
-								</div>
-                            </div>
-                </div>
-                <div class="row mb-4">
-                    <div class="col-xl-12">
-                        <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
-                        <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+            </div>
+            <div class="tab-pane fade" id="tab_direction-2" role="tabpanel">
+                <div id="panel-2" class="">
+
+                    <div class="panel-container show">
+                        <div class="panel-content">
+                       
+                         
+                            <table id="MyApprovalHistory" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">
+                                <thead>
+                                    <tr>
+                                        <th>@L("FileName")</th>
+                                        <th>@L("Location")</th>
+                                        <th>@L("ApprovalStatus")</th>
+                                        <th>@L("MyDecision")</th>
+                                        <th>@L("DecisionTime")</th>
+                                        <th>@L("CreatedBy")</th>
+                                        <th>@L("CreationTime")</th>
+                                        <th>@L("Actions")</th>
+
+                                    </tr>
+                                </thead>
+                            </table>
+
+                            <!-- datatable end -->
+                        </div>
                     </div>
                 </div>
-            <div class="row align-items-center">
-                <table id="ProjectFilesTable" class="display table table-striped table-bordered table-hover dt-responsive nowrap">
-                    <thead>
-                        <tr>
-                            <th>@L("Actions")</th>
-								<th>@L("Bytes")</th>
-								<th>@L("FilePath")</th>
-								<th>@L("FileExtension")</th>
-								<th>@L("FileName")</th>
-								<th>@L("FileSize")</th>
-								<th>@L("ProjectName")</th>
-                        </tr>
-                    </thead>
-                </table>
             </div>
         </div>
+
+
     </div>
-  </div>
 </div>

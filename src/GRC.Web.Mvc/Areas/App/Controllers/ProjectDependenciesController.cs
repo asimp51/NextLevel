@@ -51,8 +51,7 @@ namespace GRC.Web.Areas.App.Controllers
 				var viewModel = new CreateOrEditProjectDependencyModalViewModel()
 				{
 					ProjectDependency = getProjectDependencyForEditOutput.ProjectDependency,
-					ProjectName = getProjectDependencyForEditOutput.ProjectName,
-					ProjectDependencyProjectList = await _projectDependenciesAppService.GetAllProjectForTableDropdown(),                
+					ProjectName = getProjectDependencyForEditOutput.ProjectName,                
 				};
 
 				return PartialView("_CreateOrEditModal", viewModel);
@@ -73,6 +72,18 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("_ViewProjectDependencyModal", model);
         }
 
+        [AbpMvcAuthorize(AppPermissions.Pages_ProjectDependencies_Create, AppPermissions.Pages_ProjectDependencies_Edit)]
+        public PartialViewResult ProjectLookupTableModal(int? id, string displayName)
+        {
+            var viewModel = new ProjectDependencyProjectLookupTableViewModel()
+            {
+                Id = id,
+                DisplayName = displayName,
+                FilterText = ""
+            };
+
+            return PartialView("_ProjectDependencyProjectLookupTableModal", viewModel);
+        }
 
     }
 }

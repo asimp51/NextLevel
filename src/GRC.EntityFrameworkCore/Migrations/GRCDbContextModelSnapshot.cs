@@ -13476,6 +13476,12 @@ namespace GRC.Migrations
                     b.Property<int?>("RecordId")
                         .HasColumnType("int");
 
+                    b.Property<string>("Resolution")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("ResolutionStatus")
+                        .HasColumnType("int");
+
                     b.Property<DateTime?>("RetentionDate")
                         .HasColumnType("datetime2");
 
@@ -13485,7 +13491,10 @@ namespace GRC.Migrations
                     b.Property<bool>("RetentionType")
                         .HasColumnType("bit");
 
-                    b.Property<bool?>("ShowMetadata")
+                    b.Property<bool>("ShowMetadata")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("ShowRelatedFile")
                         .HasColumnType("bit");
 
                     b.Property<string>("Tags")
@@ -13512,7 +13521,16 @@ namespace GRC.Migrations
                         .HasColumnType("int")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
+                    b.Property<bool>("ActivateFlow")
+                        .HasColumnType("bit");
+
+                    b.Property<byte[]>("Bytes")
+                        .HasColumnType("varbinary(max)");
+
                     b.Property<string>("Comment")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ContentType")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("CreationTime")
@@ -13526,6 +13544,15 @@ namespace GRC.Migrations
 
                     b.Property<DateTime?>("DeletionTime")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("FileExtension")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FileName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long?>("FileSize")
+                        .HasColumnType("bigint");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
@@ -15086,7 +15113,7 @@ namespace GRC.Migrations
             modelBuilder.Entity("GRC.WorkManagement.ProjectFileWorkflow", b =>
                 {
                     b.HasOne("GRC.WorkManagement.ProjectFile", "ProjectFileFk")
-                        .WithMany()
+                        .WithMany("ProjectFileWorkflows")
                         .HasForeignKey("ProjectFileId");
 
                     b.HasOne("GRC.Authorization.Users.User", "UserFk")

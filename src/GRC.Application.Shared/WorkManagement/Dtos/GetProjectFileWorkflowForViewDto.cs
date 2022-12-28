@@ -8,6 +8,7 @@
 
 		public string ProjectFileFileName { get; set;}
 
+        public ProjectFileDto ProjectFile { get; set; }
 
     }
 }

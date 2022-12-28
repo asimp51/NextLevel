@@ -1,6 +1,7 @@
 ﻿var chatService = abp.services.app.chat;
 var friendshipService = abp.services.app.friendship;
 var _applicationCommentsesService = abp.services.app.applicationCommentses;
+var _projectFileWorkflowsService = abp.services.app.projectFileWorkflows;
 
 var chat = {
     friends: [],
@@ -738,6 +739,7 @@ var chat = {
 
     init: function () {
         chat.registerEvents();
+        chat.user.loadApproverMessages();
 
         chat.interTenantChatAllowed = abp.features.isEnabled('App.ChatFeature.TenantToTenant') ||
             abp.features.isEnabled('App.ChatFeature.TenantToHost') ||
@@ -864,7 +866,7 @@ var chat = {
         },
 
         loadAllMessages: function () {
-
+            debugger
             //var minMessageId = null;
             //if (user.messages && user.messages.length) {
             //    minMessageId = _.min(user.messages, function (message) { return message.id; }).id;
@@ -892,6 +894,14 @@ var chat = {
             });
         },
 
+        loadApproverMessages: function () {
+
+           
+            _projectFileWorkflowsService.getMyPendingApproval().done(function (result) {
+                $("span[id=MyApprovalMenu]").after('<span class="dl-ref bg-primary-500 hidden-nav-function-minify hidden-nav-function-top">'+result+'</span>');
+
+            });
+        },
 
         openSearchModal: function (tenantId) {
             var lookupModal = app.modals.LookupModal.create({

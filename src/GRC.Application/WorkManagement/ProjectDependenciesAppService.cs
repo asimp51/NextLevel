@@ -1,5 +1,4 @@
 ﻿using GRC.WorkManagement;
-					using System.Collections.Generic;
 
 
 using System;
@@ -174,16 +173,34 @@ namespace GRC.WorkManagement
          }
 
 
-			[AbpAuthorize(AppPermissions.Pages_ProjectDependencies)]
-			public async Task<List<ProjectDependencyProjectLookupTableDto>> GetAllProjectForTableDropdown()
-			{
-				return await _lookup_projectRepository.GetAll()
-					.Select(project => new ProjectDependencyProjectLookupTableDto
-					{
-						Id = project.Id,
-						DisplayName = project == null || project.Name == null ? "" : project.Name.ToString()
-					}).ToListAsync();
+
+		[AbpAuthorize(AppPermissions.Pages_ProjectDependencies)]
+         public async Task<PagedResultDto<ProjectDependencyProjectLookupTableDto>> GetAllProjectForLookupTable(GetAllForLookupTableInput input)
+         {
+             var query = _lookup_projectRepository.GetAll().WhereIf(
+                    !string.IsNullOrWhiteSpace(input.Filter),
+                   e=> e.Name != null && e.Name.Contains(input.Filter)
+                );
+
+            var totalCount = await query.CountAsync();
+
+            var projectList = await query
+                .PageBy(input)
+                .ToListAsync();
+
+			var lookupTableDtoList = new List<ProjectDependencyProjectLookupTableDto>();
+			foreach(var project in projectList){
+				lookupTableDtoList.Add(new ProjectDependencyProjectLookupTableDto
+				{
+					Id = project.Id,
+					DisplayName = project.Name?.ToString()
+				});
 			}
-							
+
+            return new PagedResultDto<ProjectDependencyProjectLookupTableDto>(
+                totalCount,
+                lookupTableDtoList
+            );
+         }
     }
 }

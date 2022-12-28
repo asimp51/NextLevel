@@ -214,6 +214,9 @@
     <Compile Include="Areas\App\Views\Objectives\Components\ObjectiveListing\ObjectiveListingViewComponent.cs" />
     <Compile Include="Areas\App\Views\Objectives\Components\ObjectiveStats\ObjectiveStatsViewComponent.cs" />
     <Compile Include="Areas\App\Views\Objectives\Components\ObjectiveTeamListing\ObjectiveTeamListingViewComponent.cs" />
+    <Compile Include="Areas\App\Views\ProjectFiles\Components\Workflow\WorkflowViewComponent.cs" />
+    <Compile Include="Areas\App\Views\ProjectFiles\Components\ResolutionResult\ResolutionResultViewComponent.cs" />
+    <Compile Include="Areas\App\Views\ProjectFiles\Components\DecisionResult\DecisionResultViewComponent.cs" />
     <Compile Include="Areas\App\Views\Projects\Components\ProjectStats\ProjectStatsViewComponent.cs" />
     <Compile Include="Areas\App\Views\Risks\Components\RiskActivity\RiskActivityViewComponent.cs" />
     <Compile Include="Areas\App\Views\Risks\Components\RiskAnalytics\RiskAnalyticsViewComponent.cs" />
@@ -331,6 +334,9 @@
     <Content Include="Areas\App\Views\Common\Modals\_EntityTypeHistoryModal.cshtml" />
     <Content Include="Areas\App\Views\Common\Modals\_InactivityControllerNotifyModal.cshtml" />
     <Content Include="Areas\App\Views\Common\Modals\_LookupModal.cshtml" />
+    <Content Include="Areas\App\Views\Common\Modals\_ModalFooterWithApproveAndReject.cshtml" />
+    <Content Include="Areas\App\Views\Common\Modals\_ModalFooterWithStartAndCancel.cshtml" />
+    <Content Include="Areas\App\Views\Common\Modals\_ModalFooterWithStart.cshtml" />
     <Content Include="Areas\App\Views\Common\Modals\_ModalFooterWithSave.cshtml" />
     <Content Include="Areas\App\Views\Common\Modals\_ModalFooterWithClose.cshtml" />
     <Content Include="Areas\App\Views\Common\Modals\_ModalFooterWithNotifyAndEdit.cshtml" />
@@ -909,7 +915,11 @@
     <None Include="Areas\App\Views\ProjectBudgets\_ViewProjectBudgetModal.cshtml" />
     <None Include="Areas\App\Views\ProjectDependencies\Index.cshtml" />
     <None Include="Areas\App\Views\ProjectDependencies\_CreateOrEditModal.cshtml" />
+    <None Include="Areas\App\Views\ProjectDependencies\_ProjectDependencyProjectLookupTableModal.cshtml" />
     <None Include="Areas\App\Views\ProjectDependencies\_ViewProjectDependencyModal.cshtml" />
+    <None Include="Areas\App\Views\ProjectFiles\Components\Workflow\Default.cshtml" />
+    <None Include="Areas\App\Views\ProjectFiles\Components\ResolutionResult\Default.cshtml" />
+    <None Include="Areas\App\Views\ProjectFiles\Components\DecisionResult\Default.cshtml" />
     <None Include="Areas\App\Views\ProjectFiles\Index.cshtml" />
     <None Include="Areas\App\Views\ProjectFiles\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\ProjectFiles\_ProjectFileApprovalModal.cshtml" />
@@ -1356,6 +1366,15 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Update="Areas\App\Views\ProjectFiles\Components\Workflow\Default.cshtml">
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
+    <None Update="Areas\App\Views\ProjectFiles\Components\ResolutionResult\Default.cshtml">
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
+    <None Update="Areas\App\Views\ProjectFiles\Components\DecisionResult\Default.cshtml">
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
     <None Update="Areas\App\Views\Projects\Components\ProjectStats\Default.cshtml">
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
     </None>

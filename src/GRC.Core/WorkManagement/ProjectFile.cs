@@ -4,6 +4,7 @@ using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Abp.Domain.Entities.Auditing;
 using Abp.Domain.Entities;
+using System.Collections.Generic;
 
 namespace GRC.WorkManagement
 {
@@ -31,7 +32,9 @@ namespace GRC.WorkManagement
 		public virtual int? FlowType { get; set; }
 		public virtual bool MoveAfter { get; set; }
 		public virtual int? MoveAfterId { get; set; }
-		public virtual bool? ShowMetadata { get; set; }
+		public virtual bool ShowMetadata { get; set; }
+		public virtual bool ShowRelatedFile { get; set; }
+
 		public virtual int? ParentId { get; set; }
 		public virtual bool IsApproval { get; set; }
 		public virtual bool IsApproved { get; set; }
@@ -40,7 +43,9 @@ namespace GRC.WorkManagement
 		public virtual int? RetentionMoveTo { get; set; }
 
 		public virtual DateTime? DueDate { get; set; }
+		public String Resolution { get; set; }
 
+		public int? ResolutionStatus { get; set; }
 		public virtual int? ModuleId { get; set; }
 
 		public virtual int? RecordId { get; set; }
@@ -50,6 +55,9 @@ namespace GRC.WorkManagement
 			get;
 			set;
 		}
+
+		public virtual List<ProjectFileWorkflow> ProjectFileWorkflows { get; set; }
+
 
 	}
 }

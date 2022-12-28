@@ -1,10 +1,11 @@
 ﻿
 using System;
 using Abp.Application.Services.Dto;
+using GRC.Authorization.Users.Dto;
 
 namespace GRC.WorkManagement.Dtos
 {
-    public class ProjectFileWorkflowDto : EntityDto
+    public class ProjectFileWorkflowDto : AuditedEntityDto
     {
 		public string Comment { get; set; }
 
@@ -15,6 +16,18 @@ namespace GRC.WorkManagement.Dtos
 
 		 		 public int? ProjectFileId { get; set; }
 
-		 
-    }
+		public UserListDto UserFk { get; set; }
+		public byte[] Bytes { get; set; }
+
+		public string ContentType { get; set; }
+
+		public string FileExtension { get; set; }
+
+		public string FileName { get; set; }
+
+		public long? FileSize { get; set; }
+		public bool ActivateFlow { get; set; }
+
+
+	}
 }

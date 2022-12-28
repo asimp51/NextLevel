@@ -1,5 +1,6 @@
 ﻿
 using System;
+using System.Collections.Generic;
 using Abp.Application.Services.Dto;
 
 namespace GRC.WorkManagement.Dtos
@@ -42,6 +43,7 @@ namespace GRC.WorkManagement.Dtos
 		public virtual int? ModuleId { get; set; }
 
 		public virtual int? RecordId { get; set; }
+		public virtual List<ProjectFileWorkflowDto> ProjectFileWorkflows { get; set; }
 
 	}
 }

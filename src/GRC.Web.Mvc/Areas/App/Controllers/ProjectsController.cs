@@ -248,14 +248,11 @@ namespace GRC.Web.Areas.App.Controllers
             ViewBag.Id = id;
             return PartialView("_UploadFiles");
         }
-        public async Task<PartialViewResult> TransferFile(int id,int? Type)
+        public async Task<PartialViewResult> TransferFile(int id,int Type)
         {
+            var getProjectForViewDto = await _projectsAppService.GetProjectChilds(id, Type);
             ViewBag.Type = Type;
-            var projectParent = await _projectsAppService.GetProjectParent(id);
-
-            var getProjectForViewDto = await _projectsAppService.GetProjectChilds(projectParent.Project.Id, 1);
-            var data = getProjectForViewDto.Where(c => c.Project.Type == 3).ToList();
-            return PartialView("_TransferFile", data);
+            return PartialView("_TransferFile", getProjectForViewDto.Where(c => c.Project.Type != 4).ToList());
         }
 
         [HttpPost]

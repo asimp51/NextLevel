@@ -125,7 +125,8 @@ namespace GRC
             configuration.CreateMap<ProjectFileWorkflowDto, ProjectFileWorkflow>().ReverseMap();
             configuration.CreateMap<CreateOrEditCalenderEventDto, CalenderEvent>().ReverseMap();
             configuration.CreateMap<CalenderEventDto, CalenderEvent>().ReverseMap();
-            configuration.CreateMap<CreateOrEditProjectFileDto, ProjectFile>().ReverseMap();
+            configuration.CreateMap<CreateProjectFileDto, ProjectFile>().ReverseMap();
+            configuration.CreateMap<EditProjectFileDto, ProjectFile>().ReverseMap();
             configuration.CreateMap<ProjectFileDto, ProjectFile>().ReverseMap();
             configuration.CreateMap<CreateOrEditProjectTagDto, ProjectTag>().ReverseMap();
             configuration.CreateMap<ProjectTagDto, ProjectTag>().ReverseMap();

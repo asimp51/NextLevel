@@ -315,10 +315,10 @@ template{
     line-height:1.57
 }
 hr{
-    margin-top:1rem;
-    margin-bottom:1rem;
-    border:0;
-    border-top:1px solid rgba(0,0,0,.1)
+    /* margin-top:1rem; */
+    /* margin-bottom:1rem; */
+    /* border:0; */
+    border-top:1px solid rgba(0,0,0,.1);
 }
 .small,small{
     font-size:80%;
@@ -364,8 +364,8 @@ hr{
 }
 .img-thumbnail{
     padding:.25rem;
-    background-color:#fff;
-    border:1px solid #dee2e6;
+    /* background-color:#fff; */
+    /* border:1px solid #dee2e6; */
     border-radius:4px;
     max-width:100%;
     height:auto

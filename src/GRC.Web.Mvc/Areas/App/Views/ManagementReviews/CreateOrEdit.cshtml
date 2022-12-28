@@ -68,7 +68,7 @@
                         <input type="hidden" id="agendatitle" />
                         <input type="hidden" id="agendaNoteId" />
                         <input type="hidden" id="Signature" name="signature" value="@Model.ManagementReview.Signature" />
-                        <div class="form-row">
+                        <div class="row">
 
                             <div class="col-md-3 mb-3">
                                 <label class="form-label">@L("MRMCode") <span class="text-danger">*</span> </label>
@@ -76,7 +76,7 @@
 
                             </div>
                         </div>
-                        <div class="form-row">
+                        <div class="row">
 
                             <div class="col-md-6 mb-3">
                                 <label class="form-label" for="validationCustom01">@L("MeetingObjective") <span class="text-danger">*</span> </label>
@@ -86,7 +86,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="form-row">
+                        <div class="row">
 
                             <div class="col-md-3 mb-3">
                                 <label class="form-label" for="ManagementReview_MeetingType">@L("MeetingType")<span class="text-danger">*</span></label>
@@ -106,7 +106,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="form-row">
+                        <div class="row">
                             <div class="col-md-6 mb-3">
                                 <div class="form-group">
                                     <label for="Project_Startdate">@L("Date")*</label>
@@ -121,7 +121,7 @@
 
                             </div>
                         </div>
-                        <div class="form-row">
+                        <div class="row">
                             <div class="col-md-6 mb-3">
                                 <label class="form-label" for="ManagementReview_MeetingLocation">@L("MeetingLocation / Link")</label>
                                 <div class="input-group">
@@ -134,14 +134,14 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="form-row">
+                        <div class="row">
                             <div class="col-md-6 mb-3">
 
 
                                 @if (!Model.IsEditMode)
                                 {
                                     <label class="form-label" for="ManagementReview_MeetingLocation">@L("Invitees")</label>
-                                    @Html.DropDownList("Participant[]", new MultiSelectList(Model.Participant, "Id", "FullName", "", "Department"), @L("SelectInvitees"), new { @class = "form-control", @multiple = "multiple", id = "Participant" })
+                                    @Html.DropDownList("Participant[]", new MultiSelectList(Model.Participant, "Id", "FullName", "", "Department"), @L("SelectInvitees"), new { @class = "form-control", @multiple = "multiple", id = "Participant",  @required = "required" })
 
 
                                 }
@@ -149,7 +149,7 @@
                                 {
                                     <label class="form-label" for="ManagementReview_MeetingLocation">@L("Participants")</label>
 
-                                    @Html.DropDownList("Participant[]", new MultiSelectList(Model.Participant, "Id", "FullName", Model.MemberedParticipant, "Department"), @L("SelectInvitees"), new { @class = "form-control", @multiple = "multiple", id = "Participant" })
+                                    @Html.DropDownList("Participant[]", new MultiSelectList(Model.Participant, "Id", "FullName", Model.MemberedParticipant, "Department"), @L("SelectInvitees"), new { @class = "form-control", @multiple = "multiple", id = "Participant",  @required = "required" })
 
 
 
@@ -158,7 +158,7 @@
 
                             </div>
                         </div>
-                        <div class="form-row">
+                        <div class="row">
                             <div class="col-md-6 mb-3">
                                 <div id="ManagementAgenda">
 
@@ -173,10 +173,7 @@
 
                             </div>
                         </div>
-                        @*<div class="panel-content float-right">
-
-
-                            </div>*@
+                      
                     </div>
                     <div class="">
                         @if (!Model.ManagementReview.IsCompleted && Model.IsEditMode)

@@ -44,7 +44,7 @@ namespace GRC.Web.Areas.App.Controllers
 				}
 				else {
 					getProjectFileForEditOutput = new GetProjectFileForEditOutput{
-						ProjectFile = new CreateOrEditProjectFileDto()
+						ProjectFile = new CreateProjectFileDto()
 					};
 				}
 
@@ -52,8 +52,10 @@ namespace GRC.Web.Areas.App.Controllers
 				{
 					ProjectFile = getProjectFileForEditOutput.ProjectFile,
 					ProjectName = getProjectFileForEditOutput.ProjectName,
-				//	ProjectFileProjectList = await _projectFilesAppService.GetAllProjectForTableDropdown((int)getProjectFileForEditOutput.ProjectFile.RecordId),                
-				};
+                    ProjectFileUserList = await _projectFilesAppService.UserListWithDepartment(),
+                    SelectedApproversId = await _projectFilesAppService.GetSelectedUser(id),
+                    //	ProjectFileProjectList = await _projectFilesAppService.GetAllProjectForTableDropdown((int)getProjectFileForEditOutput.ProjectFile.RecordId),                
+                };
 
 				return PartialView("_CreateOrEditModal", viewModel);
 			}
@@ -74,12 +76,29 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("_ViewProjectFileModal", model);
         }
 
-        public async Task<PartialViewResult> ProjectFileApprovalModal(int id,string type)
+        [HttpPost]
+        public async Task<ViewComponentResult> DecisionResultVC(int id)
         {
-            ViewBag.Type = type;
-            var getProjectFileForViewDto = await _projectFilesAppService.GetProjectFileForEdit(new EntityDto { Id = (int)id });
 
-            var model = new GetProjectFileForEditOutput()
+            return ViewComponent("DecisionResult", new { id = id });
+        }
+        [HttpPost]
+        public async Task<ViewComponentResult> ResolutionResultVC(int id)
+        {
+
+            return ViewComponent("ResolutionResult", new { id = id });
+        }
+        [HttpPost]
+        public async Task<ViewComponentResult> WorkflowVC(int id)
+        {
+
+            return ViewComponent("Workflow", new { id = id });
+        }
+        public async Task<PartialViewResult> ProjectFileApprovalModal(int id)
+        {
+            var getProjectFileForViewDto = await _projectFilesAppService.GetProjectFileForView(id);
+
+            var model = new ProjectFileViewModel()
             {
                 ProjectFile = getProjectFileForViewDto.ProjectFile,
                 ProjectName = getProjectFileForViewDto.ProjectName
@@ -88,6 +107,8 @@ namespace GRC.Web.Areas.App.Controllers
 
             return PartialView("_ProjectFileApprovalModal", model);
         }
+
+
 
     }
 }

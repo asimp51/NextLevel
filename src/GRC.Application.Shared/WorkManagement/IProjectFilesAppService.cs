@@ -12,12 +12,19 @@ namespace GRC.WorkManagement
     public interface IProjectFilesAppService : IApplicationService 
     {
         Task<PagedResultDto<GetProjectFileForViewDto>> GetAll(GetAllProjectFilesInput input);
+		Task<PagedResultDto<GetProjectFileForViewDto>> MyApproval(GetAllProjectFilesInput input);
+		Task<PagedResultDto<GetProjectFileForViewDto>> MyApprovalHistory(GetAllProjectFilesInput input);
 
-        Task<GetProjectFileForViewDto> GetProjectFileForView(int id);
+		Task<GetProjectFileForViewDto> GetProjectFileForView(int id);
+		Task<List<ProjectFileWorkflowDto>> GetSelectedUser(int? id);
 
 		Task<GetProjectFileForEditOutput> GetProjectFileForEdit(EntityDto input);
+		Task<List<dynamic>> UserListWithDepartment();
+		
+		int GetProjectFileWorkflowId(int Id);
 
-		Task CreateOrEdit(CreateOrEditProjectFileDto input);
+		Task Create(CreateProjectFileDto input);
+		Task Update(EditProjectFileDto input);
 
 		Task Delete(EntityDto input);
 
