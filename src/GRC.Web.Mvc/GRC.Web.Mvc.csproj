@@ -923,6 +923,7 @@
     <None Include="Areas\App\Views\ProjectFiles\Index.cshtml" />
     <None Include="Areas\App\Views\ProjectFiles\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\ProjectFiles\_ProjectFileApprovalModal.cshtml" />
+    <None Include="Areas\App\Views\ProjectFiles\_RestoreProjectFile.cshtml" />
     <None Include="Areas\App\Views\ProjectFiles\_ViewProjectFileModal.cshtml" />
     <None Include="Areas\App\Views\ProjectGoals\CreateOrEdit.cshtml" />
     <None Include="Areas\App\Views\ProjectGoals\Index.cshtml" />

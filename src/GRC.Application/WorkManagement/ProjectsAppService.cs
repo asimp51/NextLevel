@@ -444,6 +444,7 @@ namespace GRC.WorkManagement
 
 		public async Task<List<GetProjectForViewDto>> GetProjectChilds(int Id,int action)
 		{
+
 			if (action == 1)
 			{
 				var parameters = new SqlParameter[] {
@@ -454,7 +455,7 @@ namespace GRC.WorkManagement
 
 				var projects = ObjectMapper.Map<List<ProjectDto>>(await _storeProcedureRepository.GetStoreProcedureService("GetProjectChilds", parameters));
 				var data = from o in projects
-						  
+
 						   join o7 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o7.Id into j7
 						   from s7 in j7.DefaultIfEmpty()
 
@@ -468,7 +469,7 @@ namespace GRC.WorkManagement
 											join o51 in _lookup_userRepository.GetAll() on o7.UserId equals o51.Id
 											where o.Id == o7.ProjectId
 											select o51).ToList()
-                          
+
 						   select new GetProjectForViewDto()
 						   {
 							   Project = new ProjectDto
@@ -488,16 +489,35 @@ namespace GRC.WorkManagement
 								   Progress = o.Progress,
 								   ParentId = o.ParentId,
 								   CreationTime = o.CreationTime,
-								   Duration=o.Duration
+								   Duration = o.Duration
 							   },
 							   FullName = s7 == null || s7.FullName == null ? "" : s7.FullName.ToString(),
 							   Assignees = ObjectMapper.Map<List<UserListDto>>(Assignees),
 							   StatusName = s4 == null || s4.TaskName == null ? "" : s4.TaskName.ToString(),
 							   PriorityName = s5 == null || s5.PriorityName == null ? "" : s5.PriorityName.ToString(),
-							   StatusColor= s4 == null || s4.Color == null ? "" : s4.Color.ToString(),
+							   StatusColor = s4 == null || s4.Color == null ? "" : s4.Color.ToString(),
 							   PriorityColor = s5 == null || s5.Color == null ? "" : s5.Color.ToString(),
 
-							   ProjectFiles = ObjectMapper.Map<List<ProjectFileDto>>(_projectFileRepository.GetAll().Where(c => c.RecordId == Id && c.ModuleId==(int)GRC.Status.ModuleStatusNames.ChatModuleName.Project).ToList())
+							   ProjectFiles = ObjectMapper.Map<List<ProjectFileDto>>(from p in _projectFileRepository.GetAll()
+																					 where p.RecordId == Id &&
+																					 p.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Project &&
+																					 p.ActiveFile==true
+																					 select new ProjectFileDto
+																					 { Id =p.Id,
+																					   Bytes=p.Bytes,
+																					   ContentType=p.ContentType,
+																					   CreationTime=p.CreationTime,
+																					   CreatorUserId=p.CreatorUserId,
+																					   DocumentNo=p.DocumentNo,
+																					   FileExtension=p.FileExtension,
+																					   FileName=p.FileName,
+																					   FileSize=p.FileSize,
+																					   LastModificationTime=p.LastModificationTime,
+																					   ResolutionStatus=p.ResolutionStatus,
+																					   DocumentName=p.DocumentName,
+																					  ProjectFiles = ObjectMapper.Map<List<ProjectFileDto>>(_projectFileRepository.GetAll().Where(c => c.DocumentName == p.DocumentName).ToList())
+																					 }).ToList()
+							   	//	 from p in _projectFileRepository.GetAll() select new { p.FileName, p.FileSize, ChildQuantity = _projectFileRepository.GetAll().Where(c => c.ParentId == p.Id).Count() };
 
 
 			};

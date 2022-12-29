@@ -8,7 +8,7 @@
 
 <div class="modal-body">
     <div id="ProjectFileInformationsTab">
-        @if (Model.ProjectFile.ResolutionStatus == 1)
+        @if (Model.ProjectFile.ResolutionStatus == 1 || Model.ProjectFile.ResolutionStatus == null)
         {
             <form name="ProjectFileInformationsForm" role="form" novalidate class="form-validation">
 
@@ -28,7 +28,7 @@
                 <input type="hidden" name="retentionType" value="@(Model.ProjectFile.RetentionType ? "true" : "false")" />
                 <input type="hidden" name="tags" value="@Model.ProjectFile.Tags" />
                 <input type="hidden" name="parentId" value="@Model.ProjectFile.ParentId" />
-                <input type="hidden" id="ProjectFile_IsApproval" name="isApproval" value="@(Model.ProjectFile.IsApproval ? "true" : "false")" />
+                <input type="hidden" id="ProjectFile_IsApproval" name="isApproval" value="true" />
                 <input type="hidden" name="isApproved" value="@(Model.ProjectFile.IsApproved ? "true" : "false")" />
                 <input type="hidden" name="moduleId" value="@Model.ProjectFile.ModuleId" />
                 <input type="hidden" name="recordId" value="@Model.ProjectFile.RecordId" />
@@ -171,7 +171,7 @@
                 </div>
                 <div class="col-md-8 mt-2">
                     <label class="form-label" for="ProjectFile_Resolution">@L("Type")</label>
-                    <p class="text-muted">@(Model.ProjectFile.FlowType==1 ? @L("Parallel") : @L("Serial"))</p>
+                    <p class="text-muted">@(Model.ProjectFile.FlowType == 1 ? @L("Parallel") : @L("Serial"))</p>
 
                 </div>
                 @*<div class="col-md-4 mt-5">
@@ -292,20 +292,21 @@
     </div>
 </div>
 
-@if (Model.ProjectFile.ResolutionStatus == 1 && Model.ProjectFile.IsApproval==false)
+@if ((Model.ProjectFile.ResolutionStatus == 1 || Model.ProjectFile.ResolutionStatus == null) && Model.ProjectFile.IsApproval == false)
 {
     <div id="start">
         @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithStart.cshtml")
     </div>
-}
-else if(Model.ProjectFile.ResolutionStatus == 1 && Model.ProjectFile.IsApproval == true)
-{
-    <div id="startAndcancel">
+    <div id="startAndcancel" style="display:none">
         @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithStartAndCancel.cshtml")
-        </div>
-  }
-            else
-            {
+    </div>
+}
+else if (Model.ProjectFile.ResolutionStatus == 1 && Model.ProjectFile.IsApproval == true)
+{
+    @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithStartAndCancel.cshtml")
 
-            }
-        
+}
+else
+{
+
+}

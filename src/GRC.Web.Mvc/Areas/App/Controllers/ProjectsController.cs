@@ -296,8 +296,11 @@ namespace GRC.Web.Areas.App.Controllers
                     Pf.Bytes = fileBytes;
                     Pf.ContentType = file.ContentType;
                     Pf.FileName = file.FileName;
+                    Pf.DocumentName = file.FileName;
                     Pf.FileSize = file.Length;
                     Pf.RecordId = Id;
+                    Pf.ActiveFile = true;
+                    Pf.RetentionType = 1;
                     Pf.ModuleId = (int?)GRC.Status.ModuleStatusNames.ChatModuleName.Project;
                     if (AbpSession.TenantId != null)
                     {

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 
 namespace GRC.WorkManagement.Dtos
 {
@@ -26,6 +27,7 @@ namespace GRC.WorkManagement.Dtos
 
         public long? FileSize { get; set; }
         public bool ActivateFlow { get; set; }
+        public virtual List<ProjectFileDto> ProjectFiles { get; set; }
 
 
     }

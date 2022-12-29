@@ -15,11 +15,13 @@ namespace GRC.WorkManagement.Dtos
 
 		public  string FileName { get; set; }
 
-		public  string FileSize { get; set; }
+		public  long FileSize { get; set; }
 
 		public  String Tags { get; set; }
 		public  String DocumentNo { get; set; }
-		public  String Notes { get; set; }
+		public virtual String DocumentName { get; set; }
+
+		public String Notes { get; set; }
 		public  String OCRLanguage { get; set; }
 		public  bool IsLock { get; set; }
 		public bool IsApproval { get; set; }
@@ -27,10 +29,12 @@ namespace GRC.WorkManagement.Dtos
 
 		public int? ResolutionStatus { get; set; }
 
-		public bool RetentionType { get; set; }
-		public  int? FlowType { get; set; }
+		public virtual int? RetentionType { get; set; }
+		public int? FlowType { get; set; }
 		public  bool MoveAfter { get; set; }
-		public  int? MoveAfterId { get; set; }
+		public bool ActiveFile { get; set; }
+
+		public int? MoveAfterId { get; set; }
 		public  string MoveAfterName { get; set; }
 
 		public bool? ShowMetadata { get; set; }
@@ -44,6 +48,7 @@ namespace GRC.WorkManagement.Dtos
 
 		public virtual int? RecordId { get; set; }
 		public virtual List<ProjectFileWorkflowDto> ProjectFileWorkflows { get; set; }
+		public virtual List<ProjectFileDto> ProjectFiles { get; set; }
 
 	}
 }

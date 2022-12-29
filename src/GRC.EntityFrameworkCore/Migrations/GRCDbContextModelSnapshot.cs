@@ -13395,6 +13395,9 @@ namespace GRC.Migrations
                         .HasColumnType("int")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
+                    b.Property<bool>("ActiveFile")
+                        .HasColumnType("bit");
+
                     b.Property<byte[]>("Bytes")
                         .HasColumnType("varbinary(max)");
 
@@ -13412,6 +13415,9 @@ namespace GRC.Migrations
 
                     b.Property<DateTime?>("DeletionTime")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("DocumentName")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("DocumentNo")
                         .HasColumnType("nvarchar(max)");
@@ -13488,8 +13494,8 @@ namespace GRC.Migrations
                     b.Property<int?>("RetentionMoveTo")
                         .HasColumnType("int");
 
-                    b.Property<bool>("RetentionType")
-                        .HasColumnType("bit");
+                    b.Property<int?>("RetentionType")
+                        .HasColumnType("int");
 
                     b.Property<bool>("ShowMetadata")
                         .HasColumnType("bit");

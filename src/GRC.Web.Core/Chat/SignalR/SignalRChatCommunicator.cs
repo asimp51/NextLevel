@@ -70,6 +70,27 @@ namespace GRC.Web.Chat.SignalR
             }
         }
 
+        public async Task UpdateApproverCount(IReadOnlyList<IOnlineClient> clients, GetApplicationCommentsForViewDto message)
+        {
+            foreach (var client in clients)
+            {
+                var signalRClient = GetSignalRClientOrNull(client);
+                if (signalRClient == null)
+                {
+                    return;
+                }
+                try
+                {
+                    await signalRClient.SendAsync("getAppoverCount", message);
+                }
+                catch (Exception ex)
+                {
+                    throw ex;
+                }
+            }
+        }
+
+
         public async Task SendFriendshipRequestToClient(IReadOnlyList<IOnlineClient> clients, Friendship friendship, bool isOwnRequest, bool isFriendOnline)
         {
             foreach (var client in clients)

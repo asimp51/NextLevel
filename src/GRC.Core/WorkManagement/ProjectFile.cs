@@ -21,14 +21,17 @@ namespace GRC.WorkManagement
 
 		public virtual string FileName { get; set; }
 		public string MoveAfterName { get; set; }
+		public bool ActiveFile { get; set; }
 
 		public virtual long FileSize { get; set; }
 		public virtual String Tags { get; set; }
 		public virtual String DocumentNo { get; set; }
+		public virtual String DocumentName { get; set; }
+
 		public virtual String Notes { get; set; }
 		public virtual String OCRLanguage { get; set; }
 		public virtual bool IsLock { get; set; }
-		public virtual bool RetentionType { get; set; }
+		public virtual int? RetentionType { get; set; }
 		public virtual int? FlowType { get; set; }
 		public virtual bool MoveAfter { get; set; }
 		public virtual int? MoveAfterId { get; set; }

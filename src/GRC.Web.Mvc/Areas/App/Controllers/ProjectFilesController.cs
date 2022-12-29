@@ -69,11 +69,28 @@ namespace GRC.Web.Areas.App.Controllers
             {
                 ProjectFile = getProjectFileForViewDto.ProjectFile
                 ,
-                ProjectName = getProjectFileForViewDto.ProjectName
+                ProjectName = getProjectFileForViewDto.ProjectName,
+                ProjectFiles= getProjectFileForViewDto.ProjectFiles
 
             };
 
             return PartialView("_ViewProjectFileModal", model);
+        }
+
+        public async Task<PartialViewResult> RestoreProjectFile(int id)
+        {
+            var getProjectFileForViewDto = await _projectFilesAppService.GetProjectFileForView(id);
+
+            var model = new ProjectFileViewModel()
+            {
+                ProjectFile = getProjectFileForViewDto.ProjectFile
+                ,
+                ProjectName = getProjectFileForViewDto.ProjectName,
+                ProjectFiles = getProjectFileForViewDto.ProjectFiles
+
+            };
+
+            return PartialView("_RestoreProjectFile", model);
         }
 
         [HttpPost]

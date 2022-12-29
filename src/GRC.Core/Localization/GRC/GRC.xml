@@ -1012,6 +1012,11 @@
     <text name="Approved">Approved</text>
     <text name="Rejected">Rejected</text>
     <text name="Pending">Pending</text>
+    <text name="Restore">Restore</text>
+    <text name="DeletePermanently">Delete permanently at</text>
+    <text name="MovedtoRecyclebin">Moved to Recycle Bin at</text>
+
+    <text name="Otherversions">Other versions</text>
 
     <text name="MakeFlowChart">Make Flowchart</text>
 

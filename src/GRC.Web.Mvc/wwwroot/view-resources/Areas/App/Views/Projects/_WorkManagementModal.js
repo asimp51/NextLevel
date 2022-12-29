@@ -210,10 +210,31 @@ var _taskStatusesService = abp.services.app.taskStatuses;
             _viewProjectFileModal.open({ id: this.id });
 
         });
+        $(document).on("click", ".restore", function (event) {
+            event.stopImmediatePropagation()
+            $.ajax({
+                method: 'POST',
+                url: abp.appPath + "App/ProjectFiles/RestoreProjectFile",
+                datatype: 'html',
+                async: true,
+                data: { id: this.id },
+                success: function (response) {
+                    $("#ProjectFileInformationsTab").html("")
+                    $("#ProjectFileInformationsTab").html(response)
+                }
+            });
+
+        });
         $(document).on("click", "#file-upload", function (event) {
             event.stopImmediatePropagation()
 
             _uploadFiles.open({ id: $("#Pid").val() })
+        });
+
+        $(document).on("click", ".upload", function (event) {
+            event.stopImmediatePropagation()
+
+            _uploadFiles.open({ id: this.id })
         });
 
         $(document).on("click", '.addProject' ,function () {
