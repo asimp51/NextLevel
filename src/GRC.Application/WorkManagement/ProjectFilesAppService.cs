@@ -476,8 +476,14 @@ namespace GRC.WorkManagement
             }
         }
 
-        
 
+        [AbpAuthorize(AppPermissions.Pages_ProjectFiles_Edit)]
+        public async Task<object> RetentoinUpdate(RetentionProjectFileDto input)
+        {
+            var projectFile = await _projectFileRepository.FirstOrDefaultAsync((int)input.Id);
+            ObjectMapper.Map(input, projectFile);
+            return input.Id;
+        }
 
         [AbpAuthorize(AppPermissions.Pages_ProjectFiles_Delete)]
         public async Task Delete(EntityDto input)

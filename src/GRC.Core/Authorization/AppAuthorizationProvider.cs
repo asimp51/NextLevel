@@ -30,6 +30,13 @@ namespace GRC.Authorization
 
             var pages = context.GetPermissionOrNull(AppPermissions.Pages) ?? context.CreatePermission(AppPermissions.Pages, L("Pages"));
 
+            var applicationReminders = pages.CreateChildPermission(AppPermissions.Pages_ApplicationReminders, L("ApplicationReminders"));
+            applicationReminders.CreateChildPermission(AppPermissions.Pages_ApplicationReminders_Create, L("CreateNewApplicationReminder"));
+            applicationReminders.CreateChildPermission(AppPermissions.Pages_ApplicationReminders_Edit, L("EditApplicationReminder"));
+            applicationReminders.CreateChildPermission(AppPermissions.Pages_ApplicationReminders_Delete, L("DeleteApplicationReminder"));
+
+
+
             var projectFileWorkflows = pages.CreateChildPermission(AppPermissions.Pages_ProjectFileWorkflows, L("ProjectFileWorkflows"));
             projectFileWorkflows.CreateChildPermission(AppPermissions.Pages_ProjectFileWorkflows_Create, L("CreateNewProjectFileWorkflow"));
             projectFileWorkflows.CreateChildPermission(AppPermissions.Pages_ProjectFileWorkflows_Edit, L("EditProjectFileWorkflow"));

@@ -921,9 +921,11 @@
     <None Include="Areas\App\Views\ProjectFiles\Components\ResolutionResult\Default.cshtml" />
     <None Include="Areas\App\Views\ProjectFiles\Components\DecisionResult\Default.cshtml" />
     <None Include="Areas\App\Views\ProjectFiles\Index.cshtml" />
+    <None Include="Areas\App\Views\ProjectFiles\RetnsionFile.cshtml" />
     <None Include="Areas\App\Views\ProjectFiles\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\ProjectFiles\_ProjectFileApprovalModal.cshtml" />
     <None Include="Areas\App\Views\ProjectFiles\_RestoreProjectFile.cshtml" />
+    <None Include="Areas\App\Views\ProjectFiles\_RetentionFile.cshtml" />
     <None Include="Areas\App\Views\ProjectFiles\_ViewProjectFileModal.cshtml" />
     <None Include="Areas\App\Views\ProjectGoals\CreateOrEdit.cshtml" />
     <None Include="Areas\App\Views\ProjectGoals\Index.cshtml" />
@@ -947,6 +949,7 @@
     <None Include="Areas\App\Views\Projects\_SelectIcon.cshtml" />
     <None Include="Areas\App\Views\Projects\_SpaceTableView.cshtml" />
     <None Include="Areas\App\Views\Projects\_TransferFile.cshtml" />
+    <None Include="Areas\App\Views\Projects\_UploadFile.cshtml" />
     <None Include="Areas\App\Views\Projects\_UploadFiles.cshtml" />
     <None Include="Areas\App\Views\Projects\_ViewProjectModal.cshtml" />
     <None Include="Areas\App\Views\Projects\_WorkManagement.cshtml" />

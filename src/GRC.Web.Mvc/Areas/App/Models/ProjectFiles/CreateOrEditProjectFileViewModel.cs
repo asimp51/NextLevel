@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 
 using Abp.Extensions;
+using System.Web.Mvc;
 
 namespace GRC.Web.Areas.App.Models.ProjectFiles
 {
@@ -16,7 +17,13 @@ namespace GRC.Web.Areas.App.Models.ProjectFiles
         public List<ProjectFileWorkflowDto> SelectedApproversId { get; set; }
         public List<ProjectFileProjectLookupTableDto> ProjectFileProjectList { get; set;}
 
+        public List<SelectListItem> MoveTo { get; private set; } = new List<SelectListItem>
+    {
+        new SelectListItem { Value = "1", Text = "Move to Recycle Bin" },
+        new SelectListItem { Value = "2", Text = "Delete permanently" },
 
-	   public bool IsEditMode => ProjectFile.Id.HasValue;
+
+    };
+        public bool IsEditMode => ProjectFile.Id.HasValue;
     }
 }

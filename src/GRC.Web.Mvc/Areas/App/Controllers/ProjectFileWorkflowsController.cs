@@ -115,7 +115,7 @@ namespace GRC.Web.Areas.App.Controllers
                     Pfw.FileSize = file.Length;
                     Pfw.Id = Convert.ToInt32(form["id"]); 
                     Pfw.ProjectFileId = Convert.ToInt32(form["projectFileId"]);
-                    Pfw.Status = Convert.ToInt32(form["status"]); ;
+                    Pfw.Status = Convert.ToInt32(form["status"]); 
                     Pfw.Comment = form["comment"] ;
                     Pfw.UserId = AbpSession.UserId;
                     Pfw.ActivateFlow = Convert.ToBoolean(form["activateflow"]);

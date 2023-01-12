@@ -18,56 +18,106 @@
 
             var modal = _modalManager.getModal();
             var modalId = _modalManager.getModalId();
-            modal.find('.date-picker').daterangepicker({
-                "showDropdowns": true,
-                "showWeekNumbers": true,
-                startDate: $("#Project_Startdate").val(),
-                endDate: $("#Project_Enddate").val(),
-                locale: {
-                    format: 'L'
-                },
-                //isInvalidDate: function (date) {
-                // //   debugger
-                //    if (date.day() == 0 || date.day() == 6)
-                //        return true;
-                //    return false;
-                //        },
-              //  "showISOWeekNumbers": true,
-              //  "autoApply": true,
-                
-                ranges: {
-                    'Today': [moment(), moment()],
-                    'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
-                    'Last 7 Days': [moment().subtract(6, 'days'), moment()],
-                    'Last 30 Days': [moment().subtract(29, 'days'), moment()],
-                    'This Month': [moment().startOf('month'), moment().endOf('month')],
-                    'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
-                },
-                "alwaysShowCalendars": true,
-                "applyButtonClasses": "btn-default shadow-0",
-                "cancelClass": "btn-success shadow-0"
-            }, function (start, end, label) {
-                debugger;
-                $("#Project_Startdate").val(start.format('MM/DD/YYYY'));
-                $("#Project_Enddate").val(end.format('MM/DD/YYYY'));
-                date1 = new Date(start);
-                date2 = new Date(end);
-                var milli_secs = date1.getTime() - date2.getTime();
+            moment.updateLocale(abp.localization.currentLanguage.name, {
+                //  holidays: [july4th, laborDay],
+                //   holidayFormat: 'MM-DD-YYYY',
+                workingWeekdays: [0, 1, 2, 3, 4]
 
-                // Convert the milli seconds to Days 
-                var days = milli_secs / (1000 * 3600 * 24);
-                //document.getElementById("ans").innerHTML =
-                $("#Project_Duration").val((Math.round(Math.abs(days))));
-                //var days = moment().diff(start, 'days');
-                //alert(days)
-                console.log('New date range selected: ' + start.format('YYYY-MM-DD') + ' to ' + end.format('YYYY-MM-DD') + ' (predefined range: ' + label + ')');
             });
+            modal.find('#Project_Startdate').datetimepicker({
+                daysOfWeekDisabled: [0, 6],
+                locale: abp.localization.currentLanguage.name,
+                format: 'L',
+              //disabledDates: [
+                //    moment("12/25/2013"),
+                //    new Date(2013, 11 - 1, 21),
+                //    "11/22/2013 00:53"
+                //]
+            });
+            modal.find('#Project_Enddate').datetimepicker({
+                daysOfWeekDisabled: [0, 6],
+                locale: abp.localization.currentLanguage.name,
+                format: 'L',
+                useCurrent: false, //Important! See issue #1075
+                //disabledDates: [
+                //    moment("12/25/2013"),
+                //    new Date(2013, 11 - 1, 21),
+                //    "11/22/2013 00:53"
+                //]
+            });
+            $("#Project_Startdate").on("dp.change", function (e) {
+                $('#Project_Enddate').data("DateTimePicker").minDate(e.date);
+                CalcDiff()
+            });
+            $("#Project_Enddate").on("dp.change", function (e) {
+                $('#Project_Startdate').data("DateTimePicker").maxDate(e.date);
+                CalcDiff()
+            });
+            function CalcDiff() {
+                var a = $('#Project_Startdate').data("DateTimePicker").date();
+                var b = $('#Project_Enddate').data("DateTimePicker").date();
+                var timeDiff = 0
+                if (b) {
+                    timeDiff = moment(b, 'YYYY-MM-DD').businessDiff(moment(a, 'YYYY-MM-DD'));
+
+                }
+                $('#Project_Duration').val(timeDiff)
+             //   $('.time-here').val(Math.ceil(timeDiff / (60 * 60)))
+
+            }
+           
+
+
+            //modal.find('.date-picker').daterangepicker({
+            //    "showDropdowns": true,
+            //    "showWeekNumbers": true,
+            //    startDate: $("#Project_Startdate").val(),
+            //    endDate: $("#Project_Enddate").val(),
+            //    locale: {
+            //        format: 'L'
+            //    },
+            //    //isInvalidDate: function (date) {
+            //    // //   debugger
+            //    //    if (date.day() == 0 || date.day() == 6)
+            //    //        return true;
+            //    //    return false;
+            //    //        },
+            //  //  "showISOWeekNumbers": true,
+            //  //  "autoApply": true,
+                
+            //    ranges: {
+            //        'Today': [moment(), moment()],
+            //        'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+            //        'Last 7 Days': [moment().subtract(6, 'days'), moment()],
+            //        'Last 30 Days': [moment().subtract(29, 'days'), moment()],
+            //        'This Month': [moment().startOf('month'), moment().endOf('month')],
+            //        'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
+            //    },
+            //    "alwaysShowCalendars": true,
+            //    "applyButtonClasses": "btn-default shadow-0",
+            //    "cancelClass": "btn-success shadow-0"
+            //}, function (start, end, label) {
+            //    debugger;
+            //    $("#Project_Startdate").val(start.format('MM/DD/YYYY'));
+            //    $("#Project_Enddate").val(end.format('MM/DD/YYYY'));
+            //    date1 = new Date(start);
+            //    date2 = new Date(end);
+            //    var milli_secs = date1.getTime() - date2.getTime();
+
+            //    // Convert the milli seconds to Days 
+            //    var days = milli_secs / (1000 * 3600 * 24);
+            //    //document.getElementById("ans").innerHTML =
+            //    $("#Project_Duration").val((Math.round(Math.abs(days))));
+            //    //var days = moment().diff(start, 'days');
+            //    //alert(days)
+            //    console.log('New date range selected: ' + start.format('YYYY-MM-DD') + ' to ' + end.format('YYYY-MM-DD') + ' (predefined range: ' + label + ')');
+            //});
             _args = _modalManager.getArgs();
 
-            //modal.find('.date-picker').datetimepicker({
-            //    locale: abp.localization.currentLanguage.name,
-            //    format: 'L',
-            //});
+            ////modal.find('.date-picker').datetimepicker({
+            ////    locale: abp.localization.currentLanguage.name,
+            ////    format: 'L',
+            ////});
             var dataTable = _$applicationCommentsesTable.DataTable({
                 paging: true,
                 serverSide: true,

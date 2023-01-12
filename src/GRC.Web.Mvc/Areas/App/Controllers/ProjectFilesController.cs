@@ -76,7 +76,18 @@ namespace GRC.Web.Areas.App.Controllers
 
             return PartialView("_ViewProjectFileModal", model);
         }
+        public async Task<PartialViewResult> RetentionFile(int id)
+        {
+           var getProjectFileForEditOutput = await _projectFilesAppService.GetProjectFileForEdit(new EntityDto { Id = (int)id });
 
+            var viewModel = new CreateOrEditProjectFileModalViewModel()
+            {
+                ProjectFile = getProjectFileForEditOutput.ProjectFile,
+                ProjectName = getProjectFileForEditOutput.ProjectName,
+            };
+
+            return PartialView("_RetentionFile", viewModel);
+        }
         public async Task<PartialViewResult> RestoreProjectFile(int id)
         {
             var getProjectFileForViewDto = await _projectFilesAppService.GetProjectFileForView(id);

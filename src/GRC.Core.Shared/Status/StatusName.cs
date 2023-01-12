@@ -21,6 +21,17 @@ namespace GRC.Status
 
         }
 
+        public enum ProjectType
+        {
+            Space = 1,
+            Project = 2,
+            Folder = 3,
+            Task = 4,
+            SubPhase = 5,
+          
+
+        }
+
         public enum Finding
         {
              Open = 1,

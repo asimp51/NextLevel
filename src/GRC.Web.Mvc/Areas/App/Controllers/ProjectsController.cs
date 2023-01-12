@@ -248,6 +248,13 @@ namespace GRC.Web.Areas.App.Controllers
             ViewBag.Id = id;
             return PartialView("_UploadFiles");
         }
+        public async Task<PartialViewResult> UploadFile(int id)
+        {
+            ViewBag.Id = id;
+
+            return PartialView("_UploadFile");
+        }
+       
         public async Task<PartialViewResult> TransferFile(int id,int Type)
         {
             var getProjectForViewDto = await _projectsAppService.GetProjectChilds(id, Type);
@@ -298,7 +305,7 @@ namespace GRC.Web.Areas.App.Controllers
                     Pf.FileName = file.FileName;
                     Pf.DocumentName = file.FileName;
                     Pf.FileSize = file.Length;
-                    Pf.RecordId = Id;
+                    Pf.RecordId = Convert.ToInt32(form["id"]);
                     Pf.ActiveFile = true;
                     Pf.RetentionType = 1;
                     Pf.ModuleId = (int?)GRC.Status.ModuleStatusNames.ChatModuleName.Project;
@@ -313,6 +320,69 @@ namespace GRC.Web.Areas.App.Controllers
             
             
             return Json(true);
+        }
+
+        [HttpPost]
+        public async Task<ActionResult> AddSingleFile(IFormCollection form)
+        {
+            int Id=0;
+            var filedata = await _projectFileRepository.GetAsync(Convert.ToInt32(form["id"]));
+            var allRelatedFiles =  _projectFileRepository.GetAll().Where(c => c.DocumentName == filedata.DocumentName).ToList();
+            foreach(var itm in allRelatedFiles)
+            {
+                var data = await _projectFileRepository.GetAsync(itm.Id);
+                data.ActiveFile = false;
+                data.CurrentFile = false;
+               await _projectFileRepository.UpdateAsync(data);
+            }
+            if (Request.Form.Files.Count > 0)
+            {
+
+                
+                    var file = Request.Form.Files[0];
+
+                    //Check input
+                    if (file == null)
+                    {
+                        throw new UserFriendlyException(L("File_Empty_Error"));
+                    }
+
+                    if (file.Length > 10000000) //10MB
+                    {
+                        throw new UserFriendlyException(L("File_SizeLimit_Error"));
+                    }
+
+                    byte[] fileBytes;
+                    using (var stream = file.OpenReadStream())
+                    {
+                        fileBytes = stream.GetAllBytes();
+                        //long fileSizeibKbs = fileSizeibBytes / 1024;
+                        //long fileSizeibMbs = fileSizeibBytes / (1024 * 1024);
+                    }
+                    ProjectFile Pf = new ProjectFile();
+                    Pf.FileExtension = Path.GetExtension(file.FileName);
+                    Pf.Bytes = fileBytes;
+                    Pf.ContentType = file.ContentType;
+                    Pf.FileName = file.FileName;
+                    Pf.DocumentName = filedata.DocumentName;
+                    Pf.FileSize = file.Length;
+                    Pf.RecordId = filedata.RecordId;
+                    Pf.ParentId= filedata.Id;
+                    Pf.ActiveFile = true;
+                    Pf.CurrentFile = true;
+                    Pf.RetentionType = 1;
+                    Pf.ModuleId = (int?)GRC.Status.ModuleStatusNames.ChatModuleName.Project;
+                    if (AbpSession.TenantId != null)
+                    {
+                        Pf.TenantId = (int?)AbpSession.TenantId;
+                    }
+                Id= await _projectFileRepository.InsertAndGetIdAsync(Pf);
+                    await CurrentUnitOfWork.SaveChangesAsync();
+                
+            }
+
+
+            return Json(Id);
         }
         public async Task<PartialViewResult> FileExplorer(int id)
         {

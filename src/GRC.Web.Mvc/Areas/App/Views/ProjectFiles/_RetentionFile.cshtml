@@ -1,0 +1,71 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.ProjectFiles
+@model CreateOrEditProjectFileModalViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel((Model.IsEditMode ? (L("EditRetention")) : L("AddRetention"))))
+
+<div class="modal-body">
+    <div id="ProjectFileInformationsTab">
+
+        <form name="ProjectFileInformationsForm" role="form" novalidate class="form-validation">
+
+
+            <input type="hidden" name="id" value="@Model.ProjectFile.Id" />
+
+
+            <div class="row">
+
+                <div class="col-md-8 mt-2">
+
+                    <div class="frame-wrap">
+                        <div class="form-check-inline ml-auto">
+                            <div class="custom-control custom-radio">
+                                <input type="radio" id="customRadio30" value="1" name="retentionType" class="custom-control-input" @Html.Raw((Model.ProjectFile.RetentionType == 1) ? "checked=\"checked\"" : "")>
+                                <label class="custom-control-label" for="customRadio30">@L("AutoInherit")</label>
+                            </div>
+                        </div>
+                        <div class="form-check-inline">
+                            <div class="custom-control custom-radio">
+                                <input type="radio" id="customRadio4" value="2" name="retentionType" class="custom-control-input" @Html.Raw(Model.ProjectFile.RetentionType == 2 ? "checked=\"checked\"" : "")>
+                                <label class="custom-control-label" for="customRadio4">@L("Active")</label>
+
+                            </div>
+                        </div>
+                        <div class="form-check-inline">
+                            <div class="custom-control custom-radio">
+                                <input type="radio" id="customRadio5" value="3" name="retentionType" class="custom-control-input" @Html.Raw(Model.ProjectFile.RetentionType == 2 ? "checked=\"checked\"" : "")>
+                                <label class="custom-control-label" for="customRadio5">@L("Inactive")</label>
+
+                            </div>
+                        </div>
+                    </div>
+
+
+                </div>
+
+            </div>
+            <div id="rTypediv" class="row mt-2" @Html.Raw(Model.ProjectFile.RetentionType == 2 ? "" : "style=display:none")>
+                <div class="col-md-12">
+                    <div class="form-group">
+                        <label class="form-label" for="ProjectFile_Resolution">@L("After")</label>
+                        <input class="form-control m-input date-picker" id="Project_Date" type="text" name="retentionDate" value="@Model.ProjectFile.RetentionDate" />
+                    </div>
+                </div>
+                <div class="col-md-12 mt-2">
+                    <div class="form-group">
+                        <label class="form-label" for="ProjectFile_Resolution">@L("TakeTheFollowingAction")</label>
+                        @Html.DropDownList("retentionMoveTo", new SelectList(Model.MoveTo, "Value", "Text", Model.ProjectFile.RetentionMoveTo.ToString()), new { @class = "form-control" })
+
+                    </div>
+                </div>
+            </div>
+            
+        </form>
+
+    </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")
+

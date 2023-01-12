@@ -1,6 +1,7 @@
 ﻿
 using System;
 using System.Collections.Generic;
+using System.Web.Mvc;
 using Abp.Application.Services.Dto;
 
 namespace GRC.WorkManagement.Dtos
@@ -33,6 +34,7 @@ namespace GRC.WorkManagement.Dtos
 		public int? FlowType { get; set; }
 		public  bool MoveAfter { get; set; }
 		public bool ActiveFile { get; set; }
+		public bool CurrentFile{ get; set; }
 
 		public int? MoveAfterId { get; set; }
 		public  string MoveAfterName { get; set; }
@@ -49,6 +51,7 @@ namespace GRC.WorkManagement.Dtos
 		public virtual int? RecordId { get; set; }
 		public virtual List<ProjectFileWorkflowDto> ProjectFileWorkflows { get; set; }
 		public virtual List<ProjectFileDto> ProjectFiles { get; set; }
+		
 
 	}
 }

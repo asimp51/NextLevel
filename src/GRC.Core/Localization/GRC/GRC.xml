@@ -1,6 +1,16 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="ProjectFileFileName">Project file file name</text>
+  <texts>    <text name="ApplicationReminder">Application reminder</text>
+    <text name="GRC.Common.ApplicationReminder">ApplicationReminder</text>
+    <text name="ReminderDate">Reminder date</text>
+    <text name="IsSingle">Is single</text>
+    <text name="ApplicationRemindersHeaderInfo">Application reminders header info</text>
+    <text name="CreateNewApplicationReminder">Create new application reminder</text>
+    <text name="EditApplicationReminder">Edit application reminder</text>
+    <text name="DeleteApplicationReminder">Delete application reminder</text>
+    <text name="ApplicationReminders">Application reminders</text>
+    <text name="ReminderDateRange">Reminder date range</text>
+    <text name="ProjectFileFileName">Project file file name</text>
     <text name="PickProjectFile">Pick project file</text>
     <text name="ProjectFileWorkflow">Project file workflow</text>
     <text name="GRC.WorkManagement.ProjectFileWorkflow">ProjectFileWorkflow</text>
@@ -1013,6 +1023,12 @@
     <text name="Rejected">Rejected</text>
     <text name="Pending">Pending</text>
     <text name="Restore">Restore</text>
+    <text name="AutoInherit">Auto (Inherit)</text>
+    <text name="Inactive">Inactive</text>
+
+    <text name="EditRetention">Edit Retention</text>
+    <text name="AddRetention">Add Retention</text>
+
     <text name="DeletePermanently">Delete permanently at</text>
     <text name="MovedtoRecyclebin">Moved to Recycle Bin at</text>
 
@@ -3513,6 +3529,9 @@
     <text name="ResolutionResult">Resolution Result</text>
     <text name="Parallel">Parallel</text>
     <text name="Serial">Serial</text>
+    <text name="After">After</text>
+    <text name="TakeTheFollowingAction">Take the following action</text>
+
     <text name="MoveAfterApproval">Move after approval</text>
     <text name="ApprovalWorkflowfor">Approval workflow for</text>
     <text name="MoveAfterApprovalEveryone">After everyone has approved, move the document to </text>
@@ -3749,6 +3768,8 @@
     <text name="InvoiceNo">Invoice No</text>
     <text name="Date">Date</text>
     <text name="UploadFiles">Upload Files</text>
+    <text name="UploadFile">Upload File</text>
+
     <text name="CopyItemTo">Copy item to......</text>
     <text name="MoveItemTo">Move item to......</text>
 

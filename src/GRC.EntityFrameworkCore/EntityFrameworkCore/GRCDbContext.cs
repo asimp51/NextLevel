@@ -63,6 +63,8 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<ApplicationReminder> ApplicationReminders { get; set; }
+
         public virtual DbSet<ProjectFileWorkflow> ProjectFileWorkflows { get; set; }
 
         public virtual DbSet<CalenderEvent> CalenderEvents { get; set; }
@@ -762,7 +764,12 @@ namespace GRC.EntityFrameworkCore
            
            
            
-            modelBuilder.Entity<ProjectFileWorkflow>(p =>
+           
+            modelBuilder.Entity<ApplicationReminder>(a =>
+            {
+                a.HasIndex(e => new { e.TenantId });
+            });
+ modelBuilder.Entity<ProjectFileWorkflow>(p =>
             {
                 p.HasIndex(e => new { e.TenantId });
             });

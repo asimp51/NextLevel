@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Web.Mvc;
 
 namespace GRC.WorkManagement.Dtos
 {
@@ -29,6 +30,7 @@ namespace GRC.WorkManagement.Dtos
         public bool ActivateFlow { get; set; }
         public virtual List<ProjectFileDto> ProjectFiles { get; set; }
 
+       
 
     }
 }

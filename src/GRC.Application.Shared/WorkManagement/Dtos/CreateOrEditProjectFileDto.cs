@@ -33,7 +33,7 @@ namespace GRC.WorkManagement.Dtos
 
 		public int? ResolutionStatus { get; set; }
 
-		public bool RetentionType { get; set; }
+		public int? RetentionType { get; set; }
 		public int? FlowType { get; set; }
 		public bool MoveAfter { get; set; }
 		public int? MoveAfterId { get; set; }
@@ -72,7 +72,7 @@ namespace GRC.WorkManagement.Dtos
 
 		public int? ResolutionStatus { get; set; }
 
-		public bool RetentionType { get; set; }
+		public int? RetentionType { get; set; }
 		public int? FlowType { get; set; }
 		public bool MoveAfter { get; set; }
 		public int? MoveAfterId { get; set; }
@@ -90,6 +90,22 @@ namespace GRC.WorkManagement.Dtos
 		public virtual int? RecordId { get; set; }
 
 		public virtual List<ProjectFileWorkflowDto> ProjectFileWorkflows { get; set; }
+
+	}
+
+
+	public class RetentionProjectFileDto : EntityDto<int?>
+	{
+
+
+
+		
+		public bool RetentionType { get; set; }
+		
+		public DateTime? RetentionDate { get; set; }
+		public int? RetentionMoveTo { get; set; }
+
+		
 
 	}
 

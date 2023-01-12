@@ -1,0 +1,56 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.ApplicationReminders
+@model CreateOrEditApplicationReminderModalViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditApplicationReminder")) : L("CreateNewApplicationReminder")))
+
+<div class="modal-body">
+        <div id="ApplicationReminderInformationsTab">
+            <form name="ApplicationReminderInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.ApplicationReminder.Id" />
+                }
+
+				            
+						<div class="form-group">
+							<label for="tblTeamId">@L("TblTeam")</label>
+							@Html.DropDownList("tblTeamId", new SelectList(Model.ApplicationReminderTblTeamList,"Id","DisplayName", (Model.IsEditMode ? Model.ApplicationReminder.TblTeamId.ToString() : "")),@L("SelectATblTeam"), new { @class = "form-control"   })
+						</div>
+
+
+				
+								<div class="form-group">
+									<label for="ApplicationReminder_ReminderDate">@L("ReminderDate")</label>
+									<input class="form-control m-input date-picker" id="ApplicationReminder_ReminderDate" type="text" name="reminderDate" value="@Model.ApplicationReminder.ReminderDate"/>
+								</div>
+					
+								<div class="form-group">
+									<label for="ApplicationReminder_Message">@L("Message")</label>
+									<input class="form-control" id="ApplicationReminder_Message" value="@Model.ApplicationReminder.Message" type="text" name="message"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="ApplicationReminder_IsSingle">@L("IsSingle")</label>
+									<input class="form-control m-input" id="ApplicationReminder_IsSingle" value="@Model.ApplicationReminder.IsSingle?.ToString(CultureInfo.InvariantCulture)" type="number" name="isSingle"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="ApplicationReminder_RecordId">@L("RecordId")</label>
+									<input class="form-control m-input" id="ApplicationReminder_RecordId" value="@Model.ApplicationReminder.RecordId?.ToString(CultureInfo.InvariantCulture)" type="number" name="recordId"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="ApplicationReminder_ModuleId">@L("ModuleId")</label>
+									<input class="form-control m-input" id="ApplicationReminder_ModuleId" value="@Model.ApplicationReminder.ModuleId?.ToString(CultureInfo.InvariantCulture)" type="number" name="moduleId"  />
+								</div>
+					
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

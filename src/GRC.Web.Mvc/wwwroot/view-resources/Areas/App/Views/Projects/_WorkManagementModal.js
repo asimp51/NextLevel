@@ -150,6 +150,16 @@ var _taskStatusesService = abp.services.app.taskStatuses;
             scriptUrl: abp.appPath + "view-resources/Areas/App/Views/Projects/FileExplorer.js",
             modalClass: "UploadFileModal"
         });
+        var _uploadFile = new app.ModalManager({
+            viewUrl: abp.appPath + "App/Projects/UploadFile",
+            scriptUrl: abp.appPath + "view-resources/Areas/App/Views/Projects/SingleFileExplorer.js",
+            modalClass: "UploadSingleFileModal"
+        });
+        var _retentionFile = new app.ModalManager({
+            viewUrl: abp.appPath + "App/ProjectFiles/RetentionFile",
+            scriptUrl: abp.appPath + "view-resources/Areas/App/Views/Projects/Retention.js",
+            modalClass: "RetentionFileModal"
+        });
 
         var _viewProjectFileModal = new app.XLModalManager({
             viewUrl: abp.appPath + 'App/ProjectFiles/ViewprojectFileModal',
@@ -210,6 +220,20 @@ var _taskStatusesService = abp.services.app.taskStatuses;
             _viewProjectFileModal.open({ id: this.id });
 
         });
+        abp.event.on('app.ReloadProjectFileApproverModel', function (data) {
+            debugger;
+            $.ajax({
+                method: 'POST',
+                url: abp.appPath + "App/ProjectFiles/RestoreProjectFile",
+                datatype: 'html',
+                async: true,
+                data: { id: data.Id.result },
+                success: function (response) {
+                    $("#ProjectFileInformationsTab").html("")
+                    $("#ProjectFileInformationsTab").html(response)
+                }
+            });
+        });
         $(document).on("click", ".restore", function (event) {
             event.stopImmediatePropagation()
             $.ajax({
@@ -230,11 +254,17 @@ var _taskStatusesService = abp.services.app.taskStatuses;
 
             _uploadFiles.open({ id: $("#Pid").val() })
         });
-
+        
         $(document).on("click", ".upload", function (event) {
             event.stopImmediatePropagation()
 
-            _uploadFiles.open({ id: this.id })
+            _uploadFile.open({ id: this.id })
+        });
+        $(document).on("click", ".retention", function (event) {
+            debugger;
+            event.stopImmediatePropagation()
+
+            _retentionFile.open({ id: this.id })
         });
 
         $(document).on("click", '.addProject' ,function () {

@@ -70,7 +70,7 @@
                 <div class="card mb-g">
                     <div class="card-body pb-0 px-4">
                         <h3>
-                            @("Otherversions")
+                            @L("Otherversions")
                         </h3>
                         <table id="FileHistoryVersion" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">
                             <thead>
@@ -186,10 +186,10 @@
                     </div>
 
                 </div>
-                <button type="button" id="@Model.ProjectFile.Id" data-name="@Model.ProjectFile.FileName" class="btn btn-primary btn-sm btn-block waves-effect waves-themed lock">
+                @*<button type="button" id="@Model.ProjectFile.Id" data-name="@Model.ProjectFile.FileName" class="btn btn-primary btn-sm btn-block waves-effect waves-themed lock">
                     @L("LockFile")
-                </button>
-                <button type="button" id="@Model.ProjectFile.Id" class="btn btn-primary btn-sm btn-block waves-effect waves-themed upload">
+                </button>*@
+                <button type="button" id="@(Model.ProjectFile.ParentId == null ? Model.ProjectFile.Id : Model.ProjectFile.ParentId)"   class="btn btn-primary btn-sm btn-block waves-effect waves-themed upload">
                     @L("UploadNewVersion")
                 </button>
                 <button type="button" id="@Model.ProjectFile.Id" data-approval="@(!Model.ProjectFile.IsApproval ? "approval" : "view") " class="btn btn-primary btn-sm btn-block waves-effect waves-themed approval">

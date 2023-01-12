@@ -25,6 +25,7 @@ namespace GRC.WorkManagement
 
 		Task Create(CreateProjectFileDto input);
 		Task Update(EditProjectFileDto input);
+		Task<object> RetentoinUpdate(RetentionProjectFileDto input);
 
 		Task Delete(EntityDto input);
 

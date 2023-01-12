@@ -22,6 +22,7 @@ namespace GRC.WorkManagement
 		public virtual string FileName { get; set; }
 		public string MoveAfterName { get; set; }
 		public bool ActiveFile { get; set; }
+		public bool CurrentFile { get; set; }
 
 		public virtual long FileSize { get; set; }
 		public virtual String Tags { get; set; }

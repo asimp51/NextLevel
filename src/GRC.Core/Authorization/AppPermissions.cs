@@ -6,6 +6,11 @@
     /// </summary>
     public static class AppPermissions
     {
+        public const string Pages_ApplicationReminders = "Pages.ApplicationReminders";
+        public const string Pages_ApplicationReminders_Create = "Pages.ApplicationReminders.Create";
+        public const string Pages_ApplicationReminders_Edit = "Pages.ApplicationReminders.Edit";
+        public const string Pages_ApplicationReminders_Delete = "Pages.ApplicationReminders.Delete";
+
         public const string Pages_ProjectFileWorkflows = "Pages.ProjectFileWorkflows";
         public const string Pages_ProjectFileWorkflows_Create = "Pages.ProjectFileWorkflows.Create";
         public const string Pages_ProjectFileWorkflows_Edit = "Pages.ProjectFileWorkflows.Edit";
