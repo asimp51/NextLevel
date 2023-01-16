@@ -25,7 +25,7 @@
 
             });
             modal.find('#Project_Startdate').datetimepicker({
-                daysOfWeekDisabled: [0, 6],
+                daysOfWeekDisabled: [5, 6],
                 locale: abp.localization.currentLanguage.name,
                 format: 'L',
               //disabledDates: [
@@ -35,7 +35,7 @@
                 //]
             });
             modal.find('#Project_Enddate').datetimepicker({
-                daysOfWeekDisabled: [0, 6],
+                daysOfWeekDisabled: [5, 6],
                 locale: abp.localization.currentLanguage.name,
                 format: 'L',
                 useCurrent: false, //Important! See issue #1075

@@ -8,8 +8,9 @@ namespace GRC.LookUps.Dtos
     {
 		public string DayName { get; set; }
 
+        public  int DayCode { get; set; }
 
-		 public int? ProjectId { get; set; }
+        public int? ProjectId { get; set; }
 
 		 
     }

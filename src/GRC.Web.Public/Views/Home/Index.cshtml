@@ -3,876 +3,391 @@
 @using CultureHelper = GRC.Localization.CultureHelper
 @{
     ViewBag.CurrentPageName = FrontEndPageNames.Home;
+    ViewData["Title"] = FrontEndPageNames.Home;
+
 }
 @section Styles
 {
     <link rel="stylesheet" href="~/assets/fancybox/source/jquery.fancybox.css" asp-append-version="true">
     <link rel="stylesheet" href="~/lib/owl.carousel/dist/assets/owl.carousel.css" asp-append-version="true">
-@*<style>
-    .flex-root {
-        -webkit-box-flex: 1;
-        flex: 1;
-        -ms-flex: 1 0 0px;
-    }
-    .flex-column {
-        -webkit-box-orient: vertical !important;
-        -webkit-box-direction: normal !important;
-        -ms-flex-direction: column !important;
-        flex-direction: column !important;
-    }
-    .d-flex {
-        /* display: -webkit-box !important; */
-        display: -ms-flexbox !important;
-        display: flex !important;
-    }
-    .flex-row-fluid {
-        -webkit-box-flex: 1;
-        flex: 1 auto;
-        -ms-flex: 1 0 0px;
-        min-width: 0;
-    }
-    .bgi-position-center {
-        background-position: center;
-    }
-    .bgi-size-cover {
-        background-size: cover;
-    }
-    *, *::before, *::after {
-        -webkit-box-sizing: border-box;
-        box-sizing: border-box;
-    }
-    .text-center {
-        text-align: center !important;
-    }
-    .error.error-6 .error-title {
-        font-size: 10rem !important;
-    }
-    .error.error-6 .error-title {
-        font-size: 5rem !important;
-    }
-    .font-weight-boldest {
-        font-weight: 700;
-    }
-    .text-white {
-        color: #ffffff !important;
-    }
-    .mb-12, .my-12 {
-        margin-bottom: 3rem !important;
-    }
-    h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
-        margin-bottom: 0.5rem;
-        font-weight: 500;
-        line-height: 1.2;
-    }
-    .display-4 {
-        font-size: 2.5rem !important;
-    }
-    .font-weight-bold {
-        font-weight: 500 !important;
-    }
-    .display-4 {
-        font-size: 2.5rem;
-        font-weight: 300;
-        line-height: 1.2;
-    }
-    p {
-        margin-top: 0;
-        margin-bottom: 1rem;
-    }
-    body {
-        display: -webkit-box;
-    }
-    html, body {
-        height: 100%;
-        margin: 0px;
-        padding: 0px;
-        font-size: 13px !important;
-        font-weight: 400;
-        font-family: Poppins, Helvetica, "sans-serif";
-        -ms-text-size-adjust: 100%;
-        -webkit-font-smoothing: antialiased;
-        -moz-osx-font-smoothing: grayscale;
-    }
-</style>*@
+
 }
 @section Scripts
 {
     <script src="~/assets/fancybox/source/jquery.fancybox.pack.js" type="text/javascript"></script><!-- pop up -->
     <script src="~/lib/owl.carousel/dist/owl.carousel.js" type="text/javascript"></script><!-- slider for products -->
-    <script type="text/javascript">
-        //$(function () {
-        //    Layout.initOWL();
-        //});
-    </script>
+
 }
 
-@*<div class="flex-column flex-root">
+<div role="main" class="main">
+    <div class="owl-carousel owl-carousel-light owl-carousel-light-init-fadeIn owl-theme manual dots-inside dots-horizontal-center show-dots-hover show-dots-xs nav-bottom nav-inside nav-style-2 nav-light nav-font-size-sm show-nav-hover mb-0" data-plugin-options="{'autoplayTimeout': 7000}" data-dynamic-height="['800px','800px','800px','550px','500px']" style="height: 800px;">
+        <div class="owl-stage-outer">
+            <div class="owl-stage">
+                <!-- Carousel Slide 1 -->
+                <div class="owl-item position-relative removing animated active fadeIn" style="background-image: url(/porto/img/slides/2da.png); background-size: cover; background-position: center;">
+                    @*<div class="background-image-wrapper position-absolute top-0 left-0 right-0 bottom-0 appear-animation animated kenBurnsToRight appear-animation-visible" data-appear-animation="kenBurnsToRight" data-appear-animation-duration="13s" data-plugin-options="{'minWindowWidth': 0}" data-carousel-onchange-show="" style="background-image: url(/porto/img/slides/2da.png); background-size: cover; background-position: center center; animation-duration: 13s; animation-delay: 100ms;"></div>*@
 
-    <div class="error error-6 d-flex flex-row-fluid bgi-size-cover bgi-position-center" style="background-image: url(https://preview.keenthemes.com/metronic/theme/html/demo5/dist/assets/media/error/bg6.jpg);height:100%">
-
-        <div class="d-flex flex-column flex-row-fluid text-center">
-            <h1 class="error-title font-weight-boldest text-white mb-12" style="margin-top: 12rem;">Website Is Under Maintenance</h1>
-            <p class="display-4 font-weight-bold text-white">We are improving our website.We'll be back soon.....</p>
-        </div>
-
-    </div>
-</div>*@
-
-<section class="banner-section">
-    <div class="home-carousel owl-theme owl-carousel">
-        <div class="slide-item">
-            <div class="image-layer" data-background="novaly/images/bg/2da.png"></div>
-            <div class="auto-container">
-                <div class="row clearfix">
-                    <div class="col-xl-8 col-lg-12 col-md-12 content-column">
-                        <div class="content-box">
-                            <h1>Make a Good Plan & <br> Grow Your Business</h1>
-                            <p>We have almost 35+ years of experience for <br>providing consulting services solutions</p>
-                            <div class="btn-box">
-                                <a href="#" class="cs-btn-one btn-gradient-color">Get a Quote</a>
+                    <div class="container position-relative z-index-1 h-100">
+                        <div class="row align-items-center h-100">
+                            <div class="col-lg-12 text-center">
+                                <div class="d-flex flex-column align-items-end justify-content-center h-100">
+                                    @*<h3 class="position-relative text-color-dark text-12 line-height-5 font-weight-medium ls-0 px-4 mb-2 appear-animation animated fadeInDownShorterPlus appear-animation-visible" data-appear-animation="fadeInDownShorterPlus" data-plugin-options="{'minWindowWidth': 0}" style="animation-delay: 100ms;">
+                                            <span class="position-absolute right-100pct top-50pct transform3dy-n50">
+                                                <img src="~/porto/img/slides/slide-title-border-light.png" class="w-auto appear-animation animated fadeInRightShorter appear-animation-visible" data-appear-animation="fadeInRightShorter" data-appear-animation-delay="250" data-plugin-options="{'minWindowWidth': 0}" alt="" style="animation-delay: 250ms;">
+                                            </span>
+                                            Achieve API Licensing and  <span class="position-relative">APIQR Registrations <span class="position-absolute left-50pct transform3dx-n50 top-0 mt-4"><img src="img/slides/slide-blue-line.png" class="w-auto appear-animation animated fadeInLeftShorterPlus appear-animation-visible" data-appear-animation="fadeInLeftShorterPlus" data-appear-animation-delay="1000" data-plugin-options="{'minWindowWidth': 0}" alt="" style="animation-delay: 1000ms;"></span></span>
+                                            <span class="position-absolute left-100pct top-50pct transform3dy-n50">
+                                                <img src="~/porto/img/slides/slide-title-border-light.png" class="w-auto appear-animation animated fadeInLeftShorter appear-animation-visible" data-appear-animation="fadeInLeftShorter" data-appear-animation-delay="250" data-plugin-options="{'minWindowWidth': 0}" alt="" style="animation-delay: 250ms;">
+                                            </span>
+                                        </h3>*@
+                                    <h1 class="text-color-dark font-weight-extra-bold text-11-5 line-height-1 mb-2 appear-animation animated blurIn appear-animation-visible" data-appear-animation="blurIn" data-appear-animation-delay="500" data-plugin-options="{'minWindowWidth': 0}" style="animation-delay: 500ms;">ACHIEVE API LICENSING & APIQR REGISTRATIONS</h1>
+                                    <p class="text-4-5 text-color-dark font-weight-light mb-0 initialized" data-plugin-animated-letters="" data-plugin-options="{'startDelay': 1000, 'minWindowWidth': 0}" style="min-height: 26px;"><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 0ms;">C</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 50ms;">h</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 100ms;">e</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 150ms;">c</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 200ms;">k</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 250ms;">&nbsp;</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 300ms;">o</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 350ms;">u</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 400ms;">t</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 450ms;">&nbsp;</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 500ms;">o</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 550ms;">u</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 600ms;">r</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 650ms;">&nbsp;</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 700ms;">o</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 750ms;">p</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 800ms;">t</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 850ms;">i</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 900ms;">o</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 950ms;">n</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1000ms;">s</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1050ms;">&nbsp;</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1100ms;">a</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1150ms;">n</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1200ms;">d</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1250ms;">&nbsp;</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1300ms;">f</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1350ms;">e</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1400ms;">a</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1450ms;">t</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1500ms;">u</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1550ms;">r</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1600ms;">e</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1650ms;">s</span></span></p>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
-        </div>
-        <div class="slide-item">
-            <div class="image-layer" data-background="novaly/novaly/images/bg/2.jpg"></div>
-            <div class="auto-container">
-                <div class="row clearfix">
-                    <div class="col-xl-8 col-lg-12 col-md-12 content-column">
-                        <div class="content-box">
-                            <h1>Make a Good Plan & <br> Grow Your Business</h1>
-                            <p>We have almost 35+ years of experience for <br>providing consulting services solutions</p>
-                            <div class="btn-box">
-                                <a href="#" class="cs-btn-one btn-gradient-color">Get a Quote</a>
+                <!-- Carousel Slide 2 -->
+                <div class="owl-item position-relative overflow-hidden animated removing fadeIn">
+                    <div class="background-image-wrapper position-absolute top-0 left-0 right-0 bottom-0 appear-animation animated kenBurnsToRight appear-animation-visible" data-appear-animation="kenBurnsToRight" data-appear-animation-duration="13s" data-plugin-options="{'minWindowWidth': 0}" data-carousel-onchange-show="" style="background-image: url(/porto/img/bg-corporate-20-4.jpg); background-size: cover; background-position: center center; animation-duration: 13s; animation-delay: 100ms;"></div>
+                    <div class="container position-relative z-index-3 h-100">
+                        <div class="row justify-content-center align-items-center h-100">
+                            <div class="col-lg-7">
+                                <div class="d-flex flex-column align-items-center">
+                                    <h2 class="text-color-dark font-weight-extra-bold text-12-5 line-height-1 text-center mb-3 appear-animation animated blurIn appear-animation-visible" data-appear-animation="blurIn" data-appear-animation-delay="500" data-plugin-options="{'minWindowWidth': 0}" style="animation-delay: 500ms;">INCREDIBLE DESIGNS</h2>
+                                    <p class="text-4-5 text-color-dark font-weight-light text-center mb-4 initialized" data-plugin-animated-letters="" data-plugin-options="{'startDelay': 1000, 'minWindowWidth': 0, 'animationSpeed': 30}" style="min-height: 26px;"><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 0ms;">P</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 30ms;">o</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 60ms;">r</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 90ms;">t</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 120ms;">o</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 150ms;">&nbsp;</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 180ms;">i</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 210ms;">s</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 240ms;">&nbsp;</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 270ms;">a</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 300ms;">&nbsp;</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 330ms;">h</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 360ms;">u</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 390ms;">g</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 420ms;">e</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 450ms;">&nbsp;</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 480ms;">s</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 510ms;">u</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 540ms;">c</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 570ms;">c</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 600ms;">e</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 630ms;">s</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 660ms;">s</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 690ms;">&nbsp;</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 720ms;">i</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 750ms;">n</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 780ms;">&nbsp;</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 810ms;">t</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 840ms;">h</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 870ms;">e</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 900ms;">&nbsp;</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 930ms;">o</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 960ms;">n</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 990ms;">e</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1020ms;">&nbsp;</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1050ms;">o</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1080ms;">f</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1110ms;">&nbsp;</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1140ms;">l</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1170ms;">a</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1200ms;">r</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1230ms;">g</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1260ms;">e</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1290ms;">s</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1320ms;">t</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1350ms;">&nbsp;</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1380ms;">w</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1410ms;">o</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1440ms;">r</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1470ms;">l</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1500ms;">d</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1530ms;">'</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1560ms;">s</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1590ms;">&nbsp;</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1620ms;">M</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1650ms;">a</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1680ms;">r</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1710ms;">k</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1740ms;">e</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1770ms;">t</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1800ms;">P</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1830ms;">l</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1860ms;">a</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1890ms;">c</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1920ms;">e</span></span></p>
+                                    <a href="#" class="btn btn-primary btn-modern font-weight-bold text-2 py-3 btn-px-5 mt-2 appear-animation animated fadeInUpShorter appear-animation-visible" data-appear-animation="fadeInUpShorter" data-appear-animation-delay="2500" data-plugin-options="{'minWindowWidth': 0}" style="animation-delay: 2500ms;">GET STARTED NOW <i class="fas fa-arrow-right ms-2"></i></a>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
-        </div>
-        <div class="slide-item">
-            <div class="image-layer" data-background="novaly/images/bg/3.jpg"></div>
-            <div class="auto-container">
-                <div class="row clearfix">
-                    <div class="col-xl-8 col-lg-12 col-md-12 content-column">
-                        <div class="content-box">
-                            <h1>Make a Good Plan & <br> Grow Your Business</h1>
-                            <p>We have almost 35+ years of experience for <br>providing consulting services solutions</p>
-                            <div class="btn-box">
-                                <a href="#" class="cs-btn-one btn-gradient-color">Get a Quote</a>
+                <!-- Carousel Slide 3 -->
+                <div class="owl-item position-relative  overlay-show overlay-op-7">
+                    <div class="background-image-wrapper position-absolute top-0 left-0 right-0 bottom-0 appear-animation animated kenBurnsToRight appear-animation-visible" data-appear-animation="kenBurnsToRight" data-appear-animation-duration="13s" data-plugin-options="{'minWindowWidth': 0}" data-carousel-onchange-show="" style="background-image: url(/porto/img/Picture3.jpg); background-size: cover; background-position: center center; animation-duration: 13s; animation-delay: 100ms;"></div>
+
+                    <div class="container position-relative z-index-3 h-100">
+                        <div class="row justify-content-start align-items-center h-100">
+                            <div class="col-lg-7">
+                                <div class="d-flex flex-column align-items-center">
+                                    <h2 class="text-color-dark font-weight-extra-bold text-12-5 line-height-1 text-center mb-3 appear-animation animated blurIn appear-animation-visible" data-appear-animation="blurIn" data-appear-animation-delay="500" data-plugin-options="{'minWindowWidth': 0}" style="animation-delay: 500ms;">INCREDIBLE DESIGNS</h2>
+                                    <p class="text-4-5 text-color-dark font-weight-light text-center mb-4 initialized" data-plugin-animated-letters="" data-plugin-options="{'startDelay': 1000, 'minWindowWidth': 0, 'animationSpeed': 30}" style="min-height: 26px;"><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 0ms;">P</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 30ms;">o</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 60ms;">r</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 90ms;">t</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 120ms;">o</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 150ms;">&nbsp;</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 180ms;">i</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 210ms;">s</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 240ms;">&nbsp;</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 270ms;">a</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 300ms;">&nbsp;</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 330ms;">h</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 360ms;">u</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 390ms;">g</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 420ms;">e</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 450ms;">&nbsp;</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 480ms;">s</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 510ms;">u</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 540ms;">c</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 570ms;">c</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 600ms;">e</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 630ms;">s</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 660ms;">s</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 690ms;">&nbsp;</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 720ms;">i</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 750ms;">n</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 780ms;">&nbsp;</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 810ms;">t</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 840ms;">h</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 870ms;">e</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 900ms;">&nbsp;</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 930ms;">o</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 960ms;">n</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 990ms;">e</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1020ms;">&nbsp;</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1050ms;">o</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1080ms;">f</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1110ms;">&nbsp;</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1140ms;">l</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1170ms;">a</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1200ms;">r</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1230ms;">g</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1260ms;">e</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1290ms;">s</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1320ms;">t</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1350ms;">&nbsp;</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1380ms;">w</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1410ms;">o</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1440ms;">r</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1470ms;">l</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1500ms;">d</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1530ms;">'</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1560ms;">s</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1590ms;">&nbsp;</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1620ms;">M</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1650ms;">a</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1680ms;">r</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1710ms;">k</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1740ms;">e</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1770ms;">t</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1800ms;">P</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1830ms;">l</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1860ms;">a</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1890ms;">c</span></span><span class="animated-letters-wrapper "><span class="animated-letters-item letter fadeIn animated" style="animation-delay: 1920ms;">e</span></span></p>
+                                    <a href="#" class="btn btn-primary btn-modern font-weight-bold text-2 py-3 btn-px-5 mt-2 appear-animation animated fadeInUpShorter appear-animation-visible" data-appear-animation="fadeInUpShorter" data-appear-animation-delay="2500" data-plugin-options="{'minWindowWidth': 0}" style="animation-delay: 2500ms;">GET STARTED NOW <i class="fas fa-arrow-right ms-2"></i></a>
+                                </div>
                             </div>
                         </div>
                     </div>
+
                 </div>
+
+
+
+                <!-- Carousel Slide 4 -->
+                <div class="owl-item position-relative  overlay-show overlay-op-7">
+                    <div class="background-image-wrapper position-absolute top-0 left-0 right-0 bottom-0 appear-animation animated kenBurnsToRight appear-animation-visible" data-appear-animation="kenBurnsToRight" data-appear-animation-duration="13s" data-plugin-options="{'minWindowWidth': 0}" data-carousel-onchange-show="" style="background-image: url(/porto/img/bg-corporate-20-4.jpg); background-size: cover; background-position: center center; animation-duration: 13s; animation-delay: 100ms;"></div>
+
+                    <div class="container position-relative z-index-3 h-100">
+                        <div class="row align-items-center align-items-md-end justify-content-center justify-content-md-start h-100">
+                            <div class="col-sm-10 col-md-6 col-lg-5 offset-md-6 text-center text-md-start ps-md-5 pb-md-5 pt-5 pt-md-0 mt-5 mt-md-0">
+                                <h1 class="text-color-light font-weight-extra-bold text-9 text-lg-10 line-height-1 pe-lg-5 mb-3 appear-animation" data-appear-animation="fadeInLeftShorterPlus" data-appear-animation-delay="500" data-appear-animation-duration="500ms" data-plugin-options="{'minWindowWidth': 0}">We build projects for people.</h1>
+                                <p class="text-4 text-color-dark font-weight-light opacity-7 mb-4" data-plugin-animated-letters data-plugin-options="{'startDelay': 600, 'minWindowWidth': 0, 'animationSpeed': 50}">Amazing quality, learn more about us.</p>
+                                <a href="#" class="btn btn-dark btn-modern font-weight-bold text-2 py-3 px-5 mt-2 mb-5 appear-animation" data-appear-animation="fadeInUpShorter" data-appear-animation-delay="1000" data-plugin-options="{'minWindowWidth': 0}">VIEW OUR PORTFOLIO</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="position-absolute bottom-0 right-0 w-50pct z-index-2 appear-animation" data-appear-animation="fadeIn" data-appear-animation-delay="300" data-plugin-options="{'minWindowWidth': 0}">
+                        <div class="d-none d-md-block bg-primary  opacity-9" data-dynamic-height="['385px','385px','385px','385px','385px']" style="height: 385px;"></div>
+                    </div>
+                </div>
+
+
+
             </div>
         </div>
-    </div>
-</section>
-<!-- Home Slider End -->
-<!-- Feature Section Start -->
-<section class="feature-section pdt-110 pdb-130 bg-silver-light bg-no-repeat" data-background="novaly/images/bg/abs-bg5.png">
-    <div class="container">
-        <div class="row">
-            <div class="col-md-6 col-xl-4">
-                <div class="feature-box mrb-lg-60">
-                    <div class="feature-thumb">
-                        <img class="img-full" src="novaly/images/feature/f1.png" alt="">
-                    </div>
-                    <div class="feature-content">
-                        <div class="title">
-                            <h3>Creative Design</h3>
-                        </div>
-                        <div class="para">
-                            <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Est amet similique ipsum reprehenderit sed.</p>
-                        </div>
-                        <div class="link">
-                            <a href="#"><i class="fas fa-long-arrow-alt-right"></i></a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-6 col-xl-4">
-                <div class="feature-box mrb-lg-60">
-                    <div class="feature-thumb">
-                        <img class="img-full" src="novaly/images/feature/f2.png" alt="">
-                    </div>
-                    <div class="feature-content">
-                        <div class="title">
-                            <h3>Complete Analysis</h3>
-                        </div>
-                        <div class="para">
-                            <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Est amet similique ipsum reprehenderit sed.</p>
-                        </div>
-                        <div class="link">
-                            <a href="#"><i class="fas fa-long-arrow-alt-right"></i></a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-6 col-xl-4">
-                <div class="feature-box">
-                    <div class="feature-thumb">
-                        <img class="img-full" src="novaly/images/feature/f3.png" alt="">
-                    </div>
-                    <div class="feature-content">
-                        <div class="title">
-                            <h3>Optimal Solution</h3>
-                        </div>
-                        <div class="para">
-                            <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Est amet similique ipsum reprehenderit sed.</p>
-                        </div>
-                        <div class="link">
-                            <a href="#"><i class="fas fa-long-arrow-alt-right"></i></a>
-                        </div>
-                    </div>
-                </div>
-            </div>
+        <div class="owl-nav ps-md-5 ms-md-5">
+            <button type="button" role="presentation" class="owl-prev ms-md-4"></button>
+            <button type="button" role="presentation" class="owl-next"></button>
         </div>
     </div>
-</section>
-<!-- Feature Section End -->
-<!-- About Section Start -->
-<section class="about-section anim-object pdt-110 pdb-50 pdb-lg-80">
-    <div class="container">
+
+    <div id="examples" class="container py-2">
+
         <div class="row align-items-center">
-            <div class="col-md-12 col-xl-6">
-                <div class="about-image-block mrb-lg-60">
-                    <img class="img-full" src="novaly/images/about/2.png" alt="">
-                </div>
+            <div class="col-lg-3 pe-lg-5">
+
+                <h3 class="font-weight-bold text-10 line-height-2 text-transform-none mb-3">Our Core Services</h3>
+
+                <p class="text-4 line-height-6 font-weight-medium">Move your business forward through international certifications, process automation, capacity building and our professional advisory services.</p>
+
+                @*<a href="#" class="btn btn-primary btn-modern font-weight-bold text-2 py-3 btn-px-5 mt-2">GET STARTED NOW <i class="fas fa-arrow-right ms-2"></i></a>*@
+
             </div>
-            <div class="col-md-12 col-xl-6">
-                <h2 class="title-under-line mrb-70">We have 32+ <span class="f-weight-400">Years Business Experiences</span></h2>
-                <h5 class="mrb-30 text-primary-color">Trusted Business Consulting Service Provider</h5>
-                <p class="mrb-40">Distinctively exploit optimal alignments for intuitive. Quickly coordinate business applications through revolutionary catalysts for chang the Seamlessly optimal testing procedures whereas processes. Synerg stically evolve 2.0 technologies rather than just in web & apps development optimal alignments for intuitive.</p>
-                <div class="signature mrb-30"><img src="novaly/images/about/signature.png" alt=""></div>
-                <a href="#" class="cs-btn-one btn-gradient-color btn-lg">Read More</a>
-            </div>
-        </div>
-        <div class="row mrt-100 mrt-lg-90">
-            <div class="col-md-6 col-lg-6 col-xl-3">
-                <div class="funfact mrb-lg-30 mrb-60">
-                    <div class="icon">
-                        <span class="webexflaticon flaticon-man-2"></span>
+
+
+            <div class="col-lg-3" style="padding-top: 120px;">
+
+                <div class="card border-radius-2 bg-color-light box-shadow-1 mb-4">
+                    <div class="card-body p-relative zindex-1">
+
+                        <div class="feature-box feature-box-primary text-center d-flex flex-column align-items-center">
+                            <img width="100" height="90" src="~/porto/img/logos/online-security.gif" />
+                            <div class="feature-box-info p-0 mt-2">
+                                <h4 class="mb-2">Management Systems Certification</h4>
+                                <p class="mb-0">Crown your quality and outperform the competition with our globally recognized management system certifications.</p>
+                                <a href="/" class="read-more text-color-primary font-weight-semibold mt-2 text-2">Read More <i class="fas fa-angle-right position-relative top-1 ms-1"></i></a>
+                            </div>
+                        </div>
+
                     </div>
-                    <h2 class="counter">1450</h2>
-                    <h5 class="title">Happy Customers</h5>
                 </div>
-            </div>
-            <div class="col-md-6 col-lg-6 col-xl-3">
-                <div class="funfact mrb-lg-30 mrb-60">
-                    <div class="icon">
-                        <span class="webexflaticon flaticon-like-3"></span>
+
+                <div class="card border-radius-2 bg-color-light box-shadow-1 mb-4">
+                    <div class="card-body p-relative zindex-1">
+
+                        <div class="feature-box feature-box-primary text-center d-flex flex-column align-items-center">
+                            <img width="100" height="90" src="~/porto/img/logos/lg2.jpg" />
+
+                            <div class="feature-box-info p-0 mt-2">
+                                <h4 class="mb-2">One Stop Odoo</h4>
+                                <p class="mb-0">Lorem ipsum dolor sit amet, consectetur adipiscing metus elit. Quisque rutrum pellentesque imperdiet.</p>
+                                <a href="/" class="read-more text-color-primary font-weight-semibold mt-2 text-2">Read More <i class="fas fa-angle-right position-relative top-1 ms-1"></i></a>
+                            </div>
+                        </div>
+
                     </div>
-                    <h2 class="counter">1864</h2>
-                    <h5 class="title">Peoples Likes</h5>
                 </div>
-            </div>
-            <div class="col-md-6 col-lg-6 col-xl-3">
-                <div class="funfact mrb-lg-30 mrb-60">
-                    <div class="icon">
-                        <span class="webexflaticon flaticon-trophy-1"></span>
+
+            </div><div class="col-lg-3" style="padding-top: 50px;">
+
+                <div class="card border-radius-2 bg-color-light box-shadow-1 mb-4">
+                    <div class="card-body p-relative zindex-1">
+
+                        <div class="feature-box feature-box-primary text-center d-flex flex-column align-items-center">
+                            <img width="100" height="90" src="~/porto/img/logos/online-security.gif" />
+
+                            <div class="feature-box-info p-0 mt-2">
+                                <h4 class="mb-2">Next Level </h4>
+                                <p class="mb-0">Manage your ISO compliance with our cloud-based audit ready QHSE application, approved by customers and assessment bodies worldwide.</p>
+                                <a href="/" class="read-more text-color-primary font-weight-semibold mt-2 text-2">Read More <i class="fas fa-angle-right position-relative top-1 ms-1"></i></a>
+                            </div>
+                        </div>
+
                     </div>
-                    <h2 class="counter">1280</h2>
-                    <h5 class="title">Awards Achieved</h5>
                 </div>
-            </div>
-            <div class="col-md-6 col-lg-6 col-xl-3">
-                <div class="funfact mrb-lg-30 mrb-60">
-                    <div class="icon">
-                        <span class="webexflaticon flaticon-briefcase-1"></span>
+
+                <div class="card border-radius-2 bg-color-light box-shadow-1 mb-4">
+                    <div class="card-body p-relative zindex-1">
+
+                        <div class="feature-box feature-box-primary text-center d-flex flex-column align-items-center">
+                            <img width="100" height="90" src="~/porto/img/logos/online-security.gif" />
+
+                            <div class="feature-box-info p-0 mt-2">
+                                <h4 class="mb-2">Specialized Consulting</h4>
+                                <p class="mb-0">Lorem ipsum dolor sit amet, consectetur adipiscing metus elit. Quisque rutrum pellentesque imperdiet.</p>
+                                <a href="/" class="read-more text-color-primary font-weight-semibold mt-2 text-2">Read More <i class="fas fa-angle-right position-relative top-1 ms-1"></i></a>
+                            </div>
+                        </div>
+
                     </div>
-                    <h2 class="counter">32</h2>
-                    <h5 class="title">Experiences</h5>
                 </div>
+
+            </div>
+
+            <div class="col-lg-3">
+
+                <div class="card border-radius-2 bg-color-light box-shadow-1 mb-4">
+                    <div class="card-body p-relative zindex-1">
+
+                        <div class="feature-box feature-box-primary text-center d-flex flex-column align-items-center">
+                            <img width="100" height="90" src="~/porto/img/logos/online-security.gif" />
+
+                            <div class="feature-box-info p-0 mt-2">
+                                <h4 class="mb-2">Cybersecurity</h4>
+                                <p class="mb-0">Lorem ipsum dolor sit amet, consectetur adipiscing metus elit. Quisque rutrum pellentesque imperdiet.</p>
+                                <a href="/" class="read-more text-color-primary font-weight-semibold mt-2 text-2">Read More <i class="fas fa-angle-right position-relative top-1 ms-1"></i></a>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="card border-radius-2 bg-color-light box-shadow-1 mb-4">
+                    <div class="card-body p-relative zindex-1">
+
+                        <div class="feature-box feature-box-primary text-center d-flex flex-column align-items-center">
+                            <img width="100" height="90" src="~/porto/img/logos/online-security.gif" />
+
+                            <div class="feature-box-info p-0 mt-2">
+                                <h4 class="mb-2">Customized Training</h4>
+                                <p class="mb-0">Lorem ipsum dolor sit amet, consectetur adipiscing metus elit. Quisque rutrum pellentesque imperdiet.</p>
+                                <a href="/" class="read-more text-color-primary font-weight-semibold mt-2 text-2">Read More <i class="fas fa-angle-right position-relative top-1 ms-1"></i></a>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
             </div>
         </div>
     </div>
-</section>
-<!-- About Section End -->
-<!-- Service Section Start -->
-<section class="serivce-section bg-silver-light pdt-105 pdb-80" data-background="novaly/images/bg/abs-bg7.png">
-    <div class="section-title">
-        <div class="container">
-            <div class="row">
-                <div class="col-lg-5">
-                    <div class="section-title-left-part mrb-sm-30">
-                        <div class="section-left-sub-title mb-20">
-                            <h5 class="sub-title text-primary-color">Service We Offer</h5>
+
+
+    <section>
+
+        <div class="row mb-5 pb-3">
+
+
+
+            <div class="col-md-6 col-lg-12 mb-5 mb-lg-0 appear-animation animated fadeInUpShorter appear-animation-visible" data-appear-animation="fadeInUpShorter" data-appear-animation-delay="200" style="animation-delay: 200ms;">
+
+                <div class="">
+                    <div class="row g-0">
+                        <div class="col-lg-4">
+                            <img src="~/porto/img/logos/ac-570x570.jpg" style="height:654px" class="img-fluid rounded-start" alt="...">
                         </div>
-                        <h2 class="title">Our Services</h2>
+                        <div class="col-lg-8" style="background-color: hwb(7deg 21% 76%);">
+                            <div class="card-body">
+                                <h2 class="mb-4 text-color-light font-weight-bold  mb-4">Why US ?</h2>
+
+                                <h4 class="card-title mb-1 text-5 font-weight-bold" style="
+    color: #F9BB2E;
+">
+                                    The Short -
+                                </h4><span class="text-light"> Because we make it simple for our customers</span>
+                                <h4 class="card-title mb-1 mt-4  text-5 font-weight-bold" style="
+    color: #F9BB2E;
+">
+                                    The Long -
+                                </h4><span class="text-light">
+                                    The world we are living today has turned into a global village where requirements regarding quality of goods and services are ever increasing.
+                                    In today’s business climate, more and more businesses require their suppliers to:<br />
+                                    <ol class="list list-ordened list-ordened-style-3">
+                                        <li>be certified to ensure their products meet industry-specific international standards,</li>
+                                        <li>have employees that are fully trained and skilled,</li>
+                                        <li>implement robust and efficient management systems that can handle their demands</li>
+
+                                    </ol>
+                                    When you are under pressure to keep the confidence of customers, employees, and stakeholders, you need a trusted partner, and this is where Think Prox comes into play.<br /><br />
+                                    The foundation of our company is built on a simple belief – “a satisfied customer is what keeps you in business”. We gain the market share by differentiating our products and services from our competitors, and by offering high value-added services to our clients.<br /><br />
+                                    We work together with other businesses/ partners to provide and fulfill our customer's demands. This enables us to make it simple for you by bringing together world-class ISO certification services, ISO lead auditor and other skills-based trainings,and Next Level ( a cloud-based audit ready QHSE application).
+                                </span>
+                            </div>
+                        </div>
                     </div>
                 </div>
-                <div class="offset-lg-1 col-lg-6">
-                    <div class="section-title-right-part">
-                        <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Eos aperiam porro necessitatibus, consequuntur, reiciendis dolore doloribus id repellendus tempora vitae quia voluptas ipsum eligendi hic.</p>
-                    </div>
-                </div>
+
+
             </div>
+
         </div>
-    </div>
-    <div class="section-content">
-        <div class="container">
-            <div class="row">
-                <div class="col-md-6 col-xl-3">
-                    <div class="service-box">
-                        <div class="service-icon">
-                            <span class="webexflaticon flaticon-plan"></span>
-                        </div>
-                        <div class="service-content">
-                            <div class="title">
-                                <a href="#"><h3>Online Business</h3></a>
-                            </div>
-                            <div class="para">
-                                <p>We always provide people a complete solution focused of any business.</p>
-                            </div>
-                        </div>
+    </section>
+
+    <div class="container py-3 my-5">
+        <div class="row justify-content-center appear-animation" data-appear-animation="fadeInUpShorter" data-appear-animation-delay="400">
+            <div class="col">
+                <h2 class="text-10 font-weight-normal text-color-dark mb-4 line-height-4"><span class="text-color-primary font-weight-bold ">Porto </span>lorem ipsum dolor sit amet, consectetur adipiscing elit nunc ut finibus erat, a fringilla purus.</h2>
+                <p class="text-5 font-weight-normal text-color-dark line-height-7">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nunc ut finibus erat, a fringilla purus. Aliquam consectetur, lorem vitae rhoncus mattis, libero velit hendrerit massa, eu finibus sem eros a odio. </p>
+
+                <div class="row justify-content-center">
+                    <div class="col-md-2 col-lg-1 text-center mb-3 mb-md-0 mt-md-2 mt-lg-1 px-1 appear-animation" data-appear-animation="fadeIn" data-appear-animation-delay="600">
+                        <img alt="" src="img/logo-red.png" class="img-fluid">
                     </div>
-                </div>
-                <div class="col-md-6 col-xl-3">
-                    <div class="service-box">
-                        <div class="service-icon">
-                            <span class="webexflaticon flaticon-meeting"></span>
-                        </div>
-                        <div class="service-content">
-                            <div class="title">
-                                <a href="#"><h3>Human Resource</h3></a>
-                            </div>
-                            <div class="para">
-                                <p>We always provide people a complete solution focused of any business.</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-6 col-xl-3">
-                    <div class="service-box">
-                        <div class="service-icon">
-                            <span class="webexflaticon flaticon-growth"></span>
-                        </div>
-                        <div class="service-content">
-                            <div class="title">
-                                <a href="#"><h3>Market Research</h3></a>
-                            </div>
-                            <div class="para">
-                                <p>We always provide people a complete solution focused of any business.</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-6 col-xl-3">
-                    <div class="service-box">
-                        <div class="service-icon">
-                            <span class="webexflaticon flaticon-benchmark"></span>
-                        </div>
-                        <div class="service-content">
-                            <div class="title">
-                                <a href="#"><h3>Business Strategy</h3></a>
-                            </div>
-                            <div class="para">
-                                <p>We always provide people a complete solution focused of any business.</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-6 col-xl-3">
-                    <div class="service-box">
-                        <div class="service-icon">
-                            <span class="webexflaticon flaticon-search-1"></span>
-                        </div>
-                        <div class="service-content">
-                            <div class="title">
-                                <a href="#"><h3>Project Managment</h3></a>
-                            </div>
-                            <div class="para">
-                                <p>We always provide people a complete solution focused of any business.</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-6 col-xl-3">
-                    <div class="service-box">
-                        <div class="service-icon">
-                            <span class="webexflaticon flaticon-wallet"></span>
-                        </div>
-                        <div class="service-content">
-                            <div class="title">
-                                <a href="#"><h3>Money Management</h3></a>
-                            </div>
-                            <div class="para">
-                                <p>We always provide people a complete solution focused of any business.</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-6 col-xl-3">
-                    <div class="service-box">
-                        <div class="service-icon">
-                            <span class="webexflaticon flaticon-profits"></span>
-                        </div>
-                        <div class="service-content">
-                            <div class="title">
-                                <a href="#"><h3>Online Marketing</h3></a>
-                            </div>
-                            <div class="para">
-                                <p>We always provide people a complete solution focused of any business.</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-6 col-xl-3">
-                    <div class="service-box">
-                        <div class="service-icon">
-                            <span class="webexflaticon flaticon-medal-1"></span>
-                        </div>
-                        <div class="service-content">
-                            <div class="title">
-                                <a href="#"><h3>Business Insurance</h3></a>
-                            </div>
-                            <div class="para">
-                                <p>We always provide people a complete solution focused of any business.</p>
-                            </div>
-                        </div>
+                    <div class="col-md-10 col-lg-11 d-flex align-items-center justify-content-center justify-content-lg-start line-height-9">
+                        <p class="opacity-9 ps-lg-2 pe-lg-4 mb-0">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nunc ut finibus erat, a fringilla purus. Aliquam consectetur, lorem vitae rhoncus mattis, libero velit hendrerit massa, eu finibus sem eros a odio. Nunc posuere dolor id sapien congue, et pretium augue rhoncus. Praesent vulputate vehicula est, ut lobortis metus euismod placerat.</p>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-</section>
-<!-- Service Section End -->
-<!-- Team Section Titile Start -->
-<section class="pdt-110 pdb-150 section-white-typo" data-background="novaly/images/bg/5.jpg" data-overlay-dark="8">
-    <div class="section-title text-center wow fadeInUp" data-wow-delay="0ms" data-wow-duration="1500ms">
-        <div class="container">
-            <div class="row">
-                <div class="col"></div>
-                <div class="col-lg-8 col-xl-6">
-                    <div class="section-title-block">
-                        <h5 class="text-primary-color anim-box-objects line-both-side mrb-15">Meet Our Team</h5>
-                        <h2>We Have a Professional Consulting Team</h2>
-                    </div>
-                </div>
-                <div class="col"></div>
-            </div>
-        </div>
-    </div>
-</section>
-<!-- Team Section Titile End -->
-<!-- Team Section Start -->
-<section class="pdt-0 pdb-210 pdb-md-110 minus-mrt-130 bg-pos-center-bottom" data-background="novaly/images/bg/abs-bg1.png">
-    <div class="section-content">
-        <div class="container">
-            <div class="row">
-                <div class="col-md-6 col-lg-6 col-xl-3">
-                    <div class="team-block mrb-30">
-                        <div class="team-upper-part">
-                            <img class="img-full" src="novaly/images/team/team01.jpg" alt="">
-                        </div>
-                        <div class="team-bottom-part">
-                            <h4 class="team-title mrb-5"><a href="page-single-team.html">Jack Mehoff</a></h4>
-                            <h6 class="designation">Engineer</h6>
-                            <ul class="social-list vertical-style list-sm">
-                                <li><a href="#"><i class="fab fa-facebook"></i></a></li>
-                                <li><a href="#"><i class="fab fa-twitter"></i></a></li>
-                                <li><a href="#"><i class="fab fa-instagram"></i></a></li>
-                                <li><a href="#"><i class="fab fa-google-plus"></i></a></li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-6 col-lg-6 col-xl-3">
-                    <div class="team-block mrb-30">
-                        <div class="team-upper-part">
-                            <img class="img-full" src="novaly/images/team/team02.jpg" alt="">
-                        </div>
-                        <div class="team-bottom-part">
-                            <h4 class="team-title mrb-5"><a href="page-single-team.html">Jack Mehoff</a></h4>
-                            <h6 class="designation">Engineer</h6>
-                            <ul class="social-list vertical-style list-sm">
-                                <li><a href="#"><i class="fab fa-facebook"></i></a></li>
-                                <li><a href="#"><i class="fab fa-twitter"></i></a></li>
-                                <li><a href="#"><i class="fab fa-instagram"></i></a></li>
-                                <li><a href="#"><i class="fab fa-google-plus"></i></a></li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-6 col-lg-6 col-xl-3">
-                    <div class="team-block mrb-30">
-                        <div class="team-upper-part">
-                            <img class="img-full" src="novaly/images/team/team03.jpg" alt="">
-                        </div>
-                        <div class="team-bottom-part">
-                            <h4 class="team-title mrb-5"><a href="page-single-team.html">Jack Mehoff</a></h4>
-                            <h6 class="designation">Engineer</h6>
-                            <ul class="social-list vertical-style list-sm">
-                                <li><a href="#"><i class="fab fa-facebook"></i></a></li>
-                                <li><a href="#"><i class="fab fa-twitter"></i></a></li>
-                                <li><a href="#"><i class="fab fa-instagram"></i></a></li>
-                                <li><a href="#"><i class="fab fa-google-plus"></i></a></li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-6 col-lg-6 col-xl-3">
-                    <div class="team-block mrb-30">
-                        <div class="team-upper-part">
-                            <img class="img-full" src="novaly/images/team/team04.jpg" alt="">
-                        </div>
-                        <div class="team-bottom-part">
-                            <h4 class="team-title mrb-5"><a href="page-single-team.html">Jack Mehoff</a></h4>
-                            <h6 class="designation">Engineer</h6>
-                            <ul class="social-list vertical-style list-sm">
-                                <li><a href="#"><i class="fab fa-facebook"></i></a></li>
-                                <li><a href="#"><i class="fab fa-twitter"></i></a></li>
-                                <li><a href="#"><i class="fab fa-instagram"></i></a></li>
-                                <li><a href="#"><i class="fab fa-google-plus"></i></a></li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="row align-items-center pdt-80">
-                <div class="col-md-12 col-xl-6">
-                    <h5 class="mrb-15 text-primary-color sub-title-side-line">Professional Skills</h5>
-                    <h2 class="mrb-30">We Help You to Grow <br><span class="f-weight-400">Your Business</span> Quickly</h2>
-                    <p class="mrb-30">Distinctively exploit optimal alignments for intuitive. Quickly coordinate business applications through revolutionary cataly technologies rather than development optimal alignments for intuitive.</p>
-                    <div class="skills mrb-lg-60">
-                        <div class="skill-item">
-                            <div class="skill-header">
-                                <h6 class="skill-title">Business Consulting</h6>
-                                <div class="skill-percentage">
-                                    <div class="count-box"><span class="count-text" data-speed="2100" data-stop="85">0</span>%</div>
-                                </div>
-                            </div>
-                            <div class="skill-bar">
-                                <div class="bar-inner">
-                                    <div class="bar progress-line" data-width="85"></div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="skill-item">
-                            <div class="skill-header">
-                                <h6 class="skill-title">Market Analysis</h6>
-                                <div class="skill-percentage">
-                                    <div class="count-box"><span class="count-text" data-speed="2000" data-stop="96">0</span>%</div>
-                                </div>
-                            </div>
-                            <div class="skill-bar">
-                                <div class="bar-inner">
-                                    <div class="bar progress-line" data-width="96"></div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="skill-item">
-                            <div class="skill-header">
-                                <h6 class="skill-title">Money Management</h6>
-                                <div class="skill-percentage">
-                                    <div class="count-box"><span class="count-text" data-speed="1900" data-stop="90">0</span>%</div>
-                                </div>
-                            </div>
-                            <div class="skill-bar">
-                                <div class="bar-inner">
-                                    <div class="bar progress-line" data-width="90"></div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="skill-item">
-                            <div class="skill-header">
-                                <h6 class="skill-title">Business Growth</h6>
-                                <div class="skill-percentage">
-                                    <div class="count-box"><span class="count-text" data-speed="1800" data-stop="88">0</span>%</div>
-                                </div>
-                            </div>
-                            <div class="skill-bar">
-                                <div class="bar-inner">
-                                    <div class="bar progress-line" data-width="88"></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-12 col-xl-6">
-                    <div class="about-image-block">
-                        <img class="img-full" src="novaly/images/about/ab3.jpg" alt="">
-                        <div class="call-us-now">
-                            <p class="call-us-title mrb-5 text-white">Call Us Now</p>
-                            <h3 class="number mrt-0 text-white">+01 225 445</h3>
-                        </div>
-                    </div>
+
+
+
+    <section class="parallax section section-text-light section-parallax section-center overlay overlay-show overlay-op-8 my-0" data-plugin-parallax data-plugin-options="{'speed': 1.5}" data-image-src="img/parallax/parallax-corporate-16.jpg">
+        <div class="container my-5 py-5">
+            <div class="row justify-content-center text-center">
+                <div class="col-8 px-0">
+                    <h4 class="text-9 font-weight-bold mb-4">Lessons for successful project delivery</h4>
+                    <p class="mb-5 line-height-9">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Cras volutpat id sapien ac varius. Fusce hendrerit ligula a consectetur ullamcorper. Vestibulum varius pharetra lorem.</p>
+
+                    <a class="btn btn-light-2 btn-outline font-weight-semibold px-4 btn-py-2 text-2">LEARN ABOUT US<i class="fas fa-arrow-right ms-2 ps-3 text-3"></i></a>
                 </div>
             </div>
         </div>
-    </div>
-</section>
-<!-- Team Section End -->
-<!-- Divider Section Start -->
-<section class="pdb-110" data-background="novaly/images/bg/3.jpg" data-overlay-dark="8">
-    <div class="section-content">
-        <div class="container">
-            <div class="row">
-                <div class="col-lg-8">
-                    <div class="popup-video-block video-popup">
-                        <img class="img-full d-none d-lg-block" src="novaly/images/bg/vid.jpg" alt="">
-                        <a href="https://www.youtube.com/watch?v=Fvae8nxzVz4" class="popup-video popup-youtube">
-                            <i class="webexflaticon flaticon-play-button-2" aria-hidden="true"></i>
-                            <span class="pulse-animation"></span>
-                        </a>
+    </section>
+
+    <div class="container">
+        <div class="row py-5 my-5">
+            <div class="col">
+
+                <div class="owl-carousel owl-theme mb-0" data-plugin-options="{'responsive': {'0': {'items': 1}, '476': {'items': 1}, '768': {'items': 5}, '992': {'items': 7}, '1200': {'items': 7}}, 'autoplay': true, 'autoplayTimeout': 3000, 'dots': false}">
+                    <div>
+                        <img class="img-fluid " src="/porto/img/projects/WhatsApp Image 2023-01-15 at 17.36.41.jpg" alt="">
+                    </div>
+                    <div>
+                        <img class="img-fluid " src="/porto/img/projects/WhatsApp Image 2023-01-15 at 17.36.42.jpg" alt="">
+                    </div>
+                    <div>
+                        <img class="img-fluid " src="/porto/img/projects/WhatsApp Image 2023-01-15 at 17.36.43.jpg" alt="">
+                    </div>
+                    <div>
+                        <img class="img-fluid " src="/porto/img/projects/WhatsApp Image 2023-01-15 at 17.36.44.jpg" alt="">
+                    </div>
+                    <div>
+                        <img class="img-fluid " src="/porto/img/projects/WhatsApp Image 2023-01-15 at 17.36.45.jpg" alt="">
+                    </div>
+                    <div>
+                        <img class="img-fluid " src="/porto/img/projects/WhatsApp Image 2023-01-15 at 17.36.46.jpg" alt="">
+                    </div>
+                    <div>
+                        <img class="img-fluid " src="/porto/img/projects/WhatsApp Image 2023-01-15 at 17.36.47.jpg" alt="">
+                    </div>
+                    <div>
+                        <img class="img-fluid " src="/porto/img/projects/WhatsApp Image 2023-01-15 at 17.36.48.jpg" alt="">
                     </div>
                 </div>
-                <div class="col-lg-4 mrb-sm-110">
-                    <div class="request-a-call-back-form">
-                        <h3 class="mrt-0 mrb-20 solid-bottom-line">Feel Free to Contact Us</h3>
-                        <p class="mrb-30">Distinctively exploit optimal alignments for intuitive coordinate business applications technologies</p>
-                        <form action="#">
-                            <div class="row">
-                                <div class="col-lg-12">
-                                    <div class="form-group">
-                                        <input type="text" placeholder="Name" class="form-control">
-                                    </div>
-                                </div>
-                                <div class="col-lg-12">
-                                    <div class="form-group">
-                                        <input type="text" placeholder="Phone" class="form-control">
-                                    </div>
-                                </div>
-                                <div class="col-lg-12">
-                                    <div class="form-group">
-                                        <input type="email" placeholder="Email" class="form-control">
-                                    </div>
-                                </div>
-                                <div class="col-lg-12">
-                                    <div class="form-group">
-                                        <select name="categories" class="custom-select-categories" required="">
-                                            <option value="">Choose Service Type</option>
-                                            <option>Computer</option>
-                                            <option>Business</option>
-                                            <option>Chemistry</option>
-                                            <option>Physics</option>
-                                            <option>Photoshop</option>
-                                            <option>Management</option>
-                                        </select>
-                                    </div>
-                                </div>
-                                <div class="col-lg-12">
-                                    <div class="form-group mrb-0">
-                                        <button type="submit" class="cs-btn-one btn-primary-color btn-md btn-block">Request for Submit</button>
+
+            </div>
+        </div>
+    </div>
+
+    <section class="section section-background-half-primary-half-secondary section-no-border my-0">
+        <div class="container">
+            <div class="row">
+                <div class="col">
+                    <div class="row text-center">
+                        <div class="col-md-4">
+                            <div class="card bg-color-light border-0 py-3">
+                                <div class="card-body px-5 py-5">
+                                    <h4 class="font-weight-semibold text-5 line-height-3 ls-0 mb-3"><a href="#" class="text-dark text-color-hover-primary text-decoration-none">Lorem ipsum dolor sit amet, consectetur</a></h4>
+                                    <p class="mb-4">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed eget risus porta...</p>
+                                    <div class="d-flex justify-content-center align-items-center">
+                                        <img src="img/team/team-1.jpg" class="img-fluid rounded-circle me-2" width="25" alt="" />
+                                        <strong class="text-color-dark text-2">by John Doe</strong>
                                     </div>
                                 </div>
                             </div>
-                        </form>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-<!-- Divider Section End -->
-<!-- Case Study Section Start -->
-<section class="case-study-section anim-object2 pdt-105">
-    <div class="section-title">
-        <div class="container">
-            <div class="row">
-                <div class="col-lg-5">
-                    <div class="section-title-left-part mrb-sm-30">
-                        <div class="section-left-sub-title mb-20">
-                            <h5 class="sub-title text-primary-color">Project Completed</h5>
                         </div>
-                        <h2 class="title">Consulting Area</h2>
-                    </div>
-                </div>
-                <div class="offset-lg-1 col-lg-6">
-                    <div class="section-title-right-part">
-                        <p class="">Lorem ipsum dolor sit amet, consectetur adipisicing elit. Eos aperiam porro necessitatibus, consequuntur, reiciendis dolore doloribus id repellendus tempora vitae quia voluptas ipsum eligendi hic.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="section-content">
-        <div class="container-fluid">
-            <div class="row">
-                <div class="owl-carousel project-items-4col long-gap-left">
-                    <div class="case-study-item">
-                        <div class="case-study-thumb">
-                            <img class="img-full" src="novaly/images/case-study/case-study_01.jpg" alt="">
-                            <div class="case-study-link-icon">
-                                <a href="page-single-case-study.html"><i class="webex-icon-attachment1"></i></a>
-                            </div>
-                            <div class="case-study-details p-4">
-                                <h6 class="case-study-category side-line mrb-5">Consulting</h6>
-                                <h4 class="case-study-title">Business Solution</h4>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="case-study-item">
-                        <div class="case-study-thumb">
-                            <img class="img-full" src="novaly/images/case-study/case-study_02.jpg" alt="">
-                            <div class="case-study-link-icon">
-                                <a href="page-single-case-study.html"><i class="webex-icon-attachment1"></i></a>
-                            </div>
-                            <div class="case-study-details p-4">
-                                <h6 class="case-study-category side-line mrb-5">Consulting</h6>
-                                <h4 class="case-study-title">Business Solution</h4>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="case-study-item">
-                        <div class="case-study-thumb">
-                            <img class="img-full" src="novaly/images/case-study/case-study_03.jpg" alt="">
-                            <div class="case-study-link-icon">
-                                <a href="page-single-case-study.html"><i class="webex-icon-attachment1"></i></a>
-                            </div>
-                            <div class="case-study-details p-4">
-                                <h6 class="case-study-category side-line mrb-5">Consulting</h6>
-                                <h4 class="case-study-title">Business Solution</h4>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="case-study-item">
-                        <div class="case-study-thumb">
-                            <img class="img-full" src="novaly/images/case-study/case-study_04.jpg" alt="">
-                            <div class="case-study-link-icon">
-                                <a href="page-single-case-study.html"><i class="webex-icon-attachment1"></i></a>
-                            </div>
-                            <div class="case-study-details p-4">
-                                <h6 class="case-study-category side-line mrb-5">Consulting</h6>
-                                <h4 class="case-study-title">Business Solution</h4>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="case-study-item">
-                        <div class="case-study-thumb">
-                            <img class="img-full" src="novaly/images/case-study/case-study_05.jpg" alt="">
-                            <div class="case-study-link-icon">
-                                <a href="page-single-case-study.html"><i class="webex-icon-attachment1"></i></a>
-                            </div>
-                            <div class="case-study-details p-4">
-                                <h6 class="case-study-category side-line mrb-5">Consulting</h6>
-                                <h4 class="case-study-title">Business Solution</h4>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="case-study-item">
-                        <div class="case-study-thumb">
-                            <img class="img-full" src="novaly/images/case-study/case-study_01.jpg" alt="">
-                            <div class="case-study-link-icon">
-                                <a href="page-single-case-study.html"><i class="webex-icon-attachment1"></i></a>
-                            </div>
-                            <div class="case-study-details p-4">
-                                <h6 class="case-study-category side-line mrb-5">Consulting</h6>
-                                <h4 class="case-study-title">Business Solution</h4>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-<!-- Case Study Section End -->
-<!-- Clients Section Start -->
-<section class="pdt-60 pdb-90">
-    <div class="section-content">
-        <div class="container">
-            <div class="row">
-                <div class="col-lg-12">
-                    <div class="owl-carousel client-items">
-                        <div class="client-item">
-                            <img src="novaly/images/clients/client1.png" alt="">
-                        </div>
-                        <div class="client-item">
-                            <img src="novaly/images/clients/client2.png" alt="">
-                        </div>
-                        <div class="client-item">
-                            <img src="novaly/images/clients/client4.png" alt="">
-                        </div>
-                        <div class="client-item">
-                            <img src="novaly/images/clients/client5.png" alt="">
-                        </div>
-                        <div class="client-item">
-                            <img src="novaly/images/clients/client1.png" alt="">
-                        </div>
-                        <div class="client-item">
-                            <img src="novaly/images/clients/client6.png" alt="">
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-<!-- Clients Section End -->
-<!-- News Section Start -->
-<section class="bg-silver-light pdt-105 pdb-80" data-background="novaly/images/bg/abs-bg4.png">
-    <div class="section-title mrb-30 mrb-md-60">
-        <div class="container">
-            <div class="row">
-                <div class="col-lg-8 col-xl-6">
-                    <h5 class="mrb-15 text-primary-color sub-title-side-line">News And Updates</h5>
-                    <h2 class="mrb-30">Let's Checkout our All Latest News</h2>
-                </div>
-                <div class="col-lg-4 col-xl-6 align-self-center text-left text-lg-right">
-                    <a href="#" class="cs-btn-one btn-gradient-color btn-md">All News</a>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="section-content">
-        <div class="container">
-            <div class="row">
-                <div class="col-md-6 col-lg-6 col-xl-4">
-                    <div class="news-wrapper mrb-30 mrb-sm-40">
-                        <div class="news-thumb">
-                            <img class="img-full" src="novaly/images/news/01.jpg" alt="">
-                            <div class="news-top-meta">
-                                <span class="entry-category">Business</span>
-                            </div>
-                        </div>
-                        <div class="news-details">
-                            <div class="news-description mb-20">
-                                <h4 class="the-title mrb-30"><a href="#">Tech Entrepreneur Credits Paper For Success</a></h4>
-                                <div class="news-bottom-meta">
-                                    <span class="entry-date mrr-20"><i class="far fa-calendar-alt mrr-10 text-primary-color"></i>01 Jan, 2020</span>
-                                    <span class="entry-author"><i class="far fa-user mrr-10 text-primary-color"></i>Admin</span>
+                        <div class="col-md-4">
+                            <div class="card bg-color-light border-0 py-3">
+                                <div class="card-body px-5 py-5">
+                                    <h4 class="font-weight-semibold text-5 line-height-3 ls-0 mb-3"><a href="#" class="text-dark text-color-hover-primary text-decoration-none">Lorem ipsum dolor sit amet, consectetur</a></h4>
+                                    <p class="mb-4">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed eget risus porta...</p>
+                                    <div class="d-flex justify-content-center align-items-center">
+                                        <img src="img/team/team-2.jpg" class="img-fluid rounded-circle me-2" width="25" alt="" />
+                                        <strong class="text-color-dark text-2">by Jessica Doe</strong>
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                    </div>
-                </div>
-                <div class="col-md-6 col-lg-6 col-xl-4">
-                    <div class="news-wrapper mrb-30 mrb-sm-40">
-                        <div class="news-thumb">
-                            <img class="img-full" src="novaly/images/news/02.jpg" alt="">
-                            <div class="news-top-meta">
-                                <span class="entry-category">Business</span>
-                            </div>
-                        </div>
-                        <div class="news-details">
-                            <div class="news-description mb-20">
-                                <h4 class="the-title mrb-30"><a href="#">Tech Entrepreneur Credits Paper For Success</a></h4>
-                                <div class="news-bottom-meta">
-                                    <span class="entry-date mrr-20"><i class="far fa-calendar-alt mrr-10 text-primary-color"></i>01 Jan, 2020</span>
-                                    <span class="entry-author"><i class="far fa-user mrr-10 text-primary-color"></i>Admin</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-6 col-lg-6 col-xl-4">
-                    <div class="news-wrapper mrb-30 mrb-sm-40">
-                        <div class="news-thumb">
-                            <img class="img-full" src="novaly/images/news/03.jpg" alt="">
-                            <div class="news-top-meta">
-                                <span class="entry-category">Business</span>
-                            </div>
-                        </div>
-                        <div class="news-details">
-                            <div class="news-description mb-20">
-                                <h4 class="the-title mrb-30"><a href="#">Tech Entrepreneur Credits Paper For Success</a></h4>
-                                <div class="news-bottom-meta">
-                                    <span class="entry-date mrr-20"><i class="far fa-calendar-alt mrr-10 text-primary-color"></i>01 Jan, 2020</span>
-                                    <span class="entry-author"><i class="far fa-user mrr-10 text-primary-color"></i>Admin</span>
+                        <div class="col-md-4">
+                            <div class="card bg-color-light border-0 py-3">
+                                <div class="card-body px-5 py-5">
+                                    <h4 class="font-weight-semibold text-5 line-height-3 ls-0 mb-3"><a href="#" class="text-dark text-color-hover-primary text-decoration-none">Lorem ipsum dolor sit amet, consectetur</a></h4>
+                                    <p class="mb-4">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed eget risus porta...</p>
+                                    <div class="d-flex justify-content-center align-items-center">
+                                        <img src="img/team/team-4.jpg" class="img-fluid rounded-circle me-2" width="25" alt="" />
+                                        <strong class="text-color-dark text-2">by Jennifer Doe</strong>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -880,86 +395,6 @@
                 </div>
             </div>
         </div>
-    </div>
-</section>
-<!-- News Section End -->
-<!-- Testimonials Section Start -->
-<section class="request-a-call-back pdt-80 pdb-110 pdb-lg-70" data-background="novaly/images/bg/abs-bg7.png">
-    <div class="section-title text-center wow fadeInUp" data-wow-delay="0ms" data-wow-duration="1500ms">
-        <div class="container">
-            <div class="row">
-                <div class="col"></div>
-                <div class="col-lg-8">
-                    <div class="title-box-center">
-                        <h5 class="shadow-text">Reviews</h5>
-                        <h5 class="sub-title-center text-primary-color line-top-center mrb-30">Testimonials</h5>
-                        <h2 class="title">What People and Clients Think About Us?</h2>
-                    </div>
-                </div>
-                <div class="col"></div>
-            </div>
-        </div>
-    </div>
-    <div class="section-content">
-        <div class="container">
-            <div class="row">
-                <div class="owl-carousel testimonial-items-2col mrb-lg-40">
-                    <div class="testimonial-item">
-                        <span class="quote-icon fas fa-quote-right"></span>
-                        <div class="testimonial-thumb">
-                            <img src="novaly/images/testimonials/testimonial-img1.jpg" alt="">
-                        </div>
-                        <h4 class="client-name">Aurther Maxwell</h4>
-                        <h6 class="client-designation">CEO, Apple Inc.</h6>
-                        <div class="testimonial-content">
-                            <p class="comments">Lorem ipsum dolor sit amet, consectetur adipisicing elit oluptatibus blanditiis amet optio fugiat nisi est repellendus iusto quis harum laboriosam nostrum unde distinctio</p>
-                            <ul class="star-rating">
-                                <li><i class="webex-icon-star-full text-primary-color"></i></li>
-                                <li><i class="webex-icon-star-full text-primary-color"></i></li>
-                                <li><i class="webex-icon-star-full text-primary-color"></i></li>
-                                <li><i class="webex-icon-star-half text-primary-color"></i></li>
-                                <li><i class="webex-icon-star-empty text-primary-color"></i></li>
-                            </ul>
-                        </div>
-                    </div>
-                    <div class="testimonial-item">
-                        <span class="quote-icon fas fa-quote-right"></span>
-                        <div class="testimonial-thumb">
-                            <img src="novaly/images/testimonials/testimonial-img2.jpg" alt="">
-                        </div>
-                        <h4 class="client-name">Aurther Maxwell</h4>
-                        <h6 class="client-designation">CEO, Apple Inc.</h6>
-                        <div class="testimonial-content">
-                            <p class="comments">Lorem ipsum dolor sit amet, consectetur adipisicing elit oluptatibus blanditiis amet optio fugiat nisi est repellendus iusto quis harum laboriosam nostrum unde distinctio</p>
-                            <ul class="star-rating">
-                                <li><i class="webex-icon-star-full text-primary-color"></i></li>
-                                <li><i class="webex-icon-star-full text-primary-color"></i></li>
-                                <li><i class="webex-icon-star-full text-primary-color"></i></li>
-                                <li><i class="webex-icon-star-half text-primary-color"></i></li>
-                                <li><i class="webex-icon-star-empty text-primary-color"></i></li>
-                            </ul>
-                        </div>
-                    </div>
-                    <div class="testimonial-item">
-                        <span class="quote-icon fas fa-quote-right"></span>
-                        <div class="testimonial-thumb">
-                            <img src="novaly/images/testimonials/testimonial-img3.jpg" alt="">
-                        </div>
-                        <h4 class="client-name">Aurther Maxwell</h4>
-                        <h6 class="client-designation">CEO, Apple Inc.</h6>
-                        <div class="testimonial-content">
-                            <p class="comments">Lorem ipsum dolor sit amet, consectetur adipisicing elit oluptatibus blanditiis amet optio fugiat nisi est repellendus iusto quis harum laboriosam nostrum unde distinctio</p>
-                            <ul class="star-rating">
-                                <li><i class="webex-icon-star-full text-primary-color"></i></li>
-                                <li><i class="webex-icon-star-full text-primary-color"></i></li>
-                                <li><i class="webex-icon-star-full text-primary-color"></i></li>
-                                <li><i class="webex-icon-star-half text-primary-color"></i></li>
-                                <li><i class="webex-icon-star-empty text-primary-color"></i></li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
+    </section>
+
+</div>

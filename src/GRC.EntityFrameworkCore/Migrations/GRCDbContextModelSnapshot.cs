@@ -9365,6 +9365,9 @@ namespace GRC.Migrations
                     b.Property<long?>("CreatorUserId")
                         .HasColumnType("bigint");
 
+                    b.Property<int>("DayCode")
+                        .HasColumnType("int");
+
                     b.Property<string>("DayName")
                         .HasColumnType("nvarchar(max)");
 

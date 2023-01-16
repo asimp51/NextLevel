@@ -2,200 +2,295 @@
 @using GRC.Web.Public.Startup
 @{
     ViewBag.CurrentPageName = FrontEndPageNames.About;
+    ViewData["Title"] = "About Us";
+
 }
 <!-- BEGIN SIDEBAR & CONTENT -->
-<div class="row margin-bottom-40">
-    <!-- BEGIN CONTENT -->
-    <div class="col-md-12 col-sm-12">
-        <h1>@L("AboutUs")</h1>
-        <div class="content-page">
-            <div class="row margin-bottom-30">
-                <!-- BEGIN INFO BLOCK -->
-                <div class="col-md-7">
-                    <h2 class="no-top-space">Vero eos et accusamus</h2>
-                    <p>At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis praesentium voluptatum deleniti atque corrupti quos dolores et quas molestias excepturi sint occaecati cupiditate non provident, similique sunt in culpa qui officia deserunt mollitia animi.</p>
-                    <p>Idest laborum et dolorum fuga. Et harum quidem rerum et quas molestias excepturi sint occaecati facilis est et expedita distinctio lorem ipsum dolor sit amet, consectetur adipiscing elit. Ut non libero consectetur adipiscing elit magna. Sed et quam lacus.</p>
-                    <!-- BEGIN LISTS -->
-                    <div class="row front-lists-v1">
-                        <div class="col-md-6">
-                            <ul class="list-unstyled margin-bottom-20">
-                                <li><i class="fa fa-check"></i> Officia deserunt molliti</li>
-                                <li><i class="fa fa-check"></i> Consectetur adipiscing </li>
-                                <li><i class="fa fa-check"></i> Deserunt fpicia</li>
-                            </ul>
-                        </div>
-                        <div class="col-md-6">
-                            <ul class="list-unstyled">
-                                <li><i class="fa fa-check"></i> Officia deserunt molliti</li>
-                                <li><i class="fa fa-check"></i> Consectetur adipiscing </li>
-                                <li><i class="fa fa-check"></i> Deserunt fpicia</li>
-                            </ul>
-                        </div>
-                    </div>
-                    <!-- END LISTS -->
+<div role="main" class="main">
+    <section class="page-header page-header-modern page-header-background page-header-background-md overlay overlay-color-dark overlay-show overlay-op-7" style="background-image: url(img/page-header/page-header-about-us.jpg);">
+        <div class="container">
+            <div class="row mt-5">
+                <div class="col-md-12 align-self-center p-static order-2 text-center">
+                    <h1 class="text-9 font-weight-bold">About Us</h1>
+                    <span class="sub-title">The perfect choice for your next project</span>
                 </div>
-                <!-- END INFO BLOCK -->
-                <!-- BEGIN CAROUSEL -->
-                <div class="col-md-5 front-carousel">
-                    <div id="myCarousel" class="carousel slide">
-                        <!-- Carousel items -->
-                        <div class="carousel-inner">
-                            <div class="item active">
-                                <img src="~/metronic/assets/frontend/pages/img/pics/img2-medium.jpg" alt="">
-                                <div class="carousel-caption">
-                                    <p>Excepturi sint occaecati cupiditate non provident</p>
-                                </div>
-                            </div>
-                            <div class="item">
-                                <img src="~/metronic/assets/frontend/pages/img/pics/img1-medium.jpg" alt="">
-                                <div class="carousel-caption">
-                                    <p>Ducimus qui blanditiis praesentium voluptatum</p>
-                                </div>
-                            </div>
-                        </div>
-                        <!-- Carousel nav -->
-                        <a class="carousel-control left" href="#myCarousel" data-slide="prev">
-                            <i class="fa fa-angle-left" aria-label="@L("Left")"></i>
-                        </a>
-                        <a class="carousel-control right" href="#myCarousel" data-slide="next">
-                            <i class="fa fa-angle-right" aria-label="@L("Right")"></i>
-                        </a>
-                    </div>
+                <div class="col-md-12 align-self-center order-1">
+                    <ul class="breadcrumb breadcrumb-light d-block text-center">
+                        <li><a href="#">Home</a></li>
+                        <li class="active">Pages</li>
+                    </ul>
                 </div>
-                <!-- END CAROUSEL -->
             </div>
-            <div class="row margin-bottom-40">
-                <!-- BEGIN TESTIMONIALS -->
-                <div class="col-md-7 testimonials-v1">
-                    <h2>Clients Testimonials</h2>
-                    <div id="myCarousel1" class="carousel slide">
-                        <!-- Carousel items -->
-                        <div class="carousel-inner">
-                            <div class="active item">
-                                <blockquote><p>Denim you probably haven't heard of. Lorem ipsum dolor met consectetur adipisicing sit amet, consectetur adipisicing elit, of them jean shorts sed magna aliqua. Lorem ipsum dolor met consectetur adipisicing sit amet do eiusmod dolore.</p></blockquote>
-                                <div class="carousel-info">
-                                    <img class="pull-left" src="~/metronic/assets/frontend/pages/img/people/img1-small.jpg" alt="">
-                                    <div class="pull-left">
-                                        <span class="testimonials-name">Lina Mars</span>
-                                        <span class="testimonials-post">Commercial Director</span>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="item">
-                                <blockquote><p>Raw denim you Mustache cliche tempor, williamsburg carles vegan helvetica probably haven't heard of them jean shorts austin. Nesciunt tofu stumptown aliqua, retro synth master cleanse. Mustache cliche tempor, williamsburg carles vegan helvetica.</p></blockquote>
-                                <div class="carousel-info">
-                                    <img class="pull-left" src="~/metronic/assets/frontend/pages/img/people/img5-small.jpg" alt="">
-                                    <div class="pull-left">
-                                        <span class="testimonials-name">Kate Ford</span>
-                                        <span class="testimonials-post">Commercial Director</span>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="item">
-                                <blockquote><p>Reprehenderit butcher stache cliche tempor, williamsburg carles vegan helvetica.retro keffiyeh dreamcatcher synth. Cosby sweater eu banh mi, qui irure terry richardson ex squid Aliquip placeat salvia cillum iphone.</p></blockquote>
-                                <div class="carousel-info">
-                                    <img class="pull-left" src="~/metronic/assets/frontend/pages/img/people/img2-small.jpg" alt="">
-                                    <div class="pull-left">
-                                        <span class="testimonials-name">Jake Witson</span>
-                                        <span class="testimonials-post">Commercial Director</span>
-                                    </div>
-                                </div>
-                            </div>
+        </div>
+    </section>
+
+    <div class="container">
+
+        <div class="row pt-5">
+            <div class="col">
+
+                <div class="row text-center pb-5">
+                    <div class="col-md-9 mx-md-auto">
+                        <div class="overflow-hidden mb-3">
+                            <h1 class="word-rotator slide font-weight-bold text-8 mb-0 appear-animation animated maskUp appear-animation-visible" data-appear-animation="maskUp" style="animation-delay: 100ms;">
+                                <span>We are Porto, We </span>
+                                <span class="word-rotator-words bg-primary" style="width: 94.7344px;">
+                                    <b class="is-hidden">Create</b>
+                                    <b class="is-visible">Build</b>
+                                    <b class="is-hidden">Develop</b>
+                                </span>
+                                <span> Solutions</span>
+                            </h1>
                         </div>
-                        <!-- Carousel nav -->
-                        <a class="left-btn" href="#myCarousel1" data-slide="prev"></a>
-                        <a class="right-btn" href="#myCarousel1" data-slide="next"></a>
+                        <div class="overflow-hidden mb-3">
+                            <p class="lead mb-0 appear-animation animated maskUp appear-animation-visible" data-appear-animation="maskUp" data-appear-animation-delay="200" style="animation-delay: 200ms;">
+                                Lorem ipsum dolor sit amet, consectetur adipiscing elit. Fusce elementum, nulla vel pellentesque consequat, ante nulla hendrerit arcu, ac tincidunt mauris lacus sed leo.
+                            </p>
+                        </div>
                     </div>
                 </div>
-                <!-- END TESTIMONIALS -->
-                <!-- BEGIN PROGRESS BAR -->
-                <div class="col-md-5 front-skills">
-                    <h2 class="block">Our Skills</h2>
-                    <span>UI Design 90%</span>
-                    <div class="progress">
-                        <div role="progressbar" class="progress-bar" style="width: 90%;"></div>
+
+                <div class="row mt-3 mb-5">
+                    <div class="col-md-4 appear-animation animated fadeInLeftShorter appear-animation-visible" data-appear-animation="fadeInLeftShorter" data-appear-animation-delay="800" style="animation-delay: 800ms;">
+                        <h3 class="font-weight-bold text-4 mb-2">Our Mission</h3>
+                        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Fusce elementum, nulla vel pellentesque consequat, ante nulla hendrerit arcu.</p>
                     </div>
-                    <span>Wordpress CMS 60%</span>
-                    <div class="progress">
-                        <div role="progressbar" class="progress-bar" style="width: 60%;"></div>
+                    <div class="col-md-4 appear-animation animated fadeIn appear-animation-visible" data-appear-animation="fadeIn" data-appear-animation-delay="600" style="animation-delay: 600ms;">
+                        <h3 class="font-weight-bold text-4 mb-2">Our Vision</h3>
+                        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Fusce nulla vel pellentesque consequat, ante nulla hendrerit arcu.</p>
                     </div>
-                    <span>HTML/CSS &amp; JavaScirp 75%</span>
-                    <div class="progress">
-                        <div role="progressbar" class="progress-bar" style="width: 75%;"></div>
+                    <div class="col-md-4 appear-animation animated fadeInRightShorter appear-animation-visible" data-appear-animation="fadeInRightShorter" data-appear-animation-delay="800" style="animation-delay: 800ms;">
+                        <h3 class="font-weight-bold text-4 mb-2">Why Us</h3>
+                        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Fusce elementum, nulla vel consequat, ante nulla hendrerit arcu.</p>
                     </div>
                 </div>
-                <!-- END PROGRESS BAR -->
+
             </div>
-            <div class="row front-team">
-                <ul class="list-unstyled">
-                    <li class="col-md-3">
-                        <div class="thumbnail">
-                            <img alt="" src="~/metronic/assets/frontend/pages/img/people/img1-large.jpg">
-                            <h3>
-                                <strong>Lina Doe</strong>
-                                <small>Chief Executive Officer / CEO</small>
-                            </h3>
-                            <p>Donec id elit non mi porta gravida at eget metus. Fusce dapibus, justo sit amet risus etiam porta sem...</p>
-                            <ul class="social-icons social-icons-color">
-                                <li><a class="facebook" data-original-title="Facebook" href="javascript:;"></a></li>
-                                <li><a class="twitter" data-original-title="Twitter" href="javascript:;"></a></li>
-                                <li><a class="googleplus" data-original-title="Goole Plus" href="javascript:;"></a></li>
-                                <li><a class="linkedin" data-original-title="Linkedin" href="javascript:;"></a></li>
-                            </ul>
+        </div>
+
+    </div>
+
+    <section class="section section-primary border-0 mb-0 appear-animation animated fadeIn appear-animation-visible" data-appear-animation="fadeIn" data-plugin-options="{'accY': -150}" style="animation-delay: 100ms;">
+        <div class="container">
+            <div class="row counters counters-sm pb-4 pt-3">
+                <div class="col-sm-6 col-lg-3 mb-5 mb-lg-0">
+                    <div class="counter">
+                        <i class="icons icon-user text-color-light"></i>
+                        <strong class="text-color-light font-weight-extra-bold" data-to="45000" data-append="+">45000+</strong>
+                        <label class="text-4 mt-1 text-color-light">Happy Clients</label>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-lg-3 mb-5 mb-lg-0">
+                    <div class="counter">
+                        <i class="icons icon-badge text-color-light"></i>
+                        <strong class="text-color-light font-weight-extra-bold" data-to="15">15</strong>
+                        <label class="text-4 mt-1 text-color-light">Years In Business</label>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-lg-3 mb-5 mb-sm-0">
+                    <div class="counter">
+                        <i class="icons icon-graph text-color-light"></i>
+                        <strong class="text-color-light font-weight-extra-bold" data-to="178">178</strong>
+                        <label class="text-4 mt-1 text-color-light">High Score</label>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <div class="counter">
+                        <i class="icons icon-cup text-color-light"></i>
+                        <strong class="text-color-light font-weight-extra-bold" data-to="352">352</strong>
+                        <label class="text-4 mt-1 text-color-light">Cups of Coffee</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section section-height-3 bg-color-grey-scale-1 m-0 border-0">
+        <div class="container">
+            <div class="row align-items-center justify-content-center">
+                <div class="col-lg-6 pb-sm-4 pb-lg-0 pe-lg-5 mb-sm-5 mb-lg-0">
+                    <h2 class="text-color-dark font-weight-normal text-6 mb-2">Who <strong class="font-weight-extra-bold">We Are</strong></h2>
+                    <p class="lead">Lorem ipsum dolor sit amet, consectetur adipiscing elit massa enim. Nullam id varius nunc. </p>
+                    <p class="pe-5 me-5">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Phasellus blandit massa enim. Nullam id varius nunc. Vivamus bibendum magna ex, et faucibus lacus venenatis eget</p>
+                </div>
+                <div class="col-sm-8 col-md-6 col-lg-4 offset-sm-4 offset-md-4 offset-lg-2 position-relative mt-sm-5" style="top: 1.7rem;">
+                    <img src="img/generic/generic-corporate-3-1.jpg" class="img-fluid position-absolute d-none d-sm-block appear-animation animated expandIn appear-animation-visible" data-appear-animation="expandIn" data-appear-animation-delay="300" style="top: 10%; left: -50%; animation-delay: 300ms;" alt="">
+                    <img src="img/generic/generic-corporate-3-2.jpg" class="img-fluid position-absolute d-none d-sm-block appear-animation animated expandIn appear-animation-visible" data-appear-animation="expandIn" style="top: -33%; left: -29%; animation-delay: 100ms;" alt="">
+                    <img src="img/generic/generic-corporate-3-3.jpg" class="img-fluid position-relative appear-animation mb-2 animated expandIn appear-animation-visible" data-appear-animation="expandIn" data-appear-animation-delay="600" alt="" style="animation-delay: 600ms;">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="container appear-animation animated fadeInUpShorter appear-animation-visible" data-appear-animation="fadeInUpShorter" data-appear-animation-delay="300" style="animation-delay: 300ms;">
+        <div class="row pt-5 pb-4 my-5">
+            <div class="col-md-6 order-2 order-md-1 text-center text-md-start">
+                <div class="owl-carousel owl-theme nav-style-1 nav-center-images-only stage-margin mb-0 owl-loaded owl-drag owl-carousel-init" data-plugin-options="{'responsive': {'576': {'items': 1}, '768': {'items': 1}, '992': {'items': 2}, '1200': {'items': 2}}, 'margin': 25, 'loop': false, 'nav': true, 'dots': false, 'stagePadding': 40}" style="height: auto;">
+
+
+
+
+
+                    <div class="owl-stage-outer">
+                        <div class="owl-stage" style="transform: translate3d(0px, 0px, 0px); transition: all 0s ease 0s; width: 1308px; padding-left: 40px; padding-right: 40px;">
+                            <div class="owl-item active" style="width: 220.5px; margin-right: 25px;">
+                                <div>
+                                    <img class="img-fluid rounded-0 mb-4" src="img/team/team-1.jpg" alt="">
+                                    <h3 class="font-weight-bold text-color-dark text-4 mb-0">John Doe</h3>
+                                    <p class="text-2 mb-0">CEO</p>
+                                </div>
+                            </div><div class="owl-item active" style="width: 220.5px; margin-right: 25px;">
+                                <div>
+                                    <img class="img-fluid rounded-0 mb-4" src="img/team/team-2.jpg" alt="">
+                                    <h3 class="font-weight-bold text-color-dark text-4 mb-0">Jessica Doe</h3>
+                                    <p class="text-2 mb-0">CEO</p>
+                                </div>
+                            </div><div class="owl-item" style="width: 220.5px; margin-right: 25px;">
+                                <div>
+                                    <img class="img-fluid rounded-0 mb-4" src="img/team/team-3.jpg" alt="">
+                                    <h3 class="font-weight-bold text-color-dark text-4 mb-0">Chris Doe</h3>
+                                    <p class="text-2 mb-0">DEVELOPER</p>
+                                </div>
+                            </div><div class="owl-item" style="width: 220.5px; margin-right: 25px;">
+                                <div>
+                                    <img class="img-fluid rounded-0 mb-4" src="img/team/team-4.jpg" alt="">
+                                    <h3 class="font-weight-bold text-color-dark text-4 mb-0">Julie Doe</h3>
+                                    <p class="text-2 mb-0">SEO ANALYST</p>
+                                </div>
+                            </div><div class="owl-item" style="width: 220.5px; margin-right: 25px;">
+                                <div>
+                                    <img class="img-fluid rounded-0 mb-4" src="img/team/team-5.jpg" alt="">
+                                    <h3 class="font-weight-bold text-color-dark text-4 mb-0">Robert Doe</h3>
+                                    <p class="text-2 mb-0">DESIGNER</p>
+                                </div>
+                            </div>
                         </div>
-                    </li>
-                    <li class="col-md-3">
-                        <div class="thumbnail">
-                            <img alt="" src="~/metronic/assets/frontend/pages/img/people/img4-large.jpg">
-                            <h3>
-                                <strong>Carles Puyol</strong>
-                                <small>Chief Executive Officer / CEO</small>
-                            </h3>
-                            <p>Donec id elit non mi porta gravida at eget metus. Fusce dapibus, justo sit amet risus etiam porta sem...</p>
-                            <ul class="social-icons social-icons-color">
-                                <li><a class="facebook" data-original-title="Facebook" href="javascript:;"></a></li>
-                                <li><a class="twitter" data-original-title="Twitter" href="javascript:;"></a></li>
-                                <li><a class="googleplus" data-original-title="Goole Plus" href="javascript:;"></a></li>
-                                <li><a class="linkedin" data-original-title="Linkedin" href="javascript:;"></a></li>
-                            </ul>
-                        </div>
-                    </li>
-                    <li class="col-md-3">
-                        <div class="thumbnail">
-                            <img alt="" src="~/metronic/assets/frontend/pages/img/people/img2-large.jpg">
-                            <h3>
-                                <strong>Andres Iniesta</strong>
-                                <small>Chief Executive Officer / CEO</small>
-                            </h3>
-                            <p>Donec id elit non mi porta gravida at eget metus. Fusce dapibus, justo sit amet risus etiam porta sem...</p>
-                            <ul class="social-icons social-icons-color">
-                                <li><a class="facebook" data-original-title="Facebook" href="javascript:;"></a></li>
-                                <li><a class="twitter" data-original-title="Twitter" href="javascript:;"></a></li>
-                                <li><a class="googleplus" data-original-title="Goole Plus" href="javascript:;"></a></li>
-                                <li><a class="linkedin" data-original-title="Linkedin" href="javascript:;"></a></li>
-                            </ul>
-                        </div>
-                    </li>
-                    <li class="col-md-3">
-                        <div class="thumbnail">
-                            <img alt="" src="~/metronic/assets/frontend/pages/img/people/img5-large.jpg">
-                            <h3>
-                                <strong>Jessica Alba</strong>
-                                <small>Chief Executive Officer / CEO</small>
-                            </h3>
-                            <p>Donec id elit non mi porta gravida at eget metus. Fusce dapibus, justo sit amet risus etiam porta sem...</p>
-                            <ul class="social-icons social-icons-color">
-                                <li><a class="facebook" data-original-title="Facebook" href="javascript:;"></a></li>
-                                <li><a class="twitter" data-original-title="Twitter" href="javascript:;"></a></li>
-                                <li><a class="googleplus" data-original-title="Goole Plus" href="javascript:;"></a></li>
-                                <li><a class="linkedin" data-original-title="Linkedin" href="javascript:;"></a></li>
-                            </ul>
-                        </div>
-                    </li>
-                </ul>
+                    </div><div class="owl-nav"><button type="button" role="presentation" class="owl-prev disabled"></button><button type="button" role="presentation" class="owl-next"></button></div><div class="owl-dots disabled"></div>
+                </div>
+            </div>
+            <div class="col-md-6 order-1 order-md-2 text-center text-md-start mb-5 mb-md-0">
+                <h2 class="text-color-dark font-weight-normal text-6 mb-2 pb-1">Meet <strong class="font-weight-extra-bold">Our Team</strong></h2>
+                <p class="lead">Lorem ipsum dolor sit amet, consectetur adipiscing elit massa enim. Nullam id varius nunc.</p>
+                <p class="mb-4">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Phasellus blandit massa enim. Nullam id varius nunc. Vivamus bibendum magna ex, et faucibus lacus venenatis eget.</p>
             </div>
         </div>
     </div>
-    <!-- END CONTENT -->
-</div>
-<!-- END SIDEBAR & CONTENT -->
+
+    <section class="section bg-color-grey-scale-1 section-height-3 border-0 m-0">
+        <div class="container pb-2">
+            <div class="row">
+                <div class="col-lg-6 text-center text-md-start mb-5 mb-lg-0">
+                    <h2 class="text-color-dark font-weight-normal text-6 mb-2">About <strong class="font-weight-extra-bold">Our Clients</strong></h2>
+                    <p class="lead">Lorem ipsum dolor sit amet, consectetur adipiscing elit massa enim. Nullam id varius nunc.</p>
+                    <div class="row justify-content-center my-5">
+                        <div class="col-8 text-center col-md-4">
+                            <img src="img/logos/logo-1.png" class="img-fluid hover-effect-3" alt="">
+                        </div>
+                        <div class="col-8 text-center col-md-4 my-3 my-md-0">
+                            <img src="img/logos/logo-2.png" class="img-fluid hover-effect-3" alt="">
+                        </div>
+                        <div class="col-8 text-center col-md-4">
+                            <img src="img/logos/logo-3.png" class="img-fluid hover-effect-3" alt="">
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="owl-carousel owl-theme nav-style-1 stage-margin owl-loaded owl-drag owl-carousel-init" data-plugin-options="{'responsive': {'576': {'items': 1}, '768': {'items': 1}, '992': {'items': 1}, '1200': {'items': 1}}, 'loop': true, 'nav': false, 'dots': false, 'stagePadding': 40, 'autoplay': true, 'autoplayTimeout': 6000, 'loop': true}" style="height: auto;">
+
+
+                        <div class="owl-stage-outer">
+                            <div class="owl-stage" style="transform: translate3d(-932px, 0px, 0px); transition: all 0.25s ease 0s; width: 2876px; padding-left: 40px; padding-right: 40px;">
+                                <div class="owl-item cloned" style="width: 466px;">
+                                    <div>
+                                        <div class="testimonial testimonial-style-2 testimonial-with-quotes testimonial-quotes-dark testimonial-remove-right-quote ps-md-4 mb-0">
+                                            <div class="testimonial-author">
+                                                <img src="img/clients/client-1.jpg" class="img-fluid rounded-circle mb-0" alt="">
+                                            </div>
+                                            <blockquote>
+                                                <p class="text-color-dark text-4 line-height-5 mb-0">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Morbi vitae metus tellus. Curabitur non lorem at odio tempus consectetur vel eu lacus. Morbi.</p>
+                                            </blockquote>
+                                            <div class="testimonial-author">
+                                                <p><strong class="font-weight-extra-bold text-2">John Smith</strong><span>Okler</span></p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div><div class="owl-item cloned" style="width: 466px;">
+                                    <div>
+                                        <div class="testimonial testimonial-style-2 testimonial-with-quotes testimonial-quotes-dark testimonial-remove-right-quote ps-md-4 mb-0">
+                                            <div class="testimonial-author">
+                                                <img src="img/clients/client-1.jpg" class="img-fluid rounded-circle mb-0" alt="">
+                                            </div>
+                                            <blockquote>
+                                                <p class="text-color-dark text-4 line-height-5 mb-0">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Morbi vitae metus tellus. Curabitur non lorem at odio tempus consectetur vel eu lacus. Morbi.</p>
+                                            </blockquote>
+                                            <div class="testimonial-author">
+                                                <p><strong class="font-weight-extra-bold text-2">John Smith</strong><span>Okler</span></p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div><div class="owl-item active" style="width: 466px;">
+                                    <div>
+                                        <div class="testimonial testimonial-style-2 testimonial-with-quotes testimonial-quotes-dark testimonial-remove-right-quote ps-md-4 mb-0">
+                                            <div class="testimonial-author">
+                                                <img src="img/clients/client-1.jpg" class="img-fluid rounded-circle mb-0" alt="">
+                                            </div>
+                                            <blockquote>
+                                                <p class="text-color-dark text-4 line-height-5 mb-0">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Morbi vitae metus tellus. Curabitur non lorem at odio tempus consectetur vel eu lacus. Morbi.</p>
+                                            </blockquote>
+                                            <div class="testimonial-author">
+                                                <p><strong class="font-weight-extra-bold text-2">John Smith</strong><span>Okler</span></p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div><div class="owl-item" style="width: 466px;">
+                                    <div>
+                                        <div class="testimonial testimonial-style-2 testimonial-with-quotes testimonial-quotes-dark testimonial-remove-right-quote ps-md-4 mb-0">
+                                            <div class="testimonial-author">
+                                                <img src="img/clients/client-1.jpg" class="img-fluid rounded-circle mb-0" alt="">
+                                            </div>
+                                            <blockquote>
+                                                <p class="text-color-dark text-4 line-height-5 mb-0">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Morbi vitae metus tellus. Curabitur non lorem at odio tempus consectetur vel eu lacus. Morbi.</p>
+                                            </blockquote>
+                                            <div class="testimonial-author">
+                                                <p><strong class="font-weight-extra-bold text-2">John Smith</strong><span>Okler</span></p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div><div class="owl-item cloned" style="width: 466px;">
+                                    <div>
+                                        <div class="testimonial testimonial-style-2 testimonial-with-quotes testimonial-quotes-dark testimonial-remove-right-quote ps-md-4 mb-0">
+                                            <div class="testimonial-author">
+                                                <img src="img/clients/client-1.jpg" class="img-fluid rounded-circle mb-0" alt="">
+                                            </div>
+                                            <blockquote>
+                                                <p class="text-color-dark text-4 line-height-5 mb-0">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Morbi vitae metus tellus. Curabitur non lorem at odio tempus consectetur vel eu lacus. Morbi.</p>
+                                            </blockquote>
+                                            <div class="testimonial-author">
+                                                <p><strong class="font-weight-extra-bold text-2">John Smith</strong><span>Okler</span></p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div><div class="owl-item cloned" style="width: 466px;">
+                                    <div>
+                                        <div class="testimonial testimonial-style-2 testimonial-with-quotes testimonial-quotes-dark testimonial-remove-right-quote ps-md-4 mb-0">
+                                            <div class="testimonial-author">
+                                                <img src="img/clients/client-1.jpg" class="img-fluid rounded-circle mb-0" alt="">
+                                            </div>
+                                            <blockquote>
+                                                <p class="text-color-dark text-4 line-height-5 mb-0">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Morbi vitae metus tellus. Curabitur non lorem at odio tempus consectetur vel eu lacus. Morbi.</p>
+                                            </blockquote>
+                                            <div class="testimonial-author">
+                                                <p><strong class="font-weight-extra-bold text-2">John Smith</strong><span>Okler</span></p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div><div class="owl-nav disabled"><button type="button" role="presentation" class="owl-prev"></button><button type="button" role="presentation" class="owl-next"></button></div><div class="owl-dots disabled"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</div><!-- END SIDEBAR & CONTENT -->

@@ -22,16 +22,17 @@
         };
 
 
-        $(".Reset").on("click", function () {
+        $(".Reset").on("click", function (e) {
 
+            e.stopImmediatePropagation()
 
 
             abp.event.trigger('app.UpdateLegendKey', {
-                IsReset: false,
+                IsReset: true,
             });
 
             abp.event.trigger('app.UpdateRiskMatrixTool', {
-                IsReset: false,
+                IsReset: true,
 
             });
         });
@@ -43,7 +44,7 @@
                 dataType: "html",
                 type: "post",
                 url: abp.appPath + "App/RiskMatrixes/UpdateLegendKeysVC",
-                data: { IsReset: data.IsReset, id: $("#MatrixId").val() },
+                data: { IsReset: data.IsReset, id: $("#id").val() },
                 async: false,
                 success: function (data) {
                     debugger;
@@ -65,7 +66,7 @@
                 dataType: "html",
                 type: "post",
                 url: abp.appPath + "App/RiskMatrixes/UpdateRiskMatrixToolVC",
-                data: { IsReset: data.IsReset, id: $("#MatrixId").val() },
+                data: { IsReset: data.IsReset, id: $("#id").val() },
                 async: false,
                 success: function (data) {
                     debugger;

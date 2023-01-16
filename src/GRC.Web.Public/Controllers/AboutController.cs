@@ -10,4 +10,12 @@ namespace GRC.Web.Public.Controllers
             return View();
         }
     }
+
+    public class ContactUsController : GRCControllerBase
+    {
+        public ActionResult Index()
+        {
+            return View();
+        }
+    }
 }

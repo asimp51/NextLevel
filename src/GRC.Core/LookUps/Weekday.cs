@@ -14,7 +14,8 @@ namespace GRC.LookUps
 			
 
 		public virtual string DayName { get; set; }
-		
+		public virtual int DayCode { get; set; }
+
 
 		public virtual int? ProjectId { get; set; }
 		

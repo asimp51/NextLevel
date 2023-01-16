@@ -31,6 +31,7 @@ using Abp;
 using GRC.MRM.Dtos;
 using GRC.Common;
 using GRC.LookUps;
+using GRC.LookUps.Dtos;
 
 namespace GRC.WorkManagement
 {
@@ -781,8 +782,22 @@ namespace GRC.WorkManagement
         public async Task<GetProjectForEditOutput> GetProjectForEdit(EntityDto input)
         {
             var project = await _projectRepository.FirstOrDefaultAsync(e=>e.Id==input.Id);
-			var WeekDay = await _weekdayRepository.GetAll().Where(e => e.Id == input.Id).Select(c=>c.DayName).ToArrayAsync();
+			WeekdayDto[] WeekDay = null;
+			if (project.Type == (int)GRC.Status.ModuleStatusNames.ProjectType.Task)
+			{
+				var parameters1 = new SqlParameter[] {
+				new  SqlParameter("@Id", input.Id),
+				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+			};
+				var Project = ObjectMapper.Map<List<ProjectDto>>(await _storeProcedureRepository.GetStoreProcedureService("GetProjectParents", parameters1));
 
+				 WeekDay = ObjectMapper.Map<WeekdayDto[]>(await _weekdayRepository.GetAll().Where(e => e.ProjectId == Project.FirstOrDefault().Id).ToArrayAsync());
+			}
+            else if(project.Type == (int)GRC.Status.ModuleStatusNames.ProjectType.Project)
+            {
+				WeekDay = ObjectMapper.Map<WeekdayDto[]>(await _weekdayRepository.GetAll().Where(e => e.ProjectId == input.Id).ToArrayAsync());
+
+			}
 			var output = new GetProjectForEditOutput { Project = ObjectMapper.Map<CreateOrEditProjectDto>(project),WorkingDays= WeekDay };
 
             return output;
@@ -936,6 +951,7 @@ namespace GRC.WorkManagement
 					Weekday day = new Weekday();
 					day.ProjectId = Id;
 					day.DayName = itm;
+					day.DayCode = (itm == "Monday" ? 1 : itm == "Tuesday" ? 2 : itm == "Wednesday" ? 3 : itm == "Thursday" ? 4 : itm == "Friday" ? 5 : itm == "Saturday" ? 6 : 0);
 					if (AbpSession.TenantId != null)
 					{
 						day.TenantId = (int?)AbpSession.TenantId;
