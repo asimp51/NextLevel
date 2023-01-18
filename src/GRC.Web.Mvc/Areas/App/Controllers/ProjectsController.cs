@@ -81,10 +81,13 @@ namespace GRC.Web.Areas.App.Controllers
             }
 				else
 				{
-					getProjectForEditOutput = new GetProjectForEditOutput
+                var WeekDays = await _projectsAppService.GetWeekDays(ParentId);
+
+                getProjectForEditOutput = new GetProjectForEditOutput
 					{
-						Project = new CreateOrEditProjectDto()
-					};
+						Project = new CreateOrEditProjectDto(),
+                        WorkingDays= WeekDays
+                };
 					getProjectForEditOutput.Project.Startdate = DateTime.Now;
 					getProjectForEditOutput.Project.Enddate = DateTime.Now;
 					getProjectForEditOutput.Project.Type = type;
@@ -102,6 +105,7 @@ namespace GRC.Web.Areas.App.Controllers
 			var viewModel = new CreateOrEditProjectModalViewModel()
 				{
 					Project = getProjectForEditOutput.Project,
+                    WorkingDays= getProjectForEditOutput.WorkingDays,
                     ProjectUserList = await _projectsAppService.UserListWithDepartment(id.HasValue ? id : ParentId,id.HasValue ? getProjectForEditOutput.Project.Type : type),
 				    SelectedAssigneesId =   await _projectsAppService.GetSelectedUser(id),//ParentId==null ? : await _projectsAppService.GetSelectedUser(ParentId),
                     Statuses =  await _projectsAppService.GetStatuses(getProjectForEditOutput.Project.ParentId),
@@ -635,22 +639,8 @@ namespace GRC.Web.Areas.App.Controllers
         }
         public IActionResult DownloadFile(int id)
         {
-            byte[] bytes;
-            string fileName, contentType;
-
-
-            //var getdocument = _documentdata.GetDocumentbyDocumentId(id);
-
-            //if (getdocument != null)
-            //{
-            //    fileName = getdocument.Name;
-            //    contentType = getdocument.FileType;
-            //    bytes = getdocument.DataFiles;
-
-            //    return File(bytes, contentType: "application/octet-stream", fileName);
-            //}
-
-            return Ok("Can't find the image");
+                byte[] bytes = Encoding.UTF8.GetBytes("My first file");
+                return File(bytes, "text/plain", "file.txt");
         }
 
 

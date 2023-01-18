@@ -58,7 +58,38 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskMatrixTool
             List<LegendKeyDto> LegendKeyList = new List<LegendKeyDto>();
             List<LikelihoodDto> LikelihoodList = new List<LikelihoodDto>();
             List<ConsequenceDto> ConsequencesList = new List<ConsequenceDto>();
-            if (IsReset || id != null)
+            if (IsHeatMap)
+            {
+                LegendKeyList = ObjectMapper.Map<List<LegendKeyDto>>(from lk in await _legendKeyRepository.GetAllListAsync()
+                                                                     where lk.RiskMatrixId == id
+                                                                     select lk).ToList();
+                LikelihoodList = ObjectMapper.Map<List<LikelihoodDto>>(from lh in await _likelihoodRepository.GetAllListAsync()
+                                                                       where lh.RiskMatrixId == id
+                                                                       select lh).ToList();
+                ConsequencesList = ObjectMapper.Map<List<ConsequenceDto>>(from c in await _consequenceRepository.GetAllListAsync()
+                                                                          where c.RiskMatrixId == id
+                                                                          select c).ToList();
+                var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0),
+                new  SqlParameter("@RiskId", RiskId)
+
+            };
+
+                IEnumerable<dynamic> data = await _storeProcedureRepository.GetStoreProcedureService("SpecificRiskMap", parameters);
+
+                var parameters1 = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0),
+                new  SqlParameter("@RiskId", RiskId)
+
+            };
+                IEnumerable<dynamic> data1 = await _storeProcedureRepository.GetStoreProcedureService("SpecificRRiskMap", parameters1);
+
+                ViewBag.data = data;
+                ViewBag.data1 = data1;
+
+
+            }
+            else if (IsReset || id != null)
             {
                 LegendKeyList = ObjectMapper.Map<List<LegendKeyDto>>(from lk in await _legendKeyRepository.GetAllListAsync()
                                                                      where lk.RiskMatrixId == id
@@ -125,37 +156,7 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskMatrixTool
 
                 //}
             }
-            else if(IsHeatMap)
-            {
-                LegendKeyList = ObjectMapper.Map<List<LegendKeyDto>>(from lk in await _legendKeyRepository.GetAllListAsync()
-                                                                     where lk.RiskMatrixId == id
-                                                                     select lk).ToList();
-                LikelihoodList = ObjectMapper.Map<List<LikelihoodDto>>(from lh in await _likelihoodRepository.GetAllListAsync()
-                                                                       where lh.RiskMatrixId == id
-                                                                       select lh).ToList();
-                ConsequencesList = ObjectMapper.Map<List<ConsequenceDto>>(from c in await _consequenceRepository.GetAllListAsync()
-                                                                          where c.RiskMatrixId == id
-                                                                          select c).ToList();
-                var parameters = new SqlParameter[] {
-                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0),        
-                new  SqlParameter("@RiskId", RiskId)
-
-            };
-
-                IEnumerable<dynamic> data = await _storeProcedureRepository.GetStoreProcedureService("SpecificRiskMap", parameters);
-
-                var parameters1 = new SqlParameter[] {
-                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0),
-                new  SqlParameter("@RiskId", RiskId)
-
-            };
-                IEnumerable<dynamic> data1 = await _storeProcedureRepository.GetStoreProcedureService("SpecificRRiskMap", parameters1);
-
-                ViewBag.data = data;
-                ViewBag.data1 = data1;
-
-
-            }
+             
 
             else
             {

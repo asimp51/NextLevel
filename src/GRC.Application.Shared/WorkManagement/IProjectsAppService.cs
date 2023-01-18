@@ -10,6 +10,7 @@ using System.Linq;
 using GRC.MRM.Dtos;
 using GRC.Authorization.Users.Dto;
 using GRC.DocumentControl.Dtos;
+using GRC.LookUps.Dtos;
 
 namespace GRC.WorkManagement
 {
@@ -35,7 +36,7 @@ namespace GRC.WorkManagement
         Task<List<dynamic>> UserListWithDepartment(int? Id, int? type);
         Task<string[]> WorkingDays(int id);
         Task<GetProjectForEditOutput> GetProjectForEdit(EntityDto input);
-
+        Task<WeekdayDto[]> GetWeekDays(int? id);
         Task<ProjectDto> CreateOrEdit(CreateOrEditProjectDto input);
         Task UpdateGantt(CreateOrEditProjectDto input);
 

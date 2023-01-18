@@ -103,7 +103,7 @@ namespace GRC.WorkManagement
 						.WhereIf(input.MaxStartdateFilter != null, e => e.Startdate <= input.MaxStartdateFilter)
 						.WhereIf(input.MinEnddateFilter != null, e => e.Enddate >= input.MinEnddateFilter)
 						.WhereIf(input.MaxEnddateFilter != null, e => e.Enddate <= input.MaxEnddateFilter)
-						.Where(e => e.ParentId == null  && (e.ProjectAssignees.Any(c=>c.UserId==AbpSession.UserId)|| e.CreatorUserId== AbpSession.UserId));
+						.Where(e => e.ParentId == null  && (e.ProjectAssignees.Any(c=>c.UserId==AbpSession.UserId)|| e.CreatorUserId== AbpSession.UserId && e.AccessType == 1)  || e.AccessType==2);
 
 			var pagedAndFilteredProjects = filteredProjects
                 .OrderBy(input.Sorting ?? "id asc")
@@ -134,6 +134,7 @@ namespace GRC.WorkManagement
 									Enddate = o.Enddate,
 									Id = o.Id,
 									CreatorUserId = o.CreatorUserId,
+									CreationTime=o.CreationTime
 
 								},
 								FullName = s7 == null || s7.FullName == null ? "" : s7.FullName.ToString(),
@@ -196,7 +197,8 @@ namespace GRC.WorkManagement
 									Enddate = o.Enddate,
 									Id = o.Id,
 									CreatorUserId = o.CreatorUserId,
-									Type=o.Type
+									Type=o.Type,
+									CreationTime=o.CreationTime
 
 								},
 								FullName = s7 == null || s7.FullName == null ? "" : s7.FullName.ToString(),
@@ -778,7 +780,23 @@ namespace GRC.WorkManagement
             return output;
         }
 
-        [AbpAuthorize(AppPermissions.Pages_Projects_Edit)]
+		public async Task<WeekdayDto[]> GetWeekDays(int? id)
+		{
+			var project = await _projectRepository.FirstOrDefaultAsync(e => e.Id == id);
+			WeekdayDto[] WeekDay = null;
+			
+				var parameters1 = new SqlParameter[] {
+				new  SqlParameter("@Id", id),
+				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+			};
+				var Project = ObjectMapper.Map<List<ProjectDto>>(await _storeProcedureRepository.GetStoreProcedureService("GetProjectParents", parameters1));
+
+				WeekDay = ObjectMapper.Map<WeekdayDto[]>(await _weekdayRepository.GetAll().Where(e => e.ProjectId == Project.FirstOrDefault().Id).ToArrayAsync());
+			
+			return WeekDay;
+		}
+
+		[AbpAuthorize(AppPermissions.Pages_Projects_Edit)]
         public async Task<GetProjectForEditOutput> GetProjectForEdit(EntityDto input)
         {
             var project = await _projectRepository.FirstOrDefaultAsync(e=>e.Id==input.Id);

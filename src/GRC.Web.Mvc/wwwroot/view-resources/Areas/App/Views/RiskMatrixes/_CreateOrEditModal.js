@@ -1713,6 +1713,7 @@
         });
 
         $("#saveBtn").on("click", function () {
+            debugger;
             var Name = $("#RiskMatrix_Name").val();
 
             if ($("#id").val() == "") {
@@ -1748,7 +1749,7 @@
 
 
                                 save(function () {
-                                    window.location = "/App/RiskMatrixes";
+                                    abp.event.trigger('app.createOrEditRiskMatrixModalSaved');
                                 });
                             }
                         }
@@ -1788,7 +1789,7 @@
 
 
                                 save(function () {
-                                    window.location = "/App/RiskMatrixes";
+                                    abp.event.trigger('app.createOrEditRiskMatrixModalSaved');
                                 });
                             }
                         }
@@ -1797,11 +1798,11 @@
 
             }
         });
-        this.save = function (successCallback) {
+         function save(successCallback) {
             if (!_$riskMatrixInformationForm.valid()) {
                 return;
             }
-
+             debugger
             var riskMatrix = _$riskMatrixInformationForm.serializeFormToObject();
             LegendKeyList = [];
             LikelihoodList = [];
@@ -1847,7 +1848,6 @@
                      successCallback();
                  }
                _modalManager.close();
-               abp.event.trigger('app.createOrEditRiskMatrixModalSaved');
 			 }).always(function () {
                _modalManager.setBusy(false);
 			});

@@ -18,44 +18,128 @@
 
             var modal = _modalManager.getModal();
             var modalId = _modalManager.getModalId();
-            moment.updateLocale(abp.localization.currentLanguage.name, {
-                //  holidays: [july4th, laborDay],
-                //   holidayFormat: 'MM-DD-YYYY',
-                workingWeekdays: [0, 1, 2, 3, 4]
+            debugger;
 
-            });
-            modal.find('#Project_Startdate').datetimepicker({
-                daysOfWeekDisabled: [5, 6],
-                locale: abp.localization.currentLanguage.name,
-                format: 'L',
-              //disabledDates: [
-                //    moment("12/25/2013"),
-                //    new Date(2013, 11 - 1, 21),
-                //    "11/22/2013 00:53"
-                //]
-            });
-            modal.find('#Project_Enddate').datetimepicker({
-                daysOfWeekDisabled: [5, 6],
-                locale: abp.localization.currentLanguage.name,
-                format: 'L',
-                useCurrent: false, //Important! See issue #1075
-                //disabledDates: [
-                //    moment("12/25/2013"),
-                //    new Date(2013, 11 - 1, 21),
-                //    "11/22/2013 00:53"
-                //]
-            });
-            $("#Project_Startdate").on("dp.change", function (e) {
-                $('#Project_Enddate').data("DateTimePicker").minDate(e.date);
-                CalcDiff()
-            });
-            $("#Project_Enddate").on("dp.change", function (e) {
-                $('#Project_Startdate').data("DateTimePicker").maxDate(e.date);
-                CalcDiff()
-            });
+            if ($("#IsEdit").val() == "0") {
+                var WorkingDays = [];
+                var AllDays=[0,1,2,3,4,5,6]
+                $('input:checkbox[name="WorkingDays"]:checked').each(function () {
+
+                    WorkingDays.push((this.value == "Monday" ? 1 : this.value == "Tuesday" ? 2 : this.value == "Wednesday" ? 3 : this.value == "Thursday" ? 4 : this.value == "Friday" ? 5 : this.value == "Saturday" ? 6 : 0));
+
+                });
+                debugger;
+                let removeCommon = AllDays.filter(x => WorkingDays.indexOf(x) === -1);
+                moment.updateLocale(abp.localization.currentLanguage.name, {
+                    //  holidays: [july4th, laborDay],
+                    //   holidayFormat: 'MM-DD-YYYY',
+                    workingWeekdays: WorkingDays
+
+                });
+                modal.find('#Project_Startdate').datepicker({
+                    daysOfWeekDisabled: removeCommon,
+                    language: abp.localization.currentLanguage.name,
+                    //disabledDates: [
+                    //    moment("12/25/2013"),
+                    //    new Date(2013, 11 - 1, 21),
+                    //    "11/22/2013 00:53"
+                    //]
+                });
+                modal.find('#Project_Enddate').datepicker({
+                    daysOfWeekDisabled: removeCommon,
+                    language: abp.localization.currentLanguage.name,
+                    useCurrent: false, //Important! See issue #1075
+                    //disabledDates: [
+                    //    moment("12/25/2013"),
+                    //    new Date(2013, 11 - 1, 21),
+                    //    "11/22/2013 00:53"
+                    //]
+                });
+                $("#Project_Startdate").on("changeDate", function (e) {
+                    $('#Project_Enddate').datepicker("setStartDate", e.date);
+                    CalcDiff()
+                });
+                $("#Project_Enddate").on("changeDate", function (e) {
+                    $('#Project_Startdate').datepicker("setEndDate",e.date);
+                    CalcDiff()
+                });
+            }
+            else if ($("#Project_Type").val() != "2")
+            {
+                var WorkingDays = [];
+                var AllDays = [0, 1, 2, 3, 4, 5, 6]
+                $('input:checkbox[name="WorkingDays"]:checked').each(function () {
+
+                    WorkingDays.push((this.value == "Monday" ? 1 : this.value == "Tuesday" ? 2 : this.value == "Wednesday" ? 3 : this.value == "Thursday" ? 4 : this.value == "Friday" ? 5 : this.value == "Saturday" ? 6 : 0));
+
+                });
+                debugger;
+                let removeCommon = AllDays.filter(x => WorkingDays.indexOf(x) === -1);
+                moment.updateLocale(abp.localization.currentLanguage.name, {
+                    //  holidays: [july4th, laborDay],
+                    //   holidayFormat: 'MM-DD-YYYY',
+                    workingWeekdays: WorkingDays
+
+                });
+                modal.find('#Project_Startdate').datepicker({
+                    daysOfWeekDisabled: removeCommon,
+                    language: abp.localization.currentLanguage.name,
+                    //disabledDates: [
+                    //    moment("12/25/2013"),
+                    //    new Date(2013, 11 - 1, 21),
+                    //    "11/22/2013 00:53"
+                    //]
+                });
+                modal.find('#Project_Enddate').datepicker({
+                    daysOfWeekDisabled: removeCommon,
+                    language: abp.localization.currentLanguage.name,
+                    useCurrent: false, //Important! See issue #1075
+                    //disabledDates: [
+                    //    moment("12/25/2013"),
+                    //    new Date(2013, 11 - 1, 21),
+                    //    "11/22/2013 00:53"
+                    //]
+                });
+                $("#Project_Startdate").on("changeDate", function (e) {
+                    $('#Project_Enddate').datepicker("setStartDate", e.date);
+                    CalcDiff()
+                });
+                $("#Project_Enddate").on("changeDate", function (e) {
+                    $('#Project_Startdate').datepicker("setEndDate", e.date);
+                    CalcDiff()
+                });
+            }
+            else {
+               
+                modal.find('#Project_Startdate').datepicker({
+                    language: abp.localization.currentLanguage.name,
+                    //disabledDates: [
+                    //    moment("12/25/2013"),
+                    //    new Date(2013, 11 - 1, 21),
+                    //    "11/22/2013 00:53"
+                    //]
+                });
+                modal.find('#Project_Enddate').datepicker({
+                    language: abp.localization.currentLanguage.name,
+                    useCurrent: false, //Important! See issue #1075
+                    //disabledDates: [
+                    //    moment("12/25/2013"),
+                    //    new Date(2013, 11 - 1, 21),
+                    //    "11/22/2013 00:53"
+                    //]
+                });
+                $("#Project_Startdate").on("changeDate", function (e) {
+                    $('#Project_Enddate').datepicker("setStartDate", e.date);
+                    CalcDiff()
+                });
+                $("#Project_Enddate").on("changeDate", function (e) {
+                    $('#Project_Startdate').datepicker("setEndDate", e.date);
+                    CalcDiff()
+                });
+            }
             function CalcDiff() {
-                var a = $('#Project_Startdate').data("DateTimePicker").date();
-                var b = $('#Project_Enddate').data("DateTimePicker").date();
+                var a = $('#Project_Startdate').datepicker("getDate");
+                var b = $('#Project_Enddate').datepicker("getDate");
                 var timeDiff = 0
                 if (b) {
                     timeDiff = moment(b, 'YYYY-MM-DD').businessDiff(moment(a, 'YYYY-MM-DD'));
@@ -66,7 +150,10 @@
 
             }
            
-
+            var _viewProjectFileModal = new app.XLModalManager({
+                viewUrl: abp.appPath + 'App/ProjectFiles/ViewprojectFileModal',
+                modalClass: 'ViewProjectFileModal'
+            });
 
             //modal.find('.date-picker').daterangepicker({
             //    "showDropdowns": true,
@@ -150,17 +237,39 @@
                         orderable: false,
                         defaultContent: '',
                         rowAction: {
-                            element: $("<div/>")
-                                .addClass("text-center")
-                                .append($("<a/>")
-                                    .addClass("btn btn-outline-primary btn-sm btn-icon")
-                                    .attr("title", app.localize("Download"))
-                                    .append($("<i/>").addClass("fas fa-download"))
-                            ).click(function () {
-                                    debugger
-                                    DownloadFile($(this).data());
-                                })
+                            cssClass: '',
+                            text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
+                            items: [
+                                {
+                                    text: app.localize('Details'),
+                                   
+                                    action: function (data) {
+                                        debugger
+                                        _viewProjectFileModal.open({ id: data.record.applicationComments.masterRecordId });
+
+                                    }
+                                },
+                                {
+                                    text: app.localize('Download'),
+                                 
+                                    action: function (data) {
+                                        DownloadFile(data);
+                                    }
+                                }]
                         }
+
+                        //rowAction: {
+                        //    element: $("<div/>")
+                        //        .addClass("text-center")
+                        //        .append($("<a/>")
+                        //            .addClass("btn btn-outline-primary btn-sm btn-icon")
+                        //            .attr("title", app.localize("Download"))
+                        //            .append($("<i/>").addClass("fas fa-download"))
+                        //    ).click(function () {
+                        //            debugger
+                        //            DownloadFile($(this).data());
+                        //        })
+                        //}
                     },
                     {
                         targets: 1,
@@ -352,8 +461,29 @@
             }
 
             function DownloadFile(entityChange) {
+                debugger
+                $.ajax({
+                    type: "POST",
+                    url: _url,
+                    xhrFields: {
+                        responseType: 'blob'
+                    },
+                    data: {
+                        filename: fName,
+                    },
+                    success: function (data) {
+                        var a = document.createElement('a');
+                        var url = window.URL.createObjectURL(data);
+                        a.href = url;
+                        a.download = 'myfile.pdf';
+                        document.body.append(a);
+                        a.click();
+                        a.remove();
+                        window.URL.revokeObjectURL(url);
+                    }
+                });
                 var a = document.createElement("a"); //Create <a>
-                var link = "data:"+entityChange.applicationComments.contentType + ";base64," + entityChange.applicationComments.bytes;
+                var link = "data:"+entityChange.record.applicationComments.contentType + ";base64," + entityChange.applicationComments.bytes;
                 a.href = link;  //Image Base64 Goes here
                 a.download = entityChange.applicationComments.fileName; //File name Here
                 a.click();
@@ -390,22 +520,80 @@
              //   alert("hello")
                 var id = e.params.data.id;
             });
-            $(document).on("change", 'input:radio[name="accessType"]', function () {
+
+            $(document).on("click", 'input:checkbox[name="WorkingDays"]', function () {
+                var WorkingDays = [];
+                var WorkingDays1 = [];
+                var AllDays = [0, 1, 2, 3, 4, 5, 6]
+
+                $('input:checkbox[name="WorkingDays"]:checked').each(function () {
+
+                        WorkingDays.push(this.value);
+                    WorkingDays1.push((this.value == "Monday" ? 1 : this.value == "Tuesday" ? 2 : this.value == "Wednesday" ? 3 : this.value == "Thursday" ? 4 : this.value == "Friday" ? 5 : this.value == "Saturday" ? 6 : 0));
+
+                });
+                if (WorkingDays1.length > 0) {
+
+                    $("#WorkingDays").val(WorkingDays1.join(","))
+                }
                 debugger;
+
+                let removeCommon = AllDays.filter(x => WorkingDays1.indexOf(x) === -1);
+                moment.updateLocale(abp.localization.currentLanguage.name, {
+                    //  holidays: [july4th, laborDay],
+                    //   holidayFormat: 'MM-DD-YYYY',
+                    workingWeekdays: WorkingDays1
+
+                });
+                debugger;
+                modal.find('#Project_Startdate').datepicker("destroy");
+                modal.find('#Project_Enddate').datepicker("destroy");
+             
+                modal.find('#Project_Startdate').datepicker({
+                    daysOfWeekDisabled: removeCommon,
+                    language: abp.localization.currentLanguage.name,
+                    //disabledDates: [
+                    //    moment("12/25/2013"),
+                    //    new Date(2013, 11 - 1, 21),
+                    //    "11/22/2013 00:53"
+                    //]
+                });
+                modal.find('#Project_Enddate').datepicker({
+                    daysOfWeekDisabled: removeCommon,
+                    language: abp.localization.currentLanguage.name,
+                    useCurrent: false, //Important! See issue #1075
+                    //disabledDates: [
+                    //    moment("12/25/2013"),
+                    //    new Date(2013, 11 - 1, 21),
+                    //    "11/22/2013 00:53"
+                    //]
+                });
+                $("#Project_Startdate").on("changeDate", function (e) {
+                    $('#Project_Enddate').datepicker("setStartDate", e.date);
+                    CalcDiff()
+                });
+                $("#Project_Enddate").on("changeDate", function (e) {
+                    $('#Project_Startdate').datepicker("setEndDate", e.date);
+                    CalcDiff()
+                });
+            });
+
+            $(document).on("change", 'input:radio[name="accessType"]', function (e) {
+                e.stopImmediatePropagation();
                 if (this.value == 1)
                     $("#memberDiv").show();
                 else
                     $("#memberDiv").hide();
 
             });
-            $(document).on("focusout", '#ProjectName', function () {
-                debugger;
+            $(document).on("focusout", '#ProjectName', function (e) {
+                e.stopImmediatePropagation();
 
                 $("#Project_Name").val($("#ProjectName").val());
 
             });
-            $(document).on("change", 'input:radio[name="type"]', function () {
-                debugger;
+            $(document).on("change", 'input:radio[name="type"]', function (e) {
+                e.stopImmediatePropagation();
                 if (this.value == 2) {
                     $("#Pname").show();
                     $("#Fname").hide();

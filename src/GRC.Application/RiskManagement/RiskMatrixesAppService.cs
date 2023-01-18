@@ -267,7 +267,13 @@ namespace GRC.RiskManagement
 					   where ck.RiskMatrixToolId == input.Id
 					   select ck).FirstOrDefault();
 			if (ACK == null)
+			{
 				await _riskMatrixRepository.DeleteAsync(input.Id);
+				await _likelihoodRepository.DeleteAsync(c=>c.RiskMatrixId== input.Id);
+				await _consequenceRepository.DeleteAsync(c => c.RiskMatrixId == input.Id);
+				await _legendKeyRepository.DeleteAsync(c => c.RiskMatrixId == input.Id);
+
+			}
 			else
 				throw new UserFriendlyException(L("ThisRiskMatrixisLinkedWithSomeRisk"));
          } 

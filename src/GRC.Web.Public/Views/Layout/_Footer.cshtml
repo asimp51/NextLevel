@@ -1,47 +1,68 @@
 ﻿@using Abp.Timing
 <!-- BEGIN FOOTER -->
-<footer id="footer" class="mt-0 bg-color-grey border-0">
-    <div class="container mb-4 pt-4">
+<footer id="footer" class="bg-color-dark border-top-0">
+    <div class="container py-4">
         <div class="row py-5">
-            <div class="col-md-6 col-lg-3 mb-5 mb-lg-0">
-                <h5 class="text-5 text-transform-none font-weight-semibold text-color-dark mb-4">Contact Details</h5>
-                <p class="text-4 mb-0">123 Porto Blvd, Suite 100</p>
-                <p class="text-4 mb-0">New York, NY</p>
-                <p class="text-4 mb-0">Phone: <a href="tel:+1234567890" class="text-color-hover-primary text-decoration-none">(800) 123 4567</a></p>
-                <p class="text-4 mb-0">Email: <a href="https://www.okler.net/cdn-cgi/l/email-protection#d8b5b9b1b498bda0b9b5a8b4bdf6bbb7b5" class="text-color-primary"><span class="__cf_email__" data-cfemail="d3beb2babf93b6abb2bea3bfb6fdb0bcbe">[email&#160;protected]</span></a></p>
-            </div>
-            <div class="col-6 col-lg-2 mb-5 mb-lg-0">
-                <h5 class="text-5 text-transform-none font-weight-semibold text-color-dark mb-4">Pages</h5>
-                <ul class="list list-icons list-icons-sm">
-                    <li><i class="fas fa-angle-right"></i><a href="page-services.html" class="text-color-hover-primary ms-1"> Our Services</a></li>
-                    <li><i class="fas fa-angle-right"></i><a href="about-us.html" class="text-color-hover-primary ms-1"> About Us</a></li>
-                    <li><i class="fas fa-angle-right"></i><a href="contact-us.html" class="text-color-hover-primary ms-1"> Contact Us</a></li>
-                </ul>
-            </div>
-            <div class="col-6 col-lg-2 mb-5 mb-lg-0">
-                <h5 class="text-5 text-transform-none font-weight-semibold text-color-dark mb-4">Links</h5>
-                <ul class="list list-icons list-icons-sm">
-                    <li><i class="fas fa-angle-right"></i><a href="page-faq.html" class="text-color-hover-primary ms-1"> FAQ's</a></li>
-                    <li><i class="fas fa-angle-right"></i><a href="sitemap.html" class="text-color-hover-primary ms-1"> Sitemap</a></li>
-                </ul>
-            </div>
-            <div class="col-md-6 col-lg-5">
-                <h5 class="text-5 text-transform-none font-weight-semibold text-color-dark mb-4">Latest Tweet</h5>
-                <div id="tweet" class="twitter twitter-dark" data-plugin-tweets data-plugin-options="{'username': 'oklerthemes', 'count': 1}">
-                    <p>Please wait...</p>
+            <div class="col-md-6 col-lg-4 mb-4 mb-lg-0">
+                <h5 class="text-3 mb-3 opacity-7">NEWSLETTER</h5>
+                <p class="pe-1 text-color-light">Keep up on our always evolving product features and technology. Enter your e-mail address and subscribe to our newsletter.</p>
+                <div class="alert alert-success d-none" id="newsletterSuccess">
+                    <strong>Success!</strong> You've been added to our email list.
                 </div>
+                <div class="alert alert-danger d-none" id="newsletterError"></div>
+                <form id="newsletterForm" action="php/newsletter-subscribe.php" method="POST" class="me-4 mb-3 mb-md-0" novalidate="novalidate">
+                    <div class="input-group input-group-rounded">
+                        <input class="form-control form-control-sm bg-light" placeholder="Email Address" name="newsletterEmail" id="newsletterEmail" type="email">
+                        <button class="btn btn-light text-color-dark" type="submit"><strong>GO!</strong></button>
+                    </div>
+                </form>
+            </div>
+            <div class="col-md-6 col-lg-3 mb-4 mb-lg-0">
+                <h5 class="text-3 mb-3 opacity-7">LATEST TWEETS</h5>
+                <div id="tweet" class="twitter twitter-light" data-plugin-tweets="" data-plugin-options="{'username': 'oklerthemes', 'count': 2}"><ul><li><span class="status"><i class="fab fa-twitter false"></i> If you have any suggestions for the next updates, let us know.</span><span class="meta"> <a href="http://twitter.com/OklerThemes/status/644859776422293504" target="_blank">09:05 AM Sep 18th</a></span></li><li><span class="status"><i class="fab fa-twitter false"></i> We have just updated Porto Admin. Check the changelog for more information.</span><span class="meta"> <a href="http://twitter.com/OklerThemes/status/644859595777830913" target="_blank">09:04 AM Sep 18th</a></span></li></ul></div>
+            </div>
+            <div class="col-md-6 col-lg-3 mb-4 mb-md-0">
+                <h5 class="text-3 mb-3 opacity-7">CONTACT US</h5>
+                <ul class="list list-icons list-icons-lg">
+                    <li class="mb-1"><i class="far fa-dot-circle text-color-light"></i><p class="m-0 text-color-light">234 Street Name, City Name</p></li>
+                    <li class="mb-1"><i class="fab fa-whatsapp text-color-light"></i><p class="m-0"><a class="text-color-light" href="tel:8001234567">(800) 123-4567</a></p></li>
+                    <li class="mb-1"><i class="far fa-envelope text-color-light"></i><p class="m-0"><a class="text-color-light" href="mailto:mail@example.com">mail@example.com</a></p></li>
+                </ul>
+            </div>
+            <div class="col-md-6 col-lg-2">
+                <h5 class="text-3 mb-3 opacity-7">FOLLOW US</h5>
+                <ul class="header-social-icons social-icons">
+                    <li class="social-icons-facebook"><a href="http://www.facebook.com/" target="_blank" title="Facebook"><i class="fab fa-facebook-f text-2"></i></a></li>
+                    <li class="social-icons-twitter"><a href="http://www.twitter.com/" target="_blank" title="Twitter"><i class="fab fa-twitter text-2"></i></a></li>
+                    <li class="social-icons-linkedin"><a href="http://www.linkedin.com/" target="_blank" title="Linkedin"><i class="fab fa-linkedin-in text-2"></i></a></li>
+                </ul>
             </div>
         </div>
     </div>
-    <div class="footer-copyright footer-copyright-border-grey bg-color-grey">
-        <div class="container py-2">
-            <div class="row py-4">
-                <div class="col mb-4 mb-lg-0">
-                    <p>© Copyright 2022. All Rights Reserved.</p>
+    <div class="footer-copyright bg-color-dark bg-color-scale-overlay bg-color-scale-overlay-1">
+        <div class="bg-color-scale-overlay-wrapper">
+            <div class="container py-2">
+                <div class="row py-4">
+                    <div class="col-lg-1 d-flex align-items-center justify-content-center justify-content-lg-start mb-2 mb-lg-0">
+                        <a href="index.html" class="logo pe-0 pe-lg-3">
+                            <img alt="Porto Website Template" src="img/logo-footer.png" class="opacity-5" height="32">
+                        </a>
+                    </div>
+                    <div class="col-lg-7 d-flex align-items-center justify-content-center justify-content-lg-start mb-4 mb-lg-0">
+                        <p class="text-color-light">© Copyright 2022. All Rights Reserved.</p>
+                    </div>
+                    <div class="col-lg-4 d-flex align-items-center justify-content-center justify-content-lg-end">
+                        <nav id="sub-menu">
+                            <ul>
+                                <li class="border-0"><i class="fas fa-angle-right text-color-light"></i><a href="page-faq.html" class="ms-1 text-decoration-none text-color-light"> FAQ's</a></li>
+                                <li class="border-0"><i class="fas fa-angle-right text-color-light"></i><a href="sitemap.html" class="ms-1 text-decoration-none text-color-light"> Sitemap</a></li>
+                                <li class="border-0"><i class="fas fa-angle-right text-color-light"></i><a href="contact-us.html" class="ms-1 text-decoration-none text-color-light"> Contact Us</a></li>
+                            </ul>
+                        </nav>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 </footer>
-
 <!-- END FOOTER -->

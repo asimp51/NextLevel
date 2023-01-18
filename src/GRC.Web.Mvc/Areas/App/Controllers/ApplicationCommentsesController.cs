@@ -15,6 +15,8 @@ using Abp.IO.Extensions;
 using Abp.Web.Models;
 using Microsoft.AspNetCore.Http;
 using System.IO;
+using GRC.WorkManagement;
+using Abp.Domain.Repositories;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -22,10 +24,12 @@ namespace GRC.Web.Areas.App.Controllers
     public class ApplicationCommentsesController : GRCControllerBase
     {
         private readonly IApplicationCommentsesAppService _applicationCommentsesAppService;
+        private readonly IRepository<ProjectFile> _projectFileRepository;
 
-        public ApplicationCommentsesController(IApplicationCommentsesAppService applicationCommentsesAppService)
+        public ApplicationCommentsesController(IRepository<ProjectFile> projectFileRepository,IApplicationCommentsesAppService applicationCommentsesAppService)
         {
             _applicationCommentsesAppService = applicationCommentsesAppService;
+            _projectFileRepository = projectFileRepository;
         }
 
         [HttpPost]
@@ -59,7 +63,7 @@ namespace GRC.Web.Areas.App.Controllers
                 {
                 MasterRecordId=input.MasterRecordId,
                 ModuleId=input.ModuleId,
-                Bytes= fileBytes,
+              //  Bytes= fileBytes,
                 Comment=input.Comment,
                 ContentType=file.ContentType,
                 FileExtension= Path.GetExtension(file.FileName),
@@ -67,6 +71,25 @@ namespace GRC.Web.Areas.App.Controllers
                 FileSize = file.Length,
                
                 };
+                if(input.ModuleId==(int)GRC.Status.ModuleStatusNames.ChatModuleName.Project)
+                {
+                    ProjectFile Pf = new ProjectFile();
+                    Pf.FileExtension = Path.GetExtension(file.FileName);
+                    Pf.Bytes = fileBytes;
+                    Pf.ContentType = file.ContentType;
+                    Pf.FileName = file.FileName;
+                    Pf.DocumentName = file.FileName;
+                    Pf.FileSize = file.Length;
+                    Pf.RecordId = input.MasterRecordId;
+                    Pf.ActiveFile = true;
+                    Pf.RetentionType = 1;
+                    Pf.ModuleId = (int?)GRC.Status.ModuleStatusNames.ChatModuleName.Project;
+                    if (AbpSession.TenantId != null)
+                    {
+                        Pf.TenantId = (int?)AbpSession.TenantId;
+                    }
+                    await _projectFileRepository.InsertAsync(Pf);
+                }
                
                     await _applicationCommentsesAppService.CreateOrEdit(applicationComments);
 

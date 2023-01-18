@@ -46,7 +46,6 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                 data: { id: $("#Pid").val() },
                 async: false,
                 success: function (data) {
-                    debugger;
                     var chartdata = new google.visualization.DataTable();
                     chartdata.addColumn('string', 'Name');
                     chartdata.addColumn('string', 'Manager');
@@ -221,7 +220,6 @@ var _taskStatusesService = abp.services.app.taskStatuses;
 
         });
         abp.event.on('app.ReloadProjectFileApproverModel', function (data) {
-            debugger;
             $.ajax({
                 method: 'POST',
                 url: abp.appPath + "App/ProjectFiles/RestoreProjectFile",
@@ -261,7 +259,6 @@ var _taskStatusesService = abp.services.app.taskStatuses;
             _uploadFile.open({ id: this.id })
         });
         $(document).on("click", ".retention", function (event) {
-            debugger;
             event.stopImmediatePropagation()
 
             _retentionFile.open({ id: this.id })
@@ -309,7 +306,6 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                 var target = $(e.target).attr("href") // activated tab
 
                 if (target == "#js_pill_border_icon-14") {
-                    debugger;
                     if ($("#Ptype").val() != "3") {
                         $.ajax({
                             type: "POST",
@@ -463,7 +459,6 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                         data: { id: $("#Pid").val(), action: 2 },
                         async: true,
                         success: function (data) {
-                            debugger
 
                             $("#spaceList").html("");
                             $("#spaceList").html(data);
@@ -516,7 +511,6 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                         success: function (data) {
                             _modalManager.setBusy(false);
                             $("#Board").html("")
-                            debugger;
 
 
                             Kdata = JSON.parse(data.result);
@@ -529,7 +523,6 @@ var _taskStatusesService = abp.services.app.taskStatuses;
 
                         },
                     });
-                    debugger;
                     var kanbanWrapper = $('.nk-kanban');
                     var addNewForm = $('.add-new-board');
                     //     addNewInput.toggle();
@@ -591,7 +584,6 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                         dragEl: function (el, source) {
                             //  when an item is dragging
                             //document.addEventListener('mousemove', isDragging);
-                            debugger;
 
                             var str = el.getAttribute('data-userid').split(',');
                             const toNumbers = str.map((i) => Number(i));
@@ -616,7 +608,6 @@ var _taskStatusesService = abp.services.app.taskStatuses;
 
                         dropEl: function (el, target, source, sibling) {
                             // when an item is dropped
-                            debugger;
 
                             var sourceId = $(source).closest("div.kanban-board").attr("data-id"),
                                 targetId = $(target).closest("div.kanban-board").attr("data-id");
@@ -652,7 +643,6 @@ var _taskStatusesService = abp.services.app.taskStatuses;
 
                         dragBoard: function (el, source) {
                             // when a board is dragging
-                            debugger;
                             var str = el.getAttribute('data-userid').split(',');
                             if ($.inArray(abp.session.userId, str) !== -1) {
                                 kanban.drake.cancel(true);
@@ -666,7 +656,6 @@ var _taskStatusesService = abp.services.app.taskStatuses;
 
                     });
 
-                    debugger;
                     var titles = document.getElementsByClassName("kanban-board-header");
                     if (titles.length == 0) {
                         return;
@@ -726,7 +715,6 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                     });
 
                     $(document).on('click', '.editboard', function (e) {
-                        debugger
                         var name = $(this).data("name");
                         if (name != "Completed") {
                             e.preventDefault();
@@ -739,7 +727,6 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                     });
                     // Add new board
                     $(document).on('click', '.add-new-btn', function (e) {
-                        debugger
                         e.preventDefault();
                         _createOrEditBoardModal.open({ projectId: $("#Pid").val() })
 
@@ -775,7 +762,6 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                         const allBoards = kanbanEl.querySelectorAll('.kanban-drag');
                         allBoards.forEach(board => {
                             // Get inner item element
-                            debugger;
                             const dragItem = board.querySelector('.gu-transit');
 
                             // Stop drag on inactive board
@@ -873,7 +859,6 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                 success: function (data) {
                     _modalManager.setBusy(false);
                     $("#Board").html("")
-                    debugger;
 
 
                     Kdata = JSON.parse(data.result);
@@ -886,7 +871,6 @@ var _taskStatusesService = abp.services.app.taskStatuses;
 
                 },
             });
-            debugger;
             var kanbanWrapper = $('.nk-kanban');
             var addNewForm = $('.add-new-board');
             //     addNewInput.toggle();
@@ -948,7 +932,6 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                 dragEl: function (el, source) {
                     //  when an item is dragging
                     //document.addEventListener('mousemove', isDragging);
-                    debugger;
                      
                     var str = el.getAttribute('data-userid').split(',');
                     const toNumbers = str.map((i) => Number(i));
@@ -973,7 +956,6 @@ var _taskStatusesService = abp.services.app.taskStatuses;
 
                 dropEl: function (el, target, source, sibling) {
                     // when an item is dropped
-                    debugger;
 
                     var sourceId = $(source).closest("div.kanban-board").attr("data-id"),
                         targetId = $(target).closest("div.kanban-board").attr("data-id");
@@ -1009,7 +991,6 @@ var _taskStatusesService = abp.services.app.taskStatuses;
 
                 dragBoard: function (el, source) {
                     // when a board is dragging
-                    debugger;
                     var str = el.getAttribute('data-userid').split(',');
                     if ($.inArray(abp.session.userId, str) !== -1) {
                         kanban.drake.cancel(true);
@@ -1022,7 +1003,6 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                 },
 
             });
-            debugger;
             var titles = document.getElementsByClassName("kanban-board-header");
             if (titles.length == 0) {
                 return;
@@ -1083,7 +1063,6 @@ var _taskStatusesService = abp.services.app.taskStatuses;
 
             // Add new board
             $(document).on('click', '.add-new-btn', function (e) {
-                debugger
                 e.preventDefault();
                 _createOrEditBoardModal.open({ projectId: $("#Pid").val() })
 
@@ -1120,7 +1099,6 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                 const allBoards = kanbanEl.querySelectorAll('.kanban-drag');
                 allBoards.forEach(board => {
                     // Get inner item element
-                    debugger;
                     const dragItem = board.querySelector('.gu-transit');
 
                     // Stop drag on inactive board
@@ -1238,7 +1216,6 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                                 data: { id: $("#Pid").val(), action: 2 },
                                 async: false,
                                 success: function (data) {
-                                    debugger
 
                                     var id = $(".workMng").find("a.nav-link.active").attr("href")
                                     if (id != "#js_pill_border_icon-11") {
@@ -1260,7 +1237,6 @@ var _taskStatusesService = abp.services.app.taskStatuses;
 
                                     $('#nestable').nestable({
                                         beforeDragStop: function (l, e, p) {
-                                            debugger;
                                             // l is the main container
                                             // e is the element that was moved
                                             // p is the place where element was moved.
@@ -1328,7 +1304,6 @@ var _taskStatusesService = abp.services.app.taskStatuses;
 
                                     icon: 'fas fa-parking',
                                     action: function () {
-                                        debugger;
                                         workManagementTree.addUnit(node.id.includes("j") ? node.a_attr.id : node.id, 2);
                                     }
 
@@ -1464,7 +1439,6 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                         parentId: parentId,
                         type: type
                     }, function (newOu) {
-                        debugger;
                         if (newOu.type != 4) {
                             instance.create_node(
                                 parentId ? instance.get_node(parentId) : '#',
@@ -1531,7 +1505,6 @@ var _taskStatusesService = abp.services.app.taskStatuses;
 
 
                 getTreeDataFromServer: function (callback) {
-                    debugger;
                     _projectsService.getProjects({ id: $("#Sid").val() }).done(function (result) {
                         if (result.items.length == 1) {
                             treeData = _.map(result.items, function (item) {
@@ -1578,7 +1551,6 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                 },
 
                 init: function () {
-                    debugger
                     workManagementTree.getTreeDataFromServer(function (treeData) {
                         if (treeData.length == 1) {
                             //   workManagementTree.setUnitCount(0);
@@ -1637,7 +1609,6 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                         }
                         else {
                             workManagementTree.setUnitCount(treeData.length);
-                            debugger;
                             workManagementTree.$tree
                                 .on('changed.jstree', function (e, data) {
                                     if (data.selected.length != 1) {
@@ -1712,7 +1683,6 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                                 });
 
                             $('.addPF').click(function () {
-                                debugger;
                                 _createOrEditModal.open({ id: this.id, type: 0 });
                             });
 
@@ -1743,7 +1713,6 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                /////////////////////////////////////////  End side panel  /////////////////////////////////////////////////////////
 
         $(document).on('click', '.tblData', function (e) {
-            debugger;
             e.preventDefault();
             e.stopImmediatePropagation();
           
@@ -1752,7 +1721,6 @@ var _taskStatusesService = abp.services.app.taskStatuses;
 
             },
                 function (updatedOu) {
-                    debugger;
                   //  workManagementTree.refreshUnitCount();
                     workManagementTree.reload();
                     $.ajax({
@@ -2153,7 +2121,6 @@ var KTFileManagerList = function () {
 
     // Init toggle toolbar
     const initToggleToolbar = () => {
-        debugger;
         // Toggle selected action toolbar
         // Select all checkboxes
         var checkboxes = table.querySelectorAll('[type="checkbox"]');

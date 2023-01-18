@@ -9,6 +9,15 @@ namespace GRC.Web.Public.Controllers
         {
             return View();
         }
+
+        public ActionResult OurCOIPolicy()
+        {
+            return View();
+        }
+        public ActionResult OurTeam()
+        {
+            return View();
+        }
     }
 
     public class ContactUsController : GRCControllerBase

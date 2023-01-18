@@ -108,7 +108,8 @@ namespace GRC.Common
                                                 Longitude = o.Longitude,
                                                 CreationTime = o.CreationTime,
                                                 MasterRecordId = o.MasterRecordId,
-                                                Bytes = o.Bytes,
+                                                ModuleId=o.ModuleId,
+                                               // Bytes = o.Bytes,
                                                 ContentType = o.ContentType,
                                             },
                                             UserName = s1 == null || s1.Name == null ? "" : s1.Name.ToString(),
@@ -380,6 +381,7 @@ namespace GRC.Common
                                            MasterRecordId = o.MasterRecordId,
                                            Bytes=o.Bytes,
                                            ContentType=o.ContentType,
+                                           ModuleId=o.ModuleId,
                                           // TimeAgo = TimeAgo(o.CreationTime)
 
                                        },

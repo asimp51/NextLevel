@@ -14,6 +14,8 @@
         @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeaderProject.cshtml", new ModalHeaderViewModel((Model.IsEditMode && Model.Project.Type == 1) ? (L("EditSpace")) : (Model.IsEditMode && Model.Project.Type == 2) ? Model.Project.Name : (Model.IsEditMode && Model.Project.Type == 3) ? Model.Project.Name : (Model.IsEditMode && Model.Project.Type == 4) ? Model.Project.Name : (Model.IsEditMode && Model.Project.Type == 5) ? Model.Project.Name : (!Model.IsEditMode && Model.Project.Type == 1) ? ("") : (!Model.IsEditMode && Model.Project.Type == 2) ? "" : (!Model.IsEditMode && Model.Project.Type == 3) ? "" : (!Model.IsEditMode && Model.Project.Type == 5) ? "" : ""))
 
     }
+                        <input type="hidden" id="IsEdit" name="IsEdit" value="@(Model.IsEditMode==false ? 1 : 0)" />
+
     <div class="modal-body">
         <div id="ProjectInformationsTab">
             @if (Model.Project.Type == (int)GRC.Status.ModuleStatusNames.ProjectType.Space)
@@ -24,7 +26,7 @@
                     <input type="hidden" id="id" name="id" value="@Model.Project.Id" />
                 }
 
-                <input type="hidden" name="type" value="@Model.Project.Type" />
+                <input type="hidden" name="type" id="Project_Type" value="@Model.Project.Type" />
 
                 <div class="form-group">
                     <label for="Project_Name">@L("SpaceName")</label>
@@ -279,6 +281,7 @@
                 <input type="hidden" name="parentId" value="@Model.Project.ParentId" />
                 <input type="hidden" value="@Model.Project.Type" id="Project_Type" name="type">
                 <input class="form-control" id="Project_Name" value="@Model.Project.Name" type="hidden" name="name" />
+                <input class="form-control" id="WorkingDays"  type="hidden" name="WorkingDays[]" />
 
                 @*<div class="form-group">
                         <label for="Project_Name">@(Model.Project.Type==2 ? L("ProjectName") : Model.Project.Type == 3 ? L("FolderName") : Model.Project.Type == 5 ? L("PhaseName") : L("Task"))</label>
@@ -291,204 +294,209 @@
                 }
                 @if (Model.Project.Type == (int)GRC.Status.ModuleStatusNames.ProjectType.Project)
                 {
-        <div id="Pname">
-            <div class="row">
-                <div class="col-md-6 mb-3">
-                    <label for="Project_Startdate">@L("Startdate")*</label>
-                    <input class="form-control m-input date-picker" id="Project_Startdate" type="text" required name="startdate" value="@Model.Project.Startdate" />
-                </div>
-                <div class="col-md-6 mb-3">
-                    <label for="Project_Enddate">@L("Enddate")*</label>
-                    <input class="form-control m-input date-picker" id="Project_Enddate" type="text" name="enddate" required value="@Model.Project.Enddate" />
-                </div>
-            </div>
-           
-            <div class="form-group" id="memberDiv">
-                <div class="text-center">
-                    <div class="text-left fw-400 ">
-                        <div class=" mb-1" style="display: -webkit-box;">
-                            <label for="Project_Color"> @L("Share")</label>
-                            <div class="select-beauty ml-2" data-instance="#example">
-                                <button class="btn btn-default btn-sm btn-icon rounded-circle waves-effect waves-themed"><i class="fas fa-user-friends"></i></button>
-                                <ul class="hide">
-                                    @foreach (var itm in Model.ProjectUserList)
-                                    {
-                                        if (Model.SelectedAssigneesId != null && Model.SelectedAssigneesId.ToList().Contains((long)itm.Id))
-                                        {
-                                            @if (itm.ProfilePictureId != null)
-                                            {
-                                                <li class="active">
-                                                    <a href="#" data-value="@itm.Id" class="btn-m-s selectU" title="@itm.FullName">
-                                                        <img src="/Profile/GetProfilePictureByUser?userId=@itm.Id" title="@itm.FullName" class="profile-image-sm rounded-circle" alt="@itm.FullName">
-                                                        @itm.FullName
-                                                    </a>
-
-                                                </li>
-                                            }
-                                            else
-                                            {
-                                                <li class="active">
-                                                    <a href="#" data-value="@itm.Id" class="btn-m-s selectU" title="@itm.FullName">
-                                                        <span title="@itm.FullName" class="user-avatar xs bg-success" alt="@itm.FullName">@itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)</span>
-                                                        @itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)
-                                                    </a>
-
-                                                </li>
-                                            }
-                                        }
-                                        else
-                                        {
-                                            @if (itm.ProfilePictureId != null)
-                                            {
-                                                <li>
-                                                    <a href="#" data-value="@itm.Id" class="btn-m-s selectU" title="@itm.FullName">
-                                                        <img src="/Profile/GetProfilePictureByUser?userId=@itm.Id" title="@itm.FullName" class="profile-image-sm rounded-circle" alt="@itm.FullName">
-                                                        @itm.FullName
-                                                    </a>
-
-                                                </li>
-                                            }
-                                            else
-                                            {
-                                                <li>
-                                                    <a href="#" data-value="@itm.Id" class="btn-m-s selectU" title="@itm.FullName">
-                                                        <span title="Mike Greenberg" class="user-avatar xs bg-success" alt="@itm.FullName">@itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)</span>
-                                                        @itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)
-                                                    </a>
-
-                                                </li>
-                                            }
-                                        }
-                                    }
-
-
-                                </ul>
-                            </div>
-
-                        </div>
-
-                        <div class="fs-sm d-flex align-items-center" id="userlist">
-                            @foreach (var itm in Model.ProjectUserList)
+                    <div id="Pname">
+                        <div class="form-group">
+                            <h6 class="form-label">@L("Weekdays")</h6>
+                            @if (!Model.IsEditMode)
                             {
-                                if (Model.SelectedAssigneesId != null && Model.SelectedAssigneesId.ToList().Contains((long)itm.Id))
+                                @foreach (var itm in Model.Days)
                                 {
-                                    @if (itm.ProfilePictureId != null)
+                                    <div class="custom-control custom-checkbox custom-control-inline">
+                                        <input type="checkbox" value="@itm.id" class="custom-control-input" id="@itm.name" name="WorkingDays">
+                                        <label class="custom-control-label" for="@itm.name">@itm.name.Substring(0, 3)</label>
+                                    </div>
+
+                                }
+                            }
+                            else
+                            {
+                                @foreach (var itm in Model.Days)
+                                {
+                                    if (Model.WorkingDays != null && Model.WorkingDays.Any(c => c.DayName == itm.name))
                                     {
-                                        <a href="#" id="us@(itm.Id)" class="btn-m-s" title="@itm.FullName">
-                                            <img src="/Profile/GetProfilePictureByUser?userId=@itm.Id" title="@itm.FullName" class="profile-image-sm rounded-circle" alt="@itm.FullName">
-                                        </a>
+                                        <div class="custom-control custom-checkbox custom-control-inline">
+                                            <input type="checkbox" value="@itm.id" class="custom-control-input" checked readonly id="@itm.name" name="WorkingDays">
+                                            <label class="custom-control-label" for="@itm">@itm.name.Substring(0, 3)</label>
+                                        </div>
                                     }
                                     else
                                     {
-                                        <a href="#" id="us@(itm.Id)" class="btn-m-s" title="@itm.FullName">
-                                            <span title="@itm.FullName" class="user-avatar xs bg-success" alt="@itm.FullName">@itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)</span>
-                                        </a>
+                                        <div class="custom-control custom-checkbox custom-control-inline">
+                                            <input type="checkbox" value="@itm.id" class="custom-control-input" readonly id="@itm.name" name="WorkingDays">
+                                            <label class="custom-control-label" for="@itm">@itm.name.Substring(0, 3)</label>
+                                        </div>
                                     }
-                                }
 
+                                }
                             }
 
                         </div>
-                    </div>
-                </div>
 
-            </div>
-
-            <div class="form-group">
-                <h6 class="control-label">@L("Weekdays")</h6>
-                @if (!Model.IsEditMode)
-                {
-                    @foreach (var itm in Model.Days)
-                    {
-                        <div class="custom-control custom-checkbox custom-control-inline">
-                            <input type="checkbox" value="@itm.id" class="custom-control-input" id="@itm.name" name="WorkingDays[]">
-                            <label class="custom-control-label" for="@itm.name">@itm.name.Substring(0, 3)</label>
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label for="Project_Startdate" class="form-label">@L("Startdate")*</label>
+                                <input class="form-control m-input date-picker" id="Project_Startdate" type="text" required name="startdate" value="@(Model.Project.Startdate.Value.ToString("MM'/'dd'/'yyyy"))" />
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="Project_Enddate" class="form-label">@L("Enddate")*</label>
+                                <input class="form-control m-input date-picker" id="Project_Enddate" type="text" name="enddate" required value="@(Model.Project.Enddate.Value.ToString("MM'/'dd'/'yyyy"))" />
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="Project_Color">@L("Duration")</label>
+                                <input id="Project_Duration" class="form-control" type="text" name="duration" readonly value="@(Model.IsEditMode ?(int?)Model.Project.Duration : 1)" />
+                            </div>
                         </div>
 
-                    }
-                }
-                else
-                {
-                    @foreach (var itm in Model.Days)
-                    {
-                        if (Model.WorkingDays != null && Model.WorkingDays.Contains(itm.name))
+                        <div class="form-group" id="memberDiv">
+                            <div class="text-center">
+                                <div class="text-left fw-400 ">
+                                    <div class=" mb-1" style="display: -webkit-box;">
+                                        <label for="Project_Color"> @L("Share")</label>
+                                        <div class="select-beauty ml-2" data-instance="#example">
+                                            <button class="btn btn-default btn-sm btn-icon rounded-circle waves-effect waves-themed"><i class="fas fa-user-friends"></i></button>
+                                            <ul class="hide">
+                                                @foreach (var itm in Model.ProjectUserList)
+                                                {
+                                                    if (Model.SelectedAssigneesId != null && Model.SelectedAssigneesId.ToList().Contains((long)itm.Id))
+                                                    {
+                                                        @if (itm.ProfilePictureId != null)
+                                                        {
+                                                            <li class="active">
+                                                                <a href="#" data-value="@itm.Id" class="btn-m-s selectU" title="@itm.FullName">
+                                                                    <img src="/Profile/GetProfilePictureByUser?userId=@itm.Id" title="@itm.FullName" class="profile-image-sm rounded-circle" alt="@itm.FullName">
+                                                                    @itm.FullName
+                                                                </a>
+
+                                                            </li>
+                                                        }
+                                                        else
+                                                        {
+                                                            <li class="active">
+                                                                <a href="#" data-value="@itm.Id" class="btn-m-s selectU" title="@itm.FullName">
+                                                                    <span title="@itm.FullName" class="user-avatar xs bg-success" alt="@itm.FullName">@itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)</span>
+                                                                    @itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)
+                                                                </a>
+
+                                                            </li>
+                                                        }
+                                                    }
+                                                    else
+                                                    {
+                                                        @if (itm.ProfilePictureId != null)
+                                                        {
+                                                            <li>
+                                                                <a href="#" data-value="@itm.Id" class="btn-m-s selectU" title="@itm.FullName">
+                                                                    <img src="/Profile/GetProfilePictureByUser?userId=@itm.Id" title="@itm.FullName" class="profile-image-sm rounded-circle" alt="@itm.FullName">
+                                                                    @itm.FullName
+                                                                </a>
+
+                                                            </li>
+                                                        }
+                                                        else
+                                                        {
+                                                            <li>
+                                                                <a href="#" data-value="@itm.Id" class="btn-m-s selectU" title="@itm.FullName">
+                                                                    <span title="Mike Greenberg" class="user-avatar xs bg-success" alt="@itm.FullName">@itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)</span>
+                                                                    @itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)
+                                                                </a>
+
+                                                            </li>
+                                                        }
+                                                    }
+                                                }
+
+
+                                            </ul>
+                                        </div>
+
+                                    </div>
+
+                                    <div class="fs-sm d-flex align-items-center" id="userlist">
+                                        @foreach (var itm in Model.ProjectUserList)
+                                        {
+                                            if (Model.SelectedAssigneesId != null && Model.SelectedAssigneesId.ToList().Contains((long)itm.Id))
+                                            {
+                                                @if (itm.ProfilePictureId != null)
+                                                {
+                                                    <a href="#" id="us@(itm.Id)" class="btn-m-s" title="@itm.FullName">
+                                                        <img src="/Profile/GetProfilePictureByUser?userId=@itm.Id" title="@itm.FullName" class="profile-image-sm rounded-circle" alt="@itm.FullName">
+                                                    </a>
+                                                }
+                                                else
+                                                {
+                                                    <a href="#" id="us@(itm.Id)" class="btn-m-s" title="@itm.FullName">
+                                                        <span title="@itm.FullName" class="user-avatar xs bg-success" alt="@itm.FullName">@itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)</span>
+                                                    </a>
+                                                }
+                                            }
+
+                                        }
+
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <input id="Project_Icon" value="fas fa-parking text-success" type="hidden" name="icon" />
+                        <input id="Project_AccessType" value="1" type="hidden" name="accessType" />
+                        @*@if (Model.IsEditMode)
+                            {
+                                @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSave.cshtml")
+
+                            }*@
+                        @if (Model.IsEditMode)
                         {
-                            <div class="custom-control custom-checkbox custom-control-inline">
-                                <input type="checkbox" value="@itm.id" class="custom-control-input" checked readonly id="@itm.name" name="WorkingDays[]">
-                                <label class="custom-control-label" for="@itm">@itm.name.Substring(0, 3)</label>
+                            <ul class="nav nav-pills" role="tablist">
+                                <li class="nav-item">
+                                    <a class="nav-link active" id="comments" data-toggle="tab" href="#js_pill_border_icon-5"><i class="fal fa fa-indent mr-1"></i>@L("Comments")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="commnetscounts"></span></a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" id="subtask" data-toggle="tab" href="#js_pill_border_icon-115"><i class="fal fa fa-indent mr-1"></i>@L("Tasks")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="taskscounts"></span></a>
+                                </li>
+
+                                <li class="nav-item"><a class="nav-link" id="history" data-toggle="tab" href="#js_pill_border_icon-6"><i class="fal fa-history mr-1"></i>@L("History")</a></li>
+                                @*<li class="nav-item">
+                                        <a class="nav-link" data-toggle="tab" id="KR" href="#js_pill_border_icon-4"><i class="fal fa-th-list mr-1"></i>@L("Files")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="taskscounts"></span></a>
+                                    </li>*@
+                            </ul>
+                            <div class="tab-content py-3">
+                                <div class="tab-pane fade" id="js_pill_border_icon-4" role="tabpanel">
+                                    <div id="fileManagement">
+                                        @*@await Component.InvokeAsync(typeof(KeyResultsViewComponent), new { MasterRecordId = @MasterRecordId })*@
+
+                                    </div>
+
+                                </div>
+                                <div class="tab-pane fade" id="js_pill_border_icon-115" role="tabpanel">
+
+                                </div>
+                                <div class="tab-pane fade active show" id="js_pill_border_icon-5" role="tabpanel">
+                                    <div id="panel-2" class="panel panel-sortable" data-panel-fullscreen="false" role="widget">
+
+                                        <div class="panel-container show" role="content" id="chatpanel">
+
+                                            @await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = Model.Project.Id, ModuleId = GRC.Status.ModuleStatusNames.ChatModuleName.Project })
+
+
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="tab-pane fade" id="js_pill_border_icon-6" role="tabpanel">
+                                    <table id="EntityChangeHistory" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 table-responsive-sm table-responsive-ms table-responsive-lg table-responsive-xl">
+                                        <thead>
+                                            <tr>
+                                                <th></th>
+                                                <th>@L("Action")</th>
+                                                <th>@L("UserName")</th>
+                                                <th>@L("Time")</th>
+                                            </tr>
+                                        </thead>
+                                    </table>
+                                </div>
                             </div>
                         }
-                        else
-                        {
-                            <div class="custom-control custom-checkbox custom-control-inline">
-                                <input type="checkbox" value="@itm.id" class="custom-control-input" readonly id="@itm.name" name="WorkingDays[]">
-                                <label class="custom-control-label" for="@itm">@itm.name.Substring(0, 3)</label>
-                            </div>
-                        }
-
-                    }
-                }
-
-            </div>
-            <input id="Project_Icon" value="fas fa-parking text-success" type="hidden" name="icon" />
-            <input id="Project_AccessType" value="1" type="hidden" name="accessType" />
-            @*@if (Model.IsEditMode)
-            {
-                @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSave.cshtml")
-
-            }*@
-            @if (Model.IsEditMode)
-            {
-                <ul class="nav nav-pills" role="tablist">
-                    <li class="nav-item">
-                        <a class="nav-link active" id="comments" data-toggle="tab" href="#js_pill_border_icon-5"><i class="fal fa fa-indent mr-1"></i>@L("Comments")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="commnetscounts"></span></a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" id="subtask" data-toggle="tab" href="#js_pill_border_icon-115"><i class="fal fa fa-indent mr-1"></i>@L("Tasks")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="taskscounts"></span></a>
-                    </li>
-
-                    <li class="nav-item"><a class="nav-link" id="history" data-toggle="tab" href="#js_pill_border_icon-6"><i class="fal fa-history mr-1"></i>@L("History")</a></li>
-                    @*<li class="nav-item">
-                    <a class="nav-link" data-toggle="tab" id="KR" href="#js_pill_border_icon-4"><i class="fal fa-th-list mr-1"></i>@L("Files")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="taskscounts"></span></a>
-                </li>*@
-                </ul>
-                <div class="tab-content py-3">
-                    <div class="tab-pane fade" id="js_pill_border_icon-4" role="tabpanel">
-                        <div id="fileManagement">
-                            @*@await Component.InvokeAsync(typeof(KeyResultsViewComponent), new { MasterRecordId = @MasterRecordId })*@
-
-                        </div>
-
                     </div>
-                    <div class="tab-pane fade" id="js_pill_border_icon-115" role="tabpanel">
-
-                    </div>
-                    <div class="tab-pane fade active show" id="js_pill_border_icon-5" role="tabpanel">
-                        <div id="panel-2" class="panel panel-sortable" data-panel-fullscreen="false" role="widget">
-
-                            <div class="panel-container show" role="content" id="chatpanel">
-
-                                @await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = Model.Project.Id, ModuleId = GRC.Status.ModuleStatusNames.ChatModuleName.Project })
-
-
-                            </div>
-                        </div>
-                    </div>
-                    <div class="tab-pane fade" id="js_pill_border_icon-6" role="tabpanel">
-                        <table id="EntityChangeHistory" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 table-responsive-sm table-responsive-ms table-responsive-lg table-responsive-xl">
-                            <thead>
-                                <tr>
-                                    <th></th>
-                                    <th>@L("Action")</th>
-                                    <th>@L("UserName")</th>
-                                    <th>@L("Time")</th>
-                                </tr>
-                            </thead>
-                        </table>
-                    </div>
-                </div>
-            }
-        </div>
                 }
                 else if (Model.Project.Type == (int)GRC.Status.ModuleStatusNames.ProjectType.SubPhase)
                 {
@@ -498,10 +506,10 @@
                         <input id="Project_Icon" value="fas fa-caret-square-right text-danger" type="hidden" name="icon" />
                         <input id="Project_AccessType" value="1" type="hidden" name="accessType" />
                         @*@if (Model.IsEditMode)
-                        {
-                            @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSave.cshtml")
+                            {
+                                @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSave.cshtml")
 
-                        }*@
+                            }*@
                         @if (Model.IsEditMode)
                         {
                             <ul class="nav nav-pills" role="tablist">
@@ -559,14 +567,33 @@
                 else if (Model.Project.Type == (int)GRC.Status.ModuleStatusNames.ProjectType.Task)
                 {
         <div id="Pname">
+
+            @foreach (var itm in Model.Days)
+            {
+                if (Model.WorkingDays != null && Model.WorkingDays.Any(c => c.DayName == itm.name))
+                {
+                    <div class="custom-control custom-checkbox custom-control-inline" style="display:none">
+                        <input type="checkbox" value="@itm.id" class="custom-control-input" checked readonly id="@itm.name" name="WorkingDays">
+                        <label class="custom-control-label" for="@itm">@itm.name.Substring(0, 3)</label>
+                    </div>
+                }
+                else
+                {
+                    <div class="custom-control custom-checkbox custom-control-inline" style="display:none">
+                        <input type="checkbox" value="@itm.id" class="custom-control-input" readonly id="@itm.name" name="WorkingDays">
+                        <label class="custom-control-label" for="@itm">@itm.name.Substring(0, 3)</label>
+                    </div>
+                }
+
+            }
             <div class="row">
                 <div class="col-md-6 mb-3">
                     <label for="Project_Startdate">@L("Startdate")*</label>
-                    <input class="form-control m-input date-picker" id="Project_Startdate" type="text" required name="startdate" value="@Model.Project.Startdate" />
+                    <input class="form-control m-input date-picker" id="Project_Startdate" type="text" required name="startdate" value="@(Model.Project.Startdate.Value.ToString("MM'/'dd'/'yyyy"))" />
                 </div>
                 <div class="col-md-6 mb-3">
                     <label for="Project_Enddate">@L("Enddate")*</label>
-                    <input class="form-control m-input date-picker" id="Project_Enddate" type="text" name="enddate" required value="@Model.Project.Enddate" />
+                    <input class="form-control m-input date-picker" id="Project_Enddate" type="text" name="enddate" required value="@(Model.Project.Enddate.Value.ToString("MM'/'dd'/'yyyy"))" />
                 </div>
             </div>
             <div class="row mb-3">
@@ -682,10 +709,10 @@
             <input id="Project_AccessType" value="1" type="hidden" name="accessType" />
 
             @*@if (Model.IsEditMode)
-            {
-                @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSave.cshtml")
+        {
+            @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSave.cshtml")
 
-            }*@
+        }*@
             @if (Model.IsEditMode)
             {
                 <ul class="nav nav-pills" role="tablist">
@@ -855,10 +882,10 @@
 
                     </div>
                     @*@if (Model.IsEditMode)
-                    {
-                        @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSave.cshtml")
+                        {
+                            @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSave.cshtml")
 
-                    }*@
+                        }*@
                     @if (Model.IsEditMode)
                     {
                         <ul class="nav nav-pills" role="tablist">
