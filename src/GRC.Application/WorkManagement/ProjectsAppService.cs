@@ -790,7 +790,7 @@ namespace GRC.WorkManagement
 				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
 			};
 				var Project = ObjectMapper.Map<List<ProjectDto>>(await _storeProcedureRepository.GetStoreProcedureService("GetProjectParents", parameters1));
-
+			if(Project.Count!=0)
 				WeekDay = ObjectMapper.Map<WeekdayDto[]>(await _weekdayRepository.GetAll().Where(e => e.ProjectId == Project.FirstOrDefault().Id).ToArrayAsync());
 			
 			return WeekDay;

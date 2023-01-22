@@ -20,6 +20,7 @@ using System.IO;
 using Microsoft.AspNetCore.Http;
 using System.IO.Compression;
 using System.Text;
+using GRC.LookUps.Dtos;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -69,8 +70,9 @@ namespace GRC.Web.Areas.App.Controllers
 			public async Task<PartialViewResult> CreateOrEditModal(int? id,int? type,int? ParentId)
 			{
 				GetProjectForEditOutput getProjectForEditOutput;
-			
-				if (id.HasValue)
+                WeekdayDto[] WeekDays = null;
+
+                if (id.HasValue)
 				{
 					getProjectForEditOutput = await _projectsAppService.GetProjectForEdit(new EntityDto { Id = (int)id });
                 //if (getProjectForEditOutput.Project.ParentId != null)
@@ -81,7 +83,7 @@ namespace GRC.Web.Areas.App.Controllers
             }
 				else
 				{
-                var WeekDays = await _projectsAppService.GetWeekDays(ParentId);
+                 WeekDays = await _projectsAppService.GetWeekDays(ParentId);
 
                 getProjectForEditOutput = new GetProjectForEditOutput
 					{
@@ -393,10 +395,10 @@ namespace GRC.Web.Areas.App.Controllers
             var ProjectUserList = await _projectsAppService.GetProjectUsers(id); //await _projectsAppService.UserListWithDepartment();
            
             var getProjectForViewDto = await _projectsAppService.GetProjectChilds(id, 1);
-            var data = getProjectForViewDto.Where(c => c.Project.Type == 3).ToList();
+           // var data = getProjectForViewDto.Where(c => c.Project.Type == 3 || c.ProjectFiles.Count!=0).ToList();
 
 
-            return PartialView("_FileExplorer", data);
+            return PartialView("_FileExplorer", getProjectForViewDto);
         }
 
         public async Task<JsonResult> ViewProjectTree(int? Id)

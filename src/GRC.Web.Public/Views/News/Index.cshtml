@@ -1,0 +1,240 @@
+﻿
+@using System.Threading.Tasks
+@using GRC.Web.Public.Startup
+@{
+    ViewBag.CurrentPageName = FrontEndPageNames.Home;
+    ViewData["Title"] = "News & Media";
+
+}
+
+<div role="main" class="main">
+
+    <section class="page-header page-header-modern page-header-background page-header-background-md parallax  overlay-color-light overlay-show overlay-op-5 mt-0" data-plugin-parallax="" data-plugin-options="{'speed': 1.2}" data-image-src="/porto/img/landing/QMS23.jpg" style="position: relative; overflow: hidden;">
+        <div class="parallax-background" style="background-image: url('/porto/img/landing/QMS23.jpg'); background-size: cover; position: absolute; top: 0px; left: 0px; width: 100%; height: 180%; transform: translate3d(0px, -50.3125px, 0px); background-position-x: 50%; ">
+            <div class="container">
+                <div class="row">
+                    <div class="col-md-8 order-2 order-md-1 align-self-center p-static" style="margin-top: 6em;">
+                        <h1>Contact Us <strong>Advanced</strong></h1>
+                        <span class="sub-title">Get in touch with us</span>
+                    </div>
+                    <div class="col-md-4 order-1 order-md-2 align-self-center">
+                        <section class="call-to-action  button-centered" style="margin-top: 6em;">
+                            <div class="col-12">
+                                <div class="call-to-action-content">
+                                    <h3 class="line-height-3">Already  <strong>know</strong> what you are <strong>looking for ?</strong></h3>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="call-to-action-btn">
+                                    <a href="http://themeforest.net/item/porto-responsive-html5-template/4106987" target="_blank" class="btn btn-modern text-2 btn-primary">Contact Us</a>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <div class="container py-2">
+
+        <ul class="nav nav-pills sort-source sort-source-style-3 justify-content-center" data-sort-id="portfolio" data-option-key="filter" data-plugin-options="{'layoutMode': 'masonry', 'filter': '*'}">
+            <li class="nav-item active" data-option-value="*"><a class="nav-link text-2-5 text-uppercase active" href="#">Show All</a></li>
+            <li class="nav-item" data-option-value=".websites"><a class="nav-link text-2-5 text-uppercase" href="#">Websites</a></li>
+            <li class="nav-item" data-option-value=".logos"><a class="nav-link text-2-5 text-uppercase" href="#">Logos</a></li>
+            <li class="nav-item" data-option-value=".brands"><a class="nav-link text-2-5 text-uppercase" href="#">Brands</a></li>
+            <li class="nav-item" data-option-value=".medias"><a class="nav-link text-2-5 text-uppercase" href="#">Medias</a></li>
+        </ul>
+
+        <div class="sort-destination-loader mt-4 pt-2 sort-destination-loader-loaded">
+            <div class="row portfolio-list sort-destination" data-sort-id="portfolio" data-filter="*" style="position: relative; height: 1314.03px;">
+
+                <div class="col-md-6 col-lg-4 isotope-item brands" style="position: absolute; left: 0px; top: 0px;">
+                    <div class="portfolio-item">
+                        <a href="portfolio-single-wide-slider.html">
+                            <span class="thumb-info thumb-info-centered-info thumb-info-no-borders border-radius-0">
+                                <span class="thumb-info-wrapper border-radius-0">
+                                    <img src="img/projects/project-masonry.jpg" class="img-fluid border-radius-0" alt="">
+                                    <span class="thumb-info-title">
+                                        <span class="thumb-info-inner">Presentation</span>
+                                        <span class="thumb-info-type">Brand</span>
+                                    </span>
+                                    <span class="thumb-info-action">
+                                        <span class="thumb-info-action-icon bg-dark opacity-8"><i class="fas fa-plus"></i></span>
+                                    </span>
+                                </span>
+                            </span>
+                        </a>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4 isotope-item medias" style="position: absolute; left: 380px; top: 0px;">
+                    <div class="portfolio-item">
+                        <a href="portfolio-single-wide-slider.html">
+                            <span class="thumb-info thumb-info-centered-info thumb-info-no-borders border-radius-0">
+                                <span class="thumb-info-wrapper border-radius-0">
+                                    <span class="owl-carousel owl-theme dots-inside m-0 owl-loaded owl-drag owl-carousel-init" data-plugin-options="{'items': 1, 'margin': 20, 'animateOut': 'fadeOut', 'autoplay': true, 'autoplayTimeout': 3000}" style="height: auto;"><div class="owl-stage-outer"><div class="owl-stage" style="transform: translate3d(-752px, 0px, 0px); transition: all 0s ease 0s; width: 2256px;"><div class="owl-item cloned" style="width: 356px; margin-right: 20px;"><span><img src="img/projects/project-masonry-1.jpg" class="img-fluid border-radius-0" alt=""></span></div><div class="owl-item cloned" style="width: 356px; margin-right: 20px;"><span><img src="img/projects/project-masonry-1-2.jpg" class="img-fluid border-radius-0" alt=""></span></div><div class="owl-item active" style="width: 356px; margin-right: 20px;"><span><img src="img/projects/project-masonry-1.jpg" class="img-fluid border-radius-0" alt=""></span></div><div class="owl-item" style="width: 356px; margin-right: 20px;"><span><img src="img/projects/project-masonry-1-2.jpg" class="img-fluid border-radius-0" alt=""></span></div><div class="owl-item cloned" style="width: 356px; margin-right: 20px;"><span><img src="img/projects/project-masonry-1.jpg" class="img-fluid border-radius-0" alt=""></span></div><div class="owl-item cloned" style="width: 356px; margin-right: 20px;"><span><img src="img/projects/project-masonry-1-2.jpg" class="img-fluid border-radius-0" alt=""></span></div></div></div><div class="owl-nav disabled"><button type="button" role="presentation" class="owl-prev"></button><button type="button" role="presentation" class="owl-next"></button></div><div class="owl-dots"><button role="button" class="owl-dot active"><span></span></button><button role="button" class="owl-dot"><span></span></button></div></span>
+                                    <span class="thumb-info-title">
+                                        <span class="thumb-info-inner">Porto Watch</span>
+                                        <span class="thumb-info-type">Media</span>
+                                    </span>
+                                    <span class="thumb-info-action">
+                                        <span class="thumb-info-action-icon bg-dark opacity-8"><i class="fas fa-plus"></i></span>
+                                    </span>
+                                </span>
+                            </span>
+                        </a>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4 isotope-item logos" style="position: absolute; left: 760px; top: 0px;">
+                    <div class="portfolio-item">
+                        <a href="portfolio-single-wide-slider.html">
+                            <span class="thumb-info thumb-info-centered-info thumb-info-no-borders border-radius-0">
+                                <span class="thumb-info-wrapper border-radius-0">
+                                    <img src="img/projects/project-masonry-2.jpg" class="img-fluid border-radius-0" alt="">
+                                    <span class="thumb-info-title">
+                                        <span class="thumb-info-inner">Identity</span>
+                                        <span class="thumb-info-type">Logo</span>
+                                    </span>
+                                    <span class="thumb-info-action">
+                                        <span class="thumb-info-action-icon bg-dark opacity-8"><i class="fas fa-plus"></i></span>
+                                    </span>
+                                </span>
+                            </span>
+                        </a>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4 isotope-item websites" style="position: absolute; left: 0px; top: 278.406px;">
+                    <div class="portfolio-item">
+                        <a href="portfolio-single-wide-slider.html">
+                            <span class="thumb-info thumb-info-centered-info thumb-info-no-borders border-radius-0">
+                                <span class="thumb-info-wrapper border-radius-0">
+                                    <img src="img/projects/project-masonry-29.jpg" class="img-fluid border-radius-0" alt="">
+                                    <span class="thumb-info-title">
+                                        <span class="thumb-info-inner">Porto Screens</span>
+                                        <span class="thumb-info-type">Website</span>
+                                    </span>
+                                    <span class="thumb-info-action">
+                                        <span class="thumb-info-action-icon bg-dark opacity-8"><i class="fas fa-plus"></i></span>
+                                    </span>
+                                </span>
+                            </span>
+                        </a>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4 isotope-item logos" style="position: absolute; left: 380px; top: 316.828px;">
+                    <div class="portfolio-item">
+                        <a href="portfolio-single-wide-slider.html">
+                            <span class="thumb-info thumb-info-centered-info thumb-info-no-borders border-radius-0">
+                                <span class="thumb-info-wrapper border-radius-0">
+                                    <img src="img/projects/project-masonry-5.jpg" class="img-fluid border-radius-0" alt="">
+                                    <span class="thumb-info-title">
+                                        <span class="thumb-info-inner">Three Bottles</span>
+                                        <span class="thumb-info-type">Logo</span>
+                                    </span>
+                                    <span class="thumb-info-action">
+                                        <span class="thumb-info-action-icon bg-dark opacity-8"><i class="fas fa-plus"></i></span>
+                                    </span>
+                                </span>
+                            </span>
+                        </a>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4 isotope-item brands" style="position: absolute; left: 760px; top: 503.406px;">
+                    <div class="portfolio-item">
+                        <a href="portfolio-single-wide-slider.html">
+                            <span class="thumb-info thumb-info-centered-info thumb-info-no-borders border-radius-0">
+                                <span class="thumb-info-wrapper border-radius-0">
+                                    <img src="img/projects/project-masonry-6.jpg" class="img-fluid border-radius-0" alt="">
+                                    <span class="thumb-info-title">
+                                        <span class="thumb-info-inner">Company T-Shirt</span>
+                                        <span class="thumb-info-type">Brand</span>
+                                    </span>
+                                    <span class="thumb-info-action">
+                                        <span class="thumb-info-action-icon bg-dark opacity-8"><i class="fas fa-plus"></i></span>
+                                    </span>
+                                </span>
+                            </span>
+                        </a>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4 isotope-item websites" style="position: absolute; left: 380px; top: 615.969px;">
+                    <div class="portfolio-item">
+                        <a href="portfolio-single-wide-slider.html">
+                            <span class="thumb-info thumb-info-centered-info thumb-info-no-borders border-radius-0">
+                                <span class="thumb-info-wrapper border-radius-0">
+                                    <img src="img/projects/project-masonry-7.jpg" class="img-fluid border-radius-0" alt="">
+                                    <span class="thumb-info-title">
+                                        <span class="thumb-info-inner">Mobile Mockup</span>
+                                        <span class="thumb-info-type">Website</span>
+                                    </span>
+                                    <span class="thumb-info-action">
+                                        <span class="thumb-info-action-icon bg-dark opacity-8"><i class="fas fa-plus"></i></span>
+                                    </span>
+                                </span>
+                            </span>
+                        </a>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4 isotope-item medias" style="position: absolute; left: 0px; top: 628.875px;">
+                    <div class="portfolio-item">
+                        <a href="portfolio-single-wide-slider.html">
+                            <span class="thumb-info thumb-info-centered-info thumb-info-no-borders border-radius-0">
+                                <span class="thumb-info-wrapper border-radius-0">
+                                    <img src="img/projects/project-masonry-24.jpg" class="img-fluid border-radius-0" alt="">
+                                    <span class="thumb-info-title">
+                                        <span class="thumb-info-inner">Porto Label</span>
+                                        <span class="thumb-info-type">Media</span>
+                                    </span>
+                                    <span class="thumb-info-action">
+                                        <span class="thumb-info-action-icon bg-dark opacity-8"><i class="fas fa-plus"></i></span>
+                                    </span>
+                                </span>
+                            </span>
+                        </a>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4 isotope-item logos" style="position: absolute; left: 760px; top: 824.625px;">
+                    <div class="portfolio-item">
+                        <a href="portfolio-single-wide-slider.html">
+                            <span class="thumb-info thumb-info-centered-info thumb-info-no-borders border-radius-0">
+                                <span class="thumb-info-wrapper border-radius-0">
+                                    <img src="img/projects/project-masonry-25.jpg" class="img-fluid border-radius-0" alt="">
+                                    <span class="thumb-info-title">
+                                        <span class="thumb-info-inner">Business Folders</span>
+                                        <span class="thumb-info-type">Logo</span>
+                                    </span>
+                                    <span class="thumb-info-action">
+                                        <span class="thumb-info-action-icon bg-dark opacity-8"><i class="fas fa-plus"></i></span>
+                                    </span>
+                                </span>
+                            </span>
+                        </a>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4 isotope-item websites" style="position: absolute; left: 0px; top: 1002.78px;">
+                    <div class="portfolio-item">
+                        <a href="portfolio-single-wide-slider.html">
+                            <span class="thumb-info thumb-info-centered-info thumb-info-no-borders border-radius-0">
+                                <span class="thumb-info-wrapper border-radius-0">
+                                    <img src="img/projects/project-masonry-26.jpg" class="img-fluid border-radius-0" alt="">
+                                    <span class="thumb-info-title">
+                                        <span class="thumb-info-inner">Tablet Screen</span>
+                                        <span class="thumb-info-type">Website</span>
+                                    </span>
+                                    <span class="thumb-info-action">
+                                        <span class="thumb-info-action-icon bg-dark opacity-8"><i class="fas fa-plus"></i></span>
+                                    </span>
+                                </span>
+                            </span>
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+            <div class="bounce-loader"><div class="bounce1"></div><div class="bounce2"></div><div class="bounce3"></div></div>
+        </div>
+
+    </div>
+
+</div>

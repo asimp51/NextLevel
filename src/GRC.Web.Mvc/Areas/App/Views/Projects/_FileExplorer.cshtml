@@ -184,7 +184,8 @@
                                         {
                                             @foreach (var itm in Model)
                                             {
-
+                                                if (itm.Project.Type == (int)GRC.Status.ModuleStatusNames.ProjectType.Folder)
+                                                {
                                                 <div class="nk-file-item nk-file">
                                                     <div class="nk-file-info">
                                                         <div class="nk-file-title">
@@ -271,6 +272,7 @@
                                                         </div>
                                                     </div>
                                                 </div>
+                                                }
                                             }
 
                                             @foreach (var itm1 in Model.FirstOrDefault().ProjectFiles)
@@ -505,6 +507,8 @@
                                             {
                                                 @foreach (var itm in Model)
                                                 {
+                                                    if (itm.Project.Type == (int)GRC.Status.ModuleStatusNames.ProjectType.Folder)
+                                                    {
                                                     <div class="nk-file-item nk-file">
                                                         <div class="nk-file-info">
                                                             <div class="nk-file-title">
@@ -532,7 +536,7 @@
                                                                 </div>
                                                             </div>
                                                             <ul class="nk-file-desc">
-                                                                <li class="date">@(itm.Project.LastModificationTime==null ? itm.Project.CreationTime.ToString("dd MMM") : itm.Project.LastModificationTime.Value.ToString("dd MMM"))</li>
+                                                                <li class="date">@(itm.Project.LastModificationTime == null ? itm.Project.CreationTime.ToString("dd MMM") : itm.Project.LastModificationTime.Value.ToString("dd MMM"))</li>
                                                                 @*<li class="size">4.5 MB</li>*@
                                                                 <li class="members">@itm.Assignees.Count Members</li>
                                                             </ul>
@@ -589,8 +593,9 @@
                                                             </div>
                                                         </div>
                                                     </div>
+                                                        }
+                                                    }
                                                 }
-                                            }
                                             else
                                             {
                                                 <div class="nk-file-item">
@@ -789,6 +794,8 @@
                                         {
                                             @foreach (var itm in Model)
                                             {
+                                                if (itm.Project.Type == (int)GRC.Status.ModuleStatusNames.ProjectType.Folder)
+                                                {
                                                 <tr>
                                                     <!--begin::Checkbox-->
                                                     <td>
@@ -1043,7 +1050,7 @@
                                                     </td>
                                                     <!--end::Actions-->
                                                 </tr>
-
+                                                }
                                             }
 
                                         @foreach (var itm1 in Model.FirstOrDefault().ProjectFiles)

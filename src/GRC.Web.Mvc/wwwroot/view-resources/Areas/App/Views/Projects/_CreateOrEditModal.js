@@ -19,6 +19,8 @@
             var modal = _modalManager.getModal();
             var modalId = _modalManager.getModalId();
             debugger;
+            var date = new Date();
+            var today = new Date(date.getFullYear(), date.getMonth(), date.getDate());
 
             if ($("#IsEdit").val() == "0") {
                 var WorkingDays = [];
@@ -39,6 +41,7 @@
                 modal.find('#Project_Startdate').datepicker({
                     daysOfWeekDisabled: removeCommon,
                     language: abp.localization.currentLanguage.name,
+                    format: "dd/mm/yyyy",
                     //disabledDates: [
                     //    moment("12/25/2013"),
                     //    new Date(2013, 11 - 1, 21),
@@ -48,7 +51,8 @@
                 modal.find('#Project_Enddate').datepicker({
                     daysOfWeekDisabled: removeCommon,
                     language: abp.localization.currentLanguage.name,
-                    useCurrent: false, //Important! See issue #1075
+                    format: "dd/mm/yyyy",
+                    startDate: today //Important! See issue #1075
                     //disabledDates: [
                     //    moment("12/25/2013"),
                     //    new Date(2013, 11 - 1, 21),
@@ -84,7 +88,8 @@
                 modal.find('#Project_Startdate').datepicker({
                     daysOfWeekDisabled: removeCommon,
                     language: abp.localization.currentLanguage.name,
-                    //disabledDates: [
+                    format: "dd/mm/yyyy",
+ //disabledDates: [
                     //    moment("12/25/2013"),
                     //    new Date(2013, 11 - 1, 21),
                     //    "11/22/2013 00:53"
@@ -93,8 +98,8 @@
                 modal.find('#Project_Enddate').datepicker({
                     daysOfWeekDisabled: removeCommon,
                     language: abp.localization.currentLanguage.name,
-                    useCurrent: false, //Important! See issue #1075
-                    //disabledDates: [
+                    format: "dd/mm/yyyy",
+                    startDate: today                    //disabledDates: [
                     //    moment("12/25/2013"),
                     //    new Date(2013, 11 - 1, 21),
                     //    "11/22/2013 00:53"
@@ -113,7 +118,8 @@
                
                 modal.find('#Project_Startdate').datepicker({
                     language: abp.localization.currentLanguage.name,
-                    //disabledDates: [
+                    format: "dd/mm/yyyy",
+  //disabledDates: [
                     //    moment("12/25/2013"),
                     //    new Date(2013, 11 - 1, 21),
                     //    "11/22/2013 00:53"
@@ -121,8 +127,8 @@
                 });
                 modal.find('#Project_Enddate').datepicker({
                     language: abp.localization.currentLanguage.name,
-                    useCurrent: false, //Important! See issue #1075
-                    //disabledDates: [
+                    format: "dd/mm/yyyy",
+                    startDate: today                    //disabledDates: [
                     //    moment("12/25/2013"),
                     //    new Date(2013, 11 - 1, 21),
                     //    "11/22/2013 00:53"
@@ -552,7 +558,8 @@
                 modal.find('#Project_Startdate').datepicker({
                     daysOfWeekDisabled: removeCommon,
                     language: abp.localization.currentLanguage.name,
-                    //disabledDates: [
+                    format: "dd/mm/yyyy",
+  //disabledDates: [
                     //    moment("12/25/2013"),
                     //    new Date(2013, 11 - 1, 21),
                     //    "11/22/2013 00:53"
@@ -561,9 +568,9 @@
                 modal.find('#Project_Enddate').datepicker({
                     daysOfWeekDisabled: removeCommon,
                     language: abp.localization.currentLanguage.name,
-                    useCurrent: false, //Important! See issue #1075
-                    //disabledDates: [
-                    //    moment("12/25/2013"),
+                    startDate:today   ,               //disabledDates: [
+                    format: "dd/mm/yyyy",
+  //    moment("12/25/2013"),
                     //    new Date(2013, 11 - 1, 21),
                     //    "11/22/2013 00:53"
                     //]
@@ -586,11 +593,46 @@
                     $("#memberDiv").hide();
 
             });
-            $(document).on("focusout", '#ProjectName', function (e) {
+            $(document).on("focusout", '#ProjectName,#Project_Description,#Project_Startdate,#Project_Enddate', function (e) {
                 e.stopImmediatePropagation();
+                debugger
+                if ($("#IsEdit").val() == "0") {
+                    $("#Project_Name").val($("#ProjectName").val());
 
-                $("#Project_Name").val($("#ProjectName").val());
+                    if (!_$projectInformationForm.valid()) {
+                        return;
+                    }
+                    if ($('#ProjectName').val() == '') {
+                        abp.message.error(app.localize('{0}IsRequired', app.localize('Name')));
+                        return;
+                    }
+                    debugger;
+                    var project = _$projectInformationForm.serializeFormToObject();
+                    var WorkingDays = [];
+                    var array = $.map(beauty.selected, function (value, index) {
+                        return [index];
+                    });
+                    $('input:checkbox[name="WorkingDays"]:checked').each(function () {
 
+                        WorkingDays.push(this.value);
+
+                    });
+                    project.AssigneesId = array;
+                    project.WorkingDays = WorkingDays;
+
+                    _modalManager.setBusy(true);
+                    _projectsService.createOrEdit(
+                        project
+                    ).done(function (result) {
+                        abp.notify.success(app.localize('SavedSuccessfully'));
+                        _modalManager.setResult(result);
+
+                        _modalManager.close();
+                        abp.event.trigger('app.createOrEditProjectModalSaved');
+                    }).always(function () {
+                        _modalManager.setBusy(false);
+                    });
+                }
             });
             $(document).on("change", 'input:radio[name="type"]', function (e) {
                 e.stopImmediatePropagation();
@@ -764,10 +806,17 @@
             }
             debugger;
             var project = _$projectInformationForm.serializeFormToObject();
+            var WorkingDays = [];
             var array = $.map(beauty.selected, function (value, index) {
                   return [index];
             });
+            $('input:checkbox[name="WorkingDays"]:checked').each(function () {
+
+                WorkingDays.push(this.value);
+
+            });
             project.AssigneesId = array;
+            project.WorkingDays = WorkingDays;
 
 			 _modalManager.setBusy(true);
 			 _projectsService.createOrEdit(

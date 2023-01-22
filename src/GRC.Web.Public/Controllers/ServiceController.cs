@@ -14,6 +14,20 @@ namespace GRC.Web.Public.Controllers
             return View();
         }
 
+        public IActionResult ManagementSystemCertification()
+        {
+            return View();
+        }
+    }
+
+
+    public class ManagementSystemCertificationController : GRCControllerBase
+    {
+        public ActionResult Index()
+        {
+            return View();
+        }
+
         public IActionResult ISO9001()
         {
             return View();

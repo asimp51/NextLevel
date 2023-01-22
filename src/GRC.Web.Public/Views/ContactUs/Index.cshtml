@@ -1,42 +1,56 @@
-﻿
+﻿@using GRC.Web.Public.Startup
+
 @{
+    ViewBag.CurrentPageName = FrontEndPageNames.Home;
+
     ViewData["Title"] = "Contact Us";
 }
 
-<div role="main" class="main">
 
-    <section class="page-header page-header-modern page-header-background page-header-background-md parallax overlay overlay-color-dark overlay-show overlay-op-5 mt-0" data-plugin-parallax="" data-plugin-options="{'speed': 1.2}" data-image-src="img/page-header/page-header-parallax.jpg" style="position: relative; overflow: hidden;">
-        <div class="parallax-background" style="background-image: url(&quot;img/page-header/page-header-parallax.jpg&quot;); background-size: cover; position: absolute; top: 0px; left: 0px; width: 100%; height: 180%; transform: translate3d(0px, -50.3125px, 0px); background-position-x: 50%;"></div>
-        <div class="container">
-            <div class="row">
-                <div class="col-md-8 order-2 order-md-1 align-self-center p-static">
-                    <h1>Contact Us <strong>Advanced</strong></h1>
-                    <span class="sub-title">Get in touch with us</span>
-                </div>
-                <div class="col-md-4 order-1 order-md-2 align-self-center">
-                    <ul class="breadcrumb breadcrumb-light d-block text-md-right">
-                        <li><a href="#">Home</a></li>
-                        <li class="active">Pages</li>
-                    </ul>
+<div role="main" class="main">
+    <section class="page-header page-header-modern page-header-background page-header-background-md parallax  overlay-color-light overlay-show overlay-op-5 mt-0" data-plugin-parallax="" data-plugin-options="{'speed': 1.2}" data-image-src="/porto/img/landing/ContactUs.jpg" style="position: relative; overflow: hidden;">
+        <div class="parallax-background" style="background-image: url('/porto/img/landing/ContactUs.jpg'); background-size: cover; position: absolute; top: 0px; left: 0px; width: 100%; height: 180%; transform: translate3d(0px, -50.3125px, 0px); background-position-x: 50%; ">
+            <div class="container">
+                <div class="row">
+                    <div class="col-md-8 order-2 order-md-1 align-self-center p-static" style="margin-top: 15em;">
+                        <h1>We Are Here To  <strong>Assist You</strong></h1>
+                        <span class="sub-title">Feel free to contact us, or just drop us a quick note and we will get back to you</span>
+                    </div>
+                    @*<div class="col-md-4 order-1 order-md-2 align-self-center">
+                        <section class="call-to-action  button-centered" style="margin-top: 6em;">
+                            <div class="col-12">
+                                <div class="call-to-action-content">
+                                    <h3 class="line-height-3">Already  <strong>know</strong> what you are <strong>looking for ?</strong></h3>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="call-to-action-btn">
+                                    <a href="http://themeforest.net/item/porto-responsive-html5-template/4106987" target="_blank" class="btn btn-modern text-2 btn-primary">Contact Us</a>
+                                </div>
+                            </div>
+                        </section>
+                    </div>*@
                 </div>
             </div>
+
         </div>
     </section>
 
-    <div class="container">
+
+    <div class="container py-5 my-5">
         <div class="featured-boxes featured-boxes-flat">
             <div class="row">
                 <div class="col-lg-3 col-sm-6">
                     <div class="featured-box featured-box-primary featured-box-effect-2">
                         <div class="box-content box-content-border-bottom">
-                            <i class="icon-featured"><img class="img-fluid " src="/porto/img/others/flag-round-250.png" alt=""></i> 
-                            <h4 class="font-weight-normal text-5 mt-3"> <strong class="font-weight-extra-bold">USA (Head Office)</strong></h4>
+                            <i class="icon-featured"><img class="img-fluid " src="/porto/img/others/flag-round-250.png" alt=""></i>
+                            <h4 class="font-weight-normal text-5 mt-3"> <strong class="font-weight-extra-bold">USA</strong></h4>
                             <p class="mb-2 mt-2 text-2">
                                 600 West, 133rd Street,<br />
                                 New York, NY 10027<br />
                                 info@thinkprox.com<br />
                                 +1 209 747 1059
-                                
+
                             </p>
                         </div>
                     </div>
@@ -65,7 +79,7 @@
                                 Road 5549, Block 255, Galali<br />
                                 info@thinkprox.com<br />
                                 +1 973 3539 2823
-                                
+
                             </p>
                         </div>
                     </div>
@@ -84,7 +98,7 @@
                         </div>
                     </div>
                 </div>
-                
+
             </div>
         </div>
         <div class="row py-4">
@@ -109,61 +123,61 @@
                         </div>
                     </div>
                     @*<div class="row">
-                        <div class="form-group col-md-12">
-                            <label class="form-label mb-1 text-2">Subject</label>
-                            <select data-msg-required="Please enter the subject." class="form-control text-3 h-auto py-2" name="subject" id="subject" required="">
-                                <option value="">...</option>
-                                <option value="Option 1">Option 1</option>
-                                <option value="Option 2">Option 2</option>
-                                <option value="Option 3">Option 3</option>
-                                <option value="Option 4">Option 4</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="form-group col-md-6">
-                            <p class="mb-2">Checkboxes</p>
-                            <div class="form-check form-check-inline">
-                                <label class="form-check-label">
-                                    <input class="form-check-input" name="checkboxes[]" type="checkbox" data-msg-required="Please select at least one option." id="inlineCheckbox1" value="option1"> 1
-                                </label>
-                            </div>
-                            <div class="form-check form-check-inline">
-                                <label class="form-check-label">
-                                    <input class="form-check-input" name="checkboxes[]" type="checkbox" data-msg-required="Please select at least one option." id="inlineCheckbox1" value="option2"> 2
-                                </label>
-                            </div>
-                            <div class="form-check form-check-inline">
-                                <label class="form-check-label">
-                                    <input class="form-check-input" name="checkboxes[]" type="checkbox" data-msg-required="Please select at least one option." id="inlineCheckbox1" value="option3"> 3
-                                </label>
+                            <div class="form-group col-md-12">
+                                <label class="form-label mb-1 text-2">Subject</label>
+                                <select data-msg-required="Please enter the subject." class="form-control text-3 h-auto py-2" name="subject" id="subject" required="">
+                                    <option value="">...</option>
+                                    <option value="Option 1">Option 1</option>
+                                    <option value="Option 2">Option 2</option>
+                                    <option value="Option 3">Option 3</option>
+                                    <option value="Option 4">Option 4</option>
+                                </select>
                             </div>
                         </div>
-                        <div class="form-group col-md-6">
-                            <p class="mb-2">Radios</p>
-                            <div class="form-check form-check-inline">
-                                <label class="form-check-label">
-                                    <input class="form-check-input" type="radio" name="radios" data-msg-required="Please select at least one option." id="inlineRadio1" value="option1"> 1
-                                </label>
+                        <div class="row">
+                            <div class="form-group col-md-6">
+                                <p class="mb-2">Checkboxes</p>
+                                <div class="form-check form-check-inline">
+                                    <label class="form-check-label">
+                                        <input class="form-check-input" name="checkboxes[]" type="checkbox" data-msg-required="Please select at least one option." id="inlineCheckbox1" value="option1"> 1
+                                    </label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <label class="form-check-label">
+                                        <input class="form-check-input" name="checkboxes[]" type="checkbox" data-msg-required="Please select at least one option." id="inlineCheckbox1" value="option2"> 2
+                                    </label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <label class="form-check-label">
+                                        <input class="form-check-input" name="checkboxes[]" type="checkbox" data-msg-required="Please select at least one option." id="inlineCheckbox1" value="option3"> 3
+                                    </label>
+                                </div>
                             </div>
-                            <div class="form-check form-check-inline">
-                                <label class="form-check-label">
-                                    <input class="form-check-input" type="radio" name="radios" data-msg-required="Please select at least one option." id="inlineRadio2" value="option2"> 2
-                                </label>
-                            </div>
-                            <div class="form-check form-check-inline">
-                                <label class="form-check-label">
-                                    <input class="form-check-input" type="radio" name="radios" data-msg-required="Please select at least one option." id="inlineRadio3" value="option3"> 3
-                                </label>
+                            <div class="form-group col-md-6">
+                                <p class="mb-2">Radios</p>
+                                <div class="form-check form-check-inline">
+                                    <label class="form-check-label">
+                                        <input class="form-check-input" type="radio" name="radios" data-msg-required="Please select at least one option." id="inlineRadio1" value="option1"> 1
+                                    </label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <label class="form-check-label">
+                                        <input class="form-check-input" type="radio" name="radios" data-msg-required="Please select at least one option." id="inlineRadio2" value="option2"> 2
+                                    </label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <label class="form-check-label">
+                                        <input class="form-check-input" type="radio" name="radios" data-msg-required="Please select at least one option." id="inlineRadio3" value="option3"> 3
+                                    </label>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                    <div class="row">
-                        <div class="form-group col-md-12">
-                            <label class="form-label mb-1 text-2">Attachment</label>
-                            <input class="form-control d-block" type="file" name="attachment" id="attachment">
-                        </div>
-                    </div>*@
+                        <div class="row">
+                            <div class="form-group col-md-12">
+                                <label class="form-label mb-1 text-2">Attachment</label>
+                                <input class="form-control d-block" type="file" name="attachment" id="attachment">
+                            </div>
+                        </div>*@
                     <div class="row">
                         <div class="form-group col-md-12 mb-4">
                             <label class="form-label mb-1 text-2">Message</label>
@@ -181,7 +195,7 @@
             <div class="col-lg-5">
                 <img class="img-fluid" src="/porto/img/logos/Picture4.jpg" alt="Office">
 
-              
+
 
             </div>
 
