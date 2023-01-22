@@ -77,4 +77,16 @@ namespace GRC.Web.Public.Controllers
             return View();
         }
     }
+
+
+    public class CybersecurityController : GRCControllerBase
+    {
+        public IActionResult Index()
+        {
+            return View();
+        }
+
+       
+    }
+
 }
