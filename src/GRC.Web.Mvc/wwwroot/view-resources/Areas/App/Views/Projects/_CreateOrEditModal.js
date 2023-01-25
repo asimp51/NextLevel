@@ -609,6 +609,54 @@
                     debugger;
                     var project = _$projectInformationForm.serializeFormToObject();
                     var WorkingDays = [];
+                    var array = [];
+                    $('.selectedUser').each(function () {
+                        debugger;
+                        array.push(this.value);
+
+                    });
+                    //var array = $.map(beauty.selected, function (value, index) {
+                    //    return [index];
+                    //});
+                    $('input:checkbox[name="WorkingDays"]:checked').each(function () {
+
+                        WorkingDays.push(this.value);
+
+                    });
+                    project.AssigneesId = array1;
+                    project.WorkingDays = WorkingDays;
+
+                    _modalManager.setBusy(true);
+                    _projectsService.createOrEdit(
+                        project
+                    ).done(function (result) {
+                        abp.notify.success(app.localize('SavedSuccessfully'));
+                        _modalManager.setResult(result);
+
+                        //_modalManager.close();
+                        abp.event.trigger('app.createOrEditProjectModalSaved');
+                    }).always(function () {
+                        _modalManager.setBusy(false);
+                    });
+                }
+            });
+
+            $(document).on("change", '#status,#priority', function (e) {
+                e.stopImmediatePropagation();
+                debugger
+                if ($("#IsEdit").val() == "0") {
+                    $("#Project_Name").val($("#ProjectName").val());
+
+                    if (!_$projectInformationForm.valid()) {
+                        return;
+                    }
+                    if ($('#ProjectName').val() == '') {
+                        abp.message.error(app.localize('{0}IsRequired', app.localize('Name')));
+                        return;
+                    }
+                    debugger;
+                    var project = _$projectInformationForm.serializeFormToObject();
+                    var WorkingDays = [];
                     var array = $.map(beauty.selected, function (value, index) {
                         return [index];
                     });
@@ -627,13 +675,56 @@
                         abp.notify.success(app.localize('SavedSuccessfully'));
                         _modalManager.setResult(result);
 
-                        _modalManager.close();
+                        //_modalManager.close();
                         abp.event.trigger('app.createOrEditProjectModalSaved');
                     }).always(function () {
                         _modalManager.setBusy(false);
                     });
                 }
             });
+
+
+            $(document).on('click', '.selectU', function (e) {
+                e.stopImmediatePropagation();
+                debugger
+                if ($("#IsEdit").val() == "0") {
+                    $("#Project_Name").val($("#ProjectName").val());
+
+                    if (!_$projectInformationForm.valid()) {
+                        return;
+                    }
+                    if ($('#ProjectName').val() == '') {
+                        abp.message.error(app.localize('{0}IsRequired', app.localize('Name')));
+                        return;
+                    }
+                    debugger;
+                    var project = _$projectInformationForm.serializeFormToObject();
+                    var WorkingDays = [];
+                    var array = $.map(beauty.selected, function (value, index) {
+                        return [index];
+                    });
+                    $('input:checkbox[name="WorkingDays"]:checked').each(function () {
+
+                        WorkingDays.push(this.value);
+
+                    });
+                    project.AssigneesId = array;
+                    project.WorkingDays = WorkingDays;
+
+                    _modalManager.setBusy(true);
+                    _projectsService.createOrEdit(
+                        project
+                    ).done(function (result) {
+                        abp.notify.success(app.localize('SavedSuccessfully'));
+                        _modalManager.setResult(result);
+
+                        //_modalManager.close();
+                        abp.event.trigger('app.createOrEditProjectModalSaved');
+                    }).always(function () {
+                        _modalManager.setBusy(false);
+                    });
+                }            });
+
             $(document).on("change", 'input:radio[name="type"]', function (e) {
                 e.stopImmediatePropagation();
                 if (this.value == 2) {

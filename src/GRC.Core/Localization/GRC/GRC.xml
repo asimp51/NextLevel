@@ -1025,6 +1025,7 @@
     <text name="Restore">Restore</text>
     <text name="AutoInherit">Auto (Inherit)</text>
     <text name="Inactive">Inactive</text>
+    <text name="AskZaki"> Ask 'Zaki'</text>
 
     <text name="EditRetention">Edit Retention</text>
     <text name="AddRetention">Add Retention</text>

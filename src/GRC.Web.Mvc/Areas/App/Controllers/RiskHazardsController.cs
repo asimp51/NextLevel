@@ -14,6 +14,7 @@ using Abp.Domain.Repositories;
 using System.Linq;
 using GRC.Authorization.Users;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using OpenAI;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -102,6 +103,68 @@ namespace GRC.Web.Areas.App.Controllers
 
 			return PartialView("AddOrEdit", viewModel);
 		}
+		[HttpPost]
+		public async Task<PartialViewResult> GetSuggestions(int? id, string Activityname)
+		{
+
+			var RiskHazards = new List<CreateOrEditRiskHazardDto>();
+			List<string> apiresult = new List<string>();
+			
+				var api = new OpenAIClient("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", null);
+          //  var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-davinci-003");
+			// Console.WriteLine(result.ToString().Split('.').Skip(1));
+			try
+			{
+				var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-davinci-003");
+				var result = await api.CompletionEndpoint.CreateCompletionAsync("Can you list all risks associated with the following activity : " + Activityname, engine: model, temperature: 0.7, max_tokens: 1875, frequencyPenalty: 0, presencePenalty: 0);
+				if (result != null)
+				{
+					try
+					{
+						apiresult = result.ToString().Split('.').Skip(1).Where(c => char.IsDigit(c, c.Length - 1)).Select(s => s.Substring(0, s.IndexOf("\n"))).ToList();
+					}
+					catch (Exception ex)
+					{
+						apiresult = result.ToString().Split('.').Skip(1).ToList();
+
+					}
+				}
+			}
+			catch(Exception ex)
+            {
+				
+									var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-curie-001");
+
+				var result = await api.CompletionEndpoint.CreateCompletionAsync("Can you list top 10 risks associated with the following activity : " + Activityname, engine: model, temperature: 0.7, max_tokens: 1875, frequencyPenalty: 0, presencePenalty: 0);
+					apiresult = result.ToString().Split('.').Skip(1).Where(c => char.IsDigit(c, c.Length - 1)).Select(s => s.Substring(0, s.IndexOf("\n"))).ToList();
+				
+			}
+			foreach (var itm in apiresult)
+            {
+				if (!itm.Contains("\n"))
+				{
+					var RiskHazard = new CreateOrEditRiskHazardDto
+					{
+						Description = itm
+					};
+
+					RiskHazards.Add(RiskHazard);
+				}
+			}
+
+
+
+			var viewModel = new CreateOrEditRiskHazardModalViewModel()
+			{
+				RiskHazards = RiskHazards,
+				RiskActivityId = id,
+				RiskActivityActivity = Activityname
+
+			};
+
+			return PartialView("_GetSuggestions", viewModel);
+		}
+
 
 		public async Task<PartialViewResult> RiskMatrixTool(int? id)
 		{

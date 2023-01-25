@@ -217,7 +217,7 @@
         $(".select2-multiple").select2().on('select2:open', function (e) {
             // var data = e.params.data;
             debugger;
-            if (this.id != "ncSourceId" && this.id != "ncCategoryId")
+            if (this.id != "ncSourceId" && this.id != "ncCategoryId" && this.id != "rcaMethod")
                 //   $("#" + this.id + "_select2").find('.select2-results').append('<li class="active-result"><a class="btn btn-blue btn-xs addcriteria">Add New data</a></li>');
                 $(".select2-results:not(:has(a))").append('<a id="' + this.id + '"style="float:right;margin-top: 4px;margin-bottom: 4px;" href="#" class="btn btn-sm btn-warning waves-effect waves-themed">Add New</a>');
         })
@@ -252,16 +252,88 @@
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/FiveWhies/_CreateOrEditModal.js',
             modalClass: 'CreateOrEditFiveWhyModal'
         });
+
+        var _OpenAIModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/CorrectiveActions/GetSuggestions',
+            modalClass: 'OpenAIModal'
+        });
         $("#rcaMethod").change(function (event) {
             event.stopImmediatePropagation();
 
             var id = this.value;
             if (id == "1" || id == "2") {
+                $(".viewDiv").show();
+                $(".downloadRCA").show();
                 _createOrEditModal.open({ Type: id });
+                if ($("#FiveId").val() != "") {
+                    $.ajax({
+                        url: abp.appPath + "App/FiveWhies/ViewFiveWhy",
+                        type: 'POST',
+                        datatype: 'html',
+                        async: false,
+                        data: { id: $("#FiveId").val(), Type: $("#rcaMethod").val() },
+                        success: function (data) {
+
+                            $("#WhysTables").html("");
+                            $("#WhysTables").html(data);
+                        }
+
+                    });
+
+                }
+
+            }
+            else if (id == "3") {
+                $(".viewDiv").hide();
+                $(".downloadRCA").hide();
+                $.ajax({
+                    url: abp.appPath + "App/FiveWhies/ViewFiveWhy",
+                    type: 'POST',
+                    datatype: 'html',
+                    async: false,
+                    data: { id: $("#FiveId").val(), Type: $("#rcaMethod").val() },
+                    success: function (data) {
+
+                        $("#WhysTables").html("");
+                        $("#WhysTables").html(data);
+                    }
+
+                });
             }
             $("#CARId").val($("#id").val())
         });
+        $(document).on("click", ".AIbutton", function (e) {
+            abp.ui.setBusy();
+            debugger
+            e.stopImmediatePropagation();
+            _OpenAIModal.open({ CAname: $("#CorrectiveAction_NCDescription").val() });
 
+        });
+
+
+        $(document).on('click', ".form-check-input", function () {
+            table = document.querySelector('#kt_file_manager_list');
+            const allCheckboxes = table.querySelectorAll('tbody [type="checkbox"]');
+            var data = [];
+            // Count checked boxes
+            allCheckboxes.forEach(c => {
+                debugger;
+                if (c.checked) {
+                    data.push(c.value)
+                }
+                $("#CorrectiveAction_PossibleCauseDescription").val(data.join("\n"))
+            });
+            //if ($("#CorrectiveAction_PossibleCauseDescription").val() != "") {
+            //    var currentVal = $('CorrectiveAction_PossibleCauseDescription').val();
+
+            //    $("#CorrectiveAction_PossibleCauseDescription").val(currentVal + data.join("\n"))
+
+            //}
+            //else {
+            //    $("#CorrectiveAction_PossibleCauseDescription").val(data.join("\n"))
+
+            //}
+        });
         $('.viewRCA').click(function () {
             var id = this.id;
 

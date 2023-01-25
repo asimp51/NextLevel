@@ -399,6 +399,7 @@
     <None Include="Areas\App\Views\CorrectiveActions\_CARIssuanceByMonthByDepartment.cshtml" />
     <None Include="Areas\App\Views\CorrectiveActions\_CARStatusByDepartmentChart.cshtml" />
     <None Include="Areas\App\Views\CorrectiveActions\_CorrectiveActionOrganizationUnitLookupTableModal.cshtml" />
+    <None Include="Areas\App\Views\CorrectiveActions\_GetSuggestions.cshtml" />
     <None Include="Areas\App\Views\Countries\Index.cshtml" />
     <None Include="Areas\App\Views\Countries\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\Countries\_ViewCountryModal.cshtml" />
@@ -994,6 +995,7 @@
     <None Include="Areas\App\Views\RiskHazards\RiskMatrixTool.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\ViewRiskHazard.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\_CreateOrEditModal.cshtml" />
+    <None Include="Areas\App\Views\RiskHazards\_GetSuggestions.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\_ViewRiskHazardModal.cshtml" />
     <None Include="Areas\App\Views\RiskImpacts\CreateOrEdit.cshtml" />
     <None Include="Areas\App\Views\RiskImpacts\Index.cshtml" />

@@ -180,7 +180,9 @@ namespace GRC.CAR
 		public virtual int? CorrectiveActionId { get; set; }
 		
 		public virtual string CorrectiveActionComments { get; set; }
-		
+
+		public virtual string PossibleCauseDescription { get; set; }
+
 		public virtual string CorrectiveActionSignature { get; set; }
 		
 		public virtual DateTime? CorrectiveActionDate { get; set; }

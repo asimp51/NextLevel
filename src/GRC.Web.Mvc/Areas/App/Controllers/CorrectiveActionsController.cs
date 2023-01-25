@@ -22,6 +22,7 @@ using GRC.Authorization.Users.Dto;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Newtonsoft.Json;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using OpenAI;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -204,7 +205,56 @@ namespace GRC.Web.Areas.App.Controllers
             return Json(model);
         }
 
-        
+        [HttpPost]
+        public async Task<PartialViewResult> GetSuggestions(string CAname)
+        {
+
+            List<string> apiresult = new List<string>();
+            List<string> data = new List<string>();
+
+            var api = new OpenAIClient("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", null);
+            //  var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-davinci-003");
+            // Console.WriteLine(result.ToString().Split('.').Skip(1));
+            try
+            {
+                var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-davinci-003");
+                var result = await api.CompletionEndpoint.CreateCompletionAsync("Can you list 10 possible causes of the following problem : " + CAname, engine: model, temperature: 0.7, max_tokens: 1875, frequencyPenalty: 0, presencePenalty: 0);
+                if (result != null)
+                {
+                    try
+                    {
+                        apiresult = result.ToString().Split('.').Skip(1).Where(c => char.IsDigit(c, c.Length - 1)).Select(s => s.Substring(0, s.IndexOf("\n"))).ToList();
+                    }
+                    catch (Exception ex)
+                    {
+                        apiresult = result.ToString().Split('.').Skip(1).ToList();
+
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+
+                var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-curie-001");
+
+                var result = await api.CompletionEndpoint.CreateCompletionAsync("Can you list 10 possible causes of the following problem  : " + CAname, engine: model, temperature: 0.7, max_tokens: 1875, frequencyPenalty: 0, presencePenalty: 0);
+                apiresult = result.ToString().Split('.').Skip(1).Where(c => char.IsDigit(c, c.Length - 1)).Select(s => s.Substring(0, s.IndexOf("\n"))).ToList();
+
+            }
+            foreach (var itm in apiresult)
+            {
+                if (!itm.Contains("\n"))
+                {
+                    data.Add(itm);
+                }
+            }
+
+
+
+
+
+            return PartialView("_GetSuggestions", data);
+        }
         public async Task<JsonResult> GetAllFindingData(int id)
         {
             var data = (from a in await _auditFindingRepository.GetAllListAsync()

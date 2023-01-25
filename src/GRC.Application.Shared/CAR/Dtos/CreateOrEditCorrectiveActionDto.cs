@@ -9,6 +9,7 @@ namespace GRC.CAR.Dtos
     {
 
 		public int? NCCategoryId { get; set; }
+		public string PossibleCauseDescription { get; set; }
 
 		public long? MRId { get; set; }
 		public  string CARCode { get; set; }
@@ -309,4 +310,16 @@ namespace GRC.CAR.Dtos
 		 
 		 
     }
+
+
+	public class PossibleCausesList 
+	{
+
+			
+		public string Cause { get; set; }
+
+
+		
+	}
+
 }

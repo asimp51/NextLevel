@@ -23,6 +23,7 @@
         this.init = function (modalManager) {
             debugger;
             _modalManager = modalManager;
+            var modalId = _modalManager.getModalId();
 
             var modal = _modalManager.getModal();
             modal.find('.date-picker').datetimepicker({
@@ -150,6 +151,111 @@
             //    templateSelection: formatState1
 
             //});
+            $(document).on("click", ".AIbutton", function (e) {
+                abp.ui.setBusy("#" + modalId);
+                debugger
+                e.stopImmediatePropagation();
+                $.ajax({
+                    method: 'POST',
+                    url: abp.appPath + "App/RiskHazards/GetSuggestions",
+                    datatype: 'html',
+                    async: true,
+                    data: { id: $("#riskActivityId").val(), Activityname: $("#riskActivity").val() },
+                    success: function (response) {
+                        abp.ui.clearBusy();
+
+                        $("#RiskHazardInformationsForm").html("")
+                        $("#RiskHazardInformationsForm").html(response)
+                        $('#kt_repeater_2').repeater({
+                            initEmpty: false,
+
+                            defaultValues: {
+                                'text-input': 'foo'
+                            },
+
+                            show: function () {
+                                debugger;
+                                $(this).find("div[id='ion'").hide();
+
+                                var repeaterItems = $('span[id="incrementH"]').length;
+                                $(this).find("span[id='incrementH'").text(repeaterItems);
+                                $(this).slideDown();
+                            },
+
+                            hide: function (deleteElement) {
+                                var params = [this];
+                                debugger
+                                var id = "";
+                                if ($(this).find("input").length != 0) {
+                                    id = $(this).find("input").val();
+                                }
+                                if (id != "") {
+                                    abp.message.confirm(
+                                        '',
+                                        app.localize('AreYouSure'),
+                                        function (isConfirmed) {
+                                            if (isConfirmed) {
+                                                _riskHazardsService.delete({
+                                                    id: id
+                                                }).done(function () {
+                                                    $(this).slideUp(deleteElement);
+                                                    abp.notify.success(app.localize('SuccessfullyDeleted'));
+                                                    abp.event.trigger('app.UpdateActivity', { id: $("#id").val() });
+
+                                                    var repeaterItems = $(".repeat").find('span[id="incrementH"]').length;
+
+                                                    for (let i = 0; i < repeaterItems; i++) {
+                                                        if ((parseInt(this.innerText) - 1) == i) {
+                                                            //   $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
+
+                                                        }
+                                                        else if ((parseInt(this.innerText) - 1) < i) {
+                                                            $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
+                                                            $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i);
+
+                                                        }
+                                                        else {
+                                                            $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
+                                                            $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i + 1);
+
+                                                        }
+                                                        // $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+                                                    }
+                                                });
+                                            }
+                                        }
+                                    );
+                                }
+                                else {
+                                    $(this).slideUp(deleteElement);
+                                    var repeaterItems = $(".repeat").find('span[id="incrementH"]').length;
+
+                                    for (let i = 0; i < repeaterItems; i++) {
+                                        if ((parseInt(this.innerText) - 1) == i) {
+                                            //   $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
+
+                                        }
+                                        else if ((parseInt(this.innerText) - 1) < i) {
+                                            $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
+                                            $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i);
+
+                                        }
+                                        else {
+                                            $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
+                                            $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i + 1);
+
+                                        }
+                                    }
+                                }
+                            }
+                        });
+
+                    }
+                }).always(function () {
+                    abp.ui.clearBusy("#" + modalId);
+                });;
+            });
+
         };
 
         $('#OpenRiskImpactLookupTableButton').click(function () {
@@ -161,6 +267,8 @@
                 _$riskHazardInformationForm.find('input[name=riskImpactId]').val(data.id);
             });
         });
+
+
 
         $('#ClearRiskImpactTitleButton').click(function () {
             _$riskHazardInformationForm.find('input[name=riskImpactTitle]').val('');

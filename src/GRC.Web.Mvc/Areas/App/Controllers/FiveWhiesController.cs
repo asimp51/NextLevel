@@ -176,7 +176,7 @@ namespace GRC.Web.Areas.App.Controllers
                 FW.Html = html;
                 FW.Type = 1;
             }
-            else
+            else if(Type==2)
             {
                 
                 var fw = ObjectMapper.Map<List<dynamic>>(await _storeProcedureRepository.GetStoreProcedureService("GetFiveWhys", parameters));// await _fiveWhyRepository.GetAllListAsync();
@@ -188,6 +188,10 @@ namespace GRC.Web.Areas.App.Controllers
                 FW.Html = JsonConvert.SerializeObject(SP.FirstOrDefault(), Formatting.Indented);
                 FW.Type = 2;
 
+            }
+            else
+            {
+                FW.Type = 3;
             }
 
 
@@ -207,7 +211,7 @@ namespace GRC.Web.Areas.App.Controllers
         }
         public IEnumerable<Parent> GetProblemHierachy(IEnumerable<dynamic> allEmployees, dynamic parentEmployee)
         {
-            int? parentEmployeeId = 0;
+            int? parentEmployeeId = null;
 
             if (parentEmployee != null)
                 parentEmployeeId = parentEmployee.Id;

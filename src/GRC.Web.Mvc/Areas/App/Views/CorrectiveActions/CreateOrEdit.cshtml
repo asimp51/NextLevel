@@ -1220,17 +1220,18 @@
                                         </div>
                                     </div>
                                 </div>
+                              
                                 <div class="form-row">
                                     <div class="col-md-12">
                                         <button type="button" @(Model.CorrectiveAction.FiveId != null ? ("style=display:block") : ("style=display:none")) class="btn btn-sm btn-outline-primary waves-effect waves-themed mb-3 downloadRCA">
                                             <i class="fal fa-download mr-1"></i>Download
                                         </button>
-                                     
-                                            <div id="WhysTables">
 
-                                            </div>
+                                        <div id="WhysTables">
 
-                                      
+                                        </div>
+
+
                                     </div>
                                 </div>
 
@@ -1251,8 +1252,8 @@
                                             <div class="card-body">
 
                                                 @*<div class="panel-tag">
-                                                        Describe the
-                                                    </div>*@
+                            Describe the
+                        </div>*@
 
 
                                                 <div class="row">
@@ -1280,16 +1281,16 @@
                                             <!--<div class="card-header bg-primary-700 py-2 pr-2 d-flex align-items-center flex-wrap">-->
                                             <!-- we wrap header title inside a span tag with utility padding -->
                                             <!--<div class="card-title">
-                                                    <i class="fal fa-file-alt"></i>
-                                                    Attach Evidence
-                                                </div>
+                        <i class="fal fa-file-alt"></i>
+                        Attach Evidence
+                    </div>
 
-                                            </div>-->
+                </div>-->
                                             <div class="card-body">
 
                                                 @*<div class="panel-tag">
-                                                        Please Describe
-                                                    </div>*@
+                            Please Describe
+                        </div>*@
                                                 <label class="form-label"> @L("UploadEvidence") </label>
 
                                                 <div class="row">
@@ -1335,15 +1336,15 @@
                                             </div>
                                         </div>
                                         @*<div class="kt-checkbox-list">
-                                                <label for="CorrectiveAction_IsConclusion" class="kt-checkbox">
-                                                    <input id="CorrectiveAction_IsConclusion" type="checkbox" name="isConclusion" value="true" @Html.Raw(Model.CorrectiveAction.IsConclusion ? "checked=\"checked\"" : "") />
-                                                    @L("IsConclusion")
-                                                    <span></span>
-                                                </label>
+                    <label for="CorrectiveAction_IsConclusion" class="kt-checkbox">
+                        <input id="CorrectiveAction_IsConclusion" type="checkbox" name="isConclusion" value="true" @Html.Raw(Model.CorrectiveAction.IsConclusion ? "checked=\"checked\"" : "") />
+                        @L("IsConclusion")
+                        <span></span>
+                    </label>
 
 
 
-                                            </div>*@
+                </div>*@
                                         <div class="row con mt-3" style="display:none">
                                             <div class="col-md-12 mb-3">
                                                 <div class="card border mb-g">
@@ -1388,18 +1389,18 @@
                                     @*<div class="col-md-4">
 
 
-                                            <div class="sigPad" id="smoothed" style="width:404px;">
-                                                <ul class="sigNav" style="display: block;">
-                                                    <li class="drawIt"><a href="#draw-it" class="current">Click here to sign</a></li>
-                                                    <li class="clearButton" style="display: list-item;"><a href="#clear">Clear</a></li>
-                                                </ul>
-                                                <div class="sig sigWrapper current" style="height: auto; display: block;">
-                                                    <div class="typed" style="display: none;"></div>
-                                                    <canvas class="pad" width="400" height="150"></canvas>
-                                                    <input type="hidden" name="output-2" class="output" value="[{&quot;lx&quot;:150,&quot;ly&quot;:194,&quot;mx&quot;:150,&quot;my&quot;:193}]">
-                                                </div>
-                                            </div>
-                                        </div>*@
+                <div class="sigPad" id="smoothed" style="width:404px;">
+                    <ul class="sigNav" style="display: block;">
+                        <li class="drawIt"><a href="#draw-it" class="current">Click here to sign</a></li>
+                        <li class="clearButton" style="display: list-item;"><a href="#clear">Clear</a></li>
+                    </ul>
+                    <div class="sig sigWrapper current" style="height: auto; display: block;">
+                        <div class="typed" style="display: none;"></div>
+                        <canvas class="pad" width="400" height="150"></canvas>
+                        <input type="hidden" name="output-2" class="output" value="[{&quot;lx&quot;:150,&quot;ly&quot;:194,&quot;mx&quot;:150,&quot;my&quot;:193}]">
+                    </div>
+                </div>
+            </div>*@
                                 </div>
 
                             </div>

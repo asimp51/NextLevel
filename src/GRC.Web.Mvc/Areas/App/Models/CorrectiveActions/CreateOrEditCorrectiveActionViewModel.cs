@@ -115,10 +115,9 @@ public List<CorrectiveActionDocumentManagementLookupTableDto> CorrectiveActionDo
 	{
 		new SelectListItem { Value = "1", Text = "5 Why Analysis" },
 	    new SelectListItem { Value = "2", Text = "Fishbone Diagram" },
-		new SelectListItem { Value = "3", Text = "Pareto Chart" },
-		new SelectListItem { Value = "4", Text = "Failure Mode and Effects Analysis (FMEA)" },
-		new SelectListItem { Value = "5", Text = "Brain Storming"},
-		new SelectListItem { Value = "6", Text = "Other"},
+		new SelectListItem { Value = "3", Text = "AI Assisted Analysis" },
+		new SelectListItem { Value = "4", Text = "Brain Storming"},
+		new SelectListItem { Value = "5", Text = "Other"},
 		
 	};
 

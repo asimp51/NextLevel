@@ -32,6 +32,8 @@ using GRC.MRM.Dtos;
 using GRC.Common;
 using GRC.LookUps;
 using GRC.LookUps.Dtos;
+using OpenAI;
+using System.Text.RegularExpressions;
 
 namespace GRC.WorkManagement
 {
@@ -85,12 +87,21 @@ namespace GRC.WorkManagement
 
 		public async Task<PagedResultDto<GetProjectForViewDto>> GetAll(GetAllProjectsInput input)
 		{
-			//var UserAccess = (from o7 in _projectAssigneeRepository.GetAll()
-			//				  join o51 in _lookup_userRepository.GetAll() on o7.UserId equals o51.Id
-			//				  where o7.ProjectId == input.Id
-			//				  select o51.Id).ToArray();
+            //var UserAccess = (from o7 in _projectAssigneeRepository.GetAll()
+            //				  join o51 in _lookup_userRepository.GetAll() on o7.UserId equals o51.Id
+            //				  where o7.ProjectId == input.Id
+            //				  select o51.Id).ToArray();
 
-			var filteredProjects = _projectRepository.GetAll()
+            //OpenAI API Call//////////////////
+
+
+            //var api = new OpenAIClient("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", null);
+            //var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-davinci-003");
+            //var result = await api.CompletionEndpoint.CreateCompletionAsync("Can you list all risks associated with the following activity : Cybersecurity Management", engine: model, temperature: 0.7, max_tokens: 1875, frequencyPenalty: 0, presencePenalty: 0);
+            //Console.WriteLine(result.ToString().Split('.').Skip(1));
+            //var result1 = result.ToString().Split('.').Skip(1).Where(c => char.IsDigit(c, c.Length - 1)).Select(s => s.Substring(0, s.IndexOf("\n"))).ToList();
+
+            var filteredProjects = _projectRepository.GetAll()
 						 .Include(e => e.ProjectAssignees)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Name.Contains(input.Filter) || e.Description.Contains(input.Filter) || e.Icon.Contains(input.Filter) || e.Color.Contains(input.Filter))
 						.WhereIf(!string.IsNullOrWhiteSpace(input.NameFilter), e => e.Name == input.NameFilter)

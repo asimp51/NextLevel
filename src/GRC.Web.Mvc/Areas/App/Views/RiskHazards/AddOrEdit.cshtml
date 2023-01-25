@@ -11,12 +11,23 @@
 }
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.RiskActivityActivity.ToString()))
 
+
 <div class="modal-body">
+    <div class="row mb-3">
+
+        <div class="col-lg-6">
+
+            <div class="AIbutton btn btn-sm  btn-outline-info btn-pills waves-effect waves-themed">
+                <span class="mr-1"><img height="50px" src="~/Images/robot2.gif" /></span> <b>@L("AskZaki")</b>
+            </div>
+        </div>
+    </div>
     <div id="RiskHazardInformationsTab">
-        <form name="RiskHazardInformationsForm" role="form" novalidate class="form-validation">
+        <form id="RiskHazardInformationsForm" name="RiskHazardInformationsForm" role="form" novalidate class="form-validation">
 
 
             <input type="hidden" id="riskActivityId" name="riskActivityId" value="@Model.RiskActivityId" />
+            <input type="hidden" id="riskActivity" name="riskActivity" value="@Model.RiskActivityActivity" />
 
             <input type="hidden" id="checkIsRisk" name="checkIsRisk" value="false" />
             <div class="form-row">
@@ -60,12 +71,12 @@
                                             </div>
 
                                             @*<div class="col-md-1 mb-3">
-                                                <div class="form-group">
-                                                    <a class="btn btn-outline-default waves-effect waves-themed" href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete">
-                                                        <strong><i class="fal fa-trash-alt"></i></strong>
-                                                    </a>
-                                                </div>
-                                            </div>*@
+                                                    <div class="form-group">
+                                                        <a class="btn btn-outline-default waves-effect waves-themed" href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete">
+                                                            <strong><i class="fal fa-trash-alt"></i></strong>
+                                                        </a>
+                                                    </div>
+                                                </div>*@
 
                                         </div>
                                     </div>
@@ -75,52 +86,54 @@
                             }
                             else
                             {
-                        <div data-repeater-item="">
-                            <input type="hidden" id="RiskHazardId" name="RiskHazardId" value="" />
+                                <div data-repeater-item="">
+                                    <input type="hidden" id="RiskHazardId" name="RiskHazardId" value="" />
 
-                            <div class="form-row">
-                                <div class="col-md-10 mb-3">
-                                    <div class="form-group">
-                                        <div class="input-group">
-                                            <div class="input-group-prepend">
-                                                <span class="input-group-text bg-transparent border-right-0 py-1 px-3">
-                                                    <span class="icon-stack fs-xxl">
-                                                        <i class="base-2 icon-stack-3x color-fusion-50"></i>
-                                                        <span id="incrementH" name="incrementH" class="icon-stack-1x text-white">1</span>
-                                                    </span>
-                                                </span>
-                                            </div>
-                                            <textarea rows="1" class="form-control border-right-0 bg-transparent pr-0" id="RiskHazard_Description" type="text" name="description"></textarea>
-                                            <div class="input-group-append" id=" " data-repeater-delete="">
-                                                <span class="input-group-text bg-transparent border-left-0">
-                                                    <i class="fal fa-trash"></i>
-                                                </span>
-                                            </div>
+                                    <div class="form-row">
+                                        <div class="col-md-10 mb-3">
+                                            <div class="form-group">
+                                                <div class="input-group">
+                                                    <div class="input-group-prepend">
+                                                        <span class="input-group-text bg-transparent border-right-0 py-1 px-3">
+                                                            <span class="icon-stack fs-xxl">
+                                                                <i class="base-2 icon-stack-3x color-fusion-50"></i>
+                                                                <span id="incrementH" name="incrementH" class="icon-stack-1x text-white">1</span>
+                                                            </span>
+                                                        </span>
+                                                    </div>
+                                                    <textarea rows="1" class="form-control border-right-0 bg-transparent pr-0" id="RiskHazard_Description" type="text" name="description"></textarea>
+                                                    <div class="input-group-append" id=" " data-repeater-delete="">
+                                                        <span class="input-group-text bg-transparent border-left-0">
+                                                            <i class="fal fa-trash"></i>
+                                                        </span>
+                                                    </div>
 
+                                                </div>
+                                            </div>
                                         </div>
+
+                                        @*<div class="col-md-1 mb-3">
+                                                <div class="form-group">
+                                                    <a class="btn btn-outline-default waves-effect waves-themed" href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete">
+                                                        <strong><i class="fal fa-trash-alt"></i></strong>
+                                                    </a>
+                                                </div>
+                                            </div>*@
+
                                     </div>
                                 </div>
-
-                                @*<div class="col-md-1 mb-3">
-            <div class="form-group">
-                <a class="btn btn-outline-default waves-effect waves-themed" href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete">
-                    <strong><i class="fal fa-trash-alt"></i></strong>
-                </a>
-            </div>
-        </div>*@
-
-                            </div>
-                        </div>
 
                             }
                         </div>
 
                         <div class="row">
-                            <div class="col-lg-4">
-                                <div data-repeater-create="" class="deletebutton btn btn-primary">
+                            <div class="col-lg-2">
+                                <div data-repeater-create="" class="deletebutton btn-sm btn-primary">
                                     <i class="la la-plus"></i>@L("AddHazard")
                                 </div>
+
                             </div>
+
                         </div>
 
                     </div>

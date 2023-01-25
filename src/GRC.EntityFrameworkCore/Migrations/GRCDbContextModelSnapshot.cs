@@ -2194,6 +2194,9 @@ namespace GRC.Migrations
                     b.Property<string>("POId")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("PossibleCauseDescription")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("ProcessDescription")
                         .HasColumnType("nvarchar(max)");
 
