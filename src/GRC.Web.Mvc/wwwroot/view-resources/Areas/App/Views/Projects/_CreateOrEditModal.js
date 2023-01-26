@@ -612,7 +612,7 @@
                     var array = [];
                     $('.selectedUser').each(function () {
                         debugger;
-                        array.push(this.value);
+                        array.push($(this).data("id"));
 
                     });
                     //var array = $.map(beauty.selected, function (value, index) {
@@ -623,7 +623,7 @@
                         WorkingDays.push(this.value);
 
                     });
-                    project.AssigneesId = array1;
+                    project.AssigneesId = array;
                     project.WorkingDays = WorkingDays;
 
                     _modalManager.setBusy(true);
@@ -657,8 +657,11 @@
                     debugger;
                     var project = _$projectInformationForm.serializeFormToObject();
                     var WorkingDays = [];
-                    var array = $.map(beauty.selected, function (value, index) {
-                        return [index];
+                    var array = [];
+                    $('.selectedUser').each(function () {
+                        debugger;
+                        array.push($(this).data("id"));
+
                     });
                     $('input:checkbox[name="WorkingDays"]:checked').each(function () {
 
@@ -684,7 +687,7 @@
             });
 
 
-            $(document).on('click', '.selectU', function (e) {
+            $(document).on('mouseleave', '.memUL', function (e) {
                 e.stopImmediatePropagation();
                 debugger
                 if ($("#IsEdit").val() == "0") {
@@ -700,8 +703,11 @@
                     debugger;
                     var project = _$projectInformationForm.serializeFormToObject();
                     var WorkingDays = [];
-                    var array = $.map(beauty.selected, function (value, index) {
-                        return [index];
+                    var array = [];
+                    $('.selectedUser').each(function () {
+                        debugger;
+                        array.push($(this).data("id"));
+
                     });
                     $('input:checkbox[name="WorkingDays"]:checked').each(function () {
 

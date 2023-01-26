@@ -200,7 +200,7 @@ namespace GRC.WorkManagement
             var projectFile = _projectFileRepository.GetAll()
                 .Include(c => c.ProjectFileWorkflows).ThenInclude(c => c.UserFk).Where(c => c.Id == id).FirstOrDefault();
 
-            var output = new GetProjectFileForViewDto { ProjectFile = ObjectMapper.Map<ProjectFileDto>(projectFile), ProjectFiles = ObjectMapper.Map<List<ProjectFileDto>>(_projectFileRepository.GetAll().Where(c => c.DocumentName == projectFile.DocumentName && c.Id !=projectFile.Id).ToList()) };
+            var output = new GetProjectFileForViewDto { ProjectFile = ObjectMapper.Map<ProjectFileDto>(projectFile), ProjectFiles = ObjectMapper.Map<List<ProjectFileDto>>(_projectFileRepository.GetAll().Where(c => c.DocumentName == projectFile.DocumentName && (c.Id !=projectFile.Id && c.FileName != projectFile.FileName)).ToList()) };
 
             if (output.ProjectFile.RecordId != null)
             {

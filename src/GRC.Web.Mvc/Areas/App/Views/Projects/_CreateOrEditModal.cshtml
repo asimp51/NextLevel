@@ -62,7 +62,7 @@
                                 <label for="Project_Color"> @L("Members")</label>
                                 <div class="select-beauty ml-2" data-instance="#example">
                                     <button class="btn btn-default btn-sm btn-icon rounded-circle waves-effect waves-themed"><i class="fas fa-user-friends"></i></button>
-                                    <ul class="hide">
+                                    <ul class="hide memUL">
                                         @foreach (var itm in Model.ProjectUserList)
                                         {
                                             if (Model.SelectedAssigneesId != null && Model.SelectedAssigneesId.ToList().Contains((long)itm.Id))
@@ -126,13 +126,13 @@
                                     {
                                         @if (itm.ProfilePictureId != null)
                                         {
-                                            <a href="#" id="us@(itm.Id)" class="btn-m-s" title="@itm.FullName">
+                                            <a href="#" id="us@(itm.Id)" data-id="@itm.Id" class="btn-m-s selectedUser" title="@itm.FullName">
                                                 <img src="/Profile/GetProfilePictureByUser?userId=@itm.Id" title="@itm.FullName" class="profile-image-sm rounded-circle" alt="@itm.FullName">
                                             </a>
                                         }
                                         else
                                         {
-                                            <a href="#" id="us@(itm.Id)" class="btn-m-s" title="@itm.FullName">
+                                            <a href="#" id="us@(itm.Id)" data-id="@itm.Id" class="btn-m-s selectedUser" title="@itm.FullName">
                                                 <span title="@itm.FullName" class="user-avatar xs bg-success" alt="@itm.FullName">@itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)</span>
                                             </a>
                                         }
@@ -354,7 +354,7 @@
                                         <label for="Project_Color"> @L("Share")</label>
                                         <div class="select-beauty ml-2" data-instance="#example">
                                             <button class="btn btn-default btn-sm btn-icon rounded-circle waves-effect waves-themed"><i class="fas fa-user-friends"></i></button>
-                                            <ul class="hide">
+                                            <ul class="hide memUL">
                                                 @foreach (var itm in Model.ProjectUserList)
                                                 {
                                                     if (Model.SelectedAssigneesId != null && Model.SelectedAssigneesId.ToList().Contains((long)itm.Id))
@@ -418,13 +418,13 @@
                                             {
                                                 @if (itm.ProfilePictureId != null)
                                                 {
-                                                    <a href="#" id="us@(itm.Id)" class="btn-m-s" title="@itm.FullName">
+                                                    <a href="#" id="us@(itm.Id)" data-id="@itm.Id" class="btn-m-s selectedUser" title="@itm.FullName">
                                                         <img src="/Profile/GetProfilePictureByUser?userId=@itm.Id" title="@itm.FullName" class="profile-image-sm rounded-circle" alt="@itm.FullName">
                                                     </a>
                                                 }
                                                 else
                                                 {
-                                                    <a href="#" id="us@(itm.Id)" class="btn-m-s" title="@itm.FullName">
+                                                    <a href="#" id="us@(itm.Id)" data-id="@itm.Id" class="btn-m-s selectedUser" title="@itm.FullName">
                                                         <span title="@itm.FullName" class="user-avatar xs bg-success" alt="@itm.FullName">@itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)</span>
                                                     </a>
                                                 }
@@ -621,7 +621,7 @@
                             <label for="Project_Color"> @L("AddAssignee")</label>
                             <div class="select-beauty ml-2" data-instance="#example">
                                 <button class="btn btn-default btn-sm btn-icon rounded-circle waves-effect waves-themed"><i class="fas fa-user-plus"></i></button>
-                                <ul class="hide">
+                                <ul class="hide memUL">
 
                                     @foreach (var itm in Model.ProjectUserList)
                                     {
@@ -686,13 +686,13 @@
                                 {
                                     @if (itm.ProfilePictureId != null)
                                     {
-                                        <a href="#" id="us@(itm.Id)" class="btn-m-s selectedUser" title="@itm.FullName">
+                                        <a href="#" id="us@(itm.Id)" data-id="@itm.Id" class="btn-m-s selectedUser" title="@itm.FullName">
                                             <img src="/Profile/GetProfilePictureByUser?userId=@itm.Id" title="@itm.FullName" class="profile-image-sm rounded-circle" alt="@itm.FullName">
                                         </a>
                                     }
                                     else
                                     {
-                                        <a href="#" id="us@(itm.Id)" class="btn-m-s selectedUser" title="@itm.FullName">
+                                        <a href="#" id="us@(itm.Id)" data-id="@itm.Id" class="btn-m-s selectedUser" title="@itm.FullName">
                                             <span title="@itm.FullName" class="user-avatar xs bg-success" alt="@itm.FullName">@itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)</span>
                                         </a>
                                     }
@@ -793,7 +793,7 @@
                                         <label for="Project_Color"> @L("Share")</label>
                                         <div class="select-beauty ml-2" data-instance="#example">
                                             <button class="btn btn-default btn-sm btn-icon rounded-circle waves-effect waves-themed"><i class="fas fa-user-friends"></i></button>
-                                            <ul class="hide">
+                                            <ul class="hide memUL">
                                                 @foreach (var itm in Model.ProjectUserList)
                                                 {
                                                     if (Model.SelectedAssigneesId != null && Model.SelectedAssigneesId.ToList().Contains((long)itm.Id))
@@ -857,13 +857,13 @@
                                             {
                                                 @if (itm.ProfilePictureId != null)
                                                 {
-                                                    <a href="#" id="us@(itm.Id)" class="btn-m-s" title="@itm.FullName">
+                                                    <a href="#" id="us@(itm.Id)" data-id="@itm.Id" class="btn-m-s selectedUser" title="@itm.FullName">
                                                         <img src="/Profile/GetProfilePictureByUser?userId=@itm.Id" title="@itm.FullName" class="profile-image-sm rounded-circle" alt="@itm.FullName">
                                                     </a>
                                                 }
                                                 else
                                                 {
-                                                    <a href="#" id="us@(itm.Id)" class="btn-m-s" title="@itm.FullName">
+                                                    <a href="#" id="us@(itm.Id)" data-id="@itm.Id" class="btn-m-s selectedUser" title="@itm.FullName">
                                                         <span title="@itm.FullName" class="user-avatar xs bg-success" alt="@itm.FullName">@itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)</span>
                                                     </a>
                                                 }
