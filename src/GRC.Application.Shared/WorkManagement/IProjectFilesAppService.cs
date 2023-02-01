@@ -15,7 +15,7 @@ namespace GRC.WorkManagement
 		Task<PagedResultDto<GetProjectFileForViewDto>> MyApproval(GetAllProjectFilesInput input);
 		Task<PagedResultDto<GetProjectFileForViewDto>> MyApprovalHistory(GetAllProjectFilesInput input);
 
-		Task<GetProjectFileForViewDto> GetProjectFileForView(int id);
+		Task<GetProjectFileForViewDto> GetProjectFileForView(int id,bool isDoc);
 		Task<List<ProjectFileWorkflowDto>> GetSelectedUser(int? id);
 
 		Task<GetProjectFileForEditOutput> GetProjectFileForEdit(EntityDto input);

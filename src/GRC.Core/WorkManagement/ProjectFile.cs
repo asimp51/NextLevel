@@ -38,6 +38,7 @@ namespace GRC.WorkManagement
 		public virtual int? MoveAfterId { get; set; }
 		public virtual bool ShowMetadata { get; set; }
 		public virtual bool ShowRelatedFile { get; set; }
+		public virtual int? Version { get; set; }
 
 		public virtual int? ParentId { get; set; }
 		public virtual bool IsApproval { get; set; }

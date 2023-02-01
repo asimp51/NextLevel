@@ -1290,7 +1290,7 @@
     <text name="PickDocumentType">Pick Document Type</text>
     <text name="DocumentCategoryDocumentCategoryName">Document category document category name</text>
     <text name="PickDocumentCategory">Pick document category</text>
-        <text name="DocumentManagent_Reviewers">Reviewer(s)</text>
+        <text name="DocumentManagent_Reviewers">Aprover(s) and Reviewer(s)</text>
         <text name="DocumentManagement_Approver">Approver</text>
     <text name="OtherStats">Other Stats</text>
     <text name="RiskOwner">Risk Owner</text>

@@ -60,6 +60,9 @@ using System.Collections.Generic;
 using Abp.Dependency;
 using Abp.AspNetCore.Configuration;
 using Abp.AspNetCore.Mvc.Results.Wrapping;
+using DinkToPdf.Contracts;
+using DinkToPdf;
+using GRC.Web.Utility;
 
 namespace GRC.Web.Startup
 {
@@ -91,9 +94,11 @@ namespace GRC.Web.Startup
            // ConfigureElsa(services);
             Clock.Provider = ClockProviders.Local;
             Syncfusion.Licensing.SyncfusionLicenseProvider.RegisterLicense(licenseKey: _appConfiguration["Syncfusion:LicenseKey"].ToString());
-          
+            var context = new CustomAssemblyLoadContext();
+            context.LoadUnmanagedLibrary(Path.Combine(Directory.GetCurrentDirectory(), "libwkhtmltox.dll"));
 
-            
+            services.AddSingleton(typeof(IConverter), new SynchronizedConverter(new PdfTools()));
+
 
 
             //services.Configure<CookiePolicyOptions>(options =>

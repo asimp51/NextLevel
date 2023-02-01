@@ -170,6 +170,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Remove="libwkhtmltox.dll" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Compile Include="Areas\App\Views\CorrectiveActions\Components\CARReport\CARReportViewComponent.cs" />
     <Compile Include="Areas\App\Views\CorrectiveActions\Components\CARStats\CARStatsViewComponent.cs" />
     <Compile Include="Areas\App\Views\DocumentManagements\Components\DocumentManagementStats\DocumentManagementStatsViewComponent.cs" />
@@ -356,6 +360,9 @@
     <Content Include="Areas\App\Views\Common\_OrganizationUnitTreeItem.cshtml" />
     <Content Include="Areas\App\Views\Common\_PermissionTree.cshtml" />
     <Content Include="Areas\App\Views\Common\_PermissionTreeItem.cshtml" />
+    <Content Include="libwkhtmltox.dll">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
     <None Include="Areas\App\Views\Consequences\CreateOrEdit.cshtml" />
     <None Include="Areas\App\Views\Consequences\Index.cshtml" />
     <None Include="Areas\App\Views\Consequences\ViewConsequence.cshtml" />
@@ -1333,6 +1340,7 @@
     <PackageReference Include="ChilkatDnCore" Version="9.5.0.88" />
     <PackageReference Include="ChilkatNativeLib" Version="9.5.0.88" />
     <PackageReference Include="ClosedXML" Version="0.95.4" />
+    <PackageReference Include="DinkToPdf" Version="1.0.8" />
     <PackageReference Include="ExcelDataReader" Version="3.6.0" />
     <PackageReference Include="ExcelDataReader.DataSet" Version="3.6.0" />
     <PackageReference Include="Ical.Net" Version="4.2.0" />

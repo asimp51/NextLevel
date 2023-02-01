@@ -17,7 +17,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
 using Abp.AutoMapper;
-
+using DinkToPdf.Contracts;
 
 namespace GRC.Web.Startup
 {
@@ -62,9 +62,11 @@ namespace GRC.Web.Startup
         {
             IocManager.RegisterAssemblyByConvention(typeof(GRCWebMvcModule).GetAssembly());
             IocManager.Register(typeof(WebEssentials.AspNetCore.Pwa.PwaController), DependencyLifeStyle.Transient);
+         //   IocManager.Register(typeof(IConverter), DependencyLifeStyle.Transient);
+
             // Register controllers inside ELSA
-           // Register(typeof(Elsa.Server.Api.Endpoints.WorkflowDefinitions.List).GetAssembly());
-           // Register(typeof(Elsa.Server.Api.Endpoints.WorkflowDefinitions.Save).GetAssembly());
+            // Register(typeof(Elsa.Server.Api.Endpoints.WorkflowDefinitions.List).GetAssembly());
+            // Register(typeof(Elsa.Server.Api.Endpoints.WorkflowDefinitions.Save).GetAssembly());
 
         }
 

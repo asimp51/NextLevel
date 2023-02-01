@@ -18,6 +18,23 @@ namespace GRC.Web.Public.Controllers
         {
             return View();
         }
+        public IActionResult SpecializedConsulting()
+        {
+            return View();
+        }
+        public IActionResult SoftwareSolutions()
+        {
+            return View();
+        }
+        public IActionResult Cybersecurity()
+        {
+            return View();
+        }
+        public IActionResult TrainingServices()
+        {
+            return View();
+        }
+        
     }
 
 
@@ -78,6 +95,74 @@ namespace GRC.Web.Public.Controllers
         }
     }
 
+    public class SpecializedConsultingController : GRCControllerBase
+    {
+        public IActionResult Index()
+        {
+            return View();
+        }
+
+        public IActionResult APISpecQ1()
+        {
+            return View();
+        }
+
+        public IActionResult APISpecQ2()
+        {
+            return View();
+        }
+
+        public IActionResult APIMonogramSpecifications()
+        {
+            return View();
+        }
+
+        public IActionResult ISO17025()
+        {
+            return View();
+        }
+
+
+    }
+
+    public class SoftwareSolutionsController : GRCControllerBase
+    {
+        public IActionResult Index()
+        {
+            return View();
+        }
+
+        public IActionResult NextLevel()
+        {
+            return View();
+        }
+
+        public IActionResult ISOZone()
+        {
+            return View();
+        }
+
+        public IActionResult RiskShield()
+        {
+            return View();
+        }
+
+        public IActionResult FluidFlow()
+        {
+            return View();
+        }
+
+        public IActionResult IncidentSheild()
+        {
+            return View();
+        }
+        public IActionResult OdooERP()
+        {
+            return View();
+        }
+
+
+    }
 
     public class CybersecurityController : GRCControllerBase
     {

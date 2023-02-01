@@ -41,6 +41,11 @@ using System.Net;
 using GRC.Status;
 using System.Collections;
 using AspNetCore.Reporting;
+using GRC.WorkManagement;
+using Abp.IO.Extensions;
+using Abp.UI;
+using DinkToPdf;
+using DinkToPdf.Contracts;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -58,11 +63,14 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly TenantManager _tenantManager;
         private readonly IHostEnvironment _env;
         private readonly IRepository<Todolist> _todolistRepository;
+        private readonly IRepository<ProjectFile> _projectFileRepository;
+        private readonly IProjectsAppService _projectsAppService;
+        private IConverter _converter;
 
-        public DocumentManagementsController(IRepository<Todolist> todolistRepository,TenantManager tenantManager, UserManager userManager, IHostEnvironment env, IRepository<DocumentChangeRight> documentChangeRightRepository, IRepository<DocumentViewRight> documentViewRightRepository, IRepository<DocumentManagementReviewer> documentManagementReviewerRepository, IRepository<MediaType> mediaTypeRepository, IRepository<DocumentFlowLine> documentFlowLineRepository, IDocumentManagementsAppService documentManagementsAppService)
+        public DocumentManagementsController(IConverter converter,IProjectsAppService projectsAppService,IRepository<ProjectFile> projectFileRepository,IRepository<Todolist> todolistRepository,TenantManager tenantManager, UserManager userManager, IHostEnvironment env, IRepository<DocumentChangeRight> documentChangeRightRepository, IRepository<DocumentViewRight> documentViewRightRepository, IRepository<DocumentManagementReviewer> documentManagementReviewerRepository, IRepository<MediaType> mediaTypeRepository, IRepository<DocumentFlowLine> documentFlowLineRepository, IDocumentManagementsAppService documentManagementsAppService)
         {
             _documentManagementsAppService = documentManagementsAppService;
-
+            _projectFileRepository = projectFileRepository;
             _documentFlowLineRepository = documentFlowLineRepository;
             _mediaTypeRepository = mediaTypeRepository;
             _documentManagementReviewerRepository = documentManagementReviewerRepository;
@@ -72,6 +80,8 @@ namespace GRC.Web.Areas.App.Controllers
             _userManager = userManager;
             _tenantManager = tenantManager;
             _todolistRepository = todolistRepository;
+            _projectsAppService = projectsAppService;
+            _converter = converter;
         }
 
         public async Task<ActionResult> Index()
@@ -996,152 +1006,201 @@ namespace GRC.Web.Areas.App.Controllers
             return ViewComponent("AppComments", new { MasterRecordId = MasterRecordId, ModuleId = ModuleId,  Approver= Approver, DocController = DocController, CreatorId= CreatorId });
         }
 
+        public async Task<PartialViewResult> UploadFiles(int id)
+        {
+            ViewBag.Id = id;
+            return PartialView("_UploadFiles");
+        }
+        public async Task<PartialViewResult> UploadFile(int id)
+        {
+            ViewBag.Id = id;
+
+            return PartialView("_UploadFile");
+        }
+
+        public async Task<PartialViewResult> TransferFile(int id, int Type)
+        {
+            var getProjectForViewDto = await _projectsAppService.GetProjectChilds(id, Type);
+            ViewBag.Type = Type;
+            return PartialView("_TransferFile", getProjectForViewDto.Where(c => c.Project.Type != 4).ToList());
+        }
+
+       
+
+        [HttpPost]
+        public async Task<ActionResult> AddSingleFile(IFormCollection form)
+        {
+            int Id = 0;
+            var filedata = await _projectFileRepository.GetAsync(Convert.ToInt32(form["id"]));
+            var allRelatedFiles = _projectFileRepository.GetAll().Where(c => c.DocumentName == filedata.DocumentName).ToList();
+            foreach (var itm in allRelatedFiles)
+            {
+                var data = await _projectFileRepository.GetAsync(itm.Id);
+                data.ActiveFile = false;
+                data.CurrentFile = false;
+                await _projectFileRepository.UpdateAsync(data);
+            }
+            if (Request.Form.Files.Count > 0)
+            {
+
+
+                var file = Request.Form.Files[0];
+
+                //Check input
+                if (file == null)
+                {
+                    throw new UserFriendlyException(L("File_Empty_Error"));
+                }
+
+                if (file.Length > 10000000) //10MB
+                {
+                    throw new UserFriendlyException(L("File_SizeLimit_Error"));
+                }
+
+                byte[] fileBytes;
+                using (var stream = file.OpenReadStream())
+                {
+                    fileBytes = stream.GetAllBytes();
+                    //long fileSizeibKbs = fileSizeibBytes / 1024;
+                    //long fileSizeibMbs = fileSizeibBytes / (1024 * 1024);
+                }
+                ProjectFile Pf = new ProjectFile();
+                Pf.FileExtension = Path.GetExtension(file.FileName);
+                Pf.Bytes = fileBytes;
+                Pf.ContentType = file.ContentType;
+                Pf.FileName = file.FileName;
+                Pf.DocumentName = filedata.DocumentName;
+                Pf.FileSize = file.Length;
+                Pf.RecordId = filedata.RecordId;
+                Pf.ParentId = filedata.Id;
+                Pf.ActiveFile = true;
+                Pf.CurrentFile = true;
+                Pf.RetentionType = 1;
+                Pf.ModuleId = (int?)GRC.Status.ModuleStatusNames.ChatModuleName.Project;
+                if (AbpSession.TenantId != null)
+                {
+                    Pf.TenantId = (int?)AbpSession.TenantId;
+                }
+                Id = await _projectFileRepository.InsertAndGetIdAsync(Pf);
+                await CurrentUnitOfWork.SaveChangesAsync();
+
+            }
+
+
+            return Json(Id);
+        }
+        public async Task<PartialViewResult> FileExplorer(int id)
+        {
+            var ProjectUserList = await _projectsAppService.GetProjectUsers(id); //await _projectsAppService.UserListWithDepartment();
+
+            var getProjectForViewDto = await _projectsAppService.GetProjectChilds(id, 1);
+            // var data = getProjectForViewDto.Where(c => c.Project.Type == 3 || c.ProjectFiles.Count!=0).ToList();
+
+
+            return PartialView("_FileExplorer", getProjectForViewDto);
+        }
+
+
         [HttpPost]
         public async Task<ActionResult> AddFile(CreateOrEditDocumentManagementDto obj, IFormCollection Form)
         {
 
+            var Id = await _documentManagementsAppService.CreateOrEdit(obj);
+            ProjectFile Pf = new ProjectFile();
 
-            ///////////////////   Non AjaxBased      /////////////////
-            //var uniqueFileName = GetUniqueFileName(items.FileUpload.FileName);
-            //var dir = Path.Combine(_env.ContentRootPath, "Images");
-            //if (!Directory.Exists(dir))
-            //{
-            //    Directory.CreateDirectory(dir);
-            //}
-            //var filePath = Path.Combine(dir, uniqueFileName);
-            //await items.FileUpload.CopyToAsync(new FileStream(filePath, FileMode.Create));
-
-            ////////////////////// AjaxBased ///////////////////////////////
-            var Username = _userManager.FindByIdAsync(AbpSession.GetUserId().ToString()).Result.FullName;
-
-            string tenant = "Next Level";
-
-            if (AbpSession.TenantId != null)
+            if (obj.DocumentTemplateType == 2)
             {
-                tenant = _tenantManager.GetByIdAsync(AbpSession.GetTenantId()).Result.TenancyName;
-            }
-
-            string filePath = string.Empty;
-            string DirPath = "/wwwroot/Clients/" + tenant + "/Document Management/Draft Documents/"+ obj.DepartmentName + "/" + obj.DocumentTypeName ;
-            string DirPathWithFileName = string.Empty;
-            string fileName = string.Empty;
-            string fileNameWithExtension = string.Empty;
-            string fileExt = string.Empty;
-            var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant+ "\\Document Management", "Draft Documents", obj.DepartmentName, obj.DocumentTypeName);
-
-            if (obj.DocumentTemplateType == 1)
-            {
-                Syncfusion.DocIO.DLS.WordDocument document = new Syncfusion.DocIO.DLS.WordDocument();
-                //Adds a section and a paragraph to the document
-                string html = "<?xml version='1.0' encoding='utf-8'?><!DOCTYPE html PUBLIC '-//W3C//DTD XHTML 1.1//EN'><html xmlns='http://www.w3.org/1999/xhtml'><head><meta http-equiv='Content-Type' content='application/xhtml+xml; charset=utf-8' /></head><body>" +
-                    obj.DocumentFreeStyle +
-                    "</body></html>";
-                document.EnsureMinimal();
-                //Appends text to the last paragraph of the document
-                document.LastParagraph.AppendText(html);
-                MemoryStream stream = new MemoryStream();
-                //Saves the Word document to MemoryStream
-                document.Save(stream, Syncfusion.DocIO.FormatType.Docx);
-                stream.Position = 0;
-                document.Close();
-                var uniqueFileName = obj.DocumentName;//GetUniqueFileName(obj.DocumentName);
-
-
-                DirPathWithFileName = Path.Combine(DirPath, uniqueFileName);
-                if (!Directory.Exists(dir))
+                var globalSettings = new GlobalSettings
                 {
-                    Directory.CreateDirectory(dir);
+                    ColorMode = ColorMode.Color,
+                    Orientation = DinkToPdf.Orientation.Portrait,
+                    PaperSize = PaperKind.A4,
+                    Margins = new MarginSettings { Top = 10 },
+                    DocumentTitle = obj.DocumentName
+                };
+                var objectSettings = new ObjectSettings
+                {
+                    PagesCount = true,
+                    HtmlContent = obj.ProcessList,
+                 //   WebSettings = { DefaultEncoding = "utf-8", UserStyleSheet = Path.Combine(Directory.GetCurrentDirectory(), "assets", "styles.css") },
+                    HeaderSettings = { FontName = "Arial", FontSize = 9, Right = "Page [page] of [toPage]", Line = true },
+                    FooterSettings = { FontName = "Arial", FontSize = 9, Line = true, Center = "Report Footer" }
+                };
+                var pdf = new HtmlToPdfDocument()
+                {
+                    GlobalSettings = globalSettings,
+                    Objects = { objectSettings }
+                };
+                var file = _converter.Convert(pdf);
+                Pf.FileExtension = ".pdf";
+                Pf.Bytes = file;
+                Pf.ContentType = "application/pdf";
+                Pf.FileName = obj.DocumentName;
+                Pf.DocumentName = obj.DocumentName;
+                Pf.FileSize = file.Length;
+                Pf.RecordId = (int)Id;
+                Pf.ActiveFile = true;
+                Pf.RetentionType = 1;
+                Pf.DocumentNo = obj.DocumentCode;
+                Pf.Version = 1;
+                Pf.ModuleId = (int?)GRC.Status.ModuleStatusNames.ChatModuleName.Document;
+                if (AbpSession.TenantId != null)
+                {
+                    Pf.TenantId = (int?)AbpSession.TenantId;
                 }
-                filePath = Path.Combine(dir, uniqueFileName);
-                await stream.CopyToAsync(new FileStream(filePath, FileMode.Create));
-            }
-            else if (obj.DocumentTemplateType == 2)
-            {
-                var ProcessList = JsonConvert.DeserializeObject<List<DocumentProcessDto>>(obj.ProcessList);
+                await _projectFileRepository.InsertAsync(Pf);
+                await CurrentUnitOfWork.SaveChangesAsync();
+                //    var ProcessList = JsonConvert.Deseriali
+                //    zeObject<List<DocumentProcessDto>>(obj.ProcessList);
             }
             else
             {
                 if (Request.Form.Files.Count > 0)
                 {
-                    var file = Request.Form.Files.First();
-                   // var uniqueFileName = GetUniqueFileName(file.FileName);
-                    ;
-                    DirPathWithFileName = file.FileName;//Path.Combine(DirPath, uniqueFileName);
-                    if (!Directory.Exists(dir))
-                    {
-                        Directory.CreateDirectory(dir);
-                    }
-                    filePath = Path.Combine(dir, file.FileName);
-                   // fileName = Path.GetFileNameWithoutExtension(file.FileName);
-                    obj.FileExtension = Path.GetExtension(file.FileName);
-                   // fileNameWithExtension = DirPath + Path.GetFileName(uniqueFileName);
-                    obj.FilePath = DirPath;
-                    obj.FileName = file.FileName;
-                   // if (fileExt == ".docx" || fileExt == ".doc")
-                   // {
-                   //     await file.CopyToAsync(new FileStream(filePath, FileMode.Create));
-                   //     // obj.FilePath = DirPath + file.FileName + FormatType.Odt;
 
-                   ////     FileStream fileStreamPath = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-                   //     //Opens an existing document from file system through constructor of WordDocument class
-                   //     //using (Syncfusion.DocIO.DLS.WordDocument document = new Syncfusion.DocIO.DLS.WordDocument(fileStreamPath, (fileExt == ".docx") ? FormatType.Docx : FormatType.Doc))
-                   //     //{
-                   //     //    MemoryStream stream = new MemoryStream();
-                   //     //    Request.Form.Files[0].CopyTo(stream);
-                   //     //Syncfusion.DocIO.DLS.WordDocument document = new Syncfusion.DocIO.DLS.WordDocument(stream, FormatType.Automatic);
-                   //     //    stream.Dispose();
-                   //     //    stream = null;
-                   //     //    //Convert word document into ODT document
-                   //     //    try
-                   //     //    {
-                   //     //        #region Document SaveOption
-                   //     //        //Save as .odt format
-                   //     //        FormatType type = FormatType.Odt;
-                   //     //        #endregion Document SaveOption
-                   //     //        MemoryStream ms = new MemoryStream();
-                   //     //        document.Save(ms, type);
-                   //     //        document.Close();
-                   //     //        ms.Position = 0;
-                   //     //        //Download Word document in the browser
-                   //     //        //  return File(stream, "application/msword", "WordToODT.odt");
+                        var file = Request.Form.Files[0];
 
-                   //     //             }
-                   //     //catch (Exception ex)
-                   //     //{ }
-                   // }
-                   // else if (fileExt == ".xlsx" || fileExt == ".xls")
-                   // {
-                   //     await file.CopyToAsync(new FileStream(filePath, FileMode.Create));
+                        //Check input
+                        if (file == null)
+                        {
+                            throw new UserFriendlyException(L("File_Empty_Error"));
+                        }
 
-                   //     //using (ExcelEngine excelEngine = new ExcelEngine())
-                   //     //{
+                        if (file.Length > 10000000) //10MB
+                        {
+                            throw new UserFriendlyException(L("File_SizeLimit_Error"));
+                        }
 
-                   //     //    FileStream fileStreamPath = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-                   //     //    //IWorkbook workbook = excelEngine.Excel.Workbooks.Open(fileStreamPath);
-
-                   //     //    ////Saving the workbook as stream
-                   //     //    //FileStream stream = new FileStream(fileName + ".ods", FileMode.Create, FileAccess.ReadWrite);
-                   //     //    //workbook.SaveAs(stream, ExcelSaveType.SaveAsODS);
-                   //     //    //workbook.Close();
-
-                   //     //    //stream.Dispose();
-                   //     //}
-                   // }
-
-
-                   // //   await file.CopyToAsync(new FileStream(filePath, FileMode.Create));
-                   // //  SaveImagePathToDb(input.Description, filePath);
-
-                   // else
-                   // {
-                        await file.CopyToAsync(new FileStream(filePath, FileMode.Create));
-
-                   // }
+                        byte[] fileBytes;
+                        using (var stream = file.OpenReadStream())
+                        {
+                            fileBytes = stream.GetAllBytes();
+                            //long fileSizeibKbs = fileSizeibBytes / 1024;
+                            //long fileSizeibMbs = fileSizeibBytes / (1024 * 1024);
+                        }
+                        Pf.FileExtension = Path.GetExtension(file.FileName);
+                        Pf.Bytes = fileBytes;
+                        Pf.ContentType = file.ContentType;
+                        Pf.FileName = file.FileName;
+                        Pf.DocumentName = file.FileName;
+                        Pf.FileSize = file.Length;
+                        Pf.RecordId = (int)Id;
+                        Pf.ActiveFile = true;
+                        Pf.RetentionType = 1;
+                        Pf.DocumentNo = obj.DocumentCode;
+                        Pf.Version = 1;
+                        Pf.ModuleId = (int?)GRC.Status.ModuleStatusNames.ChatModuleName.Document;
+                        if (AbpSession.TenantId != null)
+                        {
+                            Pf.TenantId = (int?)AbpSession.TenantId;
+                        }
+                        await _projectFileRepository.InsertAsync(Pf);
+                        await CurrentUnitOfWork.SaveChangesAsync();
+                    
                 }
 
             }
-            await _documentManagementsAppService.CreateOrEdit(obj);
-            return Json(true);
+            return Json(Pf.Id);
         }
 
         [HttpPost]

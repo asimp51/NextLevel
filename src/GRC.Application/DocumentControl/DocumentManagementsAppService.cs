@@ -29,6 +29,8 @@ using Abp.Authorization.Users;
 using GRC.Authorization.Roles;
 using GRC.MRM;
 using GRC.Authorization.Users.Dto;
+using GRC.WorkManagement.Dtos;
+using GRC.WorkManagement;
 
 namespace GRC.DocumentControl
 {
@@ -53,8 +55,10 @@ namespace GRC.DocumentControl
         private readonly IRepository<UserRole, long> _userRoleRepository;
         private readonly IRepository<Role> _roleRepository;
         private readonly IRepository<Todolist> _todolistRepository;
+        private readonly IRepository<ProjectFileWorkflow> _projectFileWorkflowRepository;
+        private readonly IRepository<ProjectFile> _projectFileRepository;
 
-        public DocumentManagementsAppService(IRepository<Todolist> todolistRepository,IRepository<Role> roleRepository,IRepository<UserRole, long> userRoleRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<DocumentManagementReviewer> documentManagementReviewerRepository,IRepository<DocumentChangeRight> documentChangeRightRepository,IRepository<DocumentViewRight> documentViewRightRepository,IHttpContextAccessor httpContextAccessor,TenantManager tenantManager,UserManager userManager,IHostEnvironment env,IRepository<DocumentManagement> documentManagementRepository, IDocumentManagementsExcelExporter documentManagementsExcelExporter , IRepository<DisposalMethod, int> lookup_disposalMethodRepository, IRepository<DocumentType, int> lookup_documentTypeRepository, IRepository<DocumentCategory, int> lookup_documentCategoryRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<User, long> lookup_userRepository) 
+        public DocumentManagementsAppService(IRepository<ProjectFile> projectFileRepository,IRepository<ProjectFileWorkflow> projectFileWorkflowRepository,IRepository<Todolist> todolistRepository,IRepository<Role> roleRepository,IRepository<UserRole, long> userRoleRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<DocumentManagementReviewer> documentManagementReviewerRepository,IRepository<DocumentChangeRight> documentChangeRightRepository,IRepository<DocumentViewRight> documentViewRightRepository,IHttpContextAccessor httpContextAccessor,TenantManager tenantManager,UserManager userManager,IHostEnvironment env,IRepository<DocumentManagement> documentManagementRepository, IDocumentManagementsExcelExporter documentManagementsExcelExporter , IRepository<DisposalMethod, int> lookup_disposalMethodRepository, IRepository<DocumentType, int> lookup_documentTypeRepository, IRepository<DocumentCategory, int> lookup_documentCategoryRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<User, long> lookup_userRepository) 
 		  {
 			_documentManagementRepository = documentManagementRepository;
 			_documentManagementsExcelExporter = documentManagementsExcelExporter;
@@ -74,6 +78,8 @@ namespace GRC.DocumentControl
             _userRoleRepository = userRoleRepository;
             _roleRepository = roleRepository;
             _todolistRepository = todolistRepository;
+            _projectFileWorkflowRepository = projectFileWorkflowRepository;
+            _projectFileRepository = projectFileRepository;
           }
 
 		 public async Task<PagedResultDto<GetDocumentManagementForViewDto>> GetAll(GetAllDocumentManagementsInput input)
@@ -86,7 +92,7 @@ namespace GRC.DocumentControl
 						.Include( e => e.OrganizationUnitFk)
 						.Include( e => e.AuthorFk)
 						.Include( e => e.ApproverFk)
-                        .Include(e=>e.DocumentManagementReviewers)
+                       // .Include(e=>e.DocumentManagementReviewers)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.DocumentName.Contains(input.Filter) || e.DocumentFreeStyle.Contains(input.Filter) || e.FilePath.Contains(input.Filter) || e.RecordLocation.Contains(input.Filter)  || e.FolderPath.Contains(input.Filter))
 						.WhereIf(!string.IsNullOrWhiteSpace(input.DocumentNameFilter),  e => e.DocumentName == input.DocumentNameFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.DocumentFreeStyleFilter),  e => e.DocumentFreeStyle == input.DocumentFreeStyleFilter)
@@ -116,6 +122,7 @@ namespace GRC.DocumentControl
                                       join o2 in _lookup_documentTypeRepository.GetAll() on o.DocumentTypeId equals o2.Id into j2
                                       from s2 in j2.DefaultIfEmpty()
 
+
                                       join o3 in _lookup_documentCategoryRepository.GetAll() on o.DocumentCategoryId equals o3.Id into j3
                                       from s3 in j3.DefaultIfEmpty()
 
@@ -131,47 +138,49 @@ namespace GRC.DocumentControl
                                       join o7 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o7.Id into j7
                                       from s7 in j7.DefaultIfEmpty()
 
-                                      let Reviewer = (from o7 in _documentManagementReviewerRepository.GetAll()
-                                                      join o51 in _lookup_userRepository.GetAll() on o7.ReviewerId equals o51.Id
-                                                      where o.Id == o7.DocumentManagementId
+
+                                      let Reviewer = (from o7 in _projectFileRepository.GetAll()
+                                                      join pfw in _projectFileWorkflowRepository.GetAll() on o7.Id equals pfw.ProjectFileId
+                                                      join o51 in _lookup_userRepository.GetAll() on pfw.UserId equals o51.Id
+                                                      where o.Id == o7.RecordId && o7.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document
                                                       select o51).ToList()
 
-                                      let Reviewers = (from o7 in _documentManagementReviewerRepository.GetAll()
-                                                       where o.Id == o7.DocumentManagementId
-                                                       select o7.ReviewerId).ToList()
+                                      let Reviewers = (from o7 in _projectFileRepository.GetAll()
+                                                       join pfw in _projectFileWorkflowRepository.GetAll() on o7.Id equals pfw.ProjectFileId
+                                                       where o.Id == o7.RecordId && o7.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document
+                                                       select pfw.UserId).ToList()
 
                                       select new GetDocumentManagementForViewDto() {
-							DocumentManagement = new DocumentManagementDto
-							{
-                                CreatorUserId = o.CreatorUserId,
+                                          DocumentManagement = new DocumentManagementDto
+                                          {
+                                              CreatorUserId = o.CreatorUserId,
 
-                                DocumentName = o.DocumentName,
-                                DocumentFreeStyle = o.DocumentFreeStyle,
-                                FilePath = o.FilePath,
-                                RecordLocation = o.RecordLocation,
-                                Retention = o.Retention,
-                                MediaTypeId = o.MediaTypeId,
-                                Approver=o.Approver,
-                                Author=o.Author,
-                                DocumentCategoryId=o.DocumentCategoryId,
-                                DocumentTypeId=o.DocumentTypeId,
-                                DocumentVersion=o.DocumentVersion,
-                                DocumentCode=o.DocumentCode,
-                                Id = o.Id,
-                                IsApproved=o.IsApproved,
-                                EffectiveDate=o.EffectiveDate
-							},
-                         	DisposalMethodDisposalMethodName = s1 == null || s1.DisposalMethodName == null ? "" : s1.DisposalMethodName.ToString(),
-                         	DocumentTypeDocumentTypeName = s2 == null || s2.DocumentTypeName == null ? "" : s2.DocumentTypeName.ToString(),
-                         	DocumentCategoryDocumentCategoryName = s3 == null || s3.DocumentCategoryName == null ? "" : s3.DocumentCategoryName.ToString(),
-                         	OrganizationUnitDisplayName = s4 == null || s4.DisplayName == null ? "" : s4.DisplayName.ToString(),
-                         	UserName = s5 == null || s5.FullName == null ? "" : s5.FullName.ToString(),
-                         	UserName2 = s6 == null || s6.FullName == null ? "" : s6.FullName.ToString(),
-                            UserName3 = s7 == null || s7.FullName == null ? "" : s7.FullName.ToString(),
-                            DocumentReviewersName = string.Join(",", Reviewers),
-                             ReviewerIds = (from u in _documentManagementReviewerRepository.GetAll() where u.DocumentManagementId == o.Id select u.ReviewerId).ToList(),
-                              Reviewers=ObjectMapper.Map<List<UserListDto>>(Reviewer)
-
+                                              DocumentName = o.DocumentName,
+                                              DocumentFreeStyle = o.DocumentFreeStyle,
+                                              FilePath = o.FilePath,
+                                              RecordLocation = o.RecordLocation,
+                                              Retention = o.Retention,
+                                              MediaTypeId = o.MediaTypeId,
+                                              Approver = o.Approver,
+                                              Author = o.Author,
+                                              DocumentCategoryId = o.DocumentCategoryId,
+                                              DocumentTypeId = o.DocumentTypeId,
+                                              DocumentVersion = o.DocumentVersion,
+                                              DocumentCode = o.DocumentCode,
+                                              Id = o.Id,
+                                              IsApproved = o.IsApproved,
+                                              EffectiveDate = o.EffectiveDate
+                                          },
+                                          DisposalMethodDisposalMethodName = s1 == null || s1.DisposalMethodName == null ? "" : s1.DisposalMethodName.ToString(),
+                                          DocumentTypeDocumentTypeName = s2 == null || s2.DocumentTypeName == null ? "" : s2.DocumentTypeName.ToString(),
+                                          DocumentCategoryDocumentCategoryName = s3 == null || s3.DocumentCategoryName == null ? "" : s3.DocumentCategoryName.ToString(),
+                                          OrganizationUnitDisplayName = s4 == null || s4.DisplayName == null ? "" : s4.DisplayName.ToString(),
+                                          UserName = s5 == null || s5.FullName == null ? "" : s5.FullName.ToString(),
+                                          UserName2 = s6 == null || s6.FullName == null ? "" : s6.FullName.ToString(),
+                                          UserName3 = s7 == null || s7.FullName == null ? "" : s7.FullName.ToString(),
+                                          DocumentReviewersName = string.Join(",", Reviewers),
+                                          ReviewerIds = Reviewers,
+                                          Reviewers = ObjectMapper.Map<List<UserListDto>>(Reviewer),
                                       };
 
             var totalCount = await filteredDocumentManagements.CountAsync();
@@ -194,8 +203,8 @@ namespace GRC.DocumentControl
                         .Include(e => e.OrganizationUnitFk)
                         .Include(e => e.AuthorFk)
                         .Include(e => e.ApproverFk)
-                        .Include(e=>e.DocumentViewRights)
-                        .Include(e=>e.DocumentChangeRights)
+                     //   .Include(e=>e.DocumentViewRights)
+                      //  .Include(e=>e.DocumentChangeRights)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.DocumentName.Contains(input.Filter) || e.DocumentFreeStyle.Contains(input.Filter) || e.FilePath.Contains(input.Filter) || e.RecordLocation.Contains(input.Filter) || e.FolderPath.Contains(input.Filter))
                         .WhereIf(!string.IsNullOrWhiteSpace(input.DocumentNameFilter), e => e.DocumentName == input.DocumentNameFilter)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.DocumentFreeStyleFilter), e => e.DocumentFreeStyle == input.DocumentFreeStyleFilter)
@@ -237,14 +246,22 @@ namespace GRC.DocumentControl
                                       from s6 in j6.DefaultIfEmpty()
                                       join o7 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o7.Id into j7
                                       from s7 in j7.DefaultIfEmpty()
-                                      let Viewer = (from o7 in _documentViewRightRepository.GetAll()
-                                                    where o.Id == o7.DocumentManagementId
-                                                    select o7.UserId).ToList()
 
-                                      let Changer = (from o8 in _documentChangeRightRepository.GetAll()
-                                                     where o.Id == o8.DocumentManagementId
-                                                     select o8.UserId).ToList()
-                                     
+                                      let Viewer = (from o7 in _todolistRepository.GetAll()
+                                                    where o.Id == o7.MasterRecordId && o7.ModuleId==(int)GRC.Status.ModuleStatusNames.ChatModuleName.Document
+                                                    select o7.AssignedTo).ToList()
+
+                                      let Reviewer = (from o7 in _projectFileRepository.GetAll()
+                                                      join pfw in _projectFileWorkflowRepository.GetAll() on o7.Id equals pfw.ProjectFileId
+                                                      join o51 in _lookup_userRepository.GetAll() on pfw.UserId equals o51.Id
+                                                      where o.Id == o7.RecordId && o7.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document
+                                                      select o51).ToList()
+
+                                      let Reviewers = (from o7 in _projectFileRepository.GetAll()
+                                                       join pfw in _projectFileWorkflowRepository.GetAll() on o7.Id equals pfw.ProjectFileId
+                                                       where o.Id == o7.RecordId && o7.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document
+                                                       select pfw.UserId).ToList()
+
 
                                       select new GetDocumentManagementForViewDto()
                                       {
@@ -277,8 +294,9 @@ namespace GRC.DocumentControl
                                           UserName = s5 == null || s5.FullName == null ? "" : s5.FullName.ToString(),
                                           UserName2 = s6 == null || s6.FullName == null ? "" : s6.FullName.ToString(),
                                           UserName3 = s7 == null || s7.FullName == null ? "" : s7.FullName.ToString(),
-                                          DocumentChangerName = string.Join(",", Changer)
-
+                                          DocumentChangerName = string.Join(",", Viewer),
+                                           ReviewerIds = Reviewers,
+                                          Reviewers = ObjectMapper.Map<List<UserListDto>>(Reviewer)
 
                                       };
 
@@ -381,48 +399,18 @@ namespace GRC.DocumentControl
             return output;
          }
 
-		 public async Task CreateOrEdit(CreateOrEditDocumentManagementDto input)
+		 public async Task<object> CreateOrEdit(CreateOrEditDocumentManagementDto input)
          {
             if(input.Id == null)
             {
 
-                ////////////////////// AjaxBased ///////////////////////////////
-                //var Username = _userManager.FindByIdAsync(AbpSession.GetUserId().ToString()).Result.FullName;
-
-                //string tenant = "Think ISO";
-
-                //if (AbpSession.TenantId != null)
-                //{
-                //    tenant = _tenantManager.GetByIdAsync(AbpSession.GetTenantId()).Result.TenancyName;
-                //}
-
-                //string filePath = string.Empty;
-                //string DirPath = "\\Areas\\App\\Clients\\" + tenant + "\\" + Username + "\\Files";
-                //string DirPathWithFileName = string.Empty;
-                //string fileName = string.Empty;
-                //string fileExt = string.Empty;
-
-                //if (input.File.Length > 0)
-                //{
-                //   // var file = Request.Form.Files.First();
-                //    var uniqueFileName = GetUniqueFileName(input.File.FileName);
-                //    DirPathWithFileName = Path.Combine(DirPath, uniqueFileName);
-                //    var dir = Path.Combine(_env.ContentRootPath + "\\Areas\\App\\Clients\\" + tenant + "\\" + Username, "\\Files");
-                //    if (!Directory.Exists(dir))
-                //    {
-                //        Directory.CreateDirectory(dir);
-                //    }
-                //    filePath = Path.Combine(dir, uniqueFileName);
-                //    fileName = Path.GetFileName(input.File.FileName);
-                //    fileExt = Path.GetExtension(input.File.FileName);
-                //    await input.File.CopyToAsync(new FileStream(filePath, FileMode.Create));
-                //    //  SaveImagePathToDb(input.Description, filePath);
-                //}
-
-                await Create(input);
+               
+               return await Create(input);
+                
 			}
 			else{
 				await Update(input);
+                return input.Id;
 			}
          }
 
@@ -514,7 +502,7 @@ namespace GRC.DocumentControl
                    + Path.GetExtension(fileName);
         }
         [AbpAuthorize(AppPermissions.Pages_DocumentManagements_Create)]
-        protected virtual async Task Create(CreateOrEditDocumentManagementDto input)
+        protected virtual async Task<int> Create(CreateOrEditDocumentManagementDto input)
         {
             int id = 0;
             var documentManagement = ObjectMapper.Map<DocumentManagement>(input);
@@ -545,35 +533,7 @@ namespace GRC.DocumentControl
                     await _documentManagementReviewerRepository.InsertAsync(Reviewer);
                 }
             }
-        //    if (input.ViewAndChangeRights != null)
-        //    { 
-        //        foreach (var itm in input.ViewAndChangeRights)
-        //        {
-        //            DocumentChangeRight Changer = new DocumentChangeRight();
-        //            Changer.DocumentManagementId = id;
-        //            Changer.UserId = Convert.ToInt64(itm);
-        //            if (AbpSession.TenantId != null)
-        //            {
-        //                Changer.TenantId = (int?)AbpSession.TenantId;
-        //            }
-        //            await _documentChangeRightRepository.InsertAsync(Changer);
-        //        }
-        //}
-        //    if (input.viewRights != null)
-        //    {
-        //        foreach (var itm in input.viewRights)
-        //        {
-        //            DocumentViewRight Viewer = new DocumentViewRight();
-        //            Viewer.DocumentManagementId = id;
-        //            Viewer.UserId = Convert.ToInt64(itm); ;
-        //            if (AbpSession.TenantId != null)
-        //            {
-        //                Viewer.TenantId = (int?)AbpSession.TenantId;
-        //            }
-        //            await _documentViewRightRepository.InsertAsync(Viewer);
-
-        //        }
-        //    }
+            return id;
         }
 
 		 [AbpAuthorize(AppPermissions.Pages_DocumentManagements_Edit)]
@@ -762,6 +722,22 @@ namespace GRC.DocumentControl
 
         }
 
+        public async Task<ListResultDto<ProjectDto>> GetProjects(EntityDto input)
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@Id", input.Id),
+               new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+
+            };
+            var projects = ObjectMapper.Map<List<ProjectDto>>(await _storeProcedureRepository.GetStoreProcedureService("GetProjects", parameters));
+
+            return new ListResultDto<ProjectDto>(
+                projects.Select(ou =>
+                {
+                    var projectDto = ObjectMapper.Map<ProjectDto>(ou);
+                    return projectDto;
+                }).ToList());
+        }
         public async Task<List<DocumentManagementUserLookupTableDto>> GetSelectedUserForDM(int Id)
         {
             return (from u in await _lookup_userRepository.GetAllListAsync()

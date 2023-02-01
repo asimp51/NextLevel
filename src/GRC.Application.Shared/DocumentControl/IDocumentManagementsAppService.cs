@@ -17,7 +17,7 @@ namespace GRC.DocumentControl
 
 		Task<GetDocumentManagementForEditOutput> GetDocumentManagementForEdit(EntityDto input);
 
-		Task CreateOrEdit(CreateOrEditDocumentManagementDto input);
+		Task<object> CreateOrEdit(CreateOrEditDocumentManagementDto input);
 		Task UpdateApprover(CreateOrEditDocumentManagementDto input);
 		Task<List<dynamic>> UserListWithDepartment();
 

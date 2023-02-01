@@ -23,6 +23,7 @@ using GRC.Authorization.Users;
 using GRC.Notifications;
 using Abp.Notifications;
 using System.Net.Mail;
+using GRC.DocumentControl;
 
 namespace GRC.WorkManagement
 {
@@ -39,8 +40,9 @@ namespace GRC.WorkManagement
         private readonly IAppNotifier _appNotifier;
         private readonly UserManager _userManager;
         private readonly IRepository<User, long> _lookup_userRepository;
+        private readonly IRepository<DocumentManagement> _documentManagementRepository;
 
-        public ProjectFilesAppService(IRepository<User, long> lookup_userRepository,UserManager userManager,IAppNotifier appNotifier, IUserEmailer userEmailer, IEmailSender emailSender,IRepository<ProjectFileWorkflow> projectFileWorkflowRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<ProjectFile> projectFileRepository, IProjectFilesExcelExporter projectFilesExcelExporter, IRepository<Project, int> lookup_projectRepository)
+        public ProjectFilesAppService(IRepository<DocumentManagement> documentManagementRepository,IRepository<User, long> lookup_userRepository,UserManager userManager,IAppNotifier appNotifier, IUserEmailer userEmailer, IEmailSender emailSender,IRepository<ProjectFileWorkflow> projectFileWorkflowRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<ProjectFile> projectFileRepository, IProjectFilesExcelExporter projectFilesExcelExporter, IRepository<Project, int> lookup_projectRepository)
         {
             _projectFileRepository = projectFileRepository;
             _projectFilesExcelExporter = projectFilesExcelExporter;
@@ -52,6 +54,7 @@ namespace GRC.WorkManagement
             _appNotifier = appNotifier;
             _userManager = userManager;
             _lookup_userRepository = lookup_userRepository;
+            _documentManagementRepository = documentManagementRepository;
         }
 
         public async Task<PagedResultDto<GetProjectFileForViewDto>> GetAll(GetAllProjectFilesInput input)
@@ -195,18 +198,26 @@ namespace GRC.WorkManagement
             );
         }
 
-        public async Task<GetProjectFileForViewDto> GetProjectFileForView(int id)
+        public async Task<GetProjectFileForViewDto> GetProjectFileForView(int id, bool isDoc)
         {
+            if(isDoc)
+            {
+                id = (from d in _documentManagementRepository.GetAll()
+                      join pf in _projectFileRepository.GetAll() on d.Id equals pf.RecordId
+                      where pf.RecordId == id && pf.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document
+                      select pf.Id).FirstOrDefault();
+            }
+
             var projectFile = _projectFileRepository.GetAll()
                 .Include(c => c.ProjectFileWorkflows).ThenInclude(c => c.UserFk).Where(c => c.Id == id).FirstOrDefault();
 
             var output = new GetProjectFileForViewDto { ProjectFile = ObjectMapper.Map<ProjectFileDto>(projectFile), ProjectFiles = ObjectMapper.Map<List<ProjectFileDto>>(_projectFileRepository.GetAll().Where(c => c.DocumentName == projectFile.DocumentName && (c.Id !=projectFile.Id && c.FileName != projectFile.FileName)).ToList()) };
 
-            if (output.ProjectFile.RecordId != null)
-            {
-                var _lookupProject = await _lookup_projectRepository.FirstOrDefaultAsync((int)output.ProjectFile.RecordId);
-                output.ProjectName = _lookupProject?.Name?.ToString();
-            }
+            //if (output.ProjectFile.RecordId != null)
+            //{
+            //    var _lookupProject = await _lookup_projectRepository.FirstOrDefaultAsync((int)output.ProjectFile.RecordId);
+            //    output.ProjectName = _lookupProject?.Name?.ToString();
+            //}
             //else if (output.ProjectFile.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Project)
             //{
             //    var _lookupProject = await _lookup_projectRepository.FirstOrDefaultAsync((int)output.ProjectFile.RecordId);
@@ -293,12 +304,12 @@ namespace GRC.WorkManagement
                          .Include(c => c.ProjectFileWorkflows).ThenInclude(c => c.UserFk).Where(c => c.Id == input.Id).FirstOrDefault();
             var output = new GetProjectFileForEditOutput { ProjectFile = ObjectMapper.Map<CreateProjectFileDto>(projectFile) };
 
-            if (output.ProjectFile.RecordId != null && output.ProjectFile.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Project)
-            {
-                var _lookupProject = await _lookup_projectRepository.FirstOrDefaultAsync((int)output.ProjectFile.RecordId);
-                output.ProjectName = _lookupProject?.Name?.ToString();
-            }
-            //else if (output.ProjectFile.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Project)
+            //if (output.ProjectFile.RecordId != null && output.ProjectFile.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Project)
+            //{
+            //    var _lookupProject = await _lookup_projectRepository.FirstOrDefaultAsync((int)output.ProjectFile.RecordId);
+            //    output.ProjectName = _lookupProject?.Name?.ToString();
+            //}
+            //else if (output.ProjectFile.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document)
             //{
             //    var _lookupProject = await _lookup_projectRepository.FirstOrDefaultAsync((int)output.ProjectFile.RecordId);
             //    output.ProjectName = _lookupProject?.Name?.ToString();

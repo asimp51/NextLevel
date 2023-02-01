@@ -844,59 +844,54 @@
             }
             let Form = new FormData($('form[name=DocumentManagementInformationsForm]')[0]);
 
-            if ($("input[type='radio'][name='documentTemplateType']:checked").val() == "1") {
-                $("#DocumentFreeStyle").val(CKEDITOR.instances.editor.getData())
-                Form.append('DocumentFreeStyle', CKEDITOR.instances.editor.getData());
+            if ($("input[type='radio'][name='documentTemplateType']:checked").val() == "2") {
+                //ProcessList = [];
+                //var j = 0;
+                //for (i in ProcessMap.getData()) {
 
-            }
+                //    var json = {};
+                //    //       json["Id"] = ProcessMap.getData()[i][0];
+                //    json["SectionNo"] = ProcessMap.getData()[i][0];
+                //    json["ProcessName"] = ProcessMap.getData()[i][1];
+                //    if (ProcessMap.getData()[i][1] != '') {
+                //        ProcessList.push(json);
+                //        if (ProcessList.length != 1) {
+                //            j++;
 
-            else if ($("input[type='radio'][name='documentTemplateType']:checked").val() == "2") {
-                ProcessList = [];
-                var j = 0;
-                for (i in ProcessMap.getData()) {
+                //        }
+                //        ActivityList = [];
+                //    }
 
-                    var json = {};
-                    //       json["Id"] = ProcessMap.getData()[i][0];
-                    json["SectionNo"] = ProcessMap.getData()[i][0];
-                    json["ProcessName"] = ProcessMap.getData()[i][1];
-                    if (ProcessMap.getData()[i][1] != '') {
-                        ProcessList.push(json);
-                        if (ProcessList.length != 1) {
-                            j++;
-
-                        }
-                        ActivityList = [];
-                    }
-
-                    var AssociatedRecord;
-                    var json1 = {};
-                    //   json1["Id"] = ProcessMap.getData()[i][];
-                    json1["SubSectionNo"] = ProcessMap.getData()[i][2];
-                    json1["Activity"] = ProcessMap.getData()[i][3];
-                    json1["ResponsibilityName"] = ProcessMap.getData()[i][4];
-                    json1["Records"] = ProcessMap.getData()[i][5];
-                    json1["FilePath"] = $('.inputtable tbody tr:eq(' + i + ')').find("td:eq(6)").find('img').attr('src') == undefined ? "" : $('.inputtable tbody tr:eq(' + i + ')').find("td:eq(6)").find('img').attr('src')// ProcessMap.getData()[i][6];
-                    AssociatedRecord += ProcessMap.getData()[i][5];
-                    ActivityList.push(json1);
-                    ProcessList[j].DocumentActivity = ActivityList;
+                //    var AssociatedRecord;
+                //    var json1 = {};
+                //    //   json1["Id"] = ProcessMap.getData()[i][];
+                //    json1["SubSectionNo"] = ProcessMap.getData()[i][2];
+                //    json1["Activity"] = ProcessMap.getData()[i][3];
+                //    json1["ResponsibilityName"] = ProcessMap.getData()[i][4];
+                //    json1["Records"] = ProcessMap.getData()[i][5];
+                //    json1["FilePath"] = $('.inputtable tbody tr:eq(' + i + ')').find("td:eq(6)").find('img').attr('src') == undefined ? "" : $('.inputtable tbody tr:eq(' + i + ')').find("td:eq(6)").find('img').attr('src')// ProcessMap.getData()[i][6];
+                //    AssociatedRecord += ProcessMap.getData()[i][5];
+                //    ActivityList.push(json1);
+                //    ProcessList[j].DocumentActivity = ActivityList;
 
 
 
 
 
-                }
-                console.log(ProcessMap.getData());
-                console.log(ProcessMap.getJsonData());
-                var arr = AssociatedRecord.split(',');
-                var htm;
-                $.each(arr, function (i, obj) {
-                    htm += $('<li>', {
-                        html: "<i class='icon-check twentytwo color'></i><span>" + arr[i] + "</span>"
-                    })
-                })
+                //}
+                //console.log(ProcessMap.getData());
+                //console.log(ProcessMap.getJsonData());
+                //var arr = AssociatedRecord.split(',');
+                //var htm;
+                //$.each(arr, function (i, obj) {
+                //    htm += $('<li>', {
+                //        html: "<i class='icon-check twentytwo color'></i><span>" + arr[i] + "</span>"
+                //    })
+                //})
 
-                $('.RelatedR').html(htm);
-                Form.append('ProcessList', JSON.stringify(ProcessList));
+                //  $('.RelatedR').html(htm);
+
+                Form.append('ProcessList', $("#documentProcessList").val());
 
             }
             else {
@@ -910,22 +905,8 @@
             Form.append("DocumentCategoryName", $("#documentCategoryId option:selected").html());
             Form.append("DocumentTypeName", $("#documentTypeId option:selected").html());
 
-            Form.append("DepartmentName", $("#departmentId option:selected").html());
+            Form.append("DepartmentName", $("#organizationUnitId option:selected").html());
 
-            //  var documentManagement = _$documentManagementInformationForm.serializeFormToObject();
-
-
-            //if ($("input[type='radio'][name='documentTemplateType']:checked").val() == "2") {
-            //    //documentManagement.DocumentProcess = ProcessList;
-            //   // documentManagement.AssociatedRecord = AssociatedRecord;
-            //    //$.each(documentManagement, function (key, el) {
-            //    //    formData.append(key, el);
-            //    //});
-            //}
-
-            //documentManagement.MemberedEditor = MemberedEditor,
-            //    documentManagement.MemberedViewer = MemberedViewer,
-            //    documentManagement.MemberedReviewer = MemberedReviewer,
 
             $.ajax({
                 method: 'POST',
@@ -935,8 +916,9 @@
                 processData: false,
                 contentType: false,
                 success: function (response) {
+                    debugger;
                     abp.notify.info(app.localize('SavedSuccessfully'));
-                    window.location = "/App/DocumentManagements";
+                    _createOrEditModal1.open({ id: response.result });
                 }
             });
 
@@ -1116,6 +1098,8 @@
             _documentManagementsService.updateApprover({
                 Id: $("#id").val(),
                 EffectiveDate: $("#EffectiveDate").val(),
+                NextReviewDate: $("#NextReviewDate").val(),
+
             }).done(function () {
                 abp.notify.info(app.localize('SavedSuccessfully'));
 
@@ -1172,6 +1156,10 @@
             });
 
         }
+        CKEDITOR.replace('comment', {
+            height: '100px',
+
+        });
 
         $(document).on('click', '.Myreply', function (e) {
             debugger;
@@ -1180,7 +1168,8 @@
 
             debugger;
             _applicationCommentsesService.createOrEdit({
-                comment: $("#comment").val(),
+
+                comment: CKEDITOR.instances.comment.getData(),
                 masterRecordId: $("#id").val(),
                 moduleId: 6,
 
@@ -1191,7 +1180,7 @@
                     MasterRecordId: $("#id").val(),
                     ModuleId: 6,
                     Approver: $("#approver").val(),
-                    Controller: $("#author").val(),
+                    DocController: $("#author").val(),
                     CreatorId: $("#approver").val(),
 
 
@@ -1199,6 +1188,11 @@
             })
         });
 
+        var _createOrEditModal1 = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/ProjectFiles/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ProjectFiles/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditProjectFileModal'
+        });
         $(document).on('click', '.approve', function (e) {
             e.preventDefault();
             e.stopImmediatePropagation();
@@ -1252,6 +1246,10 @@
             e.preventDefault();
             e.stopImmediatePropagation();
             if ($('#EffectiveDate').prop('required') && $('#EffectiveDate').val() == '') {
+                abp.message.error(app.localize('{0}IsRequired', app.localize('EffectiveDate')));
+                return;
+            }
+            if ($('#NextReviewDate').prop('required') && $('#NextReviewDate').val() == '') {
                 abp.message.error(app.localize('{0}IsRequired', app.localize('EffectiveDate')));
                 return;
             }
@@ -1322,7 +1320,7 @@
             //   $("#" + this.id + "_select2").find('.select2-results').append('<li class="active-result"><a class="btn btn-blue btn-xs addcriteria">Add New data</a></li>');
             $(".select2-results:not(:has(a))").append('<a style="float:right;margin-top: 4px;margin-bottom: 4px;" href="#" class="btn btn-sm btn-warning waves-effect waves-themed">Add New</a>');
         })
-        $("#departmentId").select2().on('select2:open', () => {
+        $("#organizationUnitId").select2().on('select2:open', () => {
 
 
             //   $("#" + this.id + "_select2").find('.select2-results').append('<li class="active-result"><a class="btn btn-blue btn-xs addcriteria">Add New data</a></li>');
