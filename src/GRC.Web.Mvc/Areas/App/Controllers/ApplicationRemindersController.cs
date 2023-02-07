@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_ApplicationReminders)]
     public class ApplicationRemindersController : GRCControllerBase
     {
         private readonly IApplicationRemindersAppService _applicationRemindersAppService;
@@ -34,7 +33,6 @@ namespace GRC.Web.Areas.App.Controllers
         } 
        
 
-			 [AbpMvcAuthorize(AppPermissions.Pages_ApplicationReminders_Create, AppPermissions.Pages_ApplicationReminders_Edit)]
 			public async Task<PartialViewResult> CreateOrEditModal(int? id)
 			{
 				GetApplicationReminderForEditOutput getApplicationReminderForEditOutput;

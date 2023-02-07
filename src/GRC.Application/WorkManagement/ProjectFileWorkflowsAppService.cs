@@ -122,7 +122,6 @@ namespace GRC.WorkManagement
 
 
 		}
-		[AbpAuthorize(AppPermissions.Pages_ProjectFileWorkflows_Edit)]
 		 public async Task<GetProjectFileWorkflowForEditOutput> GetProjectFileWorkflowForEdit(EntityDto input)
          {
             var projectFileWorkflow = await _projectFileWorkflowRepository.FirstOrDefaultAsync(input.Id);
@@ -154,7 +153,6 @@ namespace GRC.WorkManagement
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_ProjectFileWorkflows_Create)]
 		 protected virtual async Task Create(CreateOrEditProjectFileWorkflowDto input)
          {
             var projectFileWorkflow = ObjectMapper.Map<ProjectFileWorkflow>(input);
@@ -169,7 +167,6 @@ namespace GRC.WorkManagement
             await _projectFileWorkflowRepository.InsertAsync(projectFileWorkflow);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_ProjectFileWorkflows_Edit)]
 		 protected virtual async Task Update(CreateOrEditProjectFileWorkflowDto input)
          {
 			var projectFileWorkflow = await _projectFileWorkflowRepository.FirstOrDefaultAsync((int)input.Id);
@@ -210,7 +207,6 @@ namespace GRC.WorkManagement
 
 		}
 
-	[AbpAuthorize(AppPermissions.Pages_ProjectFileWorkflows_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _projectFileWorkflowRepository.DeleteAsync(input.Id);
@@ -254,7 +250,6 @@ namespace GRC.WorkManagement
          }
 
 
-			[AbpAuthorize(AppPermissions.Pages_ProjectFileWorkflows)]
 			public async Task<List<ProjectFileWorkflowUserLookupTableDto>> GetAllUserForTableDropdown()
 			{
 				return await _lookup_userRepository.GetAll()
@@ -265,7 +260,6 @@ namespace GRC.WorkManagement
 					}).ToListAsync();
 			}
 							
-			[AbpAuthorize(AppPermissions.Pages_ProjectFileWorkflows)]
 			public async Task<List<ProjectFileWorkflowProjectFileLookupTableDto>> GetAllProjectFileForTableDropdown()
 			{
 				return await _lookup_projectFileRepository.GetAll()

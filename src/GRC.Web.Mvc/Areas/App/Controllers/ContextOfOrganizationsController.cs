@@ -73,6 +73,18 @@ namespace GRC.Web.Areas.App.Controllers
                              InterestedPartyIssueList = ObjectMapper.Map<List<InterestedPartyIssueDto>>(Impact)
 
                          }).ToList();
+                           if(ViewBag.Parties.Count==0)
+            {
+                ViewBag.Parties = (from ci in _interestedPartyRepository.GetAll()
+
+                 let Impact = (from cm in _interestedPartyIssueRepository.GetAll() where cm.InterestedPartyId == ci.Id select cm).ToList()
+                 select new CreateOrEditInterestedPartyDto
+                 {
+                     InterestedPartyName = ci.InterestedPartyName,
+                     InterestedPartyIssueList = ObjectMapper.Map<List<InterestedPartyIssueDto>>(Impact)
+
+                 }).ToList();
+            }
 
 
             return PartialView("_ContextBook");

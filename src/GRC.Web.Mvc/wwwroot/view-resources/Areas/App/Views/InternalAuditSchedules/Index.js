@@ -321,6 +321,8 @@
                                     }
                                 },
                                 action: function (data) {
+                                    $('#panel-compose').modal('toggle')
+
                                     // deleteLTDesignation(data.record.ltDesignation);
                                 },
                                 iconStyle: "fas fa-envelope pr-2"
@@ -481,6 +483,10 @@
                             return '<h4> <span class="badge  border-warning text-warning">' + app.localize("InProgress") + '</span></h4>'
                         } else if (full.internalAuditSchedule.status == 6) {
                             return '<h4> <span class="badge  border-success text-success">' + app.localize("Completed") + '</span></h4>'
+                        }
+                        else {
+                            return '<h4> <span class="badge  border-success text-success">' + app.localize("Reported") + '</span></h4>'
+
                         }
                     }
                 },

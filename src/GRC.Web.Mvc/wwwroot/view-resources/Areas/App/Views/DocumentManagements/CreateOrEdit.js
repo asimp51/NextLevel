@@ -760,6 +760,99 @@
                 $("#flowchart").show();
             }
         });
+        var typed1;
+        var typed2;
+        var typed3;
+        var typed4;
+
+        $('input[name="documentTemplateType1"]').change(function () {
+
+            if ($(this).val() == '1') {
+                $("#instruct").val($(this).val())
+                $("#freeStyle").show();
+                if (typed1)
+                    typed1.destroy()
+                if (typed2)
+                    typed2.destroy()
+                typed1 = new Typed('#InstructionQ', {
+                    strings: ['<h6>What Safety Instructions are you looking for?</h6>'],
+                    typeSpeed: 40,
+                    cursorChar: " ",
+                    contentType: 'html',
+
+                    //   backSpeed: 0,
+                    smartBackspace: true, // this is a default
+                    //   loop: true
+                });
+
+                typed2 = new Typed('#InstructionA', {
+                    strings: ['Type your answer here......'],
+                    typeSpeed: 40,
+                    startDelay: 400,
+
+                    //  backSpeed: 0,
+                    attr: 'placeholder',
+                    //  bindInputFocusEvents: true,
+                });
+
+
+            }
+
+            else {
+                $("#freeStyle").show();
+                $("#instruct").val($(this).val())
+
+                if (typed1)
+                    typed1.destroy()
+                if (typed2)
+                    typed2.destroy()
+
+                typed1 = new Typed('#InstructionQ', {
+                    strings: ['<h6>For which operation do you need instructions?</h6>'],
+                    typeSpeed: 40,
+                    contentType: 'html',
+                    cursorChar: " ",
+
+                    //   backSpeed: 0,
+                    smartBackspace: true, // this is a default
+                    //   loop: true
+                });
+
+                typed2 = new Typed('#InstructionA', {
+                    strings: ['Type your answer here......'],
+                    typeSpeed: 40,
+                    startDelay: 400,
+
+                    //  backSpeed: 0,
+                    attr: 'placeholder',
+                    //  bindInputFocusEvents: true,
+                });
+            }
+        });
+
+
+        $(document).on("click", ".AIbutton", function (e) {
+            abp.ui.setBusy();
+            debugger
+            e.stopImmediatePropagation();
+            $.ajax({
+                method: 'POST',
+                url: abp.appPath + "App/DocumentManagements/GetSuggestions",
+                datatype: 'json',
+                async: true,
+                data: { id: $("#instruct").val(), Activityname: $("#InstructionA").val() },
+                success: function (response) {
+                    abp.ui.clearBusy();
+
+                    $("#InstructionR").val("")
+                    $("#InstructionR").val(response.result)
+
+                }
+            }).always(function () {
+                abp.ui.clearBusy();
+            });;
+        });
+
 
         var _reportModal = new app.RightModalManager({
             viewUrl: abp.appPath + 'App/DocumentManagements/DraftDoc',

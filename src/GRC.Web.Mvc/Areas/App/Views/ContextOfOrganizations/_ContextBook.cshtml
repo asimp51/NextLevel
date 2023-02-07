@@ -1,35 +1,156 @@
 ﻿
 
-
-<div id="flipbook">
-    <div class="hard">Context Of organization</div>
+<div class="row">
     @foreach (var itm in ViewBag.Issue)
     {
         if (itm.IssueTypeId == 1)
         {
-            <div class="hard"> Internal Context </div>
-            <div>
-                <ul>
-                    @foreach (var itm1 in itm.ContextImpactList)
-                    {
-                        <li>@itm1.PositiveImapct</li>
-                    }
-                </ul>
+            <div class="col-xl-6">
+                <div id="panel-1" class="panel">
+                    <div class="panel-hdr">
+                        <h2>
+                            Internal  <span class="fw-300"><i>Context</i></span>
+                        </h2>
+
+                    </div>
+                    <div class="panel-container show">
+                        <div class="panel-content">
+                            <table id="InternalCon" class="table table-sm table-bordered table-hover table-striped w-100">
+                                <thead class="bg-primary-500">
+                                    <tr>
+                                       
+                                        <th class="min-w-250px">Issues</th>
+                                       
+                                    </tr>
+                                </thead>
+                                <tbody class="fw-bold text-gray-600">
+                                    @if (itm.ContextImpactList.Count > 0)
+                                    {
+                                    @foreach (var itm1 in itm.ContextImpactList)
+                                    {
+                                        <tr><td>@itm1.PositiveImapct</td></tr>
+                                    }
+                                    }
+                                    else
+                                    {
+                                    <tr><td colspan="1" style="text-align:center">No record found</td></tr>
+                                    }
+                                </tbody>
+                            </table>
+
+                           
+                        </div>
+                    </div>
+                </div>
+
             </div>
+
         }
         else
         {
-            <div class="hard"> External Context </div>
-            <div>
-                <ul>
-                    @foreach (var itm1 in itm.ContextImpactList)
-                    {
-                        <li>@itm1.PositiveImapct</li>
-                    }
-                </ul>
+            <div class="col-xl-6">
+                <div id="panel-6" class="panel">
+                    <div class="panel-hdr">
+                        <h2>
+                            External <span class="fw-300"><i>Context</i></span>
+                        </h2>
+                    </div>
+                    <div class="panel-container show">
+                        <div class="panel-content">
+                            <table id="ExternalCon" class="table table-sm table-bordered table-hover table-striped w-100">
+                                <thead class="bg-primary-500">
+                                    <tr>
+
+                                        <th class="min-w-250px">Issues</th>
+
+                                    </tr>
+                                </thead>
+                                <tbody class="fw-bold text-gray-600">
+                                    @if (itm.ContextImpactList.Count > 0)
+                                    {
+                                        @foreach (var itm1 in itm.ContextImpactList)
+                                        {
+                                            <tr><td>@itm1.PositiveImapct</td></tr>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <tr><td colspan="1" style="text-align:center">No record found</td></tr>
+                                    }
+                                </tbody>
+                            </table>
+
+                        </div>
+                    </div>
+                </div>
+
             </div>
+
+          
         }
 
     }
+
+</div>
+
+<div class="row">
+   
+          <div class="col-xl-12">
+                <div id="panel-1" class="panel">
+                    <div class="panel-hdr">
+                        <h2>
+                            Interested  <span class="fw-300"><i>Parties</i></span>
+                        </h2>
+
+                    </div>
+                    <div class="panel-container show">
+                        <div class="panel-content">
+                            <table id="InternalCon" class="table table-sm table-bordered table-hover table-striped w-100">
+                                <thead class="bg-primary-500">
+                                    <tr>
+                                        <th class="min-w-250px">@L("InterestedPartyName")</th>
+
+                                        <th class="min-w-250px">@L("Need")</th>
+                                        <th class="min-w-250px ">@L("NegativeIssue")</th>
+                                        <th class="min-w-250px ">@L("PossitiveIssue")</th>
+
+                                    </tr>
+                                </thead>
+                                <tbody class="fw-bold text-gray-600">
+                                    @foreach (var itm in ViewBag.Parties)
+    {
+                                    @if (itm.InterestedPartyIssueList.Count > 0)
+                                    {
+                                    <tr>
+                                        <td>@itm.InterestedPartyName</td>
+
+                                        @foreach (var itm1 in itm.InterestedPartyIssueList)
+                                        {
+                                        <td>@itm1.Needs</td>
+                                        <td>@itm1.Risk</td>
+                                        <td>@itm1.Opportunity</td>
+
+
+                                        }
+                                    </tr>
+                                        }
+                                        else
+                                        {
+                                    <tr><td colspan="4" style="text-align:center">No record found</td></tr>
+                                        }
+                                      }
+                                </tbody>
+                            </table>
+
+
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+       
+
+  
 
 </div>

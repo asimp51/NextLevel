@@ -47,6 +47,10 @@
                     //    new Date(2013, 11 - 1, 21),
                     //    "11/22/2013 00:53"
                     //]
+                }).on('changeDate', function (e) {
+                    $(this).focus();
+                    $('#Project_Enddate').datepicker("setStartDate", e.date);
+                    CalcDiff()
                 });
                 modal.find('#Project_Enddate').datepicker({
                     daysOfWeekDisabled: removeCommon,
@@ -58,15 +62,12 @@
                     //    new Date(2013, 11 - 1, 21),
                     //    "11/22/2013 00:53"
                     //]
-                });
-                $("#Project_Startdate").on("changeDate", function (e) {
-                    $('#Project_Enddate').datepicker("setStartDate", e.date);
+                }).on('changeDate', function (e) {
+                    $(this).focus();
+                    $('#Project_Startdate').datepicker("setEndDate", e.date);
                     CalcDiff()
                 });
-                $("#Project_Enddate").on("changeDate", function (e) {
-                    $('#Project_Startdate').datepicker("setEndDate",e.date);
-                    CalcDiff()
-                });
+              
             }
             else if ($("#Project_Type").val() != "2")
             {
@@ -94,6 +95,10 @@
                     //    new Date(2013, 11 - 1, 21),
                     //    "11/22/2013 00:53"
                     //]
+                }).on('changeDate', function (e) {
+                    $(this).focus();
+                    $('#Project_Enddate').datepicker("setStartDate", e.date);
+                    CalcDiff()
                 });
                 modal.find('#Project_Enddate').datepicker({
                     daysOfWeekDisabled: removeCommon,
@@ -104,15 +109,12 @@
                     //    new Date(2013, 11 - 1, 21),
                     //    "11/22/2013 00:53"
                     //]
-                });
-                $("#Project_Startdate").on("changeDate", function (e) {
-                    $('#Project_Enddate').datepicker("setStartDate", e.date);
-                    CalcDiff()
-                });
-                $("#Project_Enddate").on("changeDate", function (e) {
+                }).on('changeDate', function (e) {
+                    $(this).focus();
                     $('#Project_Startdate').datepicker("setEndDate", e.date);
                     CalcDiff()
                 });
+               
             }
             else {
                
@@ -124,6 +126,10 @@
                     //    new Date(2013, 11 - 1, 21),
                     //    "11/22/2013 00:53"
                     //]
+                }).on('changeDate', function (e) {
+                    $(this).focus();
+                    $('#Project_Enddate').datepicker("setStartDate", e.date);
+                    CalcDiff()
                 });
                 modal.find('#Project_Enddate').datepicker({
                     language: abp.localization.currentLanguage.name,
@@ -133,15 +139,12 @@
                     //    new Date(2013, 11 - 1, 21),
                     //    "11/22/2013 00:53"
                     //]
-                });
-                $("#Project_Startdate").on("changeDate", function (e) {
-                    $('#Project_Enddate').datepicker("setStartDate", e.date);
-                    CalcDiff()
-                });
-                $("#Project_Enddate").on("changeDate", function (e) {
+                }).on('changeDate', function (e) {
+                    $(this).focus();
                     $('#Project_Startdate').datepicker("setEndDate", e.date);
                     CalcDiff()
                 });
+               
             }
             function CalcDiff() {
                 var a = $('#Project_Startdate').datepicker("getDate");

@@ -90,19 +90,19 @@ namespace GRC.Web.Areas.App.Controllers
                         Status = (int?)Status.ModuleStatusNames.CAR.WaitingForApproval
                         }
 					};
-				getCorrectiveActionForEditOutput.CorrectiveAction.ProductionDate = DateTime.Now;
-				getCorrectiveActionForEditOutput.CorrectiveAction.DateOfService = DateTime.Now;
-				getCorrectiveActionForEditOutput.CorrectiveAction.DateofProduct = DateTime.Now;
-				getCorrectiveActionForEditOutput.CorrectiveAction.CorrectionDueDate = DateTime.Now;
-				getCorrectiveActionForEditOutput.CorrectiveAction.CorrectionVerificationDueDate = DateTime.Now;
-				getCorrectiveActionForEditOutput.CorrectiveAction.InvestigationDueDate = DateTime.Now;
-				getCorrectiveActionForEditOutput.CorrectiveAction.ReviewAndApproveDate = DateTime.Now;
-				getCorrectiveActionForEditOutput.CorrectiveAction.CorrectiveDate = DateTime.Now;
-				getCorrectiveActionForEditOutput.CorrectiveAction.ReviewAndVerificationDate = DateTime.Now;
-				getCorrectiveActionForEditOutput.CorrectiveAction.CorrectionImplementationDate = DateTime.Now;
-				getCorrectiveActionForEditOutput.CorrectiveAction.ReviewAndVerficationDate = DateTime.Now;
-				getCorrectiveActionForEditOutput.CorrectiveAction.RCADate = DateTime.Now;
-				getCorrectiveActionForEditOutput.CorrectiveAction.CorrectiveActionDate = DateTime.Now;
+				//getCorrectiveActionForEditOutput.CorrectiveAction.ProductionDate = DateTime.Now;
+				//getCorrectiveActionForEditOutput.CorrectiveAction.DateOfService = DateTime.Now;
+				//getCorrectiveActionForEditOutput.CorrectiveAction.DateofProduct = DateTime.Now;
+				//getCorrectiveActionForEditOutput.CorrectiveAction.CorrectionDueDate = DateTime.Now;
+				//getCorrectiveActionForEditOutput.CorrectiveAction.CorrectionVerificationDueDate = DateTime.Now;
+				//getCorrectiveActionForEditOutput.CorrectiveAction.InvestigationDueDate = DateTime.Now;
+				//getCorrectiveActionForEditOutput.CorrectiveAction.ReviewAndApproveDate = DateTime.Now;
+				//getCorrectiveActionForEditOutput.CorrectiveAction.CorrectiveDate = DateTime.Now;
+				//getCorrectiveActionForEditOutput.CorrectiveAction.ReviewAndVerificationDate = DateTime.Now;
+				//getCorrectiveActionForEditOutput.CorrectiveAction.CorrectionImplementationDate = DateTime.Now;
+				//getCorrectiveActionForEditOutput.CorrectiveAction.ReviewAndVerficationDate = DateTime.Now;
+				//getCorrectiveActionForEditOutput.CorrectiveAction.RCADate = DateTime.Now;
+				//getCorrectiveActionForEditOutput.CorrectiveAction.CorrectiveActionDate = DateTime.Now;
 				}
 
             var viewModel = new CreateOrEditCorrectiveActionViewModel()
@@ -206,6 +206,12 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
         [HttpPost]
+        public async Task<ViewComponentResult> UpdateCommentVC(int? MasterRecordId)
+        {
+
+            return ViewComponent("AppComments", new { MasterRecordId = MasterRecordId, ModuleId = 12 });
+        }
+        [HttpPost]
         public async Task<PartialViewResult> GetSuggestions(string CAname)
         {
 
@@ -302,66 +308,13 @@ namespace GRC.Web.Areas.App.Controllers
         {
 
 
-            ///////////////////   Non AjaxBased      /////////////////
-            //var uniqueFileName = GetUniqueFileName(items.FileUpload.FileName);
-            //var dir = Path.Combine(_env.ContentRootPath, "Images");
-            //if (!Directory.Exists(dir))
-            //{
-            //    Directory.CreateDirectory(dir);
-            //}
-            //var filePath = Path.Combine(dir, uniqueFileName);
-            //await items.FileUpload.CopyToAsync(new FileStream(filePath, FileMode.Create));
+          
 
 
           var id=  await _correctiveActionsAppService.CreateOrEdit(obj);
 
 
-            ////////////////////// AjaxBased ///////////////////////////////
-            var Username = _userManager.FindByIdAsync(AbpSession.GetUserId().ToString()).Result.FullName;
-
-            string tenant = "Next Level";
-
-            if (AbpSession.TenantId != null)
-            {
-                tenant = _tenantManager.GetByIdAsync(AbpSession.GetTenantId()).Result.TenancyName;
-            }
-
-            string filePath = string.Empty;
-            string DirPath = "/Clients/" + tenant + "/CAR/"+id+"/";
-            string DirPathWithFileName = string.Empty;
-            string fileName = string.Empty;
-            string fileExt = string.Empty;
-            var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant , "CAR\\"+id);
-
-            if (Request.Form.Files.Count > 0)
-            {
-                for (int i = 0; i <Request.Form.Files.Count; i++)
-                {
-                    CreateOrEditCorrectiveActionFileDto CorectiveFile = new CreateOrEditCorrectiveActionFileDto();
-                    CorectiveFile.CorrectiveActionId = (int)id;
-                    CorectiveFile.StatusName = obj.StatusName;
-                    CorectiveFile.Status = obj.Status;
-
-                    var file = Request.Form.Files[i];
-                    var uniqueFileName = GetUniqueFileName(file.FileName);
-
-                    CorectiveFile.FilePath = DirPath + uniqueFileName;
-                    DirPathWithFileName = Path.Combine(DirPath, uniqueFileName);
-                    CorectiveFile.FileName = Path.GetFileName(DirPathWithFileName);
-                    CorectiveFile.FileExtension = Path.GetExtension(DirPathWithFileName);
-                    if (!Directory.Exists(dir))
-                    {
-                        Directory.CreateDirectory(dir);
-                    }
-                    filePath = Path.Combine(dir, uniqueFileName);
-                    //  fileName = Path.GetFileNameWithoutExtension(file.FileName);
-                    //  fileExt = Path.GetExtension(file.FileName);
-                    await file.CopyToAsync(new FileStream(filePath, FileMode.Create));
-                    CorectiveFile.FileSize = (int)new System.IO.FileInfo(filePath).Length;
-
-                    await _correctiveActionFilesAppService.CreateOrEdit(CorectiveFile);
-                }
-            }
+          
 
             return Json(true);
         }

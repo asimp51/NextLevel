@@ -244,13 +244,12 @@
         //});
         var _createOrEditComment = new app.RightModalManager({
             viewUrl: abp.appPath + 'App/InternalAuditSchedules/UpdateCommentVC',
-            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Objectives/GetKR.js',
-            modalClass: 'EditKeyResult'
+           modalClass: 'EditKeyResult'
         });
         $(document).on('click', '.plancomments', function (e) { /*$("").click(function () {*/
             e.stopImmediatePropagation();
             var id = this.id;
-            _createOrEditComment.open({ MasterRecordId: id });
+            _createOrEditComment.open({ MasterRecordId: id});
         });
 
       

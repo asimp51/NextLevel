@@ -11,11 +11,11 @@
 }
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Type == 1 ? L("CopyItemTo") : L("MoveItemTo")))
 
-<div class="modal-body pt-0 mt-n2">
-    <ul class="breadcrumb breadcrumb-alt breadcrumb-xs breadcrumb-arrow mb-1">
+<div class="modal-body pt-0 mt-n2 Movesubfolder">
+    @*<ul class="breadcrumb breadcrumb-alt breadcrumb-xs breadcrumb-arrow mb-1">
         <li class="breadcrumb-item">Project</li>
         <li class="breadcrumb-item">Apps</li>
-    </ul>
+    </ul>*@
     <div class="nk-fmg-listing is-scrollable">
         <div class="nk-files nk-files-view-list is-compact">
             <div class="nk-files-list">
@@ -23,9 +23,10 @@
                 {
                     <div class="nk-file-item nk-file">
                         <div class="nk-file-info">
-                            <a class="nk-file-link" href="#">
+                            <a class="nk-file-link ml-2" href="#">
                                 <div class="nk-file-title">
                                     <div class="nk-file-icon">
+                                        <input class="form-check-input" type="radio" id="@itm.Project.Name" name="moveAfterradioId"  value="@itm.Project.Id">
                                         <span id="icon" style="font-size:16px" class="@(itm.Project.Type==2 ? "fas fa-parking text-success" :itm.Project.Type==5 ? "fas fa-caret-square-right text-danger": "fas fa-folder text-warning")"></span>
                                     </div>
                                     <div class="nk-file-name">

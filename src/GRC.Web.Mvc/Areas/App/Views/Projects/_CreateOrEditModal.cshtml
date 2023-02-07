@@ -280,7 +280,7 @@
                 }
                 <input type="hidden" name="parentId" value="@Model.Project.ParentId" />
                 <input type="hidden" value="@Model.Project.Type" id="Project_Type" name="type">
-                <input class="form-control" id="Project_Name" value="@Model.Project.Name" type="hidden" name="name" />
+                @*<input class="form-control" id="Project_Name" value="@Model.Project.Name" type="hidden" name="name" />*@
                 <input class="form-control" id="WorkingDays"  type="hidden" name="WorkingDays[]" />
 
                 @*<div class="form-group">
@@ -335,11 +335,11 @@
                         <div class="row">
                             <div class="col-md-4 mb-3">
                                 <label for="Project_Startdate" class="form-label">@L("Startdate")*</label>
-                                <input class="form-control m-input date-picker" id="Project_Startdate" type="text" required name="startdate" value="@(Model.Project.Startdate.Value.ToString("dd'/'MM'/'yyyy"))" />
+                                <input class="form-control m-input date-picker" id="Project_Startdate" type="text" required name="startdate" value="@(Model.Project.Startdate.Value.ToString("dd/MM/yyyy"))" />
                             </div>
                             <div class="col-md-4 mb-3">
                                 <label for="Project_Enddate" class="form-label">@L("Enddate")*</label>
-                                <input class="form-control m-input date-picker" id="Project_Enddate" type="text" name="enddate" required value="@(Model.Project.Enddate.Value.ToString("dd'/'MM'/'yyyy"))" />
+                                <input class="form-control m-input date-picker" id="Project_Enddate" type="text" name="enddate" required value="@(Model.Project.Enddate.Value.ToString("dd/MM/yyyy"))" />
                             </div>
                             <div class="col-md-4 mb-3">
                                 <label for="Project_Color">@L("Duration")</label>
@@ -589,11 +589,11 @@
             <div class="row">
                 <div class="col-md-6 mb-3">
                     <label for="Project_Startdate">@L("Startdate")*</label>
-                    <input class="form-control m-input date-picker" id="Project_Startdate" type="text" required name="startdate" value="@(Model.Project.Startdate.Value.ToString("dd'/'MM'/'yyyy"))" />
+                    <input class="form-control m-input date-picker" id="Project_Startdate" type="text" required name="startdate" value="@(Model.Project.Startdate.Value.ToString("dd/MM/yyyy"))" />
                 </div>
                 <div class="col-md-6 mb-3">
                     <label for="Project_Enddate">@L("Enddate")*</label>
-                    <input class="form-control m-input date-picker" id="Project_Enddate" type="text" name="enddate" required value="@(Model.Project.Enddate.Value.ToString("dd'/'MM'/'yyyy"))" />
+                    <input class="form-control m-input date-picker" id="Project_Enddate" type="text" name="enddate" required value="@(Model.Project.Enddate.Value.ToString("dd/MM/yyyy"))" />
                 </div>
             </div>
             <div class="row mb-3">

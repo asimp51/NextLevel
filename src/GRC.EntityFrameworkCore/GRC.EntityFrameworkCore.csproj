@@ -52,6 +52,8 @@
     <Compile Remove="Migrations\20221228080645_addFileRelatedFieldinPFWTable1.Designer.cs" />
     <Compile Remove="Migrations\20221228081934_addFileRelatedFieldinPFWTable1.cs" />
     <Compile Remove="Migrations\20221228081934_addFileRelatedFieldinPFWTable1.Designer.cs" />
+    <Compile Remove="Migrations\20230202172446_addProjectIdInPFTable.cs" />
+    <Compile Remove="Migrations\20230202172446_addProjectIdInPFTable.Designer.cs" />
   </ItemGroup>
   
   <ItemGroup>

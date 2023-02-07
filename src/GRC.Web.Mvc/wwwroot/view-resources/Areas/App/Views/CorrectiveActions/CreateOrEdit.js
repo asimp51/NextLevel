@@ -14,6 +14,7 @@
     Dropzone.options.myDropzone = false;
     $(function () {
         var _correctiveActionsService = abp.services.app.correctiveActions;
+        var _$applicationCommentsesTable = $('#Attachement');
 
         var _$correctiveActionInformationForm = $('form[name=CorrectiveActionInformationsForm]');
         _$correctiveActionInformationForm.validate();
@@ -49,70 +50,70 @@
         }
 
         const dropzones = []
-        $('.cardrop').each(function (i, el) {
-            debugger;
-            const name = 'g_' + $(el).data('field')
-            var myDropzone = new Dropzone(el, {
-                url: "/App/CorrectiveActions/AddFile",
-                autoProcessQueue: false,
-                uploadMultiple: true,
-                parallelUploads: 10,
-                maxFiles: 10,
-                paramName: name,
-                addRemoveLinks: true,
-                init: function () {
-                    debugger;
-                    var thisDropzone = this;
+        //$('.cardrop').each(function (i, el) {
+        //    debugger;
+        //    const name = 'g_' + $(el).data('field')
+        //    var myDropzone = new Dropzone(el, {
+        //        url: "/App/CorrectiveActions/AddFile",
+        //        autoProcessQueue: false,
+        //        uploadMultiple: true,
+        //        parallelUploads: 10,
+        //        maxFiles: 10,
+        //        paramName: name,
+        //        addRemoveLinks: true,
+        //        init: function () {
+        //            debugger;
+        //            var thisDropzone = this;
 
-                    //Call the action method to load the images from the server
-                    if ($("#id").val() != "") {
-                        $.getJSON(abp.appPath + "App/CorrectiveActions/GetAttachments/?id=" + $("#id").val()).done(function (data) {
-                            if (data.result != '') {
-                                debugger;
-                                $.each(data.result, function (index, item) {
-                                    //// Create the mock file:
-                                    var mockFile = {
-                                        name: item.fileName,
-                                        size: item.fileSize,
-                                    };
-                                    if (el.id == "myDropzone" && item.status == 1) {
-                                        // Call the default addedfile event handler
-                                        thisDropzone.emit("addedfile", mockFile);
+        //            //Call the action method to load the images from the server
+        //            if ($("#id").val() != "") {
+        //                $.getJSON(abp.appPath + "App/CorrectiveActions/GetAttachments/?id=" + $("#id").val()).done(function (data) {
+        //                    if (data.result != '') {
+        //                        debugger;
+        //                        $.each(data.result, function (index, item) {
+        //                            //// Create the mock file:
+        //                            var mockFile = {
+        //                                name: item.fileName,
+        //                                size: item.fileSize,
+        //                            };
+        //                            if (el.id == "myDropzone" && item.status == 1) {
+        //                                // Call the default addedfile event handler
+        //                                thisDropzone.emit("addedfile", mockFile);
 
-                                        // And optionally show the thumbnail of the file:
-                                        thisDropzone.emit("thumbnail", mockFile, item.filePath);
-                                        // the following line already exists
-                                        if (thisDropzone.options.addRemoveLinks) {
+        //                                // And optionally show the thumbnail of the file:
+        //                                thisDropzone.emit("thumbnail", mockFile, item.filePath);
+        //                                // the following line already exists
+        //                                if (thisDropzone.options.addRemoveLinks) {
 
-                                            /* NEW PART */
-                                            mockFile._openLink = el.createElement("<a class=\"dz-open\" href=\"javascript:undefined;\">Open File</a>");
-                                            mockFile._openLink.addEventListener("click", function (e) {
-                                                e.preventDefault();
-                                                e.stopPropagation();
-                                                window.open(abp.appPath + item.filePath);
-                                            });
-                                        }
-                                    }
-                                    /* END OF NEW PART */
+        //                                    /* NEW PART */
+        //                                    mockFile._openLink = el.createElement("<a class=\"dz-open\" href=\"javascript:undefined;\">Open File</a>");
+        //                                    mockFile._openLink.addEventListener("click", function (e) {
+        //                                        e.preventDefault();
+        //                                        e.stopPropagation();
+        //                                        window.open(abp.appPath + item.filePath);
+        //                                    });
+        //                                }
+        //                            }
+        //                            /* END OF NEW PART */
 
-                                    // the following lines already exist
-                                    //        file._removeLink = Dropzone.createElement("<a class=\"dz-remove\" href=\"javascript:undefined;\">" + this.options.dictRemoveFile + "</a>");
-                                    //       file._removeLink.addEventListener("click", function (e) {
-                                    // If you use the maxFiles option, make sure you adjust it to the
-                                    // correct amount:
-                                    //var existingFileCount = 1; // The number of files already uploaded
-                                    //myDropzone.options.maxFiles = myDropzone.options.maxFiles - existingFileCount;
-                                });
-                            }
-                        });
-                    }
-                }
+        //                            // the following lines already exist
+        //                            //        file._removeLink = Dropzone.createElement("<a class=\"dz-remove\" href=\"javascript:undefined;\">" + this.options.dictRemoveFile + "</a>");
+        //                            //       file._removeLink.addEventListener("click", function (e) {
+        //                            // If you use the maxFiles option, make sure you adjust it to the
+        //                            // correct amount:
+        //                            //var existingFileCount = 1; // The number of files already uploaded
+        //                            //myDropzone.options.maxFiles = myDropzone.options.maxFiles - existingFileCount;
+        //                        });
+        //                    }
+        //                });
+        //            }
+        //        }
 
 
 
-            })
-            dropzones.push(myDropzone)
-        })
+        //    })
+        //    dropzones.push(myDropzone)
+        //})
 
 
 
@@ -232,6 +233,16 @@
 
         });
 
+        var _createOrEditComment = new app.RightModalManager({
+            viewUrl: abp.appPath + 'App/CorrectiveActions/UpdateCommentVC',
+            modalClass: 'EditKeyResult'
+        });
+        $(document).on('click', '.chatp', function (e) { /*$("").click(function () {*/
+            e.stopPropagation();
+            var id = $("#id").val();
+            _createOrEditComment.open({ MasterRecordId: id });
+        });
+
         $("#ncCategoryId").on("change", function () {
             var id = this.value;
             $(".ca").hide();
@@ -262,10 +273,11 @@
 
             var id = this.value;
             if (id == "1" || id == "2") {
-                $(".viewDiv").show();
-                $(".downloadRCA").show();
+
                 _createOrEditModal.open({ Type: id });
                 if ($("#FiveId").val() != "") {
+                    $(".viewDiv").show();
+                    $(".downloadRCA").show();
                     $.ajax({
                         url: abp.appPath + "App/FiveWhies/ViewFiveWhy",
                         type: 'POST',
@@ -310,6 +322,95 @@
 
         });
 
+        var url = abp.appPath + 'App/ApplicationCommentses/UploadFile';
+
+        //image upload
+        $('#commentImageUpload').fileupload({
+            url: url,
+            dataType: 'json',
+            maxFileSize: 999000,
+            dropZone: null,
+            formData: {
+                masterRecordId: $("#RId").val(),
+                moduleId: $("#MId").val(),
+                comment: '[image]'
+            },
+            done: function (e, response) {
+                //  var jsonResult = response.result;
+                debugger;
+                chat.sendAllMessage();
+
+                //$('#CommentMessage').val('[image]{"id":"' + jsonResult.result.id + '", "name":"' + jsonResult.result.name + '", "contentType":"' + jsonResult.result.contentType + '"}');
+                //_applicationCommentsesService.createOrEdit({
+                //    comment: $('#CommentMessage').val(),
+                //    masterRecordId: $("#MasterRecordId").val(),
+                //    moduleId: 4,
+
+                //}).done(function (data) {
+
+                //    //abp.event.trigger('app.UpdateCommentVC', {
+                //    //    MasterRecordId: $("#MasterRecordId").val(),
+                //    //    ModuleId: 2
+
+                //    //});
+                //})
+                $('.chat-progress-bar').hide();
+            },
+            progressall: function (e, data) {
+                var progress = parseInt(data.loaded / data.total * 100, 10);
+                $('.chat-progress-bar').show();
+                $('#chatFileUploadProgress .progress-bar').css(
+                    'width',
+                    progress + '%'
+                );
+            }
+        }).prop('disabled', !$.support.fileInput)
+            .parent()
+            .addClass($.support.fileInput ? undefined : 'disabled');
+
+        //file upload
+        $('#commentFileUpload').fileupload({
+            url: url,
+            dataType: 'json',
+            maxFileSize: 999000,
+            dropZone: null,
+            formData: {
+                masterRecordId: $("#RId").val(),
+                moduleId: $("#MId").val(),
+                comment: '[file]'
+            },
+
+            done: function (e, response) {
+                //var jsonResult = response.result;
+                debugger;
+                chat.sendAllMessage();
+                //$('#CommentMessage').val('[file]{"id":"' + jsonResult.result.id + '", "name":"' + jsonResult.result.name + '", "contentType":"' + jsonResult.result.contentType + '"}');
+                //_applicationCommentsesService.createOrEdit({
+                //    comment: $('#CommentMessage').val(),
+                //    masterRecordId: $("#MasterRecordId").val(),
+                //    moduleId: 4,
+
+                //}).done(function (data) {
+
+                //    //abp.event.trigger('app.UpdateCommentVC', {
+                //    //    MasterRecordId: $("#MasterRecordId").val(),
+                //    //    ModuleId: 2
+
+                //    //});
+                //})
+                $('.chat-progress-bar').hide();
+            },
+            progressall: function (e, data) {
+                var progress = parseInt(data.loaded / data.total * 100, 10);
+                $('.chat-progress-bar').show();
+                $('#chatFileUploadProgress .progress-bar').css(
+                    'width',
+                    progress + '%'
+                );
+            }
+        }).prop('disabled', !$.support.fileInput)
+            .parent()
+            .addClass($.support.fileInput ? undefined : 'disabled');
 
         $(document).on('click', ".form-check-input", function () {
             table = document.querySelector('#kt_file_manager_list');
@@ -369,6 +470,87 @@
 
         });
 
+        var dataTable4 = _$applicationCommentsesTable.DataTable({
+            paging: true,
+            serverSide: true,
+            processing: true,
+            listAction: {
+                ajaxFunction: _applicationCommentsesService.getAll,
+                inputFilter: function () {
+                    return {
+                        filter: $('#ApplicationCommentsesTableFilter').val(),
+                        commentFilter: $('#CommentFilterId').val(),
+                        latitudeFilter: $('#LatitudeFilterId').val(),
+                        longitudeFilter: $('#LongitudeFilterId').val(),
+                        coordinatesFilter: $('#CoordinatesFilterId').val(),
+                        minReadStateFilter: $('#MinReadStateFilterId').val(),
+                        maxReadStateFilter: $('#MaxReadStateFilterId').val(),
+                        minReceiverReadStateFilter: $('#MinReceiverReadStateFilterId').val(),
+                        id: $('#id').val(),
+                        moduleId: 12,
+
+                        maxReceiverReadStateFilter: $('#MaxReceiverReadStateFilterId').val(),
+                        userNameFilter: $('#UserNameFilterId').val(),
+                        userName2Filter: $('#UserName2FilterId').val()
+                    };
+                }
+            },
+            columnDefs: [
+                {
+                    targets: 0,
+                    data: null,
+                    orderable: false,
+                    defaultContent: '',
+                    rowAction: {
+                        cssClass: '',
+                        text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
+                        items: [
+                            {
+                                text: app.localize('Details'),
+
+                                action: function (data) {
+                                    debugger
+                                    _viewProjectFileModal.open({ id: data.record.applicationComments.masterRecordId });
+
+                                }
+                            },
+                            {
+                                text: app.localize('Download'),
+
+                                action: function (data) {
+                                    DownloadFile(data);
+                                }
+                            }]
+                    }
+
+                    //rowAction: {
+                    //    element: $("<div/>")
+                    //        .addClass("text-center")
+                    //        .append($("<a/>")
+                    //            .addClass("btn btn-outline-primary btn-sm btn-icon")
+                    //            .attr("title", app.localize("Download"))
+                    //            .append($("<i/>").addClass("fas fa-download"))
+                    //    ).click(function () {
+                    //            debugger
+                    //            DownloadFile($(this).data());
+                    //        })
+                    //}
+                },
+                {
+                    targets: 1,
+                    data: "applicationComments.fileName",
+                    name: "fileName"
+                },
+                {
+                    targets: 2,
+                    data: "applicationComments.creationTime",
+                    render: function (creationTime) {
+                        return moment(creationTime).format('L LT');
+                    }
+                },
+
+            ]
+        });
 
 
 
@@ -772,123 +954,122 @@
 
         };
 
-        $("#CorrectiveActionInformationsForm").submit(function (e) {
-            e.preventDefault();
-            e.stopImmediatePropagation();
-            debugger;
-            if (!_$correctiveActionInformationForm.valid()) {
-                return;
-            }
+        //$("#CorrectiveActionInformationsForm").submit(function (e) {
+        //    e.preventDefault();
+        //    e.stopImmediatePropagation();
+        //    debugger;
+        //    if (!_$correctiveActionInformationForm.valid()) {
+        //        return;
+        //    }
 
-            if ($("#Status").val() == "1" && $("#id").val() == "" && $("#mySig1").html() == "") {
-                abp.notify.warn(app.localize('Signatureismissed'));
-                return;
-
-
-            }
-            else if ($("#Status").val() == "1" && $("#id").val() != "" && $("#mySig2").html() == "") {
-                abp.notify.warn(app.localize('Signatureismissed'));
-                return;
+        //    if ($("#Status").val() == "1" && $("#id").val() == "" && $("#mySig1").html() == "") {
+        //        abp.notify.warn(app.localize('Signatureismissed'));
+        //        return;
 
 
-            }
-            else if ($("#Status").val() == "2" && $("#id").val() != "" && $("#mySig3").html() == "") {
-                abp.notify.warn(app.localize('Signatureismissed'));
-                return;
+        //    }
+        //    else if ($("#Status").val() == "1" && $("#id").val() != "" && $("#mySig2").html() == "") {
+        //        abp.notify.warn(app.localize('Signatureismissed'));
+        //        return;
 
 
-            }
-            if ($("#rcaMethod").val() == "1" || $("#rcaMethod").val() == "2") {
-                html2canvas(document.querySelector("#WhysTables")).then(canvas => {
-                    var base64 = canvas.toDataURL();
-                    // alert(base64)
-                });
-            }
-            debugger;
-            abp.ui.setBusy();
-
-            let Form = new FormData($('form[name=CorrectiveActionInformationsForm]')[0]);
-
-            dropzones.forEach(dropzone => {
-                let { paramName } = dropzone.options
-                dropzone.files.forEach((file, i) => {
-                    debugger;
-
-                    Form.append(paramName + '[' + i + ']', file)
-                })
-            })
+        //    }
+        //    else if ($("#Status").val() == "2" && $("#id").val() != "" && $("#mySig3").html() == "") {
+        //        abp.notify.warn(app.localize('Signatureismissed'));
+        //        return;
 
 
-            $.ajax({
-                method: 'POST',
-                url: abp.appPath + "App/CorrectiveActions/AddFile",
-                datatype: 'Json',
-                data: Form,
-                processData: false,
-                contentType: false,
+        //    }
+        //    if ($("#rcaMethod").val() == "1" || $("#rcaMethod").val() == "2") {
+        //        html2canvas(document.querySelector("#WhysTables")).then(canvas => {
+        //            var base64 = canvas.toDataURL();
+        //            // alert(base64)
+        //        });
+        //    }
+        //    debugger;
+        //    abp.ui.setBusy();
 
-            }).done(function () {
-                debugger;
+        //    let Form = new FormData($('form[name=CorrectiveActionInformationsForm]')[0]);
 
-                abp.notify.info(app.localize('SavedSuccessfully'));
-                window.location = "/App/CorrectiveActions";
-            }).always(function () {
-                abp.ui.clearBusy();
-            });
+        //    //dropzones.forEach(dropzone => {
+        //    //    let { paramName } = dropzone.options
+        //    //    dropzone.files.forEach((file, i) => {
+        //    //        debugger;
 
-            //var options = {
-            //    //beforeSerialize: function ($form, options) {
+        //    //        Form.append(paramName + '[' + i + ']', file)
+        //    //    })
+        //    //})
 
-            //    //},
-            //    beforeSubmit: function (formData, jqForm, options) {
-            //        // formData is an array; here we use $.param to convert it to a string to display it 
-            //        // but the form plugin does this for you automatically when it submits the data 
-            //        debugger;
 
-            //        var queryString = $.param(formData);
+        //    $.ajax({
+        //        method: 'POST',
+        //        url: abp.appPath + "App/CorrectiveActions/AddFile",
+        //        datatype: 'Json',
+        //        data: Form,
+        //        processData: false,
+        //        contentType: false,
 
-            //        // jqForm is a jQuery object encapsulating the form element.  To access the 
-            //        // DOM element for the form do this: 
-            //        // var formElement = jqForm[0]; 
-            //        alert('About to submit: \n\n' + queryString);
+        //    }).done(function () {
+        //        debugger;
 
-            //        //$.each(documentManagement, function (key, el) {
-            //        //    formData.append(key, el);
-            //        //});
+        //        abp.notify.info(app.localize('SavedSuccessfully'));
+        //    }).always(function () {
+        //        abp.ui.clearBusy();
+        //    });
 
-            //        //var documentManagement = _$documentManagementInformationForm.serializeFormToObject();
-            //        //$.each(documentManagement, function (key, el) {
-            //        //    formData.append(key, el);
-            //        //});
+        //    //var options = {
+        //    //    //beforeSerialize: function ($form, options) {
 
-            //        // here we could return false to prevent the form from being submitted; 
-            //        // returning anything other than false will allow the form submit to continue 
-            //        return true;
-            //    },  // pre-submit callback 
-            //    data: { obj: documentManagement, Form: Form },
-            //    datatype: 'Json',
-            //    success: function (responseText, statusText, xhr, $form) {
-            //        // for normal html responses, the first argument to the success callback 
-            //        // is the XMLHttpRequest object's responseText property 
+        //    //    //},
+        //    //    beforeSubmit: function (formData, jqForm, options) {
+        //    //        // formData is an array; here we use $.param to convert it to a string to display it 
+        //    //        // but the form plugin does this for you automatically when it submits the data 
+        //    //        debugger;
 
-            //        // if the ajaxSubmit method was passed an Options Object with the dataType 
-            //        // property set to 'xml' then the first argument to the success callback 
-            //        // is the XMLHttpRequest object's responseXML property 
+        //    //        var queryString = $.param(formData);
 
-            //        // if the ajaxSubmit method was passed an Options Object with the dataType 
-            //        // property set to 'json' then the first argument to the success callback 
-            //        // is the json data object returned by the server 
+        //    //        // jqForm is a jQuery object encapsulating the form element.  To access the 
+        //    //        // DOM element for the form do this: 
+        //    //        // var formElement = jqForm[0]; 
+        //    //        alert('About to submit: \n\n' + queryString);
 
-            //        abp.notify.info(app.localize('SavedSuccessfully'));
-            //    }  
-            //     }; 
-            //    // wrap it in a jQuery object and then invoke ajaxSubmit
-            //$(this).ajaxSubmit(options);
+        //    //        //$.each(documentManagement, function (key, el) {
+        //    //        //    formData.append(key, el);
+        //    //        //});
 
-            // !!! Important !!!
-            // always return false to prevent standard browser submit and page navigation
-            return false;
-        });
+        //    //        //var documentManagement = _$documentManagementInformationForm.serializeFormToObject();
+        //    //        //$.each(documentManagement, function (key, el) {
+        //    //        //    formData.append(key, el);
+        //    //        //});
+
+        //    //        // here we could return false to prevent the form from being submitted; 
+        //    //        // returning anything other than false will allow the form submit to continue 
+        //    //        return true;
+        //    //    },  // pre-submit callback 
+        //    //    data: { obj: documentManagement, Form: Form },
+        //    //    datatype: 'Json',
+        //    //    success: function (responseText, statusText, xhr, $form) {
+        //    //        // for normal html responses, the first argument to the success callback 
+        //    //        // is the XMLHttpRequest object's responseText property 
+
+        //    //        // if the ajaxSubmit method was passed an Options Object with the dataType 
+        //    //        // property set to 'xml' then the first argument to the success callback 
+        //    //        // is the XMLHttpRequest object's responseXML property 
+
+        //    //        // if the ajaxSubmit method was passed an Options Object with the dataType 
+        //    //        // property set to 'json' then the first argument to the success callback 
+        //    //        // is the json data object returned by the server 
+
+        //    //        abp.notify.info(app.localize('SavedSuccessfully'));
+        //    //    }  
+        //    //     }; 
+        //    //    // wrap it in a jQuery object and then invoke ajaxSubmit
+        //    //$(this).ajaxSubmit(options);
+
+        //    // !!! Important !!!
+        //    // always return false to prevent standard browser submit and page navigation
+        //    return false;
+        //});
 
         $('.downloadRCA').click(function () {
             html2canvas(document.querySelector("#WhysTables"), {
@@ -919,91 +1100,30 @@
             if (!_$correctiveActionInformationForm.valid()) {
                 return;
             }
-            if ($('#CorrectiveAction_NCSourceId').prop('required') && $('#CorrectiveAction_NCSourceId').val() == '') {
-                abp.message.error(app.localize('{0}IsRequired', app.localize('NCSource')));
+            if ($("#Status").val() == "1" && $("#id").val() == "" && $("#mySig1").html() == "") {
+                abp.notify.warn(app.localize('Signatureismissed'));
                 return;
-            }
-            if ($('#CorrectiveAction_InternalAuditScheduleId').prop('required') && $('#CorrectiveAction_InternalAuditScheduleId').val() == '') {
-                abp.message.error(app.localize('{0}IsRequired', app.localize('InternalAuditSchedule')));
-                return;
-            }
-            if ($('#CorrectiveAction_ProductionOrganizationUnitId').prop('required') && $('#CorrectiveAction_ProductionOrganizationUnitId').val() == '') {
-                abp.message.error(app.localize('{0}IsRequired', app.localize('OrganizationUnit')));
-                return;
-            }
-            if ($('#CorrectiveAction_DocumentManagementId').prop('required') && $('#CorrectiveAction_DocumentManagementId').val() == '') {
-                abp.message.error(app.localize('{0}IsRequired', app.localize('DocumentManagement')));
-                return;
-            }
-            if ($('#CorrectiveAction_EquipmentOrganizationUnitId').prop('required') && $('#CorrectiveAction_EquipmentOrganizationUnitId').val() == '') {
-                abp.message.error(app.localize('{0}IsRequired', app.localize('OrganizationUnit')));
-                return;
-            }
-            if ($('#CorrectiveAction_HRUserId').prop('required') && $('#CorrectiveAction_HRUserId').val() == '') {
-                abp.message.error(app.localize('{0}IsRequired', app.localize('User')));
-                return;
-            }
-            if ($('#CorrectiveAction_NCOrganizationUnitId').prop('required') && $('#CorrectiveAction_NCOrganizationUnitId').val() == '') {
-                abp.message.error(app.localize('{0}IsRequired', app.localize('OrganizationUnit')));
-                return;
-            }
-            if ($('#CorrectiveAction_ReassignUserId').prop('required') && $('#CorrectiveAction_ReassignUserId').val() == '') {
-                abp.message.error(app.localize('{0}IsRequired', app.localize('User')));
-                return;
-            }
-            if ($('#CorrectiveAction_CorrectionAssignedTo').prop('required') && $('#CorrectiveAction_CorrectionAssignedTo').val() == '') {
-                abp.message.error(app.localize('{0}IsRequired', app.localize('User')));
-                return;
-            }
-            if ($('#CorrectiveAction_CorrectionVerificationUserID').prop('required') && $('#CorrectiveAction_CorrectionVerificationUserID').val() == '') {
-                abp.message.error(app.localize('{0}IsRequired', app.localize('User')));
-                return;
-            }
-            if ($('#CorrectiveAction_InvestigationUserId').prop('required') && $('#CorrectiveAction_InvestigationUserId').val() == '') {
-                abp.message.error(app.localize('{0}IsRequired', app.localize('User')));
-                return;
-            }
-            if ($('#CorrectiveAction_ReviewAndApproveUserId').prop('required') && $('#CorrectiveAction_ReviewAndApproveUserId').val() == '') {
-                abp.message.error(app.localize('{0}IsRequired', app.localize('User')));
-                return;
-            }
-            if ($('#CorrectiveAction_CorrectiveUserId').prop('required') && $('#CorrectiveAction_CorrectiveUserId').val() == '') {
-                abp.message.error(app.localize('{0}IsRequired', app.localize('User')));
-                return;
-            }
-            if ($('#CorrectiveAction_ReviewAndVerificationUserId').prop('required') && $('#CorrectiveAction_ReviewAndVerificationUserId').val() == '') {
-                abp.message.error(app.localize('{0}IsRequired', app.localize('User')));
-                return;
-            }
-            if ($('#CorrectiveAction_CorrectionActionTakekById').prop('required') && $('#CorrectiveAction_CorrectionActionTakekById').val() == '') {
-                abp.message.error(app.localize('{0}IsRequired', app.localize('User')));
-                return;
-            }
-            if ($('#CorrectiveAction_ReviewAndVerficationUserId').prop('required') && $('#CorrectiveAction_ReviewAndVerficationUserId').val() == '') {
-                abp.message.error(app.localize('{0}IsRequired', app.localize('User')));
-                return;
-            }
-            if ($('#CorrectiveAction_ReviewAndApprovedById').prop('required') && $('#CorrectiveAction_ReviewAndApprovedById').val() == '') {
-                abp.message.error(app.localize('{0}IsRequired', app.localize('User')));
-                return;
-            }
-            if ($('#CorrectiveAction_CorrectiveActionById').prop('required') && $('#CorrectiveAction_CorrectiveActionById').val() == '') {
-                abp.message.error(app.localize('{0}IsRequired', app.localize('User')));
-                return;
-            }
-            if ($('#CorrectiveAction_SentbackUserId').prop('required') && $('#CorrectiveAction_SentbackUserId').val() == '') {
-                abp.message.error(app.localize('{0}IsRequired', app.localize('User')));
-                return;
-            }
-            if ($('#CorrectiveAction_ActionVerfiedUserId').prop('required') && $('#CorrectiveAction_ActionVerfiedUserId').val() == '') {
-                abp.message.error(app.localize('{0}IsRequired', app.localize('User')));
-                return;
-            }
-            if ($('#CorrectiveAction_OrganizationUnitId').prop('required') && $('#CorrectiveAction_OrganizationUnitId').val() == '') {
-                abp.message.error(app.localize('{0}IsRequired', app.localize('OrganizationUnit')));
-                return;
-            }
 
+
+            }
+            else if ($("#Status").val() == "1" && $("#id").val() != "" && $("#mySig2").html() == "") {
+                abp.notify.warn(app.localize('Signatureismissed'));
+                return;
+
+
+            }
+            else if ($("#Status").val() == "2" && $("#id").val() != "" && $("#mySig3").html() == "") {
+                abp.notify.warn(app.localize('Signatureismissed'));
+                return;
+
+
+            }
+            if ($("#rcaMethod").val() == "1" || $("#rcaMethod").val() == "2") {
+                html2canvas(document.querySelector("#WhysTables")).then(canvas => {
+                    var base64 = canvas.toDataURL();
+                    // alert(base64)
+                });
+            }
             var correctiveAction = _$correctiveActionInformationForm.serializeFormToObject();
 
             abp.ui.setBusy();
@@ -1027,7 +1147,7 @@
 
         $('#saveBtn').click(function () {
             save(function () {
-                window.location = "/App/CorrectiveActions";
+
             });
         });
 

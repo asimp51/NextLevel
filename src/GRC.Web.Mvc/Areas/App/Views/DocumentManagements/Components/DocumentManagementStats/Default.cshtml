@@ -5,7 +5,7 @@
     var CategoryData = ViewBag.CategoryData == null ? null : JsonConvert.DeserializeObject(ViewBag.CategoryData);
     var ByDocCategoryCount = ViewBag.ByDocCategoryCount == null ? null : JsonConvert.DeserializeObject(ViewBag.ByDocCategoryCount);
     var ByDocTypeCount = ViewBag.ByDocTypeCount == null ? null : JsonConvert.DeserializeObject(ViewBag.ByDocTypeCount);
-    var DocImplementationProgress = ViewBag.DocImplementationProgress == null ? null : JsonConvert.DeserializeObject(ViewBag.DocImplementationProgress);
+    var DocImplementationProgress = ViewBag.DocImplementationProgress == null ? "" : JsonConvert.DeserializeObject(ViewBag.DocImplementationProgress);
 
 }
 
@@ -355,7 +355,7 @@
         dashboard.bind([slider, categoryPicker], [bar]);
         dashboard.draw(data);
 
-       
+
 
         }
 
@@ -423,7 +423,7 @@
         dashboard.draw(data);
 
 
-      
+
 
         }
 
@@ -442,7 +442,7 @@
 
 
 
-        
+
         var slider = new google.visualization.ControlWrapper({
             'controlType': 'NumberRangeFilter',
             'containerId': 'slider_div1',
@@ -506,15 +506,15 @@
     function drawChart5() {
         var data = google.visualization.arrayToDataTable(ByDocTypeCount);
 
-       
+
 
         var dashboard = new google.visualization.Dashboard(
             document.getElementById('dashboard_div'));
 
-       
 
 
-      
+
+
         var slider = new google.visualization.ControlWrapper({
             'controlType': 'NumberRangeFilter',
             'containerId': 'slider_div',
@@ -568,15 +568,15 @@
     }
 
 
-
-    var DocImplementationProgress =   @Html.Raw(DocImplementationProgress);
-    if (DocImplementationProgress != null) {
-
+    debugger
+    var DocImplementationProgress ;
+    if (DocImplementationProgress!="") {
+        
         google.charts.load('current', { packages: ['corechart', 'bar', 'table', 'gauge', 'controls']});
         google.charts.setOnLoadCallback(drawChart15);
         }
     function drawChart15() {
-        var data = google.visualization.arrayToDataTable(DocImplementationProgress);
+        var data = google.visualization.arrayToDataTable(@Html.Raw(DocImplementationProgress));
         var dashboard = new google.visualization.Dashboard(
             document.getElementById('dashboard_div2'));
 
@@ -642,13 +642,13 @@
 
         dashboard.bind([slider, categoryPicker], [bar]);
         dashboard.draw(data);
-       
+
 
 
 
         }
 
-     
+
 
         $(window).resize(function () {
             drawChart();

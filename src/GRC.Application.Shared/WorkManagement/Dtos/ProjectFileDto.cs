@@ -26,6 +26,8 @@ namespace GRC.WorkManagement.Dtos
 		public  String OCRLanguage { get; set; }
 		public  bool IsLock { get; set; }
 		public bool IsApproval { get; set; }
+		public bool IsApproved{ get; set; }
+
 		public String Resolution { get; set; }
 
 		public int? ResolutionStatus { get; set; }
@@ -41,8 +43,9 @@ namespace GRC.WorkManagement.Dtos
 
 		public bool? ShowMetadata { get; set; }
 		public  int? ParentId { get; set; }
+		public int? ProjectId { get; set; }
 
-		public  DateTime? RetentionDate { get; set; }
+		public DateTime? RetentionDate { get; set; }
 		public  int? RetentionMoveTo { get; set; }
 
 		public  DateTime? DueDate { get; set; }

@@ -260,6 +260,268 @@ namespace GRC.Common
                     } 
                 }
             }
+            else if (input.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.CorrectiveAction)
+            {
+                {
+                    var sharedMessageId = Guid.NewGuid();
+                    var UserComment = (from o in _applicationCommentsRepository.GetAll()
+                                       join o1 in _lookup_userRepository.GetAll() on o.UserId equals o1.Id into j1
+                                       from o1 in j1.DefaultIfEmpty()
+                                      
+                                       where o.MasterRecordId == input.MasterRecordId && o.ModuleId == input.ModuleId && o.Id == applicationComments.Id
+                                       select new GetApplicationCommentsForViewDto()
+                                       {
+                                           ApplicationComments = new ApplicationCommentsDto
+                                           {
+                                               UserId = o.UserId,
+                                               Comment = StripHTML(o.Comment),
+                                               Id = o.Id,
+                                               ParentId = o.ParentId,
+                                               Coordinates = o.Coordinates,
+                                               //FilePath = Path.Combine(_env.ContentRootPath + o.FilePath),
+                                               //FileName = Path.GetFileName(Path.Combine(_env.ContentRootPath + o.FilePath)),
+                                               //FileExt = Path.GetExtension(Path.Combine(_env.ContentRootPath + o.FilePath)),
+                                               Latitude = o.Latitude,
+                                               Longitude = o.Longitude,
+                                               CreationTime = o.CreationTime,
+                                               MasterRecordId = o.MasterRecordId,
+                                               // TimeAgo = TimeAgo(o.CreationTime)
+
+                                           },
+                                           UserName = o1 == null || o1.FullName == null ? "" : o1.FullName.ToString(),
+                                        //   Assignees = ObjectMapper.Map<List<UserListDto>>(Assignees),
+                                       }).FirstOrDefault();
+                  //  foreach (var itm in pAssignees)
+                  //  {
+                  //      var receiver = new UserIdentifier(itm.TenantId, itm.UserId.Value);
+                  //      var sender = new UserIdentifier(AbpSession.TenantId, AbpSession.UserId.Value);
+
+                  //      var clients = _onlineClientManager.GetAllByUserId(receiver);
+                  //      if (clients.Any())
+                  //      {
+                  //          await _chatCommunicator.SendMessageToAll(clients, UserComment);
+                  //      }
+                  //      else
+                  //      {
+                  //          await _chatCommunicator.SendMessageToAll(
+                  // _onlineClientManager.GetAllByUserId(sender),
+                  // UserComment
+                  // );
+                  //          await _chatCommunicator.SendMessageToAll(
+                  //_onlineClientManager.GetAllByUserId(receiver),
+                  //UserComment
+                  //);
+                  //          //var senderTenancyName = sender.TenantId.HasValue ?
+                  //          //       _tenantCache.Get(sender.TenantId.Value).TenancyName :
+                  //          //       null;
+                  //          //await _userEmailer.TryToSendCommentMessageMail(
+                  //          //      _userManager.GetUser(receiver),
+                  //          //      _userManager.GetUser(sender).UserName,
+                  //          //      senderTenancyName,
+                  //          //      applicationComments
+                  //          //  );
+                  //      }
+                  //  }
+                }
+            }
+
+            else if (input.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Risk)
+            {
+                {
+                    var sharedMessageId = Guid.NewGuid();
+                    var UserComment = (from o in _applicationCommentsRepository.GetAll()
+                                       join o1 in _lookup_userRepository.GetAll() on o.UserId equals o1.Id into j1
+                                       from o1 in j1.DefaultIfEmpty()
+
+                                       where o.MasterRecordId == input.MasterRecordId && o.ModuleId == input.ModuleId && o.Id == applicationComments.Id
+                                       select new GetApplicationCommentsForViewDto()
+                                       {
+                                           ApplicationComments = new ApplicationCommentsDto
+                                           {
+                                               UserId = o.UserId,
+                                               Comment = StripHTML(o.Comment),
+                                               Id = o.Id,
+                                               ParentId = o.ParentId,
+                                               Coordinates = o.Coordinates,
+                                               //FilePath = Path.Combine(_env.ContentRootPath + o.FilePath),
+                                               //FileName = Path.GetFileName(Path.Combine(_env.ContentRootPath + o.FilePath)),
+                                               //FileExt = Path.GetExtension(Path.Combine(_env.ContentRootPath + o.FilePath)),
+                                               Latitude = o.Latitude,
+                                               Longitude = o.Longitude,
+                                               CreationTime = o.CreationTime,
+                                               MasterRecordId = o.MasterRecordId,
+                                               // TimeAgo = TimeAgo(o.CreationTime)
+
+                                           },
+                                           UserName = o1 == null || o1.FullName == null ? "" : o1.FullName.ToString(),
+                                           //   Assignees = ObjectMapper.Map<List<UserListDto>>(Assignees),
+                                       }).FirstOrDefault();
+                    //  foreach (var itm in pAssignees)
+                    //  {
+                    //      var receiver = new UserIdentifier(itm.TenantId, itm.UserId.Value);
+                    //      var sender = new UserIdentifier(AbpSession.TenantId, AbpSession.UserId.Value);
+
+                    //      var clients = _onlineClientManager.GetAllByUserId(receiver);
+                    //      if (clients.Any())
+                    //      {
+                    //          await _chatCommunicator.SendMessageToAll(clients, UserComment);
+                    //      }
+                    //      else
+                    //      {
+                    //          await _chatCommunicator.SendMessageToAll(
+                    // _onlineClientManager.GetAllByUserId(sender),
+                    // UserComment
+                    // );
+                    //          await _chatCommunicator.SendMessageToAll(
+                    //_onlineClientManager.GetAllByUserId(receiver),
+                    //UserComment
+                    //);
+                    //          //var senderTenancyName = sender.TenantId.HasValue ?
+                    //          //       _tenantCache.Get(sender.TenantId.Value).TenancyName :
+                    //          //       null;
+                    //          //await _userEmailer.TryToSendCommentMessageMail(
+                    //          //      _userManager.GetUser(receiver),
+                    //          //      _userManager.GetUser(sender).UserName,
+                    //          //      senderTenancyName,
+                    //          //      applicationComments
+                    //          //  );
+                    //      }
+                    //  }
+                }
+            }
+
+            else if (input.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Objective)
+            {
+                {
+                    var sharedMessageId = Guid.NewGuid();
+                    var UserComment = (from o in _applicationCommentsRepository.GetAll()
+                                       join o1 in _lookup_userRepository.GetAll() on o.UserId equals o1.Id into j1
+                                       from o1 in j1.DefaultIfEmpty()
+
+                                       where o.MasterRecordId == input.MasterRecordId && o.ModuleId == input.ModuleId && o.Id == applicationComments.Id
+                                       select new GetApplicationCommentsForViewDto()
+                                       {
+                                           ApplicationComments = new ApplicationCommentsDto
+                                           {
+                                               UserId = o.UserId,
+                                               Comment = StripHTML(o.Comment),
+                                               Id = o.Id,
+                                               ParentId = o.ParentId,
+                                               Coordinates = o.Coordinates,
+                                               //FilePath = Path.Combine(_env.ContentRootPath + o.FilePath),
+                                               //FileName = Path.GetFileName(Path.Combine(_env.ContentRootPath + o.FilePath)),
+                                               //FileExt = Path.GetExtension(Path.Combine(_env.ContentRootPath + o.FilePath)),
+                                               Latitude = o.Latitude,
+                                               Longitude = o.Longitude,
+                                               CreationTime = o.CreationTime,
+                                               MasterRecordId = o.MasterRecordId,
+                                               // TimeAgo = TimeAgo(o.CreationTime)
+
+                                           },
+                                           UserName = o1 == null || o1.FullName == null ? "" : o1.FullName.ToString(),
+                                           //   Assignees = ObjectMapper.Map<List<UserListDto>>(Assignees),
+                                       }).FirstOrDefault();
+                    //  foreach (var itm in pAssignees)
+                    //  {
+                    //      var receiver = new UserIdentifier(itm.TenantId, itm.UserId.Value);
+                    //      var sender = new UserIdentifier(AbpSession.TenantId, AbpSession.UserId.Value);
+
+                    //      var clients = _onlineClientManager.GetAllByUserId(receiver);
+                    //      if (clients.Any())
+                    //      {
+                    //          await _chatCommunicator.SendMessageToAll(clients, UserComment);
+                    //      }
+                    //      else
+                    //      {
+                    //          await _chatCommunicator.SendMessageToAll(
+                    // _onlineClientManager.GetAllByUserId(sender),
+                    // UserComment
+                    // );
+                    //          await _chatCommunicator.SendMessageToAll(
+                    //_onlineClientManager.GetAllByUserId(receiver),
+                    //UserComment
+                    //);
+                    //          //var senderTenancyName = sender.TenantId.HasValue ?
+                    //          //       _tenantCache.Get(sender.TenantId.Value).TenancyName :
+                    //          //       null;
+                    //          //await _userEmailer.TryToSendCommentMessageMail(
+                    //          //      _userManager.GetUser(receiver),
+                    //          //      _userManager.GetUser(sender).UserName,
+                    //          //      senderTenancyName,
+                    //          //      applicationComments
+                    //          //  );
+                    //      }
+                    //  }
+                }
+            }
+
+            else if (input.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.InternalAuditPlan)
+            {
+                {
+                    var sharedMessageId = Guid.NewGuid();
+                    var UserComment = (from o in _applicationCommentsRepository.GetAll()
+                                       join o1 in _lookup_userRepository.GetAll() on o.UserId equals o1.Id into j1
+                                       from o1 in j1.DefaultIfEmpty()
+
+                                       where o.MasterRecordId == input.MasterRecordId && o.ModuleId == input.ModuleId && o.Id == applicationComments.Id
+                                       select new GetApplicationCommentsForViewDto()
+                                       {
+                                           ApplicationComments = new ApplicationCommentsDto
+                                           {
+                                               UserId = o.UserId,
+                                               Comment = StripHTML(o.Comment),
+                                               Id = o.Id,
+                                               ParentId = o.ParentId,
+                                               Coordinates = o.Coordinates,
+                                               //FilePath = Path.Combine(_env.ContentRootPath + o.FilePath),
+                                               //FileName = Path.GetFileName(Path.Combine(_env.ContentRootPath + o.FilePath)),
+                                               //FileExt = Path.GetExtension(Path.Combine(_env.ContentRootPath + o.FilePath)),
+                                               Latitude = o.Latitude,
+                                               Longitude = o.Longitude,
+                                               CreationTime = o.CreationTime,
+                                               MasterRecordId = o.MasterRecordId,
+                                               // TimeAgo = TimeAgo(o.CreationTime)
+
+                                           },
+                                           UserName = o1 == null || o1.FullName == null ? "" : o1.FullName.ToString(),
+                                           //   Assignees = ObjectMapper.Map<List<UserListDto>>(Assignees),
+                                       }).FirstOrDefault();
+                    //  foreach (var itm in pAssignees)
+                    //  {
+                    //      var receiver = new UserIdentifier(itm.TenantId, itm.UserId.Value);
+                    //      var sender = new UserIdentifier(AbpSession.TenantId, AbpSession.UserId.Value);
+
+                    //      var clients = _onlineClientManager.GetAllByUserId(receiver);
+                    //      if (clients.Any())
+                    //      {
+                    //          await _chatCommunicator.SendMessageToAll(clients, UserComment);
+                    //      }
+                    //      else
+                    //      {
+                    //          await _chatCommunicator.SendMessageToAll(
+                    // _onlineClientManager.GetAllByUserId(sender),
+                    // UserComment
+                    // );
+                    //          await _chatCommunicator.SendMessageToAll(
+                    //_onlineClientManager.GetAllByUserId(receiver),
+                    //UserComment
+                    //);
+                    //          //var senderTenancyName = sender.TenantId.HasValue ?
+                    //          //       _tenantCache.Get(sender.TenantId.Value).TenancyName :
+                    //          //       null;
+                    //          //await _userEmailer.TryToSendCommentMessageMail(
+                    //          //      _userManager.GetUser(receiver),
+                    //          //      _userManager.GetUser(sender).UserName,
+                    //          //      senderTenancyName,
+                    //          //      applicationComments
+                    //          //  );
+                    //      }
+                    //  }
+                }
+            }
+
+
+
             //var clients = _onlineClientManager.GetAllByUserId(receiverIdentifier);
             //if (clients.Any())
             //{
@@ -353,15 +615,16 @@ namespace GRC.Common
         }
         public async Task<object> GetAllComments(ApplicationCommentsDto input)
         {
-            if (input.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Project)
-            {
+           // if (input.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Project)
+          //  {
                 var UserComment = (from o in  _applicationCommentsRepository.GetAll()
+
                                    join o1 in  _lookup_userRepository.GetAll() on o.UserId equals o1.Id into j1
                                    from o1 in j1.DefaultIfEmpty()
-                                   let Assignees = (from o7 in _projectAssigneeRepository.GetAll()
-                                                    join o51 in _lookup_userRepository.GetAll() on o7.UserId equals o51.Id
-                                                    where o.MasterRecordId == o7.ProjectId
-                                                    select o51).ToList()
+                                   //let Assignees = (from o7 in _projectAssigneeRepository.GetAll()
+                                   //                 join o51 in _lookup_userRepository.GetAll() on o7.UserId equals o51.Id
+                                   //                 where o.MasterRecordId == o7.ProjectId
+                                   //                 select o51).ToList()
                                    where o.MasterRecordId == input.MasterRecordId && o.ModuleId == input.ModuleId
                                    select new GetApplicationCommentsForViewDto()
                                    {
@@ -386,14 +649,11 @@ namespace GRC.Common
 
                                        },
                                        UserName = o1 == null || o1.FullName == null ? "" : o1.FullName.ToString(),
-                                       Assignees = ObjectMapper.Map<List<UserListDto>>(Assignees),
+                                      // Assignees = ObjectMapper.Map<List<UserListDto>>(Assignees),
                                    }).ToList();
                 return UserComment;
-            }
-            else
-            {
-                return null;
-            }
+            
+            
         }
 
 

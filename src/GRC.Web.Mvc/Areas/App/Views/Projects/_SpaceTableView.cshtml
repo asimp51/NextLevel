@@ -26,10 +26,12 @@
         </tr>
     </thead>
     <tbody>
+        
         @foreach (var itm in Model)
         {
             int i = 1;
-
+            if (Model.Count > 1)
+            {
         <tr data-tt-id='@itm.Project.Id' data-tt-parent-id='@itm.Project.ParentId' id="@itm.Project.Id" @*style="cursor:pointer" class="tblData"*@>
             @if (itm.Project.Type == 2)
             {
@@ -112,9 +114,9 @@
             <td><span><i style="color:@itm.PriorityColor" class="fas fa-flag mr-1"></i> @itm.PriorityName </span></td>
             <td></td>
         </tr>
-
+            }
         }
-
+        <tr><td>No record found</td></tr>
     </tbody>
 </table>
     <div class="form-group">

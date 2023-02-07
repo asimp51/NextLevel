@@ -104,6 +104,7 @@
             }
             InterestedPartyList=[];
             var interestedParty = _$interestedPartyInformationForm.serializeFormToObject();
+            debugger
             for (i in interestedParty.Repeated) {
                 var json = {};
                 json["Id"] = interestedParty.Repeated[i].id == "" ? 0 : interestedParty.Repeated[i].id || '';

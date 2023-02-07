@@ -9,6 +9,34 @@ namespace GRC.WorkManagement.Dtos
     public class CreateProjectFileDto : EntityDto<int?>
     {
 
+		public virtual string DocumentCode { get; set; }
+		public virtual string Version { get; set; }
+		public virtual DateTime? ApprovalDate { get; set; }
+		public virtual DateTime? NextReviewDate { get; set; }
+		public bool CurrentFile { get; set; }
+		public bool ActiveFile { get; set; }
+
+		public virtual string Purpose { get; set; }
+		public virtual string Scope { get; set; }
+		public virtual string Statement { get; set; }
+
+		public virtual string ProcessOwner { get; set; }
+		public int? Progress { get; set; }
+
+
+		public virtual int? DisposalMethodId { get; set; }
+
+
+		public virtual int? DocumentTypeId { get; set; }
+
+
+		public virtual int? DocumentCategoryId { get; set; }
+
+	
+		public virtual int DocumentTemplateType { get; set; }
+
+		public virtual long? OrganizationUnitId { get; set; }
+
 		public byte[] Bytes { get; set; }
 
 		public long[] Approvers { get; set; }
@@ -28,6 +56,8 @@ namespace GRC.WorkManagement.Dtos
 		public bool IsLock { get; set; }
 		public bool IsApproval { get; set; }
 		public bool IsApproved { get; set; }
+		
+		public String DocumentName { get; set; }
 
 		public String Resolution { get; set; }
 
@@ -37,6 +67,8 @@ namespace GRC.WorkManagement.Dtos
 		public int? FlowType { get; set; }
 		public bool MoveAfter { get; set; }
 		public int? MoveAfterId { get; set; }
+		public int? ProjectId { get; set; }
+
 		public string MoveAfterName { get; set; }
 
 		public bool? ShowMetadata { get; set; }

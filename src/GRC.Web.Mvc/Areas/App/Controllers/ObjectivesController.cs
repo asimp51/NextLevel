@@ -195,11 +195,7 @@ namespace GRC.Web.Areas.App.Controllers
             var AgendaTask = ObjectMapper.Map<List<CreateOrEditKeyResultDto>>(from o in await _keyResultRepository.GetAllListAsync()
                                                                                where o.ObjectiveId == id 
                                                                                select o).ToList();
-            foreach (var itm in AgendaTask)
-            {
-                var data = await _todolistsAppService.GetAllTodo(itm.Id.Value, (int)GRC.Status.ModuleStatusNames.ChatModuleName.Objective);
-                var abc = data;
-            }
+            
             var TodoList = new CreateOrEditTodolistViewModel()
             {
                 Todolist = new CreateOrEditTodolistDto(),
@@ -271,6 +267,15 @@ namespace GRC.Web.Areas.App.Controllers
 
 			return PartialView("UNLinkedObjective");
 		}
+
+		[HttpPost]
+		public async Task<ViewComponentResult> GetKeyResult(string data)
+		{
+
+			return ViewComponent("ObjectiveListing", new { data = data });
+		}
+
+
 		[HttpPost]
 		public async Task<ViewComponentResult> LinkedObjective(int?[] ObjectiveId, bool IsList,bool IsSelected)
 		{

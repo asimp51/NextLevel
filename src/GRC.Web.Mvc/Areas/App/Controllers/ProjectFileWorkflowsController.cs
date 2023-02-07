@@ -37,7 +37,6 @@ namespace GRC.Web.Areas.App.Controllers
         } 
        
 
-			 [AbpMvcAuthorize(AppPermissions.Pages_ProjectFileWorkflows_Create, AppPermissions.Pages_ProjectFileWorkflows_Edit)]
 			public async Task<PartialViewResult> CreateOrEditModal(int? id)
 			{
 				GetProjectFileWorkflowForEditOutput getProjectFileWorkflowForEditOutput;

@@ -80,6 +80,7 @@ namespace GRC.Web.Areas.App.Controllers
                     Pf.FileName = file.FileName;
                     Pf.DocumentName = file.FileName;
                     Pf.FileSize = file.Length;
+                    Pf.ProjectId = input.MasterRecordId;
                     Pf.RecordId = input.MasterRecordId;
                     Pf.ActiveFile = true;
                     Pf.RetentionType = 1;

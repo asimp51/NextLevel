@@ -421,7 +421,7 @@
                                                                                                     </div>
                                                                                                     <div class="input-group-text S">
                                                                                                         <div class="custom-control custom-checkbox">
-                                                                                                            <input type="checkbox" class="custom-control-input" id="checkmeout@(it.Id)" name="TaskAssigned" @Html.Raw(it.TaskAssigned == true ? "checked=\"checked\"" : "") value="@Html.Raw(it.TaskAssigned == true ? 1 : 0)"  @Html.Raw(it.TaskAssigned == true ? "disabled=\"disabled\"" : "")>
+                                                                                                            <input type="checkbox" class="custom-control-input" id="checkmeout@(it.Id)" name="TaskAssigned" @Html.Raw(it.TaskAssigned == true ? "checked=\"checked\"" : "") value="@itm.Id"  @Html.Raw(it.TaskAssigned == true ? "disabled=\"disabled\"" : "")>
                                                                                                             <label class="custom-control-label" for="checkmeout@(it.Id)">Add to task</label>
                                                                                                         </div>
                                                                                                     </div>
@@ -642,6 +642,96 @@
                                 <input type="hidden" id="BaseOrResidual" />
 
                                 <script>
+
+                                    var url = abp.appPath + 'App/ApplicationCommentses/UploadFile';
+
+                                    //image upload
+                                    $('#commentImageUpload').fileupload({
+                                        url: url,
+                                        dataType: 'json',
+                                        maxFileSize: 999000,
+                                        dropZone: null,
+                                        formData: {
+                                            masterRecordId: $("#RId").val(),
+                                            moduleId: $("#MId").val(),
+                                            comment: '[image]'
+                                        },
+                                        done: function (e, response) {
+                                            //  var jsonResult = response.result;
+                                            debugger;
+                                            chat.sendAllMessage();
+
+                                            //$('#CommentMessage').val('[image]{"id":"' + jsonResult.result.id + '", "name":"' + jsonResult.result.name + '", "contentType":"' + jsonResult.result.contentType + '"}');
+                                            //_applicationCommentsesService.createOrEdit({
+                                            //    comment: $('#CommentMessage').val(),
+                                            //    masterRecordId: $("#MasterRecordId").val(),
+                                            //    moduleId: 4,
+
+                                            //}).done(function (data) {
+
+                                            //    //abp.event.trigger('app.UpdateCommentVC', {
+                                            //    //    MasterRecordId: $("#MasterRecordId").val(),
+                                            //    //    ModuleId: 2
+
+                                            //    //});
+                                            //})
+                                            $('.chat-progress-bar').hide();
+                                        },
+                                        progressall: function (e, data) {
+                                            var progress = parseInt(data.loaded / data.total * 100, 10);
+                                            $('.chat-progress-bar').show();
+                                            $('#chatFileUploadProgress .progress-bar').css(
+                                                'width',
+                                                progress + '%'
+                                            );
+                                        }
+                                    }).prop('disabled', !$.support.fileInput)
+                                        .parent()
+                                        .addClass($.support.fileInput ? undefined : 'disabled');
+
+                                    //file upload
+                                    $('#commentFileUpload').fileupload({
+                                        url: url,
+                                        dataType: 'json',
+                                        maxFileSize: 999000,
+                                        dropZone: null,
+                                        formData: {
+                                            masterRecordId: $("#RId").val(),
+                                            moduleId: $("#MId").val(),
+                                            comment: '[file]'
+                                        },
+
+                                        done: function (e, response) {
+                                            //var jsonResult = response.result;
+                                            debugger;
+                                            chat.sendAllMessage();
+                                            //$('#CommentMessage').val('[file]{"id":"' + jsonResult.result.id + '", "name":"' + jsonResult.result.name + '", "contentType":"' + jsonResult.result.contentType + '"}');
+                                            //_applicationCommentsesService.createOrEdit({
+                                            //    comment: $('#CommentMessage').val(),
+                                            //    masterRecordId: $("#MasterRecordId").val(),
+                                            //    moduleId: 4,
+
+                                            //}).done(function (data) {
+
+                                            //    //abp.event.trigger('app.UpdateCommentVC', {
+                                            //    //    MasterRecordId: $("#MasterRecordId").val(),
+                                            //    //    ModuleId: 2
+
+                                            //    //});
+                                            //})
+                                            $('.chat-progress-bar').hide();
+                                        },
+                                        progressall: function (e, data) {
+                                            var progress = parseInt(data.loaded / data.total * 100, 10);
+                                            $('.chat-progress-bar').show();
+                                            $('#chatFileUploadProgress .progress-bar').css(
+                                                'width',
+                                                progress + '%'
+                                            );
+                                        }
+                                    }).prop('disabled', !$.support.fileInput)
+                                        .parent()
+                                        .addClass($.support.fileInput ? undefined : 'disabled');
                                     var _todolistsService = abp.services.app.todolists;
                                     $("#CT@(itm.Id)").text(@TotalctrlScore+"%");
                                     var _entityTypeHistoryModal = app.modals.EntityTypeHistoryModal.create();
@@ -716,7 +806,7 @@
                                                             return _permissions.delete;
                                                         },
                                                         action: function (data) {
-                                                            deleteTodolist(data.record.todolist);
+                                                            deleteTodolist(data.record.todolist.id);
                                                         }
                                                     }
                                                  ]
@@ -804,6 +894,8 @@
                                         if (this.checked && this.name != "isBaseRiskAcceptable" && this.name != "isResidualRiskAcceptable" && this.name != "isContigencyPlan" && this.name != "isLegelConcern" && this.name.indexOf("controlLimit") == -1 ) {
                                             e.stopImmediatePropagation();
                                             $("#hazardId").val(this.value)
+                                            save(this.value);
+
                                             _todolistsService.createOrEdit({
                                                 MasterRecordId: this.value,
                                                 ModuleId: 9,
@@ -914,7 +1006,7 @@
                                                     _todolistsService.delete({
                                                         id: todolist
                                                     }).done(function () {
-                                                        getTodolists(true);
+                                                        getTodolists@(itm.Id)();
                                                         abp.notify.success(app.localize('SuccessfullyDeleted'));
                                                     });
                                                 }
@@ -1214,7 +1306,7 @@
                                             $("#js4" + riskId).addClass("disabled");
                                             var name= $("#RiskHazard_BaseRiskRatingName" + riskId).val();
                                               var value=  $("#RiskHazard_BaseMatrixScore" + riskId).val();
-                                            
+
                                             var color =  $("#RiskHazard_BaseRiskRatingColor" + riskId).val();
                                             $("#ResidualRiskResult" + riskId).css("background-color", color);
                                             $("#ResidualRiskResult" + riskId).text(name);

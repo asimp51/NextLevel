@@ -49,8 +49,15 @@
 
 
             });
-
-
+            debugger;
+            //modal.find("#ProjectFiles_Tags").select2({
+            //    tags: [],
+            //    tokenSeparators: [',', ' ']
+            //});
+             modal.find('.date-picker').datetimepicker({
+                locale: abp.localization.currentLanguage.name,
+                format: 'L'
+            });
 
 
 
@@ -134,16 +141,39 @@
             debugger;
             var projectFile = _$projectFileInformationForm.serializeFormToObject();
 
-            _transferFileModal.open({ id: projectFile.recordId, Type: 3 }, function (data) {
+            _transferFileModal.open({ id: projectFile.projectId, Type: projectFile.type }, function (data) {
+                debugger
                 _$projectFileInformationForm.find('input[name=MoveAfterName]').val(data.displayName);
                 _$projectFileInformationForm.find('input[name=MoveAfterId]').val(data.id);
             });
         });
         $(document).on("click", ".subfolder", function (event) {
             event.stopImmediatePropagation()
+            $.ajax({
+                method: 'POST',
+                url: abp.appPath + "App/Projects/TransferFileSub",
+                datatype: 'html',
+                async: true,
+                data: { id: this.id, Type: 2  },
+                success: function (response) {
+                    if (response.trim().length !== 0) {
+                        $(".Movesubfolder").html("")
+                        $(".Movesubfolder").html(response)
+                    }
+                    else {
+                        abp.notify.info(app.localize('FurtherDataNotExist'));
+
+                    }
+                }
+            });
+
+        });
+        $(document).on('change', 'input:radio[name="moveAfterradioId"]', function (e) {
+            $("#ProjectFile_MoveAfterId").val(this.value)
+            $("#MoveAfterName").val(this.id)
+
             _transferFileModal.close();
-            debugger;
-            _transferFileModal.open({ id: this.id, Type: 2 });
+
 
         });
         $('#ProjectTable tbody').on('click', '[id*=selectbtn]', function () {
@@ -151,9 +181,10 @@
             _modalManager.setResult(data);
             _modalManager.close();
         });
-        $('#ClearProjectNameButton').click(function () {
-            _$projectFileInformationForm.find('input[name=MoveAfterName]').val('');
-            _$projectFileInformationForm.find('input[name=MoveAfterId]').val('');
+        $(document).on("click", '#ClearProjectNameButton', function () {
+            debugger;
+            $("#ProjectFile_MoveAfterId").val();
+            $("#MoveAfterName").val();
         });
         
 

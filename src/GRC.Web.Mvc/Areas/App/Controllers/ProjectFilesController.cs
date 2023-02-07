@@ -10,18 +10,20 @@ using GRC.WorkManagement.Dtos;
 using Abp.Application.Services.Dto;
 using Abp.Extensions;
 using System.Text;
+using GRC.DocumentControl;
 
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_ProjectFiles)]
     public class ProjectFilesController : GRCControllerBase
     {
         private readonly IProjectFilesAppService _projectFilesAppService;
+        private readonly IDocumentManagementsAppService _documentManagementsAppService;
 
-        public ProjectFilesController(IProjectFilesAppService projectFilesAppService)
+        public ProjectFilesController(IDocumentManagementsAppService documentManagementsAppService,IProjectFilesAppService projectFilesAppService)
         {
             _projectFilesAppService = projectFilesAppService;
+            _documentManagementsAppService = documentManagementsAppService;
         }
 
         public ActionResult Index()
@@ -35,7 +37,6 @@ namespace GRC.Web.Areas.App.Controllers
         } 
        
 
-			 [AbpMvcAuthorize(AppPermissions.Pages_ProjectFiles_Create, AppPermissions.Pages_ProjectFiles_Edit)]
 			public async Task<PartialViewResult> CreateOrEditModal(int? id)
 			{
 				GetProjectFileForEditOutput getProjectFileForEditOutput;
@@ -55,6 +56,13 @@ namespace GRC.Web.Areas.App.Controllers
 					ProjectName = getProjectFileForEditOutput.ProjectName,
                     ProjectFileUserList = await _projectFilesAppService.UserListWithDepartment(),
                     SelectedApproversId = await _projectFilesAppService.GetSelectedUser(id),
+                    DocumentTypeDocumentTypeName = getProjectFileForEditOutput.DocumentTypeDocumentTypeName,
+                    DocumentCategoryDocumentCategoryName = getProjectFileForEditOutput.DocumentCategoryDocumentCategoryName,
+                    OrganizationUnitDisplayName = getProjectFileForEditOutput.OrganizationUnitDisplayName,
+                    DocumentManagementDocumentTypeList = await _documentManagementsAppService.GetAllDocumentTypeForTableDropdown(),
+                    DocumentManagementDocumentCategoryList = await _documentManagementsAppService.GetAllDocumentCategoryForTableDropdown(),
+                    DocumentManagementOrganizationUnitList = await _documentManagementsAppService.GetAllOrganizationUnitForTableDropdown(),
+
                     //	ProjectFileProjectList = await _projectFilesAppService.GetAllProjectForTableDropdown((int)getProjectFileForEditOutput.ProjectFile.RecordId),                
                 };
 
@@ -68,40 +76,30 @@ namespace GRC.Web.Areas.App.Controllers
             byte[] bytes = getProjectFileForEditOutput.ProjectFile.Bytes;
             return File(bytes, getProjectFileForEditOutput.ProjectFile.ContentType, getProjectFileForEditOutput.ProjectFile.FileName);
         }
-        public async Task<PartialViewResult> ViewProjectFileModal(int id,bool isDoc)
+        public async Task<PartialViewResult> ViewProjectFileModal(int id)
         {
-            if (isDoc)
-            {
-
-
-                var getProjectFileForViewDto = await _projectFilesAppService.GetProjectFileForView(id, isDoc);
+          
+                var getProjectFileForViewDto = await _projectFilesAppService.GetProjectFileForView(id);
 
                 var model = new ProjectFileViewModel()
                 {
                     ProjectFile = getProjectFileForViewDto.ProjectFile
                     ,
                     ProjectName = getProjectFileForViewDto.ProjectName,
-                    ProjectFiles = getProjectFileForViewDto.ProjectFiles
+                    ProjectFiles = getProjectFileForViewDto.ProjectFiles,
+                    ProjectFileUserList = await _projectFilesAppService.UserListWithDepartment(),
+                    SelectedApproversId = await _projectFilesAppService.GetSelectedUser(id),
+                    DocumentTypeDocumentTypeName = getProjectFileForViewDto.DocumentTypeDocumentTypeName,
+                    DocumentCategoryDocumentCategoryName = getProjectFileForViewDto.DocumentCategoryDocumentCategoryName,
+                    OrganizationUnitDisplayName = getProjectFileForViewDto.OrganizationUnitDisplayName,
+                    DocumentManagementDocumentTypeList = await _documentManagementsAppService.GetAllDocumentTypeForTableDropdown(),
+                    DocumentManagementDocumentCategoryList = await _documentManagementsAppService.GetAllDocumentCategoryForTableDropdown(),
+                    DocumentManagementOrganizationUnitList = await _documentManagementsAppService.GetAllOrganizationUnitForTableDropdown(),
 
                 };
 
                 return PartialView("_ViewProjectFileModal", model);
-            }
-            else
-            {
-                var getProjectFileForViewDto = await _projectFilesAppService.GetProjectFileForView(id,false);
-
-                var model = new ProjectFileViewModel()
-                {
-                    ProjectFile = getProjectFileForViewDto.ProjectFile
-                    ,
-                    ProjectName = getProjectFileForViewDto.ProjectName,
-                    ProjectFiles = getProjectFileForViewDto.ProjectFiles
-
-                };
-
-                return PartialView("_ViewProjectFileModal", model);
-            }
+            
         }
         public async Task<PartialViewResult> RetentionFile(int id)
         {
@@ -111,20 +109,38 @@ namespace GRC.Web.Areas.App.Controllers
             {
                 ProjectFile = getProjectFileForEditOutput.ProjectFile,
                 ProjectName = getProjectFileForEditOutput.ProjectName,
+                ProjectFileUserList = await _projectFilesAppService.UserListWithDepartment(),
+                SelectedApproversId = await _projectFilesAppService.GetSelectedUser(id),
+                DocumentTypeDocumentTypeName = getProjectFileForEditOutput.DocumentTypeDocumentTypeName,
+                DocumentCategoryDocumentCategoryName = getProjectFileForEditOutput.DocumentCategoryDocumentCategoryName,
+                OrganizationUnitDisplayName = getProjectFileForEditOutput.OrganizationUnitDisplayName,
+                DocumentManagementDocumentTypeList = await _documentManagementsAppService.GetAllDocumentTypeForTableDropdown(),
+                DocumentManagementDocumentCategoryList = await _documentManagementsAppService.GetAllDocumentCategoryForTableDropdown(),
+                DocumentManagementOrganizationUnitList = await _documentManagementsAppService.GetAllOrganizationUnitForTableDropdown(),
+
             };
 
             return PartialView("_RetentionFile", viewModel);
         }
         public async Task<PartialViewResult> RestoreProjectFile(int id)
         {
-            var getProjectFileForViewDto = await _projectFilesAppService.GetProjectFileForView(id,false);
+            var getProjectFileForViewDto = await _projectFilesAppService.GetProjectFileForView(id);
 
             var model = new ProjectFileViewModel()
             {
                 ProjectFile = getProjectFileForViewDto.ProjectFile
                 ,
                 ProjectName = getProjectFileForViewDto.ProjectName,
-                ProjectFiles = getProjectFileForViewDto.ProjectFiles
+                ProjectFiles = getProjectFileForViewDto.ProjectFiles,
+                ProjectFileUserList = await _projectFilesAppService.UserListWithDepartment(),
+                SelectedApproversId = await _projectFilesAppService.GetSelectedUser(id),
+                DocumentTypeDocumentTypeName = getProjectFileForViewDto.DocumentTypeDocumentTypeName,
+                DocumentCategoryDocumentCategoryName = getProjectFileForViewDto.DocumentCategoryDocumentCategoryName,
+                OrganizationUnitDisplayName = getProjectFileForViewDto.OrganizationUnitDisplayName,
+                DocumentManagementDocumentTypeList = await _documentManagementsAppService.GetAllDocumentTypeForTableDropdown(),
+                DocumentManagementDocumentCategoryList = await _documentManagementsAppService.GetAllDocumentCategoryForTableDropdown(),
+                DocumentManagementOrganizationUnitList = await _documentManagementsAppService.GetAllOrganizationUnitForTableDropdown(),
+
 
             };
 
@@ -151,12 +167,20 @@ namespace GRC.Web.Areas.App.Controllers
         }
         public async Task<PartialViewResult> ProjectFileApprovalModal(int id)
         {
-            var getProjectFileForViewDto = await _projectFilesAppService.GetProjectFileForView(id,false);
+            var getProjectFileForViewDto = await _projectFilesAppService.GetProjectFileForView(id);
 
             var model = new ProjectFileViewModel()
             {
                 ProjectFile = getProjectFileForViewDto.ProjectFile,
-                ProjectName = getProjectFileForViewDto.ProjectName
+                ProjectName = getProjectFileForViewDto.ProjectName,
+                ProjectFileUserList = await _projectFilesAppService.UserListWithDepartment(),
+                SelectedApproversId = await _projectFilesAppService.GetSelectedUser(id),
+                DocumentTypeDocumentTypeName = getProjectFileForViewDto.DocumentTypeDocumentTypeName,
+                DocumentCategoryDocumentCategoryName = getProjectFileForViewDto.DocumentCategoryDocumentCategoryName,
+                OrganizationUnitDisplayName = getProjectFileForViewDto.OrganizationUnitDisplayName,
+                DocumentManagementDocumentTypeList = await _documentManagementsAppService.GetAllDocumentTypeForTableDropdown(),
+                DocumentManagementDocumentCategoryList = await _documentManagementsAppService.GetAllDocumentCategoryForTableDropdown(),
+                DocumentManagementOrganizationUnitList = await _documentManagementsAppService.GetAllOrganizationUnitForTableDropdown(),
 
             };
 

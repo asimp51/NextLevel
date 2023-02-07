@@ -11,8 +11,9 @@ namespace GRC.ObjectiveManagement.Dtos
     {
 
 		public string Title { get; set; }
-		
-		
+
+		public List<dynamic> ObjectiveUserList { get; set; }
+
 		public int? ResultType { get; set; }
 		
 		

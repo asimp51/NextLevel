@@ -20,6 +20,7 @@ namespace GRC.DocumentControl
 		Task<object> CreateOrEdit(CreateOrEditDocumentManagementDto input);
 		Task UpdateApprover(CreateOrEditDocumentManagementDto input);
 		Task<List<dynamic>> UserListWithDepartment();
+		Task<int> GetProjectId(int? Id);
 
 
 		Task Delete(EntityDto input);

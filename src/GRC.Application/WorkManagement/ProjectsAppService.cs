@@ -87,21 +87,21 @@ namespace GRC.WorkManagement
 
 		public async Task<PagedResultDto<GetProjectForViewDto>> GetAll(GetAllProjectsInput input)
 		{
-            //var UserAccess = (from o7 in _projectAssigneeRepository.GetAll()
-            //				  join o51 in _lookup_userRepository.GetAll() on o7.UserId equals o51.Id
-            //				  where o7.ProjectId == input.Id
-            //				  select o51.Id).ToArray();
+			//var UserAccess = (from o7 in _projectAssigneeRepository.GetAll()
+			//				  join o51 in _lookup_userRepository.GetAll() on o7.UserId equals o51.Id
+			//				  where o7.ProjectId == input.Id
+			//				  select o51.Id).ToArray();
 
-            //OpenAI API Call//////////////////
+			//OpenAI API Call//////////////////
 
 
-            //var api = new OpenAIClient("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", null);
-            //var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-davinci-003");
-            //var result = await api.CompletionEndpoint.CreateCompletionAsync("Can you list all risks associated with the following activity : Cybersecurity Management", engine: model, temperature: 0.7, max_tokens: 1875, frequencyPenalty: 0, presencePenalty: 0);
-            //Console.WriteLine(result.ToString().Split('.').Skip(1));
-            //var result1 = result.ToString().Split('.').Skip(1).Where(c => char.IsDigit(c, c.Length - 1)).Select(s => s.Substring(0, s.IndexOf("\n"))).ToList();
+			//var api = new OpenAIClient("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", null);
+			//var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-davinci-003");
+			//var result = await api.CompletionEndpoint.CreateCompletionAsync("Can you list all risks associated with the following activity : Cybersecurity Management", engine: model, temperature: 0.7, max_tokens: 1875, frequencyPenalty: 0, presencePenalty: 0);
+			//Console.WriteLine(result.ToString().Split('.').Skip(1));
+			//var result1 = result.ToString().Split('.').Skip(1).Where(c => char.IsDigit(c, c.Length - 1)).Select(s => s.Substring(0, s.IndexOf("\n"))).ToList();
 
-            var filteredProjects = _projectRepository.GetAll()
+			var filteredProjects = _projectRepository.GetAll()
 						 .Include(e => e.ProjectAssignees)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Name.Contains(input.Filter) || e.Description.Contains(input.Filter) || e.Icon.Contains(input.Filter) || e.Color.Contains(input.Filter))
 						.WhereIf(!string.IsNullOrWhiteSpace(input.NameFilter), e => e.Name == input.NameFilter)
@@ -114,7 +114,7 @@ namespace GRC.WorkManagement
 						.WhereIf(input.MaxStartdateFilter != null, e => e.Startdate <= input.MaxStartdateFilter)
 						.WhereIf(input.MinEnddateFilter != null, e => e.Enddate >= input.MinEnddateFilter)
 						.WhereIf(input.MaxEnddateFilter != null, e => e.Enddate <= input.MaxEnddateFilter)
-						.Where(e => e.ParentId == null  && (e.ProjectAssignees.Any(c=>c.UserId==AbpSession.UserId)|| e.CreatorUserId== AbpSession.UserId && e.AccessType == 1)  || e.AccessType==2);
+						.Where(e => e.Type == 1); // && (e.ProjectAssignees.Any(c=>c.UserId==AbpSession.UserId)|| e.CreatorUserId== AbpSession.UserId && e.AccessType == 1)  || e.AccessType==2);
 
 			var pagedAndFilteredProjects = filteredProjects
                 .OrderBy(input.Sorting ?? "id asc")
@@ -467,7 +467,7 @@ namespace GRC.WorkManagement
 
 			};
 
-				var projects = ObjectMapper.Map<List<ProjectDto>>(await _storeProcedureRepository.GetStoreProcedureService("GetProjectChilds", parameters));
+				var projects = ObjectMapper.Map<List<ProjectDto>>(await _storeProcedureRepository.GetStoreProcedureService("GetProjectChildsInc", parameters));
 				var data = from o in projects
 
 						   join o7 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o7.Id into j7
@@ -513,8 +513,7 @@ namespace GRC.WorkManagement
 							   PriorityColor = s5 == null || s5.Color == null ? "" : s5.Color.ToString(),
 
 							   ProjectFiles = ObjectMapper.Map<List<ProjectFileDto>>(from p in _projectFileRepository.GetAll()
-																					 where p.RecordId == Id &&
-																					 p.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Project &&
+																					 where p.ProjectId == Id &&
 																					 p.ActiveFile==true
 																					 select new ProjectFileDto
 																					 { Id =p.Id,
@@ -538,6 +537,7 @@ namespace GRC.WorkManagement
 				return data.ToList();
 
 			}
+
             else if(action==2)
             {
 				var data = from o in _projectRepository.GetAll()
@@ -905,10 +905,12 @@ namespace GRC.WorkManagement
 		 [AbpAuthorize(AppPermissions.Pages_Projects_Delete)]
          public async Task Delete(EntityDto input)
          {
-            await _projectRepository.DeleteAsync(input.Id);
-         }
+            await _projectRepository.DeleteAsync(c=>c.ParentId==input.Id);
+			await _projectRepository.DeleteAsync(input.Id);
 
-        [AbpAuthorize(AppPermissions.Pages_Projects_Create)]
+		}
+
+		[AbpAuthorize(AppPermissions.Pages_Projects_Create)]
         public async Task<ProjectDto> CreateProject(CreateOrEditProjectDto input)
         {
 			if (input.Startdate == null && input.Enddate == null)

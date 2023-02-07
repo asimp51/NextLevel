@@ -25,6 +25,8 @@ namespace GRC.Common
 		
 		public virtual int? ModuleId { get; set; }
 		
+		public virtual string Email { get; set; }
+		
 
 		public virtual int? TblTeamId { get; set; }
 		

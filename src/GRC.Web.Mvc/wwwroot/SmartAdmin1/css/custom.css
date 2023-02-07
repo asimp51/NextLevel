@@ -287,7 +287,7 @@
 
 .nav.nav-pills.nav-danger .nav-link.active {
     color: #ffffff;
-    background-color: #F64E60;
+    /* background-color: #F64E60; */
 }
 
     .nav.nav-pills.nav-danger .nav-link.active .nav-text {

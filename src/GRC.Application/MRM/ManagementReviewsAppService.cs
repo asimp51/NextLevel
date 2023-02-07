@@ -438,7 +438,7 @@ namespace GRC.MRM
 				Attendee attendee = new Attendee();
 				var user = await UserManager.GetUserByIdAsync(itm);
 				//await _userEmailer.(
-				await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A meeting has been", NotificationSeverity.Info);
+				await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A meeting has been created", NotificationSeverity.Info);
 				attendee.AttendeeEmail = user.EmailAddress;
 				attendee.AttendeeName = user.FullName;
 				Attendees.Add(attendee);

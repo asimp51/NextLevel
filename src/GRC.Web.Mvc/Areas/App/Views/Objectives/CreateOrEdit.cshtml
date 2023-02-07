@@ -5,6 +5,8 @@
 @using GRC.Web.Areas.App.Startup
 @using GRC.ObjectiveManagement;
 @using GRC.Web.Areas.App.Views.Objectives.Components.LinkedObjective
+@using GRC.Web.Areas.App.Views.Objectives.Components.ObjectiveListing
+
 @model CreateOrEditObjectiveViewModel
 
 @{ ViewBag.CurrentPageName = AppPageNames.Common.Objectives; }
@@ -101,8 +103,8 @@
                                     <form name="ObjectiveInformationsForm" novalidate="novalidate" class="form" id="kt_form">
                                         @if (Model.IsEditMode)
                                         {
-                                        <input type="hidden" id="objectiveId" name="id" value="@Model.Objective.Id" />
-                                        <input type="hidden" id="IsEdit" value="true" />
+                                            <input type="hidden" id="objectiveId" name="id" value="@Model.Objective.Id" />
+                                            <input type="hidden" id="IsEdit" value="true" />
                                         }
 
                                         <!--begin: Wizard Step 1-->
@@ -281,11 +283,11 @@
                                                     </div>
                                                 </div>
                                                 <div class="col-md-6" id="linkedObj">
-                                                 
+
                                                 </div>
-                                              
+
                                             </div>
-                                         
+
                                             <div class="row mb-3">
                                                 <div class="col-md-3 mb-3">
                                                     <div class="custom-control custom-checkbox">
@@ -299,14 +301,17 @@
                                                 </div>
                                             </div>
 
-                                          
+
 
                                         </div>
                                         <!--end: Wizard Step 1-->
                                         <!--begin: Wizard Step 2-->
                                         <div class="pb-5" data-wizard-type="step-content">
-                                            <div class="mb-10 font-weight-bold text-dark"></div>
-                                            <div id="kt_repeater_1">
+                                            <div class="mb-3 font-weight-bold text-dark"></div>
+                                            <div id="AIKR">
+                                                @await Component.InvokeAsync(typeof(ObjectiveListingViewComponent))
+                                            </div>
+                                            <!--<div id="kt_repeater_1">
                                                 <div data-repeater-list="Repeated">
 
                                                     <div data-repeater-item="">
@@ -355,39 +360,45 @@
                                                                             </div>
                                                                             <div class="col-md-2">
 
-                                                                                <label class="form-label">@L("AssignedTo")</label>
-                                                                                @*<select class="form-select" data-kt-repeater="select2" id="assignedTo" name="assignedTo" data-placeholder="@L("SelectAUser")">
-                                                                                        <option></option>
-                                                                                        @foreach (var itm in Model.ObjectiveUserList)
-                                                                                        {
-                                                                                            <option value="@itm.Id">@itm.DisplayName</option>
+                                                                                <label class="form-label">@L("AssignedTo")</label>-->
+                                            @*<select class="form-select" data-kt-repeater="select2" id="assignedTo" name="assignedTo" data-placeholder="@L("SelectAUser")">
+                                                    <option></option>
+                                                    @foreach (var itm in Model.ObjectiveUserList)
+                                                    {
+                                                        <option value="@itm.Id">@itm.DisplayName</option>
 
-                                                                                        }
+                                                    }
 
-                                                                                    </select>*@
-                                                                                @Html.DropDownList("assignedTo", new SelectList(Model.ObjectiveUserList, "Id", "FullName","", "Department"), @L("SelectAUser"), new { @class = "form-control" })
+                                                </select>*@
+                                            <!--@Html.DropDownList("assignedTo", new SelectList(Model.ObjectiveUserList, "Id", "FullName", "", "Department"), @L("SelectAUser"), new { @class = "form-control" })
 
-                                                                            </div>
                                                                         </div>
-
-
                                                                     </div>
+
+
                                                                 </div>
                                                             </div>
                                                         </div>
                                                     </div>
                                                 </div>
-
-                                                <!-- end widget div -->
-                                                <div class="row">
+                                            </div>-->
+                                            <!-- end widget div -->
+                                            <!--<div class="row">
                                                     <div class="col-lg-4">
-                                                        <div data-repeater-create="" class="deletebutton btn btn-primary">
-                                                            <i class="la la-plus"></i>Add another Key Result
+                                                        <div data-repeater-create="" class="deletebutton btn btn-sm btn-secondary">
+                                                            <i class="la la-plus"></i>@L("AddKeyResult")
                                                         </div>
+                                                        <div class="AIbutton btn btn-sm   btn-pills waves-effect waves-themed">
+                                                            <span><img height="50px" src="~/Images/robot2.gif" /></span> <b><u>@L("AskZaki")</u></b>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-lg-6">
+
+
                                                     </div>
                                                 </div>
 
-                                            </div>
+                                            </div>-->
 
                                         </div>
                                         <!--end: Wizard Step 2-->
@@ -417,6 +428,22 @@
                     </div>
                     <!--end: Wizard Bpdy-->
                 </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

@@ -3,20 +3,29 @@ using System.Collections.Generic;
 
 using Abp.Extensions;
 using System.Web.Mvc;
+using GRC.DocumentControl.Dtos;
 
 namespace GRC.Web.Areas.App.Models.ProjectFiles
 {
     public class CreateOrEditProjectFileModalViewModel
     {
        public CreateProjectFileDto ProjectFile { get; set; }
+        public string DocumentTypeDocumentTypeName { get; set; }
 
-	   		public string ProjectName { get; set;}
+        public string DocumentCategoryDocumentCategoryName { get; set; }
+
+        public string OrganizationUnitDisplayName { get; set; }
+        public string ProjectName { get; set;}
 
         public List<dynamic> ProjectFileUserList { get; set; }
 
         public List<ProjectFileWorkflowDto> SelectedApproversId { get; set; }
         public List<ProjectFileProjectLookupTableDto> ProjectFileProjectList { get; set;}
+        public List<DocumentManagementDocumentTypeLookupTableDto> DocumentManagementDocumentTypeList { get; set; }
 
+        public List<DocumentManagementDocumentCategoryLookupTableDto> DocumentManagementDocumentCategoryList { get; set; }
+
+        public List<DocumentManagementOrganizationUnitLookupTableDto> DocumentManagementOrganizationUnitList { get; set; }
         public List<SelectListItem> MoveTo { get; private set; } = new List<SelectListItem>
     {
         new SelectListItem { Value = "1", Text = "Move to Recycle Bin" },

@@ -268,6 +268,13 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("_TransferFile", getProjectForViewDto.Where(c => c.Project.Type != 4).ToList());
         }
 
+        public async Task<PartialViewResult> TransferFileSub(int id, int Type)
+        {
+            var getProjectForViewDto = await _projectsAppService.GetProjectChilds(id, Type);
+            ViewBag.Type = Type;
+            return PartialView("_TransferFileSub", getProjectForViewDto.Where(c => c.Project.Type != 4).ToList());
+        }
+
         [HttpPost]
         public async Task<ViewComponentResult> GetStatsVC(int id)
         {
@@ -311,7 +318,7 @@ namespace GRC.Web.Areas.App.Controllers
                     Pf.FileName = file.FileName;
                     Pf.DocumentName = file.FileName;
                     Pf.FileSize = file.Length;
-                    Pf.RecordId = Convert.ToInt32(form["id"]);
+                    Pf.ProjectId = Convert.ToInt32(form["id"]);
                     Pf.ActiveFile = true;
                     Pf.RetentionType = 1;
                     Pf.ModuleId = (int?)GRC.Status.ModuleStatusNames.ChatModuleName.Project;
@@ -372,7 +379,7 @@ namespace GRC.Web.Areas.App.Controllers
                     Pf.FileName = file.FileName;
                     Pf.DocumentName = filedata.DocumentName;
                     Pf.FileSize = file.Length;
-                    Pf.RecordId = filedata.RecordId;
+                    Pf.ProjectId = filedata.RecordId;
                     Pf.ParentId= filedata.Id;
                     Pf.ActiveFile = true;
                     Pf.CurrentFile = true;

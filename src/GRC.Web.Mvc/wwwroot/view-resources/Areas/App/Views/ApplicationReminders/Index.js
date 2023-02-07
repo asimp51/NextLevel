@@ -60,6 +60,7 @@
 					maxRecordIdFilter: $('#MaxRecordIdFilterId').val(),
 					minModuleIdFilter: $('#MinModuleIdFilterId').val(),
 					maxModuleIdFilter: $('#MaxModuleIdFilterId').val(),
+					emailFilter: $('#EmailFilterId').val(),
 					tblTeamTeamNameFilter: $('#TblTeamTeamNameFilterId').val()
                     };
                 }
@@ -148,6 +149,11 @@
 					},
 					{
 						targets: 6,
+						 data: "applicationReminder.email",
+						 name: "email"   
+					},
+					{
+						targets: 7,
 						 data: "tblTeamTeamName" ,
 						 name: "tblTeamFk.teamName" 
 					}
@@ -204,6 +210,7 @@
 					maxRecordIdFilter: $('#MaxRecordIdFilterId').val(),
 					minModuleIdFilter: $('#MinModuleIdFilterId').val(),
 					maxModuleIdFilter: $('#MaxModuleIdFilterId').val(),
+					emailFilter: $('#EmailFilterId').val(),
 					tblTeamTeamNameFilter: $('#TblTeamTeamNameFilterId').val()
 				})
                 .done(function (result) {

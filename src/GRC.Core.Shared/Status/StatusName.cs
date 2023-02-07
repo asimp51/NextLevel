@@ -73,7 +73,8 @@ namespace GRC.Status
         Risk=9,
         ParentRisk = 11,
         Task = 10,
-        
+            CorrectiveAction = 12,
+
 
 
         }

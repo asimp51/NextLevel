@@ -48,6 +48,7 @@
             _projectFilesService.update(
                 projectFile
             ).done(function (response) {
+                debugger
                 abp.event.trigger('app.ReloadProjectFileApproverModel', { Id: response });
                  _modalManager.close();
             }).always(function () {

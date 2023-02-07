@@ -53,7 +53,7 @@ namespace GRC.MRM
 			get;
 			set;
 		}
-		public TodolistsAppService(IRepository<RiskMitigation> riskMitigationRepository,IRepository<DocumentManagement> documentManagementRepository,IAppNotifier appNotifier, IUserEmailer userEmailer,IEmailSender emailSender, IStoreProcedureRepository storeProcedureRepository,IUnitOfWorkManager unitOfWorkManager,IHostEnvironment env,IRepository<Todolist> todolistRepository, ITodolistsExcelExporter todolistsExcelExporter , IRepository<User, long> lookup_userRepository) 
+		public TodolistsAppService(IRepository<RiskHazard> riskHazardRepository,IRepository<RiskMitigation> riskMitigationRepository,IRepository<DocumentManagement> documentManagementRepository,IAppNotifier appNotifier, IUserEmailer userEmailer,IEmailSender emailSender, IStoreProcedureRepository storeProcedureRepository,IUnitOfWorkManager unitOfWorkManager,IHostEnvironment env,IRepository<Todolist> todolistRepository, ITodolistsExcelExporter todolistsExcelExporter , IRepository<User, long> lookup_userRepository) 
 		  {
 			_todolistRepository = todolistRepository;
 			_todolistsExcelExporter = todolistsExcelExporter;
@@ -66,6 +66,7 @@ namespace GRC.MRM
 			_documentManagementRepository = documentManagementRepository;
 				_storeProcedureRepository = storeProcedureRepository;
 			_riskMitigationRepository = riskMitigationRepository;
+			_riskHazardRepository = riskHazardRepository;
 		}
 
 		 public async Task<PagedResultDto<GetTodolistForViewDto>> GetAll(GetAllTodolistsInput input)
@@ -172,10 +173,10 @@ namespace GRC.MRM
 					var user = await UserManager.GetUserByIdAsync(input.AssignedTo.Value);
 					await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), input.Title, NotificationSeverity.Info);
 				}
-				if (input.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Risk && input.ParentId==null)
+				if (input.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Risk)
 				{
 
-					var total = _riskMitigationRepository.GetAll().Where(c => c.RiskHazardId == input.MasterRecordId && c.Description.Equals(input.Title)).FirstOrDefault();
+					var total = _riskMitigationRepository.GetAll().Where(c => c.RiskHazardId == input.MasterRecordId && c.Description.Equals(todolist.Title)).FirstOrDefault();
 					total.TaskAssigned = true;
 					await _riskMitigationRepository.UpdateAsync(total);
 				}
@@ -301,7 +302,19 @@ namespace GRC.MRM
 		[AbpAuthorize(AppPermissions.Pages_Todolists_Delete)]
          public async Task Delete(EntityDto input)
          {
-            await _todolistRepository.DeleteAsync(input.Id);
+			var todolist = await _todolistRepository.FirstOrDefaultAsync((int)input.Id);
+			if(todolist.ModuleId==(int)GRC.Status.ModuleStatusNames.ChatModuleName.Risk)
+            {
+				var mitigation = (from h in _riskHazardRepository.GetAll()
+								  join m in _riskMitigationRepository.GetAll() on h.Id equals m.RiskHazardId
+								  where h.Id == todolist.MasterRecordId && m.Description.Equals(todolist.Title)
+								  select m).FirstOrDefault();
+				mitigation.TaskAssigned = false;
+				await _riskMitigationRepository.UpdateAsync(mitigation);
+
+			}
+
+			await _todolistRepository.DeleteAsync(input.Id);
          }
 		public async Task<List<TodolistDto>> GetTasks()
 		{

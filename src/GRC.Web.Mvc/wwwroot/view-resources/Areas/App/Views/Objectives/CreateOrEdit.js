@@ -624,6 +624,55 @@
             });
         });
 
+        $(document).on("click", '.AIbutton', function () {
+            abp.ui.setBusy();
+
+            $.ajax({
+                url: abp.appPath + "App/objectives/GetKeyResult",
+                type: 'POST',
+                datatype: 'html',
+                data: { data: CKEDITOR.instances.description.getData() },
+                success: function (data) {
+                    abp.ui.clearBusy();
+                    $("#AIKR").html("");
+                    $("#AIKR").html(data);
+                    $('#kt_repeater_1').repeater({
+                        initEmpty: false,
+
+                        defaultValues: {
+                            'text-input': 'foo'
+                        },
+                        ready: function () {
+                            // Init select2
+                            $('[data-kt-repeater="select2"]').select2();
+
+
+                        },
+                        show: function () {
+                            debugger;
+
+                            $(this).slideDown();
+
+                            $(this).find('[data-kt-repeater="select2"]').select2();
+
+
+                        },
+
+                        hide: function (deleteElement) {
+                            if (confirm('Are you sure you want to delete this element?')) {
+                                $(this).slideUp(deleteElement);
+                            }
+                        },
+                        //  isFirstItemUndeletable: true
+
+
+                    });
+
+                }
+
+            });
+        });
+
         $('#saveAndNewBtn').click(function () {
             save(function () {
                 if (!$('input[name=id]').val()) {//if it is create page

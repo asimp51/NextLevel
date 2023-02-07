@@ -22,7 +22,6 @@ namespace GRC.DocumentControl
 			
 
 		public virtual string DocumentName { get; set; }
-		public virtual string DocumentCode { get; set; }
 		public virtual string DocumentVersion { get; set; }
 
 
@@ -47,6 +46,8 @@ namespace GRC.DocumentControl
 		public virtual int DocumentTemplateType { get; set; }
 		
 		public virtual string FolderPath { get; set; }
+		public virtual string DocumentCode { get; set; }
+
 		public virtual string Purpose { get; set; }
 		public virtual string Scope { get; set; }
 		public virtual string Statement { get; set; }
@@ -74,20 +75,19 @@ namespace GRC.DocumentControl
 		
         [ForeignKey("DepartmentId")]
 		public OrganizationUnit OrganizationUnitFk { get; set; }
-		
-		public virtual long? Author { get; set; }
-		
-        [ForeignKey("Author")]
-		public User AuthorFk { get; set; }
-		
-		public virtual long? Approver { get; set; }
-		
-        [ForeignKey("Approver")]
-		public User ApproverFk { get; set; }
-
-		public virtual bool? IsApproved { get; set; }
 		public virtual DateTime? ApprovalDate { get; set; }
 		public virtual DateTime? NextReviewDate { get; set; }
+
+
+		public virtual long? Author { get; set; }
+
+		[ForeignKey("Author")]
+		public User AuthorFk { get; set; }
+		public virtual bool? IsApproved { get; set; }
+
+		public virtual long? Approver { get; set; }
+		[ForeignKey("Approver")]
+		public User ApproverFk { get; set; }
 
 		public virtual List<DocumentChangeRight> DocumentChangeRights { get; set; }
 

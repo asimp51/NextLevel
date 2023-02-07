@@ -452,7 +452,9 @@
     <None Include="Areas\App\Views\DocumentManagements\_DMCategoryByDepartmentChart.cshtml" />
     <None Include="Areas\App\Views\DocumentManagements\_DMTypeByDepartmentChart.cshtml" />
     <None Include="Areas\App\Views\DocumentManagements\_DraftDoc.cshtml" />
+    <None Include="Areas\App\Views\DocumentManagements\_GetSuggestions.cshtml" />
     <None Include="Areas\App\Views\DocumentManagements\_SendTask.cshtml" />
+    <None Include="Areas\App\Views\DocumentManagements\_WorkManagement.cshtml" />
     <None Include="Areas\App\Views\DocumentProcesses\CreateOrEdit.cshtml" />
     <None Include="Areas\App\Views\DocumentProcesses\Index.cshtml" />
     <None Include="Areas\App\Views\DocumentProcesses\ViewDocumentProcess.cshtml" />
@@ -957,6 +959,7 @@
     <None Include="Areas\App\Views\Projects\_SelectIcon.cshtml" />
     <None Include="Areas\App\Views\Projects\_SpaceTableView.cshtml" />
     <None Include="Areas\App\Views\Projects\_TransferFile.cshtml" />
+    <None Include="Areas\App\Views\Projects\_TransferFileSub.cshtml" />
     <None Include="Areas\App\Views\Projects\_UploadFile.cshtml" />
     <None Include="Areas\App\Views\Projects\_UploadFiles.cshtml" />
     <None Include="Areas\App\Views\Projects\_ViewProjectModal.cshtml" />

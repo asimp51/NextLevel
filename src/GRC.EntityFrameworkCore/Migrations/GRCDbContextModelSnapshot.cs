@@ -2959,6 +2959,9 @@ namespace GRC.Migrations
                     b.Property<DateTime?>("DeletionTime")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("Email")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
@@ -13462,6 +13465,9 @@ namespace GRC.Migrations
                     b.Property<bool>("ActiveFile")
                         .HasColumnType("bit");
 
+                    b.Property<DateTime?>("ApprovalDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<byte[]>("Bytes")
                         .HasColumnType("varbinary(max)");
 
@@ -13483,11 +13489,29 @@ namespace GRC.Migrations
                     b.Property<DateTime?>("DeletionTime")
                         .HasColumnType("datetime2");
 
+                    b.Property<long?>("DepartmentId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int?>("DisposalMethodId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("DocumentCategoryId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("DocumentCode")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("DocumentName")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("DocumentNo")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("DocumentTemplateType")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("DocumentTypeId")
+                        .HasColumnType("int");
 
                     b.Property<DateTime?>("DueDate")
                         .HasColumnType("datetime2");
@@ -13534,17 +13558,32 @@ namespace GRC.Migrations
                     b.Property<string>("MoveAfterName")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTime?>("NextReviewDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("Notes")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("OCRLanguage")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<long?>("OrganizationUnitId")
+                        .HasColumnType("bigint");
+
                     b.Property<int?>("ParentId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ProcessOwner")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("Progress")
                         .HasColumnType("int");
 
                     b.Property<int?>("ProjectId")
                         .HasColumnType("int");
+
+                    b.Property<string>("Purpose")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("RecordId")
                         .HasColumnType("int");
@@ -13564,11 +13603,17 @@ namespace GRC.Migrations
                     b.Property<int?>("RetentionType")
                         .HasColumnType("int");
 
+                    b.Property<string>("Scope")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<bool>("ShowMetadata")
                         .HasColumnType("bit");
 
                     b.Property<bool>("ShowRelatedFile")
                         .HasColumnType("bit");
+
+                    b.Property<string>("Statement")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Tags")
                         .HasColumnType("nvarchar(max)");
@@ -13576,10 +13621,18 @@ namespace GRC.Migrations
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("Version")
-                        .HasColumnType("int");
+                    b.Property<string>("Version")
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("DepartmentId");
+
+                    b.HasIndex("DisposalMethodId");
+
+                    b.HasIndex("DocumentCategoryId");
+
+                    b.HasIndex("DocumentTypeId");
 
                     b.HasIndex("ParentId");
 
@@ -15184,11 +15237,27 @@ namespace GRC.Migrations
 
             modelBuilder.Entity("GRC.WorkManagement.ProjectFile", b =>
                 {
+                    b.HasOne("Abp.Organizations.OrganizationUnit", "OrganizationUnitFk")
+                        .WithMany()
+                        .HasForeignKey("DepartmentId");
+
+                    b.HasOne("GRC.DocumentControl.DisposalMethod", "DisposalMethodFk")
+                        .WithMany()
+                        .HasForeignKey("DisposalMethodId");
+
+                    b.HasOne("GRC.DocumentControl.DocumentCategory", "DocumentCategoryFk")
+                        .WithMany()
+                        .HasForeignKey("DocumentCategoryId");
+
+                    b.HasOne("GRC.DocumentControl.DocumentType", "DocumentTypeFk")
+                        .WithMany()
+                        .HasForeignKey("DocumentTypeId");
+
                     b.HasOne("GRC.WorkManagement.ProjectFile", "Parent")
                         .WithMany()
                         .HasForeignKey("ParentId");
 
-                    b.HasOne("GRC.WorkManagement.Project", null)
+                    b.HasOne("GRC.WorkManagement.Project", "ProjectFk")
                         .WithMany("ProjectFiles")
                         .HasForeignKey("ProjectId");
                 });

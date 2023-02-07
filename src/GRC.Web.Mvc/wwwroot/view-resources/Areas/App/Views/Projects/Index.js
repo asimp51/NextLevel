@@ -86,7 +86,7 @@
                                     //if ((toNumbers.indexOf(abp.session.userId) > -1)) {
                                     //    alert("hello")
                                     //}
-                                    if (rev.findIndex(x => x.id === abp.session.userId) != -1 || full.record.project.creatorUserId == abp.session.userId) {
+                                    if (rev.findIndex(x => x.id === abp.session.userId) != -1 || full.record.project.creatorUserId == abp.session.userId || full.record.project.accessType == 2) {
                                         return true
                                     }
 

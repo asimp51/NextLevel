@@ -40,6 +40,7 @@ namespace GRC.Common.Exporting
                         L("IsSingle"),
                         L("RecordId"),
                         L("ModuleId"),
+                        L("Email"),
                         (L("TblTeam")) + L("TeamName")
                         );
 
@@ -50,6 +51,7 @@ namespace GRC.Common.Exporting
                         _ => _.ApplicationReminder.IsSingle,
                         _ => _.ApplicationReminder.RecordId,
                         _ => _.ApplicationReminder.ModuleId,
+                        _ => _.ApplicationReminder.Email,
                         _ => _.TblTeamTeamName
                         );
 

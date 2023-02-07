@@ -154,7 +154,37 @@ namespace GRC.Organizations
             project.Code = await GetNextChildCodeAsync(project.ParentId);
             project.AccessType = 2;
             project.Type = 1;
-            await _projectRepository.InsertAsync(project);
+           var Pid= await _projectRepository.InsertAndGetIdAsync(project);
+
+            var project1 = new Project();
+            project1.Name = "Draft Documents";
+            project1.Icon = "fas fa-folder text-warning";
+            project1.ParentId = Pid;
+            if (AbpSession.TenantId != null)
+            {
+                project1.TenantId = (int?)AbpSession.TenantId;
+            }
+
+            project1.Code = await GetNextChildCodeAsync(project1.ParentId);
+            project1.AccessType = 2;
+            project1.Type = 3;
+            await _projectRepository.InsertAsync(project1);
+            await CurrentUnitOfWork.SaveChangesAsync();
+
+            var project2 = new Project();
+            project2.Name = "Approved Documents";
+            project2.Icon = "fas fa-folder text-warning";
+            project2.ParentId = Pid;
+
+            if (AbpSession.TenantId != null)
+            {
+                project2.TenantId = (int?)AbpSession.TenantId;
+            }
+
+            project2.Code = await GetNextChildCodeAsync(project2.ParentId);
+            project2.AccessType = 2;
+            project2.Type = 3;
+            await _projectRepository.InsertAsync(project2);
 
             return ObjectMapper.Map<OrganizationUnitDto>(organizationUnit);
         }

@@ -40,7 +40,7 @@ namespace GRC.Web.Areas.App.Views.ProjectFiles.Components.ResolutionResult
         }
         public async Task<IViewComponentResult> InvokeAsync(int id)
         {
-            var getProjectFileForViewDto = await _projectFilesAppService.GetProjectFileForView(id,false);
+            var getProjectFileForViewDto = await _projectFilesAppService.GetProjectFileForView(id);
 
             var model = new ProjectFileViewModel()
             {

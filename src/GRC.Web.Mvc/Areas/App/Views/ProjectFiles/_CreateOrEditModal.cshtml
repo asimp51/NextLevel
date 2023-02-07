@@ -10,150 +10,166 @@
     <div id="ProjectFileInformationsTab">
         @if (Model.ProjectFile.ResolutionStatus == 1 || Model.ProjectFile.ResolutionStatus == null)
         {
-            <form name="ProjectFileInformationsForm" role="form" novalidate class="form-validation">
+        <form name="ProjectFileInformationsForm" role="form" novalidate class="form-validation">
 
 
-                <input type="hidden" name="id" value="@Model.ProjectFile.Id" />
-                @*<input type="hidden" name="bytes" value="@Model.ProjectFile.Bytes" />
-                    <input type="hidden" name="fileExtension" value="@Model.ProjectFile.FileExtension" />
-                    <input type="hidden" name="fileName" value="@Model.ProjectFile.FileName" />
-                    <input type="hidden" name="fileSize" value="@Model.ProjectFile.FileSize" />
-                    <input type="hidden" name="contentType" value="@Model.ProjectFile.ContentType" />*@
-                <input type="hidden" name="documentNo" value="@Model.ProjectFile.DocumentNo" />
-                <input type="hidden" name="dueDate" value="@Model.ProjectFile.DueDate" />
-                <input type="hidden" name="isLock" value="@(Model.ProjectFile.IsLock ? "true" : "false")" />
-                <input type="hidden" name="notes" value="@Model.ProjectFile.Notes" />
-                <input type="hidden" name="retentionDate" value="@Model.ProjectFile.RetentionDate" />
-                <input type="hidden" name="retentionMoveTo" value="@Model.ProjectFile.RetentionMoveTo" />
-                <input type="hidden" name="retentionType" value="@Model.ProjectFile.RetentionType" />
-                <input type="hidden" name="tags" value="@Model.ProjectFile.Tags" />
-                <input type="hidden" name="parentId" value="@Model.ProjectFile.ParentId" />
-                <input type="hidden" id="ProjectFile_IsApproval" name="isApproval" value="true" />
-                <input type="hidden" name="isApproved" value="@(Model.ProjectFile.IsApproved ? "true" : "false")" />
-                <input type="hidden" name="moduleId" value="@Model.ProjectFile.ModuleId" />
-                <input type="hidden" name="recordId" value="@Model.ProjectFile.RecordId" />
-                <input type="hidden" id="isEdit" value="@Model.ProjectFile.IsApproval" />
+            <input type="hidden" name="id" value="@Model.ProjectFile.Id" />
+            <input type="hidden" name="statement" value="@Model.ProjectFile.Bytes" />
+
+            <input type="hidden" name="scope" value="@Model.ProjectFile.Scope" />
+            <input type="hidden" name="purpose" value="@Model.ProjectFile.Purpose" />
+            <input type="hidden" name="progress" value="@Model.ProjectFile.Progress" />
+            <input type="hidden" name="processOwner" value="@Model.ProjectFile.ProcessOwner" />
+            <input type="hidden" name="organizationUnitId" value="@Model.ProjectFile.OrganizationUnitId" />
+            <input type="hidden" name="nextReviewDate" value="@Model.ProjectFile.NextReviewDate" />
+            <input type="hidden" name="documentTypeId" value="@Model.ProjectFile.DocumentTypeId" />
+            <input type="hidden" name="documentTemplateType" value="@Model.ProjectFile.DocumentTemplateType" />
+            <input type="hidden" name="documentCode" value="@Model.ProjectFile.DocumentCode" />
+            <input type="hidden" name="documentCategoryId" value="@Model.ProjectFile.DocumentCategoryId" />
+            <input type="hidden" name="approvalDate" value="@Model.ProjectFile.ApprovalDate" />
+            <input type="hidden" name="version" value="@Model.ProjectFile.Version" />
+            <input type="hidden" name="currentFile" value="@Model.ProjectFile.CurrentFile" />
+            <input type="hidden" name="activeFile" value="@Model.ProjectFile.ActiveFile" />
+
+
+            <input type="hidden" name="documentNo" value="@Model.ProjectFile.DocumentNo" />
+            <input type="hidden" name="documentName" value="@Model.ProjectFile.DocumentName" />
+            <input type="hidden" name="projectId" value="@Model.ProjectFile.ProjectId" />
+
+            <input type="hidden" name="dueDate" value="@Model.ProjectFile.DueDate" />
+            <input type="hidden" name="isLock" value="@(Model.ProjectFile.IsLock ? "true" : "false")" />
+            <input type="hidden" name="notes" value="@Model.ProjectFile.Notes" />
+            <input type="hidden" name="retentionDate" value="@Model.ProjectFile.RetentionDate" />
+            <input type="hidden" name="retentionMoveTo" value="@Model.ProjectFile.RetentionMoveTo" />
+            <input type="hidden" name="retentionType" value="@Model.ProjectFile.RetentionType" />
+            <input type="hidden" name="tags" value="@Model.ProjectFile.Tags" />
+            <input type="hidden" name="parentId" value="@Model.ProjectFile.ParentId" />
+            <input type="hidden" id="ProjectFile_IsApproval" name="isApproval" value="true" />
+            <input type="hidden" name="isApproved" value="@(Model.ProjectFile.IsApproved ? "true" : "false")" />
+            <input type="hidden" name="moduleId" value="@Model.ProjectFile.ModuleId" />
+            <input type="hidden" name="recordId" value="@Model.ProjectFile.RecordId" />
+            <input type="hidden" id="isEdit" value="@Model.ProjectFile.IsApproval" />
 
 
 
 
-                <div class="row">
-                    <div class="col-md-12">
-                        <div class="form-group">
-                            <label class="form-label" for="ProjectFile_Resolution">@L("Resolution")</label>
-                            <textarea class="form-control panel-tag" required id="ProjectFile_Resolution" value="@Model.ProjectFile.Resolution" type="text" name="resolution">@Model.ProjectFile.Resolution</textarea>
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="form-group">
+                        <label class="form-label" for="ProjectFile_Resolution">@L("Resolution")</label>
+                        <textarea class="form-control panel-tag" required id="ProjectFile_Resolution" value="@Model.ProjectFile.Resolution" type="text" name="resolution">@Model.ProjectFile.Resolution</textarea>
+                    </div>
+                </div>
+                <div class="col-md-8 mt-2">
+                    <label class="form-label" for="ProjectFile_Resolution">@L("Type")</label>
+
+                    <div class="frame-wrap">
+                        <div class="form-check-inline ml-auto">
+                            <div class="custom-control custom-radio">
+                                <input type="radio" id="customRadio30" value="1" name="flowType" class="custom-control-input" @Html.Raw((Model.ProjectFile.FlowType == 1 || Model.ProjectFile.FlowType == null) ? "checked=\"checked\"" : "")>
+                                <label class="custom-control-label" for="customRadio30">@L("Parallel")</label>
+                            </div>
+                        </div>
+                        <div class="form-check-inline">
+                            <div class="custom-control custom-radio">
+                                <input type="radio" id="customRadio4" value="2" name="flowType" class="custom-control-input" @Html.Raw(Model.ProjectFile.FlowType == 2 ? "checked=\"checked\"" : "")>
+                                <label class="custom-control-label" for="customRadio4">@L("Serial")</label>
+
+                            </div>
                         </div>
                     </div>
-                    <div class="col-md-8 mt-2">
-                        <label class="form-label" for="ProjectFile_Resolution">@L("Type")</label>
 
-                        <div class="frame-wrap">
-                            <div class="form-check-inline ml-auto">
-                                <div class="custom-control custom-radio">
-                                    <input type="radio" id="customRadio30" value="1" name="flowType" class="custom-control-input" @Html.Raw((Model.ProjectFile.FlowType == 1 || Model.ProjectFile.FlowType == null) ? "checked=\"checked\"" : "")>
-                                    <label class="custom-control-label" for="customRadio30">@L("Parallel")</label>
-                                </div>
-                            </div>
-                            <div class="form-check-inline">
-                                <div class="custom-control custom-radio">
-                                    <input type="radio" id="customRadio4" value="2" name="flowType" class="custom-control-input" @Html.Raw(Model.ProjectFile.FlowType == 2 ? "checked=\"checked\"" : "")>
-                                    <label class="custom-control-label" for="customRadio4">@L("Serial")</label>
 
-                                </div>
-                            </div>
+                </div>
+                <div class="col-md-4 mt-5">
+                    <div class="custom-control custom-switch">
+                        <input id="ProjectFile_MoveAfter" class="custom-control-input" value="true" type="checkbox" name="moveAfter" @Html.Raw(Model.ProjectFile.MoveAfter ? "checked=\"checked\"" : "")>
+
+                        <label class="custom-control-label" for="ProjectFile_MoveAfter">@L("MoveAfterApproval")</label>
+                    </div>
+
+
+                </div>
+                <div class="col-md-12 mt-2" id="ProjectFile_MoveAfterId" @Html.Raw(Model.ProjectFile.MoveAfter == false ? ("style=display:none") : ("style=display:block;"))>
+                    <label class="form-label" for="ProjectFile_MoveAfter">@L("MoveAfterApprovalEveryone")</label>
+                    <div class="input-group">
+                        <input class="form-control" id="MoveAfterName" name="moveAfterName" value="@Model.ProjectFile.MoveAfterName" type="text" disabled>
+                        <div class="input-group-append">
+                            <button class="btn btn-primary blue" id="OpenProjectLookupTableButton" type="button"><i class="fa fa-search"></i> @L("Pick")</button>
                         </div>
-
+                        <div class="input-group-prepend">
+                            <button class="btn btn-danger btn-icon" type="button" id="ClearProjectNameButton"><i class="fa fa-times"></i></button>
+                        </div>
+                        @*<input placeholder="@L("ChooseAFolder")" class="form-control" value="@Model.ProjectFile.MoveAfterName" id="OpenProjectLookupTableButton" readonly type="text" name="moveAfterName" />*@
+                        <input type="hidden" id="MoveAfterId" name="moveAfterId" value="@Model.ProjectFile.MoveAfterId" />
 
                     </div>
-                    <div class="col-md-4 mt-5">
-                        <div class="custom-control custom-switch">
-                            <input id="ProjectFile_MoveAfter" class="custom-control-input" value="true" type="checkbox" name="moveAfter" @Html.Raw(Model.ProjectFile.MoveAfter ? "checked=\"checked\"" : "")>
 
-                            <label class="custom-control-label" for="ProjectFile_MoveAfter">@L("MoveAfterApproval")</label>
-                        </div>
+                </div>
+                <div class="col-md-12 mt-3">
+                    <div id="kt_repeater_1">
 
+                        <div data-repeater-list="Repeated">
+                            @if (Model.SelectedApproversId.Count > 0)
 
-                    </div>
-                    <div class="col-md-12 mt-2" id="ProjectFile_MoveAfterId" @Html.Raw(Model.ProjectFile.MoveAfter == false ? ("style=display:none") : ("style=display:block;"))>
-                        <label class="form-label" for="ProjectFile_MoveAfter">@L("MoveAfterApprovalEveryone")</label>
-                        <div class="input-group">
-                            <input class="form-control" id="MoveAfterName" name="moveAfterName" value="@Model.ProjectFile.MoveAfterName" type="text" disabled>
-                            <div class="input-group-append">
-                                <button class="btn btn-primary blue" id="OpenProjectLookupTableButton" type="button"><i class="fa fa-search"></i> @L("Pick")</button>
-                            </div>
-                            <div class="input-group-prepend">
-                                <button class="btn btn-danger btn-icon" type="button" id="ClearProjectNameButton"><i class="fa fa-times"></i></button>
-                            </div>
-                            @*<input placeholder="@L("ChooseAFolder")" class="form-control" value="@Model.ProjectFile.MoveAfterName" id="OpenProjectLookupTableButton" readonly type="text" name="moveAfterName" />*@
-                            <input type="hidden" id="MoveAfterId" name="moveAfterId" value="@Model.ProjectFile.MoveAfterId" />
-
-                        </div>
-
-                    </div>
-                    <div class="col-md-12 mt-3">
-                        <div id="kt_repeater_1">
-
-                            <div data-repeater-list="Repeated">
-                                @if (Model.SelectedApproversId.Count > 0)
-
-                                {
-                                    @foreach (var itm in Model.SelectedApproversId)
-                                    {
-                                        <div data-repeater-item="" class="row mb-2">
-                                            <input type="hidden" name="id" value="" />
-                                            <div class="col-md-11">
-                                                <div class="form-group">
-                                                    @*<div class="d-inline-block align-middle status status-success mr-3">
-                                                            <span class="profile-image rounded-circle d-block"></span>
-                                                        </div>*@   @Html.DropDownList("Approvees", new SelectList(Model.ProjectFileUserList, "Id", "FullName", itm.UserId, "Department"), @L("SelectAUser"), new { @class = "form-control aprrover", id = "ApproverId" })
-
-                                                    </div>
-                                                </div>
-                                                <div class="col-md-1">
-                                                    <a href="javascript:void(0);" data-repeater-delete="" class="btn btn-md btn-icon waves-effect waves-themed" style="color: #F64E60 ">
-                                                        <i class="fas fa-trash-alt"></i>
-                                                    </a>
-
-                                                </div>
-
-                                            </div>
-
-                                        }
-                                }
-                                else
+                            {
+                                @foreach (var itm in Model.SelectedApproversId)
                                 {
                                     <div data-repeater-item="" class="row mb-2">
                                         <input type="hidden" name="id" value="" />
                                         <div class="col-md-11">
                                             <div class="form-group">
-                                                @Html.DropDownList("Approvees", new SelectList(Model.ProjectFileUserList, "Id", "FullName", "", "Department"), @L("SelectAUser"), new { @class = "form-control aprrover", id = "ApproverId" })
-
-                                            </div>
-                                        </div>
-                                        <div class="col-md-1">
-                                            <a href="javascript:void(0);" data-repeater-delete="" class="btn btn-md btn-icon waves-effect waves-themed" style="color: #F64E60 ">
-                                                <i class="fas fa-trash-alt"></i>
-                                            </a>
+                                                @*<div class="d-inline-block align-middle status status-success mr-3">
+                                                <span class="profile-image rounded-circle d-block"></span>
+                                            </div>*@   @Html.DropDownList("Approvees", new SelectList(Model.ProjectFileUserList, "Id", "FullName", itm.UserId, "Department"), @L("SelectAUser"), new { @class = "form-control aprrover", id = "ApproverId" })
 
                                         </div>
+                                    </div>
+                                    <div class="col-md-1">
+                                        <a href="javascript:void(0);" data-repeater-delete="" class="btn btn-md btn-icon waves-effect waves-themed" style="color: #F64E60 ">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </a>
 
                                     </div>
-                                }
 
-                            </div>
-                            <div class="form-group row">
-                                <div class="col-md-4">
-
-                                    <a data-repeater-create="" href="javascript:void(0);" class="btn btn-outline-primary btn-xs btn-icon rounded-circle waves-effect waves-themed">
-                                        <i class="fas fa-plus"></i>
-                                    </a>
                                 </div>
+
+                            }
+                            }
+                            else
+                            {
+                                <div data-repeater-item="" class="row mb-2">
+                                    <input type="hidden" name="id" value="" />
+                                    <div class="col-md-11">
+                                        <div class="form-group">
+                                            @Html.DropDownList("Approvees", new SelectList(Model.ProjectFileUserList, "Id", "FullName", "", "Department"), @L("SelectAUser"), new { @class = "form-control aprrover", id = "ApproverId" })
+
+                                        </div>
+                                    </div>
+                                    <div class="col-md-1">
+                                        <a href="javascript:void(0);" data-repeater-delete="" class="btn btn-md btn-icon waves-effect waves-themed" style="color: #F64E60 ">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </a>
+
+                                    </div>
+
+                                </div>
+                            }
+
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-4">
+
+                                <a data-repeater-create="" href="javascript:void(0);" class="btn btn-outline-primary btn-xs btn-icon rounded-circle waves-effect waves-themed">
+                                    <i class="fas fa-plus"></i>
+                                </a>
                             </div>
                         </div>
-
                     </div>
+
                 </div>
-            </form>
+            </div>
+        </form>
         }
         else
         {
@@ -308,5 +324,7 @@ else if (Model.ProjectFile.ResolutionStatus == 1 && Model.ProjectFile.IsApproval
 }
 else
 {
-
+    <div id="startAndcancel">
+        @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithStartAndCancel.cshtml")
+    </div>
 }

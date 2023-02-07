@@ -259,7 +259,7 @@ var chat = {
     //Messages
     sendMessage: function () {
         debugger
-        if (!$('form[name=\'chatMessageForm\']').valid() || chat.selectedUser.state === app.consts.friendshipState.blocked) {
+        if (!$('form[name=\'chatMessageForm\']').valid()) {
             return;
         }
 
@@ -286,7 +286,7 @@ var chat = {
         app.chat.sendAllMessage({
             comment:CKEDITOR.instances.comment.getData(),
             masterRecordId: parseInt($("#RId").val()),
-            moduleId: 4
+            moduleId: parseInt($("#MId").val())
         }, function () {
             CKEDITOR.instances["comment"].setData("")
             $('#submitreply').removeAttr('disabled');
@@ -401,7 +401,7 @@ var chat = {
                     </div>
                 </div>`
                 }
-              else  if (message.applicationComments.fileExtension == ".xlxs") {
+                else if (message.applicationComments.fileExtension == ".xlsx") {
                     uploadedFileMsg = `<div class="d-flex mt-3 flex-wrap">
                     <div class="btn-group mr-1 mt-1" role="group" aria-label="Button group with nested dropdown ">
                         <a download="${message.applicationComments.fileName}" href="${imgSrc}" class="btn btn-default btn-xs btn-block px-1 py-1 fw-500 waves-effect waves-themed" data-action="toggle">
@@ -1052,3 +1052,17 @@ chat.init();
         });
     });
 })(jQuery);
+
+
+
+$(document).on('keypress', '#submitreply', function (e) {
+    if (e.which === 13) {
+        e.preventDefault();
+        chat.sendAllMessage();
+    }
+});
+$(document).on('click', '#submitreply', function (e) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    chat.sendAllMessage();
+});

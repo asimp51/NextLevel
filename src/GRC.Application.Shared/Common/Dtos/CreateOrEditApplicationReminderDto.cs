@@ -23,6 +23,9 @@ namespace GRC.Common.Dtos
 		public int? ModuleId { get; set; }
 		
 		
+		public string Email { get; set; }
+		
+		
 		 public int? TblTeamId { get; set; }
 		 
 		 

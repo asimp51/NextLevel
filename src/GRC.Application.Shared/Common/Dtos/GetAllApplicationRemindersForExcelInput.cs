@@ -21,6 +21,8 @@ namespace GRC.Common.Dtos
 		public int? MaxModuleIdFilter { get; set; }
 		public int? MinModuleIdFilter { get; set; }
 
+		public string EmailFilter { get; set; }
+
 
 		 public string TblTeamTeamNameFilter { get; set; }
 

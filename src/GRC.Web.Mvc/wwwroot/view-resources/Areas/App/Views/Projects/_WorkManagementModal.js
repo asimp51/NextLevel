@@ -162,6 +162,8 @@ var _taskStatusesService = abp.services.app.taskStatuses;
 
         var _viewProjectFileModal = new app.XLModalManager({
             viewUrl: abp.appPath + 'App/ProjectFiles/ViewprojectFileModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ProjectFiles/_CreateOrEditModal.js',
+
             modalClass: 'ViewProjectFileModal'
         });
         var _transferFileModal = new app.ModalManager({
@@ -229,6 +231,15 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                 success: function (response) {
                     $("#ProjectFileInformationsTab").html("")
                     $("#ProjectFileInformationsTab").html(response)
+                    debugger;
+                    $("#ProjectFiles_Tags").select2({
+                        tags: true,
+                        tokenSeparators: [',', ' ']
+                    });
+                    $('.date-picker').datetimepicker({
+                        locale: abp.localization.currentLanguage.name,
+                        format: 'L'
+                    });
                 }
             });
         });
@@ -243,6 +254,14 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                 success: function (response) {
                     $("#ProjectFileInformationsTab").html("")
                     $("#ProjectFileInformationsTab").html(response)
+                    $("#ProjectFiles_Tags").select2({
+                        tags: true,
+                        tokenSeparators: [',', ' ']
+                    });
+                    $('.date-picker').datetimepicker({
+                        locale: abp.localization.currentLanguage.name,
+                        format: 'L'
+                    });
                 }
             });
 

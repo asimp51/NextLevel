@@ -20,7 +20,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.Common
 {
-	[AbpAuthorize(AppPermissions.Pages_ApplicationReminders)]
     public class ApplicationRemindersAppService : GRCAppServiceBase, IApplicationRemindersAppService
     {
 		 private readonly IRepository<ApplicationReminder> _applicationReminderRepository;
@@ -41,7 +40,7 @@ namespace GRC.Common
 			
 			var filteredApplicationReminders = _applicationReminderRepository.GetAll()
 						.Include( e => e.TblTeamFk)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Message.Contains(input.Filter))
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Message.Contains(input.Filter) || e.Email.Contains(input.Filter))
 						.WhereIf(input.MinReminderDateFilter != null, e => e.ReminderDate >= input.MinReminderDateFilter)
 						.WhereIf(input.MaxReminderDateFilter != null, e => e.ReminderDate <= input.MaxReminderDateFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.MessageFilter),  e => e.Message == input.MessageFilter)
@@ -51,6 +50,7 @@ namespace GRC.Common
 						.WhereIf(input.MaxRecordIdFilter != null, e => e.RecordId <= input.MaxRecordIdFilter)
 						.WhereIf(input.MinModuleIdFilter != null, e => e.ModuleId >= input.MinModuleIdFilter)
 						.WhereIf(input.MaxModuleIdFilter != null, e => e.ModuleId <= input.MaxModuleIdFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.EmailFilter),  e => e.Email == input.EmailFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.TblTeamTeamNameFilter), e => e.TblTeamFk != null && e.TblTeamFk.TeamName == input.TblTeamTeamNameFilter);
 
 			var pagedAndFilteredApplicationReminders = filteredApplicationReminders
@@ -69,6 +69,7 @@ namespace GRC.Common
                                 IsSingle = o.IsSingle,
                                 RecordId = o.RecordId,
                                 ModuleId = o.ModuleId,
+                                Email = o.Email,
                                 Id = o.Id
 							},
                          	TblTeamTeamName = s1 == null || s1.TeamName == null ? "" : s1.TeamName.ToString()
@@ -97,7 +98,6 @@ namespace GRC.Common
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_ApplicationReminders_Edit)]
 		 public async Task<GetApplicationReminderForEditOutput> GetApplicationReminderForEdit(EntityDto input)
          {
             var applicationReminder = await _applicationReminderRepository.FirstOrDefaultAsync(input.Id);
@@ -123,7 +123,6 @@ namespace GRC.Common
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_ApplicationReminders_Create)]
 		 protected virtual async Task Create(CreateOrEditApplicationReminderDto input)
          {
             var applicationReminder = ObjectMapper.Map<ApplicationReminder>(input);
@@ -138,14 +137,12 @@ namespace GRC.Common
             await _applicationReminderRepository.InsertAsync(applicationReminder);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_ApplicationReminders_Edit)]
 		 protected virtual async Task Update(CreateOrEditApplicationReminderDto input)
          {
             var applicationReminder = await _applicationReminderRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, applicationReminder);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_ApplicationReminders_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _applicationReminderRepository.DeleteAsync(input.Id);
@@ -156,7 +153,7 @@ namespace GRC.Common
 			
 			var filteredApplicationReminders = _applicationReminderRepository.GetAll()
 						.Include( e => e.TblTeamFk)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Message.Contains(input.Filter))
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Message.Contains(input.Filter) || e.Email.Contains(input.Filter))
 						.WhereIf(input.MinReminderDateFilter != null, e => e.ReminderDate >= input.MinReminderDateFilter)
 						.WhereIf(input.MaxReminderDateFilter != null, e => e.ReminderDate <= input.MaxReminderDateFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.MessageFilter),  e => e.Message == input.MessageFilter)
@@ -166,6 +163,7 @@ namespace GRC.Common
 						.WhereIf(input.MaxRecordIdFilter != null, e => e.RecordId <= input.MaxRecordIdFilter)
 						.WhereIf(input.MinModuleIdFilter != null, e => e.ModuleId >= input.MinModuleIdFilter)
 						.WhereIf(input.MaxModuleIdFilter != null, e => e.ModuleId <= input.MaxModuleIdFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.EmailFilter),  e => e.Email == input.EmailFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.TblTeamTeamNameFilter), e => e.TblTeamFk != null && e.TblTeamFk.TeamName == input.TblTeamTeamNameFilter);
 
 			var query = (from o in filteredApplicationReminders
@@ -180,6 +178,7 @@ namespace GRC.Common
                                 IsSingle = o.IsSingle,
                                 RecordId = o.RecordId,
                                 ModuleId = o.ModuleId,
+                                Email = o.Email,
                                 Id = o.Id
 							},
                          	TblTeamTeamName = s1 == null || s1.TeamName == null ? "" : s1.TeamName.ToString()
@@ -192,7 +191,6 @@ namespace GRC.Common
          }
 
 
-			[AbpAuthorize(AppPermissions.Pages_ApplicationReminders)]
 			public async Task<List<ApplicationReminderTblTeamLookupTableDto>> GetAllTblTeamForTableDropdown()
 			{
 				return await _lookup_tblTeamRepository.GetAll()

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using GRC.DocumentControl.Dtos;
+using System;
 using System.Collections.Generic;
 using System.Web.Mvc;
 
@@ -30,7 +31,21 @@ namespace GRC.WorkManagement.Dtos
         public bool ActivateFlow { get; set; }
         public virtual List<ProjectFileDto> ProjectFiles { get; set; }
 
-       
+        public string DocumentTypeDocumentTypeName { get; set; }
+
+        public string DocumentCategoryDocumentCategoryName { get; set; }
+
+        public string OrganizationUnitDisplayName { get; set; }
+
+        public List<dynamic> ProjectFileUserList { get; set; }
+
+        public List<ProjectFileWorkflowDto> SelectedApproversId { get; set; }
+        public List<ProjectFileProjectLookupTableDto> ProjectFileProjectList { get; set; }
+        public List<DocumentManagementDocumentTypeLookupTableDto> DocumentManagementDocumentTypeList { get; set; }
+
+        public List<DocumentManagementDocumentCategoryLookupTableDto> DocumentManagementDocumentCategoryList { get; set; }
+
+        public List<DocumentManagementOrganizationUnitLookupTableDto> DocumentManagementOrganizationUnitList { get; set; }
 
     }
 }

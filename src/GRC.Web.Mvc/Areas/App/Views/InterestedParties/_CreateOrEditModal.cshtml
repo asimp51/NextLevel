@@ -20,12 +20,12 @@
 
                             <div class="form-group row">
                                 <div class="col-lg-5">
-                                    <label for="InterestedParty_InterestedPartyName">@L("InterestedPartyName")</label>
+                                    <label class="form-label" for="InterestedParty_InterestedPartyName">@L("InterestedPartyName")</label>
                                     <input class="form-control" id="InterestedParty_InterestedPartyName" value="@Model.InterestedParty.InterestedPartyName" type="text" name="interestedPartyName" required />
 
                                 </div>
                                 <div class="col-lg-5">
-                                    <label for="issueTypeId">@L("Department")</label>
+                                    <label class="form-label" for="issueTypeId">@L("Department")</label>
                                     @Html.DropDownList("OrganizationUnitId", new SelectList(Model.InterestedPartiesOrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.InterestedParty.OrganizationUnitId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control" })
 
 
@@ -53,9 +53,9 @@
                                     <div data-repeater-item>
                                         <input type="hidden" name="impactid" value="@Model.InterestedPartiesIssueList[j].Id" />
 
-                                        <div class="form-group row">
+                                        <div class="form-group row mt-6">
                                             <div class="col-lg-10">
-                                                <label for="ContextImpact_PositiveImapct">@L("Need")</label>
+                                                <label class="form-label" for="ContextImpact_PositiveImapct">@L("Need")</label>
                                                 <input class="form-control" id="ContextImpact_PositiveImapct" value="@Model.InterestedPartiesIssueList[j].Needs" type="text" name="needs" />
 
 
@@ -63,26 +63,27 @@
                                         </div>
                                         <div class="form-group row">
                                             <div class="col-lg-10">
-                                                <label for="ContextImpact_PositiveImapct">@L("Positive")</label>
-                                                <input class="form-control" id="ContextImpact_PositiveImapct" value="@Model.InterestedPartiesIssueList[j].Opportunity" type="text" name="opportunity" />
-
-
-                                            </div>
-                                        </div>
-                                        <div class="form-group row">
-                                            <div class="col-lg-10">
-                                                <label for="ContextImpact_PositiveImapct">@L("Negative")</label>
+                                                <label  for="ContextImpact_PositiveImapct">@L("NegativeIssue")</label>
                                                 <input class="form-control" id="ContextImpact_PositiveImapct" value="@Model.InterestedPartiesIssueList[j].Risk" type="text" name="risk" />
 
 
                                             </div>
-
-                                        <div class="col-lg-2" style="padding-top:30px">
-                                            <a href="javascript:;" data-repeater-delete="" class="btn btn-md txt-color-white">
-                                                <i class="la la-trash-o"></i>
-                                            </a>
+                                           
                                         </div>
-                                    </div>
+                                        <div class="form-group row">
+                                            <div class="col-lg-10">
+                                                <label  for="ContextImpact_PositiveImapct">@L("PossitiveIssue")</label>
+                                                <input class="form-control"  id="ContextImpact_PositiveImapct" value="@Model.InterestedPartiesIssueList[j].Opportunity" type="text" name="opportunity" />
+
+
+                                            </div>
+
+                                            <div class="col-lg-2" style="padding-top:30px">
+                                                <a href="javascript:;" data-repeater-delete="" class="btn btn-md txt-color-white">
+                                                    <i class="la la-trash-o"></i>
+                                                </a>
+                                            </div>
+                                        </div>
 
 
                                         </div>
@@ -90,9 +91,9 @@
                                 </div>
                                 <div class="form-group row my-3">
                                     <div class="col-lg-4">
-                                        <div data-repeater-create="" class="btn btn-labeled btn-primary">
+                                        <div data-repeater-create="" class="btn btn-sm btn-labeled btn-primary">
                                             <span class="btn-label"><i class="la la-plus"></i></span>
-                                            @L("Add")
+                                            @L("AddNeedAndExpectation")
                                         </div>
                                     </div>
                                 </div>
@@ -109,12 +110,12 @@
 
                                 <div class="form-group row">
                                     <div class="col-lg-5">
-                                        <label for="InterestedParty_InterestedPartyName">@L("InterestedPartyName")</label>
+                                        <label class="form-label" for="InterestedParty_InterestedPartyName">@L("InterestedPartyName")</label>
                                         <input class="form-control" id="InterestedParty_InterestedPartyName" value="@Model.InterestedParty.InterestedPartyName" type="text" name="interestedPartyName" required />
 
                                     </div>
                                     <div class="col-lg-5">
-                                        <label for="issueTypeId">@L("Department")</label>
+                                        <label class="form-label" for="issueTypeId">@L("Department")</label>
                                         @Html.DropDownList("OrganizationUnitId", new SelectList(Model.InterestedPartiesOrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.InterestedParty.OrganizationUnitId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control" })
 
 
@@ -138,9 +139,9 @@
                                         <div data-repeater-item>
                                             <input type="hidden" name="impactid" value="" />
 
-                                            <div class="form-group row">
+                                            <div class="form-group row mt-6">
                                                 <div class="col-lg-10">
-                                                    <label for="ContextImpact_PositiveImapct">@L("Need")</label>
+                                                    <label class="form-label" for="ContextImpact_PositiveImapct">@L("Need")</label>
                                                     <input class="form-control" id="ContextImpact_PositiveImapct" value="" type="text" name="needs" />
 
 
@@ -148,20 +149,21 @@
                                             </div>
                                             <div class="form-group row">
                                                 <div class="col-lg-10">
-                                                    <label for="ContextImpact_PositiveImapct">@L("Positive")</label>
-                                                    <input class="form-control" id="ContextImpact_PositiveImapct" value="" type="text" name="opportunity" />
-
-
-                                                </div>
-                                            </div>
-                                            <div class="form-group row">
-                                                <div class="col-lg-10">
-                                                    <label for="ContextImpact_PositiveImapct">@L("Negative")</label>
+                                                    <label  for="ContextImpact_PositiveImapct">@L("NegativeIssue")</label>
                                                     <input class="form-control" id="ContextImpact_PositiveImapct" value="" type="text" name="risk" />
 
 
                                                 </div>
+                                                
+                                            </div>
+                                            <div class="form-group row">
 
+                                                <div class="col-lg-10">
+                                                    <label for="ContextImpact_PositiveImapct">@L("PossitiveIssue")</label>
+                                                    <input class="form-control" id="ContextImpact_PositiveImapct" value="" type="text" name="opportunity" />
+
+
+                                                </div>
                                                 <div class="col-lg-2" style="padding-top:30px">
                                                     <a href="javascript:;" data-repeater-delete="" class="btn btn-md txt-color-white">
                                                         <i class="la la-trash-o"></i>
@@ -172,9 +174,9 @@
                                     </div>
                                     <div class="form-group row my-3">
                                         <div class="col-lg-4">
-                                            <div data-repeater-create="" class="btn btn-labeled btn-primary">
+                                            <div data-repeater-create="" class="btn btn-sm btn-labeled btn-primary">
                                                 <span class="btn-label"><i class="la la-plus"></i></span>
-                                                @L("Add")
+                                                @L("AddNeedAndExpectation")
                                             </div>
                                         </div>
                                     </div>
@@ -190,9 +192,9 @@
 
                     <div class="form-group row">
                         <div class="col-lg-4">
-                            <div data-repeater-create="" class="btn btn-labeled btn-primary">
+                            <div data-repeater-create="" class="btn btn-sm btn-labeled btn-secondary">
                                 <span class="btn-label"><i class="la la-plus"></i></span>
-                                @L("AddIssue")
+                                @L("AddInterestedParty")
                             </div>
                         </div>
                     </div>

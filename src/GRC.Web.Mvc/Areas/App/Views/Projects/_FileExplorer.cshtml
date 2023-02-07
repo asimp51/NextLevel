@@ -184,7 +184,7 @@
                                         {
                                             @foreach (var itm in Model)
                                             {
-                                                if (itm.Project.Type == (int)GRC.Status.ModuleStatusNames.ProjectType.Folder)
+                                                if (Model.Count !=1 && itm.Project.Type == (int)GRC.Status.ModuleStatusNames.ProjectType.Folder)
                                                 {
                                                 <div class="nk-file-item nk-file">
                                                     <div class="nk-file-info">
@@ -201,6 +201,9 @@
                                                                         </svg>
                                                                     </span>
                                                                 </a>
+                                         
+                                                            
+                                                            
                                                             </div>
                                                             <div class="nk-file-name">
                                                                 <div class="nk-file-name-text">
@@ -507,7 +510,7 @@
                                             {
                                                 @foreach (var itm in Model)
                                                 {
-                                                    if (itm.Project.Type == (int)GRC.Status.ModuleStatusNames.ProjectType.Folder)
+                                                    if (Model.Count != 1 && itm.Project.Type == (int)GRC.Status.ModuleStatusNames.ProjectType.Folder)
                                                     {
                                                     <div class="nk-file-item nk-file">
                                                         <div class="nk-file-info">
@@ -790,11 +793,11 @@
                                         </tr>
                                     </thead>
                                     <tbody class="fw-bold text-gray-600">
-                                        @if (Model.Count > 0)
+                                        @if (Model.Count > 0 && Model.Any(c=>c.Project.Type== (int)GRC.Status.ModuleStatusNames.ProjectType.Folder))
                                         {
                                             @foreach (var itm in Model)
                                             {
-                                                if (itm.Project.Type == (int)GRC.Status.ModuleStatusNames.ProjectType.Folder)
+                                                if (Model.Count != 1 && itm.Project.Type == (int)GRC.Status.ModuleStatusNames.ProjectType.Folder)
                                                 {
                                                 <tr>
                                                     <!--begin::Checkbox-->

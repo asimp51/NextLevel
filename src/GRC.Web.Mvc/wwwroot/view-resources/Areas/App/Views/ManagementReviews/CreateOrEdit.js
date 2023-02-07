@@ -655,7 +655,7 @@
         });
 
         $('#ViewMinutes').click(function () {
-            _ViewMinutesModal.open({ id: $("#id").val(), isCreate: true });
+            _ViewMinutesModal.open({ id: $("#id").val(), isCreate: false });
 
         });
         //function UpdateMRMProgress(id) {

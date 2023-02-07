@@ -80,8 +80,10 @@
 
         });
 
-        $(document).on("click", 'tr td:last-child input[type="checkbox"]', function () {
+        $(document).on("click", 'tr td:last-child input[type="checkbox"]', function (e) {
             // alert($(this).is(':checked'))
+            e.stopImmediatePropagation();
+
             debugger;
             var rowCount = $("#LK tr").length;
             var id = this.value;
@@ -292,7 +294,8 @@
 
 
 
-        $("input:radio[name=likelihood]").click(function () {
+        $("input:radio[name=likelihood]").click(function (e) {
+            e.stopImmediatePropagation();
 
             $('#lh').val($(this).val());
             var lh = $('#lh').val();
@@ -304,7 +307,8 @@
 
             }
         })
-        $("input:radio[name=consequences]").click(function () {
+        $("input:radio[name=consequences]").click(function (e) {
+            e.stopImmediatePropagation();
 
             $('#cn').val($(this).val());
             var lh = $('#lh').val();
@@ -316,8 +320,9 @@
             }
         })
 
-        $(document).on("click", ".lknclass", function () {
+        $(document).on("click", ".lknclass", function (e) {
             debugger;
+            e.stopImmediatePropagation();
 
             var id = this.id;
             var Name = $("#Name" + id).val();
@@ -352,8 +357,10 @@
             });
         });
 
-        $(document).on("click", ".lkrclass", function () {
+        $(document).on("click", ".lkrclass", function (e) {
             debugger;
+            e.stopImmediatePropagation();
+
             var id = this.id;
             var min = parseInt($("#Min" + id).val());
             var max = parseInt($("#Max" + id).val());
@@ -1620,8 +1627,9 @@
             }
         });
 
-        $(document).on("click", ".rmcclass", function () {
+        $(document).on("click", ".rmcclass", function (e) {
             debugger;
+            e.stopImmediatePropagation();
 
             var id = this.id;
             var Name = $("#CTName" + id).val();
@@ -1666,8 +1674,9 @@
             });
         });
 
-        $(document).on("click", ".rmlclass", function () {
+        $(document).on("click", ".rmlclass", function (e) {
             debugger;
+            e.stopImmediatePropagation();
 
             var id = this.id;
             var Name = $("#LHTName" + id).val();
@@ -1712,8 +1721,10 @@
             });
         });
 
-        $("#saveBtn").on("click", function () {
+        $("#saveBtn").on("click", function (e) {
             debugger;
+            e.stopImmediatePropagation();
+
             var Name = $("#RiskMatrix_Name").val();
 
             if ($("#id").val() == "") {

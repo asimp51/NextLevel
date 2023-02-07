@@ -113,37 +113,126 @@
 
 
                     //});
-    abp.event.on('app.UpdateCommentVC', function (data) {
-        UpdateCommentVC(data);
-    });
+    //abp.event.on('app.UpdateCommentVC', function (data) {
+    //    UpdateCommentVC(data);
+    //});
 
-    function UpdateCommentVC(data) {
-        debugger;
-        abp.ui.setBusy();
+    //function UpdateCommentVC(data) {
+    //    debugger;
+    //    abp.ui.setBusy();
 
-        $.ajax({
-            type: "POST",
-            url: abp.appPath + 'App/Objectives/UpdateCommentVC',
-            dataType: "html",
-           // contentType: "application/json; charset=utf-8",
-            data: { MasterRecordId: data.MasterRecordId, ModuleId: data.ModuleId},
-            success: function (data) {
+    //    $.ajax({
+    //        type: "POST",
+    //        url: abp.appPath + 'App/Objectives/UpdateCommentVC',
+    //        dataType: "html",
+    //       // contentType: "application/json; charset=utf-8",
+    //        data: { MasterRecordId: data.MasterRecordId, ModuleId: data.ModuleId},
+    //        success: function (data) {
+    //            debugger;
+    //            $("#chatpanel").html("");
+
+    //            $("#chatpanel").html(data);
+    //            $("#comment").val("");
+
+    //            abp.ui.clearBusy();
+
+    //        },
+    //        error: function (data) {
+    //            abp.ui.clearBusy();
+
+    //        },
+    //    });
+
+    //    }
+        var url = abp.appPath + 'App/ApplicationCommentses/UploadFile';
+
+        //image upload
+        $('#commentImageUpload').fileupload({
+            url: url,
+            dataType: 'json',
+            maxFileSize: 999000,
+            dropZone: null,
+            formData: {
+                masterRecordId: $("#RId").val(),
+                moduleId: $("#MId").val(),
+                comment: '[image]'
+            },
+            done: function (e, response) {
+                //  var jsonResult = response.result;
                 debugger;
-                $("#chatpanel").html("");
+                chat.sendAllMessage();
 
-                $("#chatpanel").html(data);
-                $("#comment").val("");
+                //$('#CommentMessage').val('[image]{"id":"' + jsonResult.result.id + '", "name":"' + jsonResult.result.name + '", "contentType":"' + jsonResult.result.contentType + '"}');
+                //_applicationCommentsesService.createOrEdit({
+                //    comment: $('#CommentMessage').val(),
+                //    masterRecordId: $("#MasterRecordId").val(),
+                //    moduleId: 4,
 
-                abp.ui.clearBusy();
+                //}).done(function (data) {
 
+                //    //abp.event.trigger('app.UpdateCommentVC', {
+                //    //    MasterRecordId: $("#MasterRecordId").val(),
+                //    //    ModuleId: 2
+
+                //    //});
+                //})
+                $('.chat-progress-bar').hide();
             },
-            error: function (data) {
-                abp.ui.clearBusy();
+            progressall: function (e, data) {
+                var progress = parseInt(data.loaded / data.total * 100, 10);
+                $('.chat-progress-bar').show();
+                $('#chatFileUploadProgress .progress-bar').css(
+                    'width',
+                    progress + '%'
+                );
+            }
+        }).prop('disabled', !$.support.fileInput)
+            .parent()
+            .addClass($.support.fileInput ? undefined : 'disabled');
 
+        //file upload
+        $('#commentFileUpload').fileupload({
+            url: url,
+            dataType: 'json',
+            maxFileSize: 999000,
+            dropZone: null,
+            formData: {
+                masterRecordId: $("#RId").val(),
+                moduleId: $("#MId").val(),
+                comment: '[file]'
             },
-        });
 
-        }
+            done: function (e, response) {
+                //var jsonResult = response.result;
+                debugger;
+                chat.sendAllMessage();
+                //$('#CommentMessage').val('[file]{"id":"' + jsonResult.result.id + '", "name":"' + jsonResult.result.name + '", "contentType":"' + jsonResult.result.contentType + '"}');
+                //_applicationCommentsesService.createOrEdit({
+                //    comment: $('#CommentMessage').val(),
+                //    masterRecordId: $("#MasterRecordId").val(),
+                //    moduleId: 4,
+
+                //}).done(function (data) {
+
+                //    //abp.event.trigger('app.UpdateCommentVC', {
+                //    //    MasterRecordId: $("#MasterRecordId").val(),
+                //    //    ModuleId: 2
+
+                //    //});
+                //})
+                $('.chat-progress-bar').hide();
+            },
+            progressall: function (e, data) {
+                var progress = parseInt(data.loaded / data.total * 100, 10);
+                $('.chat-progress-bar').show();
+                $('#chatFileUploadProgress .progress-bar').css(
+                    'width',
+                    progress + '%'
+                );
+            }
+        }).prop('disabled', !$.support.fileInput)
+            .parent()
+            .addClass($.support.fileInput ? undefined : 'disabled');
         $(document).on('click','.addKR',function (e) {
             debugger
             e.stopImmediatePropagation();
@@ -181,16 +270,17 @@
                             })
         });
 
-        $(document).on("click", ".addKR", function (e) {
+        $(document).on("click", ".addTodo", function (e) {
             debugger;
             e.stopImmediatePropagation();
-            var ModuleId = 2;
+            var ModuleId = 3;
             var Id = this.id;
             _todolistsService.createOrEdit({
-                ParentId: this.id,
+               // ParentId: this.id,
                 MasterRecordId: this.id,
-                ModuleId: 2,
+                ModuleId: 3,
                 Title: $('#Title').val(),
+                AssignedTo: abp.session.userId,
                 Status: 1
             }).done(function () {
                 abp.notify.info(app.localize('SavedSuccessfully'));
@@ -215,7 +305,7 @@
                 url: abp.appPath + 'App/Objectives/UpdateTodoVC',
                 dataType: "html",
                 // contentType: "application/json; charset=utf-8",
-                data: { TaskId: data.TaskId, ModuleId: 2 },
+                data: { TaskId: data.TaskId, ModuleId: data.ModuleId },
                 success: function (data) {
                     debugger;
                     $(".smart-form").html("");

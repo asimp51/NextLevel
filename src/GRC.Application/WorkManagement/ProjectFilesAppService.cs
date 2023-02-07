@@ -27,7 +27,6 @@ using GRC.DocumentControl;
 
 namespace GRC.WorkManagement
 {
-    [AbpAuthorize(AppPermissions.Pages_ProjectFiles)]
     public class ProjectFilesAppService : GRCAppServiceBase, IProjectFilesAppService
     {
         private readonly IRepository<ProjectFile> _projectFileRepository;
@@ -198,15 +197,9 @@ namespace GRC.WorkManagement
             );
         }
 
-        public async Task<GetProjectFileForViewDto> GetProjectFileForView(int id, bool isDoc)
+        public async Task<GetProjectFileForViewDto> GetProjectFileForView(int id)
         {
-            if(isDoc)
-            {
-                id = (from d in _documentManagementRepository.GetAll()
-                      join pf in _projectFileRepository.GetAll() on d.Id equals pf.RecordId
-                      where pf.RecordId == id && pf.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document
-                      select pf.Id).FirstOrDefault();
-            }
+          
 
             var projectFile = _projectFileRepository.GetAll()
                 .Include(c => c.ProjectFileWorkflows).ThenInclude(c => c.UserFk).Where(c => c.Id == id).FirstOrDefault();
@@ -297,7 +290,6 @@ namespace GRC.WorkManagement
 
         }
 
-        [AbpAuthorize(AppPermissions.Pages_ProjectFiles_Edit)]
         public async Task<GetProjectFileForEditOutput> GetProjectFileForEdit(EntityDto input)
         {
             var projectFile = _projectFileRepository.GetAll()
@@ -358,7 +350,6 @@ namespace GRC.WorkManagement
             return output;
         }
 
-        [AbpAuthorize(AppPermissions.Pages_ProjectFiles_Create)]
         public async Task Create(CreateProjectFileDto input)
         {
             var projectFile = ObjectMapper.Map<ProjectFile>(input);
@@ -373,8 +364,7 @@ namespace GRC.WorkManagement
             await _projectFileRepository.InsertAsync(projectFile);
         }
 
-        [AbpAuthorize(AppPermissions.Pages_ProjectFiles_Edit)]
-        public async Task Update(EditProjectFileDto input)
+        public async Task<int> Update(EditProjectFileDto input)
         {
             var projectFile = await _projectFileRepository.FirstOrDefaultAsync((int)input.Id);
             ObjectMapper.Map(input, projectFile);
@@ -484,10 +474,10 @@ namespace GRC.WorkManagement
 
                 }
             }
+            return (int)input.Id;
         }
 
 
-        [AbpAuthorize(AppPermissions.Pages_ProjectFiles_Edit)]
         public async Task<object> RetentoinUpdate(RetentionProjectFileDto input)
         {
             var projectFile = await _projectFileRepository.FirstOrDefaultAsync((int)input.Id);
@@ -495,7 +485,6 @@ namespace GRC.WorkManagement
             return input.Id;
         }
 
-        [AbpAuthorize(AppPermissions.Pages_ProjectFiles_Delete)]
         public async Task Delete(EntityDto input)
         {
             await _projectFileRepository.DeleteAsync(input.Id);
@@ -540,7 +529,6 @@ namespace GRC.WorkManagement
         }
 
 
-        [AbpAuthorize(AppPermissions.Pages_ProjectFiles)]
         public async Task<List<ProjectFileProjectLookupTableDto>> GetAllProjectForTableDropdown(int id)
         {
             var parameters1 = new SqlParameter[] {

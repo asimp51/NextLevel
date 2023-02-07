@@ -5,6 +5,8 @@ using System.ComponentModel.DataAnnotations.Schema;
 using Abp.Domain.Entities.Auditing;
 using Abp.Domain.Entities;
 using System.Collections.Generic;
+using GRC.DocumentControl;
+using Abp.Organizations;
 
 namespace GRC.WorkManagement
 {
@@ -13,6 +15,39 @@ namespace GRC.WorkManagement
     {
 		public int? TenantId { get; set; }
 
+		public virtual string DocumentCode { get; set; }
+
+		public virtual string Purpose { get; set; }
+		public virtual string Scope { get; set; }
+		public virtual string Statement { get; set; }
+
+		public virtual string ProcessOwner { get; set; }
+		public int? Progress { get; set; }
+
+
+		public virtual int? DisposalMethodId { get; set; }
+
+		[ForeignKey("DisposalMethodId")]
+		public DisposalMethod DisposalMethodFk { get; set; }
+
+		public virtual int? DocumentTypeId { get; set; }
+
+		[ForeignKey("DocumentTypeId")]
+		public DocumentType DocumentTypeFk { get; set; }
+
+		public virtual int? DocumentCategoryId { get; set; }
+
+		[ForeignKey("DocumentCategoryId")]
+		public DocumentCategory DocumentCategoryFk { get; set; }
+		public virtual int DocumentTemplateType { get; set; }
+
+		public virtual long? OrganizationUnitId { get; set; }
+
+		[ForeignKey("DepartmentId")]
+		public OrganizationUnit OrganizationUnitFk { get; set; }
+
+		public virtual DateTime? ApprovalDate { get; set; }
+		public virtual DateTime? NextReviewDate { get; set; }
 		public virtual byte[] Bytes { get; set; }
 
 		public virtual string ContentType { get; set; }
@@ -38,7 +73,7 @@ namespace GRC.WorkManagement
 		public virtual int? MoveAfterId { get; set; }
 		public virtual bool ShowMetadata { get; set; }
 		public virtual bool ShowRelatedFile { get; set; }
-		public virtual int? Version { get; set; }
+		public virtual string Version { get; set; }
 
 		public virtual int? ParentId { get; set; }
 		public virtual bool IsApproval { get; set; }
@@ -52,7 +87,10 @@ namespace GRC.WorkManagement
 
 		public int? ResolutionStatus { get; set; }
 		public virtual int? ModuleId { get; set; }
-
+		public virtual int? ProjectId { get; set; }
+	
+		[ForeignKey("ProjectId")]
+		public Project ProjectFk { get; set; }
 		public virtual int? RecordId { get; set; }
 		[ForeignKey("ParentId")]
 		public virtual ProjectFile Parent
