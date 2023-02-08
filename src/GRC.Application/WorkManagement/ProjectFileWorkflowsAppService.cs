@@ -169,28 +169,35 @@ namespace GRC.WorkManagement
 
 		 protected virtual async Task Update(CreateOrEditProjectFileWorkflowDto input)
          {
-			var projectFileWorkflow = await _projectFileWorkflowRepository.FirstOrDefaultAsync((int)input.Id);
-			ObjectMapper.Map(input, projectFileWorkflow);
-			 await CurrentUnitOfWork.SaveChangesAsync();
 
+			
 			var projectFile = _lookup_projectFileRepository.GetAll()
 				.Include(c => c.ProjectFileWorkflows).ThenInclude(c => c.UserFk).Where(c => c.Id == input.ProjectFileId).FirstOrDefault();
-			if ((projectFile.FlowType==2 && input.Status==2) || (projectFile.FlowType == 1 && projectFile.ProjectFileWorkflows.All(c=>c.Status!=null) && projectFile.ProjectFileWorkflows.Any(c => c.Status == 2)))
-            {
+			if ((projectFile.FlowType == 2 && input.Status == 2) || (projectFile.FlowType == 1 && input.Status == 2) || (projectFile.FlowType == 1 && projectFile.ProjectFileWorkflows.All(c => c.Status != null) && projectFile.ProjectFileWorkflows.Any(c => c.Status == 2)))
+			{
 				projectFile.ResolutionStatus = 3;
 				await _lookup_projectFileRepository.UpdateAsync(projectFile);
-
+				var projectFileWorkflow = await _projectFileWorkflowRepository.FirstOrDefaultAsync((int)input.Id);
+				ObjectMapper.Map(input, projectFileWorkflow);
+				await CurrentUnitOfWork.SaveChangesAsync();
 			}
-			else if(projectFile.FlowType == 2 && input.Status == 1)
-            {
+			else if (projectFile.FlowType == 2 && input.Status == 1)
+			{
 				projectFile.ResolutionStatus = 1;
 				await _lookup_projectFileRepository.UpdateAsync(projectFile);
+				await CurrentUnitOfWork.SaveChangesAsync();
 				var userdata = projectFile.ProjectFileWorkflows.Where(c => c.Status == null).FirstOrDefault();
 				userdata.ActivateFlow = true;
+				userdata.Status = input.Status;
+				userdata.Comment = input.Comment;
 				var user = await UserManager.GetUserByIdAsync((long)userdata.UserId);
 				var usermain = await UserManager.GetUserByIdAsync((long)userdata.CreatorUserId);
+				//var projectFileWorkflow = await _projectFileWorkflowRepository.FirstOrDefaultAsync((int)input.Id);
+				//	ObjectMapper.Map(input, projectFileWorkflow);
+				//	await CurrentUnitOfWork.SaveChangesAsync();
 				await _projectFileWorkflowRepository.UpdateAsync(userdata);
-				await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), projectFile.FileName + " need your approval", NotificationSeverity.Info);
+				if (projectFile.IsApproved != true)
+					await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), projectFile.FileName + " need your approval", NotificationSeverity.Info);
 
 				MailMessage mail = new MailMessage
 				{
@@ -202,7 +209,22 @@ namespace GRC.WorkManagement
 				};
 				await _emailSender.SendAsync(mail);
 			}
+			else if (projectFile.FlowType == 1 && input.Status == 1)
+			{
+				var projectFileWorkflow = await _projectFileWorkflowRepository.FirstOrDefaultAsync((int)input.Id);
+				ObjectMapper.Map(input, projectFileWorkflow);
+				await CurrentUnitOfWork.SaveChangesAsync();
+				if (projectFile.FlowType == 1 && projectFile.ProjectFileWorkflows.All(c => c.Status != null) && projectFile.ProjectFileWorkflows.All(c => c.Status == 1))
+				{
+					projectFile.ResolutionStatus = 2;
+					projectFile.IsApproved = true;
+					await _lookup_projectFileRepository.UpdateAsync(projectFile);
+					await CurrentUnitOfWork.SaveChangesAsync();
+				}
+			}
+			
 
+			
 
 
 		}

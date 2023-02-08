@@ -446,7 +446,7 @@
                                     <div class="form-group">
 
                                         <div class="custom-control custom-radio custom-control-inline">
-                                            <input type="radio" class="custom-control-input" id="Objective_IsTeam2" name="documentTemplateType" value="3" @Html.Raw(Model.ProjectFile.DocumentTemplateType == 3 ? "checked=\"checked\"" : "")>
+                                            <input type="radio" class="custom-control-input" id="Objective_IsTeam2" name="documentTemplateType" required value="3" @Html.Raw(Model.ProjectFile.DocumentTemplateType == 3 ? "checked=\"checked\"" : "")>
                                             <label class="custom-control-label" for="Objective_IsTeam2"> @L("UploadDraftDocument")</label>
                                         </div>
                                         <div class="custom-control custom-radio custom-control-inline">

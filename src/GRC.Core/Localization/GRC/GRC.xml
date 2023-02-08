@@ -970,6 +970,8 @@
     <text name="CommunicationMethod">Communication Method</text>
 
     <text name="RCADate">Date</text>
+    <text name="OpenCommunicationPanel">Open Communication Panel</text>
+
     <text name="FreeStyle">Free Style</text>
     <text name="Tool">AI Assistance</text>
     <text name="AskZakiForBiteSize">Ask Zaki For Bite Size :</text>

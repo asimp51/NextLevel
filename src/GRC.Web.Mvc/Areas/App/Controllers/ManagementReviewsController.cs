@@ -197,9 +197,11 @@ namespace GRC.Web.Areas.App.Controllers
 
             return PartialView("_Report", viewModel);
         }
-        public async Task<PartialViewResult> GetMinutes(int id,bool isCreate=false)
+        public async Task<PartialViewResult> GetMinutes(int id,bool isCreate=false,bool NoFooter=true)
         {
             ViewBag.isCreate = isCreate;
+            ViewBag.NoFooter = NoFooter;
+
             var viewModel = (from o in _managementReviewRepository.GetAll()
                             let Agenda = from a in _managementReviewAgendaRepository.GetAll()
                                          where a.ManagementReviewId == o.Id

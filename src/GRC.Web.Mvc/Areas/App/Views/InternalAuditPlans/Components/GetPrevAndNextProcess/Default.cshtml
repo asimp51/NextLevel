@@ -4,8 +4,8 @@
 @{
     var Button = ViewBag.Button;
 }
-<button class="btn btn-primary js-btn-prev" type="button" title="Prev" id="@Button[0].previousrec" @Html.Raw(Button[0].previousrec == 0 ? ("style=display:none") : ("style=display:block"))>@L("Previous")</button>
-<button class="btn btn-primary ml-auto js-btn-next" type="button" title="Save" id="@Button[0].nextrec" @Html.Raw(Button[0].nextrec == 0 ? ("style=display:none") : ("style=display:block"))>@L("Next")</button>
+<button class="btn btn-primary js-btn-prev" type="button" title="Prev" id="@Button[0].previousrec" @Html.Raw(Button[0].previousrec == null ? ("style=display:none") : ("style=display:block"))>@L("Previous")</button>
+<button class="btn btn-primary ml-auto js-btn-next" type="button" title="Save" id="@Button[0].nextrec" @Html.Raw(Button[0].nextrec == null ? ("style=display:none") : ("style=display:block"))>@L("Next")</button>
 
 <script>
     $(".paging").text(@Button[0].currentrow + " of " + @Button[0].total)

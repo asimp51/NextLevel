@@ -1987,12 +1987,12 @@ var KTFileManagerList = function () {
         // Set date data order
         const tableRows = table.querySelectorAll('tbody tr');
 
-        tableRows.forEach(row => {
-            const dateRow = row.querySelectorAll('td');
-            const dateCol = dateRow[3]; // select date from 5th column in table
-            const realDate = moment(dateCol.innerHTML, "DD MMM YYYY, LT").format();
-            dateCol.setAttribute('data-order', realDate);
-        });
+        //tableRows.forEach(row => {
+        //    const dateRow = row.querySelectorAll('td');
+        //    const dateCol = dateRow[3]; // select date from 5th column in table
+        //    const realDate = moment(dateCol.innerHTML, "DD MMM YYYY, LT").format();
+        //    dateCol.setAttribute('data-order', realDate);
+        //});
 
         const foldersListOptions = {
             "info": false,

@@ -117,7 +117,7 @@ namespace GRC.WorkManagement
                 .PageBy(input);
 
             var projectFiles = from o in pagedAndFilteredProjectFiles
-                               join o1 in _lookup_projectRepository.GetAll() on o.RecordId equals o1.Id into j1
+                               join o1 in _lookup_projectRepository.GetAll() on o.ProjectId equals o1.Id into j1
                                from s1 in j1.DefaultIfEmpty()
                                join o7 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o7.Id into j7
                                from s7 in j7.DefaultIfEmpty()
@@ -127,7 +127,7 @@ namespace GRC.WorkManagement
                                    {
                                        Bytes = o.Bytes,
                                        FileExtension = o.FileExtension,
-                                       FileName = o.FileName,
+                                       FileName = o.DocumentName,
                                        Id = o.Id,
                                        CreationTime=o.CreationTime,
                                        CreatorUserId=o.CreatorUserId

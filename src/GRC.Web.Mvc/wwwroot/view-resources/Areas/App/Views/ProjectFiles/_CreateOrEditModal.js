@@ -204,7 +204,9 @@
                 Approvers.push(val.Approvees);
             });
             projectFile.Approvers = Approvers
-			 _modalManager.setBusy(true);
+            abp.ui.setBusy();
+
+		//	 _modalManager.setBusy(true);
 			 _projectFilesService.update(
 				projectFile
 			 ).done(function () {
@@ -212,8 +214,9 @@
                  $("#approval").text(app.localize('ViewApprovalWorkflow'))
                  $("#start").hide()
                  $("#startAndcancel").show()
+                 abp.ui.clearBusy();
 
-           //    _modalManager.close();
+          //     _modalManager.close();
 			 }).always(function () {
                _modalManager.setBusy(false);
 			});

@@ -1,9 +1,12 @@
 ﻿@using GRC.Web.Areas.App.Models.Common.Modals
 @using GRC.MRM.Dtos
+@using GRC.Web.Areas.App.Views.Shared.Components.UserSignature
 
 @model IList<GetManagementReviewForViewDto>
 @{
     bool isCreate = ViewBag.isCreate;
+    bool NoFooter = ViewBag.NoFooter;
+
 }
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(""))
 
@@ -15,7 +18,7 @@
             foreach (var itm in Model)
             {
                 <div data-size="A4" class="templateMRM">
-                    
+
                     <div class="row">
                         <div class="col-sm-12">
                             <div class="d-flex align-items-center mb-5">
@@ -287,12 +290,12 @@
         {
             foreach (var itm in Model)
             {
-                <div data-size="A4" class="templateMRM">
+                <div data-size="A4" id="tempMRM" class="templateMRM">
                     <div class="row">
                         <div class="col-sm-12">
                             <div class="d-flex align-items-center mb-5">
                                 <h2 class="keep-print-font fw-500 mb-0 text-primary flex-1 position-relative">
-                                    <img src="https://nextlevel.thinkprox.com/@(itm.GetLogoUrl(ApplicationPath, ""))" width="150" height="55" alt="ThinkISO">
+                                    <img src="https://nextlevel.thinkprox.com/@(itm.GetLogoUrl(ApplicationPath, ""))" width="150" height="55" alt="Next Level">
                                     <small class="text-muted mb-0 fs-xs">
                                     </small>
                                     <!-- barcode demo only -->
@@ -382,51 +385,7 @@
                                 </table>
                             </div>
                         </div>
-                        @*<div class="col-sm-4 ml-sm-auto">
-                                <div class="table-responsive">
-                                    <table class="table table-sm table-clean text-right">
-                                        <tbody>
-                                            <tr>
-                                                <td>
-                                                    <strong>@L("MeetinglocationOrMeetinglink"):</strong>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td>
-                                                    <strong>
-                                                        @Model.MeetingLocation
-                                                    </strong>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td>
-                                                    222 Rocky Way
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td>
-                                                    30000 Bedrock, Cobblestone County
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td>
-                                                    +555 7 123-5555
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td>
-                                                    fred@slaterockgravel.bed
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td>
-                                                    Attn: Fred Flintstone
-                                                </td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>*@
+                
                     </div>
                     <div class="row">
                         <div class="col-sm-12">
@@ -442,21 +401,21 @@
                                         @{ int i = 1;}
                                         @foreach (var itma in itm.Agenda)
                                         {
-                                            <tr>
-                                                <td class=""><strong>@(i)- @itma.MeetingAgenda</strong></td>
-                                                @foreach (var itmb in itm.Minutes)
-                                                {
-                                                    if (itmb.AgendaId == itma.Id)
-                                                    {
-                                                    <tr>
-                                                        <td class="">@Html.Raw(itmb.Notes)</td>
+                                        <tr>
+                                            <td class=""><strong>@(i)- @itma.MeetingAgenda</strong></td>
+                                            @*@foreach (var itmb in itm.Minutes)
+            {
+                if (itmb.AgendaId == itma.Id)
+                {
+                <tr>
+                    <td class="">@Html.Raw(itmb.Notes)</td>
 
-                                                    </tr>
-                                                }
-                                            }
-                                                </tr>
-                                                i++;
-                                            }
+                </tr>
+            }
+        }*@
+                                        </tr>
+                                            i++;
+                                        }
 
                                     </tbody>
                                 </table>
@@ -464,9 +423,9 @@
                         </div>
                     </div>
 
-                    <div class="row">
+                    <div class="row mt-3">
                         <div class="col-md-2">
-                            <label for="ManagementReview_StartTime"><strong> @L("Attendees"):</strong></label>
+                            <label for="ManagementReview_StartTime"><strong> @L("Invitees"):</strong></label>
                         </div>
                         <div class="col-md-10">
                             @foreach (var itma in itm.Participant)
@@ -482,89 +441,50 @@
                         </div>
 
                     </div>
-
-
-                    @*<div class="row">
-                            <div class="col-sm-12">
-                                <div class="table-responsive">
-                                    <table class="table mt-3">
-                                        <thead class="bg-primary-500">
-                                            <tr>
-                                                <th class=""> @L("Thismeetingwillcoverthefollowingkeytopics") : @L("MeetingMinutes")</th>
-
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            @foreach (var itma in itm.Minutes)
-                                            {
-                                                <tr>
-                                                    <td class=""><strong>@Html.Raw(itma.Notes)</strong></td>
-
-                                                </tr>
-                                            }
-
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                        </div>*@
-
-
-
-                    <!--<div class="row">
-                    <div class="col-sm-12">
-
-                        <div class="sigPad" id="smoothed" style="width:404px;">
-                            <ul class="sigNav" style="display: block;">
-                                <li class="drawIt"><a href="#draw-it" class="current">Click here to sign</a></li>
-                                <li class="clearButton" style="display: list-item;"><a href="#clear">Clear</a></li>
-                            </ul>
-                            <div class="sig sigWrapper current" style="height: auto; display: block;">
-                                <div class="typed" style="display: none;"></div>
-                                <canvas class="pad" width="400" height="150"></canvas>
-                                <input type="hidden" name="output-2" class="output" value="[{&quot;lx&quot;:150,&quot;ly&quot;:194,&quot;mx&quot;:150,&quot;my&quot;:193}]">
-                            </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <p class="py-3 text-primary">
+                                Thank you for your time.Your presence is essencial,however if you are unable to attend,please inform me.
+                                <br>
+                                Please make sure to be on time and prepared for the discussions as you always do.
+                            </p>
+                            <p class="mt-2 text-muted mb-0">
+                                This notification will automatically be added to your calender.
+                            </p>
                         </div>
-                    </div>-->
-                    @*<pre class="brush:xml;"><form method="post" action="" class="sigPad">
-                                            <label for="name">Type your name</label>
-                                            <input type="text" name="name" id="name" class="name">
-                                            <p class="typeItDesc">Review your signature</p>
-                                            <p class="drawItDesc">Draw your signature</p>
-                                            <ul class="sigNav">
-                                            <li class="typeIt"><a href="#type-it" class="current">Type It</a></li>
-                                            <li class="drawIt"><a href="#draw-it">Draw It</a></li>
-                                            <li class="clearButton"><a href="#clear">Clear</a></li>
-                          </ul>
-                                            <div class="sig sigWrapper">
-                                            <div class="typed"></div>
-                                            <canvas class="pad" width="198" height="55"></canvas>
-                                            <input type="hidden" name="output" class="output">
-                          </div>
-                                            <button type="submit">I accept the terms of this agreement.</button>
-                        </form></pre>*@
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12 mt-3">
+
+                            @await Component.InvokeAsync(typeof(UserSignatureViewComponent), new { Id = Convert.ToInt32(AbpSession.UserId) })
+
+                        </div>
 
 
-                    <!--</div>-->
+
+                    </div>
 
                 </div>
+
             }
         }
-        @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithNotifyAndEnd.cshtml")
-
-    }
+        @if (NoFooter)
+        {
+            @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithNotifyAndEnd.cshtml")
+            }
+     }
 
     @*<script>
-        debugger
-       
-        html2canvas(document.querySelector(".templateMRM")).then(canvas => {
-            var base64 = canvas.toDataURL('image/png');
-            $('#templateMRM').val(base64)
-            //var a = document.createElement('a');
-            //// toDataURL defaults to png, so we need to request a jpeg, then convert for file download.
-            //a.href = canvas.toDataURL("image/png").replace("image/png", "image/octet-stream");
-            //a.download = 'Analytics.jpg';
-            //a.click();
-        });
-    </script>*@
+            debugger
+
+            html2canvas(document.querySelector(".templateMRM")).then(canvas => {
+                var base64 = canvas.toDataURL('image/png');
+                $('#templateMRM').val(base64)
+                //var a = document.createElement('a');
+                //// toDataURL defaults to png, so we need to request a jpeg, then convert for file download.
+                //a.href = canvas.toDataURL("image/png").replace("image/png", "image/octet-stream");
+                //a.download = 'Analytics.jpg';
+                //a.click();
+            });
+        </script>*@
 </div>

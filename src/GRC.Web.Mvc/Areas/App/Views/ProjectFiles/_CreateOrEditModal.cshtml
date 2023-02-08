@@ -317,11 +317,15 @@
         @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithStartAndCancel.cshtml")
     </div>
 }
-else if (Model.ProjectFile.ResolutionStatus == 1 && Model.ProjectFile.IsApproval == true)
+else if (Model.ProjectFile.ResolutionStatus == 1 && Model.ProjectFile.IsApproval == true && Model.ProjectFile.IsApproved !=true)
 {
     @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithStartAndCancel.cshtml")
 
 }
+else if(Model.ProjectFile.IsApproved == true)
+            {
+
+            }
 else
 {
     <div id="startAndcancel">

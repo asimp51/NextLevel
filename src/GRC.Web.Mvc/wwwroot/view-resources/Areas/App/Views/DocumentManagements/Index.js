@@ -451,7 +451,7 @@
                                     }
                                 },
                                 action: function (data) {
-                                    deleteDocumentManagement(data.record.documentManagement);
+                                    deleteDocumentManagement(data.record.documentManagement.id);
                                 }
                             }]
                     }
@@ -694,12 +694,12 @@
                         cssClass: '',
                         text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
                         items: [
-                            {
-                                text: app.localize('View'),
-                                action: function (data) {
-                                    window.location = "/App/DocumentManagements/CreateOrEditForMaster/" + data.record.documentManagement.id;
-                                }
-                            },
+                            //{
+                            //    text: app.localize('View'),
+                            //    action: function (data) {
+                            //        window.location = "/App/DocumentManagements/CreateOrEditForMaster/" + data.record.documentManagement.id;
+                            //    }
+                            //},
                             //{
                             //    text: app.localize('ManagementOfChange'),
                             //    visible: function () {
@@ -913,7 +913,7 @@
             debugger;
             _todolistsService.addDocTask({
                 masterRecordId: $("#id").val(),
-                moduleId: 6,
+                moduleId: 4,
                 title: $("#title").val(),
                 description: $("#description").val(),
                 userIds: $("#UserIds").val()

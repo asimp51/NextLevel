@@ -28,6 +28,7 @@ using Abp.UI;
 using GRC.DocumentControl;
 using Microsoft.Data.SqlClient;
 using GRC.RiskManagement;
+using GRC.WorkManagement;
 
 namespace GRC.MRM
 {
@@ -41,6 +42,7 @@ namespace GRC.MRM
 		private readonly IHostEnvironment _env;
 		private readonly IEmailSender _emailSender;
 		private readonly IStoreProcedureRepository _storeProcedureRepository;
+		private readonly IRepository<ProjectFile> _projectFileRepository;
 
 		private readonly IUserEmailer _userEmailer;
 		private readonly IAppNotifier _appNotifier;
@@ -53,7 +55,7 @@ namespace GRC.MRM
 			get;
 			set;
 		}
-		public TodolistsAppService(IRepository<RiskHazard> riskHazardRepository,IRepository<RiskMitigation> riskMitigationRepository,IRepository<DocumentManagement> documentManagementRepository,IAppNotifier appNotifier, IUserEmailer userEmailer,IEmailSender emailSender, IStoreProcedureRepository storeProcedureRepository,IUnitOfWorkManager unitOfWorkManager,IHostEnvironment env,IRepository<Todolist> todolistRepository, ITodolistsExcelExporter todolistsExcelExporter , IRepository<User, long> lookup_userRepository) 
+		public TodolistsAppService(IRepository<ProjectFile> projectFileRepository,IRepository<RiskHazard> riskHazardRepository,IRepository<RiskMitigation> riskMitigationRepository,IRepository<DocumentManagement> documentManagementRepository,IAppNotifier appNotifier, IUserEmailer userEmailer,IEmailSender emailSender, IStoreProcedureRepository storeProcedureRepository,IUnitOfWorkManager unitOfWorkManager,IHostEnvironment env,IRepository<Todolist> todolistRepository, ITodolistsExcelExporter todolistsExcelExporter , IRepository<User, long> lookup_userRepository) 
 		  {
 			_todolistRepository = todolistRepository;
 			_todolistsExcelExporter = todolistsExcelExporter;
@@ -67,6 +69,7 @@ namespace GRC.MRM
 				_storeProcedureRepository = storeProcedureRepository;
 			_riskMitigationRepository = riskMitigationRepository;
 			_riskHazardRepository = riskHazardRepository;
+			_projectFileRepository = projectFileRepository;
 		}
 
 		 public async Task<PagedResultDto<GetTodolistForViewDto>> GetAll(GetAllTodolistsInput input)
@@ -205,9 +208,11 @@ namespace GRC.MRM
 								 where td.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document && td.MasterRecordId == input.MasterRecordId && td.IsCompleted==true
 								 select td).Count();
 					var progress = (comp *100)/total;
-					var documentManagement = await _documentManagementRepository.FirstOrDefaultAsync(input.MasterRecordId);
+					var documentManagement = (from pf in _projectFileRepository.GetAll()
+											  where pf.ModuleId==6 & pf.RecordId==input.MasterRecordId
+											  select pf).FirstOrDefault();
 					documentManagement.Progress = progress;
-					await _documentManagementRepository.UpdateAsync(documentManagement);
+					await _projectFileRepository.UpdateAsync(documentManagement);
 				}
 				
 

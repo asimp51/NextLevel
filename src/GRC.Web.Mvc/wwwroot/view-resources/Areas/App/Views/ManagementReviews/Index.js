@@ -206,7 +206,7 @@
                                     var Id = data.record.managementReview.id;
                                     var IsCompleted = data.record.managementReview.isCompleted;
                                     if (IsCompleted == "false")
-                                        _reportModal1.open({ id: Id });
+                                        _reportModal.open({ id: Id });
                                     else
                                         _reportModal.open({ id: Id });
                                 }
@@ -217,8 +217,9 @@
                                 //    return _permissions.delete;
                                 //},
                                 action: function (data) {
+                                    var Id = data.record.managementReview.id;
 
-                                    _reportModal1.open({ id: Id });
+                                    _reportModal.open({ id: Id, isCreate: true, NoFooter: false });
                                     //else
                                     //    _reportModal.open({ id: Id });
                                 }

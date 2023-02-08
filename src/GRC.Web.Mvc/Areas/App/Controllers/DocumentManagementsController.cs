@@ -52,6 +52,7 @@ using GRC.WorkManagement.Dtos;
 using GRC.Web.Areas.App.Models.ProjectFiles;
 using GRC.Web.Areas.App.Models.Projects;
 using OpenAI;
+using Abp.Organizations;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -74,9 +75,14 @@ namespace GRC.Web.Areas.App.Controllers
         private IConverter _converter;
         private readonly IProjectFilesAppService _projectFilesAppService;
         private readonly IRepository<ProjectFileWorkflow> _projectFileWorkflowRepository;
+        private readonly IRepository<OrganizationUnit, long> _lookup_organizationUnitRepository;
+        private readonly IRepository<Project> _projectRepository;
 
-        public DocumentManagementsController(IRepository<ProjectFileWorkflow> projectFileWorkflowRepository,IProjectFilesAppService projectFilesAppService,IConverter converter,IProjectsAppService projectsAppService,IRepository<ProjectFile> projectFileRepository,IRepository<Todolist> todolistRepository,TenantManager tenantManager, UserManager userManager, IHostEnvironment env, IRepository<DocumentChangeRight> documentChangeRightRepository, IRepository<DocumentViewRight> documentViewRightRepository, IRepository<DocumentManagementReviewer> documentManagementReviewerRepository, IRepository<MediaType> mediaTypeRepository, IRepository<DocumentFlowLine> documentFlowLineRepository, IDocumentManagementsAppService documentManagementsAppService)
+
+        public DocumentManagementsController(IRepository<Project> projectRepository,IRepository<OrganizationUnit, long> lookup_organizationUnitRepository,IRepository<ProjectFileWorkflow> projectFileWorkflowRepository,IProjectFilesAppService projectFilesAppService,IConverter converter,IProjectsAppService projectsAppService,IRepository<ProjectFile> projectFileRepository,IRepository<Todolist> todolistRepository,TenantManager tenantManager, UserManager userManager, IHostEnvironment env, IRepository<DocumentChangeRight> documentChangeRightRepository, IRepository<DocumentViewRight> documentViewRightRepository, IRepository<DocumentManagementReviewer> documentManagementReviewerRepository, IRepository<MediaType> mediaTypeRepository, IRepository<DocumentFlowLine> documentFlowLineRepository, IDocumentManagementsAppService documentManagementsAppService)
         {
+            _projectRepository = projectRepository;
+            _lookup_organizationUnitRepository = lookup_organizationUnitRepository;
             _documentManagementsAppService = documentManagementsAppService;
             _projectFileRepository = projectFileRepository;
             _documentFlowLineRepository = documentFlowLineRepository;
@@ -464,8 +470,10 @@ namespace GRC.Web.Areas.App.Controllers
         {
 
             var Id = await _documentManagementsAppService.CreateOrEdit(obj);
-
-            var subfolders = await _projectsAppService.GetProjectChilds((int)obj.OrganizationUnitId,1);
+            var Pid = (from pf in _projectRepository.GetAll()
+                       where pf.Name.Equals(obj.DepartmentName)
+                       select pf.Id).FirstOrDefault();
+            var subfolders = await _projectsAppService.GetProjectChilds((int)Pid, 1);
             ProjectFile Pf = new ProjectFile();
 
             if (obj.DocumentTemplateType == 2)
@@ -501,6 +509,10 @@ namespace GRC.Web.Areas.App.Controllers
                 Pf.RecordId = (int)Id;
                 Pf.ProjectId = subfolders.FirstOrDefault().Project.Id;
                 Pf.ActiveFile = true;
+                Pf.DocumentTemplateType = obj.DocumentTemplateType;
+                Pf.OrganizationUnitId = obj.OrganizationUnitId;
+                Pf.DocumentCategoryId = obj.DocumentCategoryId;
+                Pf.DocumentTypeId = obj.DocumentTypeId;
                 Pf.RetentionType = 1;
                 Pf.DocumentNo = obj.DocumentCode;
                 Pf.Version = "1";
@@ -543,10 +555,14 @@ namespace GRC.Web.Areas.App.Controllers
                         Pf.Bytes = fileBytes;
                         Pf.ContentType = file.ContentType;
                         Pf.FileName = file.FileName;
-                        Pf.DocumentName = file.FileName;
+                        Pf.DocumentName = obj.FileName;
                         Pf.FileSize = file.Length;
                         Pf.RecordId = (int)Id;
-                        Pf.ProjectId = subfolders.FirstOrDefault().Project.Id;
+                    Pf.DocumentTemplateType = obj.DocumentTemplateType;
+                    Pf.OrganizationUnitId = obj.OrganizationUnitId;
+                    Pf.DocumentCategoryId = obj.DocumentCategoryId;
+                    Pf.DocumentTypeId = obj.DocumentTypeId;
+                    Pf.ProjectId = subfolders.FirstOrDefault().Project.Id;
                         Pf.ActiveFile = true;
                         Pf.RetentionType = 1;
                         Pf.DocumentNo = obj.DocumentCode;
