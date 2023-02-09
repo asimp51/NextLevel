@@ -11010,8 +11010,8 @@ button, select {
     line-height: 31px;
     padding: 0 0 0 10px;
     /* background: #1DD1A1; */
-    border-bottom: 1px solid #e7e7e7;
-    border-top: 1px solid #f4f4f4;
+    border: 1px solid #e7e7e7;
+    /* border-top: 1px solid #f4f4f4; */
     /* color: #fff !important; */
 }
 

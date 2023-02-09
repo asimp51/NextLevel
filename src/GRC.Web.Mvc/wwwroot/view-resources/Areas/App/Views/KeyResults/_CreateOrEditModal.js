@@ -128,15 +128,15 @@
             if (!_$keyResultInformationForm.valid()) {
                 return;
             }
-            if ($('#KeyResult_ObjectiveId').prop('required') && $('#KeyResult_ObjectiveId').val() == '') {
-                abp.message.error(app.localize('{0}IsRequired', app.localize('Objective')));
-                return;
-            }
+            //if ($('#KeyResult_ObjectiveId').prop('required') && $('#KeyResult_ObjectiveId').val() == '') {
+            //    abp.message.error(app.localize('{0}IsRequired', app.localize('Objective')));
+            //    return;
+            //}
             if ($('#KeyResult_UserId').prop('required') && $('#KeyResult_UserId').val() == '') {
                 abp.message.error(app.localize('{0}IsRequired', app.localize('User')));
                 return;
             }
-
+            var objectiveId = $("input[name='objectiveId']").val();
             var keyResult = _$keyResultInformationForm.serializeFormToObject();
             var Id = $("input[name='Id']").val();
 			 _modalManager.setBusy(true);
@@ -149,6 +149,28 @@
                  if (Id == undefined) {
                      abp.event.trigger('app.AddNewKeyResultModalSaved', { Id: data });
                  }
+                 $.ajax({
+                     type: "POST",
+                     url: abp.appPath + 'App/Objectives/KeyResultsVC',
+                     dataType: "html",
+                     data: { id: objectiveId },
+                     async: false,
+                     success: function (result) {
+                         //debugger
+
+                         $("#taskManagement").html("");
+                         $("#taskManagement").html(result);
+                       
+
+                     },
+                     error: function (data) {
+
+                     },
+                 });
+
+
+
+
 			 }).always(function () {
                _modalManager.setBusy(false);
 			});

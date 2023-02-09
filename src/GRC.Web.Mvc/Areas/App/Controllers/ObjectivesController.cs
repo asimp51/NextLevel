@@ -205,6 +205,7 @@ namespace GRC.Web.Areas.App.Controllers
 			{
 				Objective = new CreateOrEditObjectiveDto { Id= id },
 				MasterRecordId= id,
+				KeyResult= AgendaTask
 			};
 			ViewBag.data = _linkedObjectiveRepository.GetAll().Where(c => c.ObjectiveId == id && c.LinkedObjectiveType == 1).Select(c => c.LinkedObjectiveId).ToList();
 
@@ -230,6 +231,13 @@ namespace GRC.Web.Areas.App.Controllers
 			var UserComment = await _applicationCommentsesAppService.GetAllComments(input);
 
 			return PartialView("_GetComments", UserComment);
+		}
+		[HttpPost]
+		public async Task<ViewComponentResult> KeyResultsVC(int? id)
+		{
+
+
+			return ViewComponent("KeyResults", new { MasterRecordId = id });
 		}
 
 		[HttpPost]

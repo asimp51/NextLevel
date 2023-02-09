@@ -917,7 +917,7 @@ namespace GRC.WorkManagement
 			{
 				input.Startdate = DateTime.Now;
 				input.Enddate = DateTime.Now;
-				input.Duration = input.Enddate.Value.Subtract(input.Startdate.Value).Days;
+				input.Duration = 1; //input.Enddate.Value.Subtract(input.Startdate.Value).Days;
 
 
 			}

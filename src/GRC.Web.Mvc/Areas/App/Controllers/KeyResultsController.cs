@@ -89,7 +89,7 @@ namespace GRC.Web.Areas.App.Controllers
 			return PartialView("_CreateOrEditModal", viewModel);
 		}
 
-
+		
 		public async Task<ActionResult> ViewKeyResult(int id)
         {
 			var getKeyResultForViewDto = await _keyResultsAppService.GetKeyResultForView(id);

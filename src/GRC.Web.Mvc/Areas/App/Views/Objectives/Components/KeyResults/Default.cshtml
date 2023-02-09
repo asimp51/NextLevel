@@ -11,6 +11,8 @@
     var resultval=string.Empty;
     string StartValue = string.Empty;
     string TargetValue= string.Empty;
+    long? UserId =null ;
+
 }
 <input type="hidden" value="@MasterRecordId" />
 <script>
@@ -24,7 +26,7 @@
     {
         StartValue = itm.KeyResult.StartValue == "" ? "0" : itm.KeyResult.StartValue;
         TargetValue = itm.KeyResult.TargetValue == "" ? "0" : itm.KeyResult.TargetValue;
-
+        UserId= itm.KeyResult.UserId == null ? 0 : itm.KeyResult.UserId;
         <div id="panel-11" class="panel">
             <div class="panel-hdr">
                 <div class="d-inline-block align-middle  mr-2" title="@itm.UserName">
@@ -77,6 +79,8 @@
                     <div class="accordion accordion-clean" id="js_demo_accordion-@(itm.KeyResult.Id)">
                         <div class="card">
                             <div class="card-header">
+                                @if (itm.KeyResult.UserId != null && itm.KeyResult.UserId == AbpSession.UserId)
+                                {
                                 <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-@(itm.KeyResult.Id)a" aria-expanded="false">
                                     <span class="mr-2">
                                         <span class="collapsed-reveal">
@@ -86,57 +90,233 @@
                                             <i class="fal fa-plus fs-xl"></i>
                                         </span>
                                     </span>
-                                    @L("Taskslist")
-                                </a>
-                                @if (itm.KeyResult.UserId == AbpSession.UserId)
-                                {
-                            <a href="#" id="@itm.KeyResult.Id" class="btn btn-danger btn-sm waves-effect waves-themed float-right addTask"><i class="fal fa-pen"></i> @L("AssignATask")</a>
-                                 @*<button type="button" id="@itm.KeyResult.Id" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed float-right edittodo"><i class="fa fa-save"></i> </button>*@
-                                        
-                                }
-                            </div>
-                            <div id="js_demo_accordion-@(itm.KeyResult.Id)a" class="collapse" data-parent="#js_demo_accordion-@(itm.KeyResult.Id)" style="">
-                                <div class="card-body">
-                                    <div class="panel-body">
-                                        <div class="form-group">
-                                            @*<label class="form-label" for="drop-w-action-left">Button from right</label>*@
-                                            <div class="input-group">
-                                                <input type="text" class="form-control" aria-label="Text input with segmented dropdown button" id="Title">
-                                                <div class="input-group-append">
-                                                    <button id="@itm.KeyResult.Id" type="button" class="btn btn-default waves-effect waves-themed addTodo">@L("AddSubTask")</button>
 
+                                    @L("TaskManagement")
+                                </a>
+                                }
+                                <a href="#" id="@itm.KeyResult.Id" class="btn btn-danger btn-sm waves-effect waves-themed float-right addTask"><i class="fal fa-pen"></i> @L("AssignATask")</a>
+                                @*<button type="button" id="@itm.KeyResult.Id" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed float-right edittodo"><i class="fa fa-save"></i> </button>*@
+
+
+                            </div>
+                            @if (itm.KeyResult.UserId != null && itm.KeyResult.UserId == AbpSession.UserId)
+                            { 
+                                <div id="js_demo_accordion-@(itm.KeyResult.Id)a" class="collapse" data-parent="#js_demo_accordion-@(itm.KeyResult.Id)" style="">
+                                    <div class="card-body">
+                                        <div class="panel-body">
+                                            <ul class="nav nav-pills" role="tablist">
+                                                <li class="nav-item">
+                                                    <a class="nav-link active" data-toggle="tab"  href="#js_pill_border_icon-4@(itm.KeyResult.Id)"><i class="fal fa-th-list mr-1"></i>@L("MyTodoList")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="taskscounts"></span></a>
+                                                </li>
+                                                <li class="nav-item">
+                                                    <a class="nav-link"  data-toggle="tab" href="#js_pill_border_icon-5@(itm.KeyResult.Id)"><i class="fal fa fa-indent mr-1"></i>@L("TaskAssigned")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="commnetscounts"></span></a>
+                                                </li>
+                                              
+                                            </ul>
+                                            <div class="tab-content py-3">
+                                                <div class="tab-pane fade active show" id="js_pill_border_icon-4@(itm.KeyResult.Id)" role="tabpanel">
+                                                    <div class="form-group">
+            <div class="input-group">
+                <input type="text" class="form-control" aria-label="Text input with segmented dropdown button" id="Title">
+                <div class="input-group-append">
+
+                    <button id="@itm.KeyResult.Id" type="button" class="btn btn-default waves-effect waves-themed addTodo">@L("AddSubTask")</button>
+
+
+                </div>
+            </div>
+        </div>
+        <div class="widget-body smart-form mt-4">
+            @await Component.InvokeAsync(typeof(AppTodoViewComponent), new { TaskId = @itm.KeyResult.Id, ModuleId = 3 })
+
+
+        </div>
+                                                </div>
+                                             
+
+                                                <div class="tab-pane fade" id="js_pill_border_icon-5@(itm.KeyResult.Id)" role="tabpanel">
+                                                    <div id="ObjectiveTask">
+                                                     
+                                                           
+                                                            <table id="TodolistsTable@(itm.KeyResult.Id)" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100">
+                                                                <thead>
+                                                                    <tr>
+                                                                        <th>@L("TaskTitle")</th>
+                                                                        <th>@L("DueDate")</th>
+
+                                                                        <th>@L("TaskStatus")</th>
+                                                                        <th>@L("TaskPriority")</th>
+
+                                                                        <th>@L("AssignedTo")</th>
+                                                                        <th>@L("Actions")</th>
+                                                                    </tr>
+                                                                </thead>
+                                                            </table>
+                                                            <script>
+                    var _todolistsService = abp.services.app.todolists;
+                        var _$todolistsTable = $('#TodolistsTable' +@itm.KeyResult.Id);
+                        var _permissions = {
+                            create: abp.auth.hasPermission('Pages.Todolists.Create'),
+                            edit: abp.auth.hasPermission('Pages.Todolists.Edit'),
+                            'delete': abp.auth.hasPermission('Pages.Todolists.Delete')
+                        };
+                                                        var dataTable@(itm.KeyResult.Id) = _$todolistsTable.DataTable({
+                                        paging: true,
+                                        serverSide: true,
+                                        processing: true,
+                                        bFilter: false,
+
+                                        listAction: {
+                                            ajaxFunction: _todolistsService.getAll,
+                                            inputFilter: function () {
+                                                return {
+                                                    filter: $('#TodolistsTableFilter').val(),
+                                                    titleFilter: $('#TitleFilterId').val(),
+                                                    descriptionFilter: $('#DescriptionFilterId').val(),
+                                                    maxMasterRecordIdFilter: @itm.KeyResult.Id,
+                                                    maxModuleIdFilter: 3
+                                                };
+                                            }
+                                        },
+                                        columnDefs: [
+
+                                            {
+                                                targets: 5,
+                                                data: null,
+                                                orderable: false,
+                                                autoWidth: false,
+                                                defaultContent: '',
+                                                rowAction: {
+                                                cssClass: '',
+                                                text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
+                                                items: [
+
+                                                    {
+                                                        text: app.localize('Edit'),
+                                                        visible: function () {
+                                                            return _permissions.edit;
+                                                        },
+                                                        action: function (data) {
+                                                            _createOrEditModal.open({ id: data.record.todolist.id, MasterRecordId: data.record.todolist.id, ModuleId: 9 });
+                                                        }
+                                                    },
+                                                    //{
+                                                    //    text: app.localize('History'),
+                                                    //    visible: function () {
+                                                    //        return entityHistoryIsEnabled();
+                                                    //    },
+                                                    //    action: function (data) {
+                                                    //        _entityTypeHistoryModal.open({
+                                                    //            entityTypeFullName: _entityTypeFullName,
+                                                    //            entityId: data.record.todolist.id
+                                                    //        });
+                                                    //    }
+                                                    //},
+                                                    {
+                                                        text: app.localize('Delete'),
+                                                        visible: function () {
+                                                            return _permissions.delete;
+                                                        },
+                                                        action: function (data) {
+                                                            deleteTodolist(data.record.todolist.id);
+                                                        }
+                                                    }
+                                                 ]
+                                                }
+                                            },
+                                            {
+                                                targets: 0,
+                                                data: "todolist.title",
+                                                name: "title"
+                                            },
+
+                                            {
+                                                targets: 1,
+                                                data: "todolist.dueDate",
+                                                name: "dueDate",
+                                                render: function (dueDate) {
+                                                    if (dueDate) {
+                                                        return moment(dueDate).format('L');
+                                                    }
+                                                    return "";
+                                                }
+
+                                            },
+                                            {
+                                                targets: 2,
+                                                data: "todolist.status",
+                                                name: "Status",
+                                                render: function (Status) {
+                                                    if (Status == 1) {
+                                                        return "New";
+                                                    }
+                                                    if (Status == 2) {
+                                                        return "In Progress";
+                                                    }
+                                                    if (Status == 3) {
+                                                        return "On Hold";
+                                                    }
+                                                    if (Status == 4) {
+                                                        return "Completed";
+                                                    }
+                                                    else {
+                                                        return "";
+                                                    }
+
+
+                                                    //   return Status + " %";
+                                                }
+
+
+                                            },
+                                            {
+                                                targets: 3,
+                                                data: "todolist.priority",
+                                                name: "Priority",
+                                                render: function (Priority) {
+                                                    if (Priority == 1) {
+                                                        return "Low";
+                                                    }
+                                                    if (Priority == 2) {
+                                                        return "Medium";
+                                                    }
+                                                    if (Priority == 2) {
+                                                        return "High";
+                                                    }
+                                                    else {
+                                                        return "";
+                                                    }
+
+                                                    //   return Status + " %";
+                                                }
+                                            },
+
+
+                                            {
+                                                targets: 4,
+                                                data: "userName",
+                                                name: "assignedToFk.name"
+                                            }
+                                        ]
+                                    });
+
+                                                            </script>
+                                                        
+                                                    </div>
 
                                                 </div>
                                             </div>
-                                        </div>
-                                        <div class="widget-body smart-form mt-4">
-                                            @await Component.InvokeAsync(typeof(AppTodoViewComponent), new { TaskId = @itm.KeyResult.Id, ModuleId = 3 })
-
+                                           
 
                                         </div>
-
                                     </div>
                                 </div>
-                            </div>
+                                }
                         </div>
 
                     </div>
                    
 
-                    @*<div class="d-flex flex-wrap js-update-hdr-color">
-            <a href="javascript:void(0);" class="btn d-inline-block bg-primary-700 bg-success-gradient width-3 height-3 p-0 rounded-0 hover-effect-dot waves-effect waves-themed" data-class="bg-primary-700 bg-success-gradient" style="margin:1px;"></a>
-            <a href="javascript:void(0);" class="btn d-inline-block bg-primary-500 bg-info-gradient width-3 height-3 p-0 rounded-0 hover-effect-dot waves-effect waves-themed" data-class="bg-primary-500 bg-info-gradient" style="margin:1px;"></a>
-            <a href="javascript:void(0);" class="btn d-inline-block bg-primary-600 bg-primary-gradient width-3 height-3 p-0 rounded-0 hover-effect-dot waves-effect waves-themed" data-class="bg-primary-600 bg-primary-gradient" style="margin:1px;"></a>
-            <a href="javascript:void(0);" class="btn d-inline-block bg-info-600 bg-primray-gradient width-3 height-3 p-0 rounded-0 hover-effect-dot waves-effect waves-themed" data-class="bg-info-600 bg-primray-gradient" style="margin:1px;"></a>
-            <a href="javascript:void(0);" class="btn d-inline-block bg-info-600 bg-info-gradient width-3 height-3 p-0 rounded-0 hover-effect-dot waves-effect waves-themed" data-class="bg-info-600 bg-info-gradient" style="margin:1px;"></a>
-            <a href="javascript:void(0);" class="btn d-inline-block bg-info-700 bg-success-gradient width-3 height-3 p-0 rounded-0 hover-effect-dot waves-effect waves-themed" data-class="bg-info-700 bg-success-gradient" style="margin:1px;"></a>
-            <a href="javascript:void(0);" class="btn d-inline-block bg-success-900 bg-info-gradient width-3 height-3 p-0 rounded-0 hover-effect-dot waves-effect waves-themed" data-class="bg-success-900 bg-info-gradient" style="margin:1px;"></a>
-            <a href="javascript:void(0);" class="btn d-inline-block bg-success-700 bg-primary-gradient width-3 height-3 p-0 rounded-0 hover-effect-dot waves-effect waves-themed" data-class="bg-success-700 bg-primary-gradient" style="margin:1px;"></a>
-            <a href="javascript:void(0);" class="btn d-inline-block bg-success-600 bg-success-gradient width-3 height-3 p-0 rounded-0 hover-effect-dot waves-effect waves-themed" data-class="bg-success-600 bg-success-gradient" style="margin:1px;"></a>
-            <a href="javascript:void(0);" class="btn d-inline-block bg-danger-900 bg-info-gradient width-3 height-3 p-0 rounded-0 hover-effect-dot waves-effect waves-themed" data-class="bg-danger-900 bg-info-gradient" style="margin:1px;"></a>
-            <a href="javascript:void(0);" class="btn d-inline-block bg-fusion-400 bg-fusion-gradient width-3 height-3 p-0 rounded-0 hover-effect-dot waves-effect waves-themed" data-class="bg-fusion-400 bg-fusion-gradient" style="margin:1px;"></a>
-            <a href="javascript:void(0);" class="btn d-inline-block bg-faded width-3 height-3 p-0 rounded-0 hover-effect-dot waves-effect waves-themed" data-class="bg-faded" style="margin:1px;"></a>
-        </div>*@
 
                 </div>
                 <!-- panel footer with utility classes -->
@@ -244,7 +424,7 @@
 
 
 
-            if (@itm.KeyResult.UserId== abp.session.userId) {
+            if (@UserId== abp.session.userId) {
                 debugger;
 
                 $(".P" +@itm.KeyResult.Id).ionRangeSlider({

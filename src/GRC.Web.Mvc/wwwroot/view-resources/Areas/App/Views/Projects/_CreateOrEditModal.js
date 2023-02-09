@@ -599,7 +599,7 @@
             $(document).on("focusout", '#ProjectName,#Project_Description,#Project_Startdate,#Project_Enddate', function (e) {
                 e.stopImmediatePropagation();
                 debugger
-                if ($("#IsEdit").val() == "0") {
+                if ($("#IsEdit").val() == "0" && $("#Project_Type").val() !=1) {
                     $("#Project_Name").val($("#ProjectName").val());
 
                     if (!_$projectInformationForm.valid()) {
@@ -907,8 +907,11 @@
             debugger;
             var project = _$projectInformationForm.serializeFormToObject();
             var WorkingDays = [];
-            var array = $.map(beauty.selected, function (value, index) {
-                  return [index];
+            var array = [];
+            $('.selectedUser').each(function () {
+                debugger;
+                array.push($(this).data("id"));
+
             });
             $('input:checkbox[name="WorkingDays"]:checked').each(function () {
 

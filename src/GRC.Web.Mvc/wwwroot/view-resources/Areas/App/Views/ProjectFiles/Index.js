@@ -166,6 +166,38 @@
                 }
             });
         });
+
+        $(document).on("click", ".download", function (event) {
+            event.stopImmediatePropagation()
+
+
+            var xhr = new XMLHttpRequest();
+            xhr.open("GET", "ProjectFiles/DownloadFile/?id=" + this.id, true);
+            xhr.responseType = "blob";
+            xhr.onload = function (e) {
+                if (this.status == 200) {
+                    var blob = this.response;
+
+                    /* Get filename from Content-Disposition header */
+                    var filename = "";
+                    var disposition = xhr.getResponseHeader('Content-Disposition');
+                    if (disposition && disposition.indexOf('attachment') !== -1) {
+                        var filenameRegex = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/;
+                        var matches = filenameRegex.exec(disposition);
+                        if (matches != null && matches[1]) filename = matches[1].replace(/['"]/g, '');
+                    }
+
+                    // This does the trick
+                    var a = document.createElement('a');
+                    a.href = window.URL.createObjectURL(blob);
+                    a.download = filename;
+                    a.dispatchEvent(new MouseEvent('click'));
+                }
+            }
+            xhr.send();
+
+        });
+
         abp.event.on('app.resolutionResultVC', function () {
             $.ajax({
                 method: 'POST',
