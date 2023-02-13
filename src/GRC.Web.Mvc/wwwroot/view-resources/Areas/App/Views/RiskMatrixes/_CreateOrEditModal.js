@@ -23,7 +23,7 @@
 
 
         $(".Reset").on("click", function (e) {
-
+            e.preventDefault()
             e.stopImmediatePropagation()
 
 
@@ -47,7 +47,6 @@
                 data: { IsReset: data.IsReset, id: $("#id").val() },
                 async: false,
                 success: function (data) {
-                    debugger;
                     $(".LegendKeys").html("");
                     $(".LegendKeys").html(data);
 
@@ -69,7 +68,6 @@
                 data: { IsReset: data.IsReset, id: $("#id").val() },
                 async: false,
                 success: function (data) {
-                    debugger;
                     $(".RiskMatrixTool").html("");
                     $(".RiskMatrixTool").html(data);
 
@@ -88,55 +86,141 @@
             var rowCount = $("#LK tr").length;
             var id = this.value;
             var loop = parseInt($("#Min" + id).attr("data-loop"));
-
+            var min = $("#SB" + loop).data("min");
+            var max = $("#SB" + loop).data("max");
             var countchecked = $("#LK input[type=checkbox]:checked").length;
             debugger;
             if (countchecked >= 3) {
                 //enable/disable all except checkboxes, based on the row is checked or not
                 $(this).closest('tr').find(":input:not(:last)").prop('disabled', !this.checked);
                 if (loop == 4 && $(this).is(':not(:checked)')) {
+                    if (min != 0 && max != 0)
+                    {
+                        for (j = min; j <= max; j++) {
+                            if ($("#IsActive3").is(':checked')) {
+                                $("#M" + j).css('background-color', $("#SB3").data("color"));
+                                if (j == min) {
+                                    $("#SB" + loop).html("not in use");
+                                    $("#SB" + loop).data("color", "gray");
+                                    $("#SB" + loop).css('background-color', "gray");
+                                    $("#SB3").data("min", $("#SB" + loop).data("min"));
+                                    $("#SB3").html($("#SB" + loop).data("min") + " - " + $("#SB3").data("max"));
+                                    $("#Min3").val($("#SB" + loop).data("min"));
+                                    $("#Min3").data("loop", $("#SB" + loop).data("min"));
+                                    $("#SB" + loop).data("min", 0);
+                                    $("#SB" + loop).data("max", 0);
+                                    $("#Min" + loop).val(0);
+                                    $("#Max" + loop).val(0);
+                                    $("#Color" + loop).val("gray");
+                                }
+                            }
+                            else if ($("#IsActive2").is(':checked')) {
+                                $("#M" + j).css('background-color', $("#SB2").data("color"));
+                                if (j == min) {
+                                    $("#SB" + loop).html("not in use");
+                                    $("#SB" + loop).data("color", "gray");
+                                    $("#SB" + loop).css('background-color', "gray");
+                                    $("#SB2").data("min", $("#SB" + loop).data("min"));
+                                    $("#SB2").html($("#SB" + loop).data("min") + " - " + $("#SB2").data("max"));
+                                    $("#Min2").val($("#SB" + loop).data("min"));
+                                    $("#Min2").data("loop", $("#SB" + loop).data("min"));
+                                    $("#SB" + loop).data("min", 0);
+                                    $("#SB" + loop).data("max", 0);
+                                    $("#Min" + loop).val(0);
+                                    $("#Max" + loop).val(0);
+                                    $("#Color" + loop).val("gray");
+                                }
+                            }
+                            else if ($("#IsActive1").is(':checked')) {
+                                $("#M" + j).css('background-color', $("#SB1").data("color"));
+                                if (j == min) {
 
-                    for (j = $("#SB" + loop).data("min"); j <= $("#SB" + loop).data("max"); j++) {
-                        $("#M" + j).css('background-color', $("#SB3").data("color"));
+                                    $("#SB" + loop).html("not in use");
+                                    $("#SB" + loop).data("color", "gray");
+                                    $("#SB" + loop).css('background-color', "gray");
+                                    $("#SB1").data("min", $("#SB" + loop).data("min"));
+                                    $("#SB1").html($("#SB" + loop).data("min") + " - " + $("#SB1").data("max"));
+                                    $("#Min1").val($("#SB" + loop).data("min"));
+                                    $("#Min1").data("loop", $("#SB" + loop).data("min"));
+                                    $("#SB" + loop).data("min", 0);
+                                    $("#SB" + loop).data("max", 0);
+                                    $("#Min" + loop).val(0);
+                                    $("#Max" + loop).val(0);
+                                    $("#Color" + loop).val("gray");
+                                }
+                            }
+                            else {
+                                $("#M" + j).css('background-color', $("#SB0").data("color"));
+                                if (j == min) {
+
+                                    $("#SB" + loop).html("not in use");
+                                    $("#SB" + loop).data("color", "gray");
+                                    $("#SB" + loop).css('background-color', "gray");
+                                    $("#SB0").data("min", $("#SB" + loop).data("min"));
+                                    $("#SB0").html($("#SB" + loop).data("min") + " - " + $("#SB0").data("max"));
+                                    $("#Min0").val($("#SB" + loop).data("min"));
+                                    $("#Min0").data("loop", $("#SB" + loop).data("min"));
+                                    $("#SB" + loop).data("min", 0);
+                                    $("#SB" + loop).data("max", 0);
+                                    $("#Min" + loop).val(0);
+                                    $("#Max" + loop).val(0);
+                                    $("#Color" + loop).val("gray");
+                                }
+                            }
+                        }
                     }
-                    $("#SB" + loop).html("not in use");
-                    $("#SB" + loop).data("color", "gray");
-                    $("#SB" + loop).css('background-color', "gray");
-                    $("#SB3").data("min", $("#SB" + loop).data("min"));
-                    $("#SB3").html($("#SB" + loop).data("min") + " - " + $("#SB3").data("max"));
-                    $("#Min3").val($("#SB" + loop).data("min"));
-                    $("#Min3").data("loop", $("#SB" + loop).data("min"));
-                    $("#SB" + loop).data("min", 0);
-                    $("#SB" + loop).data("max", 0);
-                    $("#Min" + loop).val(0);
-                    $("#Max" + loop).val(0);
-                    $("#Color" + loop).val("gray");
+                   
 
                 }
                 else if (loop == 4) {
-                    for (j = 1; j <= 2; j++) {
-                        $("#M" + j).css('background-color', $("#Low").val());
-                    }
-                    $("#SB" + loop).html("1 - 2");
                     $("#SB" + loop).data("color", $("#Low").val());
-                    $("#SB" + loop).css('background-color', $("#Low").val());
+
+                    if ($("#SB3").data("max") != 1) {
+                        for (j = 1; j <= 2; j++) {
+                            $("#M" + j).css('background-color', $("#Low").val());
+                        }
+                        $("#SB" + loop).html("1 - 2");
+                      //  $("#SB" + loop).data("color", $("#Low").val());
+                        $("#SB" + loop).css('background-color', $("#Low").val());
 
 
-                    $("#Min3").val(3);
 
-                    $("#SB" + loop).data("min", 1);
-                    $("#SB" + loop).data("max", 2);
-                    $("#Min" + loop).val(1);
-                    $("#Max" + loop).val(2);
-                    $("#Color" + loop).val($("#Low").val());
-                    $("#SB3").data("min", 3);
-                    $("#SB3").html(($("#SB" + loop).data("max") + 1) + " - " + $("#SB3").data("max"));
-                    $("#Min3").data("loop", 3);
+                        $("#SB" + loop).data("min", 1);
+                        $("#SB" + loop).data("max", 2);
+                        $("#Min" + loop).val(1);
+                        $("#Max" + loop).val(2);
+                        $("#Color" + loop).val($("#Low").val());
+                        if ($("#IsActive3").is(':checked')) {
+                            $("#Min3").val(3);
+                            $("#SB3").data("min", 3);
+                            $("#SB3").html(($("#SB" + loop).data("max") + 1) + " - " + $("#SB3").data("max"));
+                            $("#Min3").data("loop", 3);
+                        }
+                        else if ($("#IsActive2").is(':checked')) {
+                            $("#Min2").val(3);
+                            $("#SB2").data("min", 3);
+                            $("#SB2").html(($("#SB" + loop).data("max") + 1) + " - " + $("#SB2").data("max"));
+                            $("#Min2").data("loop", 3);
+                        }
+                        else if ($("#IsActive1").is(':checked')) {
+                            $("#Min1").val(3);
+                            $("#SB1").data("min", 3);
+                            $("#SB1").html(($("#SB" + loop).data("max") + 1) + " - " + $("#SB1").data("max"));
+                            $("#Min1").data("loop", 3);
+                        }
+                        else {
+                            $("#Min0").val(3);
+                            $("#SB0").data("min", 3);
+                            $("#SB0").html(($("#SB" + loop).data("max") + 1) + " - " + $("#SB0").data("max"));
+                            $("#Min0").data("loop", 3);
+                        }
+                      
+                    }
                 }
 
                 else if (loop == 3 && $(this).is(':not(:checked)')) {
 
-                    for (j = $("#SB" + loop).data("min"); j <= $("#SB" + loop).data("max"); j++) {
+                    for (j = min; j <= max; j++) {
                         $("#M" + j).css('background-color', $("#SB2").data("color"));
                     }
                     $("#SB" + loop).html("not in use");
@@ -212,39 +296,49 @@
 
                 else if (loop == 1 && $(this).is(':not(:checked)')) {
 
-                    for (j = $("#SB" + loop).data("min"); j <= $("#SB" + loop).data("max"); j++) {
-                        $("#M" + j).css('background-color', $("#SB0").data("color"));
+                    for (j = min; j <= max; j++) {
+                        $("#M" + j).css('background-color', $("#SB2").data("color"));
                     }
                     $("#SB" + loop).html("not in use");
                     $("#SB" + loop).data("color", "gray");
                     $("#SB" + loop).css('background-color', "gray");
-                    $("#SB0").data("min", $("#SB" + loop).data("min"));
-                    $("#SB0").html($("#SB" + loop).data("min") + " - " + $("#SB0").data("max"));
-                    $("#Min0").val($("#SB" + loop).data("min"));
+                    if ($("#IsActive0").is(':checked')) {
 
-                    $("#SB" + loop).data("min", 0);
-                    $("#SB" + loop).data("max", 0);
-                    $("#Min" + loop).val(0);
-                    $("#Max" + loop).val(0);
-                    $("#Color" + loop).val("gray");
+                        $("#SB0").data("min", $("#SB" + loop).data("min"));
+                        $("#SB0").html($("#SB" + loop).data("min") + " - " + $("#SB0").data("max"));
+                        $("#Min0").val($("#SB" + loop).data("min"));
+                    }
+                   
+                    $("#SB2").html(($("#SB2").data("min")) + " - " + $("#SB1").data("max"));
+                    $("#SB2").data("min", ($("#SB2").data("min")));
+                    $("#SB2").data("max", ($("#SB1").data("max")));
+
+                    $("#Min2").val($("#SB2").data("min"));
+                    $("#Max2").val($("#SB1").data("max"));
+
+                    $("#SB" + loop).data("min", 25);
+                    $("#SB" + loop).data("max", 25);
+                    $("#Min" + loop).val(25);
+                    $("#Max" + loop).val(25);
+                    $("#Color" + loop).val($("#Moderate").val());
 
                 }
                 else if (loop == 1) {
-                    for (j = $("#SB0").data("min"); j <= $("#SB0").data("min"); j++) {
+                    for (j = $("#SB0").data("min"); j <= $("#SB0").data("max"); j++) {
                         $("#M" + j).css('background-color', $("#High").val());
                     }
-                    $("#SB" + loop).html($("#SB0").data("min") + " - " + $("#SB0").data("min"));
+                    $("#SB" + loop).html($("#SB0").data("min") + " - " + $("#SB0").data("max"));
                     $("#SB" + loop).data("color", $("#High").val());
                     $("#SB" + loop).css('background-color', $("#High").val());
-                    $("#SB1").html(($("#SB0").data("min") + 1) + " - " + $("#SB0").data("max"));
-                    $("#SB1").data("min", ($("#SB0").data("min") + 1));
+                    $("#SB2").html($("#SB2").data("min") + " - " + ($("#SB2").data("max")-1));
+                    $("#SB2").data("min", $("#SB2").data("min"));
 
-                    $("#Min0").val($("#SB0").data("min"));
+                    $("#Min2").val($("#SB2").data("min"));
 
-                    $("#SB" + loop).data("min", ($("#SB0").data("min") - 1));
-                    $("#SB" + loop).data("max", ($("#SB0").data("min") - 1));
-                    $("#Min" + loop).val(($("#SB0").data("min") - 1));
-                    $("#Max" + loop).val(($("#SB0").data("min") - 1));
+                    $("#SB" + loop).data("min", ($("#SB2").data("max") + 1));
+                    $("#SB" + loop).data("max", ($("#SB2").data("max") + 1));
+                    $("#Min" + loop).val(($("#SB2").data("max") + 1));
+                    $("#Max" + loop).val(($("#SB2").data("max") + 1));
                     $("#Color" + loop).val($("#High").val());
                 }
 
@@ -258,30 +352,54 @@
                     $("#SB" + loop).css('background-color', "gray");
                     $("#SB1").data("max", $("#SB" + loop).data("max"));
                     $("#SB1").html($("#SB1").data("min") + " - " + $("#SB" + loop).data("max"));
-                    $("#SB" + loop).data("min", 0);
-                    $("#SB" + loop).data("max", 0);
-                    $("#Min" + loop).val(0);
-                    $("#Max" + loop).val(0);
+                    $("#SB" + loop).data("min", 25);
+                    $("#SB" + loop).data("max", 25);
+                    $("#Min" + loop).val(25);
+                    $("#Max" + loop).val(25);
                     $("#Color" + loop).val("gray");
 
                 }
                 else if (loop == 0) {
-                    for (j = $("#SB1").data("max"); j <= $("#SB1").data("max"); j++) {
-                        $("#M" + j).css('background-color', $("#Extreme").val());
+                    if ($("#IsActive1").is(':checked')) {
+                        $("#Min1").val(25);
+                        $("#SB1").data("min", 25);
+                        $("#SB1").html(($("#SB" + loop).data("max") + 1) + " - " + $("#SB3").data("max"));
+                        $("#Min1").data("loop", 25);
                     }
-                    $("#SB" + loop).html($("#SB1").data("max") + " - " + $("#SB1").data("max"));
-                    $("#SB" + loop).data("color", $("#Extreme").val());
-                    $("#SB" + loop).css('background-color', $("#Extreme").val());
-                    $("#SB1").html($("#SB1").data("min") + " - " + ($("#SB1").data("max") - 1));
-                    $("#SB1").data("max", ($("#SB1").data("max") - 1));
+                    else if ($("#IsActive2").is(':checked')) {
+                        $("#Min2").val(3);
+                        $("#SB2").data("min", 3);
+                        $("#SB2").html(($("#SB" + loop).data("max") + 1) + " - " + $("#SB2").data("max"));
+                        $("#Min2").data("loop", 3);
+                    }
+                    else if ($("#IsActive3").is(':checked')) {
+                        $("#Min3").val(3);
+                        $("#SB3").data("min", 3);
+                        $("#SB3").html(($("#SB" + loop).data("max") + 1) + " - " + $("#SB1").data("max"));
+                        $("#Min3").data("loop", 3);
+                    }
+                    else {
+                        $("#Min0").val(3);
+                        $("#SB0").data("min", 3);
+                        $("#SB0").html(($("#SB" + loop).data("max") + 1) + " - " + $("#SB0").data("max"));
+                        $("#Min0").data("loop", 3);
+                    }
+                    //for (j = $("#SB2").data("max"); j <= $("#SB0").data("max"); j++) {
+                    //    $("#M" + j).css('background-color', $("#Extreme").val());
+                    //}
+                    //$("#SB" + loop).html($("#SB0").data("min") + " - " + $("#SB0").data("max"));
+                    //$("#SB" + loop).data("color", $("#Extreme").val());
+                    //$("#SB" + loop).css('background-color', $("#Extreme").val());
+                    //$("#SB1").html(($("#SB0").data("min")-1) + " - " + ($("#SB0").data("max") - 1));
+                    //$("#SB1").data("max", ($("#SB0").data("max") - 1));
 
-                    $("#Max1").val($("#SB1").data("max"));
+                    //$("#Max1").val($("#SB0").data("max"));
 
-                    $("#SB" + loop).data("min", ($("#SB1").data("max") + 1));
-                    $("#SB" + loop).data("max", ($("#SB1").data("max") + 1));
-                    $("#Min" + loop).val(($("#SB1").data("max") + 1));
-                    $("#Max" + loop).val(($("#SB1").data("max") + 1));
-                    $("#Color" + loop).val($("#Extreme").val());
+                    //$("#SB" + loop).data("min", ($("#SB0").data("max") -1));
+                    //$("#SB" + loop).data("max", ($("#SB0").data("max") - 1));
+                    //$("#Min" + loop).val(($("#SB0").data("max") - 1));
+                    //$("#Max" + loop).val(($("#SB0").data("max") - 1));
+                    //$("#Color" + loop).val($("#Extreme").val());
                 }
 
 
@@ -326,35 +444,37 @@
 
             var id = this.id;
             var Name = $("#Name" + id).val();
-            bootbox.dialog({
-                title: "",
-                message: '<div class="row">  ' +
-                    '<div class="col-md-12"> ' +
-                    '<form class="form-horizontal"> ' +
-                    '<div class="form-group"> ' +
-                    '<label class="form-label" for="name">Name</label> ' +
-                    '<input id="name" name="name" type="search" placeholder="Your name" value="' + Name + '" class="form-control input-md"> ' +
+            if (Name != undefined) {
+                bootbox.dialog({
+                    title: "",
+                    message: '<div class="row">  ' +
+                        '<div class="col-md-12"> ' +
+                        '<form class="form-horizontal"> ' +
+                        '<div class="form-group"> ' +
+                        '<label class="form-label" for="name">Name</label> ' +
+                        '<input id="name" name="name" type="search" placeholder="Your name" value="' + Name + '" class="form-control input-md"> ' +
 
-                    '</div> ' +
-                    '</div>' +
-                    '</form> </div>  </div>',
-                buttons: {
-                    success: {
-                        label: "Save",
-                        className: "btn-success",
-                        callback: function () {
-                            debugger;
-                            var name = $('#name').val();
-                            $("#Name" + id).val(name)
-                            $("#LB" + id).html(name)
+                        '</div> ' +
+                        '</div>' +
+                        '</form> </div>  </div>',
+                    buttons: {
+                        success: {
+                            label: "Save",
+                            className: "btn-success",
+                            callback: function () {
+                                debugger;
+                                var name = $('#name').val();
+                                $("#Name" + id).val(name)
+                                $("#LB" + id).html(name)
 
 
-                            //  var answer = $("input[name='awesomeness']:checked").val()
-                            //  console.log("Hello " + name + ". You've chosen " + answer + "")
+                                //  var answer = $("input[name='awesomeness']:checked").val()
+                                //  console.log("Hello " + name + ". You've chosen " + answer + "")
+                            }
                         }
                     }
-                }
-            });
+                });
+        }
         });
 
         $(document).on("click", ".lkrclass", function (e) {
@@ -365,9 +485,13 @@
             var min = parseInt($("#Min" + id).val());
             var max = parseInt($("#Max" + id).val());
             var loop = parseInt($("#Min" + id).attr("data-loop"));
+
             var rowCount = $("#LK tr").length;
             var countchecked = $("#LK input[type=checkbox]:checked").length;
-
+            if (min == 0 && max == 0) {
+                var min = 1;
+                var max = 1;
+            }
             bootbox.dialog({
                 title: "",
                 centerVertical: true,
@@ -392,6 +516,7 @@
                 //    }
             });
             if (countchecked == 5) {
+
                 $(".js-range-slider").ionRangeSlider({
                     type: "double",
                     skin: "big",
@@ -404,128 +529,136 @@
                     grid: true,
                     onFinish: function (data) {
                         //  $("#SB" + id).html(data.from + " - " + data.to);
+                     //   $("#SB" + loop).css('background-color', $("#Low").val());
+
                         $("#Min" + id).val(data.from);
                         $("#Max" + id).val(data.to);
                         // var count = rowCount - loop;
                         debugger;
-                        if (loop == 4) {
+                        if (loop == 4 ) {
                             for (i = loop; i >= 0; i--) {
                                 if (i == 4) {
-                                    $("#SB" + i).html(data.from + " - " + data.to);
-                                    $("#SB" + i).data("min", data.from);
-                                    $("#SB" + i).data("max", data.to);
-                                    $("#Min" + i).val(data.from);
-                                    $("#Max" + i).val(data.to);
-                                    for (j = data.from; j <= data.to; j++) {
-                                        $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                    if($("#IsActive" + i).is(':checked'))
+                                    {
+                                        $("#SB" + i).html(data.from + " - " + data.to);
+                                        $("#SB" + i).data("min", data.from);
+                                        $("#SB" + i).data("max", data.to);
+                                        $("#Min" + i).val(data.from);
+                                        $("#Max" + i).val(data.to);
+                                        for (j = data.from; j <= data.to; j++) {
+                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                        }
                                     }
                                 }
 
                                 else if (i == 3) {
-                                    // if (data.to < 11) {
-                                    var max = parseInt($("#SB4").data("max"));
-                                    if (max < parseInt($("#SB" + i).data("max"))) {
-                                        $("#SB" + i).html((max + 1) + " - " + parseInt($("#SB" + i).data("max")));
-                                        $("#SB" + i).data("max", parseInt($("#SB" + i).data("max")));
-                                        $("#SB" + i).data("min", (max + 1));
-                                        $("#Min" + i).val((max + 1));
-                                        $("#Max" + i).val(parseInt($("#SB" + i).data("max")));
-                                        for (j = (max + 1); j <= parseInt($("#SB" + i).data("max")); j++) {
-                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                    if ($("#IsActive" + i).is(':checked')) {
+                                        var max = parseInt($("#SB4").data("max"));
+                                        if (max < parseInt($("#SB" + i).data("max"))) {
+                                            $("#SB" + i).html((max + 1) + " - " + parseInt($("#SB" + i).data("max")));
+                                            $("#SB" + i).data("max", parseInt($("#SB" + i).data("max")));
+                                            $("#SB" + i).data("min", (max + 1));
+                                            $("#Min" + i).val((max + 1));
+                                            $("#Max" + i).val(parseInt($("#SB" + i).data("max")));
+                                            for (j = (max + 1); j <= parseInt($("#SB" + i).data("max")); j++) {
+                                                $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                            }
+                                        }
+                                        else {
+                                            $("#SB" + i).html((max + 1) + " - " + (max + 1));
+                                            $("#SB" + i).data("max", (max + 1));
+                                            $("#SB" + i).data("min", (max + 1));
+                                            $("#Min" + i).val((max + 1));
+                                            $("#Max" + i).val((max + 1));
+                                            $("#to").val((max + 1));
+                                            for (j = (max + 1); j <= (max + 1); j++) {
+                                                $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                            }
                                         }
                                     }
-                                    else {
-                                        $("#SB" + i).html((max + 1) + " - " + (max + 1));
-                                        $("#SB" + i).data("max", (max + 1));
-                                        $("#SB" + i).data("min", (max + 1));
-                                        $("#Min" + i).val((max + 1));
-                                        $("#Max" + i).val((max + 1));
-                                        $("#to").val((max + 1));
-                                        for (j = (max + 1); j <= (max + 1); j++) {
-                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
-                                        }
-                                    }
-
                                 }
 
                                 else if (i == 2) {
-                                    var max = parseInt($("#SB3").data("max"));
-                                    if (max < parseInt($("#SB" + i).data("max"))) {
-                                        $("#SB" + i).html((max + 1) + " - " + parseInt($("#SB" + i).data("max")));
-                                        $("#SB" + i).data("max", parseInt($("#SB" + i).data("max")));
-                                        $("#SB" + i).data("min", (max + 1));
-                                        $("#Min" + i).val((max + 1));
-                                        $("#Max" + i).val(parseInt($("#SB" + i).data("max")));
-                                        for (j = (max + 1); j <= parseInt($("#SB" + i).data("max")); j++) {
-                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                    if ($("#IsActive" + i).is(':checked')) {
+                                        var max = parseInt($("#SB3").data("max"));
+                                        if (max < parseInt($("#SB" + i).data("max"))) {
+                                            $("#SB" + i).html((max + 1) + " - " + parseInt($("#SB" + i).data("max")));
+                                            $("#SB" + i).data("max", parseInt($("#SB" + i).data("max")));
+                                            $("#SB" + i).data("min", (max + 1));
+                                            $("#Min" + i).val((max + 1));
+                                            $("#Max" + i).val(parseInt($("#SB" + i).data("max")));
+                                            for (j = (max + 1); j <= parseInt($("#SB" + i).data("max")); j++) {
+                                                $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                            }
+                                        }
+                                        else {
+                                            $("#SB" + i).html((max + 1) + " - " + (max + 1));
+                                            $("#SB" + i).data("max", (max + 1));
+                                            $("#SB" + i).data("min", (max + 1));
+                                            $("#Min" + i).val((max + 1));
+                                            $("#Max" + i).val((max + 1));
+                                            $("#to").val((max + 1));
+                                            for (j = (max + 1); j <= (max + 1); j++) {
+                                                $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                            }
                                         }
                                     }
-                                    else {
-                                        $("#SB" + i).html((max + 1) + " - " + (max + 1));
-                                        $("#SB" + i).data("max", (max + 1));
-                                        $("#SB" + i).data("min", (max + 1));
-                                        $("#Min" + i).val((max + 1));
-                                        $("#Max" + i).val((max + 1));
-                                        $("#to").val((max + 1));
-                                        for (j = (max + 1); j <= (max + 1); j++) {
-                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
-                                        }
-                                    }
-
 
                                 }
 
                                 else if (i == 1) {
-                                    var max = parseInt($("#SB2").data("max"));
-                                    if (max < parseInt($("#SB" + i).data("max"))) {
-                                        $("#SB" + i).html((max + 1) + " - " + parseInt($("#SB" + i).data("max")));
-                                        $("#SB" + i).data("max", parseInt($("#SB" + i).data("max")));
-                                        $("#SB" + i).data("min", (max + 1));
-                                        $("#Min" + i).val((max + 1));
-                                        $("#Max" + i).val(parseInt($("#SB" + i).data("max")));
-                                        for (j = (max + 1); j <= parseInt($("#SB" + i).data("max")); j++) {
-                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                    if ($("#IsActive" + i).is(':checked')) {
+                                        var max = parseInt($("#SB2").data("max"));
+                                        if (max < parseInt($("#SB" + i).data("max"))) {
+                                            $("#SB" + i).html((max + 1) + " - " + parseInt($("#SB" + i).data("max")));
+                                            $("#SB" + i).data("max", parseInt($("#SB" + i).data("max")));
+                                            $("#SB" + i).data("min", (max + 1));
+                                            $("#Min" + i).val((max + 1));
+                                            $("#Max" + i).val(parseInt($("#SB" + i).data("max")));
+                                            for (j = (max + 1); j <= parseInt($("#SB" + i).data("max")); j++) {
+                                                $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                            }
+                                        }
+                                        else {
+                                            $("#SB" + i).html((max + 1) + " - " + (max + 1));
+                                            $("#SB" + i).data("max", (max + 1));
+                                            $("#SB" + i).data("min", (max + 1));
+                                            $("#Min" + i).val((max + 1));
+                                            $("#Max" + i).val((max + 1));
+                                            $("#to").val((max + 1));
+                                            for (j = (max + 1); j <= (max + 1); j++) {
+                                                $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                            }
                                         }
                                     }
-                                    else {
-                                        $("#SB" + i).html((max + 1) + " - " + (max + 1));
-                                        $("#SB" + i).data("max", (max + 1));
-                                        $("#SB" + i).data("min", (max + 1));
-                                        $("#Min" + i).val((max + 1));
-                                        $("#Max" + i).val((max + 1));
-                                        $("#to").val((max + 1));
-                                        for (j = (max + 1); j <= (max + 1); j++) {
-                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
-                                        }
-                                    }
-
 
                                 }
 
                                 else if (i == 0) {
-                                    var max = parseInt($("#SB1").data("max"));
-                                    if (max < parseInt($("#SB" + i).data("max"))) {
-                                        $("#SB" + i).html((max + 1) + " - " + parseInt($("#SB" + i).data("max")));
-                                        $("#SB" + i).data("max", parseInt($("#SB" + i).data("max")));
-                                        $("#SB" + i).data("min", (max + 1));
-                                        $("#Min" + i).val((max + 1));
-                                        $("#Max" + i).val(parseInt($("#SB" + i).data("max")));
-                                        for (j = (max + 1); j <= parseInt($("#SB" + i).data("max")); j++) {
-                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                    if ($("#IsActive" + i).is(':checked')) {
+                                        var max = parseInt($("#SB1").data("max"));
+                                        if (max < parseInt($("#SB" + i).data("max"))) {
+                                            $("#SB" + i).html((max + 1) + " - " + parseInt($("#SB" + i).data("max")));
+                                            $("#SB" + i).data("max", parseInt($("#SB" + i).data("max")));
+                                            $("#SB" + i).data("min", (max + 1));
+                                            $("#Min" + i).val((max + 1));
+                                            $("#Max" + i).val(parseInt($("#SB" + i).data("max")));
+                                            for (j = (max + 1); j <= parseInt($("#SB" + i).data("max")); j++) {
+                                                $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                            }
+                                        }
+                                        else {
+                                            $("#SB" + i).html((max + 1) + " - " + (max + 1));
+                                            $("#SB" + i).data("max", (max + 1));
+                                            $("#SB" + i).data("min", (max + 1));
+                                            $("#Min" + i).val((max + 1));
+                                            $("#Max" + i).val((max + 1));
+                                            $("#to").val((max + 1));
+                                            for (j = (max + 1); j <= (max + 1); j++) {
+                                                $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                            }
                                         }
                                     }
-                                    else {
-                                        $("#SB" + i).html((max + 1) + " - " + (max + 1));
-                                        $("#SB" + i).data("max", (max + 1));
-                                        $("#SB" + i).data("min", (max + 1));
-                                        $("#Min" + i).val((max + 1));
-                                        $("#Max" + i).val((max + 1));
-                                        $("#to").val((max + 1));
-                                        for (j = (max + 1); j <= (max + 1); j++) {
-                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
-                                        }
-                                    }
-
 
                                 }
 
@@ -1028,121 +1161,176 @@
                         if (loop == 4) {
                             for (i = loop; i >= 0; i--) {
                                 if (i == 4) {
-                                    $("#SB" + i).html(data.from + " - " + data.to);
-                                    $("#SB" + i).data("min", data.from);
-                                    $("#SB" + i).data("max", data.to);
-                                    $("#Min" + i).val(data.from);
-                                    $("#Max" + i).val(data.to);
-                                    for (j = data.from; j <= data.to; j++) {
-                                        $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                    if ($("#IsActive" + i).is(':checked')) {
+                                        $("#SB" + i).html(data.from + " - " + data.to);
+                                        $("#SB" + i).data("min", data.from);
+                                        $("#SB" + i).data("max", data.to);
+                                        $("#Min" + i).val(data.from);
+                                        $("#Max" + i).val(data.to);
+                                        for (j = data.from; j <= data.to; j++) {
+                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                        }
                                     }
                                 }
 
                                 else if (i == 3) {
                                     // if (data.to < 11) {
-                                    var max = parseInt($("#SB4").data("max"));
-                                    if (max < parseInt($("#SB" + i).data("max"))) {
-                                        $("#SB" + i).html((max + 1) + " - " + parseInt($("#SB" + i).data("max")));
-                                        $("#SB" + i).data("max", parseInt($("#SB" + i).data("max")));
-                                        $("#SB" + i).data("min", (max + 1));
-                                        $("#Min" + i).val((max + 1));
-                                        $("#Max" + i).val(parseInt($("#SB" + i).data("max")));
-                                        for (j = (max + 1); j <= parseInt($("#SB" + i).data("max")); j++) {
-                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                    if ($("#IsActive" + i).is(':checked')) {
+                                        var max = parseInt($("#SB4").data("max"));
+                                        if (max < parseInt($("#SB" + i).data("max"))) {
+                                            $("#SB" + i).html((max + 1) + " - " + parseInt($("#SB" + i).data("max")));
+                                            $("#SB" + i).data("max", parseInt($("#SB" + i).data("max")));
+                                            $("#SB" + i).data("min", (max + 1));
+                                            $("#Min" + i).val((max + 1));
+                                            $("#Max" + i).val(parseInt($("#SB" + i).data("max")));
+                                            for (j = (max + 1); j <= parseInt($("#SB" + i).data("max")); j++) {
+                                                $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                            }
+                                        }
+                                        else {
+                                            $("#SB" + i).html((max + 1) + " - " + (max + 1));
+                                            $("#SB" + i).data("max", (max + 1));
+                                            $("#SB" + i).data("min", (max + 1));
+                                            $("#Min" + i).val((max + 1));
+                                            $("#Max" + i).val((max + 1));
+                                            $("#to").val((max + 1));
+                                            for (j = (max + 1); j <= (max + 1); j++) {
+                                                $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                            }
                                         }
                                     }
-                                    else {
-                                        $("#SB" + i).html((max + 1) + " - " + (max + 1));
-                                        $("#SB" + i).data("max", (max + 1));
-                                        $("#SB" + i).data("min", (max + 1));
-                                        $("#Min" + i).val((max + 1));
-                                        $("#Max" + i).val((max + 1));
-                                        $("#to").val((max + 1));
-                                        for (j = (max + 1); j <= (max + 1); j++) {
-                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
-                                        }
-                                    }
-
                                 }
 
                                 else if (i == 2) {
-                                    var max = parseInt($("#SB3").data("max"));
-                                    if (max < parseInt($("#SB" + i).data("max"))) {
-                                        $("#SB" + i).html((max + 1) + " - " + parseInt($("#SB" + i).data("max")));
-                                        $("#SB" + i).data("max", parseInt($("#SB" + i).data("max")));
-                                        $("#SB" + i).data("min", (max + 1));
-                                        $("#Min" + i).val((max + 1));
-                                        $("#Max" + i).val(parseInt($("#SB" + i).data("max")));
-                                        for (j = (max + 1); j <= parseInt($("#SB" + i).data("max")); j++) {
-                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                    if ($("#IsActive" + i).is(':checked') && $("#IsActive3").is(':checked')) {
+                                        var max = parseInt($("#SB3").data("max"));
+                                        if (max < parseInt($("#SB" + i).data("max"))) {
+                                            $("#SB" + i).html((max + 1) + " - " + parseInt($("#SB" + i).data("max")));
+                                            $("#SB" + i).data("max", parseInt($("#SB" + i).data("max")));
+                                            $("#SB" + i).data("min", (max + 1));
+                                            $("#Min" + i).val((max + 1));
+                                            $("#Max" + i).val(parseInt($("#SB" + i).data("max")));
+                                            for (j = (max + 1); j <= parseInt($("#SB" + i).data("max")); j++) {
+                                                $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                            }
+                                        }
+                                        else {
+                                            $("#SB" + i).html((max + 1) + " - " + (max + 1));
+                                            $("#SB" + i).data("max", (max + 1));
+                                            $("#SB" + i).data("min", (max + 1));
+                                            $("#Min" + i).val((max + 1));
+                                            $("#Max" + i).val((max + 1));
+                                            $("#to").val((max + 1));
+                                            for (j = (max + 1); j <= (max + 1); j++) {
+                                                $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                            }
+                                        }
+
+                                    }
+                                    else if ($("#IsActive" + i).is(':checked')) {
+                                        var max = parseInt($("#SB4").data("max"));
+                                        if (max < parseInt($("#SB" + i).data("max"))) {
+                                            $("#SB" + i).html((max + 1) + " - " + parseInt($("#SB" + i).data("max")));
+                                            $("#SB" + i).data("max", parseInt($("#SB" + i).data("max")));
+                                            $("#SB" + i).data("min", (max + 1));
+                                            $("#Min" + i).val((max + 1));
+                                            $("#Max" + i).val(parseInt($("#SB" + i).data("max")));
+                                            for (j = (max + 1); j <= parseInt($("#SB" + i).data("max")); j++) {
+                                                $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                            }
+                                        }
+                                        else {
+                                            $("#SB" + i).html((max + 1) + " - " + (max + 1));
+                                            $("#SB" + i).data("max", (max + 1));
+                                            $("#SB" + i).data("min", (max + 1));
+                                            $("#Min" + i).val((max + 1));
+                                            $("#Max" + i).val((max + 1));
+                                            $("#to").val((max + 1));
+                                            for (j = (max + 1); j <= (max + 1); j++) {
+                                                $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                            }
                                         }
                                     }
-                                    else {
-                                        $("#SB" + i).html((max + 1) + " - " + (max + 1));
-                                        $("#SB" + i).data("max", (max + 1));
-                                        $("#SB" + i).data("min", (max + 1));
-                                        $("#Min" + i).val((max + 1));
-                                        $("#Max" + i).val((max + 1));
-                                        $("#to").val((max + 1));
-                                        for (j = (max + 1); j <= (max + 1); j++) {
-                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
-                                        }
-                                    }
-
-
                                 }
 
                                 else if (i == 1) {
-                                    var max = parseInt($("#SB2").data("max"));
-                                    if (max < parseInt($("#SB" + i).data("max"))) {
-                                        $("#SB" + i).html((max + 1) + " - " + parseInt($("#SB" + i).data("max")));
-                                        $("#SB" + i).data("max", parseInt($("#SB" + i).data("max")));
-                                        $("#SB" + i).data("min", (max + 1));
-                                        $("#Min" + i).val((max + 1));
-                                        $("#Max" + i).val(parseInt($("#SB" + i).data("max")));
-                                        for (j = (max + 1); j <= parseInt($("#SB" + i).data("max")); j++) {
-                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                    if ($("#IsActive" + i).is(':checked') && $("#IsActive2").is(':checked')) {
+                                        var max = parseInt($("#SB2").data("max"));
+                                        if (max < parseInt($("#SB" + i).data("max"))) {
+                                            $("#SB" + i).html((max + 1) + " - " + parseInt($("#SB" + i).data("max")));
+                                            $("#SB" + i).data("max", parseInt($("#SB" + i).data("max")));
+                                            $("#SB" + i).data("min", (max + 1));
+                                            $("#Min" + i).val((max + 1));
+                                            $("#Max" + i).val(parseInt($("#SB" + i).data("max")));
+                                            for (j = (max + 1); j <= parseInt($("#SB" + i).data("max")); j++) {
+                                                $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                            }
                                         }
-                                    }
-                                    else {
-                                        $("#SB" + i).html((max + 1) + " - " + (max + 1));
-                                        $("#SB" + i).data("max", (max + 1));
-                                        $("#SB" + i).data("min", (max + 1));
-                                        $("#Min" + i).val((max + 1));
-                                        $("#Max" + i).val((max + 1));
-                                        $("#to").val((max + 1));
-                                        for (j = (max + 1); j <= (max + 1); j++) {
-                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                        else {
+                                            $("#SB" + i).html((max + 1) + " - " + (max + 1));
+                                            $("#SB" + i).data("max", (max + 1));
+                                            $("#SB" + i).data("min", (max + 1));
+                                            $("#Min" + i).val((max + 1));
+                                            $("#Max" + i).val((max + 1));
+                                            $("#to").val((max + 1));
+                                            for (j = (max + 1); j <= (max + 1); j++) {
+                                                $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                            }
                                         }
-                                    }
 
+                                    }
+                                    else if ($("#IsActive" + i).is(':checked')) {
+                                        var max = parseInt($("#SB4").data("max"));
+                                        if (max < parseInt($("#SB" + i).data("max"))) {
+                                            $("#SB" + i).html((max + 1) + " - " + parseInt($("#SB" + i).data("max")));
+                                            $("#SB" + i).data("max", parseInt($("#SB" + i).data("max")));
+                                            $("#SB" + i).data("min", (max + 1));
+                                            $("#Min" + i).val((max + 1));
+                                            $("#Max" + i).val(parseInt($("#SB" + i).data("max")));
+                                            for (j = (max + 1); j <= parseInt($("#SB" + i).data("max")); j++) {
+                                                $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                            }
+                                        }
+                                        else {
+                                            $("#SB" + i).html((max + 1) + " - " + (max + 1));
+                                            $("#SB" + i).data("max", (max + 1));
+                                            $("#SB" + i).data("min", (max + 1));
+                                            $("#Min" + i).val((max + 1));
+                                            $("#Max" + i).val((max + 1));
+                                            $("#to").val((max + 1));
+                                            for (j = (max + 1); j <= (max + 1); j++) {
+                                                $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                            }
+                                        }
+                                    }
 
                                 }
 
                                 else if (i == 0) {
-                                    var max = parseInt($("#SB1").data("max"));
-                                    if (max < parseInt($("#SB" + i).data("max"))) {
-                                        $("#SB" + i).html((max + 1) + " - " + parseInt($("#SB" + i).data("max")));
-                                        $("#SB" + i).data("max", parseInt($("#SB" + i).data("max")));
-                                        $("#SB" + i).data("min", (max + 1));
-                                        $("#Min" + i).val((max + 1));
-                                        $("#Max" + i).val(parseInt($("#SB" + i).data("max")));
-                                        for (j = (max + 1); j <= parseInt($("#SB" + i).data("max")); j++) {
-                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                    if ($("#IsActive" + i).is(':checked')) {
+                                        var max = parseInt($("#SB1").data("max"));
+                                        if (max < parseInt($("#SB" + i).data("max"))) {
+                                            $("#SB" + i).html((max + 1) + " - " + parseInt($("#SB" + i).data("max")));
+                                            $("#SB" + i).data("max", parseInt($("#SB" + i).data("max")));
+                                            $("#SB" + i).data("min", (max + 1));
+                                            $("#Min" + i).val((max + 1));
+                                            $("#Max" + i).val(parseInt($("#SB" + i).data("max")));
+                                            for (j = (max + 1); j <= parseInt($("#SB" + i).data("max")); j++) {
+                                                $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                            }
+                                        }
+                                        else {
+                                            $("#SB" + i).html((max + 1) + " - " + (max + 1));
+                                            $("#SB" + i).data("max", (max + 1));
+                                            $("#SB" + i).data("min", (max + 1));
+                                            $("#Min" + i).val((max + 1));
+                                            $("#Max" + i).val((max + 1));
+                                            $("#to").val((max + 1));
+                                            for (j = (max + 1); j <= (max + 1); j++) {
+                                                $("#M" + j).css('background-color', $("#SB" + i).data("color"));
+                                            }
                                         }
                                     }
-                                    else {
-                                        $("#SB" + i).html((max + 1) + " - " + (max + 1));
-                                        $("#SB" + i).data("max", (max + 1));
-                                        $("#SB" + i).data("min", (max + 1));
-                                        $("#Min" + i).val((max + 1));
-                                        $("#Max" + i).val((max + 1));
-                                        $("#to").val((max + 1));
-                                        for (j = (max + 1); j <= (max + 1); j++) {
-                                            $("#M" + j).css('background-color', $("#SB" + i).data("color"));
-                                        }
-                                    }
-
 
                                 }
 

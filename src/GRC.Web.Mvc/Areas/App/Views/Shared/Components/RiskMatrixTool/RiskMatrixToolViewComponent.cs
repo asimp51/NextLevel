@@ -89,7 +89,7 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskMatrixTool
 
 
             }
-            else if (IsReset || id != null)
+            else if (IsReset && id != null)
             {
                 LegendKeyList = ObjectMapper.Map<List<LegendKeyDto>>(from lk in await _legendKeyRepository.GetAllListAsync()
                                                                      where lk.RiskMatrixId == id
@@ -156,7 +156,34 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskMatrixTool
 
                 //}
             }
-             
+             else if(IsReset)
+            {
+                LegendKeyList = new List<LegendKeyDto>(){
+                   new LegendKeyDto(){Id=0, Name="Low", Description="",Color="#07deed",IsActive=true,Min=1,Max=4},
+                   new LegendKeyDto(){Id=0, Name="Moderate", Description="",Color="#51e203",IsActive=true,Min=5,Max=11},
+                   new LegendKeyDto(){Id=0, Name="Significant", Description="",Color="#f7ef08",IsActive=true,Min=12,Max=15},
+                   new LegendKeyDto(){Id=0, Name="High", Description="",Color="#f6b709",IsActive=true,Min=16,Max=19},
+                   new LegendKeyDto(){Id=0, Name="Extreme", Description="",Color="#f10909",IsActive=true,Min=20,Max=25},
+
+                    };
+                LikelihoodList = new List<LikelihoodDto>(){
+                   new LikelihoodDto(){Id=0, Name="Almost certain", Description="Very likely to happen(Over 75%)"},
+                   new LikelihoodDto(){Id=0, Name="Likely", Description="Will probably occur (51-75%)"},
+                   new LikelihoodDto(){Id=0, Name="Possible", Description="May occur at some time (26-50%)"},
+                   new LikelihoodDto(){Id=0, Name="Unlikely", Description="Could occur(5-25%)"},
+                   new LikelihoodDto(){Id=0, Name="Rare", Description="Unlikely to occur(less than 5%)"},
+
+                };
+
+                ConsequencesList = new List<ConsequenceDto>(){
+                   new ConsequenceDto(){Id=0, Name="Minor", Description="First Aid Injury (FAI). Minimal impact on health & safety which can be resolved by daily procedures & pre-start"},
+                   new ConsequenceDto(){Id=0, Name="Serious", Description="Medical Treated Injury (MTI).Treatment requiredby physician or medical personnel(not a First-Aider)"},
+                   new ConsequenceDto(){Id=0, Name="Severe", Description="Lost Time Injury (LTI).Injury sustainedto employee who is unable to work following day or perform usual duties"},
+                   new ConsequenceDto(){Id=0, Name="Major", Description="Single fatality or hospitalization. Permanent disability or long term illness/injury"},
+                   new ConsequenceDto(){Id=0, Name="Catastrophic", Description="Multiple fatalities or permanent debilitating injuries"},
+
+                };
+            }
 
             else
             {
