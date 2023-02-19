@@ -71,8 +71,9 @@
     <text name="Predecessors">Predecessors</text>
     <text name="Assignee">Assignee</text>
     <text name="Share">Share</text>
+    <text name="ShareWith">Share with</text>
 
-    <text name="AddAssignee">Assign To</text>
+    <text name="AddAssignee">Assign To (Primary Responsibility)</text>
 
     
 
@@ -1032,7 +1033,7 @@
     <text name="Rejected">Rejected</text>
     <text name="Pending">Pending</text>
     <text name="Restore">Restore</text>
-    <text name="AutoInherit">Auto (Inherit)</text>
+    <text name="AutoInherit">Auto (Infinite)</text>
     <text name="Inactive">Inactive</text>
     <text name="AskZaki"> Ask 'Zaki'</text>
 
@@ -3245,6 +3246,8 @@
     <text name="Service">Service</text>
     <text name="Action">Action</text>
     <text name="Duration">Duration</text>
+    <text name="DurationW">Duration (Working days)</text>
+
     <text name="IpAddress">IP address</text>
     <text name="Client">Client</text>
     <text name="Browser">Browser</text>
@@ -3739,6 +3742,7 @@
     <text name="SelectAttendees">Select attendees</text>
     <text name="FurtherDataNotExist">Further data not exist</text>
     <text name="MovatoRecyclebin">Move to recycle bin</text>
+    <text name="SharedWith">Shared with</text>
 
     <text name="Reminders">Reminders</text>
     <text name="SharedTo">Shared to</text>
@@ -4302,6 +4306,7 @@
         <text name="Improvement">Improvement</text>
 
     <text name="DocumentedInformation">Document Management</text>
+
     <text name="Manuals">Manuals</text>
     <text name="DraftDocuments">Draft Documents</text>
     <text name="MasterDocumentsList">Master Documents List</text>

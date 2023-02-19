@@ -269,13 +269,18 @@
                 var id = this.value;
                 if (id == 1 || id == 2) {
                     $("#isFinding").show();
+                    var messageLength = CKEDITOR.instances.description.getData().replace(/<[^>]*>/gi, '').length;
+                    if (!messageLength) {
+                        CKEDITOR.instances['description'].setData($("input[name='findingId']:checked").data("label"));
 
+                    }
                 }
                 else {
 
                     $("#isFinding").hide();
+                    CKEDITOR.instances['description'].setData($("input[name='findingId']:checked").data("label"));
+
                 }
-                CKEDITOR.instances['description'].setData($("input[name='findingId']:checked").data("label"));
 
                 save(id);
             });

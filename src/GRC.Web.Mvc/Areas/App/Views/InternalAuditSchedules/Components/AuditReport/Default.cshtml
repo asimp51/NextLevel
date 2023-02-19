@@ -486,7 +486,7 @@
                                         <div class="box-checkbox">
                                             <div class="checkbox-check">
                                                 <label class="boxcheck">
-                                                    <input type="radio" name="procedure" value="1">
+                                                    <input type="radio" name="procedure" @Html.Raw(AuditDetail.InternalAuditSchedule.Procedure == 1 ? "checked=\"checked\"" : "") value="1">
                                                     <span class="checkmark01"></span>
                                                 </label>
                                             </div>
@@ -499,7 +499,7 @@
                                         <div class="box-checkbox">
                                             <div class="checkbox-check">
                                                 <label class="boxcheck">
-                                                    <input type="radio" name="procedure" value="2">
+                                                    <input type="radio" name="procedure" @Html.Raw(AuditDetail.InternalAuditSchedule.Procedure == 2 ? "checked=\"checked\"" : "") value="2">
                                                     <span class="checkmark01"></span>
                                                 </label>
                                             </div>
@@ -512,7 +512,7 @@
                                         <div class="box-checkbox">
                                             <div class="checkbox-check">
                                                 <label class="boxcheck">
-                                                    <input type="radio" name="procedure" value="3">
+                                                    <input type="radio" name="procedure" @Html.Raw(AuditDetail.InternalAuditSchedule.Procedure == 3 ? "checked=\"checked\"" : "") value="3">
                                                     <span class="checkmark01"></span>
                                                 </label>
                                             </div>
@@ -525,7 +525,7 @@
                                         <div class="box-checkbox">
                                             <div class="checkbox-check">
                                                 <label class="boxcheck">
-                                                    <input type="radio" name="procedure" value="4">
+                                                    <input type="radio" name="procedure" @Html.Raw(AuditDetail.InternalAuditSchedule.Procedure == 4 ? "checked=\"checked\"" : "") value="4">
                                                     <span class="checkmark01"></span>
                                                 </label>
                                             </div>
@@ -538,7 +538,7 @@
                                         <div class="box-checkbox">
                                             <div class="checkbox-check">
                                                 <label class="boxcheck">
-                                                    <input type="radio" name="procedure" value="5">
+                                                    <input type="radio" name="procedure" @Html.Raw(AuditDetail.InternalAuditSchedule.Procedure == 5 ? "checked=\"checked\"" : "") value="5">
                                                     <span class="checkmark01"></span>
                                                 </label>
                                             </div>
@@ -556,7 +556,7 @@
                                         <div class="box-checkbox">
                                             <div class="checkbox-check">
                                                 <label class="boxcheck">
-                                                    <input type="radio" name="control" value="1">
+                                                    <input type="radio" name="control" @Html.Raw(AuditDetail.InternalAuditSchedule.Control == 1 ? "checked=\"checked\"" : "") value="1">
                                                     <span class="checkmark01"></span>
                                                 </label>
                                             </div>
@@ -569,7 +569,7 @@
                                         <div class="box-checkbox">
                                             <div class="checkbox-check">
                                                 <label class="boxcheck">
-                                                    <input type="radio" name="control" value="2">
+                                                    <input type="radio" name="control" @Html.Raw(AuditDetail.InternalAuditSchedule.Control == 2 ? "checked=\"checked\"" : "") value="2">
                                                     <span class="checkmark01"></span>
                                                 </label>
                                             </div>
@@ -582,7 +582,7 @@
                                         <div class="box-checkbox">
                                             <div class="checkbox-check">
                                                 <label class="boxcheck">
-                                                    <input type="radio" name="control" value="3">
+                                                    <input type="radio" name="control" @Html.Raw(AuditDetail.InternalAuditSchedule.Control == 3 ? "checked=\"checked\"" : "") value="3">
                                                     <span class="checkmark01"></span>
                                                 </label>
                                             </div>
@@ -595,7 +595,7 @@
                                         <div class="box-checkbox">
                                             <div class="checkbox-check">
                                                 <label class="boxcheck">
-                                                    <input type="radio" name="control" value="4">
+                                                    <input type="radio" name="control" @Html.Raw(AuditDetail.InternalAuditSchedule.Control == 4 ? "checked=\"checked\"" : "") value="4">
                                                     <span class="checkmark01"></span>
                                                 </label>
                                             </div>
@@ -608,7 +608,7 @@
                                         <div class="box-checkbox">
                                             <div class="checkbox-check">
                                                 <label class="boxcheck">
-                                                    <input type="radio" name="control" value="5">
+                                                    <input type="radio" name="control" @Html.Raw(AuditDetail.InternalAuditSchedule.Control == 5 ? "checked=\"checked\"" : "") value="5">
                                                     <span class="checkmark01"></span>
                                                 </label>
                                             </div>
@@ -620,14 +620,14 @@
                                 </tr>
                                 <tr>
                                     <td width="144">
-                                     <p><strong>Metrics/ Performance Indicators</strong></p>
-                                           
+                                        <p><strong>Metrics/ Performance Indicators</strong></p>
+
                                     </td>
                                     <td width="139">
                                         <div class="box-checkbox">
                                             <div class="checkbox-check">
                                                 <label class="boxcheck">
-                                                    <input type="radio" name="metrics" value="1">
+                                                    <input type="radio" name="metrics" @Html.Raw(AuditDetail.InternalAuditSchedule.Metrics == 1 ? "checked=\"checked\"" : "") value="1">
                                                     <span class="checkmark01"></span>
                                                 </label>
                                             </div>
@@ -640,7 +640,7 @@
                                         <div class="box-checkbox">
                                             <div class="checkbox-check">
                                                 <label class="boxcheck">
-                                                    <input type="radio" name="metrics" value="2">
+                                                    <input type="radio" name="metrics" @Html.Raw(AuditDetail.InternalAuditSchedule.Metrics == 2 ? "checked=\"checked\"" : "") value="2">
                                                     <span class="checkmark01"></span>
                                                 </label>
                                             </div>
@@ -653,7 +653,7 @@
                                         <div class="box-checkbox">
                                             <div class="checkbox-check">
                                                 <label class="boxcheck">
-                                                    <input type="radio" name="metrics" value="3">
+                                                    <input type="radio" name="metrics" @Html.Raw(AuditDetail.InternalAuditSchedule.Metrics == 3 ? "checked=\"checked\"" : "") value="3">
                                                     <span class="checkmark01"></span>
                                                 </label>
                                             </div>
@@ -666,7 +666,7 @@
                                         <div class="box-checkbox">
                                             <div class="checkbox-check">
                                                 <label class="boxcheck">
-                                                    <input type="radio" name="metrics" value="4">
+                                                    <input type="radio" name="metrics" @Html.Raw(AuditDetail.InternalAuditSchedule.Metrics == 4 ? "checked=\"checked\"" : "") value="4">
                                                     <span class="checkmark01"></span>
                                                 </label>
                                             </div>
@@ -679,7 +679,7 @@
                                         <div class="box-checkbox">
                                             <div class="checkbox-check">
                                                 <label class="boxcheck">
-                                                    <input type="radio" name="metrics" value="5">
+                                                    <input type="radio" name="metrics" @Html.Raw(AuditDetail.InternalAuditSchedule.Metrics == 5 ? "checked=\"checked\"" : "") value="5">
                                                     <span class="checkmark01"></span>
                                                 </label>
                                             </div>
@@ -691,14 +691,14 @@
                                 </tr>
                                 <tr>
                                     <td width="144">
-                                      <p><strong>Improvement Mechanism</strong></p>
-                                            
+                                        <p><strong>Improvement Mechanism</strong></p>
+
                                     </td>
                                     <td width="139">
                                         <div class="box-checkbox">
                                             <div class="checkbox-check">
                                                 <label class="boxcheck">
-                                                    <input type="radio" name="improvement" value="1">
+                                                    <input type="radio" name="improvement" @Html.Raw(AuditDetail.InternalAuditSchedule.Improvement == 1 ? "checked=\"checked\"" : "") value="1">
                                                     <span class="checkmark01"></span>
                                                 </label>
                                             </div>
@@ -711,7 +711,7 @@
                                         <div class="box-checkbox">
                                             <div class="checkbox-check">
                                                 <label class="boxcheck">
-                                                    <input type="radio" name="improvement" value="2">
+                                                    <input type="radio" name="improvement" @Html.Raw(AuditDetail.InternalAuditSchedule.Improvement == 2 ? "checked=\"checked\"" : "") value="2">
                                                     <span class="checkmark01"></span>
                                                 </label>
                                             </div>
@@ -724,7 +724,7 @@
                                         <div class="box-checkbox">
                                             <div class="checkbox-check">
                                                 <label class="boxcheck">
-                                                    <input type="radio" name="improvement" value="3">
+                                                    <input type="radio" name="improvement" @Html.Raw(AuditDetail.InternalAuditSchedule.Improvement == 3 ? "checked=\"checked\"" : "") value="3">
                                                     <span class="checkmark01"></span>
                                                 </label>
                                             </div>
@@ -737,7 +737,7 @@
                                         <div class="box-checkbox">
                                             <div class="checkbox-check">
                                                 <label class="boxcheck">
-                                                    <input type="radio" name="improvement" value="4">
+                                                    <input type="radio" name="improvement" @Html.Raw(AuditDetail.InternalAuditSchedule.Improvement == 4 ? "checked=\"checked\"" : "") value="4">
                                                     <span class="checkmark01"></span>
                                                 </label>
                                             </div>
@@ -750,7 +750,7 @@
                                         <div class="box-checkbox">
                                             <div class="checkbox-check">
                                                 <label class="boxcheck">
-                                                    <input type="radio" name="improvement" value="5">
+                                                    <input type="radio" name="improvement" @Html.Raw(AuditDetail.InternalAuditSchedule.Improvement == 5 ? "checked=\"checked\"" : "") value="5">
                                                     <span class="checkmark01"></span>
                                                 </label>
                                             </div>
@@ -762,6 +762,7 @@
                                 </tr>
                             </tbody>
                         </table>
+
                     </div>
 
 

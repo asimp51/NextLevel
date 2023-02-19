@@ -24,7 +24,7 @@
         </div>
     </div>
 
-    <div class="card mb-g  mt-5">
+    <div class="card mb-g  mt-5" @(ViewBag.Selected.Count == 0 ? "style=display:none" :"style=display:block")>
         <div class="row row-grid no-gutters">
             <div class="col-12">
                 <div class="p-3">

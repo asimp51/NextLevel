@@ -13269,6 +13269,9 @@ namespace GRC.Migrations
                     b.Property<int?>("AccessType")
                         .HasColumnType("int");
 
+                    b.Property<long?>("AssignedTo")
+                        .HasColumnType("bigint");
+
                     b.Property<string>("Code")
                         .IsRequired()
                         .HasColumnType("nvarchar(95)")
@@ -13350,6 +13353,8 @@ namespace GRC.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("AssignedTo");
 
                     b.HasIndex("ParentId");
 
@@ -15212,6 +15217,10 @@ namespace GRC.Migrations
 
             modelBuilder.Entity("GRC.WorkManagement.Project", b =>
                 {
+                    b.HasOne("GRC.Authorization.Users.User", "AssignedToFk")
+                        .WithMany()
+                        .HasForeignKey("AssignedTo");
+
                     b.HasOne("GRC.WorkManagement.Project", "Parent")
                         .WithMany("Children")
                         .HasForeignKey("ParentId");

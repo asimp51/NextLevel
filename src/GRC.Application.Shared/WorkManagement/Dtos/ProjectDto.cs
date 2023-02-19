@@ -25,6 +25,7 @@ namespace GRC.WorkManagement.Dtos
 
 		public  int? Status { get; set; }
 		public string PriorityName { get; set; }
+		public string Hierarchy { get; set; }
 
 		public string StatusName { get; set; }
 		public  bool IsCompleted { get; set; }

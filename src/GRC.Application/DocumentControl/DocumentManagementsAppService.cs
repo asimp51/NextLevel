@@ -142,12 +142,13 @@ namespace GRC.DocumentControl
                                           DocumentManagement = new DocumentManagementDto
                                           {
                                               CreatorUserId = o.CreatorUserId,
-
+                                              CreationTime=o.CreationTime,
                                               DocumentName = o.DocumentName,
                                               DocumentCategoryId = o.DocumentCategoryId,
                                               DocumentTypeId = o.DocumentTypeId,
                                               DocumentVersion = o.Version,
                                               DocumentCode = o.DocumentCode,
+                                              DocumentNo=o.DocumentNo,
                                               Id = o.Id,
                                               IsApproved = o.IsApproved,
                                               EffectiveDate = o.DueDate
@@ -234,12 +235,14 @@ namespace GRC.DocumentControl
                                           DocumentManagement = new DocumentManagementDto
                                           {
                                               CreatorUserId = o.CreatorUserId,
-
+                                              CreationTime=o.CreationTime,
                                               DocumentName = o.DocumentName,
                                               DocumentCategoryId = o.DocumentCategoryId,
                                               DocumentTypeId = o.DocumentTypeId,
                                               DocumentVersion = o.Version,
                                               DocumentCode = o.DocumentCode,
+                                              DocumentNo = o.DocumentNo,
+
                                               Id = o.Id,
                                               IsApproved = o.IsApproved,
                                               EffectiveDate = o.DueDate

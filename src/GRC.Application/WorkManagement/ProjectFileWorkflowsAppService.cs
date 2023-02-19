@@ -218,6 +218,11 @@ namespace GRC.WorkManagement
 				{
 					projectFile.ResolutionStatus = 2;
 					projectFile.IsApproved = true;
+					if(projectFile.MoveAfterId!=null)
+                    {
+						projectFile.ProjectId = projectFile.MoveAfterId;
+
+					}
 					await _lookup_projectFileRepository.UpdateAsync(projectFile);
 					await CurrentUnitOfWork.SaveChangesAsync();
 				}

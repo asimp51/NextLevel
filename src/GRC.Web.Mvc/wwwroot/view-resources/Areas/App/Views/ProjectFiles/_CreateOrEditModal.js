@@ -169,7 +169,8 @@
 
         });
         $(document).on('change', 'input:radio[name="moveAfterradioId"]', function (e) {
-            $("#ProjectFile_MoveAfterId").val(this.value)
+            debugger;
+            $("#MoveAfterId").val(this.value)
             $("#MoveAfterName").val(this.id)
 
             _transferFileModal.close();
@@ -183,8 +184,8 @@
         });
         $(document).on("click", '#ClearProjectNameButton', function () {
             debugger;
-            $("#ProjectFile_MoveAfterId").val();
-            $("#MoveAfterName").val();
+            $("#MoveAfterId").val("");
+            $("#MoveAfterName").val("");
         });
         
 

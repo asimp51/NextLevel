@@ -54,7 +54,28 @@ namespace GRC.WorkManagement.Dtos
 		public virtual int? RecordId { get; set; }
 		public virtual List<ProjectFileWorkflowDto> ProjectFileWorkflows { get; set; }
 		public virtual List<ProjectFileDto> ProjectFiles { get; set; }
-		
+
+		public virtual string Purpose { get; set; }
+		public virtual string Scope { get; set; }
+		public virtual string Statement { get; set; }
+
+		public virtual string ProcessOwner { get; set; }
+		public int? Progress { get; set; }
+		public virtual long? OrganizationUnitId { get; set; }
+		public virtual DateTime? ApprovalDate { get; set; }
+		public virtual DateTime? NextReviewDate { get; set; }
+		public virtual int? DisposalMethodId { get; set; }
+
+		public virtual int DocumentTemplateType { get; set; }
+
+		public virtual string DocumentCode { get; set; }
+
+		public virtual int? DocumentTypeId { get; set; }
+
+		public virtual string Version { get; set; }
+
+
+		public virtual int? DocumentCategoryId { get; set; }
 
 	}
 }

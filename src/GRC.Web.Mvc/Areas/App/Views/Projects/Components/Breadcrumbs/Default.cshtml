@@ -1,0 +1,13 @@
+﻿
+
+    @*<li class="breadcrumb-item"><a href="javascript:void(0);">Space</a></li>*@
+    @if (ViewBag.list != null)
+    {
+        foreach (var itm in ViewBag.list)
+        {
+            <li class="breadcrumb-item">@itm</li>
+
+        }
+    }
+    @*<li class="breadcrumb-item">Tables</li>
+    <li class="breadcrumb-item active">Basic Tables</li>*@

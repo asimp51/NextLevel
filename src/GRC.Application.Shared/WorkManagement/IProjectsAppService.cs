@@ -18,8 +18,9 @@ namespace GRC.WorkManagement
     {
         Task<PagedResultDto<GetProjectForViewDto>> GetAll(GetAllProjectsInput input);
         Task<PagedResultDto<GetProjectForViewDto>> GetAllShared(GetAllProjectsInput input);
+        Task<List<ProjectDto>> GetBreadcrumb(int id);
         Task<object> GetProjectTreeForView(int? id);
-
+        Task<List<DocumentManagementUserLookupTableDto>> GetSharedWith(int? Id);
         Task<ListResultDto<ProjectDto>> GetProjects(EntityDto input);
         Task<ProjectDto> MoveProject(MoveProjectInput input);
         Task<List<TaskStatusDto>> GetStatus(int? id);

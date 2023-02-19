@@ -21,6 +21,7 @@ using Microsoft.AspNetCore.Http;
 using System.IO.Compression;
 using System.Text;
 using GRC.LookUps.Dtos;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -30,11 +31,13 @@ namespace GRC.Web.Areas.App.Controllers
     {
         private readonly IProjectsAppService _projectsAppService;
         private readonly IRepository<ProjectFile> _projectFileRepository;
+        private readonly IRepository<ProjectAssignee> _projectAssigneeRepository;
 
-        public ProjectsController(IRepository<ProjectFile> projectFileRepository,IProjectsAppService projectsAppService)
+        public ProjectsController(IRepository<ProjectAssignee> projectAssigneeRepository,IRepository<ProjectFile> projectFileRepository,IProjectsAppService projectsAppService)
         {
             _projectsAppService = projectsAppService;
             _projectFileRepository = projectFileRepository;
+            _projectAssigneeRepository = projectAssigneeRepository;
         }
 
         public ActionResult Index()
@@ -175,11 +178,12 @@ namespace GRC.Web.Areas.App.Controllers
 		{
 			var getProjectForViewDto = await _projectsAppService.GetProjectChilds(id, action);
 			ViewBag.action = action;
-			//var model = new ProjectViewModel()
-			//{
-			//	Projects = getProjectForViewDto.Projects
-			//};
-			return PartialView("_SpaceTableView", getProjectForViewDto);
+        //  var br= await _projectsAppService.GetBreadcrumb(id);
+            //var model = new ProjectViewModel()
+            //{
+            //	Projects = getProjectForViewDto.Projects
+            //};
+            return PartialView("_SpaceTableView", getProjectForViewDto);
 		}
 
         public async Task<PartialViewResult> GanttView(int id, int type)
@@ -281,6 +285,14 @@ namespace GRC.Web.Areas.App.Controllers
 
             return ViewComponent("ProjectStats", new { Id = id });
         }
+
+        [HttpPost]
+        public async Task<ViewComponentResult> Breadcrumbs(int Id)
+        {
+
+            return ViewComponent("Breadcrumbs", new { Id = Id });
+        }
+
         [HttpPost]
         public async Task<ActionResult> AddFile(IFormCollection form)
         {
@@ -334,6 +346,79 @@ namespace GRC.Web.Areas.App.Controllers
             
             return Json(true);
         }
+
+        public async Task<PartialViewResult> SharedWith(int? id)
+        {
+            ViewBag.UserList = await _projectsAppService.UserListWithDepartment(id, 4);
+            ViewBag.Selected = await _projectsAppService.GetSharedWith(id);//ParentId==null ? : await _projectsAppService.GetSelectedUser(ParentId),
+           
+
+          
+            ViewBag.val = null;
+            ViewBag.Id = id;
+
+            //if (ViewBag.Selected.Count == 0)
+            //{
+                
+                ViewBag.MemberedReviewer = (from o in _projectAssigneeRepository.GetAllList()
+                                            where o.ProjectId == id
+                                            select o.UserId).ToList();
+                if (ViewBag.MemberedReviewer.Count != 0)
+                {
+                    ViewBag.val =  ViewBag.MemberedReviewer;
+                }
+          //  }
+         
+            if (ViewBag.val == null)
+            {
+                ViewBag.Users = new MultiSelectList(ViewBag.UserList, "Id", "FullName","Department");
+            }
+            else
+            {
+                ViewBag.Users = new MultiSelectList(ViewBag.UserList, "Id", "FullName", ViewBag.val, "Department");
+
+            }
+
+            return PartialView("_SharedWith");
+
+        }
+
+        public async Task<PartialViewResult> SharedWithPanel(int? id,long?[] UserIds)
+        {
+            ViewBag.UserList = await _projectsAppService.UserListWithDepartment(id, 4);
+            ViewBag.Selected = UserIds;//await _projectsAppService.GetSharedWith(id);//ParentId==null ? : await _projectsAppService.GetSelectedUser(ParentId),
+
+
+
+            //ViewBag.val = null;
+            //ViewBag.Id = id;
+
+            //if (ViewBag.Selected.Count == 0)
+            //{
+
+            //    ViewBag.MemberedReviewer = (from o in _projectAssigneeRepository.GetAllList()
+            //                                where o.ProjectId == id
+            //                                select o.UserId).ToList();
+            //    if (ViewBag.MemberedReviewer.Count != 0)
+            //    {
+            //        ViewBag.val = new[] { string.Join(",", ViewBag.MemberedReviewer) };
+            //    }
+            //}
+
+            //if (ViewBag.val == null)
+            //{
+                //ViewBag.Users = new MultiSelectList(ViewBag.UserList, "Id", "FullName", "Department");
+            //}
+            //else
+            //{
+            //    ViewBag.Users = new MultiSelectList(ViewBag.UserList, "Id", "FullName", "Department", ViewBag.val[0]);
+
+            //}
+
+            return PartialView("_SharedWithPanel");
+
+        }
+
 
         [HttpPost]
         public async Task<ActionResult> AddSingleFile(IFormCollection form)

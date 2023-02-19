@@ -121,19 +121,20 @@
 
         });
         abp.event.on('app.ReloadProjectFileApproverModel', function (data) {
+            debugger;
             $.ajax({
                 method: 'POST',
                 url: abp.appPath + "App/ProjectFiles/RestoreProjectFile",
                 datatype: 'html',
                 async: true,
-                data: { id: data.id },
+                data: { id: data.Id },
                 success: function (response) {
                     $("#ProjectFileInformationsTab").html("")
                     $("#ProjectFileInformationsTab").html(response)
-                    $("#ProjectFiles_Tags").select2({
-                        tags: true,
-                        tokenSeparators: [',', ' ']
-                    });
+                    //$("#ProjectFiles_Tags").select2({
+                    //    tags: true,
+                    //    tokenSeparators: [',', ' ']
+                    //});
                     $('.date-picker').datetimepicker({
                         locale: abp.localization.currentLanguage.name,
                         format: 'L'
@@ -147,7 +148,7 @@
 
 
             var xhr = new XMLHttpRequest();
-            xhr.open("GET", "ProjectFiles/DownloadFile/?id=" + this.id, true);
+            xhr.open("GET", abp.appPath + "App/ProjectFiles/DownloadFile/?id=" + this.id, true);
             xhr.responseType = "blob";
             xhr.onload = function (e) {
                 if (this.status == 200) {
@@ -378,7 +379,7 @@
                 //},
                 {
                     //   width: 120,
-                    targets: 6,
+                    targets: 7,
                     data: null,
                     orderable: false,
                     autoWidth: false,
@@ -516,7 +517,14 @@
                         $container.append(userName2);
                         return $container[0].outerHTML;
                     }
-                }
+                },
+                {
+                    targets: 6,
+                    data: "documentManagement.creationTime",
+                    render: function (creationTime) {
+                        return moment(creationTime).format('L LT');
+                    }
+                },
             ]
         });
         var dataTable1 = _$documentManagementsTable1.DataTable({
@@ -710,6 +718,35 @@
                             //    }
                             //},
                             {
+                                text: app.localize('View'),
+                                visible: function (full) {
+                                    debugger;
+                                    //var rev = full.record.documentReviewersName.split(',');
+                                    //const toNumbers = rev.map((i) => Number(i));
+
+                                    //if ((($.inArray(abp.session.userId, toNumbers) != -1) || full.record.documentManagement.author == abp.session.userId) && full.record.documentManagement.creatorUserId != abp.session.userId) {
+                                    //    return true
+                                    //}
+                                    if (full.record.documentManagement.creatorUserId == abp.session.userId) {
+                                        return true
+                                    }
+                                    else {
+                                        return false;
+                                    }
+
+                                },
+
+                                action: function (data) {
+                                    {
+                                        debugger;
+                                        _viewProjectFileModal.open({ id: data.record.documentManagement.id, isDoc: true });
+
+
+                                    }
+                                },
+                            },
+
+                            {
                                 text: app.localize('History'),
                                 visible: function () {
                                     return entityHistoryIsEnabled();
@@ -745,8 +782,8 @@
                 },
                 {
                     targets: 2,
-                    data: "documentManagement.documentCode",
-                    name: "documentCode"
+                    data: "documentManagement.documentNo",
+                    name: "documentNo"
                 },
 
 

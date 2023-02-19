@@ -214,7 +214,65 @@ var _taskStatusesService = abp.services.app.taskStatuses;
             );
         });
 
+        $(document).on("click", ".delete", function (event) {
+            event.stopImmediatePropagation();
+            var Id = this.id;
+            abp.message.confirm(
+                '',
+                app.localize('AreYouSure'),
+                function (isConfirmed) {
+                    if (isConfirmed) {
+                        debugger;
 
+                        _projectsService.delete({
+                            id: Id
+                        }).done(function () {
+                            abp.notify.success(app.localize('SuccessfullyDeleted'));
+                            $.ajax({
+                                type: "POST",
+                                url: abp.appPath + 'App/Projects/SpaceTableView',
+                                dataType: "html",
+                                data: { id: $("#Pid").val(), action: 2 },
+                                async: true,
+                                success: function (data) {
+
+                                    $("#spaceList").html("");
+                                    $("#spaceList").html(data);
+                                    new PerfectScrollbar('#spaceList');
+
+                                    $("#type").select2({
+                                        templateResult: formatState2,
+                                        templateSelection: formatState2,
+                                        dropdownAutoWidth: true,
+                                        width: 'auto'
+                                    });
+
+
+                                    $('#nestable').nestable({
+                                        onDragStart: function (l, e) {
+                                            debugger
+                                            // l is the main container
+                                            // e is the element that was moved
+                                            return false;
+                                        },
+                                        callback: function (l, e) {
+                                            // l is the main container
+                                            // e is the element that was moved
+                                        },
+                                    });
+                                },
+                                error: function (data) {
+                                    _modalManager.setBusy(false);
+
+                                },
+                            });
+
+                        });
+                    }
+                }
+            );
+
+        });
 
         $(document).on("click", ".detail", function (event) {
             event.stopImmediatePropagation()
@@ -879,7 +937,21 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                                 });
                             });
 
+                            $.ajax({
+                                url: abp.appPath + "App/Projects/Breadcrumbs",
+                                type: 'POST',
+                                datatype: 'html',
+                                data: { Id: $("#Pid").val() },
+                                success: function (data) {
+                                    abp.ui.clearBusy();
 
+                                    $(".page-breadcrumb").html("");
+                                    $(".page-breadcrumb").html(data);
+
+
+                                }
+
+                            });
 
                         },
                         error: function (data) {
@@ -1745,6 +1817,21 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                                         //},
                                     });
 
+                                    $.ajax({
+                                        url: abp.appPath + "App/Projects/Breadcrumbs",
+                                        type: 'POST',
+                                        datatype: 'html',
+                                        data: { Id: $("#Pid").val() },
+                                        success: function (data) {
+                                            abp.ui.clearBusy();
+
+                                            $(".page-breadcrumb").html("");
+                                            $(".page-breadcrumb").html(data);
+
+
+                                        }
+
+                                    });
                                 },
                                 error: function (data) {
                                     _modalManager.setBusy(false);
@@ -1768,7 +1855,8 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                                     "label": app.localize('Task'),
                                     icon: 'fas fa-tasks',
                                     _disabled: node.parent == "#" ? true : false,
-                                    action: function () {
+                                    action: function (e) {
+                                        e.stopImmediatePropagation();
                                         workManagementTree.addUnit(node.id.includes("j") ? node.a_attr.id : node.id , 4);
                                     }
                                     //action: function (data) {
@@ -1793,7 +1881,8 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                                     _disabled: node.original.type == 2 ? true : node.original.type == 5 ? true : false,
 
                                     icon: 'fas fa-parking',
-                                    action: function () {
+                                    action: function (e) {
+                                        e.stopImmediatePropagation();
                                         workManagementTree.addUnit(node.id.includes("j") ? node.a_attr.id : node.id, 2);
                                     }
 
@@ -1804,7 +1893,8 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                                     "label": app.localize('SubProject'),
                                     _disabled: node.parent == "#" ? true : node.original.type == 3 ? true : false,
                                     icon: 'fas fa-caret-square-right',
-                                    action: function () {
+                                    action: function (e) {
+                                        e.stopImmediatePropagation();
                                         workManagementTree.addUnit(node.id.includes("j") ? node.a_attr.id : node.id, 5);
                                     }
                                     //action: function (data) {
@@ -1834,7 +1924,8 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                                     "seperator_after": false,
                                     "label": app.localize('Folder'),
                                     icon: 'fas fa-folder',
-                                    action: function () {
+                                    action: function (e) {
+                                        e.stopImmediatePropagation();
                                         workManagementTree.addUnit(node.id.includes("j") ? node.a_attr.id : node.id, 3);
                                     }
                                     //action: function (data) {
@@ -1970,6 +2061,22 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                                         width: 'auto'
                                     });
                                     $('#nestable').nestable()
+
+                                    $.ajax({
+                                        url: abp.appPath + "App/Projects/Breadcrumbs",
+                                        type: 'POST',
+                                        datatype: 'html',
+                                        data: { Id: $("#Pid").val() },
+                                        success: function (data) {
+                                            abp.ui.clearBusy();
+
+                                            $(".page-breadcrumb").html("");
+                                            $(".page-breadcrumb").html(data);
+
+
+                                        }
+
+                                    });
 
                                 },
                                 error: function (data) {
@@ -2238,6 +2345,21 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                                 width: 'auto'
                             });
                             $('#nestable').nestable()
+                            $.ajax({
+                                url: abp.appPath + "App/Projects/Breadcrumbs",
+                                type: 'POST',
+                                datatype: 'html',
+                                data: { Id: $("#Pid").val() },
+                                success: function (data) {
+                                    abp.ui.clearBusy();
+
+                                    $(".page-breadcrumb").html("");
+                                    $(".page-breadcrumb").html(data);
+
+
+                                }
+
+                            });
 
                         },
                         error: function (data) {
@@ -2250,8 +2372,12 @@ var _taskStatusesService = abp.services.app.taskStatuses;
         });
        
 
-        $(document).on('focusout', '#Name', function () {
-            if (this.value != "") {
+        $(document).on('keydown', '#Name', function (e) {
+            debugger;
+            e.stopImmediatePropagation();
+
+            if (this.value != "" && e.keyCode === 13)
+            {
                 if (($("#Ptype").val() == "2" && $('select#type option:selected').val() == "2") || ($("#Ptype").val() == "5" && $("select#type option:selected").val() == "2")) {
                     abp.notify.warn(app.localize('Youcannotcreateproject'));
 
@@ -2264,7 +2390,55 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                         icon: $("select#type option:selected").val() == 2 ? "fas fa-parking text-success" : $("select#type option:selected").val() == 3 ? "fas fa-folder text-warning" : $("select#type option:selected").val() == 4 ? "fas fa-tasks  text-info" : "fas fa-caret-square-right text-danger",
                     }).done(function () {
                         abp.notify.info(app.localize('SavedSuccessfully'));
-                        abp.event.trigger('app.createOrEditProjectModalSaved');
+                        $.ajax({
+                            type: "POST",
+                            url: abp.appPath + 'App/Projects/SpaceTableView',
+                            dataType: "html",
+                            data: { id: $("#Pid").val(), action: 2 },
+                            async: false,
+                            success: function (data) {
+                                var id = $(".workMng").find("a.nav-link.active").attr("href")
+                                if (id != "#js_pill_border_icon-11") {
+                                    $(".workMng").find("a.nav-link.active").removeClass("active")
+                                    $(id).removeClass("active show")
+                                    var active = $(".workMng").find("a.nav-link").attr("id")
+                                    $("#" + active).addClass("active")
+                                    $("#js_pill_border_icon-11").addClass("active show")
+                                }
+
+                                $("#spaceList").html("");
+                                $("#spaceList").html(data);
+                                $("#type").select2({
+                                    templateResult: formatState2,
+                                    templateSelection: formatState2,
+                                    dropdownAutoWidth: true,
+                                    width: 'auto'
+                                });
+                                $('#nestable').nestable()
+                                $.ajax({
+                                    url: abp.appPath + "App/Projects/Breadcrumbs",
+                                    type: 'POST',
+                                    datatype: 'html',
+                                    data: { Id: $("#Pid").val() },
+                                    success: function (data) {
+                                        abp.ui.clearBusy();
+
+                                        $(".page-breadcrumb").html("");
+                                        $(".page-breadcrumb").html(data);
+
+
+                                    }
+
+                                });
+
+                            },
+                            error: function (data) {
+                                _modalManager.setBusy(false);
+
+                            },
+                        });
+
+                        //abp.event.trigger('app.createOrEditProjectModalSaved');
                     }).always(function () {
                     });
                 }

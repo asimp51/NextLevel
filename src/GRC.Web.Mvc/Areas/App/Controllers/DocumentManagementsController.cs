@@ -490,9 +490,9 @@ namespace GRC.Web.Areas.App.Controllers
                 {
                     PagesCount = true,
                     HtmlContent = obj.ProcessList,
-                    WebSettings = { DefaultEncoding = "utf-8", UserStyleSheet = Path.Combine(Directory.GetCurrentDirectory(), "SmartAdmin1/css", "styles.css") },
-                    HeaderSettings = { FontName = "Arial", FontSize = 9, Right = "Page [page] of [toPage]", Line = true },
-                    FooterSettings = { FontName = "Arial", FontSize = 9, Line = true, Center = "Report Footer" }
+                    WebSettings = { DefaultEncoding = "utf-8", UserStyleSheet = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot\\SmartAdmin1\\css", "page-invoice.css") },
+                    HeaderSettings = { FontName = "calibri", FontSize = 8, Right = "Page [page] of [toPage]", Line = true },
+                    FooterSettings = { FontName = "calibri", FontSize = 8, Line = true, Center = obj.Statement }
                 };
                 var pdf = new HtmlToPdfDocument()
                 {
@@ -555,7 +555,7 @@ namespace GRC.Web.Areas.App.Controllers
                         Pf.Bytes = fileBytes;
                         Pf.ContentType = file.ContentType;
                         Pf.FileName = file.FileName;
-                        Pf.DocumentName = obj.FileName;
+                        Pf.DocumentName = obj.DocumentName;
                         Pf.FileSize = file.Length;
                         Pf.RecordId = (int)Id;
                     Pf.DocumentTemplateType = obj.DocumentTemplateType;
@@ -654,7 +654,7 @@ namespace GRC.Web.Areas.App.Controllers
                                             select o.UserId).ToList();
                 if (ViewBag.MemberedReviewer.Count != 0)
                 {
-                    ViewBag.val = new[] { string.Join(",", ViewBag.MemberedReviewer) };
+                    ViewBag.val = ViewBag.MemberedReviewer;
                 }
            }
             //else

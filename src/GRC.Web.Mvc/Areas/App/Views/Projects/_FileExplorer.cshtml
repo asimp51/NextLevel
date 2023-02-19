@@ -184,102 +184,103 @@
                                         {
                                             @foreach (var itm in Model)
                                             {
-                                                if (Model.Count !=1 && itm.Project.Type == (int)GRC.Status.ModuleStatusNames.ProjectType.Folder)
+                                                if (Model.Count != 1 && itm.Project.Type == (int)GRC.Status.ModuleStatusNames.ProjectType.Folder)
                                                 {
-                                                <div class="nk-file-item nk-file">
-                                                    <div class="nk-file-info">
-                                                        <div class="nk-file-title">
-                                                            <div class="nk-file-icon">
-                                                                <a class="nk-file-icon-link" href="#">
-                                                                    <span class="nk-file-icon-type">
-                                                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72">
-                                                                            <g>
-                                                                                <rect x="32" y="16" width="28" height="15" rx="2.5" ry="2.5" style="fill:#f29611" />
-                                                                                <path d="M59.7778,61H12.2222A6.4215,6.4215,0,0,1,6,54.3962V17.6038A6.4215,6.4215,0,0,1,12.2222,11H30.6977a4.6714,4.6714,0,0,1,4.1128,2.5644L38,24H59.7778A5.91,5.91,0,0,1,66,30V54.3962A6.4215,6.4215,0,0,1,59.7778,61Z" style="fill:#ffb32c" />
-                                                                                <path d="M8.015,59c2.169,2.3827,4.6976,2.0161,6.195,2H58.7806a6.2768,6.2768,0,0,0,5.2061-2Z" style="fill:#f2a222" />
-                                                                            </g>
-                                                                        </svg>
-                                                                    </span>
-                                                                </a>
-                                         
-                                                            
-                                                            
-                                                            </div>
-                                                            <div class="nk-file-name">
-                                                                <div class="nk-file-name-text">
-                                                                    <a href="#" class="title">@itm.Project.Name</a>
-                                                                    <div class="asterisk" id="@itm.Project.Id">
-                                                                        <a href="#">
-                                                                            <em class="asterisk-off icon mi ni-star"></em>
-                                                                            <em class="asterisk-on icon mi ni-star-fill"></em>
-                                                                        </a>
+                                                    <div class="nk-file-item nk-file">
+                                                        <div class="nk-file-info">
+                                                            <div class="nk-file-title">
+                                                                <div class="nk-file-icon">
+                                                                    <a class="nk-file-icon-link" href="#">
+                                                                        <span class="nk-file-icon-type">
+                                                                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72">
+                                                                                <g>
+                                                                                    <rect x="32" y="16" width="28" height="15" rx="2.5" ry="2.5" style="fill:#f29611" />
+                                                                                    <path d="M59.7778,61H12.2222A6.4215,6.4215,0,0,1,6,54.3962V17.6038A6.4215,6.4215,0,0,1,12.2222,11H30.6977a4.6714,4.6714,0,0,1,4.1128,2.5644L38,24H59.7778A5.91,5.91,0,0,1,66,30V54.3962A6.4215,6.4215,0,0,1,59.7778,61Z" style="fill:#ffb32c" />
+                                                                                    <path d="M8.015,59c2.169,2.3827,4.6976,2.0161,6.195,2H58.7806a6.2768,6.2768,0,0,0,5.2061-2Z" style="fill:#f2a222" />
+                                                                                </g>
+                                                                            </svg>
+                                                                        </span>
+                                                                    </a>
+
+
+
+                                                                </div>
+                                                                <div class="nk-file-name">
+                                                                    <div class="nk-file-name-text">
+                                                                        <a href="#" class="title">@itm.Project.Name</a>
+                                                                        <div class="asterisk" id="@itm.Project.Id">
+                                                                            <a href="#">
+                                                                                <em class="asterisk-off icon mi ni-star"></em>
+                                                                                <em class="asterisk-on icon mi ni-star-fill"></em>
+                                                                            </a>
+                                                                        </div>
                                                                     </div>
                                                                 </div>
                                                             </div>
+                                                            <ul class="nk-file-desc">
+                                                                <li class="date">@(itm.Project.LastModificationTime == null ? itm.Project.CreationTime.ToString("dd MMM") : itm.Project.LastModificationTime.Value.ToString("dd MMM"))</li>
+                                                                @*<li class="size">4.5 MB</li>*@
+                                                                <li class="members">@itm.Assignees.Count Members</li>
+                                                            </ul>
                                                         </div>
-                                                        <ul class="nk-file-desc">
-                                                            <li class="date">@(itm.Project.LastModificationTime == null ? itm.Project.CreationTime.ToString("dd MMM") : itm.Project.LastModificationTime.Value.ToString("dd MMM"))</li>
-                                                            @*<li class="size">4.5 MB</li>*@
-                                                            <li class="members">@itm.Assignees.Count Members</li>
-                                                        </ul>
-                                                    </div>
-                                                    <div class="nk-file-actions">
-                                                        <div class="dropdown">
-                                                            <a href="" class="dropdown-toggle btn btn-sm btn-icon btn-trigger" data-toggle="dropdown" aria-expanded="false"><em class="icon mi ni-more-h"></em></a>
-                                                            <div class="dropdown-menu dropdown-menu-end">
-                                                                <ul class="link-list-plain no-bdr">
-                                                                    <li>
-                                                                        <a href="#" class="detail" id="@itm.Project.Id">
-                                                                            <em class="icon mi ni-eye"></em>
-                                                                            <span>Details</span>
-                                                                        </a>
-                                                                    </li>
-                                                                    <li>
-                                                                        <a href="#" class="share" id="@itm.Project.Id">
-                                                                            <em class="icon mi ni-share"></em>
-                                                                            <span>Share</span>
-                                                                        </a>
-                                                                    </li>
-                                                                    <li>
-                                                                        <a href="#" class="copy" data-type="1" id="@itm.Project.Id">
-                                                                            <em class="icon mi ni-copy"></em>
-                                                                            <span>Copy</span>
-                                                                        </a>
-                                                                    </li>
-                                                                    <li>
-                                                                        <a href="#" class="move" data-type="2" id="@itm.Project.Id">
-                                                                            <em class="icon mi ni-forward-arrow"></em>
-                                                                            <span>Move</span>
-                                                                        </a>
-                                                                    </li>
-                                                                    <li>
-                                                                        <a href="#" id="@itm.Project.Id" class="file-dl-toast download">
-                                                                            <em class="icon mi ni-download"></em>
-                                                                            <span>Download</span>
-                                                                        </a>
-                                                                    </li>
-                                                                    <li>
-                                                                        <a href="#" id="@itm.Project.Id" class="rename">
-                                                                            <em class="icon mi ni-pen"></em>
-                                                                            <span>Rename</span>
-                                                                        </a>
-                                                                    </li>
-                                                                    <li>
-                                                                        <a href="#" id="@itm.Project.Id" class="delete">
-                                                                            <em class="icon mi ni-trash"></em>
-                                                                            <span>Delete</span>
-                                                                        </a>
-                                                                    </li>
-                                                                </ul>
+                                                        <div class="nk-file-actions">
+                                                            <div class="dropdown">
+                                                                <a href="" class="dropdown-toggle btn btn-sm btn-icon btn-trigger" data-toggle="dropdown" aria-expanded="false"><em class="icon mi ni-more-h"></em></a>
+                                                                <div class="dropdown-menu dropdown-menu-end">
+                                                                    <ul class="link-list-plain no-bdr">
+                                                                        <li>
+                                                                            <a href="#" class="detail" id="@itm.Project.Id">
+                                                                                <em class="icon mi ni-eye"></em>
+                                                                                <span>Details</span>
+                                                                            </a>
+                                                                        </li>
+                                                                        <li>
+                                                                            <a href="#" class="share" id="@itm.Project.Id">
+                                                                                <em class="icon mi ni-share"></em>
+                                                                                <span>Share</span>
+                                                                            </a>
+                                                                        </li>
+                                                                        <li>
+                                                                            <a href="#" class="copy" data-type="1" id="@itm.Project.Id">
+                                                                                <em class="icon mi ni-copy"></em>
+                                                                                <span>Copy</span>
+                                                                            </a>
+                                                                        </li>
+                                                                        <li>
+                                                                            <a href="#" class="move" data-type="2" id="@itm.Project.Id">
+                                                                                <em class="icon mi ni-forward-arrow"></em>
+                                                                                <span>Move</span>
+                                                                            </a>
+                                                                        </li>
+                                                                        <li>
+                                                                            <a href="#" id="@itm.Project.Id" class="file-dl-toast download">
+                                                                                <em class="icon mi ni-download"></em>
+                                                                                <span>Download</span>
+                                                                            </a>
+                                                                        </li>
+                                                                        <li>
+                                                                            <a href="#" id="@itm.Project.Id" class="rename">
+                                                                                <em class="icon mi ni-pen"></em>
+                                                                                <span>Rename</span>
+                                                                            </a>
+                                                                        </li>
+                                                                        <li>
+                                                                            <a href="#" id="@itm.Project.Id" class="delete">
+                                                                                <em class="icon mi ni-trash"></em>
+                                                                                <span>Delete</span>
+                                                                            </a>
+                                                                        </li>
+                                                                    </ul>
+                                                                </div>
                                                             </div>
                                                         </div>
                                                     </div>
-                                                </div>
                                                 }
                                             }
-
-                                            @foreach (var itm1 in Model.FirstOrDefault().ProjectFiles)
+                                            @if (Model.Count > 0)
                                             {
+                                                @foreach (var itm1 in Model.FirstOrDefault().ProjectFiles)
+                                                {
 
                                                     <div class="nk-file-item nk-file">
                                                         <div class="nk-file-info">
@@ -290,7 +291,7 @@
                                                                     else if (itm1.ResolutionStatus == 2)
                                                                     {
                                                                         <span class='status-ball green' title='Approved'></span>}
-                                                                    else if(itm1.ResolutionStatus == 3)
+                                                                    else if (itm1.ResolutionStatus == 3)
                                                                     {<span class='status-ball red' title='Rejected'></span>}
                                                                     <span class="nk-file-icon-type">
                                                                         @if (itm1.FileExtension == ".zip")
@@ -416,20 +417,21 @@
                                                     </div>
 
 
-                                            }
-                                        }
-                                        else
-                                        {
-                                            <div class="nk-file-item">
-                                                <div class="nk-file-info">
-                                                    <div class="nk-file-title">
-                                                        Nothing Found
+                                                }
+                                             }
+                                          }
+                                            else
+                                            {
+                                                <div class="nk-file-item">
+                                                    <div class="nk-file-info">
+                                                        <div class="nk-file-title">
+                                                            Nothing Found
+                                                        </div>
                                                     </div>
                                                 </div>
-                                            </div>
 
                                         }
-                                    </div>
+                                        </div>
                                 </div>
                             </div>
                             <div class="tab-pane" id="file-group-view">
@@ -793,420 +795,321 @@
                                         </tr>
                                     </thead>
                                     <tbody class="fw-bold text-gray-600">
-                                        @if ((Model.Count > 0 && Model.Any(c=>c.Project.Type== (int)GRC.Status.ModuleStatusNames.ProjectType.Folder)) || Model.FirstOrDefault().ProjectFiles.Count() != 0)
+                                        @if ((Model.Count > 0 && Model.Any(c => c.Project.Type == (int)GRC.Status.ModuleStatusNames.ProjectType.Folder)))
                                         {
                                             @foreach (var itm in Model)
                                             {
                                                 if (Model.Count != 1 && itm.Project.Type == (int)GRC.Status.ModuleStatusNames.ProjectType.Folder)
                                                 {
-                                                <tr>
-                                                    <!--begin::Checkbox-->
-                                                    <td>
-                                                        <div class="form-check form-check-sm form-check-custom form-check-solid me-3">
-                                                            <input class="form-check-input" type="checkbox" data-kt-check="true" data-kt-check-target="#kt_file_manager_list .form-check-input" value="@itm.Project.Id">
-                                                        </div>
+                                                    <tr>
+                                                        <!--begin::Checkbox-->
+                                                        <td>
+                                                            <div class="form-check form-check-sm form-check-custom form-check-solid me-3">
+                                                                <input class="form-check-input" type="checkbox" data-kt-check="true" data-kt-check-target="#kt_file_manager_list .form-check-input" value="@itm.Project.Id">
+                                                            </div>
 
-                                                    </td>
-                                                    <!--end::Checkbox-->
-                                                    <!--begin::Name=-->
-                                                    <td data-order="name">
-                                                        <div class="nk-file-info">
-                                                            <div class="nk-file-title">
+                                                        </td>
+                                                        <!--end::Checkbox-->
+                                                        <!--begin::Name=-->
+                                                        <td data-order="name">
+                                                            <div class="nk-file-info">
+                                                                <div class="nk-file-title">
 
-                                                                <div class="nk-file-icon">
-                                                                    <span class="nk-file-icon-type">
-                                                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72">
-                                                                            <g>
-                                                                                <rect x="32" y="16" width="28" height="15" rx="2.5" ry="2.5" style="fill:#f29611"></rect>
-                                                                                <path d="M59.7778,61H12.2222A6.4215,6.4215,0,0,1,6,54.3962V17.6038A6.4215,6.4215,0,0,1,12.2222,11H30.6977a4.6714,4.6714,0,0,1,4.1128,2.5644L38,24H59.7778A5.91,5.91,0,0,1,66,30V54.3962A6.4215,6.4215,0,0,1,59.7778,61Z" style="fill:#ffb32c"></path>
-                                                                                <path d="M8.015,59c2.169,2.3827,4.6976,2.0161,6.195,2H58.7806a6.2768,6.2768,0,0,0,5.2061-2Z" style="fill:#f2a222"></path>
-                                                                            </g>
-                                                                        </svg>
-                                                                    </span>
-                                                                </div>
-                                                                <div class="nk-file-name">
-                                                                    <div class="nk-file-name-text">
-                                                                        <a href="#" class="title">@itm.Project.Name</a>
-                                                                        <div class="nk-file-star asterisk"><a href="#"><em class="asterisk-off icon ni ni-star"></em><em class="asterisk-on icon ni ni-star-fill"></em></a></div>
+                                                                    <div class="nk-file-icon">
+                                                                        <span class="nk-file-icon-type">
+                                                                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72">
+                                                                                <g>
+                                                                                    <rect x="32" y="16" width="28" height="15" rx="2.5" ry="2.5" style="fill:#f29611"></rect>
+                                                                                    <path d="M59.7778,61H12.2222A6.4215,6.4215,0,0,1,6,54.3962V17.6038A6.4215,6.4215,0,0,1,12.2222,11H30.6977a4.6714,4.6714,0,0,1,4.1128,2.5644L38,24H59.7778A5.91,5.91,0,0,1,66,30V54.3962A6.4215,6.4215,0,0,1,59.7778,61Z" style="fill:#ffb32c"></path>
+                                                                                    <path d="M8.015,59c2.169,2.3827,4.6976,2.0161,6.195,2H58.7806a6.2768,6.2768,0,0,0,5.2061-2Z" style="fill:#f2a222"></path>
+                                                                                </g>
+                                                                            </svg>
+                                                                        </span>
+                                                                    </div>
+                                                                    <div class="nk-file-name">
+                                                                        <div class="nk-file-name-text">
+                                                                            <a href="#" class="title">@itm.Project.Name</a>
+                                                                            <div class="nk-file-star asterisk"><a href="#"><em class="asterisk-off icon ni ni-star"></em><em class="asterisk-on icon ni ni-star-fill"></em></a></div>
+                                                                        </div>
                                                                     </div>
                                                                 </div>
                                                             </div>
-                                                        </div>
-                                                    </td>
-                                                    <!--end::Name=-->
-                                                    <!--begin::Size-->
-                                                    @*<td>-</td>*@
-                                                    <!--end::Size-->
-                                                    <!--begin::Members-->
-                                                    <td>
-                                                        <div class="dropdown fs-sm d-flex align-items-center ml-6">
+                                                        </td>
+                                                        <!--end::Name=-->
+                                                        <!--begin::Size-->
+                                                        @*<td>-</td>*@
+                                                        <!--end::Size-->
+                                                        <!--begin::Members-->
+                                                        <td>
+                                                            <div class="dropdown fs-sm d-flex align-items-center ml-6">
 
-                                                            @foreach (var it in itm.Assignees)
-                                                            {
-                                                                <a href="#" class="btn-m-s" title="@it.FullName">
-                                                                    <img src="/Profile/GetProfilePictureByUser?userId=@it.Id" title="@it.FullName" class="profile-image-sm rounded-circle" alt="@it.FullName">
-                                                                </a>
+                                                                @foreach (var it in itm.Assignees)
+                                                                {
+                                                                    <a href="#" class="btn-m-s" title="@it.FullName">
+                                                                        <img src="/Profile/GetProfilePictureByUser?userId=@it.Id" title="@it.FullName" class="profile-image-sm rounded-circle" alt="@it.FullName">
+                                                                    </a>
 
-                                                                @*<a href="#" class="btn-m-s fs-xs dropdown-toggle" data-toggle="dropdown" title="Ahmed Salman">
-                                    <span data-hasmore="+5" class="rounded-circle profile-image-sm">
-                                        <img src="/Profile/GetProfilePictureByUser?userId=8" title="Ahmed Salman" class="profile-image-sm rounded-circle" alt="aa">
-                                    </span>
-                                </a>
+                                                                    @*<a href="#" class="btn-m-s fs-xs dropdown-toggle" data-toggle="dropdown" title="Ahmed Salman">
+                                        <span data-hasmore="+5" class="rounded-circle profile-image-sm">
+                                            <img src="/Profile/GetProfilePictureByUser?userId=8" title="Ahmed Salman" class="profile-image-sm rounded-circle" alt="aa">
+                                        </span>
+                                    </a>
 
 
-                                <div class="dropdown-menu dropdown-md">
-                                    <ul class="link-list-opt no-bdr">
-                                        <li>
-                                            <div class="user-card">
-                                                <div class="">
-                                                    <a href="#" class="btn-m-s" title="Maria Carlos">
-                                                        <img src="/Profile/GetProfilePictureByUser?userId=14" title="Maria Carlos" class="profile-image-sm rounded-circle" alt="Maria Carlos">
-                                                    </a>
+                                    <div class="dropdown-menu dropdown-md">
+                                        <ul class="link-list-opt no-bdr">
+                                            <li>
+                                                <div class="user-card">
+                                                    <div class="">
+                                                        <a href="#" class="btn-m-s" title="Maria Carlos">
+                                                            <img src="/Profile/GetProfilePictureByUser?userId=14" title="Maria Carlos" class="profile-image-sm rounded-circle" alt="Maria Carlos">
+                                                        </a>
+                                                    </div>
+
+                                                    <div class="user-name">
+                                                        <span class="tb-lead">Maria Carlos</span>
+                                                    </div>
                                                 </div>
+                                            </li>
+                                            <li>
+                                                <div class="user-card">
+                                                    <div class="">
+                                                        <a href="#" class="btn-m-s" title="Jacob Blake">
+                                                            <img src="/Profile/GetProfilePictureByUser?userId=26" title="Jacob Blake" class="profile-image-sm rounded-circle" alt="Jacob Blake">
+                                                        </a>
+                                                    </div>
 
-                                                <div class="user-name">
-                                                    <span class="tb-lead">Maria Carlos</span>
+                                                    <div class="user-name">
+                                                        <span class="tb-lead">Jacob Blake</span>
+                                                    </div>
                                                 </div>
-                                            </div>
-                                        </li>
-                                        <li>
-                                            <div class="user-card">
-                                                <div class="">
-                                                    <a href="#" class="btn-m-s" title="Jacob Blake">
-                                                        <img src="/Profile/GetProfilePictureByUser?userId=26" title="Jacob Blake" class="profile-image-sm rounded-circle" alt="Jacob Blake">
-                                                    </a>
-                                                </div>
-
-                                                <div class="user-name">
-                                                    <span class="tb-lead">Jacob Blake</span>
-                                                </div>
-                                            </div>
-                                        </li>
-                                    </ul>
-                                </div>*@
+                                            </li>
+                                        </ul>
+                                    </div>*@
 
 
-                                                            }
-                                                        </div>
+                                                                }
+                                                            </div>
 
-                                                    </td>
-                                                    <!--end::Members-->
-                                                    <!--begin::Last modified-->
-                                                    <td>@(itm.Project.LastModificationTime == null ? itm.Project.CreationTime.ToString("dddd, dd MMMM yyyy HH:mm tt") : itm.Project.LastModificationTime.Value.ToString("dddd, dd MMMM yyyy HH:mm: tt"))</td>
-                                                    <!--end::Last modified-->
-                                                    <!--begin::Actions-->
-                                                    <td class="text-end" data-kt-filemanager-table="action_dropdown">
-                                                        <div class="nk-file-actions">
-                                                            <div class="dropdown">
-                                                                <a href="#" class="dropdown-toggle btn btn-sm btn-icon btn-trigger" data-toggle="dropdown" aria-expanded="false">
-                                                                    <em class="icon mi ni-more-h"></em>
-                                                                </a>
-                                                                <div class="dropdown-menu dropdown-menu-end">
-                                                                    <ul class="link-list-plain no-bdr">
-                                                                        <li>
-                                                                            <a href="#file-details" data-toggle="modal">
-                                                                                <em class="icon mi ni-eye"></em>
-                                                                                <span>Details</span>
-                                                                            </a>
-                                                                        </li>
-                                                                        <li>
-                                                                            <a href="#file-share" data-toggle="modal">
-                                                                                <em class="icon mi ni-share"></em>
-                                                                                <span>Share</span>
-                                                                            </a>
-                                                                        </li>
-                                                                        <li>
-                                                                            <a href="#file-copy" data-toggle="modal">
-                                                                                <em class="icon mi ni-copy"></em>
-                                                                                <span>Copy</span>
-                                                                            </a>
-                                                                        </li>
-                                                                        <li>
-                                                                            <a href="#file-move" data-toggle="modal">
-                                                                                <em class="icon mi ni-forward-arrow"></em>
-                                                                                <span>Move</span>
-                                                                            </a>
-                                                                        </li>
-                                                                        <li>
-                                                                            <a href="#" class="file-dl-toast">
-                                                                                <em class="icon mi ni-download"></em>
-                                                                                <span>Download</span>
-                                                                            </a>
-                                                                        </li>
-                                                                        <li>
-                                                                            <a href="#">
-                                                                                <em class="icon mi ni-pen"></em>
-                                                                                <span>Rename</span>
-                                                                            </a>
-                                                                        </li>
-                                                                        <li>
-                                                                            <a href="#">
-                                                                                <em class="icon mi ni-trash"></em>
-                                                                                <span>Delete</span>
-                                                                            </a>
-                                                                        </li>
-                                                                    </ul>
+                                                        </td>
+                                                        <!--end::Members-->
+                                                        <!--begin::Last modified-->
+                                                        <td>@(itm.Project.LastModificationTime == null ? itm.Project.CreationTime.ToString("dddd, dd MMMM yyyy HH:mm tt") : itm.Project.LastModificationTime.Value.ToString("dddd, dd MMMM yyyy HH:mm: tt"))</td>
+                                                        <!--end::Last modified-->
+                                                        <!--begin::Actions-->
+                                                        <td class="text-end" data-kt-filemanager-table="action_dropdown">
+                                                            <div class="nk-file-actions">
+                                                                <div class="dropdown">
+                                                                    <a href="#" class="dropdown-toggle btn btn-sm btn-icon btn-trigger" data-toggle="dropdown" aria-expanded="false">
+                                                                        <em class="icon mi ni-more-h"></em>
+                                                                    </a>
+                                                                    <div class="dropdown-menu dropdown-menu-end">
+                                                                        <ul class="link-list-plain no-bdr">
+                                                                            <li>
+                                                                                <a href="#file-details" data-toggle="modal">
+                                                                                    <em class="icon mi ni-eye"></em>
+                                                                                    <span>Details</span>
+                                                                                </a>
+                                                                            </li>
+                                                                            <li>
+                                                                                <a href="#file-share" data-toggle="modal">
+                                                                                    <em class="icon mi ni-share"></em>
+                                                                                    <span>Share</span>
+                                                                                </a>
+                                                                            </li>
+                                                                            <li>
+                                                                                <a href="#file-copy" data-toggle="modal">
+                                                                                    <em class="icon mi ni-copy"></em>
+                                                                                    <span>Copy</span>
+                                                                                </a>
+                                                                            </li>
+                                                                            <li>
+                                                                                <a href="#file-move" data-toggle="modal">
+                                                                                    <em class="icon mi ni-forward-arrow"></em>
+                                                                                    <span>Move</span>
+                                                                                </a>
+                                                                            </li>
+                                                                            <li>
+                                                                                <a href="#" class="file-dl-toast">
+                                                                                    <em class="icon mi ni-download"></em>
+                                                                                    <span>Download</span>
+                                                                                </a>
+                                                                            </li>
+                                                                            <li>
+                                                                                <a href="#">
+                                                                                    <em class="icon mi ni-pen"></em>
+                                                                                    <span>Rename</span>
+                                                                                </a>
+                                                                            </li>
+                                                                            <li>
+                                                                                <a href="#">
+                                                                                    <em class="icon mi ni-trash"></em>
+                                                                                    <span>Delete</span>
+                                                                                </a>
+                                                                            </li>
+                                                                        </ul>
+                                                                    </div>
                                                                 </div>
                                                             </div>
-                                                        </div>                                                        <!--begin::Share link-->
-                                                        <!--<div class="ms-2" data-kt-filemanger-table="copy_link">
-                    <button type="button" class="btn btn-sm btn-icon btn-light btn-active-light-primary" data-kt-menu-trigger="click" data-kt-menu-placement="bottom-end">-->
-                                                        <!--begin::Svg Icon | path: icons/duotune/coding/cod007.svg-->
-                                                        <!--<span class="svg-icon svg-icon-5 m-0">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
-                            <path opacity="0.3" d="M18.4 5.59998C18.7766 5.9772 18.9881 6.48846 18.9881 7.02148C18.9881 7.55451 18.7766 8.06577 18.4 8.44299L14.843 12C14.466 12.377 13.9547 12.5887 13.4215 12.5887C12.8883 12.5887 12.377 12.377 12 12C11.623 11.623 11.4112 11.1117 11.4112 10.5785C11.4112 10.0453 11.623 9.53399 12 9.15698L15.553 5.604C15.9302 5.22741 16.4415 5.01587 16.9745 5.01587C17.5075 5.01587 18.0188 5.22741 18.396 5.604L18.4 5.59998ZM20.528 3.47205C20.0614 3.00535 19.5074 2.63503 18.8977 2.38245C18.288 2.12987 17.6344 1.99988 16.9745 1.99988C16.3145 1.99988 15.661 2.12987 15.0513 2.38245C14.4416 2.63503 13.8876 3.00535 13.421 3.47205L9.86801 7.02502C9.40136 7.49168 9.03118 8.04568 8.77863 8.6554C8.52608 9.26511 8.39609 9.91855 8.39609 10.5785C8.39609 11.2384 8.52608 11.8919 8.77863 12.5016C9.03118 13.1113 9.40136 13.6653 9.86801 14.132C10.3347 14.5986 10.8886 14.9688 11.4984 15.2213C12.1081 15.4739 12.7616 15.6039 13.4215 15.6039C14.0815 15.6039 14.7349 15.4739 15.3446 15.2213C15.9543 14.9688 16.5084 14.5986 16.975 14.132L20.528 10.579C20.9947 10.1124 21.3649 9.55844 21.6175 8.94873C21.8701 8.33902 22.0001 7.68547 22.0001 7.02551C22.0001 6.36555 21.8701 5.71201 21.6175 5.10229C21.3649 4.49258 20.9947 3.93867 20.528 3.47205Z" fill="black" />
-                            <path d="M14.132 9.86804C13.6421 9.37931 13.0561 8.99749 12.411 8.74695L12 9.15698C11.6234 9.53421 11.4119 10.0455 11.4119 10.5785C11.4119 11.1115 11.6234 11.6228 12 12C12.3766 12.3772 12.5881 12.8885 12.5881 13.4215C12.5881 13.9545 12.3766 14.4658 12 14.843L8.44699 18.396C8.06999 18.773 7.55868 18.9849 7.02551 18.9849C6.49235 18.9849 5.98101 18.773 5.604 18.396C5.227 18.019 5.0152 17.5077 5.0152 16.9745C5.0152 16.4413 5.227 15.93 5.604 15.553L8.74701 12.411C8.28705 11.233 8.28705 9.92498 8.74701 8.74695C8.10159 8.99737 7.5152 9.37919 7.02499 9.86804L3.47198 13.421C2.52954 14.3635 2.00009 15.6417 2.00009 16.9745C2.00009 18.3073 2.52957 19.5855 3.47202 20.528C4.41446 21.4704 5.69269 21.9999 7.02551 21.9999C8.35833 21.9999 9.63656 21.4704 10.579 20.528L14.132 16.975C14.5987 16.5084 14.9689 15.9544 15.2215 15.3447C15.4741 14.735 15.6041 14.0815 15.6041 13.4215C15.6041 12.7615 15.4741 12.108 15.2215 11.4983C14.9689 10.8886 14.5987 10.3347 14.132 9.86804Z" fill="black" />
-                        </svg>
-                    </span>-->
-                                                        <!--end::Svg Icon-->
-                                                        <!--</button>-->
-                                                        <!--begin::Menu-->
-                                                        <!--<div class="menu menu-sub menu-sub-dropdown menu-column menu-rounded menu-gray-600 menu-state-bg-light-primary fw-bold fs-7 w-300px" data-kt-menu="true">-->
-                                                        <!--begin::Card-->
-                                                        <!--<div class="card card-flush">
-                    <div class="card-body p-5">-->
-                                                        <!--begin::Loader-->
-                                                        <!--<div class="d-flex" data-kt-filemanger-table="copy_link_generator">-->
-                                                        <!--begin::Spinner-->
-                                                        <!--<div class="me-5" data-kt-indicator="on">
-                        <span class="indicator-progress">
-                            <span class="spinner-border spinner-border-sm align-middle ms-2"></span>
-                        </span>
-                    </div>-->
-                                                        <!--end::Spinner-->
-                                                        <!--begin::Label-->
-                                                        <!--<div class="fs-6 text-dark">Generating Share Link...</div>-->
-                                                        <!--end::Label-->
-                                                        <!--</div>-->
-                                                        <!--end::Loader-->
-                                                        <!--begin::Link-->
-                                                        <!--<div class="d-flex flex-column text-start d-none" data-kt-filemanger-table="copy_link_result">
-                    <div class="d-flex mb-3">-->
-                                                        <!--begin::Svg Icon | path: icons/duotune/arrows/arr085.svg-->
-                                                        <!--<span class="svg-icon svg-icon-2 svg-icon-success me-3">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
-                            <path d="M9.89557 13.4982L7.79487 11.2651C7.26967 10.7068 6.38251 10.7068 5.85731 11.2651C5.37559 11.7772 5.37559 12.5757 5.85731 13.0878L9.74989 17.2257C10.1448 17.6455 10.8118 17.6455 11.2066 17.2257L18.1427 9.85252C18.6244 9.34044 18.6244 8.54191 18.1427 8.02984C17.6175 7.47154 16.7303 7.47154 16.2051 8.02984L11.061 13.4982C10.7451 13.834 10.2115 13.834 9.89557 13.4982Z" fill="black" />
-                        </svg>
-                    </span>-->
-                                                        <!--end::Svg Icon-->
-                                                        <!--<div class="fs-6 text-dark">Share Link Generated</div>
-                        </div>
-                        <input type="text" class="form-control form-control-sm" value="https://path/to/file/or/folder/" />
-                        <div class="text-muted fw-normal mt-2 fs-8 px-3">
-                            Read only.
-                            <a href="settings/.html" class="ms-2">Change permissions</a>
-                        </div>
-                    </div>-->
-                                                        <!--end::Link-->
-                                                        <!--</div>
-                    </div>-->
-                                                        <!--end::Card-->
-                                                        <!--</div>-->
-                                                        <!--end::Menu-->
-                                                        <!--end::Share link-->
-                                                        <!--</div>-->
-                                                        <!--begin::More-->
-                                                        <!--<div class="ms-2">
-                    <button type="button" class="btn btn-sm btn-icon btn-light btn-active-light-primary me-2" data-kt-menu-trigger="click" data-kt-menu-placement="bottom-end">-->
-                                                        <!--begin::Svg Icon | path: icons/duotune/general/gen052.svg-->
-                                                        <!--<span class="svg-icon svg-icon-5 m-0">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
-                            <rect x="10" y="10" width="4" height="4" rx="2" fill="black" />
-                            <rect x="17" y="10" width="4" height="4" rx="2" fill="black" />
-                            <rect x="3" y="10" width="4" height="4" rx="2" fill="black" />
-                        </svg>
-                    </span>-->
-                                                        <!--end::Svg Icon-->
-                                                        <!--</button>-->
-                                                        <!--begin::Menu-->
-                                                        <!--<div class="menu menu-sub menu-sub-dropdown menu-column menu-rounded menu-gray-600 menu-state-bg-light-primary fw-bold fs-7 w-150px py-4" data-kt-menu="true">-->
-                                                        <!--begin::Menu item-->
-                                                        <!--<div class="menu-item px-3">
-                        <a href="files.html" class="menu-link px-3">View</a>
-                    </div>-->
-                                                        <!--end::Menu item-->
-                                                        <!--begin::Menu item-->
-                                                        <!--<div class="menu-item px-3">
-                        <a href="#" class="menu-link px-3" data-kt-filemanager-table="rename">Rename</a>
-                    </div>-->
-                                                        <!--end::Menu item-->
-                                                        <!--begin::Menu item-->
-                                                        <!--<div class="menu-item px-3">
-                        <a href="#" class="menu-link px-3">Download Folder</a>
-                    </div>-->
-                                                        <!--end::Menu item-->
-                                                        <!--begin::Menu item-->
-                                                        <!--<div class="menu-item px-3">
-                        <a href="#" class="menu-link px-3" data-kt-filemanager-table-filter="move_row" data-toggle="modal" data-bs-target="#kt_modal_move_to_folder">Move to folder</a>
-                    </div>-->
-                                                        <!--end::Menu item-->
-                                                        <!--begin::Menu item-->
-                                                        <!--<div class="menu-item px-3">
-                        <a href="#" class="menu-link text-danger px-3" data-kt-filemanager-table-filter="delete_row">Delete</a>
-                    </div>-->
-                                                        <!--end::Menu item-->
-                                                        <!--</div>-->
-                                                        <!--end::Menu-->
-                                                        <!--end::More-->
-                                                        <!--</div>
-                    </div>-->
-                                                    </td>
-                                                    <!--end::Actions-->
-                                                </tr>
+                                                        </td>
+                                                        <!--end::Actions-->
+                                                    </tr>
                                                 }
                                             }
-
-                                        @foreach (var itm1 in Model.FirstOrDefault().ProjectFiles)
-                                        {
-                                            <tr>
-                                                <!--begin::Checkbox-->
-                                                <td>
-                                                    <div class="form-check form-check-sm form-check-custom form-check-solid me-3">
-                                                        <input class="form-check-input" type="checkbox" data-kt-check="true" data-kt-check-target="#kt_file_manager_list .form-check-input" value="@itm1.Id">
-                                                    </div>
-
-                                                </td>
-                                                <!--end::Checkbox-->
-                                                <!--begin::Name=-->
-                                                <td data-order="name">
-                                                    <div class="nk-file-info">
-                                                        <div class="nk-file-title">
-
-                                                            <div class="nk-file-icon">
-                                                                @if (itm1.ResolutionStatus == 1)
-                                                                {<span class='status-ball yellow' title='pending'></span>}
-                                                                else if (itm1.ResolutionStatus == 2)
-                                                                {
-                                                                    <span class='status-ball green' title='Approved'></span>}
-                                                                else if (itm1.ResolutionStatus == 3)
-                                                                {<span class='status-ball red' title='Rejected'></span>}
-                                                                <span class="nk-file-icon-type">
-                                                                    @if (itm1.FileExtension == ".zip")
-                                                                    {
-                                                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72"><g><rect x="16" y="14" width="40" height="44" rx="6" ry="6" style="fill:#7e95c4"></rect><rect x="32" y="17" width="8" height="2" rx="1" ry="1" style="fill:#fff"></rect><rect x="32" y="22" width="8" height="2" rx="1" ry="1" style="fill:#fff"></rect><rect x="32" y="27" width="8" height="2" rx="1" ry="1" style="fill:#fff"></rect><rect x="32" y="32" width="8" height="2" rx="1" ry="1" style="fill:#fff"></rect><rect x="32" y="37" width="8" height="2" rx="1" ry="1" style="fill:#fff"></rect><path d="M35,14h2a0,0,0,0,1,0,0V43a1,1,0,0,1-1,1h0a1,1,0,0,1-1-1V14A0,0,0,0,1,35,14Z" style="fill:#fff"></path><path d="M38.0024,42H33.9976A1.9976,1.9976,0,0,0,32,43.9976v2.0047A1.9976,1.9976,0,0,0,33.9976,48h4.0047A1.9976,1.9976,0,0,0,40,46.0024V43.9976A1.9976,1.9976,0,0,0,38.0024,42Zm-.0053,4H34V44h4Z" style="fill:#fff"></path></g></svg>
-
-                                                                    }
-                                                                    else if (itm1.FileExtension == ".xlsx" || itm1.FileExtension == ".xls")
-                                                                    {
-                                                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72"><path d="M50,61H22a6,6,0,0,1-6-6V22l9-11H50a6,6,0,0,1,6,6V55A6,6,0,0,1,50,61Z" style="fill:#36c684"></path><path d="M25,20.556A1.444,1.444,0,0,1,23.556,22H16l9-11h0Z" style="fill:#95e5bd"></path><path d="M42,31H30a3.0033,3.0033,0,0,0-3,3V45a3.0033,3.0033,0,0,0,3,3H42a3.0033,3.0033,0,0,0,3-3V34A3.0033,3.0033,0,0,0,42,31ZM29,38h6v3H29Zm8,0h6v3H37Zm6-4v2H37V33h5A1.001,1.001,0,0,1,43,34ZM30,33h5v3H29V34A1.001,1.001,0,0,1,30,33ZM29,45V43h6v3H30A1.001,1.001,0,0,1,29,45Zm13,1H37V43h6v2A1.001,1.001,0,0,1,42,46Z" style="fill:#fff"></path></svg>
-
-                                                                    }
-                                                                    else if (itm1.FileExtension == ".pdf")
-                                                                    {
-                                                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72"><path d="M50,61H22a6,6,0,0,1-6-6V22l9-11H50a6,6,0,0,1,6,6V55A6,6,0,0,1,50,61Z" style="fill:#f26b6b"></path><path d="M25,20.556A1.444,1.444,0,0,1,23.556,22H16l9-11h0Z" style="fill:#f4c9c9"></path><path d="M46.3342,44.5381a4.326,4.326,0,0,0-2.5278-1.4289,22.436,22.436,0,0,0-4.5619-.3828A19.3561,19.3561,0,0,1,35.82,37.9536a56.5075,56.5075,0,0,0,1.3745-6.0858,2.339,2.339,0,0,0-.4613-1.8444,1.9429,1.9429,0,0,0-1.5162-.753h-.0014a1.6846,1.6846,0,0,0-1.3893.6966c-1.1493,1.5257-.3638,5.219-.1941,5.9457a12.6118,12.6118,0,0,0,.7236,2.1477,33.3221,33.3221,0,0,1-2.49,6.1052,20.3467,20.3467,0,0,0-5.9787,3.4413,2.5681,2.5681,0,0,0-.8861,1.8265,1.8025,1.8025,0,0,0,.6345,1.3056,2.0613,2.0613,0,0,0,1.3942.5313,2.2436,2.2436,0,0,0,1.4592-.5459,20.0678,20.0678,0,0,0,4.2893-5.3578,20.8384,20.8384,0,0,1,5.939-1.1858A33.75,33.75,0,0,0,42.96,47.7858,2.6392,2.6392,0,0,0,46.376,47.55,2.08,2.08,0,0,0,46.3342,44.5381ZM27.6194,49.6234a.8344.8344,0,0,1-1.0847.0413.4208.4208,0,0,1-.1666-.2695c-.0018-.0657.0271-.3147.4408-.736a18.0382,18.0382,0,0,1,3.7608-2.368A17.26,17.26,0,0,1,27.6194,49.6234ZM34.9023,30.848a.343.343,0,0,1,.3144-.1514.6008.6008,0,0,1,.4649.2389.853.853,0,0,1,.1683.6722v0c-.1638.92-.4235,2.381-.8523,4.1168-.0125-.05-.0249-.1-.037-.1506C34.6053,34.0508,34.3523,31.5779,34.9023,30.848ZM33.7231,43.5507a34.9732,34.9732,0,0,0,1.52-3.7664,21.2484,21.2484,0,0,0,2.2242,3.05A21.8571,21.8571,0,0,0,33.7231,43.5507Zm11.7054,2.97a1.3085,1.3085,0,0,1-1.6943.0887,33.2027,33.2027,0,0,1-3.0038-2.43,20.9677,20.9677,0,0,1,2.8346.3335,2.97,2.97,0,0,1,1.7406.9647C45.8377,46.1115,45.6013,46.3483,45.4285,46.5212Z" style="fill:#fff"></path></svg>
-
-                                                                    }
-                                                                    else if (itm1.FileExtension == ".docx" || itm1.FileExtension == ".doc")
-                                                                    {
-                                                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72"><g><path d="M50,61H22a6,6,0,0,1-6-6V22l9-11H50a6,6,0,0,1,6,6V55A6,6,0,0,1,50,61Z" style="fill:#599def"></path><path d="M25,20.556A1.444,1.444,0,0,1,23.556,22H16l9-11h0Z" style="fill:#c2e1ff"></path><rect x="27" y="31" width="18" height="2" rx="1" ry="1" style="fill:#fff"></rect><rect x="27" y="36" width="18" height="2" rx="1" ry="1" style="fill:#fff"></rect><rect x="27" y="41" width="18" height="2" rx="1" ry="1" style="fill:#fff"></rect><rect x="27" y="46" width="12" height="2" rx="1" ry="1" style="fill:#fff"></rect></g></svg>
-
-                                                                    }
-                                                                    else if (itm1.FileExtension == ".pptx" || itm1.FileExtension == ".ppt")
-                                                                    {
-                                                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72"><path d="M50,61H22a6,6,0,0,1-6-6V22l9-11H50a6,6,0,0,1,6,6V55A6,6,0,0,1,50,61Z" style="fill:#f25168"></path><path d="M25,20.556A1.444,1.444,0,0,1,23.556,22H16l9-11h0Z" style="fill:#ff9fb6"></path><path d="M44.1405,46H27.8595A1.86,1.86,0,0,1,26,44.1405V34.8595A1.86,1.86,0,0,1,27.8595,33H44.14A1.86,1.86,0,0,1,46,34.86v9.2808A1.86,1.86,0,0,1,44.1405,46ZM29.1454,44H42.8546A1.1454,1.1454,0,0,0,44,42.8546V36.1454A1.1454,1.1454,0,0,0,42.8546,35H29.1454A1.1454,1.1454,0,0,0,28,36.1454v6.7093A1.1454,1.1454,0,0,0,29.1454,44Z" style="fill:#fff"></path><path d="M36.4218,34.268a.7112.7112,0,0,1-.5048-.2093l-2.1431-2.1428a.7143.7143,0,0,1,1.01-1.01l2.1428,2.1431a.7142.7142,0,0,1-.5051,1.2192Z" style="fill:#fff"></path><path d="M36.4218,34.268a.7142.7142,0,0,1-.5048-1.2192L38.06,30.9057a.7141.7141,0,0,1,1.01,1.01l-2.1426,2.1428A.7113.7113,0,0,1,36.4218,34.268Z" style="fill:#fff"></path><path d="M32.1356,49.268a.7054.7054,0,0,1-.3665-.102.7145.7145,0,0,1-.2451-.98l2.1431-3.5713a.7142.7142,0,0,1,1.2247.735l-2.1426,3.5711A.7144.7144,0,0,1,32.1356,49.268Z" style="fill:#fff"></path><path d="M40.7083,49.268a.7138.7138,0,0,1-.6129-.3463L37.9526,45.35a.7143.7143,0,0,1,1.225-.735L41.32,48.1866a.7137.7137,0,0,1-.6121,1.0814Z" style="fill:#fff"></path><path d="M35.12,37H30.9a.5007.5007,0,1,1,0-1h4.22a.5007.5007,0,1,1,0,1Z" style="fill:#fff"></path><path d="M41.9758,43H37.5471a.5056.5056,0,1,1,0-1.0065h4.4286a.5056.5056,0,1,1,0,1.0065Z" style="fill:#fff"></path><path d="M38.14,40H33.9775a.5.5,0,1,1,0-1H38.14a.5.5,0,1,1,0,1Z" style="fill:#fff"></path></svg>
-
-                                                                    }
-                                                                    else
-                                                                    {
-                                                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72"><path d="M50,61H22a6,6,0,0,1-6-6V22l9-11H50a6,6,0,0,1,6,6V55A6,6,0,0,1,50,61Z" style="fill:#755de0"></path><path d="M27.2223,43H44.7086s2.325-.2815.7357-1.897l-5.6034-5.4985s-1.5115-1.7913-3.3357.7933L33.56,40.4707a.6887.6887,0,0,1-1.0186.0486l-1.9-1.6393s-1.3291-1.5866-2.4758,0c-.6561.9079-2.0261,2.8489-2.0261,2.8489S25.4268,43,27.2223,43Z" style="fill:#fff"></path><path d="M25,20.556A1.444,1.444,0,0,1,23.556,22H16l9-11h0Z" style="fill:#b5b3ff"></path></svg>
-
-                                                                    }
-                                                                </span>
+                                            @if (Model.Count > 0)
+                                            {
+                                                @foreach (var itm1 in Model.FirstOrDefault().ProjectFiles)
+                                                {
+                                                    <tr>
+                                                        <!--begin::Checkbox-->
+                                                        <td>
+                                                            <div class="form-check form-check-sm form-check-custom form-check-solid me-3">
+                                                                <input class="form-check-input" type="checkbox" data-kt-check="true" data-kt-check-target="#kt_file_manager_list .form-check-input" value="@itm1.Id">
                                                             </div>
-                                                            <div class="nk-file-name">
-                                                                <div class="nk-file-name-text">
-                                                                    <a href="#" class="title">@itm1.FileName</a>
-                                                                    <div class="nk-file-star asterisk"><a href="#"><em class="asterisk-off icon ni ni-star"></em><em class="asterisk-on icon ni ni-star-fill"></em></a></div>
+
+                                                        </td>
+                                                        <!--end::Checkbox-->
+                                                        <!--begin::Name=-->
+                                                        <td data-order="name">
+                                                            <div class="nk-file-info">
+                                                                <div class="nk-file-title">
+
+                                                                    <div class="nk-file-icon">
+                                                                        @if (itm1.ResolutionStatus == 1)
+                                                                        {<span class='status-ball yellow' title='pending'></span>}
+                                                                        else if (itm1.ResolutionStatus == 2)
+                                                                        {
+                                                                            <span class='status-ball green' title='Approved'></span>}
+                                                                        else if (itm1.ResolutionStatus == 3)
+                                                                        {<span class='status-ball red' title='Rejected'></span>}
+                                                                        <span class="nk-file-icon-type">
+                                                                            @if (itm1.FileExtension == ".zip")
+                                                                            {
+                                                                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72"><g><rect x="16" y="14" width="40" height="44" rx="6" ry="6" style="fill:#7e95c4"></rect><rect x="32" y="17" width="8" height="2" rx="1" ry="1" style="fill:#fff"></rect><rect x="32" y="22" width="8" height="2" rx="1" ry="1" style="fill:#fff"></rect><rect x="32" y="27" width="8" height="2" rx="1" ry="1" style="fill:#fff"></rect><rect x="32" y="32" width="8" height="2" rx="1" ry="1" style="fill:#fff"></rect><rect x="32" y="37" width="8" height="2" rx="1" ry="1" style="fill:#fff"></rect><path d="M35,14h2a0,0,0,0,1,0,0V43a1,1,0,0,1-1,1h0a1,1,0,0,1-1-1V14A0,0,0,0,1,35,14Z" style="fill:#fff"></path><path d="M38.0024,42H33.9976A1.9976,1.9976,0,0,0,32,43.9976v2.0047A1.9976,1.9976,0,0,0,33.9976,48h4.0047A1.9976,1.9976,0,0,0,40,46.0024V43.9976A1.9976,1.9976,0,0,0,38.0024,42Zm-.0053,4H34V44h4Z" style="fill:#fff"></path></g></svg>
+
+                                                                            }
+                                                                            else if (itm1.FileExtension == ".xlsx" || itm1.FileExtension == ".xls")
+                                                                            {
+                                                                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72"><path d="M50,61H22a6,6,0,0,1-6-6V22l9-11H50a6,6,0,0,1,6,6V55A6,6,0,0,1,50,61Z" style="fill:#36c684"></path><path d="M25,20.556A1.444,1.444,0,0,1,23.556,22H16l9-11h0Z" style="fill:#95e5bd"></path><path d="M42,31H30a3.0033,3.0033,0,0,0-3,3V45a3.0033,3.0033,0,0,0,3,3H42a3.0033,3.0033,0,0,0,3-3V34A3.0033,3.0033,0,0,0,42,31ZM29,38h6v3H29Zm8,0h6v3H37Zm6-4v2H37V33h5A1.001,1.001,0,0,1,43,34ZM30,33h5v3H29V34A1.001,1.001,0,0,1,30,33ZM29,45V43h6v3H30A1.001,1.001,0,0,1,29,45Zm13,1H37V43h6v2A1.001,1.001,0,0,1,42,46Z" style="fill:#fff"></path></svg>
+
+                                                                            }
+                                                                            else if (itm1.FileExtension == ".pdf")
+                                                                            {
+                                                                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72"><path d="M50,61H22a6,6,0,0,1-6-6V22l9-11H50a6,6,0,0,1,6,6V55A6,6,0,0,1,50,61Z" style="fill:#f26b6b"></path><path d="M25,20.556A1.444,1.444,0,0,1,23.556,22H16l9-11h0Z" style="fill:#f4c9c9"></path><path d="M46.3342,44.5381a4.326,4.326,0,0,0-2.5278-1.4289,22.436,22.436,0,0,0-4.5619-.3828A19.3561,19.3561,0,0,1,35.82,37.9536a56.5075,56.5075,0,0,0,1.3745-6.0858,2.339,2.339,0,0,0-.4613-1.8444,1.9429,1.9429,0,0,0-1.5162-.753h-.0014a1.6846,1.6846,0,0,0-1.3893.6966c-1.1493,1.5257-.3638,5.219-.1941,5.9457a12.6118,12.6118,0,0,0,.7236,2.1477,33.3221,33.3221,0,0,1-2.49,6.1052,20.3467,20.3467,0,0,0-5.9787,3.4413,2.5681,2.5681,0,0,0-.8861,1.8265,1.8025,1.8025,0,0,0,.6345,1.3056,2.0613,2.0613,0,0,0,1.3942.5313,2.2436,2.2436,0,0,0,1.4592-.5459,20.0678,20.0678,0,0,0,4.2893-5.3578,20.8384,20.8384,0,0,1,5.939-1.1858A33.75,33.75,0,0,0,42.96,47.7858,2.6392,2.6392,0,0,0,46.376,47.55,2.08,2.08,0,0,0,46.3342,44.5381ZM27.6194,49.6234a.8344.8344,0,0,1-1.0847.0413.4208.4208,0,0,1-.1666-.2695c-.0018-.0657.0271-.3147.4408-.736a18.0382,18.0382,0,0,1,3.7608-2.368A17.26,17.26,0,0,1,27.6194,49.6234ZM34.9023,30.848a.343.343,0,0,1,.3144-.1514.6008.6008,0,0,1,.4649.2389.853.853,0,0,1,.1683.6722v0c-.1638.92-.4235,2.381-.8523,4.1168-.0125-.05-.0249-.1-.037-.1506C34.6053,34.0508,34.3523,31.5779,34.9023,30.848ZM33.7231,43.5507a34.9732,34.9732,0,0,0,1.52-3.7664,21.2484,21.2484,0,0,0,2.2242,3.05A21.8571,21.8571,0,0,0,33.7231,43.5507Zm11.7054,2.97a1.3085,1.3085,0,0,1-1.6943.0887,33.2027,33.2027,0,0,1-3.0038-2.43,20.9677,20.9677,0,0,1,2.8346.3335,2.97,2.97,0,0,1,1.7406.9647C45.8377,46.1115,45.6013,46.3483,45.4285,46.5212Z" style="fill:#fff"></path></svg>
+
+                                                                            }
+                                                                            else if (itm1.FileExtension == ".docx" || itm1.FileExtension == ".doc")
+                                                                            {
+                                                                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72"><g><path d="M50,61H22a6,6,0,0,1-6-6V22l9-11H50a6,6,0,0,1,6,6V55A6,6,0,0,1,50,61Z" style="fill:#599def"></path><path d="M25,20.556A1.444,1.444,0,0,1,23.556,22H16l9-11h0Z" style="fill:#c2e1ff"></path><rect x="27" y="31" width="18" height="2" rx="1" ry="1" style="fill:#fff"></rect><rect x="27" y="36" width="18" height="2" rx="1" ry="1" style="fill:#fff"></rect><rect x="27" y="41" width="18" height="2" rx="1" ry="1" style="fill:#fff"></rect><rect x="27" y="46" width="12" height="2" rx="1" ry="1" style="fill:#fff"></rect></g></svg>
+
+                                                                            }
+                                                                            else if (itm1.FileExtension == ".pptx" || itm1.FileExtension == ".ppt")
+                                                                            {
+                                                                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72"><path d="M50,61H22a6,6,0,0,1-6-6V22l9-11H50a6,6,0,0,1,6,6V55A6,6,0,0,1,50,61Z" style="fill:#f25168"></path><path d="M25,20.556A1.444,1.444,0,0,1,23.556,22H16l9-11h0Z" style="fill:#ff9fb6"></path><path d="M44.1405,46H27.8595A1.86,1.86,0,0,1,26,44.1405V34.8595A1.86,1.86,0,0,1,27.8595,33H44.14A1.86,1.86,0,0,1,46,34.86v9.2808A1.86,1.86,0,0,1,44.1405,46ZM29.1454,44H42.8546A1.1454,1.1454,0,0,0,44,42.8546V36.1454A1.1454,1.1454,0,0,0,42.8546,35H29.1454A1.1454,1.1454,0,0,0,28,36.1454v6.7093A1.1454,1.1454,0,0,0,29.1454,44Z" style="fill:#fff"></path><path d="M36.4218,34.268a.7112.7112,0,0,1-.5048-.2093l-2.1431-2.1428a.7143.7143,0,0,1,1.01-1.01l2.1428,2.1431a.7142.7142,0,0,1-.5051,1.2192Z" style="fill:#fff"></path><path d="M36.4218,34.268a.7142.7142,0,0,1-.5048-1.2192L38.06,30.9057a.7141.7141,0,0,1,1.01,1.01l-2.1426,2.1428A.7113.7113,0,0,1,36.4218,34.268Z" style="fill:#fff"></path><path d="M32.1356,49.268a.7054.7054,0,0,1-.3665-.102.7145.7145,0,0,1-.2451-.98l2.1431-3.5713a.7142.7142,0,0,1,1.2247.735l-2.1426,3.5711A.7144.7144,0,0,1,32.1356,49.268Z" style="fill:#fff"></path><path d="M40.7083,49.268a.7138.7138,0,0,1-.6129-.3463L37.9526,45.35a.7143.7143,0,0,1,1.225-.735L41.32,48.1866a.7137.7137,0,0,1-.6121,1.0814Z" style="fill:#fff"></path><path d="M35.12,37H30.9a.5007.5007,0,1,1,0-1h4.22a.5007.5007,0,1,1,0,1Z" style="fill:#fff"></path><path d="M41.9758,43H37.5471a.5056.5056,0,1,1,0-1.0065h4.4286a.5056.5056,0,1,1,0,1.0065Z" style="fill:#fff"></path><path d="M38.14,40H33.9775a.5.5,0,1,1,0-1H38.14a.5.5,0,1,1,0,1Z" style="fill:#fff"></path></svg>
+
+                                                                            }
+                                                                            else
+                                                                            {
+                                                                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72"><path d="M50,61H22a6,6,0,0,1-6-6V22l9-11H50a6,6,0,0,1,6,6V55A6,6,0,0,1,50,61Z" style="fill:#755de0"></path><path d="M27.2223,43H44.7086s2.325-.2815.7357-1.897l-5.6034-5.4985s-1.5115-1.7913-3.3357.7933L33.56,40.4707a.6887.6887,0,0,1-1.0186.0486l-1.9-1.6393s-1.3291-1.5866-2.4758,0c-.6561.9079-2.0261,2.8489-2.0261,2.8489S25.4268,43,27.2223,43Z" style="fill:#fff"></path><path d="M25,20.556A1.444,1.444,0,0,1,23.556,22H16l9-11h0Z" style="fill:#b5b3ff"></path></svg>
+
+                                                                            }
+                                                                        </span>
+                                                                    </div>
+                                                                    <div class="nk-file-name">
+                                                                        <div class="nk-file-name-text">
+                                                                            <a href="#" class="title">@itm1.FileName</a>
+                                                                            <div class="nk-file-star asterisk"><a href="#"><em class="asterisk-off icon ni ni-star"></em><em class="asterisk-on icon ni ni-star-fill"></em></a></div>
+                                                                        </div>
+                                                                    </div>
                                                                 </div>
                                                             </div>
-                                                        </div>
-                                                    </div>
-                                                </td>
-                                                <!--end::Name=-->
-                                                <!--begin::Size-->
-                                                @*<td>-</td>*@
-                                                <!--end::Size-->
-                                                <!--begin::Members-->
-                                                <td>
-                                                   -
+                                                        </td>
+                                                        <!--end::Name=-->
+                                                        <!--begin::Size-->
+                                                        @*<td>-</td>*@
+                                                        <!--end::Size-->
+                                                        <!--begin::Members-->
+                                                        <td>
+                                                            -
 
-                                                </td>
-                                                <!--end::Members-->
-                                                <!--begin::Last modified-->
-                                                <td>@(itm1.LastModificationTime == null ? itm1.CreationTime.ToString("dddd, dd MMMM yyyy HH:mm tt") : itm1.LastModificationTime.Value.ToString("dddd, dd MMMM yyyy HH:mm: tt"))</td>
-                                                <!--end::Last modified-->
-                                                <!--begin::Actions-->
-                                                <td class="text-end" data-kt-filemanager-table="action_dropdown">
-                                                    <div class="nk-file-actions">
-                                                        <div class="dropdown">
-                                                            <a href="" class="dropdown-toggle btn btn-sm btn-icon btn-trigger" data-toggle="dropdown" aria-expanded="false"><em class="icon mi ni-more-h"></em></a>
-                                                            <div class="dropdown-menu dropdown-menu-end">
-                                                                <ul class="link-list-plain no-bdr">
-                                                                    <li>
-                                                                        <a href="#" class="detail" id="@itm1.Id">
-                                                                            <em class="icon mi ni-eye"></em>
-                                                                            <span>Details</span>
-                                                                        </a>
-                                                                    </li>
-                                                                    <li>
-                                                                        <a href="#" class="share" id="@itm1.Id">
-                                                                            <em class="icon mi ni-share"></em>
-                                                                            <span>Share</span>
-                                                                        </a>
-                                                                    </li>
-                                                                    <li>
-                                                                        <a href="#" class="copy" data-type="1" id="@itm1.Id">
-                                                                            <em class="icon mi ni-copy"></em>
-                                                                            <span>Copy</span>
-                                                                        </a>
-                                                                    </li>
-                                                                    <li>
-                                                                        <a href="#" class="move" data-type="2" id="@itm1.Id">
-                                                                            <em class="icon mi ni-forward-arrow"></em>
-                                                                            <span>Move</span>
-                                                                        </a>
-                                                                    </li>
-                                                                    <li>
-                                                                        <a href="#" id="@itm1.Id" class="file-dl-toast download">
-                                                                            <em class="icon mi ni-download"></em>
-                                                                            <span>Download</span>
-                                                                        </a>
-                                                                    </li>
-                                                                    <li>
-                                                                        <a href="#" id="@itm1.Id" class="rename">
-                                                                            <em class="icon mi ni-pen"></em>
-                                                                            <span>Rename</span>
-                                                                        </a>
-                                                                    </li>
-                                                                    <li>
-                                                                        <a href="#" id="@itm1.Id" class="delete">
-                                                                            <em class="icon mi ni-trash"></em>
-                                                                            <span>Delete</span>
-                                                                        </a>
-                                                                    </li>
-                                                                </ul>
+                                                        </td>
+                                                        <!--end::Members-->
+                                                        <!--begin::Last modified-->
+                                                        <td>@(itm1.LastModificationTime == null ? itm1.CreationTime.ToString("dddd, dd MMMM yyyy HH:mm tt") : itm1.LastModificationTime.Value.ToString("dddd, dd MMMM yyyy HH:mm: tt"))</td>
+                                                        <!--end::Last modified-->
+                                                        <!--begin::Actions-->
+                                                        <td class="text-end" data-kt-filemanager-table="action_dropdown">
+                                                            <div class="nk-file-actions">
+                                                                <div class="dropdown">
+                                                                    <a href="" class="dropdown-toggle btn btn-sm btn-icon btn-trigger" data-toggle="dropdown" aria-expanded="false"><em class="icon mi ni-more-h"></em></a>
+                                                                    <div class="dropdown-menu dropdown-menu-end">
+                                                                        <ul class="link-list-plain no-bdr">
+                                                                            <li>
+                                                                                <a href="#" class="detail" id="@itm1.Id">
+                                                                                    <em class="icon mi ni-eye"></em>
+                                                                                    <span>Details</span>
+                                                                                </a>
+                                                                            </li>
+                                                                            <li>
+                                                                                <a href="#" class="share" id="@itm1.Id">
+                                                                                    <em class="icon mi ni-share"></em>
+                                                                                    <span>Share</span>
+                                                                                </a>
+                                                                            </li>
+                                                                            <li>
+                                                                                <a href="#" class="copy" data-type="1" id="@itm1.Id">
+                                                                                    <em class="icon mi ni-copy"></em>
+                                                                                    <span>Copy</span>
+                                                                                </a>
+                                                                            </li>
+                                                                            <li>
+                                                                                <a href="#" class="move" data-type="2" id="@itm1.Id">
+                                                                                    <em class="icon mi ni-forward-arrow"></em>
+                                                                                    <span>Move</span>
+                                                                                </a>
+                                                                            </li>
+                                                                            <li>
+                                                                                <a href="#" id="@itm1.Id" class="file-dl-toast download">
+                                                                                    <em class="icon mi ni-download"></em>
+                                                                                    <span>Download</span>
+                                                                                </a>
+                                                                            </li>
+                                                                            <li>
+                                                                                <a href="#" id="@itm1.Id" class="rename">
+                                                                                    <em class="icon mi ni-pen"></em>
+                                                                                    <span>Rename</span>
+                                                                                </a>
+                                                                            </li>
+                                                                            <li>
+                                                                                <a href="#" id="@itm1.Id" class="delete">
+                                                                                    <em class="icon mi ni-trash"></em>
+                                                                                    <span>Delete</span>
+                                                                                </a>
+                                                                            </li>
+                                                                        </ul>
+                                                                    </div>
+                                                                </div>
                                                             </div>
-                                                        </div>
-                                                    </div>                          
-                                                </td>
-                                                <!--end::Actions-->
-                                            </tr>
+                                                        </td>
+                                                        <!--end::Actions-->
+                                                    </tr>
 
 
-                                            //else if (itm1.FileExtension == "zip")
-                                            //{
-                                            //}
-                                            //else if (itm1.FileExtension == "zip")
-                                            //{
-                                            //}
+                                                    //else if (itm1.FileExtension == "zip")
+                                                    //{
+                                                    //}
+                                                    //else if (itm1.FileExtension == "zip")
+                                                    //{
+                                                    //}
 
+                                                }
+                                                }
+                                            }
+                                            else
+                                            {
+                                                <tr><td colspan="5" style="text-align:center">No record found</td></tr>
                                         }
-                                        }
-                                        else
-            {
-                <tr><td colspan="5" style="text-align:center">No record found</td></tr>
-            }
-                                    </tbody>
+                                        </tbody>
                                 </table>
                                 @*@if (Model.Count > 0)
         {

@@ -16,6 +16,8 @@
         this.init = function (modalManager) {
             _modalManager = modalManager;
 
+          
+
             var modal = _modalManager.getModal();
             var modalId = _modalManager.getModalId();
             debugger;
@@ -358,9 +360,9 @@
                 ]
             });
 
-            beauty = new SelectBeauty({
-                el: '#example' // required
-            });
+            //beauty = new SelectBeauty({
+            //    el: '#example' // required
+            //});
 
             _$projectInformationForm = _modalManager.getModal().find('form[name=ProjectInformationsForm]');
             _$projectInformationForm.validate();
@@ -511,6 +513,12 @@
                 templateSelection: formatState3
 
             });
+            modal.find("#assignedTo").select2({
+                dropdownParent: $('#' + modalId),
+                templateResult: formatState,
+                templateSelection: formatState
+
+            });
             modal.find("#priority").select2({
                 dropdownParent: $('#' + modalId),
                 templateResult: formatState2,
@@ -596,7 +604,7 @@
                     $("#memberDiv").hide();
 
             });
-            $(document).on("focusout", '#ProjectName,#Project_Description,#Project_Startdate,#Project_Enddate', function (e) {
+            $(document).on("focusout", '#ProjectName,#Project_Description', function (e) {
                 e.stopImmediatePropagation();
                 debugger
                 if ($("#IsEdit").val() == "0" && $("#Project_Type").val() !=1) {
@@ -689,11 +697,10 @@
                 }
             });
 
-
-            $(document).on('mouseleave', '.memUL', function (e) {
+            $(document).on("change", '#Project_Startdate,#Project_Enddate', function (e) {
                 e.stopImmediatePropagation();
                 debugger
-                if ($("#IsEdit").val() == "0") {
+                if ($("#IsEdit").val() == "0" && $("#Project_Type").val() != 1) {
                     $("#Project_Name").val($("#ProjectName").val());
 
                     if (!_$projectInformationForm.valid()) {
@@ -712,6 +719,9 @@
                         array.push($(this).data("id"));
 
                     });
+                    //var array = $.map(beauty.selected, function (value, index) {
+                    //    return [index];
+                    //});
                     $('input:checkbox[name="WorkingDays"]:checked').each(function () {
 
                         WorkingDays.push(this.value);
@@ -732,7 +742,53 @@
                     }).always(function () {
                         _modalManager.setBusy(false);
                     });
-                }            });
+                }
+            });
+
+
+            //$(document).on('mouseleave', '.memUL', function (e) {
+            //    e.stopImmediatePropagation();
+            //    debugger
+            //    if ($("#IsEdit").val() == "0") {
+            //        $("#Project_Name").val($("#ProjectName").val());
+
+            //        if (!_$projectInformationForm.valid()) {
+            //            return;
+            //        }
+            //        if ($('#ProjectName').val() == '') {
+            //            abp.message.error(app.localize('{0}IsRequired', app.localize('Name')));
+            //            return;
+            //        }
+            //        debugger;
+            //        var project = _$projectInformationForm.serializeFormToObject();
+            //        var WorkingDays = [];
+            //        var array = [];
+            //        $('.selectedUser').each(function () {
+            //            debugger;
+            //            array.push($(this).data("id"));
+
+            //        });
+            //        $('input:checkbox[name="WorkingDays"]:checked').each(function () {
+
+            //            WorkingDays.push(this.value);
+
+            //        });
+            //        project.AssigneesId = array;
+            //        project.WorkingDays = WorkingDays;
+
+            //        _modalManager.setBusy(true);
+            //        _projectsService.createOrEdit(
+            //            project
+            //        ).done(function (result) {
+            //            abp.notify.success(app.localize('SavedSuccessfully'));
+            //            _modalManager.setResult(result);
+
+            //            //_modalManager.close();
+            //            abp.event.trigger('app.createOrEditProjectModalSaved');
+            //        }).always(function () {
+            //            _modalManager.setBusy(false);
+            //        });
+            //    }            });
 
             $(document).on("change", 'input:radio[name="type"]', function (e) {
                 e.stopImmediatePropagation();
@@ -894,7 +950,66 @@
             });
         };
 
-       
+        var _viewRiskModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/Projects/SharedWith',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Projects/_SharedWith.js',
+
+            modalClass: 'ViewRiskModal'
+        });
+        $(document).on('click', '.sharedwith', function (e) {
+            e.stopImmediatePropagation()
+            e.preventDefault();
+            debugger;
+            _viewRiskModal.open({ Id: this.id });
+        });
+        $(document).on('click', '#sendBtn', function (e) {
+            e.preventDefault();
+            e.stopImmediatePropagation()
+            if ($("#IsEdit").val() == "0") {
+                _projectsService.addProjectAssignees({
+                    Id: $("#sharedid").val(),
+                    userIds: $("#UserIds").val()
+                }).done(function () {
+                    abp.notify.info(app.localize('SavedSuccessfully'));
+                    $.ajax({
+                        dataType: "html",
+                        type: "post",
+                        url: abp.appPath + "App/Projects/SharedWithPanel",
+                        data: { id: $("#sharedid").val(), UserIds: $("#UserIds").val() },
+                        async: false,
+                        success: function (data) {
+                            $("#userlist").html("");
+                            $("#userlist").html(data);
+
+
+                        }
+                    });
+
+                    _viewRiskModal.close();
+
+                }).always(function () {
+
+                });
+            }
+            else {
+                $.ajax({
+                    dataType: "html",
+                    type: "post",
+                    url: abp.appPath + "App/Projects/SharedWithPanel",
+                    data: { id: $("#sharedid").val(), UserIds: $("#UserIds").val() },
+                    async: false,
+                    success: function (data) {
+                        $("#userlist").html("");
+                        $("#userlist").html(data);
+                        _viewRiskModal.close();
+
+
+                    }
+                });
+
+            }
+
+        });
 
         this.save = function () {
             if (!_$projectInformationForm.valid()) {

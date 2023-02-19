@@ -111,7 +111,7 @@ namespace GRC.WorkManagement
                         .WhereIf(!string.IsNullOrWhiteSpace(input.FileNameFilter), e => e.FileName == input.FileNameFilter)
             //  .WhereIf(!string.IsNullOrWhiteSpace(input.FileSizeFilter), e => e.FileSize == input.FileSizeFilter)
             //  .WhereIf(!string.IsNullOrWhiteSpace(input.ProjectNameFilter), e => e.ProjectFk != null && e.ProjectFk.Name == input.ProjectNameFilter);
-                         .Where(c => c.ProjectFileWorkflows != null && c.ProjectFileWorkflows.Any(c => c.UserId == AbpSession.UserId && c.Status == null));
+                         .Where(c => c.ProjectFileWorkflows != null && c.ProjectFileWorkflows.Any(c => c.UserId == AbpSession.UserId && c.Status == null && c.ActivateFlow==true));
             var pagedAndFilteredProjectFiles = filteredProjectFiles
                 .OrderBy(input.Sorting ?? "id asc")
                 .PageBy(input);
@@ -205,7 +205,8 @@ namespace GRC.WorkManagement
                 .Include(c => c.ProjectFileWorkflows).ThenInclude(c => c.UserFk).Where(c => c.Id == id).FirstOrDefault();
 
             var output = new GetProjectFileForViewDto { ProjectFile = ObjectMapper.Map<ProjectFileDto>(projectFile), ProjectFiles = ObjectMapper.Map<List<ProjectFileDto>>(_projectFileRepository.GetAll().Where(c => c.DocumentName == projectFile.DocumentName && (c.Id !=projectFile.Id && c.FileName != projectFile.FileName)).ToList()) };
-
+            var _lookupProject = await _lookup_projectRepository.FirstOrDefaultAsync((int)projectFile.ProjectId);
+               output.ProjectName = _lookupProject?.Name?.ToString();
             //if (output.ProjectFile.RecordId != null)
             //{
             //    var _lookupProject = await _lookup_projectRepository.FirstOrDefaultAsync((int)output.ProjectFile.RecordId);
@@ -295,7 +296,8 @@ namespace GRC.WorkManagement
             var projectFile = _projectFileRepository.GetAll()
                          .Include(c => c.ProjectFileWorkflows).ThenInclude(c => c.UserFk).Where(c => c.Id == input.Id).FirstOrDefault();
             var output = new GetProjectFileForEditOutput { ProjectFile = ObjectMapper.Map<CreateProjectFileDto>(projectFile) };
-
+            var _lookupProject = await _lookup_projectRepository.FirstOrDefaultAsync((int)projectFile.ProjectId);
+            output.ProjectName = _lookupProject?.Name?.ToString();
             //if (output.ProjectFile.RecordId != null && output.ProjectFile.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Project)
             //{
             //    var _lookupProject = await _lookup_projectRepository.FirstOrDefaultAsync((int)output.ProjectFile.RecordId);
@@ -374,45 +376,16 @@ namespace GRC.WorkManagement
             {
                 //  var mailMessage = new StringBuilder();
                 //  mailMessage = await _userEmailer.RepalceBody(input.TemplateMRM, AbpSession.TenantId);
+
                 var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
                 if (input.FlowType == 1)
                 {
                     foreach (var itm in input.Approvers)
                     {
-                        var user = await UserManager.GetUserByIdAsync(itm);
-
-                        //await _userEmailer.(
-                        ProjectFileWorkflow Reviewer = new ProjectFileWorkflow();
-                        Reviewer.ProjectFileId = input.Id;
-                        Reviewer.UserId = itm;
-                        Reviewer.CreatorUserId = AbpSession.UserId;
-                        Reviewer.ActivateFlow = true;
-
-                        if (AbpSession.TenantId != null)
-                        {
-                            Reviewer.TenantId = (int?)AbpSession.TenantId;
-                        }
-                        await _projectFileWorkflowRepository.InsertAsync(Reviewer);
-                        await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), projectFile.FileName + " need your approval", NotificationSeverity.Info);
-
-                        MailMessage mail = new MailMessage
-                        {
-                            Subject = "File that need my approval",
-                            Body = "hello",//mailMessage.ToString(),
-                            IsBodyHtml = true,
-                            To = { user.EmailAddress },
-                            From = new MailAddress(usermain.EmailAddress)
-                        };
-                        await _emailSender.SendAsync(mail);
-
-                    }
-                }
-                else
-                {
-                    int i = 1;
-                    foreach (var itm in input.Approvers)
-                    {
-                        if (i == 1)
+                        var checkUser = (from u in _projectFileWorkflowRepository.GetAll()
+                                         where u.UserId == itm
+                                         select u).FirstOrDefault();
+                        if (checkUser == null)
                         {
                             var user = await UserManager.GetUserByIdAsync(itm);
 
@@ -420,8 +393,9 @@ namespace GRC.WorkManagement
                             ProjectFileWorkflow Reviewer = new ProjectFileWorkflow();
                             Reviewer.ProjectFileId = input.Id;
                             Reviewer.UserId = itm;
-                            Reviewer.ActivateFlow = true;
                             Reviewer.CreatorUserId = AbpSession.UserId;
+                            Reviewer.ActivateFlow = true;
+
                             if (AbpSession.TenantId != null)
                             {
                                 Reviewer.TenantId = (int?)AbpSession.TenantId;
@@ -439,22 +413,62 @@ namespace GRC.WorkManagement
                             };
                             await _emailSender.SendAsync(mail);
                         }
-                        else
+                    }
+                }
+                else
+                {
+                    int i = 1;
+                    foreach (var itm in input.Approvers)
+                    {
+                        var checkUser = (from u in _projectFileWorkflowRepository.GetAll()
+                                         where u.UserId == itm
+                                         select u).FirstOrDefault();
+                        if (checkUser == null)
                         {
-
-                            //await _userEmailer.(
-                            ProjectFileWorkflow Reviewer = new ProjectFileWorkflow();
-                            Reviewer.ProjectFileId = input.Id;
-                            Reviewer.UserId = itm;
-                            Reviewer.ActivateFlow = false;
-                            Reviewer.CreatorUserId = AbpSession.UserId;
-                            if (AbpSession.TenantId != null)
+                            if (i == 1)
                             {
-                                Reviewer.TenantId = (int?)AbpSession.TenantId;
+                                var user = await UserManager.GetUserByIdAsync(itm);
+
+                                //await _userEmailer.(
+                                ProjectFileWorkflow Reviewer = new ProjectFileWorkflow();
+                                Reviewer.ProjectFileId = input.Id;
+                                Reviewer.UserId = itm;
+                                Reviewer.ActivateFlow = true;
+                                Reviewer.CreatorUserId = AbpSession.UserId;
+                                if (AbpSession.TenantId != null)
+                                {
+                                    Reviewer.TenantId = (int?)AbpSession.TenantId;
+                                }
+                                await _projectFileWorkflowRepository.InsertAsync(Reviewer);
+                                await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), projectFile.FileName + " need your approval", NotificationSeverity.Info);
+
+                                MailMessage mail = new MailMessage
+                                {
+                                    Subject = "File that need my approval",
+                                    Body = "hello",//mailMessage.ToString(),
+                                    IsBodyHtml = true,
+                                    To = { user.EmailAddress },
+                                    From = new MailAddress(usermain.EmailAddress)
+                                };
+                                await _emailSender.SendAsync(mail);
                             }
-                            await _projectFileWorkflowRepository.InsertAsync(Reviewer);
+                            else
+                            {
+
+                                //await _userEmailer.(
+                                ProjectFileWorkflow Reviewer = new ProjectFileWorkflow();
+                                Reviewer.ProjectFileId = input.Id;
+                                Reviewer.UserId = itm;
+                                Reviewer.ActivateFlow = false;
+                                Reviewer.CreatorUserId = AbpSession.UserId;
+                                if (AbpSession.TenantId != null)
+                                {
+                                    Reviewer.TenantId = (int?)AbpSession.TenantId;
+                                }
+                                await _projectFileWorkflowRepository.InsertAsync(Reviewer);
+                            }
+                            i++;
                         }
-                        i++;
                     }
 
                    

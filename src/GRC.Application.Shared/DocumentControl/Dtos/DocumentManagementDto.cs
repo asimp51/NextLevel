@@ -8,6 +8,8 @@ namespace GRC.DocumentControl.Dtos
     {
 		public virtual string DocumentName { get; set; }
 		public virtual string DocumentCode { get; set; }
+		public virtual string DocumentNo { get; set; }
+
 		public virtual string DocumentVersion { get; set; }
 		public virtual DateTime? EffectiveDate { get; set; }
 

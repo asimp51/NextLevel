@@ -34,6 +34,8 @@ using GRC.LookUps;
 using GRC.LookUps.Dtos;
 using OpenAI;
 using System.Text.RegularExpressions;
+using Abp.Notifications;
+using System.Globalization;
 
 namespace GRC.WorkManagement
 {
@@ -754,8 +756,29 @@ namespace GRC.WorkManagement
             return await _projectRepository.GetAllListAsync((Project ou) => ou.Code.StartsWith(code) && ou.Id != parentId.Value);
         }
 
+		public async Task AddProjectAssignees(CreateOrEditProjectDto input)
+		{
+			await _projectAssigneeRepository.HardDeleteAsync(c => c.ProjectId == input.Id);
+			foreach (var itm in input.UserIds)
+			{
 
-        public async Task<List<dynamic>> UserListWithDepartment(int? Id,int ?type)
+				ProjectAssignee Reviewer = new ProjectAssignee();
+				Reviewer.ProjectId = input.Id;
+				Reviewer.UserId = itm;
+				if (AbpSession.TenantId != null)
+				{
+					Reviewer.TenantId = (int?)AbpSession.TenantId;
+				}
+				await _projectAssigneeRepository.InsertAsync(Reviewer);
+				await CurrentUnitOfWork.SaveChangesAsync();
+
+					var user = await UserManager.GetUserByIdAsync(itm);
+					await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "shared with you", NotificationSeverity.Info);
+			}
+
+		}
+
+		public async Task<List<dynamic>> UserListWithDepartment(int? Id,int ?type)
         {
             if ((Id.HasValue && type != 4 && type !=1) || (type == 5 || type == 3 ||type == 2))
             {
@@ -913,7 +936,7 @@ namespace GRC.WorkManagement
 		[AbpAuthorize(AppPermissions.Pages_Projects_Create)]
         public async Task<ProjectDto> CreateProject(CreateOrEditProjectDto input)
         {
-			if (input.Startdate == null && input.Enddate == null)
+			if (input.StartdateS == null && input.EnddateS == null)
 			{
 				input.Startdate = DateTime.Now;
 				input.Enddate = DateTime.Now;
@@ -921,6 +944,12 @@ namespace GRC.WorkManagement
 
 
 			}
+            else
+            {
+				input.Startdate = DateTime.ParseExact(input.StartdateS, "dd/MM/yyyy", CultureInfo.InvariantCulture);
+				input.Enddate = DateTime.ParseExact(input.EnddateS, "dd/MM/yyyy", CultureInfo.InvariantCulture);
+			}
+
 			var project = ObjectMapper.Map<Project>(input);
 			
 			if (AbpSession.TenantId != null)
@@ -999,12 +1028,14 @@ namespace GRC.WorkManagement
         public async Task<ProjectDto> UpdateProject(CreateOrEditProjectDto input)
         {
             var project = await _projectRepository.FirstOrDefaultAsync((int)input.Id);
-			if (input.Startdate != null && input.Enddate != null)
-			{
-				project.Duration = input.Enddate.Value.Subtract(input.Startdate.Value).Days;
-			}
+            input.Startdate = DateTime.ParseExact(input.StartdateS, "dd/MM/yyyy", CultureInfo.InvariantCulture);
+            input.Enddate = DateTime.ParseExact(input.EnddateS, "dd/MM/yyyy", CultureInfo.InvariantCulture);
+            //if (input.Startdate != null && input.Enddate != null)
+            //{
+            //	project.Duration = input.Enddate.Value.Subtract(input.Startdate.Value).Days;
+            //}
 
-			ObjectMapper.Map(input, project);
+            ObjectMapper.Map(input, project);
 			await _projectAssigneeRepository.HardDeleteAsync(x => x.ProjectId == input.Id);
 
 			if (input.AssigneesId != null)
@@ -1125,10 +1156,10 @@ namespace GRC.WorkManagement
         {
 			var project = ObjectMapper.Map<ProjectDto>(await _projectRepository.FirstOrDefaultAsync(id));
 			var cbh = new List<ProjectDto>();
-			while (project != null)
+			while (project.ParentId != null)
 			{
 				cbh.Insert(0, project);
-				project = ObjectMapper.Map<ProjectDto>(await _projectRepository.FirstOrDefaultAsync(id));
+				project = ObjectMapper.Map<ProjectDto>(await _projectRepository.FirstOrDefaultAsync((int)project.ParentId));
 			}
 			return cbh;
 		}
@@ -1204,7 +1235,18 @@ namespace GRC.WorkManagement
 
 
 		}
-
+		public async Task<List<DocumentManagementUserLookupTableDto>> GetSharedWith(int? Id)
+		{
+			return (from p in _projectRepository.GetAll()
+					join pa in _projectAssigneeRepository.GetAll() on p.Id equals pa.ProjectId
+					join u in _lookup_userRepository.GetAll() on pa.UserId equals u.Id
+					where p.Id == Id
+					select new DocumentManagementUserLookupTableDto
+					{
+						Id = u.Id,
+						DisplayName = u.FullName,
+					}).ToList();
+		}
 		public async Task<long?[]> GetSelectedUser(int? id)
 		{
 			return (from p in _projectRepository.GetAll()

@@ -407,7 +407,7 @@
 
                         };
                         if (typeof Type[data] === 'undefined') {
-                            return data;
+                            return '<span class="label kt-badge kt-badge--warning kt-badge--inline">Pending</span>';
                         }
                         return '<span class="' + Type[data].class + '">' + Type[data].title + '</span>';
 

@@ -13,12 +13,14 @@ namespace GRC.WorkManagement.Dtos
 		
 		
 		public string Description { get; set; }
-		
-		
-		public int? AccessType { get; set; }
+
+        public long? AssignedTo { get; set; }
+
+        public int? AccessType { get; set; }
         public int? SerialNo { get; set; }
         public int? Status { get; set; }
         public int? Priority { get; set; }
+        public List<long> UserIds { get; set; }
 
         public int? Type { get; set; }
 
@@ -35,6 +37,10 @@ namespace GRC.WorkManagement.Dtos
 
 
 		public DateTime? Enddate { get; set; }
+
+        public string StartdateS { get; set; }
+
+        public string EnddateS { get; set; }
 
         public DateTime BaselineStartDate { get; set; }
         public DateTime BaselineEndDate { get; set; }

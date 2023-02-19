@@ -29,8 +29,8 @@
                 <input type="hidden" name="type" id="Project_Type" value="@Model.Project.Type" />
 
                 <div class="form-group">
-                    <label for="Project_Name">@L("SpaceName")</label>
-                    <input class="form-control" id="Project_Name" value="@Model.Project.Name" type="text" name="name" />
+                    <label for="Project_Name">@L("SpaceName")*</label>
+                    <input class="form-control" id="Project_Name" required value="@Model.Project.Name" type="text" name="name" />
                 </div>
 
                 <div class="form-group">
@@ -61,60 +61,60 @@
                             <div class=" mb-1" style="display: -webkit-box;">
                                 <label for="Project_Color"> @L("Members")</label>
                                 <div class="select-beauty ml-2" data-instance="#example">
-                                    <button class="btn btn-default btn-sm btn-icon rounded-circle waves-effect waves-themed"><i class="fas fa-user-friends"></i></button>
-                                    <ul class="hide memUL">
-                                        @foreach (var itm in Model.ProjectUserList)
-                                        {
-                                            if (Model.SelectedAssigneesId != null && Model.SelectedAssigneesId.ToList().Contains((long)itm.Id))
-                                            {
-                                                @if (itm.ProfilePictureId != null)
-                                                {
-                                                    <li class="active">
-                                                        <a href="#" data-value="@itm.Id" class="btn-m-s selectU" title="@itm.FullName">
-                                                            <img src="/Profile/GetProfilePictureByUser?userId=@itm.Id" title="@itm.FullName" class="profile-image-sm rounded-circle" alt="@itm.FullName">
-                                                            @itm.FullName
-                                                        </a>
+                                    <button id="@Model.Project.Id" class="btn btn-default btn-sm btn-icon rounded-circle waves-effect waves-themed sharedwith"><i class="fas fa-user-friends"></i></button>
+                                    @*<ul class="hide memUL">
+                @foreach (var itm in Model.ProjectUserList)
+                {
+                    if (Model.SelectedAssigneesId != null && Model.SelectedAssigneesId.ToList().Contains((long)itm.Id))
+                    {
+                        @if (itm.ProfilePictureId != null)
+                        {
+                            <li class="active">
+                                <a href="#" data-value="@itm.Id" class="btn-m-s selectU" title="@itm.FullName">
+                                    <img src="/Profile/GetProfilePictureByUser?userId=@itm.Id" title="@itm.FullName" class="profile-image-sm rounded-circle" alt="@itm.FullName">
+                                    @itm.FullName
+                                </a>
 
-                                                    </li>
-                                                }
-                                                else
-                                                {
-                                                    <li class="active">
-                                                        <a href="#" data-value="@itm.Id" class="btn-m-s selectU" title="@itm.FullName">
-                                                            <span title="@itm.FullName" class="user-avatar xs bg-success" alt="@itm.FullName">@itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)</span>
-                                                            @itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)
-                                                        </a>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="active">
+                                <a href="#" data-value="@itm.Id" class="btn-m-s selectU" title="@itm.FullName">
+                                    <span title="@itm.FullName" class="user-avatar xs bg-success" alt="@itm.FullName">@itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)</span>
+                                    @itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)
+                                </a>
 
-                                                    </li>
-                                                }
-                                            }
-                                            else
-                                            {
-                                                @if (itm.ProfilePictureId != null)
-                                                {
-                                                    <li>
-                                                        <a href="#" data-value="@itm.Id" class="btn-m-s selectU" title="@itm.FullName">
-                                                            <img src="/Profile/GetProfilePictureByUser?userId=@itm.Id" title="@itm.FullName" class="profile-image-sm rounded-circle" alt="@itm.FullName">
-                                                            @itm.FullName
-                                                        </a>
+                            </li>
+                        }
+                    }
+                    else
+                    {
+                        @if (itm.ProfilePictureId != null)
+                        {
+                            <li>
+                                <a href="#" data-value="@itm.Id" class="btn-m-s selectU" title="@itm.FullName">
+                                    <img src="/Profile/GetProfilePictureByUser?userId=@itm.Id" title="@itm.FullName" class="profile-image-sm rounded-circle" alt="@itm.FullName">
+                                    @itm.FullName
+                                </a>
 
-                                                    </li>
-                                                }
-                                                else
-                                                {
-                                                    <li>
-                                                        <a href="#" data-value="@itm.Id" class="btn-m-s selectU" title="@itm.FullName">
-                                                            <span title="Mike Greenberg" class="user-avatar xs bg-success" alt="@itm.FullName">@itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)</span>
-                                                            @itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)
-                                                        </a>
+                            </li>
+                        }
+                        else
+                        {
+                            <li>
+                                <a href="#" data-value="@itm.Id" class="btn-m-s selectU" title="@itm.FullName">
+                                    <span title="Mike Greenberg" class="user-avatar xs bg-success" alt="@itm.FullName">@itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)</span>
+                                    @itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)
+                                </a>
 
-                                                    </li>
-                                                }
-                                            }
-                                        }
+                            </li>
+                        }
+                    }
+                }
 
 
-                                    </ul>
+            </ul>*@
                                 </div>
 
                             </div>
@@ -289,7 +289,7 @@
                 @if (Model.IsEditMode)
                 {
                     <div class="form-group">
-                        <textarea rows="4" class="form-control" placeholder="@L("Description")" id="Project_Description" value="@Model.Project.Description" name="description">@Model.Project.Description</textarea>
+                        <textarea rows="2" class="form-control" placeholder="@L("Description")" id="Project_Description" value="@Model.Project.Description" name="description">@Model.Project.Description</textarea>
                     </div>
                 }
                 @if (Model.Project.Type == (int)GRC.Status.ModuleStatusNames.ProjectType.Project)
@@ -335,14 +335,14 @@
                         <div class="row">
                             <div class="col-md-4 mb-3">
                                 <label for="Project_Startdate" class="form-label">@L("Startdate")*</label>
-                                <input class="form-control m-input date-picker" id="Project_Startdate" type="text" required name="startdate" value="@(Model.Project.Startdate.Value.ToString("dd/MM/yyyy"))" />
+                                <input class="form-control m-input date-picker" id="Project_Startdate" type="text" required name="startdateS" value="@(Model.Project.Startdate.Value.ToString("dd/MM/yyyy"))" />
                             </div>
                             <div class="col-md-4 mb-3">
                                 <label for="Project_Enddate" class="form-label">@L("Enddate")*</label>
-                                <input class="form-control m-input date-picker" id="Project_Enddate" type="text" name="enddate" required value="@(Model.Project.Enddate.Value.ToString("dd/MM/yyyy"))" />
+                                <input class="form-control m-input date-picker" id="Project_Enddate" type="text" name="enddateS" required value="@(Model.Project.Enddate.Value.ToString("dd/MM/yyyy"))" />
                             </div>
                             <div class="col-md-4 mb-3">
-                                <label for="Project_Color">@L("Duration")</label>
+                                <label for="Project_Color">@L("DurationW")</label>
                                 <input id="Project_Duration" class="form-control" type="text" name="duration" readonly value="@(Model.IsEditMode ?(int?)Model.Project.Duration : 1)" />
                             </div>
                         </div>
@@ -351,62 +351,62 @@
                             <div class="text-center">
                                 <div class="text-left fw-400 ">
                                     <div class=" mb-1" style="display: -webkit-box;">
-                                        <label for="Project_Color"> @L("Share")</label>
+                                        <label for="Project_Color"> @L("ShareWith")</label>
                                         <div class="select-beauty ml-2" data-instance="#example">
-                                            <button class="btn btn-default btn-sm btn-icon rounded-circle waves-effect waves-themed"><i class="fas fa-user-friends"></i></button>
-                                            <ul class="hide memUL">
-                                                @foreach (var itm in Model.ProjectUserList)
-                                                {
-                                                    if (Model.SelectedAssigneesId != null && Model.SelectedAssigneesId.ToList().Contains((long)itm.Id))
-                                                    {
-                                                        @if (itm.ProfilePictureId != null)
-                                                        {
-                                                            <li class="active">
-                                                                <a href="#" data-value="@itm.Id" class="btn-m-s selectU" title="@itm.FullName">
-                                                                    <img src="/Profile/GetProfilePictureByUser?userId=@itm.Id" title="@itm.FullName" class="profile-image-sm rounded-circle" alt="@itm.FullName">
-                                                                    @itm.FullName
-                                                                </a>
+                                            <button id="@Model.Project.Id" class="btn btn-default btn-sm btn-icon rounded-circle waves-effect waves-themed sharedwith"><i class="fas fa-user-friends"></i></button>
+                                            @*<ul class="hide memUL">
+                @foreach (var itm in Model.ProjectUserList)
+                {
+                    if (Model.SelectedAssigneesId != null && Model.SelectedAssigneesId.ToList().Contains((long)itm.Id))
+                    {
+                        @if (itm.ProfilePictureId != null)
+                        {
+                            <li class="active">
+                                <a href="#" data-value="@itm.Id" class="btn-m-s selectU" title="@itm.FullName">
+                                    <img src="/Profile/GetProfilePictureByUser?userId=@itm.Id" title="@itm.FullName" class="profile-image-sm rounded-circle" alt="@itm.FullName">
+                                    @itm.FullName
+                                </a>
 
-                                                            </li>
-                                                        }
-                                                        else
-                                                        {
-                                                            <li class="active">
-                                                                <a href="#" data-value="@itm.Id" class="btn-m-s selectU" title="@itm.FullName">
-                                                                    <span title="@itm.FullName" class="user-avatar xs bg-success" alt="@itm.FullName">@itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)</span>
-                                                                    @itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)
-                                                                </a>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="active">
+                                <a href="#" data-value="@itm.Id" class="btn-m-s selectU" title="@itm.FullName">
+                                    <span title="@itm.FullName" class="user-avatar xs bg-success" alt="@itm.FullName">@itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)</span>
+                                    @itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)
+                                </a>
 
-                                                            </li>
-                                                        }
-                                                    }
-                                                    else
-                                                    {
-                                                        @if (itm.ProfilePictureId != null)
-                                                        {
-                                                            <li>
-                                                                <a href="#" data-value="@itm.Id" class="btn-m-s selectU" title="@itm.FullName">
-                                                                    <img src="/Profile/GetProfilePictureByUser?userId=@itm.Id" title="@itm.FullName" class="profile-image-sm rounded-circle" alt="@itm.FullName">
-                                                                    @itm.FullName
-                                                                </a>
+                            </li>
+                        }
+                    }
+                    else
+                    {
+                        @if (itm.ProfilePictureId != null)
+                        {
+                            <li>
+                                <a href="#" data-value="@itm.Id" class="btn-m-s selectU" title="@itm.FullName">
+                                    <img src="/Profile/GetProfilePictureByUser?userId=@itm.Id" title="@itm.FullName" class="profile-image-sm rounded-circle" alt="@itm.FullName">
+                                    @itm.FullName
+                                </a>
 
-                                                            </li>
-                                                        }
-                                                        else
-                                                        {
-                                                            <li>
-                                                                <a href="#" data-value="@itm.Id" class="btn-m-s selectU" title="@itm.FullName">
-                                                                    <span title="@itm.FullName" class="user-avatar xs bg-success" alt="@itm.FullName">@itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)</span>
-                                                                    @itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)
-                                                                </a>
+                            </li>
+                        }
+                        else
+                        {
+                            <li>
+                                <a href="#" data-value="@itm.Id" class="btn-m-s selectU" title="@itm.FullName">
+                                    <span title="Mike Greenberg" class="user-avatar xs bg-success" alt="@itm.FullName">@itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)</span>
+                                    @itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)
+                                </a>
 
-                                                            </li>
-                                                        }
-                                                    }
-                                                }
+                            </li>
+                        }
+                    }
+                }
 
 
-                                            </ul>
+            </ul>*@
                                         </div>
 
                                     </div>
@@ -586,31 +586,35 @@
                 }
 
             }
-            <div class="row">
-                <div class="col-md-6 mb-3">
-                    <label for="Project_Startdate">@L("Startdate")*</label>
-                    <input class="form-control m-input date-picker" id="Project_Startdate" type="text" required name="startdate" value="@(Model.Project.Startdate.Value.ToString("dd/MM/yyyy"))" />
-                </div>
-                <div class="col-md-6 mb-3">
-                    <label for="Project_Enddate">@L("Enddate")*</label>
-                    <input class="form-control m-input date-picker" id="Project_Enddate" type="text" name="enddate" required value="@(Model.Project.Enddate.Value.ToString("dd/MM/yyyy"))" />
-                </div>
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <label for="Project_Startdate">@L("Startdate")*</label>
+                <input class="form-control m-input date-picker" id="Project_Startdate" type="text" required name="startdateS" value="@(Model.Project.Startdate.Value.ToString("dd/MM/yyyy"))" />
             </div>
-            <div class="row mb-3">
+            <div class="col-md-4 mb-3">
+                <label for="Project_Enddate">@L("Enddate")*</label>
+                <input class="form-control m-input date-picker" id="Project_Enddate" type="text" name="enddateS" required value="@(Model.Project.Enddate.Value.ToString("dd/MM/yyyy"))" />
+            </div>
+            <div class="col-md-4 mb-3">
+                <label for="Project_Color">@L("DurationW")</label>
+                <input id="Project_Duration" class="form-control" type="text" name="duration" readonly value="@(Model.IsEditMode ?(int?)Model.Project.Duration : 1)" />
+            </div>
+        </div>
+        <div class="row mb-3">
 
-                <div class="col-md-5">
-                    <label for="Project_Color">@L("Status")</label>
-                    @Html.DropDownList("status", new SelectList(Model.Statuses, "Id", "DisplayName", (Model.IsEditMode ? Model.Project.Status.ToString() : "")), new { @class = "form-control status-input", @required = "required" })
-                </div>
-                <div class="col-md-5">
-                    <label for="Project_Color">@L("Priority")</label>
-                    @Html.DropDownList("priority", new SelectList(Model.Priorities, "Id", "DisplayName", (Model.IsEditMode ? Model.Project.Priority.ToString() : "")), new { @class = "form-control priority-input", @required = "required" })
-                </div>
-                <div class="col-md-2">
-                    <label for="Project_Color">@L("Duration")</label>
-                    <input id="Project_Duration" class="form-control" type="text" name="duration" readonly value="@(Model.IsEditMode ?(int?)Model.Project.Duration : 1)" />
-                </div>
+            <div class="col-md-4">
+                <label for="Project_Color">@L("Status")</label>
+                @Html.DropDownList("status", new SelectList(Model.Statuses, "Id", "DisplayName", (Model.IsEditMode ? Model.Project.Status.ToString() : "")), new { @class = "form-control status-input", @required = "required" })
             </div>
+            <div class="col-md-4">
+                <label for="Project_Color">@L("Priority")</label>
+                @Html.DropDownList("priority", new SelectList(Model.Priorities, "Id", "DisplayName", (Model.IsEditMode ? Model.Project.Priority.ToString() : "")), new { @class = "form-control priority-input", @required = "required" })
+            </div>
+            <div class="col-md-4">
+                <label for="Project_Color">@L("AddAssignee")</label>
+                @Html.DropDownList("assignedTo", new SelectList(Model.ProjectUserList, "Id", "FullName", (Model.IsEditMode ? Model.Project.Priority.ToString() : "")), new { @class = "form-control priority-input", @required = "required" })
+            </div>
+        </div>
 
 
 
@@ -618,63 +622,62 @@
                 <div class="text-center">
                     <div class="text-left fw-400 ">
                         <div class=" mb-1" style="display: -webkit-box;">
-                            <label for="Project_Color"> @L("AddAssignee")</label>
+                            <label for="Project_Color"> @L("ShareWith")</label>
                             <div class="select-beauty ml-2" data-instance="#example">
-                                <button class="btn btn-default btn-sm btn-icon rounded-circle waves-effect waves-themed"><i class="fas fa-user-plus"></i></button>
-                                <ul class="hide memUL">
+                                <button id="@Model.Project.Id" class="btn btn-default btn-sm btn-icon rounded-circle waves-effect waves-themed sharedwith"><i class="fas fa-user-friends"></i></button>
+                                @*<ul class="hide memUL">
+                @foreach (var itm in Model.ProjectUserList)
+                {
+                    if (Model.SelectedAssigneesId != null && Model.SelectedAssigneesId.ToList().Contains((long)itm.Id))
+                    {
+                        @if (itm.ProfilePictureId != null)
+                        {
+                            <li class="active">
+                                <a href="#" data-value="@itm.Id" class="btn-m-s selectU" title="@itm.FullName">
+                                    <img src="/Profile/GetProfilePictureByUser?userId=@itm.Id" title="@itm.FullName" class="profile-image-sm rounded-circle" alt="@itm.FullName">
+                                    @itm.FullName
+                                </a>
 
-                                    @foreach (var itm in Model.ProjectUserList)
-                                    {
-                                        if (Model.SelectedAssigneesId != null && Model.SelectedAssigneesId.ToList().Contains((long)itm.Id))
-                                        {
-                                            @if (itm.ProfilePictureId != null)
-                                            {
-                                                <li class="active">
-                                                    <a href="#" data-value="@itm.Id" class="btn-m-s selectU" title="@itm.FullName">
-                                                        <img src="/Profile/GetProfilePictureByUser?userId=@itm.Id" title="@itm.FullName" class="profile-image-sm rounded-circle" alt="@itm.FullName">
-                                                        @itm.FullName
-                                                    </a>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="active">
+                                <a href="#" data-value="@itm.Id" class="btn-m-s selectU" title="@itm.FullName">
+                                    <span title="@itm.FullName" class="user-avatar xs bg-success" alt="@itm.FullName">@itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)</span>
+                                    @itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)
+                                </a>
 
-                                                </li>
-                                            }
-                                            else
-                                            {
-                                                <li class="active">
-                                                    <a href="#" data-value="@itm.Id" class="btn-m-s selectU" title="@itm.FullName">
-                                                        <span title="@itm.FullName" class="user-avatar xs bg-success" alt="@itm.FullName">@itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)</span>
-                                                        @itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)
-                                                    </a>
+                            </li>
+                        }
+                    }
+                    else
+                    {
+                        @if (itm.ProfilePictureId != null)
+                        {
+                            <li>
+                                <a href="#" data-value="@itm.Id" class="btn-m-s selectU" title="@itm.FullName">
+                                    <img src="/Profile/GetProfilePictureByUser?userId=@itm.Id" title="@itm.FullName" class="profile-image-sm rounded-circle" alt="@itm.FullName">
+                                    @itm.FullName
+                                </a>
 
-                                                </li>
-                                            }
-                                        }
-                                        else
-                                        {
-                                            @if (itm.ProfilePictureId != null)
-                                            {
-                                                <li>
-                                                    <a href="#" data-value="@itm.Id" class="btn-m-s selectU" title="@itm.FullName">
-                                                        <img src="/Profile/GetProfilePictureByUser?userId=@itm.Id" title="@itm.FullName" class="profile-image-sm rounded-circle" alt="@itm.FullName">
-                                                        @itm.FullName
-                                                    </a>
+                            </li>
+                        }
+                        else
+                        {
+                            <li>
+                                <a href="#" data-value="@itm.Id" class="btn-m-s selectU" title="@itm.FullName">
+                                    <span title="Mike Greenberg" class="user-avatar xs bg-success" alt="@itm.FullName">@itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)</span>
+                                    @itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)
+                                </a>
 
-                                                </li>
-                                            }
-                                            else
-                                            {
-                                                <li>
-                                                    <a href="#" data-value="@itm.Id" class="btn-m-s selectU" title="@itm.FullName">
-                                                        <span title="Mike Greenberg" class="user-avatar xs bg-success" alt="@itm.FullName">@itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)</span>
-                                                        @itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)
-                                                    </a>
-
-                                                </li>
-                                            }
-                                        }
-                                    }
+                            </li>
+                        }
+                    }
+                }
 
 
-                                </ul>
+            </ul>*@
                             </div>
 
                         </div>
@@ -790,10 +793,10 @@
                             <div class="text-center">
                                 <div class="text-left fw-400 ">
                                     <div class=" mb-1" style="display: -webkit-box;">
-                                        <label for="Project_Color"> @L("Share")</label>
+                                        <label for="Project_Color"> @L("ShareWith")</label>
                                         <div class="select-beauty ml-2" data-instance="#example">
-                                            <button class="btn btn-default btn-sm btn-icon rounded-circle waves-effect waves-themed"><i class="fas fa-user-friends"></i></button>
-                                            <ul class="hide memUL">
+                                            <button id="@Model.Project.Id" class="btn btn-default btn-sm btn-icon rounded-circle waves-effect waves-themed sharedwith"><i class="fas fa-user-friends"></i></button>
+                                            @*<ul class="hide memUL">
                                                 @foreach (var itm in Model.ProjectUserList)
                                                 {
                                                     if (Model.SelectedAssigneesId != null && Model.SelectedAssigneesId.ToList().Contains((long)itm.Id))
@@ -845,7 +848,7 @@
                                                 }
 
 
-                                            </ul>
+                                            </ul>*@
                                         </div>
 
                                     </div>

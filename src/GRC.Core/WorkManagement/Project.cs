@@ -8,6 +8,7 @@ using System.Linq;
 using Abp.Collections.Extensions;
 using System.Text.Json.Serialization;
 using System.Collections.Generic;
+using GRC.Authorization.Users;
 
 namespace GRC.WorkManagement
 {
@@ -52,7 +53,10 @@ namespace GRC.WorkManagement
         public virtual List<ProjectFile> ProjectFiles { get; set; }
         public virtual List<ProjectTag> ProjectTags { get; set; }
 
+        public virtual long? AssignedTo { get; set; }
 
+        [ForeignKey("AssignedTo")]
+        public User AssignedToFk { get; set; }
         //
         // Summary:
         //     Maximum depth of an UO hierarchy.

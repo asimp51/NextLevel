@@ -16,22 +16,23 @@
 
 
             <input type="hidden" name="id" value="@Model.ProjectFile.Id" />
-            <input type="hidden" name="statement" value="@Model.ProjectFile.Bytes" />
+            <input type="hidden" name="statement" value="@Model.ProjectFile.Statement" />
+            <input type="hidden" name="bytes" value="@Model.ProjectFile.Bytes" />
 
-            <input type="hidden" name="scope" value="@Model.ProjectFile.FileExtension" />
-            <input type="hidden" name="purpose" value="@Model.ProjectFile.FileName" />
-            <input type="hidden" name="progress" value="@Model.ProjectFile.FileSize" />
-            <input type="hidden" name="processOwner" value="@Model.ProjectFile.ContentType" />
-            <input type="hidden" name="organizationUnitId" value="@Model.ProjectFile.FileExtension" />
-            <input type="hidden" name="nextReviewDate" value="@Model.ProjectFile.FileName" />
-            <input type="hidden" name="documentTypeId" value="@Model.ProjectFile.FileSize" />
-            <input type="hidden" name="documentTemplateType" value="@Model.ProjectFile.ContentType" />
-            <input type="hidden" name="documentCode" value="@Model.ProjectFile.FileExtension" />
-            <input type="hidden" name="documentCategoryId" value="@Model.ProjectFile.FileName" />
-            <input type="hidden" name="approvalDate" value="@Model.ProjectFile.FileSize" />
-            <input type="hidden" name="version" value="@Model.ProjectFile.ContentType" />
-            <input type="hidden" name="currentFile" value="@Model.ProjectFile.ContentType" />
-            <input type="hidden" name="activeFile" value="@Model.ProjectFile.ContentType" />
+            <input type="hidden" name="scope" value="@Model.ProjectFile.Scope" />
+            <input type="hidden" name="purpose" value="@Model.ProjectFile.Purpose" />
+            <input type="hidden" name="progress" value="@Model.ProjectFile.Progress" />
+            <input type="hidden" name="processOwner" value="@Model.ProjectFile.ProcessOwner" />
+            <input type="hidden" name="organizationUnitId" value="@Model.ProjectFile.OrganizationUnitId" />
+            <input type="hidden" name="nextReviewDate" value="@Model.ProjectFile.NextReviewDate" />
+            <input type="hidden" name="documentTypeId" value="@Model.ProjectFile.DocumentTypeId" />
+            <input type="hidden" name="documentTemplateType" value="@Model.ProjectFile.DocumentTemplateType" />
+            <input type="hidden" name="documentCode" value="@Model.ProjectFile.DocumentCode" />
+            <input type="hidden" name="documentCategoryId" value="@Model.ProjectFile.DocumentCategoryId" />
+            <input type="hidden" name="approvalDate" value="@Model.ProjectFile.ApprovalDate" />
+            <input type="hidden" name="version" value="@Model.ProjectFile.Version" />
+            <input type="hidden" name="currentFile" value="@Model.ProjectFile.CurrentFile" />
+            <input type="hidden" name="activeFile" value="@Model.ProjectFile.ActiveFile" />
 
 
             <input type="hidden" name="documentNo" value="@Model.ProjectFile.DocumentNo" />
@@ -46,16 +47,15 @@
             <input type="hidden" name="retentionType" value="@Model.ProjectFile.RetentionType" />
             <input type="hidden" name="tags" value="@Model.ProjectFile.Tags" />
             <input type="hidden" name="parentId" value="@Model.ProjectFile.ParentId" />
-            <input type="hidden" id="ProjectFile_IsApproval" name="isApproval" value="true" />
             <input type="hidden" name="isApproved" value="@(Model.ProjectFile.IsApproved ? "true" : "false")" />
+            <input type="hidden" name="isApproval" value="@(Model.ProjectFile.IsApproval ? "true" : "false")" />
             <input type="hidden" name="moduleId" value="@Model.ProjectFile.ModuleId" />
             <input type="hidden" name="recordId" value="@Model.ProjectFile.RecordId" />
             <input type="hidden" id="isEdit" value="@Model.ProjectFile.IsApproval" />
-            <input type="hidden" id="resolution" value="@Model.ProjectFile.Resolution" />
-            <input type="hidden" id="flowType" value="@Model.ProjectFile.FlowType" />
-            <input type="hidden" id="moveAfter" value="@Model.ProjectFile.MoveAfter" />
-            <input type="hidden" id="moveAfter" value="@Model.ProjectFile.MoveAfterId" />
-            <input type="hidden" id="moveAfter" value="@Model.ProjectFile.MoveAfterName" />
+            <input type="hidden" id="resolution" name="resolution" value="@Model.ProjectFile.Resolution" />
+            <input type="hidden" id="flowType" name="flowType" value="@Model.ProjectFile.FlowType" />
+            <input type="hidden" id="moveAfterId" name="moveAfterId" value="@Model.ProjectFile.MoveAfterId" />
+            <input type="hidden" id="moveAfterName" name="moveAfterName" value="@Model.ProjectFile.MoveAfterName" />
 
 
 
@@ -86,20 +86,20 @@
                         </div>
                         <div class="card mb-g">
                             <div class="card-body pb-0 px-4">
-                                <div class="form-group row">
+                                @* <div class="form-group row">
                                     <label class="col-form-label col-12 col-lg-3 form-label "> @L("Tags") :</label>
                                     <div class="col-12 col-lg-6 ">
                                         @Model.ProjectFile.Tags
                                     </div>
                                 </div>
-                                @*<div class="form-group row">
+                               <div class="form-group row">
                                 <label class="col-form-label col-12 col-lg-3 form-label ">@L("CreatedBy") :</label>
                                 <div class="col-12 col-lg-6 ">
                                     @await Component.InvokeAsync(typeof(UserSignatureViewComponent), new { Id = Convert.ToInt32(Model.ProjectFile.CreatorUserId) })
                                 </div>
                             </div>*@
                                 <div class="form-group row">
-                                    <label class="col-form-label col-6 col-lg-2 form-label ">@L("DocumentID") :</label>
+                                    <label class="col-form-label col-6 col-lg-3 form-label ">@L("DocumentID") :</label>
                                     <div class="col-6 col-lg-3 mt-2">
                                         @Model.ProjectFile.Id
                                     </div>
@@ -207,10 +207,10 @@
                                 ],
                                 'language': {
                                     emptyTable: `<div class="d-flex flex-column flex-center">
-                                                                                                                                                                                                                                                                                                                                                                                                                    <img src="${abp.appPath}wwwroot/Images/5.png" class="mw-400px" />
-                                                                                                                                                                                                                                                                                                                                                                                                                    <div class="fs-1 fw-bolder text-dark mb-4">No items found.</div>
-                                                                                                                                                                                                                                                                                                                                                                                                                    <div class="fs-6">Start creating new folders or uploading a new file!</div>
-                                                                                                                                                                                                                                                                                                                                                                                                                </div>`
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                    <img src="${abp.appPath}wwwroot/Images/5.png" class="mw-400px" />
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                    <div class="fs-1 fw-bolder text-dark mb-4">No items found.</div>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                    <div class="fs-6">Start creating new folders or uploading a new file!</div>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                </div>`
                                 },
                                 conditionalPaging: true
                             };
@@ -236,7 +236,7 @@
                                         <h3 class="text-primary">@L("Retention")</h3>
                                         <a href="#" id="@Model.ProjectFile.Id" class="text-muted retention">
                                             <span class="fas fa-clock mr-1"></span>
-                                            @((Model.ProjectFile.RetentionType == 1 || Model.ProjectFile.RetentionType == 3) ? L("Infinite") : Model.ProjectFile.RetentionMoveTo == 1 ? (L("MovatoRecyclebin") +" on "+ Model.ProjectFile.RetentionDate) : (L("DeletePermanently") + Model.ProjectFile.RetentionDate))
+                                            @((Model.ProjectFile.RetentionType == 1 || Model.ProjectFile.RetentionType == 3) ? L("Infinite") : Model.ProjectFile.RetentionMoveTo == 1 ? (L("MovatoRecyclebin") +" on "+ Model.ProjectFile.RetentionDate) : (L("DeletePermanently") + " on " + Model.ProjectFile.RetentionDate))
                                         </a>
                                     </div>
 
@@ -248,7 +248,7 @@
                         @*<button type="button" id="@Model.ProjectFile.Id" data-name="@Model.ProjectFile.FileName" class="btn btn-primary btn-sm btn-block waves-effect waves-themed lock">
                         @L("LockFile")
                     </button>*@
-                        <button type="button" id="@(Model.ProjectFile.ParentId == null ? Model.ProjectFile.Id : Model.ProjectFile.ParentId)" class="btn btn-primary btn-sm btn-block waves-effect waves-themed upload">
+                        <button type="button" id="@(Model.ProjectFile.ParentId == null ? Model.ProjectFile.Id : Model.ProjectFile.ParentId)" class="btn btn-success btn-sm btn-block waves-effect waves-themed upload">
                             @L("UploadNewVersion")
                         </button>
                         <button type="button" id="@Model.ProjectFile.Id" data-approval="@(!Model.ProjectFile.IsApproval ? "approval" : "view") " class="btn btn-primary btn-sm btn-block waves-effect waves-themed approval">
@@ -295,7 +295,7 @@
                         </div>
                         <div class="card mb-g">
                             <div class="card-body pb-0 px-4">
-                                <div class="form-group row">
+                                @* <div class="form-group row">
                                     <label class="col-form-label col-12 col-lg-1 form-label "> @L("Tags") :</label>
                                     <div class="col-12 col-lg-11 ">
                                         <input class="form-control" id="ProjectFiles_Tags" value="@Model.ProjectFile.Tags" type="text" name="tags" />
@@ -310,7 +310,7 @@
                                 </div>
                             </div>*@
                                 <div class="form-group row">
-                                    <label class="col-form-label col-6 col-lg-2 form-label ">@L("DocumentID") :</label>
+                                    <label class="col-form-label col-6 col-lg-3 form-label ">@L("DocumentID") :</label>
                                     <div class="col-6 col-lg-3 mt-2">
                                         @Model.ProjectFile.Id
                                     </div>
@@ -419,10 +419,10 @@
                                 ],
                                 'language': {
                                     emptyTable: `<div class="d-flex flex-column flex-center">
-                                                                                                                                                                                                                                                                                                                                                                                                                    <img src="${abp.appPath}wwwroot/Images/5.png" class="mw-400px" />
-                                                                                                                                                                                                                                                                                                                                                                                                                    <div class="fs-1 fw-bolder text-dark mb-4">No items found.</div>
-                                                                                                                                                                                                                                                                                                                                                                                                                    <div class="fs-6">Start creating new folders or uploading a new file!</div>
-                                                                                                                                                                                                                                                                                                                                                                                                                </div>`
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                    <img src="${abp.appPath}wwwroot/Images/5.png" class="mw-400px" />
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                    <div class="fs-1 fw-bolder text-dark mb-4">No items found.</div>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                    <div class="fs-6">Start creating new folders or uploading a new file!</div>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                </div>`
                                 },
                                 conditionalPaging: true
                             };
@@ -448,7 +448,7 @@
                                         <h3 class="text-primary">@L("Retention")</h3>
                                         <a href="#" id="@Model.ProjectFile.Id" class="text-muted retention">
                                             <span class="fas fa-clock mr-1"></span>
-                                            @((Model.ProjectFile.RetentionType == 1 || Model.ProjectFile.RetentionType == 3) ? L("Infinite") : Model.ProjectFile.RetentionMoveTo == 1 ? (L("MovatoRecyclebin") + Model.ProjectFile.RetentionDate) : (L("DeletePermanently") + Model.ProjectFile.RetentionDate))
+                                            @((Model.ProjectFile.RetentionType == 1 || Model.ProjectFile.RetentionType == 3) ? L("Infinite") : Model.ProjectFile.RetentionMoveTo == 1 ? (L("MovatoRecyclebin") +" on "+ Model.ProjectFile.RetentionDate) : (L("DeletePermanently") + " on " + Model.ProjectFile.RetentionDate))
                                         </a>
                                     </div>
 
@@ -460,7 +460,7 @@
                         @*<button type="button" id="@Model.ProjectFile.Id" data-name="@Model.ProjectFile.FileName" class="btn btn-primary btn-sm btn-block waves-effect waves-themed lock">
                         @L("LockFile")
                     </button>*@
-                        <button type="button" id="@(Model.ProjectFile.ParentId == null ? Model.ProjectFile.Id : Model.ProjectFile.ParentId)" class="btn btn-primary btn-sm btn-block waves-effect waves-themed upload">
+                        <button type="button" id="@(Model.ProjectFile.ParentId == null ? Model.ProjectFile.Id : Model.ProjectFile.ParentId)" class="btn btn-success btn-sm btn-block waves-effect waves-themed upload">
                             @L("UploadNewVersion")
                         </button>
                         <button type="button" id="@Model.ProjectFile.Id" data-approval="@(!Model.ProjectFile.IsApproval ? "approval" : "view") " class="btn btn-primary btn-sm btn-block waves-effect waves-themed approval">
