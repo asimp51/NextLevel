@@ -73,7 +73,6 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                                         </div>
 
                                         <div>
-<a id="${parentId}" data-type="${type}" href="javascript:void(0);" class="addProject"><i class= "fal fa-plus-square" ></i></a>
 <a id="${id}" href="javascript:void(0);" class="tblData"><i class= "fal fa-eye" ></i></a>
 <a id="${id}" href="javascript:void(0);" class="delete"><i class= "fal fa-trash-alt" ></i></a>
                                            
@@ -104,7 +103,6 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                                         </div>
 
                                         <div>
-<a id="${parentId}" data-type="${type}" href="javascript:void(0);" class="addProject"><i class= "fal fa-plus-square" ></i></a>
 <a id="${id}" href="javascript:void(0);" class="tblData"><i class= "fal fa-eye" ></i></a>
 <a id="${id}" href="javascript:void(0);" class="delete"><i class= "fal fa-trash-alt" ></i></a>
                                            
@@ -119,6 +117,8 @@ var _taskStatusesService = abp.services.app.taskStatuses;
 
                 }
                     // Create the chart.
+                    //<a id="${parentId}" data-type="${type}" href="javascript:void(0);" class="addProject"><i class="fal fa-plus-square" ></i></a>
+
                     var chart = new google.visualization.OrgChart(document.getElementById('chart_div'));
                     // Draw the chart, setting the allowHtml option to true for the tooltips.
                     chart.draw(chartdata, { 'allowHtml': true, 'allowCollapse': true });
@@ -1264,8 +1264,22 @@ var _taskStatusesService = abp.services.app.taskStatuses;
 
 
                     //// Deletes Board
-                    $(document).on('click', '.delete-board', function () {
-                        var id = $(this).closest('.kanban-board').data('id');
+                    $(document).on('click', '.deleteboard', function () {
+                        debugger;
+                        var id = this.id; //$(this).closest('.kanban-board').data('id');
+                        abp.message.confirm(
+                            '',
+                            app.localize('AreYouSure'),
+                            function (isConfirmed) {
+                                if (isConfirmed) {
+                                    _taskStatusesService.delete({
+                                        id: id
+                                    }).done(function () {
+                                        abp.notify.success(app.localize('SuccessfullyDeleted'));
+                                    });
+                                }
+                            }
+                        );
                         kanban.removeBoard(id);
                     });
 
@@ -1610,10 +1624,25 @@ var _taskStatusesService = abp.services.app.taskStatuses;
 
 
             //// Deletes Board
-            $(document).on('click', '.delete-board', function () {
-                var id = $(this).closest('.kanban-board').data('id');
+            $(document).on('click', '.deleteboard', function () {
+                debugger;
+                var id = this.id; //$(this).closest('.kanban-board').data('id');
+                abp.message.confirm(
+                    '',
+                    app.localize('AreYouSure'),
+                    function (isConfirmed) {
+                        if (isConfirmed) {
+                            _taskStatusesService.delete({
+                                id: id
+                            }).done(function () {
+                                abp.notify.success(app.localize('SuccessfullyDeleted'));
+                            });
+                        }
+                    }
+                );
                 kanban.removeBoard(id);
             });
+
 
             //// Delete task
             $(document).on('click', '.dropdown-item.delete-task', function () {
@@ -1626,6 +1655,8 @@ var _taskStatusesService = abp.services.app.taskStatuses;
             // Add new board
             $(document).on('click', '.add-new-btn', function (e) {
                 e.preventDefault();
+                e.stopImmediatePropagation();
+
                 _createOrEditBoardModal.open({ projectId: $("#Pid").val() })
 
             });
@@ -2567,6 +2598,8 @@ function actionComplete(args) {
             updateModifiedGanttRecords(args.updatedRecords);
     }
 }
+
+
 function updateModifiedGanttRecords(records) {
     if (records[0] && records[0].length) {
         debugger

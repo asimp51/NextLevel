@@ -1133,15 +1133,18 @@ namespace GRC.WorkManagement
 			if(input.Id!=null)
             {
 				var project = await _projectRepository.FirstOrDefaultAsync((int)input.Id);
-				if (input.Startdate != null && input.Enddate != null)
-				{
-					project.Duration = input.Enddate.Value.Subtract(input.Startdate.Value).Days;
-				}
+				//if (input.Startdate != null && input.Enddate != null)
+				//{
+				//	project.Duration = input.Enddate.Value.Subtract(input.Startdate.Value).Days;
+				//}
 				input.Color = project.Color;
 				input.Icon = project.Icon;
 				input.AccessType = project.AccessType;
 				input.Status = project.Status;
-
+				input.Priority = project.Priority;
+				input.AssignedTo = project.AssignedTo;
+				input.Description = project.Description;
+				input.Type = project.Type;
 				ObjectMapper.Map(input, project);
 			}
             else
