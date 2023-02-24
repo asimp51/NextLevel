@@ -15,6 +15,8 @@
 
     }
                         <input type="hidden" id="IsEdit" name="IsEdit" value="@(Model.IsEditMode==false ? 1 : 0)" />
+                                             <input type="hidden" id="POldName"  value="@Model.Project.Name" />
+                                              <input type="hidden" id="POldDescription"  value="@Model.Project.Description" />
 
     <div class="modal-body">
         <div id="ProjectInformationsTab">
@@ -24,6 +26,7 @@
                 @if (Model.IsEditMode)
                 {
                     <input type="hidden" id="id" name="id" value="@Model.Project.Id" />
+
                 }
 
                 <input type="hidden" name="type" id="Project_Type" value="@Model.Project.Type" />
@@ -191,13 +194,13 @@
                                 </div>
 
                                 <input id="Project_Color" value="#b5bcc2" type="hidden" name="color" />
-                                <input id="Project_Icon" value="fas fa-volume" type="hidden" name="icon" />
+                                <input id="Project_Icon" value="fas fa-flag-alt" type="hidden" name="icon" />
 
                                 <div class="col-4 col-sm-3 col-md-3 col-lg-2 col-xl-1 d-flex justify-content-center align-items-center geticon">
                                     <a href="#" class="rounded  p-0 m-0 d-flex flex-column w-100 h-100 js-showcase-icon shadow-hover-2" data-toggle="modal" data-target="#iconModal" data-filter-tags="abacus" style="color:#b5bcc2">
                                         <div class="rounded-top color-fusion-300 w-100">
                                             <div id="CIcon" class="rounded-top d-flex align-items-center justify-content-center w-100 pt-3 pb-3 pr-2 pl-2 fa-3x hover-bg">
-                                                <i class="fas fa-volume"></i>
+                                                <i class="fas fa-flag-alt"></i>
                                             </div>
                                         </div>
 
@@ -295,6 +298,8 @@
                 @if (Model.Project.Type == (int)GRC.Status.ModuleStatusNames.ProjectType.Project)
                 {
                     <div id="Pname">
+                         <div class="row">
+                        <div class="col-md-8 mb-3">
                         <div class="form-group">
                             <h6 class="form-label">@L("Weekdays")</h6>
                             @if (!Model.IsEditMode)
@@ -329,9 +334,13 @@
 
                                 }
                             }
-
                         </div>
-
+                      </div>
+                             <div class="col-md-4 mb-3">
+                                 <label for="Project_Color" class="form-label">@L("AddAssignee")</label>
+                             @Html.DropDownList("assignedTo", new SelectList(Model.ProjectUserList, "Id", "FullName", (Model.IsEditMode ? Model.Project.Priority.ToString() : "")), new { @class = "form-control priority-input", @required = "required" })
+                            </div>
+                        </div>
                         <div class="row">
                             <div class="col-md-4 mb-3">
                                 <label for="Project_Startdate" class="form-label">@L("Startdate")*</label>
@@ -342,7 +351,7 @@
                                 <input class="form-control m-input date-picker" id="Project_Enddate" type="text" name="enddateS" required value="@(Model.Project.Enddate.Value.ToString("dd/MM/yyyy"))" />
                             </div>
                             <div class="col-md-4 mb-3">
-                                <label for="Project_Color">@L("DurationW")</label>
+                                <label for="Project_Color" class="form-label">@L("DurationW")</label>
                                 <input id="Project_Duration" class="form-control" type="text" name="duration" readonly value="@(Model.IsEditMode ?(int?)Model.Project.Duration : 1)" />
                             </div>
                         </div>
@@ -351,9 +360,9 @@
                             <div class="text-center">
                                 <div class="text-left fw-400 ">
                                     <div class=" mb-1" style="display: -webkit-box;">
-                                        <label for="Project_Color"> @L("ShareWith")</label>
+                                        <label for="Project_Color"> @L("SharedWith")</label>
                                         <div class="select-beauty ml-2" data-instance="#example">
-                                            <button id="@Model.Project.Id" class="btn btn-default btn-sm btn-icon rounded-circle waves-effect waves-themed sharedwith"><i class="fas fa-user-friends"></i></button>
+                                            <button id="@Model.Project.Id" class="btn btn-default btn-sm btn-icon rounded-circle waves-effect waves-themed sharedwith"><img src="~/Images/share.gif" height="30px" /></button>
                                             @*<ul class="hide memUL">
                 @foreach (var itm in Model.ProjectUserList)
                 {
@@ -440,20 +449,16 @@
 
                         <input id="Project_Icon" value="fas fa-parking text-success" type="hidden" name="icon" />
                         <input id="Project_AccessType" value="1" type="hidden" name="accessType" />
-                        @*@if (Model.IsEditMode)
-                            {
-                                @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSave.cshtml")
-
-                            }*@
+                      
                         @if (Model.IsEditMode)
                         {
                             <ul class="nav nav-pills" role="tablist">
                                 <li class="nav-item">
-                                    <a class="nav-link active" id="comments" data-toggle="tab" href="#js_pill_border_icon-5"><i class="fal fa fa-indent mr-1"></i>@L("Comments")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="commnetscounts"></span></a>
+                                    <a class="nav-link active" id="comments" data-toggle="tab" href="#js_pill_border_icon-5"><i class="fas fa-comments-alt mr-1"></i>@L("Comments")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="commnetscounts"></span></a>
                                 </li>
-                                <li class="nav-item">
+                               @* <li class="nav-item">
                                     <a class="nav-link" id="subtask" data-toggle="tab" href="#js_pill_border_icon-115"><i class="fal fa fa-indent mr-1"></i>@L("Tasks")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="taskscounts"></span></a>
-                                </li>
+                                </li>*@
 
                                 <li class="nav-item"><a class="nav-link" id="history" data-toggle="tab" href="#js_pill_border_icon-6"><i class="fal fa-history mr-1"></i>@L("History")</a></li>
                                 @*<li class="nav-item">
@@ -514,7 +519,7 @@
                         {
                             <ul class="nav nav-pills" role="tablist">
                                 <li class="nav-item">
-                                    <a class="nav-link active" id="comments" data-toggle="tab" href="#js_pill_border_icon-5"><i class="fal fa fa-indent mr-1"></i>@L("Comments")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="commnetscounts"></span></a>
+                                    <a class="nav-link active" id="comments" data-toggle="tab" href="#js_pill_border_icon-5"><i class="fas fa-comments-alt mr-1"></i>@L("Comments")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="commnetscounts"></span></a>
                                 </li>
                                 <li class="nav-item">
                                     <a class="nav-link" id="subtask" data-toggle="tab" href="#js_pill_border_icon-115"><i class="fal fa fa-indent mr-1"></i>@L("Tasks")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="taskscounts"></span></a>
@@ -624,7 +629,7 @@
                         <div class=" mb-1" style="display: -webkit-box;">
                             <label for="Project_Color"> @L("ShareWith")</label>
                             <div class="select-beauty ml-2" data-instance="#example">
-                                <button id="@Model.Project.Id" class="btn btn-default btn-sm btn-icon rounded-circle waves-effect waves-themed sharedwith"><i class="fas fa-user-friends"></i></button>
+                                            <a href="#" id="@Model.Project.Id" class=" sharedwith"><img src="~/Images/social-media.gif" height="30px" /></a>
                                 @*<ul class="hide memUL">
                 @foreach (var itm in Model.ProjectUserList)
                 {
@@ -720,7 +725,7 @@
             {
                 <ul class="nav nav-pills" role="tablist">
                     <li class="nav-item">
-                        <a class="nav-link active" id="comments" data-toggle="tab" href="#js_pill_border_icon-25"><i class="fal fa fa-indent mr-1"></i>@L("Comments")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="commnetscounts"></span></a>
+                        <a class="nav-link active" id="comments" data-toggle="tab" href="#js_pill_border_icon-25"><i class="fas fa-comments-alt mr-1"></i>@L("Comments")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="commnetscounts"></span></a>
                     </li>
                     @*<li class="nav-item">
                     <a class="nav-link" id="subtask" data-toggle="tab" href="#js_pill_border_icon-35"><i class="fal fa fa-indent mr-1"></i>@L("SubTasks")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="taskscounts"></span></a>
@@ -795,7 +800,7 @@
                                     <div class=" mb-1" style="display: -webkit-box;">
                                         <label for="Project_Color"> @L("ShareWith")</label>
                                         <div class="select-beauty ml-2" data-instance="#example">
-                                            <button id="@Model.Project.Id" class="btn btn-default btn-sm btn-icon rounded-circle waves-effect waves-themed sharedwith"><i class="fas fa-user-friends"></i></button>
+                                            <button id="@Model.Project.Id" class="btn btn-default btn-sm btn-icon rounded-circle waves-effect waves-themed sharedwith"><img src="~/Images/share.gif" height="30px" /></button>
                                             @*<ul class="hide memUL">
                                                 @foreach (var itm in Model.ProjectUserList)
                                                 {
@@ -893,7 +898,7 @@
                     {
                         <ul class="nav nav-pills" role="tablist">
                             <li class="nav-item">
-                                <a class="nav-link active" id="comments" data-toggle="tab" href="#js_pill_border_icon-5"><i class="fal fa fa-indent mr-1"></i>@L("Comments")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="commnetscounts"></span></a>
+                                <a class="nav-link active" id="comments" data-toggle="tab" href="#js_pill_border_icon-5"><i class="fas fa-comments-alt mr-1"></i>@L("Comments")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="commnetscounts"></span></a>
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link" id="subtask" data-toggle="tab" href="#js_pill_border_icon-115"><i class="fal fa fa-indent mr-1"></i>@L("Tasks")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="taskscounts"></span></a>

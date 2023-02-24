@@ -971,7 +971,7 @@
     <text name="CommunicationMethod">Communication Method</text>
 
     <text name="RCADate">Date</text>
-    <text name="OpenCommunicationPanel">Open Communication Panel</text>
+    <text name="OpenCommunicationPanel">Click to open Communication Panel</text>
 
     <text name="FreeStyle">Free Style</text>
     <text name="Tool">AI Assistance</text>
@@ -3072,7 +3072,7 @@
     <text name="UserName">User name</text>
     <text name="Private">Private</text>
     <text name="Public">Public</text>
-    <text name="MySpace">My Space</text>
+    <text name="MySpace">My Spaces</text>
 
     <text name="SharedWithMe">Shared with me</text>
     <text name="GoToFullDetails">Go to full details</text>

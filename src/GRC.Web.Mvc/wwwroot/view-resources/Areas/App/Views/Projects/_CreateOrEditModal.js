@@ -597,6 +597,7 @@
             });
 
             $(document).on("change", 'input:radio[name="accessType"]', function (e) {
+                debugger;
                 e.stopImmediatePropagation();
                 if (this.value == 1)
                     $("#memberDiv").show();
@@ -605,9 +606,10 @@
 
             });
             $(document).on("focusout", '#ProjectName,#Project_Description', function (e) {
-                e.stopImmediatePropagation();
-                debugger
-                if ($("#IsEdit").val() == "0" && $("#Project_Type").val() !=1) {
+                e.stopImmediatePropagation(); 
+                if (($("#ProjectName").val() != $("#POldName").val()) || $("#Project_Description").val() != $("#POldDescription").val()) {
+                    debugger
+                if ($("#IsEdit").val() == "0" && $("#Project_Type").val() != 1) {
                     $("#Project_Name").val($("#ProjectName").val());
 
                     if (!_$projectInformationForm.valid()) {
@@ -650,6 +652,7 @@
                         _modalManager.setBusy(false);
                     });
                 }
+            }
             });
 
             $(document).on("change", '#status,#priority', function (e) {

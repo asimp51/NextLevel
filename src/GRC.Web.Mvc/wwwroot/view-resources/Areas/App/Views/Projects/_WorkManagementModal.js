@@ -890,18 +890,18 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                         data: { id: $("#Pid").val(), action: 1 },
                         async: false,
                         success: function (data) {
-                            //debugger
+                            debugger
 
                             $("#spaceTable").html("");
                             $("#spaceTable").html(data);
+                            
+                            new PerfectScrollbar('#spaceTable');
                             $("#type").select2({
                                 templateResult: formatState2,
                                 templateSelection: formatState2,
                                 dropdownAutoWidth: true,
                                 width: 'auto'
                             });
-                            new PerfectScrollbar('#spaceTable');
-
                             $("#example-advanced").treetable({ expandable: true, initialState: "expanded" });
 
                             // Highlight selected row
@@ -945,8 +945,8 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                                 success: function (data) {
                                     abp.ui.clearBusy();
 
-                                    $(".page-breadcrumb").html("");
-                                    $(".page-breadcrumb").html(data);
+                                    $("#page-breadcrumb").html("");
+                                    $("#page-breadcrumb").html(data);
 
 
                                 }
@@ -1856,8 +1856,8 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                                         success: function (data) {
                                             abp.ui.clearBusy();
 
-                                            $(".page-breadcrumb").html("");
-                                            $(".page-breadcrumb").html(data);
+                                            $("#page-breadcrumb").html("");
+                                            $("#page-breadcrumb").html(data);
 
 
                                         }
@@ -1873,6 +1873,7 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                 },
 
                 contextMenu: function (node) {
+
                     var items = {
                         addItem: {
                             label: app.localize('Additem'),
@@ -1886,8 +1887,7 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                                     "label": app.localize('Task'),
                                     icon: 'fas fa-tasks',
                                     _disabled: node.parent == "#" ? true : false,
-                                    action: function (e) {
-                                        e.stopImmediatePropagation();
+                                    action: function () {
                                         workManagementTree.addUnit(node.id.includes("j") ? node.a_attr.id : node.id , 4);
                                     }
                                     //action: function (data) {
@@ -1912,8 +1912,7 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                                     _disabled: node.original.type == 2 ? true : node.original.type == 5 ? true : false,
 
                                     icon: 'fas fa-parking',
-                                    action: function (e) {
-                                        e.stopImmediatePropagation();
+                                    action: function () {
                                         workManagementTree.addUnit(node.id.includes("j") ? node.a_attr.id : node.id, 2);
                                     }
 
@@ -1922,10 +1921,9 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                                     "seperator_before": false,
                                     "seperator_after": false,
                                     "label": app.localize('SubProject'),
-                                    _disabled: node.parent == "#" ? true : node.original.type == 3 ? true : false,
+                                    _disabled: node.parent == "#" ? true : (node.original.type == 3 || node.original.type == 5) ? true : false,
                                     icon: 'fas fa-caret-square-right',
-                                    action: function (e) {
-                                        e.stopImmediatePropagation();
+                                    action: function () {
                                         workManagementTree.addUnit(node.id.includes("j") ? node.a_attr.id : node.id, 5);
                                     }
                                     //action: function (data) {
@@ -1955,8 +1953,7 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                                     "seperator_after": false,
                                     "label": app.localize('Folder'),
                                     icon: 'fas fa-folder',
-                                    action: function (e) {
-                                        e.stopImmediatePropagation();
+                                    action: function () {
                                         workManagementTree.addUnit(node.id.includes("j") ? node.a_attr.id : node.id, 3);
                                     }
                                     //action: function (data) {
@@ -2101,8 +2098,8 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                                         success: function (data) {
                                             abp.ui.clearBusy();
 
-                                            $(".page-breadcrumb").html("");
-                                            $(".page-breadcrumb").html(data);
+                                            $("#page-breadcrumb").html("");
+                                            $("#page-breadcrumb").html(data);
 
 
                                         }
@@ -2384,8 +2381,8 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                                 success: function (data) {
                                     abp.ui.clearBusy();
 
-                                    $(".page-breadcrumb").html("");
-                                    $(".page-breadcrumb").html(data);
+                                    $("#page-breadcrumb").html("");
+                                    $("#page-breadcrumb").html(data);
 
 
                                 }
@@ -2454,8 +2451,8 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                                     success: function (data) {
                                         abp.ui.clearBusy();
 
-                                        $(".page-breadcrumb").html("");
-                                        $(".page-breadcrumb").html(data);
+                                        $("#page-breadcrumb").html("");
+                                        $("#page-breadcrumb").html(data);
 
 
                                     }
@@ -2529,7 +2526,7 @@ function actionComplete(args) {
     //To update on indent,outdent,taskbar editing and predecessor drawn action
     if (args.requestType == "indent" || args.requestType == "outdent" || args.requestType == "recordUpdate" || (args.requestType === 'save' && args.modifiedRecords) || args.requestType == "drawConnectorLine") {
 
-
+        debugger;
         var ganttRec = [];
         // Dialog Editing
         if (args.requestType == "save")

@@ -372,7 +372,7 @@
                         else if (row.project.type == 4) {
                             return `<a href="#" class="rounded  p-0 m-0 d-flex flex-column w-100 h-100 js-showcase-icon" >
                               
-<span class="ml-5"><i class="jstree-icon jstree-themeicon ${row.project.icon} text-info jstree-themeicon-custom mr-2 mt-1" role="presentation"></i>${data}</span>
+<span class="ml-4"><img height="22px" src="/Images/letter-t.gif" class="mr-1 mt-1"/>${data}</span>
                             </a>
                          `
                         }

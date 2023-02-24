@@ -7,8 +7,24 @@
 
 @if (action == 1)
 {
-  
-<table id="example-advanced"  class="table m-0 table-sm table-bordered table-hover w-100 table-responsive-sm table-responsive-ms table-responsive-lg table-responsive-xl">
+    <div class="form-group">
+        <div class="input-group">
+            <input type="text" class="form-control" placeholder="Add item" id="Name" name="name">
+            <div class="input-group-prepend">
+                <span class="dropdown-toggle waves-effect waves-themed">
+                    <select class="form-control" id="type">
+                        <option value="4" selected>@L("Task")</option>
+                        <option value="2">@L("Project")</option>
+                        <option value="5">@L("SubProject")</option>
+                        <option value="3">@L("Folder")</option>
+
+                    </select>
+                </span>
+            </div>
+           
+        </div>
+    </div>
+    <table id="example-advanced"  class="table m-0 table-sm table-bordered table-hover w-100 table-responsive-sm table-responsive-ms table-responsive-lg table-responsive-xl">
     <caption>
         <a href="#" onclick="jQuery('#example-advanced').treetable('expandAll'); return false;">Expand all</a>
         <a href="#" onclick="jQuery('#example-advanced').treetable('collapseAll'); return false;">Collapse all</a>
@@ -20,9 +36,8 @@
             <th>@L("Status")</th>
             <th>@L("Startdate")</th>
             <th>@L("Duedate")</th>
-            <th>@L("Durantion")</th>
+            <th>@L("Duration")</th>
             <th>@L("Priority")</th>
-            <th>@L("Predecessors")</th>
             <th>@L("Actions")</th>
 
         </tr>
@@ -48,7 +63,7 @@
             }
             else if (itm.Project.Type == 4)
             {
-                <td> <span class='fas fa-tasks text-info mr-2'></span>@itm.Project.Name</td>
+                <td> <img height="22px" src="~/Images/letter-t.gif" class="mr-2" />@itm.Project.Name</td>
 
             }
             else
@@ -115,7 +130,6 @@
             <td>@(itm.Project.Enddate.HasValue ? itm.Project.Enddate.Value.ToString("dd/MM/yyyy") : String.Empty)</td>
             <td>@itm.Project.Duration</td>
             <td><span><i style="color:@itm.PriorityColor" class="fas fa-flag mr-1"></i> @itm.PriorityName </span></td>
-            <td></td>
             <td>
                 <div class="pull-right">
 
@@ -148,21 +162,7 @@
         }
     </tbody>
 </table>
-    <div class="form-group">
-        <div class="input-group">
-            <input type="text" class="form-control" placeholder="Add item" id="Name" name="name">
-            <div class="input-group-prepend">
-                <span class="dropdown-toggle waves-effect waves-themed">
-                    <select class="form-control" id="type">
-                        <option value="4" selected>@L("Task")</option>
-                        <option value="2">@L("Project")</option>
-                        <option value="3">@L("Folder")</option>
-
-                    </select>
-                </span>
-            </div>
-        </div>
-    </div>
+   
 }
 else if (action == 2)
 {
@@ -209,7 +209,7 @@ else if (action == 2)
                                     }
                                     else if (itm.Project.Type == 4)
                                     {
-                                        <a href="#" id="@itm.Project.Id" style="color:black"><span class="@itm.Project.Icon text-info"></span> @itm.Project.Name</a>
+                                        <a href="#" id="@itm.Project.Id" style="color:black"> <img height="22px" src="~/Images/letter-t.gif"  /> @itm.Project.Name</a>
 
                                     }
                                     else

@@ -9,6 +9,8 @@
 @using Abp.Configuration
 @using Abp.MultiTenancy
 @using Abp.Timing
+@using System.Globalization;
+
 @inject IAlertManager AlertManager
 @{
     Layout = "~/Areas/App/Views/Layout/_SmartLayout.cshtml";
@@ -53,7 +55,7 @@
                     @*<li class="breadcrumb-item"><a href="javascript:void(0);">SmartAdmin</a></li>
                         <li class="breadcrumb-item">Application Intel</li>
                         <li class="breadcrumb-item active">Analytics Dashboard</li>*@
-                    <li class="position-absolute pos-top pos-right d-none d-sm-block"><span class="js-get-date">@DateTime.Now.ToString("dddd, MMMM dd yyyy")</span></li>
+                    <li class="position-absolute pos-top pos-right d-none d-sm-block"><span class="js-get-date">@DateTime.Now.ToString("dddd, MMMM dd yyyy", CultureInfo.InvariantCulture)</span></li>
                 </ol>
                 @RenderBody()
 
