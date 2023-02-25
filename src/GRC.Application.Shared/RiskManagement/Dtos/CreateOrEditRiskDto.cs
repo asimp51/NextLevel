@@ -32,6 +32,11 @@ namespace GRC.RiskManagement.Dtos
 		public long? OrganizationUnitId { get; set; }
 
 		public List<RiskActivityDto> Activity { get; set; }
+        public virtual int? MasterRecordId { get; set; }
 
-	}
+        public virtual string ModuleName { get; set; }
+
+        public virtual int? ModuleId { get; set; }
+
+    }
 }

@@ -46,6 +46,11 @@ namespace GRC.Analytics
 		
         [ForeignKey("AnalyticReportId")]
 		public AnalyticReport AnalyticReportFk { get; set; }
-		
+        public virtual int? MasterRecordId { get; set; }
+
+        public virtual string ModuleName { get; set; }
+
+        public virtual int? ModuleId { get; set; }
+
     }
 }

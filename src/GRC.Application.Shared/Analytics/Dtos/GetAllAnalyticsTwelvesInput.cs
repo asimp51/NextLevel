@@ -6,8 +6,10 @@ namespace GRC.Analytics.Dtos
     public class GetAllAnalyticsTwelvesInput : PagedAndSortedResultRequestDto
     {
 		public string Filter { get; set; }
+        public int Id { get; set; }
 
-		public string TitleFilter { get; set; }
+
+        public string TitleFilter { get; set; }
 
 		public string DescriptionFilter { get; set; }
 

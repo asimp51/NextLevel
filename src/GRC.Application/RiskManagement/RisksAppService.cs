@@ -200,8 +200,23 @@ namespace GRC.RiskManagement
 			
             return output;
          }
+        [AbpAuthorize(AppPermissions.Pages_Risks_Edit)]
+        public async Task<GetRiskForEditOutput> GetProjectRiskForEdit(EntityDto input)
+        {
+            var risk = await _riskRepository.FirstOrDefaultAsync(c=>c.MasterRecordId==input.Id);
 
-		 public async Task<object> CreateOrEdit(CreateOrEditRiskDto input)
+            var output = new GetRiskForEditOutput { Risk = ObjectMapper.Map<CreateOrEditRiskDto>(risk) };
+
+            //if (output.Risk != null)
+            //{
+            //    var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.Risk.OrganizationUnitId);
+            //    output.OrganizationUnitDisplayName = _lookupOrganizationUnit?.DisplayName?.ToString();
+            //}
+
+            return output;
+        }
+
+        public async Task<object> CreateOrEdit(CreateOrEditRiskDto input)
          {
 			int? id = 0;
             if (input.Id == null)

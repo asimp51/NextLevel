@@ -170,6 +170,7 @@
     <text name="AnalyticsTwelve">Analytics twelve</text>
     <text name="CreateNewReport">Create New Report</text>
     <text name="ShowCharts">Show Charts</text>
+    <text name="HeatMap">Heat Map</text>
 
     <text name="GRC.Analytics.AnalyticsTwelve">AnalyticsTwelve</text>
     <text name="AnalyticsTwelvesHeaderInfo">Analytics twelves header info</text>

@@ -44,6 +44,11 @@ namespace GRC.RiskManagement
 		public User UserFk { get; set; }
 
 		public virtual List<RiskActivity> RiskActivities { get; set; }
+        public virtual int? MasterRecordId { get; set; }
 
-	}
+        public virtual string ModuleName { get; set; }
+
+        public virtual int ModuleId { get; set; }
+
+    }
 }

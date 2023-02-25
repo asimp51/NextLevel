@@ -13,10 +13,13 @@ namespace GRC.Analytics
     public interface IAnalyticsTwelvesAppService : IApplicationService 
     {
         Task<PagedResultDto<GetAnalyticsTwelveForViewDto>> GetAll(GetAllAnalyticsTwelvesInput input);
+        Task<PagedResultDto<GetAnalyticsTwelveForViewDto>> GetAllForProject(GetAllAnalyticsTwelvesInput input);
 
         Task<GetAnalyticsTwelveForViewDto> GetAnalyticsTwelveForView(int id);
+        
+                            Task<GetAnalyticsTwelveForEditOutput> GetProjectAnalyticsTwelveForEdit(EntityDto input);
 
-		Task<GetAnalyticsTwelveForEditOutput> GetAnalyticsTwelveForEdit(EntityDto input);
+        Task<GetAnalyticsTwelveForEditOutput> GetAnalyticsTwelveForEdit(EntityDto input);
 
 		Task<object> CreateOrEdit(CreateOrEditAnalyticsTwelveDto input);
 		Task<List<dynamic>> UserListWithDepartment();

@@ -1,13 +1,14 @@
 ﻿var _projectsService = abp.services.app.projects;
 var _taskStatusesService = abp.services.app.taskStatuses;
-
+var _risksService = abp.services.app.risks;
+        var _analyticsTwelvesService = abp.services.app.analyticsTwelves;
 (function ($) {
     app.modals.WorkManagementModal = function () {
 
 
         var _modalManager;
         var _$projectInformationForm = null;
-
+        var _$riskInformationForm = null;
         function formatState2(state) {
             if (!state.id) {
                 return state.text;
@@ -176,13 +177,34 @@ var _taskStatusesService = abp.services.app.taskStatuses;
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ProjectFiles/_CreateOrEditModal.js',
             modalClass: 'CreateOrEditProjectFileModal'
         });
+        var _createOrEditHModal = new app.RightModalManager({
+            viewUrl: abp.appPath + 'App/RiskHazards/AddOrEdit',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/RiskHazards/_CreateOrEditModal1.js',
+            modalClass: 'CreateOrEditRiskHazardModal'
+        });
 
+        var _createOrEditRModal = new app.XLModalManager({
+            viewUrl: abp.appPath + 'App/RiskHazards/CreateOrEditModal',
+            //  scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/RiskHazards/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditRiskHazardModal'
+        });
         var _ProjectFileApprovalModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/ProjectFiles/ProjectFileApprovalModal',
             modalClass: 'ViewProjectFileModal'
         });
+ var _dataVisualizationModal = new app.FullScreenModalManager({
+            viewUrl: abp.appPath + 'App/Projects/CreateOrEditDataVisualizationModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Projects/_DataVisualization.js',
+            modalClass: 'CreateOrEditAnalyticsModal'
+        });
         
-      
+       $(document).on("click", ".addReport", function (event) {
+            event.stopImmediatePropagation()
+            _dataVisualizationModal.open({ id: this.id });
+
+         //   _ProjectFileApprovalModal.open({ id: this.id, type: $(this).data("type")});
+
+        });
         $(document).on("click", ".approval", function (event) {
             event.stopImmediatePropagation()
             _createOrEditModal1.open({ id: this.id });
@@ -811,7 +833,20 @@ var _taskStatusesService = abp.services.app.taskStatuses;
 
             _retentionFile.open({ id: this.id })
         });
+        $(document).on("click", ".addhazard", function () {
+            var id = this.id;
+            var activity = $(this).data("title");
 
+            _createOrEditHModal.open({ id: id, Activityname: activity });
+
+        });
+
+        $(document).on("click", ".addrisk", function () {
+            var id = this.id;
+            var activity = $(this).data("title");
+            _createOrEditRModal.open({ id: id, Activityname: activity });
+
+        });
         $(document).on("click", '.addProject' ,function () {
             _createOrEditModal.open({ parentId: this.id, type: $(this).data("type") });
         });
@@ -1004,6 +1039,321 @@ var _taskStatusesService = abp.services.app.taskStatuses;
                             $("#AnalyticsData").html("");
                             $("#AnalyticsData").html(data);
 
+
+                        }
+
+                    });
+
+
+                }
+                else if (target == "#js_pill_border_icon-18") {
+                    abp.ui.setBusy();
+                    debugger;
+                    if ($("#Ptype").val() == "2") {
+                        $.ajax({
+                            type: "POST",
+                            url: abp.appPath + 'App/Projects/CreateOrEditRiskModal',
+                            dataType: "html",
+                            data: { id: $("#Pid").val() },
+                            async: false,
+                            success: function (data) {
+                                abp.ui.clearBusy();
+
+                                $("#riskAssessment").html("");
+                                $("#riskAssessment").html(data);
+                                $('.date-picker').datetimepicker({
+                                    locale: abp.localization.currentLanguage.name,
+                                    format: 'L'
+                                });
+
+                                $("#approvalId").select2({
+                                    templateResult: formatState,
+                                    templateSelection: formatState
+
+                                });
+                                $("#organizationUnitId,#riskMatrixToolId").select2();
+
+                                 _$riskInformationForm = $('form[name=RiskInformationsForm]');
+                                _$riskInformationForm.validate();
+                                $('#kt_repeater_1').repeater({
+                                    initEmpty: false,
+
+                                    defaultValues: {
+                                        'text-input': 'foo'
+                                    },
+
+                                    show: function () {
+                                        debugger;
+                                        $(this).find("div[id='ion'").hide();
+
+                                        var repeaterItems = $('span[id="increment"]').length;
+                                        $(this).find("span[id='increment'").text(repeaterItems);
+                                        //var el = $(this).prev().find(".R").children().children("input").attr("id");
+                                        //el = parseInt(el.slice(-1));
+
+                                        //$(this).find("input[id='customRadio11'").attr('id', "customRadio1" + (el + 1));
+                                        //$(this).find("label[for='customRadio11'").attr('for', "customRadio1" + (el + 1));
+                                        //$(this).find("input[id='customRadio21'").attr('id', "customRadio2" + (el + 1));
+                                        //$(this).find("label[for='customRadio21'").attr('for', "customRadio2" + (el + 1));
+
+                                        //}
+                                        debugger;
+                                        if ($(this).find("a").length != 0) {
+                                            var id = $(this).find("a")[0].id;
+                                            $(this).find("a[id='" + id + "'").attr('id', "");
+                                            $(this).find("div[class='input-group-append'").attr('id', "");
+
+                                            $(this).find("div")[6].innerHTML = "";
+
+                                        }
+                                        $(this).slideDown();
+                                    },
+
+                                    hide: function (deleteElement) {
+                                        var params = [this];
+                                        debugger
+                                        var id = "";
+                                        if ($(this).find("a").length != 0) {
+                                            id = $(this).find("a")[0].id;
+                                        }
+                                        if (id != "") {
+                                            abp.message.confirm(
+                                                '',
+                                                app.localize('AreYouSure'),
+                                                function (isConfirmed) {
+                                                    if (isConfirmed) {
+                                                        _riskActivitiesService.delete({
+                                                            id: id
+                                                        }).done(function () {
+                                                            $(this).slideUp(deleteElement);
+                                                            abp.notify.success(app.localize('SuccessfullyDeleted'));
+                                                            var repeaterItems = $(".repeat").find('span[id="increment"]').length;
+
+                                                            for (let i = 0; i < repeaterItems; i++) {
+                                                                if ((parseInt(this.innerText) - 1) == i) {
+                                                                    //   $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
+
+                                                                }
+                                                                else if ((parseInt(this.innerText) - 1) < i) {
+                                                                    $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+                                                                    $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
+
+                                                                }
+                                                                else {
+                                                                    $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+                                                                    $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i + 1);
+
+                                                                }
+                                                                // $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+                                                            }
+
+                                                        });
+                                                    }
+                                                }
+                                            );
+                                        }
+                                        else {
+                                            $(this).slideUp(deleteElement);
+                                            var repeaterItems = $(".repeat").find('span[id="increment"]').length;
+
+                                            for (let i = 0; i < repeaterItems; i++) {
+                                                if ((parseInt(this.innerText) - 1) == i) {
+                                                    //   $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
+
+                                                }
+                                                else if ((parseInt(this.innerText) - 1) < i) {
+                                                    $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+                                                    $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
+
+                                                }
+                                                else {
+                                                    $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+                                                    $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i + 1);
+
+                                                }
+                                                // $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+                                            }
+
+                                        }
+
+                                    }
+                                });
+
+                            },
+                            error: function (data) {
+                                _modalManager.setBusy(false);
+
+                            },
+                        });
+                    }
+                    else {
+                        abp.ui.clearBusy();
+
+                        $("#riskAssessment").html("");
+
+                        abp.message.warn(app.localize("ThisViewisonlyAvailableforProject"))
+                    }
+
+
+                }
+                else if (target == "#js_pill_border_icon-19") {
+                    abp.ui.setBusy();
+
+                    $.ajax({
+                        url: abp.appPath + "App/Projects/DataVisualization",
+                        type: 'POST',
+                        datatype: 'html',
+                        data: { Id: $("#Pid").val() },
+                        success: function (data) {
+                            abp.ui.clearBusy();
+
+                            $("#dataVisualization").html("");
+                            $("#dataVisualization").html(data);
+
+debugger;
+var dataTable =$('#AnalyticsTwelvesTable').DataTable({
+            paging: true,
+            serverSide: true,
+            processing: true,
+            bFilter: false,
+
+            listAction: {
+                ajaxFunction: _analyticsTwelvesService.getAllForProject,
+                inputFilter: function () {
+                    return {
+                        filter: $('#AnalyticsTwelvesTableFilter').val(),
+                        id: $('#Pid').val(),
+                        titleFilter: $('#TitleFilterId').val(),
+                        descriptionFilter: $('#DescriptionFilterId').val(),
+                        //minStartDateFilter:  getDateFilter($('#MinStartDateFilterId')),
+                        //maxStartDateFilter:  getDateFilter($('#MaxStartDateFilterId')),
+                        //minEndDateFilter:  getDateFilter($('#MinEndDateFilterId')),
+                        //maxEndDateFilter:  getDateFilter($('#MaxEndDateFilterId')),
+                        periodFilter: $('#PeriodFilterId').val(),
+                        userNameFilter: $('#UserNameFilterId').val(),
+                        organizationUnitDisplayNameFilter: $('#OrganizationUnitDisplayNameFilterId').val(),
+                        hseSiteSiteNameFilter: $('#HSESiteSiteNameFilterId').val(),
+                        analyticReportReportNameFilter: $('#AnalyticReportReportNameFilterId').val()
+                    };
+                }
+            },
+            columnDefs: [
+                {
+                    // width: 120,
+                    targets: 4,
+                    data: null,
+                    orderable: false,
+                    autoWidth: false,
+                    defaultContent: '',
+                    rowAction: {
+                        cssClass: '',
+                        text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
+                        items: [
+                            {
+                                text: app.localize('ViewReport'),
+                                action: function (data) {
+                                    _viewAnalyticsTwelveModal.open({ Id: data.record.analyticsTwelve.id, IsModal: true });
+                                }
+                            },
+                            {
+                                text: app.localize('Edit'),
+                                visible: function () {
+                                    return _permissions.edit;
+                                },
+                                action: function (data) {
+                                    window.location = "/App/AnalyticsTwelves/CreateOrEdit/" + data.record.analyticsTwelve.id;
+                                }
+                            },
+                            {
+                                text: app.localize('Delete'),
+                                visible: function () {
+                                    return _permissions.delete;
+                                },
+                                action: function (data) {
+                                    deleteAnalyticsTwelve(data.record.analyticsTwelve);
+                                }
+                            }]
+                    }
+                },
+                {
+                    targets: 0,
+                    data: "analyticsTwelve.title",
+                    name: "title"
+                },
+                {
+                    targets: 1,
+                    data: "analyticsTwelve.description",
+                    name: "description"
+                },
+                //{
+                //	targets: 3,
+                //	 data: "analyticsTwelve.startDate",
+                //	 name: "startDate" ,
+                //render: function (startDate) {
+                //	if (startDate) {
+                //		return moment(startDate).format('L');
+                //	}
+                //	return "";
+                //}
+
+                //},
+                //{
+                //	targets: 4,
+                //	 data: "analyticsTwelve.endDate",
+                //	 name: "endDate" ,
+                //render: function (endDate) {
+                //	if (endDate) {
+                //		return moment(endDate).format('L');
+                //	}
+                //	return "";
+                //}
+
+                //},
+                //{
+                //	targets: 5,
+                //	 data: "analyticsTwelve.period",
+                //	 name: "period"   
+                //},
+                {
+                    targets: 2,
+                    data: "userName",
+                    name: "userFk.name",
+                    render: function (userName, type, row, meta) {
+                        var $container = $("<span/>");
+                        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.analyticsTwelve.userId;
+
+                        if (profilePicture) {
+                            var $link = $("<a/>").attr("href", profilePicture).attr("target", "_blank");
+                            var $img = $("<img/>")
+                                .addClass("profile-image-sm rounded-circle")
+                                .attr("src", profilePicture);
+
+                            $link.append($img);
+                            $container.append($link);
+                        }
+
+                        $container.append(userName);
+                        return $container[0].outerHTML;
+                    }
+
+                },
+                {
+                    targets: 3,
+                    data: "organizationUnitDisplayName",
+                    name: "organizationUnitFk.displayName"
+                },
+                //{
+                //	targets: 8,
+                //	 data: "hseSiteSiteName" ,
+                //	 name: "hseSiteFk.siteName" 
+                //},
+                //{
+                //	targets: 9,
+                //	 data: "analyticReportReportName" ,
+                //	 name: "analyticReportFk.reportName" 
+                //}
+            ]
+        });
 
                         }
 
@@ -1411,7 +1761,172 @@ var _taskStatusesService = abp.services.app.taskStatuses;
 
         };
        
+        function save() {
+            debugger;
 
+            if (!_$riskInformationForm.valid()) {
+                return;
+            }
+            if ($('#Risk_OrganizationUnitId').prop('required') && $('#Risk_OrganizationUnitId').val() == '') {
+                abp.message.error(app.localize('{0}IsRequired', app.localize('OrganizationUnit')));
+                return;
+            }
+
+            var risk = _$riskInformationForm.serializeFormToObject();
+            Activity = [];
+            for (i in risk.Repeated) {
+                var json = {};
+                json["Id"] = risk.Repeated[i].ActivityId || '0';
+                json["ActiviyType"] = risk.Repeated[i].activiyType || '';
+                json["Activity"] = risk.Repeated[i].activity || '0';
+
+                Activity.push(json);
+            }
+
+            risk.Activity = Activity,
+                abp.ui.setBusy();
+            _risksService.createOrEdit(
+                risk
+            ).done(function (data) {
+                debugger;
+                $("#riskId").val(data);
+                abp.notify.info(app.localize('SavedSuccessfully'));
+                //   abp.event.trigger('app.createOrEditRiskModalSaved');
+                abp.event.trigger('app.UpdateActivity', { id: data });
+                //if (typeof (successCallback) === 'function') {
+                //    successCallback();
+                //}
+            }).always(function () {
+                abp.ui.clearBusy();
+            });
+        };
+        abp.event.on('app.UpdateActivity', function (input) {
+
+            abp.ui.setBusy();
+            //   e.preventDefault()
+
+            $.get(abp.appPath + "App/Risks/UpdateRiskActivityVC",
+                { RiskId: input.id },
+                function (data) {
+                    $(".RiskActivity").html(" ");
+
+                    $(".RiskActivity").html(data);
+                    $('#kt_repeater_1').repeater({
+                        initEmpty: false,
+
+                        defaultValues: {
+                            'text-input': 'foo'
+                        },
+
+                        show: function () {
+                            debugger;
+                            $(this).find("div[id='ion'").hide();
+
+                            var repeaterItems = $('span[id="increment"]').length;
+                            $(this).find("span[id='increment'").text(repeaterItems);
+                            //var el = $(this).prev().find(".R").children().children("input").attr("id");
+                            //el = parseInt(el.slice(-1));
+
+                            //$(this).find("input[id='customRadio11'").attr('id', "customRadio1" + (el + 1));
+                            //$(this).find("label[for='customRadio11'").attr('for', "customRadio1" + (el + 1));
+                            //$(this).find("input[id='customRadio21'").attr('id', "customRadio2" + (el + 1));
+                            //$(this).find("label[for='customRadio21'").attr('for', "customRadio2" + (el + 1));
+
+                            //}
+                            debugger;
+                            if ($(this).find("a").length != 0) {
+                                var id = $(this).find("a")[0].id;
+                                $(this).find("a[id='" + id + "'").attr('id', "");
+                                $(this).find("div[class='input-group-append'").attr('id', "");
+
+                                $(this).find("div")[6].innerHTML = "";
+
+                            }
+                            $(this).slideDown();
+                        },
+
+                        hide: function (deleteElement) {
+                            var params = [this];
+                            debugger
+                            var id = "";
+                            if ($(this).find("a").length != 0) {
+                                id = $(this).find("a")[0].id;
+                            }
+                            if (id != "") {
+                                abp.message.confirm(
+                                    '',
+                                    app.localize('AreYouSure'),
+                                    function (isConfirmed) {
+                                        if (isConfirmed) {
+                                            _riskActivitiesService.delete({
+                                                id: id
+                                            }).done(function () {
+                                                $(this).slideUp(deleteElement);
+                                                abp.notify.success(app.localize('SuccessfullyDeleted'));
+                                                var repeaterItems = $(".repeat").find('span[id="increment"]').length;
+
+                                                for (let i = 0; i < repeaterItems; i++) {
+                                                    if ((parseInt(this.innerText) - 1) == i) {
+                                                        //   $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
+
+                                                    }
+                                                    else if ((parseInt(this.innerText) - 1) < i) {
+                                                        $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+                                                        $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
+
+                                                    }
+                                                    else {
+                                                        $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+                                                        $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i + 1);
+
+                                                    }
+                                                    // $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+                                                }
+
+                                            });
+                                        }
+                                    }
+                                );
+                            }
+                            else {
+                                $(this).slideUp(deleteElement);
+                                var repeaterItems = $(".repeat").find('span[id="increment"]').length;
+
+                                for (let i = 0; i < repeaterItems; i++) {
+                                    if ((parseInt(this.innerText) - 1) == i) {
+                                        //   $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
+
+                                    }
+                                    else if ((parseInt(this.innerText) - 1) < i) {
+                                        $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+                                        $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
+
+                                    }
+                                    else {
+                                        $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+                                        $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i + 1);
+
+                                    }
+                                    // $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+                                }
+
+                            }
+
+                        }
+                    });
+
+                }).always(function () {
+                    abp.ui.clearBusy();
+                });
+
+        });
+
+        $(document).on("click", "#saveRiskBtn", function () {
+            save();
+
+
+        });
+       
      
         var _createOrEditModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/Projects/CreateOrEditModal',

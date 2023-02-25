@@ -3,5 +3,7 @@
     public class AnalyticsTwelvesViewModel
     {
 		public string FilterText { get; set; }
+        public int Id { get; set; }
+
     }
 }

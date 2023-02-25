@@ -22,6 +22,13 @@ using System.IO.Compression;
 using System.Text;
 using GRC.LookUps.Dtos;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using GRC.RiskManagement;
+using GRC.RiskManagement.Dtos;
+using GRC.Web.Areas.App.Models.Risks;
+using GRC.Web.Areas.App.Models.AnalyticsTwelves;
+using Spire.Xls;
+using GRC.Analytics.Dtos;
+using GRC.Analytics;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -32,12 +39,18 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IProjectsAppService _projectsAppService;
         private readonly IRepository<ProjectFile> _projectFileRepository;
         private readonly IRepository<ProjectAssignee> _projectAssigneeRepository;
+        private readonly IRisksAppService _risksAppService;
+        private readonly IRiskHazardsAppService _riskHazardsAppService;
+        private readonly IAnalyticsTwelvesAppService _analyticsTwelvesAppService;
 
-        public ProjectsController(IRepository<ProjectAssignee> projectAssigneeRepository,IRepository<ProjectFile> projectFileRepository,IProjectsAppService projectsAppService)
+        public ProjectsController(IAnalyticsTwelvesAppService analyticsTwelvesAppService,IRiskHazardsAppService riskHazardsAppService,IRisksAppService risksAppService,IRepository<ProjectAssignee> projectAssigneeRepository,IRepository<ProjectFile> projectFileRepository,IProjectsAppService projectsAppService)
         {
             _projectsAppService = projectsAppService;
             _projectFileRepository = projectFileRepository;
             _projectAssigneeRepository = projectAssigneeRepository;
+            _risksAppService = risksAppService;
+            _riskHazardsAppService = riskHazardsAppService;
+            _analyticsTwelvesAppService = analyticsTwelvesAppService;
         }
 
         public ActionResult Index()
@@ -121,8 +134,90 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("_CreateOrEditModal", viewModel);
 			}
 
+        public async Task<ActionResult> CreateOrEditRiskModal(int? id)
+        {
+            GetRiskForEditOutput getRiskForEditOutput=null;
 
-		public async Task<PartialViewResult> WorkManagement(int? id)
+            if (id.HasValue)
+            {
+                getRiskForEditOutput = await _risksAppService.GetProjectRiskForEdit(new EntityDto { Id = (int)id });
+                if(getRiskForEditOutput.Risk==null)
+                {
+                    getRiskForEditOutput = new GetRiskForEditOutput
+                    {
+                        Risk = new CreateOrEditRiskDto()
+                    };
+                    getRiskForEditOutput.Risk.DueDate = DateTime.Now;
+                    getRiskForEditOutput.Risk.MasterRecordId = id;
+
+                }
+
+            }
+
+            var viewModel = new CreateOrEditRiskViewModel()
+            {
+                Risk = getRiskForEditOutput.Risk,
+                OrganizationUnitDisplayName = getRiskForEditOutput.OrganizationUnitDisplayName,
+                RiskOrganizationUnitList = await _risksAppService.GetAllOrganizationUnitForTableDropdown(),
+                ContextIssueIssueTypeList = await _risksAppService.GetAllIssueTypeForTableDropdown(),
+                ContextIssueIssueCategoryList = await _risksAppService.GetAllIssueCategoryForTableDropdown(),
+                RiskMatrixList = await _riskHazardsAppService.GetAllMatrixDropdown(),
+                RiskOwner = await _risksAppService.UserListWithDepartment()
+            };
+
+            return PartialView("_CreateOrEditRiskModal", viewModel);
+        }
+
+        public ActionResult DataVisualization(int? id)
+        {
+            var model = new AnalyticsTwelvesViewModel
+            {
+                FilterText = "",
+                Id=(int)id
+            };
+
+            return PartialView("_DataVisualization", model);
+        }
+
+        public async Task<ActionResult> CreateOrEditDataVisualizationModal(int? id)
+        {
+            GetAnalyticsTwelveForEditOutput getAnalyticsTwelveForEditOutput=null;
+
+            if (id.HasValue)
+            {
+                getAnalyticsTwelveForEditOutput = await _analyticsTwelvesAppService.GetAnalyticsTwelveForEdit(new EntityDto { Id = (int)id });
+                //  ViewBag.data = JsonConvert.DeserializeObject<object>(getAnalyticsTwelveForEditOutput.AnalyticsTwelve.Period);
+                // getAnalyticsTwelveForEditOutput.AnalyticsTwelve.Period = JsonConvert.SerializeObject(getAnalyticsTwelveForEditOutput.AnalyticsTwelve.Period);
+           if(getAnalyticsTwelveForEditOutput.AnalyticsTwelve!=null)
+                {
+                    getAnalyticsTwelveForEditOutput = new GetAnalyticsTwelveForEditOutput
+                    {
+                        AnalyticsTwelve = new CreateOrEditAnalyticsTwelveDto()
+                    };
+                    getAnalyticsTwelveForEditOutput.AnalyticsTwelve.StartDate = DateTime.Now;
+                    getAnalyticsTwelveForEditOutput.AnalyticsTwelve.EndDate = DateTime.Now;
+                }
+            }
+           
+
+            var viewModel = new CreateOrEditAnalyticsTwelveViewModel()
+            {
+                AnalyticsTwelve = getAnalyticsTwelveForEditOutput.AnalyticsTwelve,
+                UserName = getAnalyticsTwelveForEditOutput.UserName,
+                OrganizationUnitDisplayName = getAnalyticsTwelveForEditOutput.OrganizationUnitDisplayName,
+                HSESiteSiteName = getAnalyticsTwelveForEditOutput.HSESiteSiteName,
+                AnalyticReportReportName = getAnalyticsTwelveForEditOutput.AnalyticReportReportName,
+                AnalyticsTwelveUserList = await _analyticsTwelvesAppService.UserListWithDepartment(),
+                AnalyticsTwelveOrganizationUnitList = await _analyticsTwelvesAppService.GetAllOrganizationUnitForTableDropdown(),
+                AnalyticsTwelveHSESiteList = await _analyticsTwelvesAppService.GetAllHSESiteForTableDropdown(),
+                AnalyticsTwelveAnalyticReportList = await _analyticsTwelvesAppService.GetAllAnalyticReportForTableDropdown(),
+            };
+
+            return PartialView("_CreateOrEditDataVisualizationModal", viewModel);
+        }
+
+
+        public async Task<PartialViewResult> WorkManagement(int? id)
 		{
 			GetProjectForEditOutput getProjectForEditOutput;
 

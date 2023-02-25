@@ -20,11 +20,13 @@ namespace GRC.RiskManagement
 		Task<List<dynamic>> UserListWithDepartment();
 
 		Task<GetRiskForViewDto> RiskRegister(int[] id);
+        
+
+        Task<GetRiskForEditOutput> GetRiskForEdit(EntityDto input);
+        Task<GetRiskForEditOutput> GetProjectRiskForEdit(EntityDto input);
 
 
-		Task<GetRiskForEditOutput> GetRiskForEdit(EntityDto input);
-
-		Task<object> CreateOrEdit(CreateOrEditRiskDto input);
+        Task<object> CreateOrEdit(CreateOrEditRiskDto input);
 		Task<dynamic> GetRiskAssessment(int id);
 		Task<dynamic> RiskTypeByBaseRiskReport(int id);
 

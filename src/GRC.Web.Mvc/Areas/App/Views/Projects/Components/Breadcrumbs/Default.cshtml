@@ -1,7 +1,7 @@
 ﻿
 
-    @*<li class="breadcrumb-item"><a href="javascript:void(0);">Space</a></li>*@
-    @if (ViewBag.list != null)
+<ol class="breadcrumb breadcrumb-sm bg-transparent border border-success" >
+   @if (ViewBag.list != null)
     {
         foreach (var itm in ViewBag.list)
         {
@@ -9,5 +9,6 @@
 
         }
     }
+</ol>
     @*<li class="breadcrumb-item">Tables</li>
     <li class="breadcrumb-item active">Basic Tables</li>*@

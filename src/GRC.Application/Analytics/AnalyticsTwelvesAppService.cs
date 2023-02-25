@@ -117,8 +117,73 @@ namespace GRC.Analytics
                 await analyticsTwelves.ToListAsync()
             );
          }
-		 
-		 public async Task<GetAnalyticsTwelveForViewDto> GetAnalyticsTwelveForView(int id)
+
+        public async Task<PagedResultDto<GetAnalyticsTwelveForViewDto>> GetAllForProject(GetAllAnalyticsTwelvesInput input)
+        {
+
+			var filteredAnalyticsTwelves = _analyticsTwelveRepository.GetAll()
+						.Include(e => e.UserFk)
+						.Include(e => e.OrganizationUnitFk)
+						.Include(e => e.HSESiteFk)
+						.Include(e => e.AnalyticReportFk)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Title.Contains(input.Filter) || e.Description.Contains(input.Filter) || e.Period.Contains(input.Filter))
+						.WhereIf(!string.IsNullOrWhiteSpace(input.TitleFilter), e => e.Title == input.TitleFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter)
+						.WhereIf(input.MinStartDateFilter != null, e => e.StartDate >= input.MinStartDateFilter)
+						.WhereIf(input.MaxStartDateFilter != null, e => e.StartDate <= input.MaxStartDateFilter)
+						.WhereIf(input.MinEndDateFilter != null, e => e.EndDate >= input.MinEndDateFilter)
+						.WhereIf(input.MaxEndDateFilter != null, e => e.EndDate <= input.MaxEndDateFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.PeriodFilter), e => e.Period == input.PeriodFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.UserFk != null && e.UserFk.Name == input.UserNameFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.HSESiteSiteNameFilter), e => e.HSESiteFk != null && e.HSESiteFk.SiteName == input.HSESiteSiteNameFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.AnalyticReportReportNameFilter), e => e.AnalyticReportFk != null && e.AnalyticReportFk.ReportName == input.AnalyticReportReportNameFilter)
+						.Where(c => c.MasterRecordId == input.Id);
+
+            var pagedAndFilteredAnalyticsTwelves = filteredAnalyticsTwelves
+                .OrderBy(input.Sorting ?? "id asc")
+                .PageBy(input);
+
+            var analyticsTwelves = from o in pagedAndFilteredAnalyticsTwelves
+                                   join o1 in _lookup_userRepository.GetAll() on o.UserId equals o1.Id into j1
+                                   from s1 in j1.DefaultIfEmpty()
+
+                                   join o2 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o2.Id into j2
+                                   from s2 in j2.DefaultIfEmpty()
+
+                                   join o3 in _lookup_hseSiteRepository.GetAll() on o.HSESiteId equals o3.Id into j3
+                                   from s3 in j3.DefaultIfEmpty()
+
+                                   join o4 in _lookup_analyticReportRepository.GetAll() on o.AnalyticReportId equals o4.Id into j4
+                                   from s4 in j4.DefaultIfEmpty()
+
+                                   select new GetAnalyticsTwelveForViewDto()
+                                   {
+                                       AnalyticsTwelve = new AnalyticsTwelveDto
+                                       {
+                                           Title = o.Title,
+                                           Description = o.Description,
+                                           StartDate = o.StartDate,
+                                           EndDate = o.EndDate,
+                                           Period = o.Period,
+                                           Id = o.Id,
+                                           UserId = o.UserId
+                                       },
+                                       UserName = s1 == null || s1.FullName == null ? "" : s1.FullName.ToString(),
+                                       OrganizationUnitDisplayName = s2 == null || s2.DisplayName == null ? "" : s2.DisplayName.ToString(),
+                                       HSESiteSiteName = s3 == null || s3.SiteName == null ? "" : s3.SiteName.ToString(),
+                                       AnalyticReportReportName = s4 == null || s4.ReportName == null ? "" : s4.ReportName.ToString()
+                                   };
+
+            var totalCount = await filteredAnalyticsTwelves.CountAsync();
+
+            return new PagedResultDto<GetAnalyticsTwelveForViewDto>(
+                totalCount,
+                await analyticsTwelves.ToListAsync()
+            );
+        }
+
+        public async Task<GetAnalyticsTwelveForViewDto> GetAnalyticsTwelveForView(int id)
          {
             var analyticsTwelve = await _analyticsTwelveRepository.GetAsync(id);
 
@@ -185,7 +250,20 @@ namespace GRC.Analytics
             return output;
          }
 
-		 public async Task<object> CreateOrEdit(CreateOrEditAnalyticsTwelveDto input)
+        public async Task<GetAnalyticsTwelveForEditOutput> GetProjectAnalyticsTwelveForEdit(EntityDto input)
+        {
+            var analyticsTwelve = await _analyticsTwelveRepository.FirstOrDefaultAsync(c=>c.MasterRecordId==input.Id);
+
+            var output = new GetAnalyticsTwelveForEditOutput { AnalyticsTwelve = ObjectMapper.Map<CreateOrEditAnalyticsTwelveDto>(analyticsTwelve) };
+
+          
+
+           
+
+            return output;
+        }
+
+        public async Task<object> CreateOrEdit(CreateOrEditAnalyticsTwelveDto input)
          {
 			int Id ;
             if(input.Id == null){
