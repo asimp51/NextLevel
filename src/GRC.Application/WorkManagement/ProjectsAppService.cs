@@ -644,7 +644,24 @@ namespace GRC.WorkManagement
 
 		}
 
-		public async Task<GetProjectForViewDto> GetProjectParent(int Id)
+        public async Task<GetProjectForEditOutput> GetSpaceId(int? Id)
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@Id", Id),
+               new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+
+            };
+
+            var project = ObjectMapper.Map<List<Project>>(await _storeProcedureRepository.GetStoreProcedureService("GetSapceId", parameters));
+            WeekdayDto[] WeekDay = null;
+            var output = new GetProjectForEditOutput { Project = ObjectMapper.Map<CreateOrEditProjectDto>(project.FirstOrDefault()), WorkingDays = WeekDay };
+
+            return output;
+
+
+        }
+
+        public async Task<GetProjectForViewDto> GetProjectParent(int Id)
 		{
 			var parameters = new SqlParameter[] {
 				new  SqlParameter("@Id", Id),
@@ -1020,7 +1037,7 @@ namespace GRC.WorkManagement
 				}
 			}
 			await CurrentUnitOfWork.SaveChangesAsync();
-
+		//	var TaskCount = _projectRepository.GetAll().Where(c => c.ParentId == project.ParentId && c.Type == 4).Count();
             return ObjectMapper.Map<ProjectDto>(project);
         }
 
@@ -1028,8 +1045,11 @@ namespace GRC.WorkManagement
         public async Task<ProjectDto> UpdateProject(CreateOrEditProjectDto input)
         {
             var project = await _projectRepository.FirstOrDefaultAsync((int)input.Id);
-            input.Startdate = DateTime.ParseExact(input.StartdateS, "dd/MM/yyyy", CultureInfo.InvariantCulture);
-            input.Enddate = DateTime.ParseExact(input.EnddateS, "dd/MM/yyyy", CultureInfo.InvariantCulture);
+			if (input.StartdateS != null && input.EnddateS != null)
+			{
+				input.Startdate = DateTime.ParseExact(input.StartdateS, "dd/MM/yyyy", CultureInfo.InvariantCulture);
+				input.Enddate = DateTime.ParseExact(input.EnddateS, "dd/MM/yyyy", CultureInfo.InvariantCulture);
+			}
             //if (input.Startdate != null && input.Enddate != null)
             //{
             //	project.Duration = input.Enddate.Value.Subtract(input.Startdate.Value).Days;

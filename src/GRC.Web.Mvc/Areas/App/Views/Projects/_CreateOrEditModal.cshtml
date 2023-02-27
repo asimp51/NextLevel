@@ -5,6 +5,7 @@
 @using GRC.Web.Areas.App.Models.Projects
 @model CreateOrEditProjectModalViewModel
 <form name="ProjectInformationsForm" role="form" novalidate class="form-validation">
+
     @if (Model.Project.Type == 1)
     {
         @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel((Model.IsEditMode && Model.Project.Type == 1) ? (L("EditSpace")) : (Model.IsEditMode && Model.Project.Type == 2) ? L("EditProject") : (Model.IsEditMode && Model.Project.Type == 3) ? L("EditFolder") : (Model.IsEditMode && Model.Project.Type == 4) ? L("EditTask") : (Model.IsEditMode && Model.Project.Type == 5) ? L("EditSubProject") : (!Model.IsEditMode && Model.Project.Type == 1) ? (L("CreateNewProject")) : (!Model.IsEditMode && Model.Project.Type == 2) ? L("CreateProject") : (!Model.IsEditMode && Model.Project.Type == 3) ? L("CreateFolder") : (!Model.IsEditMode && Model.Project.Type == 5) ? L("CreateSubProject") : L("CreateTask")))
@@ -64,7 +65,7 @@
                             <div class=" mb-1" style="display: -webkit-box;">
                                 <label for="Project_Color"> @L("Members")</label>
                                 <div class="select-beauty ml-2" data-instance="#example">
-                                    <button id="@Model.Project.Id" class="btn btn-default btn-sm btn-icon rounded-circle waves-effect waves-themed sharedwith"><i class="fas fa-user-friends"></i></button>
+                                            <a href="#" id="@Model.Project.Id" class=" sharedwith"><img src="~/Images/social-media.gif" height="30px" /></a>
                                     @*<ul class="hide memUL">
                 @foreach (var itm in Model.ProjectUserList)
                 {
@@ -338,7 +339,7 @@
                       </div>
                              <div class="col-md-4 mb-3">
                                  <label for="Project_Color" class="form-label">@L("AddAssignee")</label>
-                             @Html.DropDownList("assignedTo", new SelectList(Model.ProjectUserList, "Id", "FullName", (Model.IsEditMode ? Model.Project.Priority.ToString() : "")), new { @class = "form-control priority-input", @required = "required" })
+                             @Html.DropDownList("assignedTo", new SelectList(Model.ProjectUserList, "Id", "FullName", (Model.IsEditMode ? Model.Project.AssignedTo.ToString() : "")),@L("SelectPlease"), new { @class = "form-control priority-input", @required = "required" })
                             </div>
                         </div>
                         <div class="row">
@@ -362,7 +363,7 @@
                                     <div class=" mb-1" style="display: -webkit-box;">
                                         <label for="Project_Color"> @L("SharedWith")</label>
                                         <div class="select-beauty ml-2" data-instance="#example">
-                                            <button id="@Model.Project.Id" class="btn btn-default btn-sm btn-icon rounded-circle waves-effect waves-themed sharedwith"><img src="~/Images/share.gif" height="30px" /></button>
+                                            <a href="#" id="@Model.Project.Id" class=" sharedwith"><img src="~/Images/social-media.gif" height="30px" /></a>
                                             @*<ul class="hide memUL">
                 @foreach (var itm in Model.ProjectUserList)
                 {
@@ -613,11 +614,11 @@
             </div>
             <div class="col-md-4">
                 <label for="Project_Color">@L("Priority")</label>
-                @Html.DropDownList("priority", new SelectList(Model.Priorities, "Id", "DisplayName", (Model.IsEditMode ? Model.Project.Priority.ToString() : "")), new { @class = "form-control priority-input", @required = "required" })
+                @Html.DropDownList("priority", new SelectList(Model.Priorities, "Id", "DisplayName", (Model.IsEditMode ? Model.Project.Priority.ToString() : "")),@L("SelectPlease"), new { @class = "form-control priority-input", @required = "required" })
             </div>
             <div class="col-md-4">
                 <label for="Project_Color">@L("AddAssignee")</label>
-                @Html.DropDownList("assignedTo", new SelectList(Model.ProjectUserList, "Id", "FullName", (Model.IsEditMode ? Model.Project.Priority.ToString() : "")), new { @class = "form-control priority-input", @required = "required" })
+                @Html.DropDownList("assignedTo", new SelectList(Model.ProjectUserList, "Id", "FullName", (Model.IsEditMode ? Model.Project.AssignedTo.ToString() : "")),@L("SelectPlease"), new { @class = "form-control priority-input", @required = "required" })
             </div>
         </div>
 
@@ -800,7 +801,7 @@
                                     <div class=" mb-1" style="display: -webkit-box;">
                                         <label for="Project_Color"> @L("ShareWith")</label>
                                         <div class="select-beauty ml-2" data-instance="#example">
-                                            <button id="@Model.Project.Id" class="btn btn-default btn-sm btn-icon rounded-circle waves-effect waves-themed sharedwith"><img src="~/Images/share.gif" height="30px" /></button>
+                                            <a href="#" id="@Model.Project.Id" class=" sharedwith"><img src="~/Images/social-media.gif" height="30px" /></a>
                                             @*<ul class="hide memUL">
                                                 @foreach (var itm in Model.ProjectUserList)
                                                 {
@@ -900,9 +901,9 @@
                             <li class="nav-item">
                                 <a class="nav-link active" id="comments" data-toggle="tab" href="#js_pill_border_icon-5"><i class="fas fa-comments-alt mr-1"></i>@L("Comments")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="commnetscounts"></span></a>
                             </li>
-                            <li class="nav-item">
+                           @* <li class="nav-item">
                                 <a class="nav-link" id="subtask" data-toggle="tab" href="#js_pill_border_icon-115"><i class="fal fa fa-indent mr-1"></i>@L("Tasks")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="taskscounts"></span></a>
-                            </li>
+                            </li>*@
 
                             <li class="nav-item"><a class="nav-link" id="history" data-toggle="tab" href="#js_pill_border_icon-6"><i class="fal fa-history mr-1"></i>@L("History")</a></li>
                             @*<li class="nav-item">

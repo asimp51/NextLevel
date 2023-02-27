@@ -46,13 +46,12 @@
             <input type="hidden" name="tags" value="@Model.ProjectFile.Tags" />
             <input type="hidden" name="parentId" value="@Model.ProjectFile.ParentId" />
             <input type="hidden" name="isApproved" value="@(Model.ProjectFile.IsApproved ? "true" : "false")" />
-            <input type="hidden" name="isApproval" value="@(Model.ProjectFile.IsApproval ? "true" : "false")" />
+            <input type="hidden" name="isApproval" value="true" />
             <input type="hidden" name="moduleId" value="@Model.ProjectFile.ModuleId" />
             <input type="hidden" name="recordId" value="@Model.ProjectFile.RecordId" />
             <input type="hidden" id="isEdit" value="@Model.ProjectFile.IsApproval" />
             <input type="hidden" id="resolution" name="resolution" value="@Model.ProjectFile.Resolution" />
             <input type="hidden" id="flowType" name="flowType" value="@Model.ProjectFile.FlowType" />
-            <input type="hidden" id="moveAfter" name="moveAfter" value="@Model.ProjectFile.MoveAfter" />
             <input type="hidden" id="moveAfterId" name="moveAfterId" value="@Model.ProjectFile.MoveAfterId" />
             <input type="hidden" id="moveAfterName" name="moveAfterName" value="@Model.ProjectFile.MoveAfterName" />
 
@@ -88,7 +87,7 @@
                 </div>
                 <div class="col-md-4 mt-5">
                     <div class="custom-control custom-switch">
-                        <input id="ProjectFile_MoveAfter" class="custom-control-input" value="true" type="checkbox" name="moveAfter" @Html.Raw(Model.ProjectFile.MoveAfter ? "checked=\"checked\"" : "")>
+                            <input id="ProjectFile_MoveAfter" class="custom-control-input" value="@(Model.ProjectFile.MoveAfter ? "true" : "false")" type="checkbox" name="moveAfter" @Html.Raw(Model.ProjectFile.MoveAfter ? "checked=\"checked\"" : "")>
 
                         <label class="custom-control-label" for="ProjectFile_MoveAfter">@L("MoveAfterApproval")</label>
                     </div>

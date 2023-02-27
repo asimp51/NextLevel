@@ -795,7 +795,7 @@
                                         </tr>
                                     </thead>
                                     <tbody class="fw-bold text-gray-600">
-                                        @if ((Model.Count > 0 && Model.Any(c => c.Project.Type == (int)GRC.Status.ModuleStatusNames.ProjectType.Folder)))
+                                        @if (Model.Count > 0)
                                         {
                                             @foreach (var itm in Model)
                                             {
@@ -1103,11 +1103,17 @@
                                                     //}
 
                                                 }
-                                                }
+                                                
                                             }
                                             else
                                             {
                                                 <tr><td colspan="5" style="text-align:center">No record found</td></tr>
+                                            }
+                                        }
+                                        else
+                                        {
+                                        <tr><td colspan="5" style="text-align:center">No record found</td></tr>
+
                                         }
                                         </tbody>
                                 </table>

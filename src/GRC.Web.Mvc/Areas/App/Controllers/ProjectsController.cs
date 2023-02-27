@@ -29,6 +29,11 @@ using GRC.Web.Areas.App.Models.AnalyticsTwelves;
 using Spire.Xls;
 using GRC.Analytics.Dtos;
 using GRC.Analytics;
+using Devsense.PHP.Syntax.Ast;
+using DocumentFormat.OpenXml.Office2010.Excel;
+using GRC.Authorization.Users.Dto;
+using OpenXmlPowerTools;
+using GRC.Web.Areas.App.Models.ProjectFileWorkflows;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -217,15 +222,24 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
 
-        public async Task<PartialViewResult> WorkManagement(int? id)
+        public async Task<PartialViewResult> WorkManagement(int? id,bool isShared=false)
 		{
 			GetProjectForEditOutput getProjectForEditOutput;
+            ViewBag.SpaceInfo = null;
 
-			if (id.HasValue)
+            if (id.HasValue)
 			{
-				getProjectForEditOutput = await _projectsAppService.GetProjectForEdit(new EntityDto { Id = (int)id });
+                getProjectForEditOutput = await _projectsAppService.GetProjectForEdit(new EntityDto { Id = (int)id });
 
-			}
+                if (isShared)
+                {
+
+                    ViewBag.SpaceInfo = await _projectsAppService.GetSpaceId(id);
+                              
+
+                }
+
+            }
 			else
 			{
 				getProjectForEditOutput = new GetProjectForEditOutput
@@ -235,18 +249,34 @@ namespace GRC.Web.Areas.App.Controllers
 				getProjectForEditOutput.Project.Startdate = DateTime.Now;
 				getProjectForEditOutput.Project.Enddate = DateTime.Now;
 			}
+            if (isShared)
+            {
+                var viewModel = new CreateOrEditProjectModalViewModel()
+                {
+                    Project = getProjectForEditOutput.Project,
+                    WorkingDays = getProjectForEditOutput.WorkingDays,
+                    ProjectUserList = await _projectsAppService.UserListWithDepartment(ViewBag.SpaceInfo.Project.Id, ViewBag.SpaceInfo.Project.Type),
+                    Assignees = await _projectsAppService.GetProjectUsers(ViewBag.SpaceInfo.Project.Id)
 
-			var viewModel = new CreateOrEditProjectModalViewModel()
-			{
-				Project = getProjectForEditOutput.Project,
-                WorkingDays=getProjectForEditOutput.WorkingDays,
-				ProjectUserList = await _projectsAppService.UserListWithDepartment(id, getProjectForEditOutput.Project.Type),
-                Assignees= await _projectsAppService.GetProjectUsers(id.Value)
+                };
+                return PartialView("_WorkManagement", viewModel);
 
-            };
+            }
+            else
+            {
+                var viewModel = new CreateOrEditProjectModalViewModel()
+                {
+                    Project = getProjectForEditOutput.Project,
+                    WorkingDays = getProjectForEditOutput.WorkingDays,
+                    ProjectUserList = await _projectsAppService.UserListWithDepartment(id, getProjectForEditOutput.Project.Type),
+                    Assignees = await _projectsAppService.GetProjectUsers(id.Value)
 
-			return PartialView("_WorkManagement", viewModel);
-		}
+                };
+                return PartialView("_WorkManagement", viewModel);
+
+            }
+
+        }
 
 
 
@@ -269,9 +299,9 @@ namespace GRC.Web.Areas.App.Controllers
 
             return PartialView("_ViewProjectModal", model);
         }
-		public async Task<PartialViewResult> SpaceTableView(int id,int action)
+		public async Task<PartialViewResult> SpaceTableView(int? id,int? action)
 		{
-			var getProjectForViewDto = await _projectsAppService.GetProjectChilds(id, action);
+			var getProjectForViewDto = await _projectsAppService.GetProjectChilds((int)id, (int)action);
 			ViewBag.action = action;
         //  var br= await _projectsAppService.GetBreadcrumb(id);
             //var model = new ProjectViewModel()
@@ -580,14 +610,41 @@ namespace GRC.Web.Areas.App.Controllers
         public async Task<PartialViewResult> FileExplorer(int id)
         {
             var ProjectUserList = await _projectsAppService.GetProjectUsers(id); //await _projectsAppService.UserListWithDepartment();
-           
+
             var getProjectForViewDto = await _projectsAppService.GetProjectChilds(id, 1);
-           // var data = getProjectForViewDto.Where(c => c.Project.Type == 3 || c.ProjectFiles.Count!=0).ToList();
+            if (getProjectForViewDto.Count == 0)
+            {
+               
+                var ProjectFiles = ObjectMapper.Map<List<ProjectFileDto>>(from p in _projectFileRepository.GetAll()
+                                                                          where p.ProjectId == id &&
+                                                                          p.ActiveFile == true
+                                                                          select new ProjectFileDto
+                                                                          {
+                                                                              Id = p.Id,
+                                                                              Bytes = p.Bytes,
+                                                                              ContentType = p.ContentType,
+                                                                              CreationTime = p.CreationTime,
+                                                                              CreatorUserId = p.CreatorUserId,
+                                                                              DocumentNo = p.DocumentNo,
+                                                                              FileExtension = p.FileExtension,
+                                                                              FileName = p.FileName,
+                                                                              FileSize = p.FileSize,
+                                                                              LastModificationTime = p.LastModificationTime,
+                                                                              ResolutionStatus = p.ResolutionStatus,
+                                                                              DocumentName = p.DocumentName,
+                                                                              ProjectFiles = ObjectMapper.Map<List<ProjectFileDto>>(_projectFileRepository.GetAll().Where(c => c.DocumentName == p.DocumentName).ToList())
+                                                                          }).ToList();
+                var model = new GetProjectForViewDto()
+                {
+                    ProjectFiles = ProjectFiles
+                };
+                getProjectForViewDto = new List<GetProjectForViewDto>();
+                getProjectForViewDto.Add(model);
 
-
+            }
             return PartialView("_FileExplorer", getProjectForViewDto);
-        }
 
+        }
         public async Task<JsonResult> ViewProjectTree(int? Id)
         {
          

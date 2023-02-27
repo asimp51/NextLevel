@@ -3130,6 +3130,9 @@
     <text name="CreatingNewRole">Creating new role</text>
     <text name="DeletingRole">Deleting role</text>
     <text name="CreationTime">Creation Date</text>
+    <text name="SharingTime">Sharing Date</text>
+    <text name="SharedBy">Shared By</text>
+
     <text name="SearchWithThreeDot">Search...</text>
     <text name="ResetSpecialPermissions">Reset special permissions</text>
     <text name="SavingWithThreeDot">Saving...</text>

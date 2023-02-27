@@ -58,7 +58,7 @@
                     daysOfWeekDisabled: removeCommon,
                     language: abp.localization.currentLanguage.name,
                     format: "dd/mm/yyyy",
-                    startDate: today //Important! See issue #1075
+                //    startDate: today //Important! See issue #1075
                     //disabledDates: [
                     //    moment("12/25/2013"),
                     //    new Date(2013, 11 - 1, 21),
@@ -106,7 +106,7 @@
                     daysOfWeekDisabled: removeCommon,
                     language: abp.localization.currentLanguage.name,
                     format: "dd/mm/yyyy",
-                    startDate: today                    //disabledDates: [
+                  //  startDate: today                    //disabledDates: [
                     //    moment("12/25/2013"),
                     //    new Date(2013, 11 - 1, 21),
                     //    "11/22/2013 00:53"
@@ -136,7 +136,7 @@
                 modal.find('#Project_Enddate').datepicker({
                     language: abp.localization.currentLanguage.name,
                     format: "dd/mm/yyyy",
-                    startDate: today                    //disabledDates: [
+                 //   startDate: today                    //disabledDates: [
                     //    moment("12/25/2013"),
                     //    new Date(2013, 11 - 1, 21),
                     //    "11/22/2013 00:53"
@@ -462,11 +462,18 @@
 
             function formatState2(state) {
                var data= state.text.split('_');
-                 
-
+                 var $state =null;
+if( data[1]!=undefined)
+{
                 
-                                var $state = $(
+                                 $state = $(
                                     '<span><i style="color:' + data[1] + '" class="fas fa-flag mr-1"></i> ' + data[0] + '</span>');
+}
+else
+{
+ $state = $(
+                                    '<span> ' + data[0] + '</span>');
+}
                 return $state;
 
             }
@@ -579,7 +586,7 @@
                 modal.find('#Project_Enddate').datepicker({
                     daysOfWeekDisabled: removeCommon,
                     language: abp.localization.currentLanguage.name,
-                    startDate:today   ,               //disabledDates: [
+                   // startDate:today   ,               //disabledDates: [
                     format: "dd/mm/yyyy",
   //    moment("12/25/2013"),
                     //    new Date(2013, 11 - 1, 21),
@@ -655,6 +662,51 @@
             }
             });
 
+
+ $(document).on("change", '#assignedTo', function (e) {
+                e.stopImmediatePropagation();
+                debugger
+                if ($("#IsEdit").val() == "0") {
+                    $("#Project_Name").val($("#ProjectName").val());
+
+                    if (!_$projectInformationForm.valid()) {
+                        return;
+                    }
+                    if ($('#ProjectName').val() == '') {
+                        abp.message.error(app.localize('{0}IsRequired', app.localize('Name')));
+                        return;
+                    }
+                    debugger;
+                    var project = _$projectInformationForm.serializeFormToObject();
+                    var WorkingDays = [];
+                    var array = [];
+                    $('.selectedUser').each(function () {
+                        debugger;
+                        array.push($(this).data("id"));
+
+                    });
+                    $('input:checkbox[name="WorkingDays"]:checked').each(function () {
+
+                        WorkingDays.push(this.value);
+
+                    });
+                    project.AssigneesId = array;
+                    project.WorkingDays = WorkingDays;
+
+                    _modalManager.setBusy(true);
+                    _projectsService.createOrEdit(
+                        project
+                    ).done(function (result) {
+                        abp.notify.success(app.localize('SavedSuccessfully'));
+                        _modalManager.setResult(result);
+
+                        //_modalManager.close();
+                        abp.event.trigger('app.createOrEditProjectModalSaved');
+                    }).always(function () {
+                        _modalManager.setBusy(false);
+                    });
+                }
+            });
             $(document).on("change", '#status,#priority', function (e) {
                 e.stopImmediatePropagation();
                 debugger

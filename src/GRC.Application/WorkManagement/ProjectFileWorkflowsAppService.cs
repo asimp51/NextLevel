@@ -185,30 +185,45 @@ namespace GRC.WorkManagement
 			{
 				projectFile.ResolutionStatus = 1;
 				await _lookup_projectFileRepository.UpdateAsync(projectFile);
-				await CurrentUnitOfWork.SaveChangesAsync();
+                var projectFileWorkflow = await _projectFileWorkflowRepository.FirstOrDefaultAsync((int)input.Id);
+                ObjectMapper.Map(input, projectFileWorkflow);
+                await CurrentUnitOfWork.SaveChangesAsync();
 				var userdata = projectFile.ProjectFileWorkflows.Where(c => c.Status == null).FirstOrDefault();
-				userdata.ActivateFlow = true;
-				userdata.Status = input.Status;
-				userdata.Comment = input.Comment;
-				var user = await UserManager.GetUserByIdAsync((long)userdata.UserId);
-				var usermain = await UserManager.GetUserByIdAsync((long)userdata.CreatorUserId);
-				//var projectFileWorkflow = await _projectFileWorkflowRepository.FirstOrDefaultAsync((int)input.Id);
-				//	ObjectMapper.Map(input, projectFileWorkflow);
-				//	await CurrentUnitOfWork.SaveChangesAsync();
-				await _projectFileWorkflowRepository.UpdateAsync(userdata);
-				if (projectFile.IsApproved != true)
-					await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), projectFile.FileName + " need your approval", NotificationSeverity.Info);
-
-				MailMessage mail = new MailMessage
+				if (userdata != null)
 				{
-					Subject = "File that need my approval",
-					Body = "hello",//mailMessage.ToString(),
-					IsBodyHtml = true,
-					To = { user.EmailAddress },
-					From = new MailAddress(usermain.EmailAddress)
-				};
-				await _emailSender.SendAsync(mail);
-			}
+					userdata.ActivateFlow = true;
+					var user = await UserManager.GetUserByIdAsync((long)userdata.UserId);
+					var usermain = await UserManager.GetUserByIdAsync((long)userdata.CreatorUserId);
+					//var projectFileWorkflow = await _projectFileWorkflowRepository.FirstOrDefaultAsync((int)input.Id);
+					//	ObjectMapper.Map(input, projectFileWorkflow);
+					//	await CurrentUnitOfWork.SaveChangesAsync();
+					await _projectFileWorkflowRepository.UpdateAsync(userdata);
+					if (projectFile.IsApproved != true)
+						await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), projectFile.FileName + " need your approval", NotificationSeverity.Info);
+
+					MailMessage mail = new MailMessage
+					{
+						Subject = "File that need my approval",
+						Body = "hello",//mailMessage.ToString(),
+						IsBodyHtml = true,
+						To = { user.EmailAddress },
+						From = new MailAddress(usermain.EmailAddress)
+					};
+					await _emailSender.SendAsync(mail);
+				}
+                if (projectFile.FlowType == 2 && projectFile.ProjectFileWorkflows.All(c => c.Status != null) && projectFile.ProjectFileWorkflows.All(c => c.Status == 1))
+                {
+                    projectFile.ResolutionStatus = 2;
+                    projectFile.IsApproved = true;
+                    if (projectFile.MoveAfterId != null)
+                    {
+                        projectFile.ProjectId = projectFile.MoveAfterId;
+
+                    }
+                    await _lookup_projectFileRepository.UpdateAsync(projectFile);
+                    await CurrentUnitOfWork.SaveChangesAsync();
+                }
+            }
 			else if (projectFile.FlowType == 1 && input.Status == 1)
 			{
 				var projectFileWorkflow = await _projectFileWorkflowRepository.FirstOrDefaultAsync((int)input.Id);

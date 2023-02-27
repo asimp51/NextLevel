@@ -150,6 +150,7 @@ namespace GRC.WorkManagement
         {
 
             var filteredProjectFiles = _projectFileRepository.GetAll()
+                        .Include(c=>c.ProjectFileWorkflows)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.ContentType.Contains(input.Filter) || e.FileExtension.Contains(input.Filter) || e.FileName.Contains(input.Filter))
 
                         .WhereIf(!string.IsNullOrWhiteSpace(input.FilePathFilter), e => e.ContentType == input.FilePathFilter)
@@ -170,6 +171,10 @@ namespace GRC.WorkManagement
 
                                join o7 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o7.Id into j7
                                from s7 in j7.DefaultIfEmpty()
+
+                               //join o8 in _projectFileWorkflowRepository.GetAll() on o.Id equals o8.ProjectFileId into j8
+                               //from s8 in j8.DefaultIfEmpty()
+
                                select new GetProjectFileForViewDto()
                                {
                                    ProjectFile = new ProjectFileDto
@@ -183,8 +188,8 @@ namespace GRC.WorkManagement
                                        ResolutionStatus = o.ResolutionStatus
                                    },
                                    ProjectName = s1 == null || s1.Name == null ? "" : s1.Name.ToString(),
-                                   ApprovalStatusName= _projectFileWorkflowRepository.GetAll().Where(c => c.ProjectFileId == o.Id).FirstOrDefault().Status==1 ? "Approved" : "Rejected",
-                                   LastModificationTime= _projectFileWorkflowRepository.GetAll().Where(c => c.ProjectFileId == o.Id).FirstOrDefault().LastModificationTime,
+                                   ApprovalStatusName = _projectFileWorkflowRepository.GetAll().Where(c => c.ProjectFileId == o.Id && c.UserId==AbpSession.UserId).FirstOrDefault().Status == 1 ? "Approved" : "Rejected",
+                                   LastModificationTime = _projectFileWorkflowRepository.GetAll().Where(c => c.ProjectFileId == o.Id && c.UserId == AbpSession.UserId).FirstOrDefault().LastModificationTime,
                                    FullName = s7 == null || s7.FullName == null ? "" : s7.FullName.ToString(),
 
                                };
@@ -383,7 +388,7 @@ namespace GRC.WorkManagement
                     foreach (var itm in input.Approvers)
                     {
                         var checkUser = (from u in _projectFileWorkflowRepository.GetAll()
-                                         where u.UserId == itm
+                                         where u.UserId == itm && u.ProjectFileId==input.Id
                                          select u).FirstOrDefault();
                         if (checkUser == null)
                         {
@@ -421,7 +426,7 @@ namespace GRC.WorkManagement
                     foreach (var itm in input.Approvers)
                     {
                         var checkUser = (from u in _projectFileWorkflowRepository.GetAll()
-                                         where u.UserId == itm
+                                         where u.UserId == itm &&  u.ProjectFileId==input.Id
                                          select u).FirstOrDefault();
                         if (checkUser == null)
                         {

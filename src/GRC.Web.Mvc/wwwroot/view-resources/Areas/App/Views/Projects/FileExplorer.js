@@ -128,6 +128,8 @@
                 processData: false,
                 contentType: false,
                 success: function (response) {
+                            _modalManager.close();
+
                     abp.notify.info(app.localize('SavedSuccessfully'));
                     $.ajax({
                         type: "POST",

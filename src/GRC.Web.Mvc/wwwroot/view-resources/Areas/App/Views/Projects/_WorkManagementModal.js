@@ -889,7 +889,8 @@ var _risksService = abp.services.app.risks;
                 var target = $(e.target).attr("href") // activated tab
 
                 if (target == "#js_pill_border_icon-14") {
-                    if ($("#Ptype").val() != "3") {
+debugger;
+                    if ($("#Ptype").val() != "3" || $("#Ptype").val() != "1") {
                         $.ajax({
                             type: "POST",
                             url: abp.appPath + 'App/Projects/GanttView',
@@ -2281,6 +2282,15 @@ var dataTable =$('#AnalyticsTwelvesTable').DataTable({
                     workManagementTree.$emptyInfo.show();
                     workManagementTree.$tree.hide();
                 },
+                showEmpty: function () {
+                    workManagementTree.$emptyInfo.show();
+                    workManagementTree.$tree.hide();
+                },
+
+                hideEmpty: function () {
+                    workManagementTree.$emptyInfo.hide();
+                    workManagementTree.$tree.show();
+                },
 
 
                 setUnitCount: function (unitCount) {
@@ -2291,9 +2301,22 @@ var dataTable =$('#AnalyticsTwelvesTable').DataTable({
                         workManagementTree.hide();
                     }
                 },
+                setEmptyUnitCount: function (unitCount) {
+                    workManagementTree.unitCount = unitCount;
+                    if (unitCount) {
+                           $("#j1_2").remove()
+
+                        workManagementTree.showEmpty();
+                    } else {
+                        workManagementTree.hideEmpty();
+                    }
+                },
 
                 refreshUnitCount: function () {
                     workManagementTree.setUnitCount(workManagementTree.$tree.jstree('get_json').length);
+                },
+               refreshEmptyUnitCount: function () {
+                    workManagementTree.setEmptyUnitCount(workManagementTree.$emptyInfo.jstree('get_json').length);
                 },
 
                 selectedOu: {
@@ -2469,6 +2492,7 @@ var dataTable =$('#AnalyticsTwelvesTable').DataTable({
                                     "label": app.localize('Folder'),
                                     icon: 'fas fa-folder',
                                     action: function () {
+debugger;
                                         workManagementTree.addUnit(node.id.includes("j") ? node.a_attr.id : node.id, 3);
                                     }
                                     //action: function (data) {
@@ -2557,8 +2581,13 @@ var dataTable =$('#AnalyticsTwelvesTable').DataTable({
                 },
 
                 addUnit: function (parentId, type) {
-                    var instance = $.jstree.reference(workManagementTree.$tree);
-
+debugger
+                    var instance=null;
+                     instance = $.jstree.reference(workManagementTree.$tree);
+                     if(instance==null)
+                    {
+                     instance = $.jstree.reference(workManagementTree.$emptyInfo);
+                     }
                     _createOrEditModal.open({
                         parentId: parentId,
                         type: type
@@ -2577,8 +2606,14 @@ var dataTable =$('#AnalyticsTwelvesTable').DataTable({
                                         opened: true
                                     }
                                 });
+                              if($.jstree.reference(workManagementTree.$emptyInfo)!=null)
+                                {
+                                   workManagementTree.refreshEmptyUnitCount();
+                                }
+                            else{
 
                             workManagementTree.refreshUnitCount();
+                               }
                             $.ajax({
                                 type: "POST",
                                 url: abp.appPath + 'App/Projects/SpaceTableView',
@@ -2646,6 +2681,7 @@ var dataTable =$('#AnalyticsTwelvesTable').DataTable({
 
                 getTreeDataFromServer: function (callback) {
                     _projectsService.getProjects({ id: $("#Sid").val() }).done(function (result) {
+debugger
                         if (result.items.length == 1) {
                             treeData = _.map(result.items, function (item) {
                                 return {
@@ -2692,7 +2728,8 @@ var dataTable =$('#AnalyticsTwelvesTable').DataTable({
 
                 init: function () {
                     workManagementTree.getTreeDataFromServer(function (treeData) {
-                        if (treeData.length == 1) {
+debugger;
+                        if (treeData.length == 1 && treeData[0].type==1) {
                             //   workManagementTree.setUnitCount(0);
 
                             workManagementTree.$emptyInfo

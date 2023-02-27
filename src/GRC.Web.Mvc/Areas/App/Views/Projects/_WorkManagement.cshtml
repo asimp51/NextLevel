@@ -4,8 +4,9 @@
 @using GRC.Web.Areas.App.Models.Projects
 
 @model CreateOrEditProjectModalViewModel
-@{ 
+@{
     int i = 1;
+    var SpaceInfo = ViewBag.SpaceInfo;
 }
 <div class="modal-header">
     @if (Model.Project.Type == 1)
@@ -78,10 +79,82 @@
                 }
             </ul>
         </div>
-    </div>
-      
-    }
+        </div>
 
+    }
+    else if(SpaceInfo!=null)
+    {
+        <div class="rounded-top color-fusion-300">
+            <div class="rounded-top d-flex align-items-center justify-content-center w-100 pr-2 pl-2 fa-2x hover-bg" style="color:@SpaceInfo.Project.Color">
+                <i class="@SpaceInfo.Project.Icon"></i>
+            </div>
+        </div>
+        <h3 class="modal-title">
+
+            <span><b>@SpaceInfo.Project.Name</b></span>
+        </h3>
+        <div class="dropdown fs-sm d-flex align-items-center ml-6">
+            @foreach (var itm in Model.Assignees)
+            {
+                if (i <= 4)
+                {
+                    @if (itm.ProfilePictureId != null)
+                    {
+                        <a href="#" class="btn-m-s" title="@itm.FullName">
+                            <img src="/Profile/GetProfilePictureByUser?userId=@itm.Id" title="@itm.FullName" class="profile-image-sm rounded-circle" alt="@itm.FullName">
+                        </a>
+                    }
+                    else
+                    {
+                        <a href="#" class="btn-m-s" title="@itm.FullName">
+                            <span title="Mike Greenberg" class="user-avatar xs bg-success" alt="@itm.FullName">@itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)</span>
+                        </a>
+                    }
+                }
+                else
+                {
+                    <a href="#" class="btn-m-s fs-xs dropdown-toggle" data-toggle="dropdown" title="@itm.FullName">
+                        <span data-hasmore="+@(i)" class="rounded-circle profile-image-sm">
+                            <img src="/Profile/GetProfilePictureByUser?userId=@itm.Id" title="@itm.FullName" class="profile-image-sm rounded-circle" alt="aa">
+                        </span>
+                    </a>
+                    break;
+                }
+                i++;
+            }
+
+
+            <div class="dropdown-menu dropdown-md">
+                <ul class="link-list-opt no-bdr">
+                    @foreach (var itm in Model.Assignees.Skip(5))
+                    {
+                        <li>
+                            <div class="user-card">
+                                @if (itm.ProfilePictureId != null)
+                                {
+                                    <div class="">
+                                        <a href="#" class="btn-m-s" title="@itm.FullName">
+                                            <img src="/Profile/GetProfilePictureByUser?userId=@itm.Id" title="@itm.FullName" class="profile-image-sm rounded-circle" alt="@itm.FullName">
+                                        </a>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="user-avatar sm">
+                                        <span>@itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)</span>
+                                    </div>
+                                }
+
+                                <div class="user-name">
+                                    <span class="tb-lead">@itm.FullName</span>
+                                </div>
+                            </div>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    }
 
     <button type="button" class="close" data-dismiss="modal" aria-hidden="true">x</button>
 </div>
@@ -101,7 +174,7 @@
 
                     <li data-jstree='{ "icon" : " " }'>
                         <a href="#" id="@Model.Project.Id">Projects and folders<span id="@Model.Project.Id"></span></a>
-                        <ul>
+                        <ul id="test">
                             <li data-jstree='{ "disabled" : true,"icon" : " " }'>There is nothing</li>
                         </ul>
                     </li>
