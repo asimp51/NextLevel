@@ -3123,6 +3123,8 @@
     <text name="EditingUser">Editing user</text>
     <text name="CreatingNewUser">Creating new user</text>
     <text name="Edit">Edit</text>
+    <text name="WriteAProcedure">Write a procedure</text>
+
     <text name="EditingTenant">Editing tenant</text>
     <text name="CreatingNewTenant">Creating new tenant</text>
     <text name="DeletingTenant">Deleting tenant</text>
@@ -3132,6 +3134,7 @@
     <text name="CreationTime">Creation Date</text>
     <text name="SharingTime">Sharing Date</text>
     <text name="SharedBy">Shared By</text>
+    <text name="TaskBoard">Task Board</text>
 
     <text name="SearchWithThreeDot">Search...</text>
     <text name="ResetSpecialPermissions">Reset special permissions</text>

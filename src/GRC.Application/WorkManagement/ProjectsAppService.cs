@@ -475,7 +475,10 @@ namespace GRC.WorkManagement
 						   join o7 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o7.Id into j7
 						   from s7 in j7.DefaultIfEmpty()
 
-						   join o4 in _taskStatusRepository.GetAll() on o.Status equals o4.Id into j4
+                           join o8 in _lookup_userRepository.GetAll() on o.AssignedTo equals o8.Id into j8
+                           from s8 in j8.DefaultIfEmpty()
+
+                           join o4 in _taskStatusRepository.GetAll() on o.Status equals o4.Id into j4
 						   from s4 in j4.DefaultIfEmpty()
 
 						   join o5 in _taskPriorityRepository.GetAll() on o.Priority equals o5.Id into j5
@@ -505,10 +508,12 @@ namespace GRC.WorkManagement
 								   Progress = o.Progress,
 								   ParentId = o.ParentId,
 								   CreationTime = o.CreationTime,
-								   Duration = o.Duration
+								   Duration = o.Duration,
+								   AssignedTo=o.AssignedTo
 							   },
 							   FullName = s7 == null || s7.FullName == null ? "" : s7.FullName.ToString(),
-							   Assignees = ObjectMapper.Map<List<UserListDto>>(Assignees),
+                               AssingedToFullName = s8 == null || s8.FullName == null ? "" : s8.FullName.ToString(),
+                               Assignees = ObjectMapper.Map<List<UserListDto>>(Assignees),
 							   StatusName = s4 == null || s4.TaskName == null ? "" : s4.TaskName.ToString(),
 							   PriorityName = s5 == null || s5.PriorityName == null ? "" : s5.PriorityName.ToString(),
 							   StatusColor = s4 == null || s4.Color == null ? "" : s4.Color.ToString(),
@@ -543,9 +548,14 @@ namespace GRC.WorkManagement
             else if(action==2)
             {
 				var data = from o in _projectRepository.GetAll()
+
 						   join o7 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o7.Id into j7
 						   from s7 in j7.DefaultIfEmpty()
-						   join o4 in _taskStatusRepository.GetAll() on o.Status equals o4.Id into j4
+
+                           join o8 in _lookup_userRepository.GetAll() on o.AssignedTo equals o8.Id into j8
+                           from s8 in j8.DefaultIfEmpty()
+
+                           join o4 in _taskStatusRepository.GetAll() on o.Status equals o4.Id into j4
 						   from s4 in j4.DefaultIfEmpty()
 
 						   join o5 in _taskPriorityRepository.GetAll() on o.Priority equals o5.Id into j5
@@ -573,11 +583,15 @@ namespace GRC.WorkManagement
 								   Status = o.Status,
 								   Priority = o.Priority,
 								   Progress = o.Progress,
-								   ParentId = o.ParentId
+								   ParentId = o.ParentId,
+                                   CreationTime = o.CreationTime,
+                                   Duration = o.Duration,
+                                   AssignedTo =o.AssignedTo
 
 							   },
-
-							   Assignees = ObjectMapper.Map<List<UserListDto>>(Assignees),
+                               FullName = s7 == null || s7.FullName == null ? "" : s7.FullName.ToString(),
+                               AssingedToFullName = s8 == null || s8.FullName == null ? "" : s8.FullName.ToString(),
+                               Assignees = ObjectMapper.Map<List<UserListDto>>(Assignees),
 								StatusName = s4 == null || s4.TaskName == null ? "" : s4.TaskName.ToString(),
 							   PriorityName = s5 == null || s5.PriorityName == null ? "" : s5.PriorityName.ToString(),
 							   StatusColor = s4 == null || s4.Color == null ? "" : s4.Color.ToString(),
@@ -1082,22 +1096,22 @@ namespace GRC.WorkManagement
 			project.Status = input.Status;
 
 			await _projectRepository.UpdateAsync(project);
-			await _projectAssigneeRepository.HardDeleteAsync(x => x.ProjectId == input.Id);
+		//	await _projectAssigneeRepository.HardDeleteAsync(x => x.ProjectId == input.Id);
 
-			if (input.AssigneesId != null)
-			{
-				foreach (var itm in input.AssigneesId)
-				{
-					ProjectAssignee Reviewer = new ProjectAssignee();
-					Reviewer.ProjectId = input.Id;
-					Reviewer.UserId = itm;
-					if (AbpSession.TenantId != null)
-					{
-						Reviewer.TenantId = (int?)AbpSession.TenantId;
-					}
-					await _projectAssigneeRepository.InsertAsync(Reviewer);
-				}
-			}
+			//if (input.AssigneesId != null)
+			//{
+			//	foreach (var itm in input.AssigneesId)
+			//	{
+			//		ProjectAssignee Reviewer = new ProjectAssignee();
+			//		Reviewer.ProjectId = input.Id;
+			//		Reviewer.UserId = itm;
+			//		if (AbpSession.TenantId != null)
+			//		{
+			//			Reviewer.TenantId = (int?)AbpSession.TenantId;
+			//		}
+			//		await _projectAssigneeRepository.InsertAsync(Reviewer);
+			//	}
+			//}
 
 			return await CreateProjectDto(project);
 		}

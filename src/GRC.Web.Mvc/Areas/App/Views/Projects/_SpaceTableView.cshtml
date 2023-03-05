@@ -32,6 +32,7 @@
     <thead>
         <tr>
             <th>@L("Name")</th>
+            <th>@L("AddAssignee")</th>
             <th>@L("ShareWith")</th>
             <th>@L("Status")</th>
             <th>@L("Startdate")</th>
@@ -70,6 +71,11 @@
                 <td><span class='fas fa-caret-square-right text-danger mr-2'></span>@itm.Project.Name</td>
 
             }
+                            <td> <a href="#" class="btn-m-s" title="@itm.AssingedToFullName">
+                                <img src="/Profile/GetProfilePictureByUser?userId=@itm.Project.AssignedTo" title="@itm.AssingedToFullName" class="profile-image-sm rounded-circle" alt="@itm.AssingedToFullName">
+                            </a>
+                            </td>
+
             <td>
                 <div class="dropdown fs-sm d-flex align-items-center">
                     @foreach (var itm1 in itm.Assignees)
@@ -130,7 +136,13 @@
             <td>@itm.Project.Duration</td>
             <td><span><i style="color:@((itm.Project.Type==4 && itm.PriorityColor!="") ? itm.PriorityColor : "")" class="@((itm.Project.Type==4 && itm.PriorityColor!="") ? "fas fa-flag mr-1" : "")"></i> @itm.PriorityName </span></td>
             <td>
-                <div class="pull-right">
+                <div class="d-flex demo">
+                    							<a href="javascript:void(0);" id="@itm.Project.Id" class="btn btn-sm btn-outline-primary btn-icon btn-inline-block mr-1 tblData" title="Edit"><i class="fal fa-edit"></i></a>
+
+							<a href="javascript:void(0);" id="@itm.Project.Id" class="btn btn-sm btn-outline-danger btn-icon btn-inline-block mr-1 delete" title="Delete Record"><i class="fal fa-times"></i></a>
+							
+						</div>
+                @*<div class="pull-right">
 
                     <div class="panel-toolbar">
                         <button class="btn btn-toolbar-master waves-effect waves-themed" data-toggle="dropdown">
@@ -147,7 +159,7 @@
                         </div>
                     </div>
 
-                </div>
+                </div>*@
 
             </td>
 

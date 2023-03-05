@@ -4,10 +4,10 @@ var _risksService = abp.services.app.risks;
         var _analyticsTwelvesService = abp.services.app.analyticsTwelves;
 (function ($) {
     app.modals.WorkManagementModal = function () {
-
+        debugger;
 
         var _modalManager;
-        var _$projectInformationForm = null;
+
         var _$riskInformationForm = null;
         function formatState2(state) {
             if (!state.id) {
@@ -192,19 +192,24 @@ var _risksService = abp.services.app.risks;
             viewUrl: abp.appPath + 'App/ProjectFiles/ProjectFileApprovalModal',
             modalClass: 'ViewProjectFileModal'
         });
- var _dataVisualizationModal = new app.FullScreenModalManager({
+         var _dataVisualizationModal = new app.FullScreenModalManager({
             viewUrl: abp.appPath + 'App/Projects/CreateOrEditDataVisualizationModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Projects/_DataVisualization.js',
             modalClass: 'CreateOrEditAnalyticsModal'
         });
-        
+
+
+       
+
        $(document).on("click", ".addReport", function (event) {
             event.stopImmediatePropagation()
             _dataVisualizationModal.open({ id: this.id });
 
          //   _ProjectFileApprovalModal.open({ id: this.id, type: $(this).data("type")});
 
-        });
+       });
+
+
         $(document).on("click", ".approval", function (event) {
             event.stopImmediatePropagation()
             _createOrEditModal1.open({ id: this.id });
@@ -250,44 +255,7 @@ var _risksService = abp.services.app.risks;
                             id: Id
                         }).done(function () {
                             abp.notify.success(app.localize('SuccessfullyDeleted'));
-                            $.ajax({
-                                type: "POST",
-                                url: abp.appPath + 'App/Projects/SpaceTableView',
-                                dataType: "html",
-                                data: { id: $("#Pid").val(), action: 2 },
-                                async: true,
-                                success: function (data) {
-
-                                    $("#spaceList").html("");
-                                    $("#spaceList").html(data);
-                                    new PerfectScrollbar('#spaceList');
-
-                                    $("#type").select2({
-                                        templateResult: formatState2,
-                                        templateSelection: formatState2,
-                                        dropdownAutoWidth: true,
-                                        width: 'auto'
-                                    });
-
-
-                                    $('#nestable').nestable({
-                                        onDragStart: function (l, e) {
-                                            debugger
-                                            // l is the main container
-                                            // e is the element that was moved
-                                            return false;
-                                        },
-                                        callback: function (l, e) {
-                                            // l is the main container
-                                            // e is the element that was moved
-                                        },
-                                    });
-                                },
-                                error: function (data) {
-                                    _modalManager.setBusy(false);
-
-                                },
-                            });
+                            checkTab()
 
                         });
                     }
@@ -861,8 +829,8 @@ var _risksService = abp.services.app.risks;
                 format: 'L'
             });
 
-            _$projectInformationForm = _modalManager.getModal().find('form[name=ProjectInformationsForm]');
-            _$projectInformationForm.validate();
+            //_$projectInformationForm = _modalManager.getModal().find('form[name=ProjectInformationsForm]');
+            //_$projectInformationForm.validate();
            
 
             function formatState(state) {
@@ -889,871 +857,54 @@ var _risksService = abp.services.app.risks;
                 var target = $(e.target).attr("href") // activated tab
 
                 if (target == "#js_pill_border_icon-14") {
-debugger;
-                    if ($("#Ptype").val() != "3" || $("#Ptype").val() != "1") {
-                        $.ajax({
-                            type: "POST",
-                            url: abp.appPath + 'App/Projects/GanttView',
-                            dataType: "html",
-                            data: { id: $("#Pid").val(), type: $("#Ptype").val()},
-                            async: false,
-                            success: function (data) {
-
-                                $("#GanttView").html("");
-                                $("#GanttView").html(data);
-
-
-                            },
-                            error: function (data) {
-                                _modalManager.setBusy(false);
-
-                            },
-                        });
-                    }
-                    else {
-                        $("#GanttView").html("");
-
-                        abp.message.warn(app.localize("ThisViewisNotAvailableForFolder"))
-                    }
-
+                    $("#TabId").val("WMGantt");
+                    checkTab()
                 }
                 else if (target == "#js_pill_border_icon-15") {
 
-                    $.ajax({
-                        type: "POST",
-                        url: abp.appPath + 'App/Projects/SpaceTableView',
-                        dataType: "html",
-                        data: { id: $("#Pid").val(), action: 1 },
-                        async: false,
-                        success: function (data) {
-                            debugger
-
-                            $("#spaceTable").html("");
-                            $("#spaceTable").html(data);
-                            
-                            new PerfectScrollbar('#spaceTable');
-                            $("#type").select2({
-                                templateResult: formatState2,
-                                templateSelection: formatState2,
-                                dropdownAutoWidth: true,
-                                width: 'auto'
-                            });
-                            $("#example-advanced").treetable({ expandable: true, initialState: "expanded" });
-
-                            // Highlight selected row
-                            $("#example-advanced tbody").on("mousedown", "tr", function () {
-                                $(".selected").not(this).removeClass("selected");
-                                $(this).toggleClass("selected");
-                            });
-
-                            // Drag & Drop Example Code
-                            $("#example-advanced .file, #example-advanced .folder").draggable({
-                                helper: "clone",
-                                opacity: .75,
-                                refreshPositions: true,
-                                revert: "invalid",
-                                revertDuration: 300,
-                                scroll: true
-                            });
-
-                            $("#example-advanced .folder").each(function () {
-                                $(this).parents("#example-advanced tr").droppable({
-                                    accept: ".file, .folder",
-                                    drop: function (e, ui) {
-                                        var droppedEl = ui.draggable.parents("tr");
-                                        $("#example-advanced").treetable("move", droppedEl.data("ttId"), $(this).data("ttId"));
-                                    },
-                                    hoverClass: "accept",
-                                    over: function (e, ui) {
-                                        var droppedEl = ui.draggable.parents("tr");
-                                        if (this != droppedEl[0] && !$(this).is(".expanded")) {
-                                            $("#example-advanced").treetable("expandNode", $(this).data("ttId"));
-                                        }
-                                    }
-                                });
-                            });
-
-                            $.ajax({
-                                url: abp.appPath + "App/Projects/Breadcrumbs",
-                                type: 'POST',
-                                datatype: 'html',
-                                data: { Id: $("#Pid").val() },
-                                success: function (data) {
-                                    abp.ui.clearBusy();
-
-                                    $("#page-breadcrumb").html("");
-                                    $("#page-breadcrumb").html(data);
-
-
-                                }
-
-                            });
-
-                        },
-                        error: function (data) {
-
-                        },
-                    });
-
+                    $("#TabId").val("WMTable");
+                    checkTab()
 
                 }
                 else if (target == "#js_pill_border_icon-16") {
-                    _modalManager.setBusy(true);
-
-                    $.ajax({
-                        type: "POST",
-                        url: abp.appPath + 'App/Projects/FileExplorer',
-                        dataType: "html",
-                        data: { id: $("#Pid").val(), action: 1 },
-                        async: false,
-                        success: function (data) {
-                            //debugger
-                            _modalManager.setBusy(false);
-
-                            $("#fileExplorer").html("");
-                            $("#fileExplorer").html(data);
-                            new PerfectScrollbar('#fileExplorer');
-
-                            KTFileManagerList.init();
-
-
-
-                        },
-                        error: function (data) {
-
-                        },
-                    });
-
+                  
+                    $("#TabId").val("WMVault");
+                    checkTab()
 
                 }
                 else if (target == "#js_pill_border_icon-17") {
-                    abp.ui.setBusy();
-
-                    $.ajax({
-                        url: abp.appPath + "App/Projects/GetStatsVC",
-                        type: 'POST',
-                        datatype: 'html',
-                        data: { Id: $("#Pid").val() },
-                        success: function (data) {
-                            abp.ui.clearBusy();
-
-                            $("#AnalyticsData").html("");
-                            $("#AnalyticsData").html(data);
-
-
-                        }
-
-                    });
-
+                  
+                    $("#TabId").val("WMAnalytics");
+                    checkTab()
 
                 }
                 else if (target == "#js_pill_border_icon-18") {
-                    abp.ui.setBusy();
-                    debugger;
-                    if ($("#Ptype").val() == "2") {
-                        $.ajax({
-                            type: "POST",
-                            url: abp.appPath + 'App/Projects/CreateOrEditRiskModal',
-                            dataType: "html",
-                            data: { id: $("#Pid").val() },
-                            async: false,
-                            success: function (data) {
-                                abp.ui.clearBusy();
-
-                                $("#riskAssessment").html("");
-                                $("#riskAssessment").html(data);
-                                $('.date-picker').datetimepicker({
-                                    locale: abp.localization.currentLanguage.name,
-                                    format: 'L'
-                                });
-
-                                $("#approvalId").select2({
-                                    templateResult: formatState,
-                                    templateSelection: formatState
-
-                                });
-                                $("#organizationUnitId,#riskMatrixToolId").select2();
-
-                                 _$riskInformationForm = $('form[name=RiskInformationsForm]');
-                                _$riskInformationForm.validate();
-                                $('#kt_repeater_1').repeater({
-                                    initEmpty: false,
-
-                                    defaultValues: {
-                                        'text-input': 'foo'
-                                    },
-
-                                    show: function () {
-                                        debugger;
-                                        $(this).find("div[id='ion'").hide();
-
-                                        var repeaterItems = $('span[id="increment"]').length;
-                                        $(this).find("span[id='increment'").text(repeaterItems);
-                                        //var el = $(this).prev().find(".R").children().children("input").attr("id");
-                                        //el = parseInt(el.slice(-1));
-
-                                        //$(this).find("input[id='customRadio11'").attr('id', "customRadio1" + (el + 1));
-                                        //$(this).find("label[for='customRadio11'").attr('for', "customRadio1" + (el + 1));
-                                        //$(this).find("input[id='customRadio21'").attr('id', "customRadio2" + (el + 1));
-                                        //$(this).find("label[for='customRadio21'").attr('for', "customRadio2" + (el + 1));
-
-                                        //}
-                                        debugger;
-                                        if ($(this).find("a").length != 0) {
-                                            var id = $(this).find("a")[0].id;
-                                            $(this).find("a[id='" + id + "'").attr('id', "");
-                                            $(this).find("div[class='input-group-append'").attr('id', "");
-
-                                            $(this).find("div")[6].innerHTML = "";
-
-                                        }
-                                        $(this).slideDown();
-                                    },
-
-                                    hide: function (deleteElement) {
-                                        var params = [this];
-                                        debugger
-                                        var id = "";
-                                        if ($(this).find("a").length != 0) {
-                                            id = $(this).find("a")[0].id;
-                                        }
-                                        if (id != "") {
-                                            abp.message.confirm(
-                                                '',
-                                                app.localize('AreYouSure'),
-                                                function (isConfirmed) {
-                                                    if (isConfirmed) {
-                                                        _riskActivitiesService.delete({
-                                                            id: id
-                                                        }).done(function () {
-                                                            $(this).slideUp(deleteElement);
-                                                            abp.notify.success(app.localize('SuccessfullyDeleted'));
-                                                            var repeaterItems = $(".repeat").find('span[id="increment"]').length;
-
-                                                            for (let i = 0; i < repeaterItems; i++) {
-                                                                if ((parseInt(this.innerText) - 1) == i) {
-                                                                    //   $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
-
-                                                                }
-                                                                else if ((parseInt(this.innerText) - 1) < i) {
-                                                                    $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
-                                                                    $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
-
-                                                                }
-                                                                else {
-                                                                    $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
-                                                                    $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i + 1);
-
-                                                                }
-                                                                // $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
-                                                            }
-
-                                                        });
-                                                    }
-                                                }
-                                            );
-                                        }
-                                        else {
-                                            $(this).slideUp(deleteElement);
-                                            var repeaterItems = $(".repeat").find('span[id="increment"]').length;
-
-                                            for (let i = 0; i < repeaterItems; i++) {
-                                                if ((parseInt(this.innerText) - 1) == i) {
-                                                    //   $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
-
-                                                }
-                                                else if ((parseInt(this.innerText) - 1) < i) {
-                                                    $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
-                                                    $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
-
-                                                }
-                                                else {
-                                                    $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
-                                                    $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i + 1);
-
-                                                }
-                                                // $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
-                                            }
-
-                                        }
-
-                                    }
-                                });
-
-                            },
-                            error: function (data) {
-                                _modalManager.setBusy(false);
-
-                            },
-                        });
-                    }
-                    else {
-                        abp.ui.clearBusy();
-
-                        $("#riskAssessment").html("");
-
-                        abp.message.warn(app.localize("ThisViewisonlyAvailableforProject"))
-                    }
+                    $("#TabId").val("WMRisk");
+                    checkTab()
 
 
                 }
                 else if (target == "#js_pill_border_icon-19") {
-                    abp.ui.setBusy();
-
-                    $.ajax({
-                        url: abp.appPath + "App/Projects/DataVisualization",
-                        type: 'POST',
-                        datatype: 'html',
-                        data: { Id: $("#Pid").val() },
-                        success: function (data) {
-                            abp.ui.clearBusy();
-
-                            $("#dataVisualization").html("");
-                            $("#dataVisualization").html(data);
-
-debugger;
-var dataTable =$('#AnalyticsTwelvesTable').DataTable({
-            paging: true,
-            serverSide: true,
-            processing: true,
-            bFilter: false,
-
-            listAction: {
-                ajaxFunction: _analyticsTwelvesService.getAllForProject,
-                inputFilter: function () {
-                    return {
-                        filter: $('#AnalyticsTwelvesTableFilter').val(),
-                        id: $('#Pid').val(),
-                        titleFilter: $('#TitleFilterId').val(),
-                        descriptionFilter: $('#DescriptionFilterId').val(),
-                        //minStartDateFilter:  getDateFilter($('#MinStartDateFilterId')),
-                        //maxStartDateFilter:  getDateFilter($('#MaxStartDateFilterId')),
-                        //minEndDateFilter:  getDateFilter($('#MinEndDateFilterId')),
-                        //maxEndDateFilter:  getDateFilter($('#MaxEndDateFilterId')),
-                        periodFilter: $('#PeriodFilterId').val(),
-                        userNameFilter: $('#UserNameFilterId').val(),
-                        organizationUnitDisplayNameFilter: $('#OrganizationUnitDisplayNameFilterId').val(),
-                        hseSiteSiteNameFilter: $('#HSESiteSiteNameFilterId').val(),
-                        analyticReportReportNameFilter: $('#AnalyticReportReportNameFilterId').val()
-                    };
-                }
-            },
-            columnDefs: [
-                {
-                    // width: 120,
-                    targets: 4,
-                    data: null,
-                    orderable: false,
-                    autoWidth: false,
-                    defaultContent: '',
-                    rowAction: {
-                        cssClass: '',
-                        text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
-                        items: [
-                            {
-                                text: app.localize('ViewReport'),
-                                action: function (data) {
-                                    _viewAnalyticsTwelveModal.open({ Id: data.record.analyticsTwelve.id, IsModal: true });
-                                }
-                            },
-                            {
-                                text: app.localize('Edit'),
-                                visible: function () {
-                                    return _permissions.edit;
-                                },
-                                action: function (data) {
-                                    window.location = "/App/AnalyticsTwelves/CreateOrEdit/" + data.record.analyticsTwelve.id;
-                                }
-                            },
-                            {
-                                text: app.localize('Delete'),
-                                visible: function () {
-                                    return _permissions.delete;
-                                },
-                                action: function (data) {
-                                    deleteAnalyticsTwelve(data.record.analyticsTwelve);
-                                }
-                            }]
-                    }
-                },
-                {
-                    targets: 0,
-                    data: "analyticsTwelve.title",
-                    name: "title"
-                },
-                {
-                    targets: 1,
-                    data: "analyticsTwelve.description",
-                    name: "description"
-                },
-                //{
-                //	targets: 3,
-                //	 data: "analyticsTwelve.startDate",
-                //	 name: "startDate" ,
-                //render: function (startDate) {
-                //	if (startDate) {
-                //		return moment(startDate).format('L');
-                //	}
-                //	return "";
-                //}
-
-                //},
-                //{
-                //	targets: 4,
-                //	 data: "analyticsTwelve.endDate",
-                //	 name: "endDate" ,
-                //render: function (endDate) {
-                //	if (endDate) {
-                //		return moment(endDate).format('L');
-                //	}
-                //	return "";
-                //}
-
-                //},
-                //{
-                //	targets: 5,
-                //	 data: "analyticsTwelve.period",
-                //	 name: "period"   
-                //},
-                {
-                    targets: 2,
-                    data: "userName",
-                    name: "userFk.name",
-                    render: function (userName, type, row, meta) {
-                        var $container = $("<span/>");
-                        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.analyticsTwelve.userId;
-
-                        if (profilePicture) {
-                            var $link = $("<a/>").attr("href", profilePicture).attr("target", "_blank");
-                            var $img = $("<img/>")
-                                .addClass("profile-image-sm rounded-circle")
-                                .attr("src", profilePicture);
-
-                            $link.append($img);
-                            $container.append($link);
-                        }
-
-                        $container.append(userName);
-                        return $container[0].outerHTML;
-                    }
-
-                },
-                {
-                    targets: 3,
-                    data: "organizationUnitDisplayName",
-                    name: "organizationUnitFk.displayName"
-                },
-                //{
-                //	targets: 8,
-                //	 data: "hseSiteSiteName" ,
-                //	 name: "hseSiteFk.siteName" 
-                //},
-                //{
-                //	targets: 9,
-                //	 data: "analyticReportReportName" ,
-                //	 name: "analyticReportFk.reportName" 
-                //}
-            ]
-        });
-
-                        }
-
-                    });
-
+                    $("#TabId").val("WMData");
+                    checkTab()
 
                 }
 
                 else if (target == "#js_pill_border_icon-11") {
 
-                    $.ajax({
-                        type: "POST",
-                        url: abp.appPath + 'App/Projects/SpaceTableView',
-                        dataType: "html",
-                        data: { id: $("#Pid").val(), action: 2 },
-                        async: true,
-                        success: function (data) {
-
-                            $("#spaceList").html("");
-                            $("#spaceList").html(data);
-                            new PerfectScrollbar('#spaceList');
-
-                            $("#type").select2({
-                                templateResult: formatState2,
-                                templateSelection: formatState2,
-                                dropdownAutoWidth: true,
-                                width: 'auto'
-                            });
-
-
-                            $('#nestable').nestable({
-                                onDragStart: function (l, e) {
-                                    debugger
-                                    // l is the main container
-                                    // e is the element that was moved
-                                    return false;
-                                },
-                                callback: function (l, e) {
-                                    // l is the main container
-                                    // e is the element that was moved
-                                },
-                            });
-                        },
-                        error: function (data) {
-                            _modalManager.setBusy(false);
-
-                        },
-                    });
-
+                    $("#TabId").val("WMList");
+                    checkTab()
 
                 }
 
                 else if (target == "#js_pill_border_icon-12") {
-                    var Kdata,
-
-                        kanbanEl = document.querySelector('.nk-kanban');
-                    _modalManager.setBusy(true);
-
-                    $.ajax({
-                        type: "POST",
-                        url: abp.appPath + 'App/Projects/GetBoard',
-                        dataType: "json",
-                        traditional: true,
-                        async: false,
-                        // contentType: "application/json; charset=utf-8",
-                        data: { Id: $("#Pid").val() },
-                        success: function (data) {
-                            _modalManager.setBusy(false);
-                            $("#Board").html("")
-
-
-                            Kdata = JSON.parse(data.result);
-
-
-
-                        },
-                        error: function (data) {
-                            abp.ui.clearBusy();
-
-                        },
-                    });
-                    var kanbanWrapper = $('.nk-kanban');
-                    var addNewForm = $('.add-new-board');
-                    //     addNewInput.toggle();
-                    var kanban = new jKanban({
-                        element: '.nk-kanban',
-                        gutter: '15px',
-                        widthBoard: '250px',
-                        dragItems: true,                                         // if false, all items are not draggable
-                        dragBoards: true,
-                        boards: Kdata,
-                        addItemButton: true,
-                        responsivePercentage: false,                                    // if it is true I use percentage in the width of the boards and it is not necessary gutter and widthBoard
-                        itemAddOptions: {
-                            enabled: true, // add a button to board for easy item creation
-                            content: '+ Add another task', // text or html content of the board button
-                            class: 'kanban-add-task btn btn-block', // default class of the button
-                            footer: true // position the button on footer
-                        },
-                        buttonContent: '+',
-                        buttonClick: function (el, boardId) {
-                            var addNew = document.createElement('form');
-                            addNew.setAttribute('class', 'new-item-form');
-                            addNew.innerHTML =
-                                '<div class="mb-2">' +
-                                '<textarea class="form-control add-new-item" rows="2" placeholder="Add Task" required></textarea>' +
-                                '</div>' +
-                                '<div class="mb-2">' +
-                                '<button type="submit" class="btn btn-primary btn-sm mr-2">Add</button>' +
-                                '<button type="button" class="btn btn-outline-secondary btn-sm cancel-add-item">Cancel</button>' +
-                                '</div>';
-                            kanban.addForm(boardId, addNew);
-                            addNew.querySelector('textarea').focus();
-                            addNew.addEventListener('submit', function (e) {
-                                e.preventDefault();
-                                _projectsService.createOrEdit({
-                                    name: e.target[0].value,
-                                    parentId: $("#Pid").val(),
-                                    type: 4,
-                                    icon: "fas fa-tasks"
-                                }).done(function () {
-                                    abp.event.trigger('app.UpdateBoard');
-                                }).always(function () {
-                                });
-
-                                //var currentBoard = $(".kanban-board[data-id='" + boardId + "']");
-                                //kanban.addElement(boardId, {
-                                //    title: "<span class='kanban-text'>" + e.target[0].value + '</span>',
-                                //    id: boardId + '-' + currentBoard.find('.kanban-item').length + 1
-                                //});
-
-                                //  currentBoard.find('.kanban-item:last-child .kanban-text').before(renderDropdown());
-                                addNew.remove();
-                            });
-                            $(document).on('click', '.cancel-add-item', function () {
-                                $(this).closest(addNew).toggle();
-                            });
-                        },
-
-                        dragEl: function (el, source) {
-                            //  when an item is dragging
-                            //document.addEventListener('mousemove', isDragging);
-
-                            var str = el.getAttribute('data-userid').split(',');
-                            const toNumbers = str.map((i) => Number(i));
-                            if ((toNumbers.indexOf(abp.session.userId) == -1)) {
-                                kanban.drake.cancel(true);
-                            }
-
-                            //var data = parseInt(el.getAttribute('data-userid'))
-                            //if (data != abp.session.userId)
-                            //    kanban.drake.cancel(true);
-                            //return;
-                        },
-
-                        dragendEl: function (el) {
-
-                            // when an item stops dragging
-                            //  var data = parseInt(el.getAttribute('data-userid'))
-                            //  if (data == abp.session.userId)
-                            document.removeEventListener('mousemove', isDragging);
-
-                        },
-
-                        dropEl: function (el, target, source, sibling) {
-                            // when an item is dropped
-
-                            var sourceId = $(source).closest("div.kanban-board").attr("data-id"),
-                                targetId = $(target).closest("div.kanban-board").attr("data-id");
-                            var data = parseInt(el.getAttribute('data-userid'));
-                            var str = el.getAttribute('data-userid').split(',');
-                            const toNumbers = str.map((i) => Number(i));
-
-                            var id = el.getAttribute('data-eid');
-                            if (targetId == "5") {
-                                kanban.drake.cancel(true);
-                            }
-                            else if ((toNumbers.indexOf(abp.session.userId) > -1)) {
-
-                                //if (source === target) {
-                                //    kanban.drake.cancel(true);
-                                //}
-                                //else {
-                                _projectsService.update({
-                                    id: id,
-                                    status: targetId,
-                                    parentId: $("#Pid").val(),
-                                    type: 4,
-                                    icon: "fas fa-tasks"
-                                }).done(function () {
-                                    abp.event.trigger('app.UpdateBoard');
-                                }).always(function () {
-                                });
-
-                                //     }
-                            }
-
-                        },
-
-                        dragBoard: function (el, source) {
-                            // when a board is dragging
-                            var str = el.getAttribute('data-userid').split(',');
-                            if ($.inArray(abp.session.userId, str) !== -1) {
-                                kanban.drake.cancel(true);
-                            }
-                        },
-
-                        dragendBoard: function (el) {
-                            // when a board stops dragging
-
-                        },
-
-                    });
-
-                    var titles = document.getElementsByClassName("kanban-board-header");
-                    if (titles.length == 0) {
-                        return;
-                    }
-                    else {
-                        for (i = 0; i < titles.length; i++) {
-
-                            var color = titles[i].className.split('_');
-                            var cls = titles[i].className.split(' ');
-                            //  alert($("." + titles[i].className))
-                            // console.log($("." + titles[i].className))
-                            $("." + cls[0] + "." + cls[1]).css("border-top-color", "#" + color[2]);
-                        }
-                    }
-                    if (kanbanWrapper.length) {
-                        new PerfectScrollbar(kanbanWrapper[0]);
-
-                    }
-
-                    //// Render add new inline with boards
-                    $('.kanban-container').append('<form class="add-new-board">' +
-                        ' <label class="add-new-btn mb-2" for="add-new-board-input">' +
-                        '  <i class="fal fa-plus align-middle"></i>' +
-                        ' <span class="align-middle">Add new</span>' +
-                        '  </label > ' +
-                        '   <input type="text" class="form-control add-new-board-input mb-50" placeholder="Add Board Title" id="add-new-board-input" required style="display: none;" />' +
-                        '  <div class="mb-1 add-new-board-input" style="display: none;">' +
-                        '   <button class="btn btn-primary btn-sm me-75 add-new">Add</button>' +
-                        '  <button type="button" class="btn btn-outline-secondary btn-sm cancel-add-new">Cancel</button>' +
-                        '  </div>' +
-                        '  </form>');
-
-                    //// Change add item button to flat button
-                    $.each($('.kanban-title-button'), function () {
-                        $(this).removeClass().addClass('kanban-title-button btn btn-flat-secondary btn-sm ms-50');
-                        Waves.init();
-                        Waves.attach("[class*='btn-flat-']");
-                    });
-
-                    //// Makes kanban title editable
-                    //$(document).on('mouseenter', '.title', function () {
-                    //    $(this).attr('contenteditable', 'true');
-                    //});
-
-
-                    //// Deletes Board
-                    $(document).on('click', '.deleteboard', function () {
-                        debugger;
-                        var id = this.id; //$(this).closest('.kanban-board').data('id');
-                        abp.message.confirm(
-                            '',
-                            app.localize('AreYouSure'),
-                            function (isConfirmed) {
-                                if (isConfirmed) {
-                                    _taskStatusesService.delete({
-                                        id: id
-                                    }).done(function () {
-                                        abp.notify.success(app.localize('SuccessfullyDeleted'));
-                                    });
-                                }
-                            }
-                        );
-                        kanban.removeBoard(id);
-                    });
-
-                    //// Delete task
-                    $(document).on('click', '.dropdown-item.delete-task', function () {
-                        openSidebar = true;
-                        var id = $(this).closest('.kanban-item').data('eid');
-                        kanban.removeElement(id);
-                    });
-
-                    $(document).on('click', '.editboard', function (e) {
-                        var name = $(this).data("name");
-                        if (name != "Completed") {
-                            e.preventDefault();
-                            _createOrEditBoardModal.open({ id: this.id, projectId: $("#Pid").val() })
-                        }
-                        else {
-                            abp.notify.warn(app.localize('Youcannotdelete'));
-
-                        }
-                    });
-                    // Add new board
-                    $(document).on('click', '.add-new-btn', function (e) {
-                        e.preventDefault();
-                        _createOrEditBoardModal.open({ projectId: $("#Pid").val() })
-
-                    });
-                    var x = document.getElementsByClassName("kanban-container");
-                    var i;
-                    for (i = 0; i < x.length; i++) {
-                        var _attribute = x[i].getAttribute("class");
-                        x[i].setAttribute("class", _attribute + " full-height");
-                    }
-
-                    var x = document.getElementsByClassName("kanban-board");
-                    var i;
-                    for (i = 0; i < x.length; i++) {
-                        var _attribute = x[i].getAttribute("class");
-                        x[i].setAttribute("class", _attribute + " board-full-height");
-                    }
-
-                    var x = document.getElementsByClassName("kanban-drag");
-                    var i;
-                    for (i = 0; i < x.length; i++) {
-                        var _attribute = x[i].getAttribute("class");
-                        x[i].setAttribute("class", _attribute + " drag-full-height");
-                    }
-                    const kanbanHeight = kanbanEl.getAttribute('data-kt-jkanban-height');
-
-                    const allBoards = kanbanEl.querySelectorAll('.kanban-drag');
-                    allBoards.forEach(board => {
-                        board.style.maxHeight = kanbanHeight + 'px';
-                    });
-
-                    const isDragging = (e) => {
-                        const allBoards = kanbanEl.querySelectorAll('.kanban-drag');
-                        allBoards.forEach(board => {
-                            // Get inner item element
-                            const dragItem = board.querySelector('.gu-transit');
-
-                            // Stop drag on inactive board
-                            if (!dragItem) {
-                                return;
-                            }
-
-                            // Get jKanban drag container
-                            const containerRect = board.getBoundingClientRect();
-
-                            // Get inner item size
-                            const itemSize = dragItem.offsetHeight;
-
-                            // Get dragging element position
-                            const dragMirror = document.querySelector('.gu-mirror');
-                            const mirrorRect = dragMirror.getBoundingClientRect();
-
-                            // Calculate drag element vs jKanban container
-                            const topDiff = mirrorRect.top - containerRect.top;
-                            const bottomDiff = containerRect.bottom - mirrorRect.bottom;
-
-                            // Scroll container
-                            if (topDiff <= itemSize) {
-                                // Scroll up if item at top of container
-                                board.scroll({
-                                    top: board.scrollTop - 3,
-                                });
-                            } else if (bottomDiff <= itemSize) {
-                                // Scroll down if item at bottom of container
-                                board.scroll({
-                                    top: board.scrollTop + 3,
-                                });
-                            } else {
-                                // Stop scroll if item in middle of container
-                                board.scroll({
-                                    top: board.scrollTop,
-                                });
-                            }
-                        });
-                    }
-
-
-
+                    $("#TabId").val("WMBoard");
+                    checkTab()
                 }
                 else {
 
-                    google.charts.load('current', { packages: ["orgchart"] });
-                    google.charts.setOnLoadCallback(drawChart);
-
-                    const element = document.getElementById('chart_div')
-                    
-
-                    $("#chart_div").contentZoomSlider({
-                        toolContainer: ".zoom-tool-bar"
-                    });
-                    const zoomInButton = document.getElementById('zoom-in');
-                    const zoomOutButton = document.getElementById('zoom-out');
-                    const resetButton = document.getElementById('reset');
-                    const panzoom = Panzoom(element);
-                    const parent = element.parentElement
-                    // No function bind needed
-                    parent.addEventListener('wheel', panzoom.zoomWithWheel);
-                    zoomInButton.addEventListener('click', panzoom.zoomIn)
-                    zoomOutButton.addEventListener('click', panzoom.zoomOut)
-                    resetButton.addEventListener('click', panzoom.reset)
+                    $("#TabId").val("WMTree");
+                    checkTab()
 
                 }
 
@@ -2024,7 +1175,7 @@ var dataTable =$('#AnalyticsTwelvesTable').DataTable({
                 dragEl: function (el, source) {
                     //  when an item is dragging
                     //document.addEventListener('mousemove', isDragging);
-                     
+                    debugger;
                     var str = el.getAttribute('data-userid').split(',');
                     const toNumbers = str.map((i) => Number(i));
                     if ((toNumbers.indexOf(abp.session.userId) == -1)) {
@@ -2038,6 +1189,7 @@ var dataTable =$('#AnalyticsTwelvesTable').DataTable({
                 },
 
                 dragendEl: function (el) {
+                    debugger;
 
                     // when an item stops dragging
                     //  var data = parseInt(el.getAttribute('data-userid'))
@@ -2048,6 +1200,7 @@ var dataTable =$('#AnalyticsTwelvesTable').DataTable({
 
                 dropEl: function (el, target, source, sibling) {
                     // when an item is dropped
+                    debugger;
 
                     var sourceId = $(source).closest("div.kanban-board").attr("data-id"),
                         targetId = $(target).closest("div.kanban-board").attr("data-id");
@@ -2083,6 +1236,8 @@ var dataTable =$('#AnalyticsTwelvesTable').DataTable({
 
                 dragBoard: function (el, source) {
                     // when a board is dragging
+                    debugger;
+
                     var str = el.getAttribute('data-userid').split(',');
                     if ($.inArray(abp.session.userId, str) !== -1) {
                         kanban.drake.cancel(true);
@@ -2340,73 +1495,7 @@ var dataTable =$('#AnalyticsTwelvesTable').DataTable({
                         }
                         if (ouInTree != null)
 
-                            $.ajax({
-                                type: "POST",
-                                url: abp.appPath + 'App/Projects/SpaceTableView',
-                                dataType: "html",
-                                data: { id: $("#Pid").val(), action: 2 },
-                                async: false,
-                                success: function (data) {
-
-                                    var id = $(".workMng").find("a.nav-link.active").attr("href")
-                                    if (id != "#js_pill_border_icon-11") {
-                                        $(".workMng").find("a.nav-link.active").removeClass("active")
-                                        $(id).removeClass("active show")
-                                        var active = $(".workMng").find("a.nav-link").attr("id")
-                                        $("#" + active).addClass("active")
-                                        $("#js_pill_border_icon-11").addClass("active show")
-                                    }
-
-                                    $("#spaceList").html("");
-                                    $("#spaceList").html(data);
-                                    $("#type").select2({
-                                        templateResult: formatState2,
-                                        templateSelection: formatState2,
-                                        dropdownAutoWidth: true,
-                                        width: 'auto'
-                                    });
-
-                                    $('#nestable').nestable({
-                                        beforeDragStop: function (l, e, p) {
-                                            // l is the main container
-                                            // e is the element that was moved
-                                            // p is the place where element was moved.
-                                        },
-                                        //onDragStart: function (l, e, p) {
-                                        //    debugger
-                                        //    // l is the main container
-                                        //    // e is the element that was moved
-                                        //    e.find("[data-type]");
-
-                                        //    return false;
-                                        //},
-                                        //callback: function (l, e) {
-                                        //    // l is the main container
-                                        //    // e is the element that was moved
-                                        //},
-                                    });
-
-                                    $.ajax({
-                                        url: abp.appPath + "App/Projects/Breadcrumbs",
-                                        type: 'POST',
-                                        datatype: 'html',
-                                        data: { Id: $("#Pid").val() },
-                                        success: function (data) {
-                                            abp.ui.clearBusy();
-
-                                            $("#page-breadcrumb").html("");
-                                            $("#page-breadcrumb").html(data);
-
-
-                                        }
-
-                                    });
-                                },
-                                error: function (data) {
-                                    _modalManager.setBusy(false);
-
-                                },
-                            });
+                            checkTab()
                     }
                 },
 
@@ -2613,55 +1702,8 @@ debugger
                             else{
 
                             workManagementTree.refreshUnitCount();
-                               }
-                            $.ajax({
-                                type: "POST",
-                                url: abp.appPath + 'App/Projects/SpaceTableView',
-                                dataType: "html",
-                                data: { id: $("#Pid").val(), action: 2 },
-                                async: false,
-                                success: function (data) {
-                                    var id = $(".workMng").find("a.nav-link.active").attr("href")
-                                    if (id != "#js_pill_border_icon-11") {
-                                        $(".workMng").find("a.nav-link.active").removeClass("active")
-                                        $(id).removeClass("active show")
-                                        var active = $(".workMng").find("a.nav-link").attr("id")
-                                        $("#" + active).addClass("active")
-                                        $("#js_pill_border_icon-11").addClass("active show")
-                                    }
-
-                                    $("#spaceList").html("");
-                                    $("#spaceList").html(data);
-                                    $("#type").select2({
-                                        templateResult: formatState2,
-                                        templateSelection: formatState2,
-                                        dropdownAutoWidth: true,
-                                        width: 'auto'
-                                    });
-                                    $('#nestable').nestable()
-
-                                    $.ajax({
-                                        url: abp.appPath + "App/Projects/Breadcrumbs",
-                                        type: 'POST',
-                                        datatype: 'html',
-                                        data: { Id: $("#Pid").val() },
-                                        success: function (data) {
-                                            abp.ui.clearBusy();
-
-                                            $("#page-breadcrumb").html("");
-                                            $("#page-breadcrumb").html(data);
-
-
-                                        }
-
-                                    });
-
-                                },
-                                error: function (data) {
-                                    _modalManager.setBusy(false);
-
-                                },
-                            });
+                            }
+                            checkTab()
 
                         }
                     });
@@ -2681,7 +1723,6 @@ debugger
 
                 getTreeDataFromServer: function (callback) {
                     _projectsService.getProjects({ id: $("#Sid").val() }).done(function (result) {
-debugger
                         if (result.items.length == 1) {
                             treeData = _.map(result.items, function (item) {
                                 return {
@@ -2728,7 +1769,6 @@ debugger
 
                 init: function () {
                     workManagementTree.getTreeDataFromServer(function (treeData) {
-debugger;
                         if (treeData.length == 1 && treeData[0].type==1) {
                             //   workManagementTree.setUnitCount(0);
 
@@ -2892,7 +1932,7 @@ debugger;
         $(document).on('click', '.tblData', function (e) {
             e.preventDefault();
             e.stopImmediatePropagation();
-          
+            debugger;
             _editModal.open({
                 id: this.id,
 
@@ -2900,45 +1940,682 @@ debugger;
                 function (updatedOu) {
                   //  workManagementTree.refreshUnitCount();
                     workManagementTree.reload();
-                    $.ajax({
-                        type: "POST",
-                        url: abp.appPath + 'App/Projects/SpaceTableView',
-                        dataType: "html",
-                        data: { id: $("#Pid").val(), action: 2 },
-                        async: false,
-                        success: function (data) {
-                            var id = $(".workMng").find("a.nav-link.active").attr("href")
-                            if (id != "#js_pill_border_icon-11") {
-                                $(".workMng").find("a.nav-link.active").removeClass("active")
-                                $(id).removeClass("active show")
-                                var active = $(".workMng").find("a.nav-link").attr("id")
-                                $("#" + active).addClass("active")
-                                $("#js_pill_border_icon-11").addClass("active show")
+                    debugger
+                    checkTab();
+                });
+
+        });
+        function checkTab() {
+            var TabId = $("#TabId").val();
+            if (TabId == "WMTable")
+            {
+                $.ajax({
+                    type: "POST",
+                    url: abp.appPath + 'App/Projects/SpaceTableView',
+                    dataType: "html",
+                    data: { id: $("#Pid").val(), action: 1 },
+                    async: false,
+                    success: function (data) {
+                        debugger
+
+                        $("#spaceTable").html("");
+                        $("#spaceTable").html(data);
+
+                        new PerfectScrollbar('#spaceTable');
+                        $("#type").select2({
+                            templateResult: formatState2,
+                            templateSelection: formatState2,
+                            dropdownAutoWidth: true,
+                            width: 'auto'
+                        });
+                        $("#example-advanced").treetable({ expandable: true, initialState: "expanded" });
+
+                        // Highlight selected row
+                        $("#example-advanced tbody").on("mousedown", "tr", function () {
+                            $(".selected").not(this).removeClass("selected");
+                            $(this).toggleClass("selected");
+                        });
+
+                        // Drag & Drop Example Code
+                        $("#example-advanced .file, #example-advanced .folder").draggable({
+                            helper: "clone",
+                            opacity: .75,
+                            refreshPositions: true,
+                            revert: "invalid",
+                            revertDuration: 300,
+                            scroll: true
+                        });
+
+                        $("#example-advanced .folder").each(function () {
+                            $(this).parents("#example-advanced tr").droppable({
+                                accept: ".file, .folder",
+                                drop: function (e, ui) {
+                                    var droppedEl = ui.draggable.parents("tr");
+                                    $("#example-advanced").treetable("move", droppedEl.data("ttId"), $(this).data("ttId"));
+                                },
+                                hoverClass: "accept",
+                                over: function (e, ui) {
+                                    var droppedEl = ui.draggable.parents("tr");
+                                    if (this != droppedEl[0] && !$(this).is(".expanded")) {
+                                        $("#example-advanced").treetable("expandNode", $(this).data("ttId"));
+                                    }
+                                }
+                            });
+                        });
+
+                        $.ajax({
+                            url: abp.appPath + "App/Projects/Breadcrumbs",
+                            type: 'POST',
+                            datatype: 'html',
+                            data: { Id: $("#Pid").val() },
+                            success: function (data) {
+                                abp.ui.clearBusy();
+
+                                $("#page-breadcrumb").html("");
+                                $("#page-breadcrumb").html(data);
+
+
                             }
 
-                            $("#spaceList").html("");
-                            $("#spaceList").html(data);
-                            $("#type").select2({
-                                templateResult: formatState2,
-                                templateSelection: formatState2,
-                                dropdownAutoWidth: true,
-                                width: 'auto'
+                        });
+
+                    },
+                    error: function (data) {
+
+                    },
+                });
+
+            }
+            else if (TabId == "WMBoard")
+            {
+                var Kdata,
+
+                    kanbanEl = document.querySelector('.nk-kanban');
+                _modalManager.setBusy(true);
+
+                $.ajax({
+                    type: "POST",
+                    url: abp.appPath + 'App/Projects/GetBoard',
+                    dataType: "json",
+                    traditional: true,
+                    async: false,
+                    // contentType: "application/json; charset=utf-8",
+                    data: { Id: $("#Pid").val() },
+                    success: function (data) {
+                        _modalManager.setBusy(false);
+                        $("#Board").html("")
+
+
+                        Kdata = JSON.parse(data.result);
+
+
+
+                    },
+                    error: function (data) {
+                        abp.ui.clearBusy();
+
+                    },
+                });
+                var kanbanWrapper = $('.nk-kanban');
+                var addNewForm = $('.add-new-board');
+                //     addNewInput.toggle();
+                var kanban = new jKanban({
+                    element: '.nk-kanban',
+                    gutter: '15px',
+                    widthBoard: '250px',
+                    dragItems: true,                                         // if false, all items are not draggable
+                    dragBoards: true,
+                    boards: Kdata,
+                    addItemButton: true,
+                    responsivePercentage: false,                                    // if it is true I use percentage in the width of the boards and it is not necessary gutter and widthBoard
+                    itemAddOptions: {
+                        enabled: true, // add a button to board for easy item creation
+                        content: '+ Add another task', // text or html content of the board button
+                        class: 'kanban-add-task btn btn-block', // default class of the button
+                        footer: true // position the button on footer
+                    },
+                    buttonContent: '+',
+                    buttonClick: function (el, boardId) {
+                        var addNew = document.createElement('form');
+                        addNew.setAttribute('class', 'new-item-form');
+                        addNew.innerHTML =
+                            '<div class="mb-2">' +
+                            '<textarea class="form-control add-new-item" rows="2" placeholder="Add Task" required></textarea>' +
+                            '</div>' +
+                            '<div class="mb-2">' +
+                            '<button type="submit" class="btn btn-primary btn-sm mr-2">Add</button>' +
+                            '<button type="button" class="btn btn-outline-secondary btn-sm cancel-add-item">Cancel</button>' +
+                            '</div>';
+                        kanban.addForm(boardId, addNew);
+                        addNew.querySelector('textarea').focus();
+                        addNew.addEventListener('submit', function (e) {
+                            e.preventDefault();
+                            _projectsService.createOrEdit({
+                                name: e.target[0].value,
+                                parentId: $("#Pid").val(),
+                                type: 4,
+                                icon: "fas fa-tasks"
+                            }).done(function () {
+                                abp.event.trigger('app.UpdateBoard');
+                            }).always(function () {
                             });
-                            $('#nestable').nestable()
-                            $.ajax({
-                                url: abp.appPath + "App/Projects/Breadcrumbs",
-                                type: 'POST',
-                                datatype: 'html',
-                                data: { Id: $("#Pid").val() },
-                                success: function (data) {
-                                    abp.ui.clearBusy();
 
-                                    $("#page-breadcrumb").html("");
-                                    $("#page-breadcrumb").html(data);
+                            //var currentBoard = $(".kanban-board[data-id='" + boardId + "']");
+                            //kanban.addElement(boardId, {
+                            //    title: "<span class='kanban-text'>" + e.target[0].value + '</span>',
+                            //    id: boardId + '-' + currentBoard.find('.kanban-item').length + 1
+                            //});
 
+                            //  currentBoard.find('.kanban-item:last-child .kanban-text').before(renderDropdown());
+                            addNew.remove();
+                        });
+                        $(document).on('click', '.cancel-add-item', function () {
+                            $(this).closest(addNew).toggle();
+                        });
+                    },
+
+                    dragEl: function (el, source) {
+                        //  when an item is dragging
+                        //document.addEventListener('mousemove', isDragging);
+                        debugger;
+
+                        var str = el.getAttribute('data-userid').split(',');
+                        var CreatorId = parseInt(el.getAttribute('data-creatorid'));
+
+                        const toNumbers = str.map((i) => Number(i));
+                        if ((toNumbers.indexOf(abp.session.userId) == -1) || CreatorId != abp.session.userId) {
+                            kanban.drake.cancel(true);
+                        }
+
+                        //var data = parseInt(el.getAttribute('data-userid'))
+                        //if (data != abp.session.userId)
+                        //    kanban.drake.cancel(true);
+                        //return;
+                    },
+
+                    dragendEl: function (el) {
+                        debugger;
+
+                        // when an item stops dragging
+                        //  var data = parseInt(el.getAttribute('data-userid'))
+                        //  if (data == abp.session.userId)
+                        document.removeEventListener('mousemove', isDragging);
+
+                    },
+
+                    dropEl: function (el, target, source, sibling) {
+                        // when an item is dropped
+                        debugger;
+
+                        var sourceId = $(source).closest("div.kanban-board").attr("data-id"),
+                            targetId = $(target).closest("div.kanban-board").attr("data-id");
+                        var data = parseInt(el.getAttribute('data-userid'));
+                        var str = el.getAttribute('data-userid').split(',');
+                        var CreatorId = parseInt(el.getAttribute('data-creatorid'));
+
+                        const toNumbers = str.map((i) => Number(i));
+
+                        var id = el.getAttribute('data-eid');
+                        if (targetId == "5") {
+                            kanban.drake.cancel(true);
+                        }
+                        else if ((toNumbers.indexOf(abp.session.userId) > -1) || CreatorId == abp.session.userId) {
+
+                            //if (source === target) {
+                            //    kanban.drake.cancel(true);
+                            //}
+                            //else {
+                            _projectsService.update({
+                                id: id,
+                                status: targetId,
+                                parentId: $("#Pid").val(),
+                                type: 4,
+                                icon: "fas fa-tasks"
+                            }).done(function () {
+                                abp.event.trigger('app.UpdateBoard');
+                            }).always(function () {
+                            });
+
+                            //     }
+                        }
+
+                    },
+
+                    dragBoard: function (el, source) {
+                        // when a board is dragging
+                        debugger;
+
+                        var str = el.getAttribute('data-userid').split(',');
+                        if ($.inArray(abp.session.userId, str) !== -1) {
+                            kanban.drake.cancel(true);
+                        }
+                    },
+
+                    dragendBoard: function (el) {
+                        // when a board stops dragging
+                        debugger;
+
+                    },
+
+                });
+
+                var titles = document.getElementsByClassName("kanban-board-header");
+                if (titles.length == 0) {
+                    return;
+                }
+                else {
+                    for (i = 0; i < titles.length; i++) {
+
+                        var color = titles[i].className.split('_');
+                        var cls = titles[i].className.split(' ');
+                        //  alert($("." + titles[i].className))
+                        // console.log($("." + titles[i].className))
+                        $("." + cls[0] + "." + cls[1]).css("border-top-color", "#" + color[2]);
+                    }
+                }
+                if (kanbanWrapper.length) {
+                    new PerfectScrollbar(kanbanWrapper[0]);
+
+                }
+
+                //// Render add new inline with boards
+                $('.kanban-container').append('<form class="add-new-board">' +
+                    ' <label class="add-new-btn mb-2" for="add-new-board-input">' +
+                    '  <i class="fal fa-plus align-middle"></i>' +
+                    ' <span class="align-middle">Add new</span>' +
+                    '  </label > ' +
+                    '   <input type="text" class="form-control add-new-board-input mb-50" placeholder="Add Board Title" id="add-new-board-input" required style="display: none;" />' +
+                    '  <div class="mb-1 add-new-board-input" style="display: none;">' +
+                    '   <button class="btn btn-primary btn-sm me-75 add-new">Add</button>' +
+                    '  <button type="button" class="btn btn-outline-secondary btn-sm cancel-add-new">Cancel</button>' +
+                    '  </div>' +
+                    '  </form>');
+
+                //// Change add item button to flat button
+                $.each($('.kanban-title-button'), function () {
+                    $(this).removeClass().addClass('kanban-title-button btn btn-flat-secondary btn-sm ms-50');
+                    Waves.init();
+                    Waves.attach("[class*='btn-flat-']");
+                });
+
+                //// Makes kanban title editable
+                //$(document).on('mouseenter', '.title', function () {
+                //    $(this).attr('contenteditable', 'true');
+                //});
+
+
+                //// Deletes Board
+                $(document).on('click', '.deleteboard', function () {
+                    debugger;
+                    var id = this.id; //$(this).closest('.kanban-board').data('id');
+                    abp.message.confirm(
+                        '',
+                        app.localize('AreYouSure'),
+                        function (isConfirmed) {
+                            if (isConfirmed) {
+                                _taskStatusesService.delete({
+                                    id: id
+                                }).done(function () {
+                                    abp.notify.success(app.localize('SuccessfullyDeleted'));
+                                });
+                            }
+                        }
+                    );
+                    kanban.removeBoard(id);
+                });
+
+                //// Delete task
+                $(document).on('click', '.dropdown-item.delete-task', function () {
+                    openSidebar = true;
+                    var id = $(this).closest('.kanban-item').data('eid');
+                    kanban.removeElement(id);
+                });
+
+                $(document).on('click', '.editboard', function (e) {
+                    var name = $(this).data("name");
+                    if (name != "Completed") {
+                        e.preventDefault();
+                        _createOrEditBoardModal.open({ id: this.id, projectId: $("#Pid").val() })
+                    }
+                    else {
+                        abp.notify.warn(app.localize('Youcannotdelete'));
+
+                    }
+                });
+                // Add new board
+                $(document).on('click', '.add-new-btn', function (e) {
+                    e.preventDefault();
+                    _createOrEditBoardModal.open({ projectId: $("#Pid").val() })
+
+                });
+                var x = document.getElementsByClassName("kanban-container");
+                var i;
+                for (i = 0; i < x.length; i++) {
+                    var _attribute = x[i].getAttribute("class");
+                    x[i].setAttribute("class", _attribute + " full-height");
+                }
+
+                var x = document.getElementsByClassName("kanban-board");
+                var i;
+                for (i = 0; i < x.length; i++) {
+                    var _attribute = x[i].getAttribute("class");
+                    x[i].setAttribute("class", _attribute + " board-full-height");
+                }
+
+                var x = document.getElementsByClassName("kanban-drag");
+                var i;
+                for (i = 0; i < x.length; i++) {
+                    var _attribute = x[i].getAttribute("class");
+                    x[i].setAttribute("class", _attribute + " drag-full-height");
+                }
+                const kanbanHeight = kanbanEl.getAttribute('data-kt-jkanban-height');
+
+                const allBoards = kanbanEl.querySelectorAll('.kanban-drag');
+                allBoards.forEach(board => {
+                    board.style.maxHeight = kanbanHeight + 'px';
+                });
+
+                const isDragging = (e) => {
+                    const allBoards = kanbanEl.querySelectorAll('.kanban-drag');
+                    allBoards.forEach(board => {
+                        // Get inner item element
+                        const dragItem = board.querySelector('.gu-transit');
+
+                        // Stop drag on inactive board
+                        if (!dragItem) {
+                            return;
+                        }
+
+                        // Get jKanban drag container
+                        const containerRect = board.getBoundingClientRect();
+
+                        // Get inner item size
+                        const itemSize = dragItem.offsetHeight;
+
+                        // Get dragging element position
+                        const dragMirror = document.querySelector('.gu-mirror');
+                        const mirrorRect = dragMirror.getBoundingClientRect();
+
+                        // Calculate drag element vs jKanban container
+                        const topDiff = mirrorRect.top - containerRect.top;
+                        const bottomDiff = containerRect.bottom - mirrorRect.bottom;
+
+                        // Scroll container
+                        if (topDiff <= itemSize) {
+                            // Scroll up if item at top of container
+                            board.scroll({
+                                top: board.scrollTop - 3,
+                            });
+                        } else if (bottomDiff <= itemSize) {
+                            // Scroll down if item at bottom of container
+                            board.scroll({
+                                top: board.scrollTop + 3,
+                            });
+                        } else {
+                            // Stop scroll if item in middle of container
+                            board.scroll({
+                                top: board.scrollTop,
+                            });
+                        }
+                    });
+                }
+
+
+
+            }
+            
+            else if (TabId == "WMTree")
+            {
+                google.charts.load('current', { packages: ["orgchart"] });
+                google.charts.setOnLoadCallback(drawChart);
+
+                const element = document.getElementById('chart_div')
+
+
+                $("#chart_div").contentZoomSlider({
+                    toolContainer: ".zoom-tool-bar"
+                });
+                const zoomInButton = document.getElementById('zoom-in');
+                const zoomOutButton = document.getElementById('zoom-out');
+                const resetButton = document.getElementById('reset');
+                const panzoom = Panzoom(element);
+                const parent = element.parentElement
+                // No function bind needed
+                parent.addEventListener('wheel', panzoom.zoomWithWheel);
+                zoomInButton.addEventListener('click', panzoom.zoomIn)
+                zoomOutButton.addEventListener('click', panzoom.zoomOut)
+                resetButton.addEventListener('click', panzoom.reset)
+            }
+            else if (TabId == "WMGantt")
+            {
+                if ($("#Ptype").val() != "3" || $("#Ptype").val() != "1") {
+                    $.ajax({
+                        type: "POST",
+                        url: abp.appPath + 'App/Projects/GanttView',
+                        dataType: "html",
+                        data: { id: $("#Pid").val(), type: $("#Ptype").val() },
+                        async: false,
+                        success: function (data) {
+
+                            $("#GanttView").html("");
+                            $("#GanttView").html(data);
+
+
+                        },
+                        error: function (data) {
+                            _modalManager.setBusy(false);
+
+                        },
+                    });
+                }
+                else {
+                    $("#GanttView").html("");
+
+                    abp.message.warn(app.localize("ThisViewisNotAvailableForFolder"))
+                }
+
+            }
+            else if (TabId == "WMList")
+            {
+                $.ajax({
+                    type: "POST",
+                    url: abp.appPath + 'App/Projects/SpaceTableView',
+                    dataType: "html",
+                    data: { id: $("#Pid").val(), action: 2 },
+                    async: true,
+                    success: function (data) {
+
+                        $("#spaceList").html("");
+                        $("#spaceList").html(data);
+                        new PerfectScrollbar('#spaceList');
+
+                        $("#type").select2({
+                            templateResult: formatState2,
+                            templateSelection: formatState2,
+                            dropdownAutoWidth: true,
+                            width: 'auto'
+                        });
+
+
+                        $('#nestable').nestable({
+                            onDragStart: function (l, e) {
+                                debugger
+                                // l is the main container
+                                // e is the element that was moved
+                                return false;
+                            },
+                            callback: function (l, e) {
+                                // l is the main container
+                                // e is the element that was moved
+                            },
+                        });
+                    },
+                    error: function (data) {
+                        _modalManager.setBusy(false);
+
+                    },
+                });
+
+            }
+            else if (TabId == "WMVault")
+            {
+                _modalManager.setBusy(true);
+
+                $.ajax({
+                    type: "POST",
+                    url: abp.appPath + 'App/Projects/FileExplorer',
+                    dataType: "html",
+                    data: { id: $("#Pid").val(), action: 1 },
+                    async: false,
+                    success: function (data) {
+                        //debugger
+                        _modalManager.setBusy(false);
+
+                        $("#fileExplorer").html("");
+                        $("#fileExplorer").html(data);
+                        new PerfectScrollbar('#fileExplorer');
+
+                        KTFileManagerList.init();
+
+
+
+                    },
+                    error: function (data) {
+
+                    },
+                });
+            }
+            else if (TabId == "WMRisk") {
+                abp.ui.setBusy();
+                debugger;
+                if ($("#Ptype").val() == "2") {
+                    $.ajax({
+                        type: "POST",
+                        url: abp.appPath + 'App/Projects/CreateOrEditRiskModal',
+                        dataType: "html",
+                        data: { id: $("#Pid").val() },
+                        async: false,
+                        success: function (data) {
+                            abp.ui.clearBusy();
+
+                            $("#riskAssessment").html("");
+                            $("#riskAssessment").html(data);
+                            $('.date-picker').datetimepicker({
+                                locale: abp.localization.currentLanguage.name,
+                                format: 'L'
+                            });
+
+                            $("#approvalId").select2({
+                                templateResult: formatState,
+                                templateSelection: formatState
+
+                            });
+                            $("#organizationUnitId,#riskMatrixToolId").select2();
+
+                            _$riskInformationForm = $('form[name=RiskInformationsForm]');
+                            _$riskInformationForm.validate();
+                            $('#kt_repeater_1').repeater({
+                                initEmpty: false,
+
+                                defaultValues: {
+                                    'text-input': 'foo'
+                                },
+
+                                show: function () {
+                                    debugger;
+                                    $(this).find("div[id='ion'").hide();
+
+                                    var repeaterItems = $('span[id="increment"]').length;
+                                    $(this).find("span[id='increment'").text(repeaterItems);
+                                    //var el = $(this).prev().find(".R").children().children("input").attr("id");
+                                    //el = parseInt(el.slice(-1));
+
+                                    //$(this).find("input[id='customRadio11'").attr('id', "customRadio1" + (el + 1));
+                                    //$(this).find("label[for='customRadio11'").attr('for', "customRadio1" + (el + 1));
+                                    //$(this).find("input[id='customRadio21'").attr('id', "customRadio2" + (el + 1));
+                                    //$(this).find("label[for='customRadio21'").attr('for', "customRadio2" + (el + 1));
+
+                                    //}
+                                    debugger;
+                                    if ($(this).find("a").length != 0) {
+                                        var id = $(this).find("a")[0].id;
+                                        $(this).find("a[id='" + id + "'").attr('id', "");
+                                        $(this).find("div[class='input-group-append'").attr('id', "");
+
+                                        $(this).find("div")[6].innerHTML = "";
+
+                                    }
+                                    $(this).slideDown();
+                                },
+
+                                hide: function (deleteElement) {
+                                    var params = [this];
+                                    debugger
+                                    var id = "";
+                                    if ($(this).find("a").length != 0) {
+                                        id = $(this).find("a")[0].id;
+                                    }
+                                    if (id != "") {
+                                        abp.message.confirm(
+                                            '',
+                                            app.localize('AreYouSure'),
+                                            function (isConfirmed) {
+                                                if (isConfirmed) {
+                                                    _riskActivitiesService.delete({
+                                                        id: id
+                                                    }).done(function () {
+                                                        $(this).slideUp(deleteElement);
+                                                        abp.notify.success(app.localize('SuccessfullyDeleted'));
+                                                        var repeaterItems = $(".repeat").find('span[id="increment"]').length;
+
+                                                        for (let i = 0; i < repeaterItems; i++) {
+                                                            if ((parseInt(this.innerText) - 1) == i) {
+                                                                //   $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
+
+                                                            }
+                                                            else if ((parseInt(this.innerText) - 1) < i) {
+                                                                $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+                                                                $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
+
+                                                            }
+                                                            else {
+                                                                $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+                                                                $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i + 1);
+
+                                                            }
+                                                            // $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+                                                        }
+
+                                                    });
+                                                }
+                                            }
+                                        );
+                                    }
+                                    else {
+                                        $(this).slideUp(deleteElement);
+                                        var repeaterItems = $(".repeat").find('span[id="increment"]').length;
+
+                                        for (let i = 0; i < repeaterItems; i++) {
+                                            if ((parseInt(this.innerText) - 1) == i) {
+                                                //   $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
+
+                                            }
+                                            else if ((parseInt(this.innerText) - 1) < i) {
+                                                $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+                                                $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
+
+                                            }
+                                            else {
+                                                $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+                                                $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i + 1);
+
+                                            }
+                                            // $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+                                        }
+
+                                    }
 
                                 }
-
                             });
 
                         },
@@ -2947,10 +2624,216 @@ debugger;
 
                         },
                     });
-                });
+                }
+                else {
+                    abp.ui.clearBusy();
 
-        });
-       
+                    $("#riskAssessment").html("");
+
+                    abp.message.warn(app.localize("ThisViewisonlyAvailableforProject"))
+                }
+            }
+            else if (TabId == "WMData") {
+                abp.ui.setBusy();
+
+                $.ajax({
+                    url: abp.appPath + "App/Projects/DataVisualization",
+                    type: 'POST',
+                    datatype: 'html',
+                    data: { Id: $("#Pid").val() },
+                    success: function (data) {
+                        abp.ui.clearBusy();
+
+                        $("#dataVisualization").html("");
+                        $("#dataVisualization").html(data);
+
+                        debugger;
+                        var dataTable = $('#AnalyticsTwelvesTable').DataTable({
+                            paging: true,
+                            serverSide: true,
+                            processing: true,
+                            bFilter: false,
+
+                            listAction: {
+                                ajaxFunction: _analyticsTwelvesService.getAllForProject,
+                                inputFilter: function () {
+                                    return {
+                                        filter: $('#AnalyticsTwelvesTableFilter').val(),
+                                        id: $('#Pid').val(),
+                                        titleFilter: $('#TitleFilterId').val(),
+                                        descriptionFilter: $('#DescriptionFilterId').val(),
+                                        //minStartDateFilter:  getDateFilter($('#MinStartDateFilterId')),
+                                        //maxStartDateFilter:  getDateFilter($('#MaxStartDateFilterId')),
+                                        //minEndDateFilter:  getDateFilter($('#MinEndDateFilterId')),
+                                        //maxEndDateFilter:  getDateFilter($('#MaxEndDateFilterId')),
+                                        periodFilter: $('#PeriodFilterId').val(),
+                                        userNameFilter: $('#UserNameFilterId').val(),
+                                        organizationUnitDisplayNameFilter: $('#OrganizationUnitDisplayNameFilterId').val(),
+                                        hseSiteSiteNameFilter: $('#HSESiteSiteNameFilterId').val(),
+                                        analyticReportReportNameFilter: $('#AnalyticReportReportNameFilterId').val()
+                                    };
+                                }
+                            },
+                            columnDefs: [
+                                {
+                                    // width: 120,
+                                    targets: 4,
+                                    data: null,
+                                    orderable: false,
+                                    autoWidth: false,
+                                    defaultContent: '',
+                                    rowAction: {
+                                        cssClass: '',
+                                        text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
+                                        items: [
+                                            {
+                                                text: app.localize('ViewReport'),
+                                                action: function (data) {
+                                                    _viewAnalyticsTwelveModal.open({ Id: data.record.analyticsTwelve.id, IsModal: true });
+                                                }
+                                            },
+                                            {
+                                                text: app.localize('Edit'),
+                                                visible: function () {
+                                                    return _permissions.edit;
+                                                },
+                                                action: function (data) {
+                                                    window.location = "/App/AnalyticsTwelves/CreateOrEdit/" + data.record.analyticsTwelve.id;
+                                                }
+                                            },
+                                            {
+                                                text: app.localize('Delete'),
+                                                visible: function () {
+                                                    return _permissions.delete;
+                                                },
+                                                action: function (data) {
+                                                    deleteAnalyticsTwelve(data.record.analyticsTwelve);
+                                                }
+                                            }]
+                                    }
+                                },
+                                {
+                                    targets: 0,
+                                    data: "analyticsTwelve.title",
+                                    name: "title"
+                                },
+                                {
+                                    targets: 1,
+                                    data: "analyticsTwelve.description",
+                                    name: "description"
+                                },
+                                //{
+                                //	targets: 3,
+                                //	 data: "analyticsTwelve.startDate",
+                                //	 name: "startDate" ,
+                                //render: function (startDate) {
+                                //	if (startDate) {
+                                //		return moment(startDate).format('L');
+                                //	}
+                                //	return "";
+                                //}
+
+                                //},
+                                //{
+                                //	targets: 4,
+                                //	 data: "analyticsTwelve.endDate",
+                                //	 name: "endDate" ,
+                                //render: function (endDate) {
+                                //	if (endDate) {
+                                //		return moment(endDate).format('L');
+                                //	}
+                                //	return "";
+                                //}
+
+                                //},
+                                //{
+                                //	targets: 5,
+                                //	 data: "analyticsTwelve.period",
+                                //	 name: "period"   
+                                //},
+                                {
+                                    targets: 2,
+                                    data: "userName",
+                                    name: "userFk.name",
+                                    render: function (userName, type, row, meta) {
+                                        var $container = $("<span/>");
+                                        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.analyticsTwelve.userId;
+
+                                        if (profilePicture) {
+                                            var $link = $("<a/>").attr("href", profilePicture).attr("target", "_blank");
+                                            var $img = $("<img/>")
+                                                .addClass("profile-image-sm rounded-circle")
+                                                .attr("src", profilePicture);
+
+                                            $link.append($img);
+                                            $container.append($link);
+                                        }
+
+                                        $container.append(userName);
+                                        return $container[0].outerHTML;
+                                    }
+
+                                },
+                                {
+                                    targets: 3,
+                                    data: "organizationUnitDisplayName",
+                                    name: "organizationUnitFk.displayName"
+                                },
+                                //{
+                                //	targets: 8,
+                                //	 data: "hseSiteSiteName" ,
+                                //	 name: "hseSiteFk.siteName" 
+                                //},
+                                //{
+                                //	targets: 9,
+                                //	 data: "analyticReportReportName" ,
+                                //	 name: "analyticReportFk.reportName" 
+                                //}
+                            ]
+                        });
+
+                    }
+
+                });
+            }
+            else if (TabId == "WMAnalytics") {
+                abp.ui.setBusy();
+
+                $.ajax({
+                    url: abp.appPath + "App/Projects/GetStatsVC",
+                    type: 'POST',
+                    datatype: 'html',
+                    data: { Id: $("#Pid").val() },
+                    success: function (data) {
+                        abp.ui.clearBusy();
+
+                        $("#AnalyticsData").html("");
+                        $("#AnalyticsData").html(data);
+
+
+                    }
+
+                });
+            }
+
+            $.ajax({
+                url: abp.appPath + "App/Projects/Breadcrumbs",
+                type: 'POST',
+                datatype: 'html',
+                data: { Id: $("#Pid").val() },
+                success: function (data) {
+                    abp.ui.clearBusy();
+
+                    $("#page-breadcrumb").html("");
+                    $("#page-breadcrumb").html(data);
+
+
+                }
+
+            });
+
+        }
+
 
         $(document).on('keydown', '#Name', function (e) {
             debugger;
@@ -2970,78 +2853,31 @@ debugger;
                         icon: $("select#type option:selected").val() == 2 ? "fas fa-parking text-success" : $("select#type option:selected").val() == 3 ? "fas fa-folder text-warning" : $("select#type option:selected").val() == 4 ? "fas fa-tasks  text-info" : "fas fa-caret-square-right text-danger",
                     }).done(function () {
                         abp.notify.info(app.localize('SavedSuccessfully'));
-                        $.ajax({
-                            type: "POST",
-                            url: abp.appPath + 'App/Projects/SpaceTableView',
-                            dataType: "html",
-                            data: { id: $("#Pid").val(), action: 2 },
-                            async: false,
-                            success: function (data) {
-                                var id = $(".workMng").find("a.nav-link.active").attr("href")
-                                if (id != "#js_pill_border_icon-11") {
-                                    $(".workMng").find("a.nav-link.active").removeClass("active")
-                                    $(id).removeClass("active show")
-                                    var active = $(".workMng").find("a.nav-link").attr("id")
-                                    $("#" + active).addClass("active")
-                                    $("#js_pill_border_icon-11").addClass("active show")
-                                }
-
-                                $("#spaceList").html("");
-                                $("#spaceList").html(data);
-                                $("#type").select2({
-                                    templateResult: formatState2,
-                                    templateSelection: formatState2,
-                                    dropdownAutoWidth: true,
-                                    width: 'auto'
-                                });
-                                $('#nestable').nestable()
-                                $.ajax({
-                                    url: abp.appPath + "App/Projects/Breadcrumbs",
-                                    type: 'POST',
-                                    datatype: 'html',
-                                    data: { Id: $("#Pid").val() },
-                                    success: function (data) {
-                                        abp.ui.clearBusy();
-
-                                        $("#page-breadcrumb").html("");
-                                        $("#page-breadcrumb").html(data);
-
-
-                                    }
-
-                                });
-
-                            },
-                            error: function (data) {
-                                _modalManager.setBusy(false);
-
-                            },
-                        });
-
+                        checkTab()
                         //abp.event.trigger('app.createOrEditProjectModalSaved');
                     }).always(function () {
                     });
                 }
             }
         })
-        this.save = function () {
-            if (!_$projectInformationForm.valid()) {
-                return;
-            }
-            debugger;
-            var project = _$projectInformationForm.serializeFormToObject();
+   //     this.save = function () {
+   //         if (!_$projectInformationForm.valid()) {
+   //             return;
+   //         }
+   //         debugger;
+   //         var project = _$projectInformationForm.serializeFormToObject();
 			
-			 _modalManager.setBusy(true);
-			 _projectsService.createOrEdit(
-				project
-			 ).done(function () {
-               abp.notify.info(app.localize('SavedSuccessfully'));
-               _modalManager.close();
-               abp.event.trigger('app.createOrEditProjectModalSaved');
-			 }).always(function () {
-               _modalManager.setBusy(false);
-			});
-        };
+			// _modalManager.setBusy(true);
+			// _projectsService.createOrEdit(
+			//	project
+			// ).done(function () {
+   //            abp.notify.info(app.localize('SavedSuccessfully'));
+   //            _modalManager.close();
+   //            abp.event.trigger('app.createOrEditProjectModalSaved');
+			// }).always(function () {
+   //            _modalManager.setBusy(false);
+			//});
+   //     };
     };
 })(jQuery);
 

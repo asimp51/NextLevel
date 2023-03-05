@@ -20,6 +20,7 @@
             modalClass: 'RiskActivityLookupTableModal'
         });
 
+
         this.init = function (modalManager) {
             debugger;
             _modalManager = modalManager;
@@ -255,6 +256,32 @@
                     abp.ui.clearBusy("#" + modalId);
                 });;
             });
+            $(document).on("click", ".AIbutton1", function (e) {
+                debugger;
+                abp.ui.setBusy();
+                var id = $(this).data("val");
+                var hazard = $("#Hdesc" + id).val();
+                var activity = $("#PId").val();
+
+                e.stopImmediatePropagation();
+                $.ajax({
+                    method: 'POST',
+                    url: abp.appPath + "App/RiskHazards/GetPlan",
+                    datatype: 'json',
+                    async: true,
+                    data: { Hazard: hazard, Activity: activity },
+                    success: function (response) {
+                        abp.ui.clearBusy();
+
+                        $("#RiskHazard_ContigencyPlan" + id).val("")
+                        $("#RiskHazard_ContigencyPlan" + id).val(response.result)
+
+                    }
+                }).always(function () {
+                    abp.ui.clearBusy();
+                });;
+            });
+
 
         };
 

@@ -247,14 +247,17 @@ namespace GRC.Web.Areas.App.Controllers
                 apiresult = result.ToString().Split('.').Skip(1).Where(c => char.IsDigit(c, c.Length - 1)).Select(s => s.Substring(0, s.IndexOf("\n"))).ToList();
 
             }
+            int i = 1;
             foreach (var itm in apiresult)
             {
                 if (!itm.Contains("\n"))
                 {
-                    data.Add(itm);
-                }
-            }
+                    data.Add(i + "-" + itm);
+                    i++;
 
+                }
+                
+            }
 
 
 

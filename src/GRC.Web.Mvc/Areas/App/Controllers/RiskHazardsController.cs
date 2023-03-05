@@ -165,8 +165,61 @@ namespace GRC.Web.Areas.App.Controllers
 			return PartialView("_GetSuggestions", viewModel);
 		}
 
+        [HttpPost]
+        public async Task<JsonResult> GetPlan(string Hazard,string Activity)
+        {
 
-		public async Task<PartialViewResult> RiskMatrixTool(int? id)
+            List<string> apiresult = new List<string>();
+            List<string> data = new List<string>();
+
+            var api = new OpenAIClient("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", null);
+            //  var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-davinci-003");
+            // Console.WriteLine(result.ToString().Split('.').Skip(1));
+            try
+            {
+                var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-davinci-003");
+                var result = await api.CompletionEndpoint.CreateCompletionAsync("Create a '" + "contegency plan" +"' in the event of " + Hazard  + " from " + Activity +" process/activity", engine: model, temperature: 0.7, max_tokens: 1875, frequencyPenalty: 0, presencePenalty: 0);
+                if (result != null)
+                {
+                    try
+                    {
+                        apiresult = result.ToString().Split('.').Skip(1).Where(c => char.IsDigit(c, c.Length - 1)).Select(s => s.Substring(0, s.IndexOf("\n"))).ToList();
+                    }
+                    catch (Exception ex)
+                    {
+                        apiresult = result.ToString().Split('.').Skip(1).ToList();
+
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+
+                var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-curie-001");
+
+                var result = await api.CompletionEndpoint.CreateCompletionAsync("Create a '" + "contegency plan" + "' in the event of " + Hazard + " from " + Activity + " process/activity", engine: model, temperature: 0.7, max_tokens: 1875, frequencyPenalty: 0, presencePenalty: 0);
+                apiresult = result.ToString().Split('.').Skip(1).Where(c => char.IsDigit(c, c.Length - 1)).Select(s => s.Substring(0, s.IndexOf("\n"))).ToList();
+
+            }
+			int i = 1;
+			foreach (var itm in apiresult)
+			{
+				if (!itm.Contains("\n"))
+				{
+					data.Add(i + "-" + itm);
+                    i++;
+
+                }
+                
+            }
+
+
+
+
+
+            return Json(string.Join("\n", data.ToArray()));
+        }
+        public async Task<PartialViewResult> RiskMatrixTool(int? id)
 		{
 			//var MatrixList = await _riskHazardsAppService.GetAllMatrixDropdown();
 			//ViewData["Matrix"] = MatrixList.Select(x => new SelectListItem()

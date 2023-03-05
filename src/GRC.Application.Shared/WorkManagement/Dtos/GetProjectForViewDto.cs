@@ -17,6 +17,8 @@ namespace GRC.WorkManagement.Dtos
         public List<long> UserAccess { get; set; }
    
         public string FullName { get; set; }
+        public string AssingedToFullName { get; set; }
+
         public string PriorityColor { get; set; }
 
         public string PriorityName { get; set; }

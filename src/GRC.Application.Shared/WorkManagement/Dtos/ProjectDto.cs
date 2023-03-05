@@ -15,7 +15,7 @@ namespace GRC.WorkManagement.Dtos
 
 		public int? Type { get; set; }
 		public  DateTime? Completiondate { get; set; }
-		public  int? Duration { get; set; }
+		public  decimal? Duration { get; set; }
 
 		public int? RowNo { get; set; }
 		public string Level { get; set; }
@@ -36,6 +36,7 @@ namespace GRC.WorkManagement.Dtos
 		public DateTime? Startdate { get; set; }
 
 		public DateTime? Enddate { get; set; }
+        public virtual long? AssignedTo { get; set; }
 
 
 

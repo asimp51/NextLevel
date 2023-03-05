@@ -774,8 +774,39 @@
                     typed1.destroy()
                 if (typed2)
                     typed2.destroy()
+
                 typed1 = new Typed('#InstructionQ', {
                     strings: ['<h6>What Safety Instructions are you looking for?</h6>'],
+                    typeSpeed: 40,
+                    cursorChar: " ",
+                    contentType: 'html',
+
+                    //   backSpeed: 0,
+                    smartBackspace: true, // this is a default
+                    //   loop: true
+                });
+
+                typed2 = new Typed('#InstructionA', {
+                    strings: ['Type your answer here......'],
+                    typeSpeed: 40,
+                    startDelay: 400,
+
+                    //  backSpeed: 0,
+                    attr: 'placeholder',
+                    //  bindInputFocusEvents: true,
+                });
+
+
+            }
+            else if ($(this).val() == '5') {
+                $("#instruct").val($(this).val())
+                $("#freeStyle").show();
+                if (typed1)
+                    typed1.destroy()
+                if (typed2)
+                    typed2.destroy()
+                typed1 = new Typed('#InstructionQ', {
+                    strings: ['<h6>Write a procedure for?</h6>'],
                     typeSpeed: 40,
                     cursorChar: " ",
                     contentType: 'html',
@@ -850,7 +881,8 @@
                 }
             }).always(function () {
                 abp.ui.clearBusy();
-            });;
+            });
+
         });
 
 

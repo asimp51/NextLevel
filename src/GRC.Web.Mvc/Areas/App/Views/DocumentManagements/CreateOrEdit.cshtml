@@ -704,16 +704,19 @@
                                             <span><img height="50px" src="~/Images/robot2.gif" /></span> <b><u>@L("AskZakiForBiteSize")</u></b>
                                         </div>
                                         <div class="custom-control custom-radio custom-control-inline">
-                                            <input type="radio" class="custom-control-input" id="Objective_OrganizationUnitId" name="documentTemplateType1" value="1" @Html.Raw(Model.ProjectFile.DocumentTemplateType == 1 ? "checked=\"checked\"" : "")>
+                                            <input type="radio" class="custom-control-input" id="Objective_OrganizationUnitId" name="documentTemplateType1" value="1" >
                                             <label class="custom-control-label" for="Objective_OrganizationUnitId"><u>@L("SafetyInstructions")</u></label>
                                         </div>
 
 
                                         <div class="custom-control custom-radio custom-control-inline">
-                                            <input type="radio" class="custom-control-input" id="Objective_IsTeam3" name="documentTemplateType1" value="4" @Html.Raw(Model.ProjectFile.DocumentTemplateType == 4 ? "checked=\"checked\"" : "")>
+                                            <input type="radio" class="custom-control-input" id="Objective_IsTeam3" name="documentTemplateType1" value="4" >
                                             <label class="custom-control-label" for="Objective_IsTeam3"> @L("OperationalInstructions")</label>
                                         </div>
-
+                                        <div class="custom-control custom-radio custom-control-inline">
+                                            <input type="radio" class="custom-control-input" id="Objective_IsTeam4" name="documentTemplateType1" value="5">
+                                            <label class="custom-control-label" for="Objective_IsTeam4"> @L("WriteAProcedure")</label>
+                                        </div>
 
                                     </div>
                                     <div class="row form-group" id="freeStyle" style="display:none">
@@ -756,6 +759,7 @@
                                         </div>
 
                                     </div>
+
                                 </div>
 
 

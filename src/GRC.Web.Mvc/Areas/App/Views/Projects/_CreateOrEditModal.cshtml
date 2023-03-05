@@ -4,7 +4,10 @@
 @using GRC.Web.Areas.App.Views.Shared.Components.AppComments
 @using GRC.Web.Areas.App.Models.Projects
 @model CreateOrEditProjectModalViewModel
+        <div id="ProjectInformationsTab">
+
 <form name="ProjectInformationsForm" role="form" novalidate class="form-validation">
+                            <input type="hidden" />
 
     @if (Model.Project.Type == 1)
     {
@@ -20,7 +23,6 @@
                                               <input type="hidden" id="POldDescription"  value="@Model.Project.Description" />
 
     <div class="modal-body">
-        <div id="ProjectInformationsTab">
             @if (Model.Project.Type == (int)GRC.Status.ModuleStatusNames.ProjectType.Space)
             {
 
@@ -66,59 +68,7 @@
                                 <label for="Project_Color"> @L("Members")</label>
                                 <div class="select-beauty ml-2" data-instance="#example">
                                             <a href="#" id="@Model.Project.Id" class=" sharedwith"><img src="~/Images/social-media.gif" height="30px" /></a>
-                                    @*<ul class="hide memUL">
-                @foreach (var itm in Model.ProjectUserList)
-                {
-                    if (Model.SelectedAssigneesId != null && Model.SelectedAssigneesId.ToList().Contains((long)itm.Id))
-                    {
-                        @if (itm.ProfilePictureId != null)
-                        {
-                            <li class="active">
-                                <a href="#" data-value="@itm.Id" class="btn-m-s selectU" title="@itm.FullName">
-                                    <img src="/Profile/GetProfilePictureByUser?userId=@itm.Id" title="@itm.FullName" class="profile-image-sm rounded-circle" alt="@itm.FullName">
-                                    @itm.FullName
-                                </a>
-
-                            </li>
-                        }
-                        else
-                        {
-                            <li class="active">
-                                <a href="#" data-value="@itm.Id" class="btn-m-s selectU" title="@itm.FullName">
-                                    <span title="@itm.FullName" class="user-avatar xs bg-success" alt="@itm.FullName">@itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)</span>
-                                    @itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)
-                                </a>
-
-                            </li>
-                        }
-                    }
-                    else
-                    {
-                        @if (itm.ProfilePictureId != null)
-                        {
-                            <li>
-                                <a href="#" data-value="@itm.Id" class="btn-m-s selectU" title="@itm.FullName">
-                                    <img src="/Profile/GetProfilePictureByUser?userId=@itm.Id" title="@itm.FullName" class="profile-image-sm rounded-circle" alt="@itm.FullName">
-                                    @itm.FullName
-                                </a>
-
-                            </li>
-                        }
-                        else
-                        {
-                            <li>
-                                <a href="#" data-value="@itm.Id" class="btn-m-s selectU" title="@itm.FullName">
-                                    <span title="Mike Greenberg" class="user-avatar xs bg-success" alt="@itm.FullName">@itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)</span>
-                                    @itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)
-                                </a>
-
-                            </li>
-                        }
-                    }
-                }
-
-
-            </ul>*@
+                                  
                                 </div>
 
                             </div>
@@ -150,10 +100,7 @@
 
                 </div>
 
-                @*<div class="form-group" id="memberDiv" @(Model.Project.AccessType == 2 ? "style=display:none" : "")>
-                        <label for="Project_Color">@L("Members")</label>
-                        @Html.DropDownList("AssigneesId[]", new MultiSelectList(Model.ProjectUserList, "Id", "FullName", (Model.IsEditMode ? Model.SelectedAssigneesId : null), "Department"), @L("SelectAUser"), new { @class = "form-control", @multiple = "multiple", id = "AssigneesId" })
-                    </div>*@
+              
 
                 <div class="form-group mt-3">
                     @if (!Model.IsEditMode)
@@ -714,14 +661,16 @@
                 </div>
 
             </div>
+             <div class="form-group">
+                                         <input class="form-control m-input" id="Project_Progress"  name="progress" />
+
+           
+            </div>
+        </div>
             <input id="Project_Icon" value="fas fa-tasks text-info" type="hidden" name="icon" />
             <input id="Project_AccessType" value="1" type="hidden" name="accessType" />
 
-            @*@if (Model.IsEditMode)
-        {
-            @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSave.cshtml")
-
-        }*@
+          
             @if (Model.IsEditMode)
             {
                 <ul class="nav nav-pills" role="tablist">
@@ -787,7 +736,6 @@
                 </div>
             }
 
-        </div>
                 }
 
 
@@ -956,7 +904,6 @@
 
 
             }
-        </div>
     </div>
     @if (Model.Project.Type == 1 || !Model.IsEditMode)
     {
@@ -964,6 +911,7 @@
 
     }
 </form>
+    </div>
 
 @if (Model.IsEditMode)
 {
@@ -978,3 +926,33 @@ else
         $("#icon").addClass("@(Model.Project.Type==2 ? "fas fa-parking text-success" : Model.Project.Type == 3? "fas fa-folder text-warning" : Model.Project.Type == 4? "fas fa-tasks  text-info" : Model.Project.Type == 5? "fas fa-caret-square-right text-danger" : "")");
     </script>
 }
+<script>
+   
+      $("#Project_Progress").ionRangeSlider({
+                     min :0,
+                    max :100 ,
+                    skin: "big",
+                    from: @Model.Project.Progress,
+                    postfix: '%',
+                    onFinish: function (data) {
+                               
+                                  
+                    //    _keyResultsService.updateProgress({
+                    //        id: data.input[0].id,
+                    //        progress: data.from,
+                            
+
+                    //    }).done(function (data) {
+                                       
+
+                    //           abp.event.trigger('app.UpdateObjective', {
+                    //            Progress: data,
+
+                    //        });
+                    //    })
+
+                    },
+
+                });
+    
+</script>

@@ -12,6 +12,7 @@
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.RiskActivityActivity.ToString()))
 
 <input type="hidden" id="hazardId" />
+<input type="hidden" id="PId" value="@Model.RiskActivityActivity" />
 
 <style>
     table {
@@ -82,7 +83,7 @@
                                                         <h5 class="modal-title mt-2">
                                                             <span><b>@itm.Description</b></span>
                                                         </h5>
-
+                                                        <input type="hidden" id="Hdesc@(itm.Id)" value="@itm.Description"/>
                                                     </div>
                                                 </div>
                                                 <div class="col-md-3">
@@ -553,9 +554,14 @@
                                                         </div>
                                                         <div class="tab-pane fade" id="js_pill_border_icon-4@(itm.Id)" role="tabpanel">
                                                             <div class="form-group py-2">
+                                                              
                                                                 <label class="form-label" for="RiskHazard_ContigencyPlan">@L("ContigencyPlan")</label>
-                                                                <textarea rows="9" class="form-control" id="RiskHazard_ContigencyPlan" value="" type="text" name="contigencyPlan">@itm.ContigencyPlan</textarea>
+                                                                   <div data-val="@itm.Id" class="AIbutton1 btn btn-sm  btn-pills waves-effect waves-themed">
+                                            <span><img height="50px" src="~/Images/robot2.gif" /></span> <b><u>@L("AskZaki")</u></b>
+                                        </div>
+                                                                <textarea rows="9" class="form-control"  id="RiskHazard_ContigencyPlan@(itm.Id)" value="" type="text" name="contigencyPlan">@itm.ContigencyPlan</textarea>
                                                             </div>
+                                                            
                                                             <!--<div class="form-group">
         <label class="form-label" for="RiskHazard_FilePath">@L("Attachment")</label>-->
                                                             @*<input class="form-control" id="RiskHazard_FilePath" value="@Model.RiskHazard.FilePath" type="text" name="filePath" />*@

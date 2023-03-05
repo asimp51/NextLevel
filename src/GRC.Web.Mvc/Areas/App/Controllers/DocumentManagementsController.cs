@@ -53,6 +53,7 @@ using GRC.Web.Areas.App.Models.ProjectFiles;
 using GRC.Web.Areas.App.Models.Projects;
 using OpenAI;
 using Abp.Organizations;
+using static SkiaSharp.HarfBuzz.SKShaper;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -720,7 +721,59 @@ namespace GRC.Web.Areas.App.Controllers
                     apiresult = result.ToString().Split('.').Skip(1).Where(c => char.IsDigit(c, c.Length - 1)).Select(s => s.Substring(0, s.IndexOf("\n"))).ToList();
 
                 }
+
+                int i = 1;
+                foreach (var itm in apiresult)
+                {
+                    if (!itm.Contains("\n"))
+                    {
+                        data.Add(i + "-" + itm);
+                        i++;
+
+                    }
+
+                }
+
+
+
+
+
+                return Json(string.Join("\n", data.ToArray()));
             }
+            else if (id == 5)
+            {
+                try
+                {
+                    var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-davinci-003");
+
+                    var result = await api.CompletionEndpoint.CreateCompletionAsync("Write  a procedure for: " + Activityname + ".The procedure should include the following sections:<br/>Purpose $ Scope<br/>Responsibility<br/>Procedure details<br/>Related Record<br/>", engine: model, temperature: 0.7, max_tokens: 1875, frequencyPenalty: 0, presencePenalty: 0);
+                    //if (result != null)
+                    //{
+                    //    try
+                    //    {
+                    //        apiresult = result.ToString().Split('.').Skip(1).Where(c => char.IsDigit(c, c.Length - 1)).Select(s => s.Substring(0, s.IndexOf("\n"))).ToList();
+                    //    }
+                    //    catch (Exception ex)
+                    //    {
+                    //        apiresult = result.ToString().Split('.').Skip(1).ToList();
+
+                    //    }
+                    //}
+                    return Json(result.ToString());
+
+                }
+                catch (Exception ex)
+                {
+
+                    var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-curie-001");
+
+                    var result = await api.CompletionEndpoint.CreateCompletionAsync("Write  a procedure for: " + Activityname + ".The procedure should include the following sections:<br/>Purpose $ Scope<br/>Responsibility<br/>Procedure details<br/>Related Record<br/>", engine: model, temperature: 0.7, max_tokens: 1875, frequencyPenalty: 0, presencePenalty: 0);
+                    return Json(result);
+
+                }
+
+            }
+
             else
             {
                 try
@@ -751,22 +804,28 @@ namespace GRC.Web.Areas.App.Controllers
                     apiresult = result.ToString().Split('.').Skip(1).Where(c => char.IsDigit(c, c.Length - 1)).Select(s => s.Substring(0, s.IndexOf("\n"))).ToList();
 
                 }
-
-            }
-            foreach (var itm in apiresult)
-            {
-                if (!itm.Contains("\n"))
+                int i = 1;
+                foreach (var itm in apiresult)
                 {
-                    data.Add(itm);
+                    if (!itm.Contains("\n"))
+                    {
+                        data.Add(i + "-" + itm);
+                        i++;
+
+                    }
+
                 }
+
+
+
+
+
+                return Json(string.Join("\n", data.ToArray()));
             }
-
-
-
-
-
-            return Json(string.Join("\n", data.ToArray()));
+           
         }
+
+        
         public async Task<PartialViewResult> DraftDoc(CreateOrEditDocumentManagementDto obj)
         {
 
