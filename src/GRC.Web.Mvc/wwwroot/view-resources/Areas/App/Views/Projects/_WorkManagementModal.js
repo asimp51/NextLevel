@@ -2893,7 +2893,6 @@ var _editModal = new app.RightModalManager({
     modalClass: 'CreateOrEditProjectModal'
 });
 function actionBegin(args) {
-    debugger
     if (args.requestType == "beforeOpenEditDialog") {
 
         args.cancel = true;
@@ -2910,7 +2909,7 @@ function actionBegin(args) {
 }
 
 function actionComplete(args) {
-    debugger
+    
     //To update on indent,outdent,taskbar editing and predecessor drawn action
     if (args.requestType == "indent" || args.requestType == "outdent" || args.requestType == "recordUpdate" || (args.requestType === 'save' && args.modifiedRecords) || args.requestType == "drawConnectorLine") {
 

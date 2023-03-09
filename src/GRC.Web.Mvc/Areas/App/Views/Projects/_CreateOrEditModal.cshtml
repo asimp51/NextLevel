@@ -7,7 +7,7 @@
         <div id="ProjectInformationsTab">
 
 <form name="ProjectInformationsForm" role="form" novalidate class="form-validation">
-                            <input type="hidden" />
+                            <input type="hidden" name="predecessor" value="@Model.Project.Predecessor" />
 
     @if (Model.Project.Type == 1)
     {
@@ -661,11 +661,14 @@
                 </div>
 
             </div>
-             <div class="form-group">
-                                         <input class="form-control m-input" id="Project_Progress"  name="progress" />
+                        @if (Model.IsEditMode)
+                        {
+                            <div class="form-group">
+                                <input class="form-control m-input" id="Project_Progress"  name="progress" />
 
            
             </div>
+            }
         </div>
             <input id="Project_Icon" value="fas fa-tasks text-info" type="hidden" name="icon" />
             <input id="Project_AccessType" value="1" type="hidden" name="accessType" />

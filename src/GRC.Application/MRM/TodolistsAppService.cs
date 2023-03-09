@@ -209,7 +209,7 @@ namespace GRC.MRM
 								 select td).Count();
 					var progress = (comp *100)/total;
 					var documentManagement = (from pf in _projectFileRepository.GetAll()
-											  where pf.ModuleId==6 & pf.RecordId==input.MasterRecordId
+											  where pf.ModuleId== (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document && pf.Id==(int)input.MasterRecordId
 											  select pf).FirstOrDefault();
 					documentManagement.Progress = progress;
 					await _projectFileRepository.UpdateAsync(documentManagement);

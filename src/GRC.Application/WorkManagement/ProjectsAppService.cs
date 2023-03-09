@@ -809,7 +809,43 @@ namespace GRC.WorkManagement
 
 		}
 
-		public async Task<List<dynamic>> UserListWithDepartment(int? Id,int ?type)
+
+        public async Task ModalUpdateStartEndDate(CreateOrEditProjectDto input)
+        {
+            var project = await _projectRepository.FirstOrDefaultAsync((int)input.Id);
+            if (input.StartdateS != null && input.EnddateS != null)
+            {
+                input.Startdate = DateTime.ParseExact(input.StartdateS, "dd/MM/yyyy", CultureInfo.InvariantCulture);
+                input.Enddate = DateTime.ParseExact(input.EnddateS, "dd/MM/yyyy", CultureInfo.InvariantCulture);
+            }
+            //if (input.Startdate != null && input.Enddate != null)
+            //{
+            //	project.Duration = input.Enddate.Value.Subtract(input.Startdate.Value).Days;
+            //}
+
+            ObjectMapper.Map(input, project);
+
+        }
+
+        public async Task ModalUpdateProgress(CreateOrEditProjectDto input)
+        {
+            var project = await _projectRepository.FirstOrDefaultAsync((int)input.Id);
+            if (input.StartdateS != null && input.EnddateS != null)
+            {
+                input.Startdate = DateTime.ParseExact(input.StartdateS, "dd/MM/yyyy", CultureInfo.InvariantCulture);
+                input.Enddate = DateTime.ParseExact(input.EnddateS, "dd/MM/yyyy", CultureInfo.InvariantCulture);
+            }
+            //if (input.Startdate != null && input.Enddate != null)
+            //{
+            //	project.Duration = input.Enddate.Value.Subtract(input.Startdate.Value).Days;
+            //}
+
+            ObjectMapper.Map(input, project);
+
+        }
+
+
+        public async Task<List<dynamic>> UserListWithDepartment(int? Id,int ?type)
         {
             if ((Id.HasValue && type != 4 && type !=1) || (type == 5 || type == 3 ||type == 2))
             {
@@ -1179,6 +1215,7 @@ namespace GRC.WorkManagement
 				input.AssignedTo = project.AssignedTo;
 				input.Description = project.Description;
 				input.Type = project.Type;
+				input.Predecessor = project.Predecessor;
 				ObjectMapper.Map(input, project);
 			}
             else

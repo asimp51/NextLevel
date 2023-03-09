@@ -130,7 +130,7 @@ namespace GRC.Web.Areas.App.Controllers
 
                 ViewBag.FilePath = filePath;
                 TempData["FilePath"] = filePath;
-                var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant + "\\" + Username + "\\Files\\Checklists");
+                var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant +  "\\Files\\Checklists");
 
                 StringBuilder sb = new StringBuilder();
 
@@ -461,7 +461,7 @@ namespace GRC.Web.Areas.App.Controllers
             string DirPath = "/Clients/" + tenant + "/" + Username + "/Files/Checklists/";
             string fileName = string.Empty;
 
-            var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant + "\\" + Username + "\\Files\\Checklists");
+            var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant + "\\Files\\Checklists");
             if (!Directory.Exists(dir))
             {
                 Directory.CreateDirectory(dir);

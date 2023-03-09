@@ -313,7 +313,7 @@ namespace GRC.Web.Areas.App.Controllers
 
         public async Task<PartialViewResult> GanttView(int id, int type)
         {
-            var ProjectUserList = await _projectsAppService.UserListWithDepartment(id, type); //await _projectsAppService.UserListWithDepartment();
+            var ProjectUserList = await _projectsAppService.UserListWithDepartment(id, 4); //await _projectsAppService.UserListWithDepartment();
             List<GanttResources> GanttResourcesCollection = new List<GanttResources>();
             List<GanttData> GanttDataCollection = new List<GanttData>();
             GetProjectForViewDto projectParent = new GetProjectForViewDto();

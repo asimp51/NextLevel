@@ -204,7 +204,7 @@ namespace GRC.Web.Areas.App.Controllers
 			int i = 1;
 			foreach (var itm in apiresult)
 			{
-				if (!itm.Contains("\n"))
+				if (!itm.Contains("\n") && itm!="")
 				{
 					data.Add(i + "-" + itm);
                     i++;

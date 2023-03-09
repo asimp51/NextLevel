@@ -158,7 +158,7 @@
                                 <div class="nk-block-head-content">
                                     <ul class="nk-block-tools g-3 nav">
                                         <li>
-                                            <a data-toggle="tab" href="#file-grid-view" class="nk-switch-icon">
+                                            <a data-toggle="tab" href="#file-grid-view" class="nk-switch-icon active">
                                                 <em class="icon mi ni-view-grid3-wd"></em>
                                             </a>
                                         </li>
@@ -168,7 +168,7 @@
                                             </a>
                                         </li>
                                         <li>
-                                            <a data-toggle="tab" href="#file-list-view" class="nk-switch-icon active">
+                                            <a data-toggle="tab" href="#file-list-view" class="nk-switch-icon ">
                                                 <em class="icon mi ni-view-row-wd"></em>
                                             </a>
                                         </li>
@@ -177,7 +177,7 @@
                             </div>
                         </div>
                         <div class="tab-content">
-                            <div class="tab-pane" id="file-grid-view">
+                            <div class="tab-pane active" id="file-grid-view">
                                 <div class="nk-files nk-files-view-grid">
                                     <div class="nk-files-list">
                                         @if (Model.Count > 0)
@@ -777,8 +777,8 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="tab-pane active" id="file-list-view">
-                                <table id="kt_file_manager_list" data-kt-filemanager-table="folders" class="table table-sm table-bordered table-hover table-striped w-100">
+                            <div class="tab-pane" id="file-list-view">
+                                <table id="kt_file_manager_list" data-kt-filemanager-table="folders" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 table-responsive-sm table-responsive-ms table-responsive-lg table-responsive-xl">
                                     <thead>
                                         <tr>
                                             <th class="w-10px pe-2">

@@ -672,7 +672,7 @@ namespace GRC.Web.Areas.App.Controllers
             }
             else
             {
-                ViewBag.Users = new MultiSelectList(ViewBag.UserList, "Id", "DisplayName", ViewBag.val[0]);
+                ViewBag.Users = new MultiSelectList(ViewBag.UserList, "Id", "DisplayName", ViewBag.val);
 
             }
 
@@ -725,7 +725,7 @@ namespace GRC.Web.Areas.App.Controllers
                 int i = 1;
                 foreach (var itm in apiresult)
                 {
-                    if (!itm.Contains("\n"))
+                    if (!itm.Contains("\n") && itm != "")
                     {
                         data.Add(i + "-" + itm);
                         i++;
@@ -746,7 +746,7 @@ namespace GRC.Web.Areas.App.Controllers
                 {
                     var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-davinci-003");
 
-                    var result = await api.CompletionEndpoint.CreateCompletionAsync("Write  a procedure for: " + Activityname + ".The procedure should include the following sections:<br/>Purpose $ Scope<br/>Responsibility<br/>Procedure details<br/>Related Record<br/>", engine: model, temperature: 0.7, max_tokens: 1875, frequencyPenalty: 0, presencePenalty: 0);
+                    var result = await api.CompletionEndpoint.CreateCompletionAsync("Write  a procedure for: " + Activityname + ".The procedure should include the following sections:<br/>Purpose $ Scope<br/>Responsibility<br/>Procedure details<br/>Related Record<br/>", engine: model, temperature: 0.7, max_tokens: 2875, frequencyPenalty: 0, presencePenalty: 0);
                     //if (result != null)
                     //{
                     //    try
@@ -767,7 +767,7 @@ namespace GRC.Web.Areas.App.Controllers
 
                     var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-curie-001");
 
-                    var result = await api.CompletionEndpoint.CreateCompletionAsync("Write  a procedure for: " + Activityname + ".The procedure should include the following sections:<br/>Purpose $ Scope<br/>Responsibility<br/>Procedure details<br/>Related Record<br/>", engine: model, temperature: 0.7, max_tokens: 1875, frequencyPenalty: 0, presencePenalty: 0);
+                    var result = await api.CompletionEndpoint.CreateCompletionAsync("Write  a procedure for: " + Activityname + ".The procedure should include the following sections:<br/>Purpose $ Scope<br/>Responsibility<br/>Procedure details<br/>Related Record<br/>", engine: model, temperature: 0.7, max_tokens: 4875, frequencyPenalty: 0, presencePenalty: 0);
                     return Json(result);
 
                 }
@@ -807,7 +807,7 @@ namespace GRC.Web.Areas.App.Controllers
                 int i = 1;
                 foreach (var itm in apiresult)
                 {
-                    if (!itm.Contains("\n"))
+                    if (!itm.Contains("\n") && itm != "")
                     {
                         data.Add(i + "-" + itm);
                         i++;

@@ -72,7 +72,10 @@
 
             }
                             <td> <a href="#" class="btn-m-s" title="@itm.AssingedToFullName">
+                                @if(itm.Project.AssignedTo!=null)
+                                {
                                 <img src="/Profile/GetProfilePictureByUser?userId=@itm.Project.AssignedTo" title="@itm.AssingedToFullName" class="profile-image-sm rounded-circle" alt="@itm.AssingedToFullName">
+                                }
                             </a>
                             </td>
 

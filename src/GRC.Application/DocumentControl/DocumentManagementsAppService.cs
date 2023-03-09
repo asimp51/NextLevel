@@ -242,7 +242,7 @@ namespace GRC.DocumentControl
                                               DocumentVersion = o.Version,
                                               DocumentCode = o.DocumentCode,
                                               DocumentNo = o.DocumentNo,
-
+                                              Progress=o.Progress,
                                               Id = o.Id,
                                               IsApproved = o.IsApproved,
                                               EffectiveDate = o.DueDate
@@ -677,19 +677,6 @@ namespace GRC.DocumentControl
 					}).ToListAsync();
 			}
 
-        public async Task<List<DocumentManagementUserLookupTableDto>> GetAllUserForDM(int Id)
-        {
-            return (from u in await _lookup_userRepository.GetAllListAsync()
-                    join oc in await _todolistRepository.GetAllListAsync(c => c.MasterRecordId == Id && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Project) on u.Id equals oc.AssignedTo into ps2
-                    from sub in ps2.DefaultIfEmpty()
-                    where u.Id != (sub == null ? 0 : sub.AssignedTo)
-                    select new DocumentManagementUserLookupTableDto
-                    {
-                        Id = u.Id,
-                        DisplayName = u.FullName
-                    }).ToList();
-
-        }
 
         public async Task<ListResultDto<ProjectDto>> GetProjects(EntityDto input)
         {
@@ -707,13 +694,28 @@ namespace GRC.DocumentControl
                     return projectDto;
                 }).ToList());
         }
+
+        public async Task<List<DocumentManagementUserLookupTableDto>> GetAllUserForDM(int Id)
+        {
+            return (from u in await _lookup_userRepository.GetAllListAsync()
+                    join oc in await _todolistRepository.GetAllListAsync(c => c.MasterRecordId == Id && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document) on u.Id equals oc.AssignedTo into ps2
+                    from sub in ps2.DefaultIfEmpty()
+                    where u.Id != (sub == null ? 0 : sub.AssignedTo)
+                    select new DocumentManagementUserLookupTableDto
+                    {
+                        Id = u.Id,
+                        DisplayName = u.FullName
+                    }).ToList();
+
+        }
+
         public async Task<List<DocumentManagementUserLookupTableDto>> GetSelectedUserForDM(int Id)
         {
             return (from u in await _lookup_userRepository.GetAllListAsync()
 
                     join oc in await _todolistRepository.GetAllListAsync() on u.Id equals oc.AssignedTo into ps2
                     from sub in ps2.DefaultIfEmpty()
-                    where u.Id == (sub == null ? 0 : sub.AssignedTo) && sub.MasterRecordId==Id && sub.ModuleId== (int)GRC.Status.ModuleStatusNames.ChatModuleName.Project
+                    where u.Id == (sub == null ? 0 : sub.AssignedTo) && sub.MasterRecordId==Id && sub.ModuleId== (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document
 
                     select new DocumentManagementUserLookupTableDto
                     {

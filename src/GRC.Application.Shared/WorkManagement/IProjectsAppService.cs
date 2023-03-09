@@ -42,6 +42,9 @@ namespace GRC.WorkManagement
         Task<WeekdayDto[]> GetWeekDays(int? id);
         Task<ProjectDto> CreateOrEdit(CreateOrEditProjectDto input);
         Task UpdateGantt(CreateOrEditProjectDto input);
+        Task ModalUpdateStartEndDate(CreateOrEditProjectDto input);
+        Task ModalUpdateProgress(CreateOrEditProjectDto input);
+
 
         Task<dynamic> WMByStatusChart(int id);
 

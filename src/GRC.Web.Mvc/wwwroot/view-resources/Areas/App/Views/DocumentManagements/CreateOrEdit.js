@@ -806,7 +806,7 @@
                 if (typed2)
                     typed2.destroy()
                 typed1 = new Typed('#InstructionQ', {
-                    strings: ['<h6>Write a procedure for?</h6>'],
+                    strings: ['<h6>What procedure do you want me to draft?</h6>'],
                     typeSpeed: 40,
                     cursorChar: " ",
                     contentType: 'html',

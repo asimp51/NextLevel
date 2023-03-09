@@ -15,10 +15,10 @@
         {
             <ejs-gantt id='Editing' enableVirtualization="true" gridLines="Both" dataSource="@ViewBag.dataSource" resources="@ViewBag.projectResources" workWeek="@ViewBag.workWeek"
                        treeColumnIndex="1" renderBaseline="true" height="550px" allowSelection="true" highlightWeekends="true"
-                       enableContextMenu="true" contextMenuItems="contextItems" enableMultiTaskbar="true" actionComplete="actionComplete" actionBegin="actionBegin"
+                       enableContextMenu="false" contextMenuItems="contextItems" enableMultiTaskbar="true" actionComplete="actionComplete" actionBegin="actionBegin"
                        allowExcelExport="true" allowRowDragAndDrop="true" allowPdfExport="true"
                        projectStartDate="@ViewBag.Startdate" projectEndDate="@ViewBag.Enddate"
-                       toolbar="@(new List<string>() {"ExpandAll", "CollapseAll", "Indent", "Outdent", "CriticalPath", "Search", "ZoomIn", "ZoomOut", "ZoomToFit" })">
+                       toolbar="@(new List<string>() {"ExpandAll", "CollapseAll", "Search", "ZoomIn", "ZoomOut", "ZoomToFit" })">
                 <e-gantt-taskfields id="Id" name="Name" startDate="Startdate"
                                     endDate="Enddate" duration="Duration" progress="Progress" dependency="Predecessor"
                                     child="SubTasks" parentID="ParentId" priority="Priority" status="Status" taskType="Type" icon="Icon" color="Color" accessType="AccessType" notes="Description" resourceInfo="Resources">

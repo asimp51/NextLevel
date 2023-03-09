@@ -77,7 +77,7 @@
             modalClass: 'ViewProjectFileModal'
         });
 
-
+        
         $(document).on("click", ".approval", function (event) {
             event.stopImmediatePropagation()
             _createOrEditModal1.open({ id: this.id });
@@ -142,13 +142,13 @@
                 }
             });
         });
-
+        
         $(document).on("click", ".download", function (event) {
             event.stopImmediatePropagation()
 
 
             var xhr = new XMLHttpRequest();
-            xhr.open("GET", abp.appPath + "App/ProjectFiles/DownloadFile/?id=" + this.id, true);
+            xhr.open("GET", abp.appPath + "App/ProjectFiles/DownloadFile/?id="+this.id, true);
             xhr.responseType = "blob";
             xhr.onload = function (e) {
                 if (this.status == 200) {
@@ -218,7 +218,7 @@
         });
 
 
-
+        
 
 
         var dataTable = _$documentManagementsTable.DataTable({
@@ -413,7 +413,7 @@
                                 action: function (data) {
                                     {
                                         debugger;
-                                        _viewProjectFileModal.open({ id: data.record.documentManagement.id, isDoc: true });
+                                        _viewProjectFileModal.open({ id: data.record.documentManagement.id ,isDoc:true});
 
 
                                     }
@@ -435,7 +435,7 @@
                             {
                                 text: app.localize('Delete'),
                                 visible: function (full) {
-                                    debugger;
+                                    
                                     var rev = full.record.documentReviewersName.split(',');
                                     const toNumbers = rev.map((i) => Number(i));
                                     //if ((toNumbers.indexOf(abp.session.userId) > -1)) {
@@ -479,7 +479,7 @@
                     data: "organizationUnitDisplayName",
                     name: "departmentFk.displayName"
                 },
-
+                                
                 {
                     targets: 4,
                     data: "",
@@ -720,14 +720,14 @@
                             {
                                 text: app.localize('View'),
                                 visible: function (full) {
-                                    debugger;
+                                    
                                     //var rev = full.record.documentReviewersName.split(',');
                                     //const toNumbers = rev.map((i) => Number(i));
-
+                                   
                                     //if ((($.inArray(abp.session.userId, toNumbers) != -1) || full.record.documentManagement.author == abp.session.userId) && full.record.documentManagement.creatorUserId != abp.session.userId) {
                                     //    return true
                                     //}
-                                    if (full.record.documentManagement.creatorUserId == abp.session.userId) {
+                                     if (full.record.documentManagement.creatorUserId == abp.session.userId) {
                                         return true
                                     }
                                     else {
@@ -785,7 +785,7 @@
                     data: "documentManagement.documentNo",
                     name: "documentNo"
                 },
-
+               
 
                 {
                     targets: 3,
@@ -825,7 +825,10 @@
                     data: "documentManagement.effectiveDate",
                     name: "effectiveDate",
                     render: function (effectiveDate) {
+                        if(effectiveDate)
                         return moment(effectiveDate).format('L');
+                        else
+                        return "";
                     }
                 },
                 {
@@ -833,7 +836,7 @@
                     data: "documentManagement.progress",
                     name: "progress",
                     render: function (progress) {
-                        debugger
+                        
                         if (progress) {
                             return "<small class='mb-1 d-block'>Completion with: " + progress + "%</small><div class='progress progress-sm'><div class='progress-bar' role='progressbar' style='width:" + progress + "%;' aria-valuenow='" + progress + "' aria-valuemin='0' aria-valuemax='100'></div></div>";
                             //   return Status + " %";
@@ -950,7 +953,7 @@
             debugger;
             _todolistsService.addDocTask({
                 masterRecordId: $("#id").val(),
-                moduleId: 4,
+                moduleId: 6,
                 title: $("#title").val(),
                 description: $("#description").val(),
                 userIds: $("#UserIds").val()

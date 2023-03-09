@@ -3123,7 +3123,7 @@
     <text name="EditingUser">Editing user</text>
     <text name="CreatingNewUser">Creating new user</text>
     <text name="Edit">Edit</text>
-    <text name="WriteAProcedure">Write a procedure</text>
+    <text name="Procedure">Procedure</text>
 
     <text name="EditingTenant">Editing tenant</text>
     <text name="CreatingNewTenant">Creating new tenant</text>
