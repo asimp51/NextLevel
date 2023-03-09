@@ -972,7 +972,7 @@
     <text name="CommunicationMethod">Communication Method</text>
 
     <text name="RCADate">Date</text>
-    <text name="OpenCommunicationPanel">Click to open Communication Panel</text>
+    <text name="OpenCommunicationPanel">Open Communication Panel</text>
 
     <text name="FreeStyle">Free Style</text>
     <text name="Tool">AI Assistance</text>
@@ -1194,8 +1194,8 @@
     <text name="BaseRiskRatingColor">Base risk rating color</text>
     <text name="BaseRiskMatrixToolId">Base risk matrix tool id</text>
     <text name="IsRiskAcceptable">Is risk acceptable</text>
-    <text name="IsContigencyPlan">Is contigency plan required</text>
-    <text name="ContigencyPlan">Contigency plan</text>
+    <text name="IsContingencyPlan">Is contingency plan required</text>
+    <text name="ContingencyPlan">Contingency plan</text>
     <text name="ResidualRiskRatingName">Residual risk rating</text>
     <text name="ResidualRiskRatingColor">Residual risk rating color</text>
     <text name="ResidualRiskMatrixToolId">Residual risk matrix tool id</text>
@@ -1843,7 +1843,7 @@
     <text name="DeleteTblQMSAuditType">Delete tbl q m s audit type</text>
     <text name="TblQMSAuditTypes">Tbl q m s audit types</text>
     <text name="Audit">Audit</text>
-    <text name="TblQMSAuditCriteria">Tbl q m s audit criteria</text>
+    <!--<text name="TblQMSAuditCriteria">Tbl q m s audit criteria</text>
     <text name="GRC.Audit.TblQMSAuditCriteria">TblQMSAuditCriteria</text>
     <text name="TblQMSAuditCriteriasHeaderInfo">Tbl q m s audit criterias header info</text>
     <text name="CreateNewTblQMSAuditCriteria">Create new tbl q m s audit criteria</text>
@@ -2258,7 +2258,7 @@
     <text name="CreateNewTblAssetCategory">Create new tbl asset category</text>
     <text name="EditTblAssetCategory">Edit tbl asset category</text>
     <text name="DeleteTblAssetCategory">Delete tbl asset category</text>
-    <text name="TblAssetCategories">Tbl asset categories</text>
+    <text name="TblAssetCategories">Tbl asset categories</text>-->
     <text name="UserDesignation">User designation</text>
     <text name="GRC.LookUps.UserDesignation">UserDesignation</text>
     <text name="UserDesignationsHeaderInfo">User designations header info</text>

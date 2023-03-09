@@ -69,19 +69,21 @@
                                 <input type="hidden" id="Did" value="" />
 
                             }
+                              <input type="hidden" id="MasterRecordId" name="masterRecordId" value="@Model.AnalyticsTwelve.MasterRecordId" />
+            <input type="hidden" id="ModuleId" name="moduleId" value="4" />
 
 
                             <div class="form-row">
 
                                 <div class="col-md-4">
                                     <div class="form-group position-relative">
-                                        <label class="form-label" for="AnalyticsTwelve_Title">@L("ReportTitle")</label>
+                                        <label class="form-label" for="AnalyticsTwelve_Title">@L("ReportTitle")*</label>
                                         <input class="form-control" id="AnalyticsTwelve_Title" required value="@Model.AnalyticsTwelve.Title" type="text" name="title" />
                                     </div>
                                 </div>
                                 <div class="col-md-4">
                                     <div class="form-group position-relative">
-                                        <label class="form-label" for="AnalyticsTwelve_Description">@L("ReportDescription")</label>
+                                        <label class="form-label" for="AnalyticsTwelve_Description">@L("ReportDescription")*</label>
                                         <input class="form-control" id="AnalyticsTwelve_Description" required value="@Model.AnalyticsTwelve.Description" type="text" name="description" />
                                     </div>
                                 </div>

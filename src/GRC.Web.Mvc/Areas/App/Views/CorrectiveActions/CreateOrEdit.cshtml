@@ -111,6 +111,26 @@
                                 <i class="fal fa-cog"></i>
                                 <span class="hidden-sm-down ml-1"> @L("DocumentVault")</span>
                             </a>
+                                                                <div class="col-md-12">
+                                        <ul class="dashboard-tabs nav  nav-danger col-md-12 row-paddingless m-0 p-0 flex-column flex-sm-row" role="tablist">
+
+                                            <li class="nav-item  col-sm flex-grow-1 flex-shrink-0 mr-0 mb-3 mb-lg-0">
+                                                <a href="#" class="nav-link  py-10  flex-grow-1 rounded flex-column align-items-center chatp">
+                                                    <span class="nav-icon py-2 w-auto">
+                                                        <span class="svg-icon svg-icon-3x">
+                                                            <img height="70px" src="~/Images/bubble-chat.gif" />
+
+                                                        </span>
+                                                    </span>
+                                                    <span class="nav-text font-size-lg py-2 font-weight-bolder text-center">
+                                                        @L("OpenCommunicationPanel")
+                                                    </span>
+                                                </a>
+                                            </li>
+                                            <!--end::Item-->
+                                        </ul>
+                                    </div>
+
                         </div>
                     </div>
                     <div class="col">
@@ -464,7 +484,7 @@
 
 
                                 <div class="row">
-                                    <div class="col-xl-11">
+                                    <div class="col-md-12">
                                         <div id="panel-1" class="">
 
                                             <div class="panel-container show">
@@ -568,7 +588,7 @@
                                     </tbody>
                                 </table>
                                 <div class="wr1 wf mt-4" @((Model.CorrectiveAction.IsAccepted == 1 || !Model.IsEditMode) ? ("style=display:block") : ("style=display:none"))>
-                                    <div class="col-md-10 mb-3">
+                                    <div class="col-md-12 mb-3">
                                         <div class="card border mb-g">
                                             <!-- notice the additions of utility paddings and display properties on .card-header -->
                                             <div class="card-header  py-2 pr-2 d-flex align-items-center flex-wrap">
@@ -582,7 +602,7 @@
                                             <div class="card-body">
 
                                                 <div class="row">
-                                                    <div class="col-md-3">
+                                                    <div class="col-md-4">
                                                         <div class="w-100 rounded-top border-top-right-radius-0">
                                                             <h5 class="mt-4">@L("Containment")</h5>
                                                         </div>
@@ -602,7 +622,7 @@
                                                 </div>
 
                                                 <div class="row mt-3">
-                                                    <div class="col-md-3">
+                                                    <div class="col-md-4">
                                                         <div class="w-100 rounded-top border-top-right-radius-0">
                                                             <h5 class="mt-4">@L("CARReviewAndVerification")</h5>
                                                         </div>
@@ -622,7 +642,7 @@
                                                 </div>
 
                                                 <div class="row">
-                                                    <div class="col-md-3">
+                                                    <div class="col-md-4">
                                                         <div class="w-100 rounded-top border-top-right-radius-0">
                                                             <h5 class="mt-4">@L("CARInvestigiation")</h5>
                                                         </div>
@@ -643,7 +663,7 @@
                                                 </div>
 
                                                 <div class="row">
-                                                    <div class="col-md-3">
+                                                    <div class="col-md-4">
                                                         <div class="w-100 rounded-top border-top-right-radius-0">
                                                             <h5 class="mt-4">@L("CARProposed")</h5>
                                                         </div>
@@ -663,7 +683,7 @@
                                                 </div>
 
                                                 <div class="row">
-                                                    <div class="col-md-3">
+                                                    <div class="col-md-4">
                                                         <div class="w-100 rounded-top border-top-right-radius-0">
                                                             <h5 class="mt-4">@L("CARCorrective")</h5>
                                                         </div>
@@ -684,7 +704,7 @@
                                                 </div>
 
                                                 <div class="row mt-2">
-                                                    <div class="col-md-3">
+                                                    <div class="col-md-4">
                                                         <div class="w-100 rounded-top border-top-right-radius-0">
                                                             <h5 class="mt-4">@L("CARVerification")</h5>
                                                         </div>
@@ -984,7 +1004,7 @@
                             </div>
                             <div class="tab-pane fade" id="js_pill_border_icon-3" role="tabpanel" aria-labelledby="v-pills-messages-tab">
                                 <div class="form-row">
-                                    <div class="col-md-10">
+                                    <div class="col-md-12">
                                         <div class="card border mb-g">
                                             <!-- notice the additions of utility paddings and display properties on .card-header -->
                                             <div class="card-header  py-2 pr-2 d-flex align-items-center flex-wrap">
@@ -998,7 +1018,7 @@
                                             <div class="card-body">
 
                                                 <div class="row">
-                                                    <div class="col-md-8">
+                                                    <div class="col-md-12">
                                                         <div class="form-group">
                                                             <label class="form-label" for="CorrectiveAction_NCSubject">@L("CorrectionDescription")</label>
                                                             <textarea rows="9" class="form-control" id="CorrectiveAction_CorrectionDescription" value="@Model.CorrectiveAction.CorrectionDescription" type="text" name="correctionDescription">@Model.CorrectiveAction.CorrectionDescription</textarea>
@@ -1052,26 +1072,6 @@
                                         </div>
                                     </div>
 
-                                    <div class="col-md-2">
-                                        <ul class="dashboard-tabs nav  nav-danger col-md-1 row-paddingless m-0 p-0 flex-column flex-sm-row" role="tablist">
-
-                                            <li class="nav-item d-flex col-sm flex-grow-1 flex-shrink-0 mr-0 mb-3 mb-lg-0">
-                                                <a href="#" class="nav-link  py-10 d-flex flex-grow-1 rounded flex-column align-items-center chatp">
-                                                    <span class="nav-icon py-2 w-auto">
-                                                        <span class="svg-icon svg-icon-3x">
-                                                          <img height="70px" src="~/Images/bubble-chat.gif"/>
-                                                        </span>
-                                                    </span>
-                                                    <span class="nav-text font-size-lg py-2 font-weight-bolder text-center">
-                                                        @L("OpenCommunicationPanel")
-                                                    </span>
-                                                </a>
-                                            </li>
-                                            <!--end::Item-->
-                                        </ul>
-                                    </div>
-
-
 
                                 </div>
 
@@ -1079,7 +1079,7 @@
 
 
                                 <div class="form-row mb-3">
-                                    <div class="col-md-10 mb-3">
+                                    <div class="col-md-12 mb-3">
                                         <div class="card border mb-g">
                                             <!-- notice the additions of utility paddings and display properties on .card-header -->
                                             <div class="card-header  py-2 pr-2 d-flex align-items-center flex-wrap">
@@ -1184,7 +1184,7 @@
                                 </div>
 
                                 <div class="form-row">
-                                    <div class="col-md-10">
+                                    <div class="col-md-12">
                                         <button type="button" @(Model.CorrectiveAction.FiveId != null ? ("style=display:block") : ("style=display:none")) class="btn btn-sm btn-outline-primary waves-effect waves-themed mb-3 downloadRCA">
                                             <i class="fal fa-download mr-1"></i>Download
                                         </button>
@@ -1195,32 +1195,13 @@
 
 
                                     </div>
-                                    <div class="col-md-2">
-                                        <ul class="dashboard-tabs nav  nav-danger col-md-1 row-paddingless m-0 p-0 flex-column flex-sm-row" role="tablist">
-
-                                            <li class="nav-item d-flex col-sm flex-grow-1 flex-shrink-0 mr-0 mb-3 mb-lg-0">
-                                                <a href="#" class="nav-link  py-10 d-flex flex-grow-1 rounded flex-column align-items-center chatp">
-                                                    <span class="nav-icon py-2 w-auto">
-                                                        <span class="svg-icon svg-icon-3x">
-                                                            <img height="70px" src="~/Images/bubble-chat.gif" />
-
-                                                        </span>
-                                                    </span>
-                                                    <span class="nav-text font-size-lg py-2 font-weight-bolder text-center">
-                                                        @L("OpenCommunicationPanel")
-                                                    </span>
-                                                </a>
-                                            </li>
-                                            <!--end::Item-->
-                                        </ul>
-                                    </div>
 
                                 </div>
 
                                 <div class="row">
 
 
-                                    <div class="col-md-10">
+                                    <div class="col-md-12">
                                         <div class="card border mb-g">
                                             <!-- notice the additions of utility paddings and display properties on .card-header -->
                                             <div class="card-header  py-2 pr-2 d-flex align-items-center flex-wrap">
@@ -1239,7 +1220,7 @@
 
 
                                                 <div class="row">
-                                                    <div class="col-md-10">
+                                                    <div class="col-md-12">
                                                         <div class="form-group">
                                                             <label class="form-label" for="CorrectiveAction_NCSubject">@L("InvestigationDescription")</label>
                                                             <textarea rows="6" class="form-control" id="CorrectiveAction_InvestigationDescription" value="@Model.CorrectiveAction.InvestigationDescription" type="text" name="investigationDescription">@Model.CorrectiveAction.InvestigationDescription</textarea>
@@ -1352,7 +1333,7 @@
                             <div class="tab-pane fade" id="js_pill_border_icon-5" role="tabpanel" aria-labelledby="v-pills-messages-tab">
 
                                 <div class="row">
-                                    <div class="col-md-10 mb-3">
+                                    <div class="col-md-12 mb-3">
                                         <div class="card border mb-g">
                                             <!-- notice the additions of utility paddings and display properties on .card-header -->
                                             <div class="card-header py-2 pr-2 d-flex align-items-center flex-wrap">
@@ -1371,7 +1352,7 @@
 
 
                                                 <div class="row">
-                                                    <div class="col-md-10">
+                                                    <div class="col-md-12">
                                                         <div class="form-group">
                                                             <label class="form-label" for="CorrectiveAction_CorrectiveDescription">@L("CorrectiveDescription")</label>
                                                             <textarea rows="6" class="form-control" id="CorrectiveAction_CorrectiveDescription" value="@Model.CorrectiveAction.CorrectiveDescription" type="text" name="correctiveDescription">@Model.CorrectiveAction.CorrectiveDescription</textarea>
@@ -1384,30 +1365,11 @@
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="col-md-2">
-                                        <ul class="dashboard-tabs nav  nav-danger col-md-1 row-paddingless m-0 p-0 flex-column flex-sm-row" role="tablist">
-
-                                            <li class="nav-item d-flex col-sm flex-grow-1 flex-shrink-0 mr-0 mb-3 mb-lg-0">
-                                                <a href="#" class="nav-link  py-10 d-flex flex-grow-1 rounded flex-column align-items-center chatp">
-                                                    <span class="nav-icon py-2 w-auto">
-                                                        <span class="svg-icon svg-icon-3x">
-                                                            <img height="70px" src="~/Images/bubble-chat.gif" />
-
-                                                        </span>
-                                                    </span>
-                                                    <span class="nav-text font-size-lg py-2 font-weight-bolder text-center">
-                                                        @L("OpenCommunicationPanel")
-                                                    </span>
-                                                </a>
-                                            </li>
-                                            <!--end::Item-->
-                                        </ul>
-                                    </div>
 
 
                                 </div>
                                 <div class="row mb-3">
-                                    <div class="col-md-10">
+                                    <div class="col-md-12">
                                         @L("IsProposedRequired")
 
                                         <div class="form-check-inline ml-auto">
@@ -1427,7 +1389,7 @@
                                     </div>
                                 </div>
                                 <div class="row mb-3 mt-4">
-                                    <div class="col-md-10">
+                                    <div class="col-md-12">
                                         <div class="form-group">
                                             <label for="CorrectiveAction_StaffSelection">@L("CommunicatedTo")</label>
 
@@ -1503,7 +1465,7 @@
                                     </div>
                                 </div>
                                 <div class="row">
-                                    <div class="col-md-10 mb-3">
+                                    <div class="col-md-12 mb-3">
                                         <div class="card border mb-g">
                                             <!-- notice the additions of utility paddings and display properties on .card-header -->
                                             <div class="card-header  py-2 pr-2 d-flex align-items-center flex-wrap">
@@ -1521,7 +1483,7 @@
                             </div>*@
 
                                                 <div class="form-row mb-3">
-                                                    <div class="col-md-10">
+                                                    <div class="col-md-12">
                                                         @L("IsApprovedRequired")
 
                                                         <div class="form-check-inline ml-auto">
@@ -1596,7 +1558,7 @@
 
 
                                 <div class="form-row">
-                                    <div class="col-md-10 mb-3">
+                                    <div class="col-md-12 mb-3">
                                         <div class="card border mb-g">
                                             <!-- notice the additions of utility paddings and display properties on .card-header -->
                                             <div class="card-header  py-2 pr-2 d-flex align-items-center flex-wrap">
@@ -1680,30 +1642,10 @@
                                         </div>
                                     </div>
 
-                                    <div class="col-md-2">
-                                        <ul class="dashboard-tabs nav  nav-danger col-md-1 row-paddingless m-0 p-0 flex-column flex-sm-row" role="tablist">
-
-                                            <li class="nav-item d-flex col-sm flex-grow-1 flex-shrink-0 mr-0 mb-3 mb-lg-0">
-                                                <a href="#" class="nav-link  py-10 d-flex flex-grow-1 rounded flex-column align-items-center chatp" >
-                                                    <span class="nav-icon py-2 w-auto">
-                                                        <span class="svg-icon svg-icon-3x">
-                                                                                                                    <img height="70px" src="~/Images/bubble-chat.gif"/>
-
-                                                        </span>
-                                                    </span>
-                                                    <span class="nav-text font-size-lg py-2 font-weight-bolder text-center">
-                                                        @L("OpenCommunicationPanel")
-                                                    </span>
-                                                </a>
-                                            </li>
-                                            <!--end::Item-->
-                                        </ul>
-                                    </div>
-
 
                                 </div>
                                 <div class="form-row">
-                                    <div class="col-md-10">
+                                    <div class="col-md-12">
 
                                         <div class="card border mb-g">
                                             <!-- notice the additions of utility paddings and display properties on .card-header -->
@@ -1723,7 +1665,7 @@
                                                 <label class="form-label"> @L("UploadEvidence") </label>
 
                                                 <div class="row">
-                                                    <div class="col-md-10">
+                                                    <div class="col-md-12">
                                                         <div class="dropzone needsclick cardrop" id="myDropzone3">
                                                             <div class="dz-message needsclick">
                                                                 <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
@@ -1767,7 +1709,7 @@
                 <input class="form-control" id="CorrectiveAction_CorrectiveActionSignature" value="@Model.CorrectiveAction.CorrectiveActionSignature" type="text" name="correctiveActionSignature" />
             </div>*@
                                 <div class="row">
-                                    <div class="col-md-10 mb-3">
+                                    <div class="col-md-12 mb-3">
                                         <div class="card border mb-g">
                                             <!-- notice the additions of utility paddings and display properties on .card-header -->
                                             <div class="card-header py-2 pr-2 d-flex align-items-center flex-wrap">
@@ -1927,7 +1869,7 @@
                              
 
                                 <div class="form-row">
-                                    <div class="col-md-10 mb-3">
+                                    <div class="col-md-12 mb-3">
                                         <div class="card border mb-g">
                                             <!-- notice the additions of utility paddings and display properties on .card-header -->
                                             <div class="card-header  py-2 pr-2 d-flex align-items-center flex-wrap">
@@ -1943,7 +1885,7 @@
                                                 <div class="form-row mb-3">
 
 
-                                                    <div class="col-md-10">
+                                                    <div class="col-md-12">
                                                         <table id="Attachement" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 table-responsive-sm table-responsive-ms table-responsive-lg table-responsive-xl">
                                                             <thead>
                                                                 <tr>
@@ -1963,25 +1905,6 @@
 
 
                                         </div>
-                                    </div>
-                                    <div class="col-md-2">
-                                        <ul class="dashboard-tabs nav  nav-danger col-md-1 row-paddingless m-0 p-0 flex-column flex-sm-row" role="tablist">
-
-                                            <li class="nav-item d-flex col-sm flex-grow-1 flex-shrink-0 mr-0 mb-3 mb-lg-0">
-                                                <a href="#" class="nav-link  py-10 d-flex flex-grow-1 rounded flex-column align-items-center chatp">
-                                                    <span class="nav-icon py-2 w-auto">
-                                                        <span class="svg-icon svg-icon-3x">
-                                                            <img height="70px" src="~/Images/bubble-chat.gif" />
-
-                                                        </span>
-                                                    </span>
-                                                    <span class="nav-text font-size-lg py-2 font-weight-bolder text-center">
-                                                        @L("OpenCommunicationPanel")
-                                                    </span>
-                                                </a>
-                                            </li>
-                                            <!--end::Item-->
-                                        </ul>
                                     </div>
 
 

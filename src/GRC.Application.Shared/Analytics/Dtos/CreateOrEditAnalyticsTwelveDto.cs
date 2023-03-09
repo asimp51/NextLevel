@@ -32,7 +32,11 @@ namespace GRC.Analytics.Dtos
 		 		 public int? HSESiteId { get; set; }
 		 
 		 		 public int? AnalyticReportId { get; set; }
-		 
-		 
+
+        public virtual int? MasterRecordId { get; set; }
+
+        public virtual string ModuleName { get; set; }
+
+        public virtual int? ModuleId { get; set; }
     }
 }

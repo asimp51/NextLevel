@@ -41,7 +41,7 @@ namespace GRC.WorkManagement
         Task<GetProjectForEditOutput> GetProjectForEdit(EntityDto input);
         Task<WeekdayDto[]> GetWeekDays(int? id);
         Task<ProjectDto> CreateOrEdit(CreateOrEditProjectDto input);
-        Task UpdateGantt(CreateOrEditProjectDto input);
+        Task UpdateGantt(CreateOrEditProjectGanttDto input);
         Task ModalUpdateStartEndDate(CreateOrEditProjectDto input);
         Task ModalUpdateProgress(CreateOrEditProjectDto input);
 

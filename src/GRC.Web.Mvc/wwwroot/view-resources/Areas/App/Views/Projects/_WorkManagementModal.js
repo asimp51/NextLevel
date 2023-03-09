@@ -2,6 +2,7 @@
 var _taskStatusesService = abp.services.app.taskStatuses;
 var _risksService = abp.services.app.risks;
         var _analyticsTwelvesService = abp.services.app.analyticsTwelves;
+        var dataTable2;
 (function ($) {
     app.modals.WorkManagementModal = function () {
         debugger;
@@ -198,8 +199,27 @@ var _risksService = abp.services.app.risks;
             modalClass: 'CreateOrEditAnalyticsModal'
         });
 
-
-       
+         var _viewAnalyticsTwelveModal = new app.FullScreenModalManager({
+            viewUrl: abp.appPath + 'App/AnalyticsTwelves/GetReportTemplate',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/AnalyticsTwelves/_Report.js',
+            modalClass: 'ViewAnalyticsTwelveModal'
+        });
+       function deleteAnalyticsTwelve(analyticsTwelve) {
+            abp.message.confirm(
+                '',
+                app.localize('AreYouSure'),
+                function (isConfirmed) {
+                    if (isConfirmed) {
+                        _analyticsTwelvesService.delete({
+                            id: analyticsTwelve.id
+                        }).done(function () {
+                            getAnalyticsTwelves(true);
+                            abp.notify.success(app.localize('SuccessfullyDeleted'));
+                        });
+                    }
+                }
+            );
+        }
 
        $(document).on("click", ".addReport", function (event) {
             event.stopImmediatePropagation()
@@ -208,7 +228,13 @@ var _risksService = abp.services.app.risks;
          //   _ProjectFileApprovalModal.open({ id: this.id, type: $(this).data("type")});
 
        });
+        abp.event.on('app.createOrEditAnalyticsTwelveModalSaved', function () {
+            getAnalyticsTwelves();
+        });
 
+        function getAnalyticsTwelves() {
+            dataTable2.ajax.reload();
+        }
 
         $(document).on("click", ".approval", function (event) {
             event.stopImmediatePropagation()
@@ -2648,7 +2674,7 @@ debugger
                         $("#dataVisualization").html(data);
 
                         debugger;
-                        var dataTable = $('#AnalyticsTwelvesTable').DataTable({
+                         dataTable2 = $('#AnalyticsTwelvesTable').DataTable({
                             paging: true,
                             serverSide: true,
                             processing: true,
@@ -2694,18 +2720,15 @@ debugger
                                             },
                                             {
                                                 text: app.localize('Edit'),
-                                                visible: function () {
-                                                    return _permissions.edit;
-                                                },
+                                               
                                                 action: function (data) {
-                                                    window.location = "/App/AnalyticsTwelves/CreateOrEdit/" + data.record.analyticsTwelve.id;
+                                                                _dataVisualizationModal.open({ id: data.record.analyticsTwelve.id });
+
                                                 }
                                             },
                                             {
                                                 text: app.localize('Delete'),
-                                                visible: function () {
-                                                    return _permissions.delete;
-                                                },
+                                               
                                                 action: function (data) {
                                                     deleteAnalyticsTwelve(data.record.analyticsTwelve);
                                                 }

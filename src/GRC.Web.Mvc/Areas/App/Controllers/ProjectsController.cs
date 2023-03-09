@@ -201,7 +201,10 @@ namespace GRC.Web.Areas.App.Controllers
                     };
                     getAnalyticsTwelveForEditOutput.AnalyticsTwelve.StartDate = DateTime.Now;
                     getAnalyticsTwelveForEditOutput.AnalyticsTwelve.EndDate = DateTime.Now;
+                    getAnalyticsTwelveForEditOutput.AnalyticsTwelve.MasterRecordId = id;
+
                 }
+
             }
            
 
@@ -363,6 +366,7 @@ namespace GRC.Web.Areas.App.Controllers
                         Progress = itm.Project.Progress,
                         ParentId = itm.Project.ParentId,
                         Type = itm.Project.Type,
+                        Predecessor=itm.Project.Predecessor,
                         Resources = Resources
                     };
 

@@ -48,6 +48,7 @@ var pivot;
         $(".select2-employee").select2({
             templateResult: formatState,
             templateSelection: formatState,
+            dropdownParent: $('#'+modalId)
 
         });
            

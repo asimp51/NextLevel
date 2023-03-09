@@ -141,6 +141,8 @@ namespace GRC
             configuration.CreateMap<CreateOrEditProjectAssigneeDto, ProjectAssignee>().ReverseMap();
             configuration.CreateMap<ProjectAssigneeDto, ProjectAssignee>().ReverseMap();
             configuration.CreateMap<CreateOrEditProjectDto, Project>().ReverseMap();
+            configuration.CreateMap<CreateOrEditProjectGanttDto, Project>().ReverseMap();
+
             configuration.CreateMap<ProjectDto, Project>().ReverseMap();
             configuration.CreateMap<CreateOrEditRiskControlDto, RiskControl>().ReverseMap();
             configuration.CreateMap<RiskControlDto, RiskControl>().ReverseMap();

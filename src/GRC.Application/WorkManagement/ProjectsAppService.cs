@@ -509,7 +509,8 @@ namespace GRC.WorkManagement
 								   ParentId = o.ParentId,
 								   CreationTime = o.CreationTime,
 								   Duration = o.Duration,
-								   AssignedTo=o.AssignedTo
+								   AssignedTo=o.AssignedTo,
+								   Predecessor=o.Predecessor
 							   },
 							   FullName = s7 == null || s7.FullName == null ? "" : s7.FullName.ToString(),
                                AssingedToFullName = s8 == null || s8.FullName == null ? "" : s8.FullName.ToString(),
@@ -586,9 +587,9 @@ namespace GRC.WorkManagement
 								   ParentId = o.ParentId,
                                    CreationTime = o.CreationTime,
                                    Duration = o.Duration,
-                                   AssignedTo =o.AssignedTo
-
-							   },
+                                   AssignedTo =o.AssignedTo,
+									Predecessor = o.Predecessor 
+                               },
                                FullName = s7 == null || s7.FullName == null ? "" : s7.FullName.ToString(),
                                AssingedToFullName = s8 == null || s8.FullName == null ? "" : s8.FullName.ToString(),
                                Assignees = ObjectMapper.Map<List<UserListDto>>(Assignees),
@@ -641,9 +642,13 @@ namespace GRC.WorkManagement
 								   Status = o.Status,
 								   Priority = o.Priority,
 								   Progress = o.Progress,
-								   ParentId = o.ParentId
+								   ParentId = o.ParentId,
+                                   CreationTime = o.CreationTime,
+                                   Duration = o.Duration,
+                                   AssignedTo = o.AssignedTo,
+                                   Predecessor = o.Predecessor
 
-							   },
+                               },
 
 							   Assignees = ObjectMapper.Map<List<UserListDto>>(Assignees),
 							   StatusName = s4 == null || s4.TaskName == null ? "" : s4.TaskName.ToString(),
@@ -1198,24 +1203,12 @@ namespace GRC.WorkManagement
 		}
 
 
-		public async Task UpdateGantt(CreateOrEditProjectDto input)
+		public async Task UpdateGantt(CreateOrEditProjectGanttDto input)
         {
 			if(input.Id!=null)
             {
 				var project = await _projectRepository.FirstOrDefaultAsync((int)input.Id);
-				//if (input.Startdate != null && input.Enddate != null)
-				//{
-				//	project.Duration = input.Enddate.Value.Subtract(input.Startdate.Value).Days;
-				//}
-				input.Color = project.Color;
-				input.Icon = project.Icon;
-				input.AccessType = project.AccessType;
-				input.Status = project.Status;
-				input.Priority = project.Priority;
-				input.AssignedTo = project.AssignedTo;
-				input.Description = project.Description;
-				input.Type = project.Type;
-				input.Predecessor = project.Predecessor;
+            
 				ObjectMapper.Map(input, project);
 			}
             else
