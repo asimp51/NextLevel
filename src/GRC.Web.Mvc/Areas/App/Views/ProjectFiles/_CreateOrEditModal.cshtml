@@ -14,6 +14,8 @@
 
 
             <input type="hidden" name="id" value="@Model.ProjectFile.Id" />
+                <input type="hidden" name="resolutionStatus" value="@Model.ProjectFile.ResolutionStatus" />
+
             <input type="hidden" name="statement" value="@Model.ProjectFile.Statement" />
             <input type="hidden" name="bytes" value="@Model.ProjectFile.Bytes" />
 
@@ -50,8 +52,8 @@
             <input type="hidden" name="moduleId" value="@Model.ProjectFile.ModuleId" />
             <input type="hidden" name="recordId" value="@Model.ProjectFile.RecordId" />
             <input type="hidden" id="isEdit" value="@Model.ProjectFile.IsApproval" />
-            <input type="hidden" id="resolution" name="resolution" value="@Model.ProjectFile.Resolution" />
-            <input type="hidden" id="flowType" name="flowType" value="@Model.ProjectFile.FlowType" />
+@*            <input type="hidden" id="resolution" name="resolution" value="@Model.ProjectFile.Resolution" />
+*@            <input type="hidden" id="flowType" name="flowType" value="@Model.ProjectFile.FlowType" />
             <input type="hidden" id="moveAfterId" name="moveAfterId" value="@Model.ProjectFile.MoveAfterId" />
             <input type="hidden" id="moveAfterName" name="moveAfterName" value="@Model.ProjectFile.MoveAfterName" />
 

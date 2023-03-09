@@ -2173,7 +2173,6 @@
     <text name="TblPostOperationalCheck">Tbl post operational check</text>
     <text name="GRC.Monitoring.TblPostOperationalCheck">TblPostOperationalCheck</text>
     <text name="ItemName">Item name</text>
-    <text name="Post">Post</text>
     <text name="ActivityFrequency">Activity Frequency</text>
 
     <text name="TblPostOperationalChecksHeaderInfo">Tbl post operational checks header info</text>
@@ -4311,6 +4310,7 @@
     <text name="InProcessQualityRecord">In Process Quality Record</text>
     <text name="FinalInpectionQualityRecord">Final Inpection Quality Record</text>
         <text name="Improvement">Improvement</text>
+    <text name="Post">Post</text>
 
     <text name="DocumentedInformation">Document Management</text>
 
@@ -4349,7 +4349,7 @@
     <text name="Task">Task</text>
         <text name="AuditReport">Audit Report</text>
 
-    <text name="HSEPlanning">HSE Planning</text>
+    <!--<text name="HSEPlanning">HSE Planning</text>
 
     <text name="AspectImpactAssessment">Aspect Impact Assessment</text>
     <text name="HazardandRiskAssessment">Hazard and Risk Assessment</text>
@@ -4433,7 +4433,7 @@
      <text name="EmployeeCategory">Employee Category</text>
      <text name="WorkPermitType">Work Permit Type</text>
      <text name="SpecialInstruction">Special Instruction</text>
-    <text name="MSDSType">MSDS Type</text>
+    <text name="MSDSType">MSDS Type</text>-->
     <text name="Approve">Approve</text>
     <text name="Reject">Reject</text>
     <text name="TrainingCircle">Training Circle</text>

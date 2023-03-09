@@ -3,6 +3,8 @@
 @using Abp.Configuration
 @using Abp.Extensions
 @using GRC.Common.Dtos
+@using GRC.Web.Areas.App.Models.Common.Modals
+
 @using GRC.DocumentControl.Dtos
 @model List<GetApplicationCommentsForViewDto>
 @{
@@ -103,6 +105,8 @@
 
 else if (ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.CorrectiveAction)
 {
+            @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(""))
+
     <div class="modal-body">
 
         <div class="card border mb-0">
@@ -206,7 +210,6 @@ else if (ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Corrective
         </div>
 
     </div>
-    @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
     <script>
         $('.custom-scroll').slimScroll(
             {
