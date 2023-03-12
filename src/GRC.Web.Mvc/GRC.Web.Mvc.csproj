@@ -933,6 +933,7 @@
     <None Include="Areas\App\Views\ProjectFiles\Components\DecisionResult\Default.cshtml" />
     <None Include="Areas\App\Views\ProjectFiles\Index.cshtml" />
     <None Include="Areas\App\Views\ProjectFiles\RetnsionFile.cshtml" />
+    <None Include="Areas\App\Views\ProjectFiles\ViewFile.cshtml" />
     <None Include="Areas\App\Views\ProjectFiles\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\ProjectFiles\_ProjectFileApprovalModal.cshtml" />
     <None Include="Areas\App\Views\ProjectFiles\_RestoreProjectFile.cshtml" />
@@ -1346,6 +1347,7 @@
     <PackageReference Include="Abp.Castle.Log4Net" Version="5.9.0" />
     <PackageReference Include="AspNetCore.HealthChecks.UI" Version="3.1.0" />
     <PackageReference Include="AspNetCore.Reporting" Version="2.1.0" />
+    <PackageReference Include="Azure.Storage.Blobs" Version="12.15.0" />
     <PackageReference Include="ChartJSCore" Version="1.5.8" />
     <PackageReference Include="ChilkatDnCore" Version="9.5.0.88" />
     <PackageReference Include="ChilkatNativeLib" Version="9.5.0.88" />

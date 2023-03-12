@@ -24,10 +24,10 @@
 
 <div class="subheader">
   
-    @if (IsGranted(AppPermissions.Pages_AnalyticsTwelves_Create))
+  @*  @if (IsGranted(AppPermissions.Pages_AnalyticsTwelves_Create))
     {
-        <a href="#" id="@Model.Id" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed addReport"><i class="fa fa-plus"></i> @L("CreateNewReport")</a>
-    }
+        <a href="# id="@Model.Id" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed addReport"><i class="fa fa-plus"></i> @L("CreateNewReport")</a>
+    }*@
 </div>
 
 
@@ -39,6 +39,7 @@
                                 <div class="panel-content">
 
                                     <!-- datatable start -->
+                                            <a href="#" style="float:left" id="@Model.Id" class="btn btn-sm btn-success btn-sm  waves-effect waves-themed addReport"><i class="fa fa-plus"></i> @L("CreateNewReport")</a>
 
                                     <table id="AnalyticsTwelvesTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100">
                                         <thead>

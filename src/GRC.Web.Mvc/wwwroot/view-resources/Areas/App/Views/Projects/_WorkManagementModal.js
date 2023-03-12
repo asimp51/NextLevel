@@ -10,6 +10,19 @@ var _risksService = abp.services.app.risks;
         var _modalManager;
 
         var _$riskInformationForm = null;
+         function formatState(state) {
+                if (!state.id) {
+                    return state.text;
+                }
+                var profileId = (state.element.title == "" ? null : state.element.title)
+                var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + state.id + "&profilePictureId=" + profileId;
+
+                var $state = $(
+                    '<span><img src="' + profilePicture + '" class="profile-image-sm rounded-circle" /> ' + state.text + '</span>'
+                );
+                return $state;
+
+            }
         function formatState2(state) {
             if (!state.id) {
                 return state.text;
@@ -75,7 +88,7 @@ var _risksService = abp.services.app.risks;
                                         </div>
 
                                         <div>
-<a id="${id}" href="javascript:void(0);" class="tblData"><i class= "fal fa-eye" ></i></a>
+<a id="${id}" href="javascript:void(0);" class="tblData"><i class= "fal fa-edit" ></i></a>
 <a id="${id}" href="javascript:void(0);" class="delete"><i class= "fal fa-trash-alt" ></i></a>
                                            
                                         </div>
@@ -105,7 +118,7 @@ var _risksService = abp.services.app.risks;
                                         </div>
 
                                         <div>
-<a id="${id}" href="javascript:void(0);" class="tblData"><i class= "fal fa-eye" ></i></a>
+<a id="${id}" href="javascript:void(0);" class="tblData"><i class= "fal fa-edit" ></i></a>
 <a id="${id}" href="javascript:void(0);" class="delete"><i class= "fal fa-trash-alt" ></i></a>
                                            
                                         </div>
@@ -1979,7 +1992,7 @@ debugger
                     type: "POST",
                     url: abp.appPath + 'App/Projects/SpaceTableView',
                     dataType: "html",
-                    data: { id: $("#Pid").val(), action: 1 },
+                    data: { id: $("#Pid").val(), action: 2 },
                     async: false,
                     success: function (data) {
                         debugger

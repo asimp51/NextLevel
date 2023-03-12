@@ -11,6 +11,12 @@ using Abp.Application.Services.Dto;
 using Abp.Extensions;
 using System.Text;
 using GRC.DocumentControl;
+using Abp.Runtime.Session;
+using System.IO;
+using GRC.MultiTenancy;
+using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Hosting;
+using Chilkat;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -19,11 +25,14 @@ namespace GRC.Web.Areas.App.Controllers
     {
         private readonly IProjectFilesAppService _projectFilesAppService;
         private readonly IDocumentManagementsAppService _documentManagementsAppService;
-
-        public ProjectFilesController(IDocumentManagementsAppService documentManagementsAppService,IProjectFilesAppService projectFilesAppService)
+        private readonly IHostEnvironment _env;
+        private readonly TenantManager _tenantManager;
+        public ProjectFilesController(TenantManager tenantManager,IHostEnvironment env,IDocumentManagementsAppService documentManagementsAppService,IProjectFilesAppService projectFilesAppService)
         {
             _projectFilesAppService = projectFilesAppService;
             _documentManagementsAppService = documentManagementsAppService;
+            _env = env;
+            _tenantManager = tenantManager;
         }
 
         public ActionResult Index()
@@ -68,6 +77,31 @@ namespace GRC.Web.Areas.App.Controllers
 
 				return PartialView("_CreateOrEditModal", viewModel);
 			}
+
+        public async Task<IActionResult> ViewFile(int id)
+        {
+            var getProjectFileForEditOutput = await _projectFilesAppService.GetProjectFileForEdit(new EntityDto { Id = (int)id });
+
+            byte[] bytes = getProjectFileForEditOutput.ProjectFile.Bytes;
+            string tenant = "Next Level";
+
+            if (AbpSession.TenantId != null)
+            {
+                tenant = _tenantManager.GetByIdAsync(AbpSession.GetTenantId()).Result.TenancyName;
+            }
+            var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant);
+            if (!Directory.Exists(dir))
+            {
+                Directory.CreateDirectory(dir);
+            }
+            string filePath = Path.Combine(dir, getProjectFileForEditOutput.ProjectFile.FileName);
+            using var stream = System.IO.File.Create(filePath);
+            stream.Write(bytes, 0, bytes.Length);
+            //Uri siteUri = new Uri("http://www.contoso.com/");
+
+            string url = "https://nextlevel.thinkprox.com/Clients/" + $"{tenant }/{getProjectFileForEditOutput.ProjectFile.FileName}";
+            return View(model: url);
+        }
 
         public async Task<IActionResult> DownloadFile(int id)
         {

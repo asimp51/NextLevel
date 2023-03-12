@@ -973,6 +973,7 @@
 
     <text name="RCADate">Date</text>
     <text name="OpenCommunicationPanel">Open Communication Panel</text>
+    <text name="CommunicationPanel">Communication Panel</text>
 
     <text name="FreeStyle">Free Style</text>
     <text name="Tool">AI Assistance</text>
@@ -1414,6 +1415,7 @@
     <text name="Longitude">Longitude</text>
     <text name="Coordinates">Coordinates</text>
     <text name="Common">Common</text>
+
     <text name="ApplicationComments">Application comments</text>
     <text name="GRC.Common.ApplicationComments">ApplicationComments</text>
     <text name="ModuleName">Module name</text>
