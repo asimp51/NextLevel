@@ -135,6 +135,9 @@
         connection.on('getAllChatMessage', function (message) {
             abp.event.trigger('app.chat.messageAllReceived', message);
         });
+         connection.on('getApprovalCount', function (message) {
+            abp.event.trigger('app.chat.updateApprovalcount', message);
+        });
 
         connection.on('getAllFriends', function (friends) {
             abp.event.trigger('abp.chat.friendListChanged', friends);

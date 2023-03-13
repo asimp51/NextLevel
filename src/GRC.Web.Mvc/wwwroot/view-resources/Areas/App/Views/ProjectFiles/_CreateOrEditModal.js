@@ -205,19 +205,19 @@
                 Approvers.push(val.Approvees);
             });
             projectFile.Approvers = Approvers
-            abp.ui.setBusy();
+           // abp.ui.setBusy();
 
-		//	 _modalManager.setBusy(true);
+			 _modalManager.setBusy(true);
 			 _projectFilesService.update(
 				projectFile
 			 ).done(function () {
                  abp.notify.info(app.localize('SavedSuccessfully'));
-                 $("#approval").text(app.localize('ViewApprovalWorkflow'))
+                 $(".approval").text(app.localize('ViewApprovalWorkflow'))
                  $("#start").hide()
                  $("#startAndcancel").show()
-                 abp.ui.clearBusy();
+                 abp.event.trigger('app.createOrEditDocumentManagementModalSaved');
+               _modalManager.close();
 
-          //     _modalManager.close();
 			 }).always(function () {
                _modalManager.setBusy(false);
 			});

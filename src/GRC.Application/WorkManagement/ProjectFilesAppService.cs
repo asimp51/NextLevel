@@ -24,6 +24,9 @@ using GRC.Notifications;
 using Abp.Notifications;
 using System.Net.Mail;
 using GRC.DocumentControl;
+using Abp.RealTime;
+using GRC.Chat;
+using Abp;
 
 namespace GRC.WorkManagement
 {
@@ -40,10 +43,14 @@ namespace GRC.WorkManagement
         private readonly UserManager _userManager;
         private readonly IRepository<User, long> _lookup_userRepository;
         private readonly IRepository<DocumentManagement> _documentManagementRepository;
+        private readonly IChatCommunicator _chatCommunicator;
+        private readonly IOnlineClientManager<ChatChannel> _onlineClientManager;
 
-        public ProjectFilesAppService(IRepository<DocumentManagement> documentManagementRepository,IRepository<User, long> lookup_userRepository,UserManager userManager,IAppNotifier appNotifier, IUserEmailer userEmailer, IEmailSender emailSender,IRepository<ProjectFileWorkflow> projectFileWorkflowRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<ProjectFile> projectFileRepository, IProjectFilesExcelExporter projectFilesExcelExporter, IRepository<Project, int> lookup_projectRepository)
+        public ProjectFilesAppService(IOnlineClientManager<ChatChannel> onlineClientManager,IChatCommunicator chatCommunicator,IRepository<DocumentManagement> documentManagementRepository,IRepository<User, long> lookup_userRepository,UserManager userManager,IAppNotifier appNotifier, IUserEmailer userEmailer, IEmailSender emailSender,IRepository<ProjectFileWorkflow> projectFileWorkflowRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<ProjectFile> projectFileRepository, IProjectFilesExcelExporter projectFilesExcelExporter, IRepository<Project, int> lookup_projectRepository)
         {
             _projectFileRepository = projectFileRepository;
+            _chatCommunicator = chatCommunicator;
+            _onlineClientManager = onlineClientManager;
             _projectFilesExcelExporter = projectFilesExcelExporter;
             _lookup_projectRepository = lookup_projectRepository;
             _storeProcedureRepository = storeProcedureRepository;
@@ -150,7 +157,7 @@ namespace GRC.WorkManagement
         {
 
             var filteredProjectFiles = _projectFileRepository.GetAll()
-                        .Include(c=>c.ProjectFileWorkflows)
+                        .Include(c=>c.ProjectFileWorkflows).ThenInclude(c => c.UserFk)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.ContentType.Contains(input.Filter) || e.FileExtension.Contains(input.Filter) || e.FileName.Contains(input.Filter))
 
                         .WhereIf(!string.IsNullOrWhiteSpace(input.FilePathFilter), e => e.ContentType == input.FilePathFilter)
@@ -166,7 +173,7 @@ namespace GRC.WorkManagement
 
             var projectFiles = from o in pagedAndFilteredProjectFiles
 
-                               join o1 in _lookup_projectRepository.GetAll() on o.RecordId equals o1.Id into j1
+                               join o1 in _lookup_projectRepository.GetAll() on o.ProjectId equals o1.Id into j1
                                from s1 in j1.DefaultIfEmpty()
 
                                join o7 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o7.Id into j7
@@ -181,7 +188,7 @@ namespace GRC.WorkManagement
                                    {
                                        Bytes = o.Bytes,
                                        FileExtension = o.FileExtension,
-                                       FileName = o.FileName,
+                                       FileName = o.DocumentName,
                                        Id = o.Id,
                                        CreationTime = o.CreationTime,
                                        CreatorUserId = o.CreatorUserId,
@@ -410,13 +417,32 @@ namespace GRC.WorkManagement
 
                             MailMessage mail = new MailMessage
                             {
-                                Subject = "File that need my approval",
+                                Subject = "File that need your approval",
                                 Body = "hello",//mailMessage.ToString(),
                                 IsBodyHtml = true,
                                 To = { user.EmailAddress },
                                 From = new MailAddress(usermain.EmailAddress)
                             };
                             await _emailSender.SendAsync(mail);
+                            var receiver = new UserIdentifier((int?)AbpSession.TenantId, itm);
+                            var sender = new UserIdentifier(AbpSession.TenantId, AbpSession.UserId.Value);
+
+                            var clients = _onlineClientManager.GetAllByUserId(receiver);
+                            if (clients.Any())
+                            {
+                                await _chatCommunicator.UpdateApproverCount(clients, new ApprovalDetails { Message= projectFile.FileName + " need your approval" ,UserId= itm });
+                            }
+                            else
+                            {
+                                await _chatCommunicator.UpdateApproverCount(
+                       _onlineClientManager.GetAllByUserId(sender),
+                       new ApprovalDetails { Message = projectFile.FileName + " need your approval", UserId = itm }
+                       );
+                                await _chatCommunicator.UpdateApproverCount(
+                      _onlineClientManager.GetAllByUserId(receiver),
+                      new ApprovalDetails { Message = projectFile.FileName + " need your approval", UserId = itm }
+                      );
+                            }
                         }
                     }
                 }
@@ -456,7 +482,27 @@ namespace GRC.WorkManagement
                                     From = new MailAddress(usermain.EmailAddress)
                                 };
                                 await _emailSender.SendAsync(mail);
+                                var receiver = new UserIdentifier((int?)AbpSession.TenantId, itm);
+                                var sender = new UserIdentifier(AbpSession.TenantId, AbpSession.UserId.Value);
+
+                                var clients = _onlineClientManager.GetAllByUserId(receiver);
+                                if (clients.Any())
+                                {
+                                    await _chatCommunicator.UpdateApproverCount(clients, new ApprovalDetails { Message = projectFile.FileName + " need your approval", UserId = itm });
+                                }
+                                else
+                                {
+                                    await _chatCommunicator.UpdateApproverCount(
+                           _onlineClientManager.GetAllByUserId(sender),
+new ApprovalDetails { Message = projectFile.FileName + " need your approval", UserId = itm }
+);
+                                    await _chatCommunicator.UpdateApproverCount(
+                          _onlineClientManager.GetAllByUserId(receiver),
+new ApprovalDetails { Message = projectFile.FileName + " need your approval", UserId = itm });
+                                }
                             }
+                            
+                        }
                             else
                             {
 
@@ -491,7 +537,7 @@ namespace GRC.WorkManagement
 
 
 
-                }
+                
             }
             return (int)input.Id;
         }

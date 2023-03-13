@@ -23,6 +23,10 @@ using Abp.Net.Mail;
 using GRC.Notifications;
 using System.Net.Mail;
 using Abp.Notifications;
+using Abp.RealTime;
+using GRC.Chat;
+using PayPalCheckoutSdk.Orders;
+using Abp;
 
 namespace GRC.WorkManagement
 {
@@ -36,8 +40,9 @@ namespace GRC.WorkManagement
 		private readonly IUserEmailer _userEmailer;
 		private readonly IAppNotifier _appNotifier;
 		private readonly UserManager _userManager;
-
-		public ProjectFileWorkflowsAppService(UserManager userManager, IAppNotifier appNotifier, IUserEmailer userEmailer, IEmailSender emailSender, IRepository<ProjectFileWorkflow> projectFileWorkflowRepository, IProjectFileWorkflowsExcelExporter projectFileWorkflowsExcelExporter , IRepository<User, long> lookup_userRepository, IRepository<ProjectFile, int> lookup_projectFileRepository) 
+        private readonly IChatCommunicator _chatCommunicator;
+        private readonly IOnlineClientManager<ChatChannel> _onlineClientManager;
+        public ProjectFileWorkflowsAppService(IOnlineClientManager<ChatChannel> onlineClientManager,IChatCommunicator chatCommunicator,UserManager userManager, IAppNotifier appNotifier, IUserEmailer userEmailer, IEmailSender emailSender, IRepository<ProjectFileWorkflow> projectFileWorkflowRepository, IProjectFileWorkflowsExcelExporter projectFileWorkflowsExcelExporter , IRepository<User, long> lookup_userRepository, IRepository<ProjectFile, int> lookup_projectFileRepository) 
 		  {
 			_projectFileWorkflowRepository = projectFileWorkflowRepository;
 			_projectFileWorkflowsExcelExporter = projectFileWorkflowsExcelExporter;
@@ -47,7 +52,10 @@ namespace GRC.WorkManagement
 			_userEmailer = userEmailer;
 			_appNotifier = appNotifier;
 			_userManager = userManager;
-		}
+			_chatCommunicator = chatCommunicator;
+			_onlineClientManager = onlineClientManager;
+
+        }
 
 		 public async Task<PagedResultDto<GetProjectFileWorkflowForViewDto>> GetAll(GetAllProjectFileWorkflowsInput input)
          {
@@ -210,7 +218,24 @@ namespace GRC.WorkManagement
 						From = new MailAddress(usermain.EmailAddress)
 					};
 					await _emailSender.SendAsync(mail);
-				}
+                    var receiver = new UserIdentifier((int?)AbpSession.TenantId, userdata.UserId.Value);
+                    var sender = new UserIdentifier(AbpSession.TenantId, AbpSession.UserId.Value);
+
+                    var clients = _onlineClientManager.GetAllByUserId(receiver);
+                    if (clients.Any())
+                    {
+                        await _chatCommunicator.UpdateApproverCount(clients, new ApprovalDetails { Message = projectFile.FileName + " need your approval", UserId = userdata.UserId.Value });
+                    }
+                    else
+                    {
+                        await _chatCommunicator.UpdateApproverCount(
+               _onlineClientManager.GetAllByUserId(sender),
+new ApprovalDetails { Message = projectFile.FileName + " need your approval", UserId = userdata.UserId.Value });
+                        await _chatCommunicator.UpdateApproverCount(
+              _onlineClientManager.GetAllByUserId(receiver),
+new ApprovalDetails { Message = projectFile.FileName + " need your approval", UserId = userdata.UserId.Value });
+                    }
+                }
                 if (projectFile.FlowType == 2 && projectFile.ProjectFileWorkflows.All(c => c.Status != null) && projectFile.ProjectFileWorkflows.All(c => c.Status == 1))
                 {
                     projectFile.ResolutionStatus = 2;

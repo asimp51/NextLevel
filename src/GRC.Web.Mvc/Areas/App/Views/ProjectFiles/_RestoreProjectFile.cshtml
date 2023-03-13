@@ -9,6 +9,7 @@
 <input type="hidden" name="id" value="@Model.ProjectFile.Id" />
 <input type="hidden" name="statement" value="@Model.ProjectFile.Statement" />
 <input type="hidden" name="bytes" value="@Model.ProjectFile.Bytes" />
+                <input type="hidden" name="creatorUserId" value="@Model.ProjectFile.CreatorUserId" />
 
 <input type="hidden" name="scope" value="@Model.ProjectFile.Scope" />
 <input type="hidden" name="purpose" value="@Model.ProjectFile.Purpose" />
@@ -95,20 +96,22 @@
                         <div class="col-6 col-lg-3 mt-2">
                             @Model.ProjectFile.Id
                         </div>
-                        <label class="col-form-label col-6 col-lg-2 form-label ">@L("CreationTime") :</label>
+                         <label class="col-form-label col-6 col-lg-2 form-label ">@L("DocumentNo") :</label>
+                        <div class="col-6 col-lg-3 mt-2">
+                            @Model.ProjectFile.DocumentNo
+                        </div>
+                      
+                    </div>
+                    <div class="form-group row">
+                          <label class="col-form-label col-6 col-lg-3 form-label ">@L("CreationTime") :</label>
                         <div class="col-6 col-lg-3 mt-2">
                             @Model.ProjectFile.CreationTime
                         </div>
-                    </div>
-                    <div class="form-group row">
                         <label class="col-form-label col-6 col-lg-2 form-label ">@L("EffectiveDate") :</label>
                         <div class="col-6 col-lg-3 mt-2">
                             @Model.ProjectFile.DueDate
                         </div>
-                        <label class="col-form-label col-6 col-lg-2 form-label ">@L("DocumentNo") :</label>
-                        <div class="col-6 col-lg-3 mt-2">
-                            @Model.ProjectFile.DocumentNo
-                        </div>
+                       
                     </div>
 
                 </div>

@@ -5,6 +5,7 @@ using Abp.RealTime;
 using GRC.Common;
 using GRC.Common.Dtos;
 using GRC.Friendships;
+using GRC.WorkManagement.Dtos;
 
 namespace GRC.Chat
 {
@@ -16,6 +17,11 @@ namespace GRC.Chat
         }
 
         public async Task SendMessageToAll(IReadOnlyList<IOnlineClient> clients, GetApplicationCommentsForViewDto message)
+        {
+            await Task.CompletedTask;
+        }
+
+        public async Task UpdateApproverCount(IReadOnlyList<IOnlineClient> clients, ApprovalDetails message)
         {
             await Task.CompletedTask;
         }

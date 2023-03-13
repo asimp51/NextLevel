@@ -220,54 +220,23 @@
 
                                         </div>
                                     </div>
-                                    <!--<div class="form-row">
-        <div class="col-md-6 mb-3">
-            <label class="form-label" for="ManagementReview_Department">@L("DueDate")<span class="text-danger">*</span></label>
-            <div class="input-group">
-                <div class="input-group-prepend">
-                    <span class="input-group-text fs-xl">
-                        <i class="fal fa-calendar"></i>
-                    </span>
-                </div>
-                <input class="form-control m-input date-picker" id="AgendaTask_TargetDate" type="text" name="dueDate" value="@(Model.Todolist.DueDate != null ? Model.Todolist.DueDate.Value.ToString("dd'/'MM'/'yyyy") : "")" />
+                                
+                                    <input type="hidden" id="status" name="status" value="@Model.Todolist.Status" />
+                                    <input type="hidden" Id="oldStatus" value="@Model.Todolist.Status" />
 
-            </div>-->
-                                    @*, @required = "required",@disabled = @Model.IsEditMode ? "disabled" : ""*@
-                                    <!--<div class="invalid-feedback">
-                    Please provide a Department.
-                </div>
-            </div>
-            <div class="col-md-6 mb-3">
-                <label class="form-label" for="ManagementReview_StartTime">@L("AssignedTo")</label>
-                                                @Html.DropDownList("assignedTo", new SelectList(Model.TodolistUserList, "Id", "FullName", (Model.IsEditMode ? Model.Todolist.AssignedTo.ToString() : ""), "Department"), @L("SelectAUser"), new { @class = "form-control select2-employee" })
-            </div>
-
-        </div>
-
-        <div class="form-row">
-            <div class="col-md-6 mb-3">
-                <label class="form-label" for="ManagementReview_StartTime">@L("TaskStatus")</label>
-                @Html.DropDownList("status", new SelectList(Model.TaskStatus, "Value", "Text", (Model.IsEditMode ? Model.Todolist.Status.ToString() : "")), new { @class = "form-control status-input", @required = "required" })
-
-
-
-            </div>
-            <div class="col-md-6 mb-3">
-                <label class="form-label" for="ManagementReview_MeetingLocation">@L("TaskPriority")</label>
-                @Html.DropDownList("priority", new SelectList(Model.TaskPriority, "Value", "Text", (Model.IsEditMode ? Model.Todolist.Priority.ToString() : "")), new { @class = "form-control priority-input", @required = "required" })
-
-
-            </div>
-
-        </div>-->
-                                    <input type="hidden" name="status" value="4" />
                                     <input type="hidden" name="assignedTo" value="@Model.Todolist.AssignedTo" />
-
+                                    <div class="form-row">
+                                        <div class="col-md-6 mb-3">
+                                            <a asp-action="ViewFile" asp-route-id="@Model.Todolist.MasterRecordId" target="_blank">
+                                                <img height="50px" src="~/Images/view.gif" alt="">
+                                            </a>
+                                        </div>
+                                    </div>
                                     <div class="row mb-3">
                                         <div class="col-md-12 mb-3">
                                             <div class="custom-control custom-checkbox">
 
-                                                <input type="checkbox" class="custom-control-input" id="isCompleted" name="isCompleted" value="true">
+                                                <input type="checkbox" class="custom-control-input" id="isCompleted" name="isCompleted" value="true" @Html.Raw(Model.Todolist.Status == 4 ? "checked=\"checked\"" : "")>
                                                 <label class="custom-control-label" for="isCompleted">@L("Consent")</label>
                                             </div>
                                         </div>

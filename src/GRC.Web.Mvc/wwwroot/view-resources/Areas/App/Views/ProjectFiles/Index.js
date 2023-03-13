@@ -18,13 +18,13 @@
             'delete': abp.auth.hasPermission('Pages.ProjectFiles.Delete')
         };
 
-        var _createOrEditModal = new app.ModalManager({
+         var _createOrEditModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/ProjectFiles/CreateOrEditModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ProjectFiles/_CreateOrEditModal.js',
             modalClass: 'CreateOrEditProjectFileModal'
-        });
+        });       
 
-        var _viewProjectFileModal = new app.ModalManager({
+		 var _viewProjectFileModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/ProjectFiles/ViewprojectFileModal',
             modalClass: 'ViewProjectFileModal'
         });
@@ -34,13 +34,13 @@
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ProjectFiles/_CreateOrEditModal.js',
             modalClass: 'ProjectFileApprovalModal'
         });
-
+		
 
         var getDateFilter = function (element) {
             if (element.data("DateTimePicker").date() == null) {
                 return null;
             }
-            return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
+            return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z"); 
         }
 
         var dataTable = _$myApprovalTable.DataTable({
@@ -52,14 +52,14 @@
                 ajaxFunction: _projectFilesService.myApproval,
                 inputFilter: function () {
                     return {
-                        filter: $('#ProjectFilesTableFilter').val(),
-                        minBytesFilter: $('#MinBytesFilterId').val(),
-                        maxBytesFilter: $('#MaxBytesFilterId').val(),
-                        filePathFilter: $('#FilePathFilterId').val(),
-                        fileExtensionFilter: $('#FileExtensionFilterId').val(),
-                        fileNameFilter: $('#FileNameFilterId').val(),
-                        fileSizeFilter: $('#FileSizeFilterId').val(),
-                        projectNameFilter: $('#ProjectNameFilterId').val()
+					filter: $('#ProjectFilesTableFilter').val(),
+					minBytesFilter: $('#MinBytesFilterId').val(),
+					maxBytesFilter: $('#MaxBytesFilterId').val(),
+					filePathFilter: $('#FilePathFilterId').val(),
+					fileExtensionFilter: $('#FileExtensionFilterId').val(),
+					fileNameFilter: $('#FileNameFilterId').val(),
+					fileSizeFilter: $('#FileSizeFilterId').val(),
+					projectNameFilter: $('#ProjectNameFilterId').val()
                     };
                 }
             },
@@ -81,16 +81,16 @@
                                     _ProjectFileApprovalModal.open({ id: data.record.projectFile.id });
                                 }
                             },
-                            {}]
-                        //{
-                        //                      text: app.localize('Edit'),
-                        //                      visible: function () {
-                        //                          return _permissions.edit;
-                        //                      },
-                        //                      action: function (data) {
-                        //                      _createOrEditModal.open({ id: data.record.projectFile.id });                                
-                        //                      }
-                        //                  }, 
+{}                        ]
+                            //{
+                            //                      text: app.localize('Edit'),
+                            //                      visible: function () {
+                            //                          return _permissions.edit;
+                            //                      },
+                            //                      action: function (data) {
+                            //                      _createOrEditModal.open({ id: data.record.projectFile.id });                                
+                            //                      }
+                            //                  }, 
                         //    {
                         //                          text: app.localize(''),
                         //                          visible: function () {
@@ -119,6 +119,8 @@
                 {
                     targets: 2,
                     data: "fullName",
+                    name: "creatorUserId",
+
                     render: function (userName3, type, row, meta) {
                         var $container = $("<span/>");
                         var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.projectFile.creatorUserId;
@@ -232,7 +234,7 @@
             //  Form.append('Id', $("id").val());
             var file = $('#fileinput')[0].files;
 
-            debugger
+                debugger
             Form.append("MyFile", file[0]);
             Form.append("status", 1);
 
@@ -250,16 +252,16 @@
                     dataTable1.ajax.reload();
                     chat.user.loadApproverMessages();
                     $("#formDiv").hide()
-
+                   
                     abp.event.trigger('app.decisionResultVC');
                     abp.event.trigger('app.resolutionResultVC');
                     abp.event.trigger('app.workflowVC');
 
                 }
             });
-
+           
         });
-        $(document).on("click", '#btnReject', function () {
+        $(document).on("click", '#btnReject',function () {
             let Form = new FormData($('form[name=ProjectFileWorkflowInformationsForm]')[0]);
             //  Form.append('Id', $("id").val());
             var file = $('#fileinput')[0].files;
@@ -288,18 +290,18 @@
                 }
             });
         });
-        $('#ExportToExcelButton').click(function () {
+		$('#ExportToExcelButton').click(function () {
             _projectFilesService
                 .getProjectFilesToExcel({
-                    filter: $('#ProjectFilesTableFilter').val(),
-                    minBytesFilter: $('#MinBytesFilterId').val(),
-                    maxBytesFilter: $('#MaxBytesFilterId').val(),
-                    filePathFilter: $('#FilePathFilterId').val(),
-                    fileExtensionFilter: $('#FileExtensionFilterId').val(),
-                    fileNameFilter: $('#FileNameFilterId').val(),
-                    fileSizeFilter: $('#FileSizeFilterId').val(),
-                    projectNameFilter: $('#ProjectNameFilterId').val()
-                })
+				filter : $('#ProjectFilesTableFilter').val(),
+					minBytesFilter: $('#MinBytesFilterId').val(),
+					maxBytesFilter: $('#MaxBytesFilterId').val(),
+					filePathFilter: $('#FilePathFilterId').val(),
+					fileExtensionFilter: $('#FileExtensionFilterId').val(),
+					fileNameFilter: $('#FileNameFilterId').val(),
+					fileSizeFilter: $('#FileSizeFilterId').val(),
+					projectNameFilter: $('#ProjectNameFilterId').val()
+				})
                 .done(function (result) {
                     app.downloadTempFile(result);
                 });
@@ -409,7 +411,7 @@
                         if (typeof Type[data] === 'undefined') {
                             return '<span class="label kt-badge kt-badge--warning kt-badge--inline">Pending</span>';
                         }
-                        return '<span class="' + Type[data].class + '">' + Type[data].title + '</span>';
+                        return '<span class="' + Type[data].class+'">' + Type[data].title + '</span>';
 
 
                     }
@@ -432,12 +434,13 @@
                     data: "lastModificationTime",
                     render: function (lastModificationTime) {
                         return moment(lastModificationTime).format('L LT');
-                    }
-                },
-
+                    }                },
+               
                 {
                     targets: 5,
                     data: "fullName",
+                    name: "creatorUserId",
+
                     render: function (userName3, type, row, meta) {
                         var $container = $("<span/>");
                         var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.projectFile.creatorUserId;

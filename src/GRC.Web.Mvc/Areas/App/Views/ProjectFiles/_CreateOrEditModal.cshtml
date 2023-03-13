@@ -34,6 +34,7 @@
             <input type="hidden" name="currentFile" value="@Model.ProjectFile.CurrentFile" />
             <input type="hidden" name="activeFile" value="@Model.ProjectFile.ActiveFile" />
 
+                <input type="hidden" name="creatorUserId" value="@Model.ProjectFile.CreatorUserId" />
 
             <input type="hidden" name="documentNo" value="@Model.ProjectFile.DocumentNo" />
             <input type="hidden" name="documentName" value="@Model.ProjectFile.DocumentName" />
@@ -314,7 +315,7 @@
     </div>
 </div>
 
-@if ((Model.ProjectFile.ResolutionStatus == 1 || Model.ProjectFile.ResolutionStatus == null) && Model.ProjectFile.IsApproval == false)
+@if ((Model.ProjectFile.ResolutionStatus == 1 || Model.ProjectFile.ResolutionStatus == null) && Model.ProjectFile.IsApproval == false && Model.ProjectFile.CreatorUserId==AbpSession.UserId)
 {
     <div id="start">
         @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithStart.cshtml")
@@ -323,7 +324,7 @@
         @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithStartAndCancel.cshtml")
     </div>
 }
-else if (Model.ProjectFile.ResolutionStatus == 1 && Model.ProjectFile.IsApproval == true && Model.ProjectFile.IsApproved !=true)
+else if (Model.ProjectFile.ResolutionStatus == 1 && Model.ProjectFile.IsApproval == true && Model.ProjectFile.IsApproved != true && Model.ProjectFile.CreatorUserId == AbpSession.UserId)
 {
     @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithStartAndCancel.cshtml")
 
@@ -332,7 +333,7 @@ else if(Model.ProjectFile.IsApproved == true)
             {
 
             }
-else
+else if (Model.ProjectFile.CreatorUserId == AbpSession.UserId)
 {
     <div id="startAndcancel">
         @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithStartAndCancel.cshtml")

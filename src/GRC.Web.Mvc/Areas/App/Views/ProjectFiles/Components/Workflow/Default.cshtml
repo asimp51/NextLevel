@@ -17,6 +17,9 @@
                     <div class="resolution-status-small"><span class="status-ball yellow" title="Pending"></span></div>
                     <div class="resolution-invitee">
                         <div class="resolution-invitee-name">
+                            <a href="#" class="btn-m-s selectedUser" title="@itm.UserFk.FullName">
+                                <img src="/Profile/GetProfilePictureByUser?userId=@itm.UserFk.Id" title="@itm.UserFk.FullName" class="profile-image-sm rounded-circle" alt="@itm.UserFk.FullName">
+                            </a>
                             @itm.UserFk.EmailAddress     (@itm.UserFk.FullName)
                         </div>
                     </div>
@@ -26,6 +29,9 @@
                     <div class="resolution-status-small"><span class="status-ball yellow-border" title="Pending"></span></div>
                     <div class="resolution-invitee">
                         <div class="resolution-invitee-name">
+                            <a href="#" class="btn-m-s selectedUser" title="@itm.UserFk.FullName">
+                                <img src="/Profile/GetProfilePictureByUser?userId=@itm.UserFk.Id" title="@itm.UserFk.FullName" class="profile-image-sm rounded-circle" alt="@itm.UserFk.FullName">
+                            </a>
                             @itm.UserFk.EmailAddress     (@itm.UserFk.FullName)
                         </div>
                     </div>
@@ -35,6 +41,9 @@
                     <div class="resolution-status-small"><span class="status-ball green" title="Approved"></span></div>
                     <div class="resolution-invitee">
                         <div class="resolution-invitee-name">
+                            <a href="#" class="btn-m-s selectedUser" title="@itm.UserFk.FullName">
+                                <img src="/Profile/GetProfilePictureByUser?userId=@itm.UserFk.Id" title="@itm.UserFk.FullName" class="profile-image-sm rounded-circle" alt="@itm.UserFk.FullName">
+                            </a>
                             @itm.UserFk.EmailAddress     (@itm.UserFk.FullName)
                         </div>
                         @if (itm.LastModificationTime != null)
@@ -69,6 +78,9 @@
                     <div class="resolution-status-small"><span class="status-ball red" title="Rejected"></span></div>
                     <div class="resolution-invitee">
                         <div class="resolution-invitee-name">
+                            <a href="#" class="btn-m-s selectedUser" title="@itm.UserFk.FullName">
+                                <img src="/Profile/GetProfilePictureByUser?userId=@itm.UserFk.Id" title="@itm.UserFk.FullName" class="profile-image-sm rounded-circle" alt="@itm.UserFk.FullName">
+                            </a>
                             @itm.UserFk.EmailAddress     (@itm.UserFk.FullName)
                         </div>
                         @if (itm.LastModificationTime != null)
@@ -115,8 +127,8 @@
             <input type="hidden" name="flow" value="@Model.ProjectFile.FlowType" />
 
             <div class="form-group">
-                <label class="form-label" for="ProjectFileWorkflow_Comment">@L("Comment")</label>
-                <textarea class="form-control" id="ProjectFileWorkflow_Comment" value="" type="text" name="comment"></textarea>
+                <label class="form-label" for="ProjectFileWorkflow_Comment">@L("Comment") *</label>
+                <textarea class="form-control" id="ProjectFileWorkflow_Comment" value="" required type="text" name="comment"></textarea>
             </div>
 
             @*<div class="form-group mb-0">

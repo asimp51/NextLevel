@@ -125,7 +125,7 @@ namespace GRC.DocumentControl
                                       join o7 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o7.Id into j7
                                       from s7 in j7.DefaultIfEmpty()
 
-                                      join o8 in _lookup_projectRepository.GetAll() on o.RecordId equals o8.Id into j8
+                                      join o8 in _lookup_projectRepository.GetAll() on o.ProjectId equals o8.Id into j8
                                       from s8 in j8.DefaultIfEmpty()
 
                                       
@@ -217,7 +217,7 @@ namespace GRC.DocumentControl
                                       join o7 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o7.Id into j7
                                       from s7 in j7.DefaultIfEmpty()
 
-                                      join o8 in _lookup_projectRepository.GetAll() on o.RecordId equals o8.Id into j8
+                                      join o8 in _lookup_projectRepository.GetAll() on o.ProjectId equals o8.Id into j8
                                       from s8 in j8.DefaultIfEmpty()
 
 
@@ -229,6 +229,9 @@ namespace GRC.DocumentControl
                                       let Reviewers = (from pfw in _projectFileWorkflowRepository.GetAll()
                                                        where o.Id == pfw.ProjectFileId
                                                        select pfw.UserId).ToList()
+                                      let Circles = (from td in _todolistRepository.GetAll()
+                                                       where o.Id == td.MasterRecordId && td.ModuleId==6
+                                                       select td.AssignedTo).ToList()
 
                                       select new GetDocumentManagementForViewDto()
                                       {
@@ -256,6 +259,7 @@ namespace GRC.DocumentControl
                                           UserName3 = s7 == null || s7.FullName == null ? "" : s7.FullName.ToString(),
                                           DocumentReviewersName = string.Join(",", Reviewers),
                                           ReviewerIds = Reviewers,
+                                          DocumentCirclesName = string.Join(",", Circles) ,
                                           Reviewers = ObjectMapper.Map<List<UserListDto>>(Reviewer),
 
                                       };
@@ -721,7 +725,8 @@ namespace GRC.DocumentControl
                     {
                         Id = u.Id,
                         DisplayName = u.FullName,
-                        Status=sub.Status
+                        Status=sub.Status,
+                        Date=sub.CreationTime
                     }).ToList();
         }
         public async Task<List<dynamic>> UserListWithDepartment()

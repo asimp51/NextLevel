@@ -408,7 +408,7 @@
             chunking: true,
             retryChunks: true,
             parallelChunkUploads: true,
-            //   acceptedFiles: ".png,.jpg,.gif,.bmp,.jpeg,.pdf",// use this to restrict file type
+            acceptedFiles: ".png,.jpg,.gif,.bmp,.jpeg,.pdf, .docx, .xlsx,pptx",// use this to restrict file type
 
             //headers: {
             //    "X-XSRF-TOKEN": abp.security.antiForgery.getToken()
@@ -766,7 +766,7 @@
         var typed4;
 
         $('input[name="documentTemplateType1"]').change(function () {
-
+           
             if ($(this).val() == '1') {
                 $("#instruct").val($(this).val())
                 $("#freeStyle").show();
@@ -774,31 +774,31 @@
                     typed1.destroy()
                 if (typed2)
                     typed2.destroy()
-
-                typed1 = new Typed('#InstructionQ', {
+               
+                 typed1 = new Typed('#InstructionQ', {
                     strings: ['<h6>What Safety Instructions are you looking for?</h6>'],
-                    typeSpeed: 40,
-                    cursorChar: " ",
+                     typeSpeed: 40,
+                     cursorChar:" ",
                     contentType: 'html',
 
-                    //   backSpeed: 0,
+                 //   backSpeed: 0,
                     smartBackspace: true, // this is a default
-                    //   loop: true
+                 //   loop: true
                 });
-
-                typed2 = new Typed('#InstructionA', {
+               
+                 typed2 = new Typed('#InstructionA', {
                     strings: ['Type your answer here......'],
                     typeSpeed: 40,
                     startDelay: 400,
 
-                    //  backSpeed: 0,
+                  //  backSpeed: 0,
                     attr: 'placeholder',
-                    //  bindInputFocusEvents: true,
+                  //  bindInputFocusEvents: true,
                 });
 
 
             }
-            else if ($(this).val() == '5') {
+           else if ($(this).val() == '5') {
                 $("#instruct").val($(this).val())
                 $("#freeStyle").show();
                 if (typed1)
@@ -848,8 +848,8 @@
                     smartBackspace: true, // this is a default
                     //   loop: true
                 });
-
-                typed2 = new Typed('#InstructionA', {
+               
+                 typed2 = new Typed('#InstructionA', {
                     strings: ['Type your answer here......'],
                     typeSpeed: 40,
                     startDelay: 400,
@@ -857,7 +857,7 @@
                     //  backSpeed: 0,
                     attr: 'placeholder',
                     //  bindInputFocusEvents: true,
-                });
+                 });
             }
         });
 
@@ -866,23 +866,23 @@
             abp.ui.setBusy();
             debugger
             e.stopImmediatePropagation();
-            $.ajax({
-                method: 'POST',
-                url: abp.appPath + "App/DocumentManagements/GetSuggestions",
-                datatype: 'json',
-                async: true,
-                data: { id: $("#instruct").val(), Activityname: $("#InstructionA").val() },
-                success: function (response) {
+                $.ajax({
+                    method: 'POST',
+                    url: abp.appPath + "App/DocumentManagements/GetSuggestions",
+                    datatype: 'json',
+                    async: true,
+                    data: { id: $("#instruct").val(), Activityname: $("#InstructionA").val() },
+                    success: function (response) {
+                        abp.ui.clearBusy();
+
+                        $("#InstructionR").val("")
+                        $("#InstructionR").val(response.result)
+
+                    }
+                }).always(function () {
                     abp.ui.clearBusy();
-
-                    $("#InstructionR").val("")
-                    $("#InstructionR").val(response.result)
-
-                }
-            }).always(function () {
-                abp.ui.clearBusy();
-            });
-
+                });
+            
         });
 
 
@@ -1014,7 +1014,7 @@
                 //    })
                 //})
 
-                //  $('.RelatedR').html(htm);
+              //  $('.RelatedR').html(htm);
 
                 Form.append('ProcessList', $("#documentProcessList").val());
 
@@ -1032,7 +1032,7 @@
 
             Form.append("DepartmentName", $("#organizationUnitId option:selected").html());
 
-
+          
             $.ajax({
                 method: 'POST',
                 url: abp.appPath + "App/DocumentManagements/AddFile",
@@ -1293,7 +1293,7 @@
 
             debugger;
             _applicationCommentsesService.createOrEdit({
-
+              
                 comment: CKEDITOR.instances.comment.getData(),
                 masterRecordId: $("#id").val(),
                 moduleId: 6,
@@ -1469,9 +1469,10 @@
             //for selected trigger
             var ids = [];
             ids.push($(this).val());
-            if ($("#approver").val() != "") {
+            if ($("#approver").val() != "")
+            {
                 ids.push($("#approver").val())
-            }
+                    }
             $('#ViewAndChangeRights').val(ids).trigger('change');
             $('#ViewRights').val(ids).trigger('change');
         });
@@ -1487,6 +1488,6 @@
 
         });
 
-
+        
     });
 })(jQuery);

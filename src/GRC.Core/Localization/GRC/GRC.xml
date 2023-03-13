@@ -147,7 +147,10 @@
 
     <text name="GRC.RiskManagement.RiskMatrix">RiskMatrix</text>
     <text name="IsDefault">Default</text>
+    <text name="CancelWorkflow">Cancel Workflow</text>
+
     <text name="Sendforcommunication">Send for communication</text>
+    <text name="Sendforimplementation">Send for implementation</text>
 
     <text name="RiskMatrixesHeaderInfo">Risk matrixes header info</text>
     <text name="CreateNewRiskMatrix">Create new risk matrix</text>
@@ -4303,7 +4306,8 @@
     <text name="BreakdownRecord">Breakdown Record</text>
     <text name="ExternalProperty">External Property</text>
     <text name="KPI">KPI</text>
-     <text name="ChangeManagement">Change Management</text>
+    <text name="ThisDocumenthasalreadybeencommunicatedto">This Document has already been communicated to:</text>
+    <text name="ChangeManagement">Change Management</text>
     <text name="Quality">Quality</text>
     <text name="IncomingInpectionQualityPlan">Incoming Inpection Quality Plan</text>
     <text name="InProcessQualityPlan">In Process Quality Plan</text>
@@ -4387,11 +4391,7 @@
     <text name="ResourceType">Resource Type</text>
     <text name="AssetType">Asset Type</text>
     <text name="ManagementSystemType">Management System Type</text>
-    <text name="HolidayList">Holiday List</text>
-    <text name="OffDays">Off Days</text>
-    <text name="Country">Country</text>
-    <text name="IssueType">Issue Type</text>
-    <text name="IssueArea">Issue Area</text>
+
     <text name="RiskCategory">Risk Category</text>
     <text name="RiskandOpportunityType">Risk and Opportunity Type</text>
     <text name="CompetenceType">Competence Type</text>
@@ -4399,7 +4399,6 @@
     <text name="ChangeType">Change Type</text>
     <text name="RawMaterialCategory">Raw Material Category</text>
     <text name="BreakdownCategory">Breakdown Category</text>
-    <text name="DocumentCategory">Document Category</text>
     <text name="NonConformanceCostType">Non Conformance Cost Type</text>
     <text name="NonConformanceType">Non Conformance Type</text>
     <text name="NonConformanceCriticality">Non Conformance Criticality</text>
@@ -4439,7 +4438,12 @@
     <text name="Approve">Approve</text>
     <text name="Reject">Reject</text>
     <text name="TrainingCircle">Training Circle</text>
-
+    <text name="DocumentCategory">Document Category</text>
+    <text name="HolidayList">Holiday List</text>
+    <text name="OffDays">Off Days</text>
+    <text name="Country">Country</text>
+    <text name="IssueType">Issue Type</text>
+    <text name="IssueArea">Issue Area</text>
     <text name="SelectAStaffSelectioMethod">Select Method</text>
 
     <text name="SelectAInternalAuditSchedule">Select an Audit</text>

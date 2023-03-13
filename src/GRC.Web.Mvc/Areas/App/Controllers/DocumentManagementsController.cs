@@ -664,8 +664,8 @@ namespace GRC.Web.Areas.App.Controllers
 
             //}
             ViewBag.Id = id;
-            ViewBag.Title = title +" document is ready";
-            ViewBag.Description = description;
+            ViewBag.Title = "Document Training - ("+ title +")";
+            ViewBag.Description = title+ " is ready for your review.Click on the button to view the document and acknowledge by clicking the checkbox";
             if (ViewBag.val == null)
             {
                 ViewBag.Users = new MultiSelectList(ViewBag.UserList, "Id", "DisplayName");

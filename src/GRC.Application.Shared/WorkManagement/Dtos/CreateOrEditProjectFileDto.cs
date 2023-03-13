@@ -6,7 +6,7 @@ using System.Collections.Generic;
 
 namespace GRC.WorkManagement.Dtos
 {
-    public class CreateProjectFileDto : EntityDto<int?>
+    public class CreateProjectFileDto : AuditedEntityDto<int?>
     {
 
 		public virtual string DocumentCode { get; set; }
@@ -87,7 +87,7 @@ namespace GRC.WorkManagement.Dtos
 
 	}
 
-	public class EditProjectFileDto : EntityDto<int?>
+	public class EditProjectFileDto : AuditedEntityDto<int?>
 	{
 
 		public long[] Approvers { get; set; }
@@ -162,5 +162,19 @@ namespace GRC.WorkManagement.Dtos
 		
 
 	}
+
+    public class ApprovalDetails : EntityDto<int?>
+    {
+
+
+
+
+        public string Message { get; set; }
+
+        public long? UserId { get; set; }
+
+
+
+    }
 
 }

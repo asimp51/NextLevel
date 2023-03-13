@@ -675,6 +675,36 @@ var chat = {
           //  chat.scrollToBottomAll();
 
         });
+
+        abp.event.on('app.chat.updateApprovalcount', function (message) {
+               debugger;
+               if(message.userId==abp.session.userId){
+            abp.notify.info(abp.utils.truncateString(message.message, 100)),
+                null,
+                {
+                    onclick: function () {
+                        //if (!$('body').hasClass('kt-quick-panel--on')) {
+                        //    $('body').addClass('kt-quick-panel--on');
+                        //    chat.isOpen = true;
+                        //    chat.changeChatPanelIsOpenOnLocalStorage();
+                        //}
+
+                        //chat.showMessagesPanel();
+
+                        //chat.selectFriend(user.friendUserId, user.friendTenantId);
+                        //chat.changeChatPanelPinned(true);
+                    }
+                };
+        
+            _projectFileWorkflowsService.getMyPendingApproval().done(function (result) {
+                debugger
+                if($("#MyApprovalMenu").next().length==1)
+                $("span[id=MyApprovalMenu]").next().html('');
+                $("span[id=MyApprovalMenu]").after('<span id="AppCount" class="dl-ref bg-primary-500 hidden-nav-function-minify hidden-nav-function-top">'+result+'</span>');
+
+            });
+            }
+        });
         //abp.event.on('app.chat.friendshipRequestReceived', function (data, isOwnRequest) {
         //    if (!isOwnRequest) {
         //        abp.notify.info(abp.utils.formatString(app.localize('UserSendYouAFriendshipRequest'), data.friendUserName));
@@ -895,8 +925,7 @@ var chat = {
         },
 
         loadApproverMessages: function () {
-
-           
+                       
             _projectFileWorkflowsService.getMyPendingApproval().done(function (result) {
                 $("span[id=MyApprovalMenu]").after('<span class="dl-ref bg-primary-500 hidden-nav-function-minify hidden-nav-function-top">'+result+'</span>');
 

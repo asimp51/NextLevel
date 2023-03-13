@@ -19,6 +19,7 @@
             <input type="hidden" name="statement" value="@Model.ProjectFile.Statement" />
             <input type="hidden" name="bytes" value="@Model.ProjectFile.Bytes" />
                             <input type="hidden" name="resolutionStatus" value="@Model.ProjectFile.ResolutionStatus" />
+                                        <input type="hidden" name="creatorUserId" value="@Model.ProjectFile.CreatorUserId" />
 
             <input type="hidden" name="scope" value="@Model.ProjectFile.Scope" />
             <input type="hidden" name="purpose" value="@Model.ProjectFile.Purpose" />
@@ -105,20 +106,22 @@
                                     <div class="col-6 col-lg-3 mt-2">
                                         @Model.ProjectFile.Id
                                     </div>
-                                    <label class="col-form-label col-6 col-lg-2 form-label ">@L("CreationTime") :</label>
+                                      <label class="col-form-label col-6 col-lg-2 form-label ">@L("DocumentNo") :</label>
+                                    <div class="col-6 col-lg-3 mt-2">
+                                        @Model.ProjectFile.DocumentNo
+                                    </div>
+                                  
+                                </div>
+                                <div class="form-group row">
+                                      <label class="col-form-label col-6 col-lg-3 form-label ">@L("CreationTime") :</label>
                                     <div class="col-6 col-lg-3 mt-2">
                                         @Model.ProjectFile.CreationTime
                                     </div>
-                                </div>
-                                <div class="form-group row">
                                     <label class="col-form-label col-6 col-lg-2 form-label ">@L("EffectiveDate") :</label>
                                     <div class="col-6 col-lg-3 mt-2">
                                         @Model.ProjectFile.DueDate
                                     </div>
-                                    <label class="col-form-label col-6 col-lg-2 form-label ">@L("DocumentNo") :</label>
-                                    <div class="col-6 col-lg-3 mt-2">
-                                        @Model.ProjectFile.DocumentNo
-                                    </div>
+                                  
                                 </div>
 
                             </div>
@@ -257,12 +260,12 @@
                             @(!Model.ProjectFile.IsApproval ? L("StartApprovalWorkflow") : L("ViewApprovalWorkflow"))
                         </button>
                         <hr />
-                        @*<button type="button" id="@Model.ProjectFile.Id" class="btn btn-default btn-sm btn-block waves-effect waves-themed view">
+                        <a   asp-action="ViewFile" asp-route-id="@Model.ProjectFile.Id" target="_blank" class="btn btn-default btn-sm btn-block waves-effect waves-themed ">
                         @L("View")
-                    </button>
-                    <button type="button" id="@Model.ProjectFile.Id" class="btn btn-default btn-sm btn-block waves-effect waves-themed edit">
-                        @L("Edit")
-                    </button>*@
+                    </a>
+                    <a  asp-action="DownloadFile" asp-route-id="@Model.ProjectFile.Id" target="_blank" class="btn btn-default btn-sm btn-block waves-effect waves-themed ">
+                        @L("Download")
+                    </a>
 
                     </div>
                 </div>
@@ -316,21 +319,22 @@
                                     <div class="col-6 col-lg-3 mt-2">
                                         @Model.ProjectFile.Id
                                     </div>
-                                    <label class="col-form-label col-6 col-lg-2 form-label ">@L("CreationTime") :</label>
+                                     <label class="col-form-label col-6 col-lg-2 form-label ">@L("DocumentNo") :</label>
                                     <div class="col-6 col-lg-3 mt-2">
-                                        @Model.ProjectFile.CreationTime
+                                        @Model.ProjectFile.DocumentNo
                                     </div>
                                 </div>
                                 <div class="form-group row mb-2">
+                                    <label class="col-form-label col-6 col-lg-3 form-label ">@L("CreationTime") :</label>
+                                    <div class="col-6 col-lg-3 mt-2">
+                                        @Model.ProjectFile.CreationTime
+                                    </div>
                                     <label class="col-form-label col-6 col-lg-2 form-label ">@L("EffectiveDate") :</label>
                                     <div class="col-6 col-lg-3 mt-2">
                                         <input class="form-control date-picker" id="ProjectFiles_DueDate" value="@Model.ProjectFile.DueDate" type="text" name="dueDate" @(Model.ProjectFile.IsApproved ? "" : "readonly") />
 
                                     </div>
-                                    <label class="col-form-label col-6 col-lg-2 form-label ">@L("DocumentNo") :</label>
-                                    <div class="col-6 col-lg-3 mt-2">
-                                        @Model.ProjectFile.DocumentNo
-                                    </div>
+                                   
                                 </div>
 
                             </div>
@@ -469,12 +473,12 @@
                             @(!Model.ProjectFile.IsApproval ? L("StartApprovalWorkflow") : L("ViewApprovalWorkflow"))
                         </button>
                         <hr />
-                        @*<button type="button" id="@Model.ProjectFile.Id" class="btn btn-default btn-sm btn-block waves-effect waves-themed view">
+                        <a   asp-action="ViewFile" asp-route-id="@Model.ProjectFile.Id" target="_blank" class="btn btn-default btn-sm btn-block waves-effect waves-themed ">
                         @L("View")
-                    </button>
-                    <button type="button" id="@Model.ProjectFile.Id" class="btn btn-default btn-sm btn-block waves-effect waves-themed edit">
-                        @L("Edit")
-                    </button>*@
+                    </a>
+                    <a  asp-action="DownloadFile" asp-route-id="@Model.ProjectFile.Id" target="_blank" class="btn btn-default btn-sm btn-block waves-effect waves-themed ">
+                        @L("Download")
+                    </a>
 
                     </div>
                 </div>

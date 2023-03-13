@@ -1,4 +1,5 @@
 ﻿using Abp.Application.Services.Dto;
+using System;
 
 namespace GRC.DocumentControl.Dtos
 {
@@ -8,6 +9,7 @@ namespace GRC.DocumentControl.Dtos
 
 		public string DisplayName { get; set; }
         public int? Status { get; set; }
+        public DateTime? Date { get; set; }
 
     }
 }

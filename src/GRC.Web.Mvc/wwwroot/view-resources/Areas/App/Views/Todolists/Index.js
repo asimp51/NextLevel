@@ -45,7 +45,7 @@
                 url: abp.appPath + 'App/Todolists/UpdateTodoVC',
                 dataType: "html",
                 // contentType: "application/json; charset=utf-8",
-                data: { TaskId: data.TaskId, ModuleId: 10 },
+                data: { TaskId: data.TaskId,ModuleId:10},
                 success: function (data) {
                     debugger;
                     $("#taskManagement").html("");
@@ -247,7 +247,7 @@
                     traditional: true,
                     async: false,
                     // contentType: "application/json; charset=utf-8",
-                    data: { MyTask: true },
+                    data: { MyTask:  true },
                     success: function (data) {
                         debugger;
                         abp.ui.clearBusy();
@@ -986,20 +986,20 @@
             );
         }
 
-
+       
         $(document).on("click", ".deletedata", function (e) {
             debugger;
             var data = parseInt($(this).attr('data-creator'))
             if (data == abp.session.userId)
-                deleteTodolist(this.id)
+            deleteTodolist(this.id)
         });
         $(document).on("click", ".editdata", function (e) {
 
             var data = parseInt($(this).attr('data-creator'))
             var data1 = parseInt($(this).attr('data-userid'))
 
-            if (data == abp.session.userId || data1 == abp.session.userId)
-                _createOrEditModal.open({ id: this.id });
+               if (data == abp.session.userId || data1 == abp.session.userId)
+                   _createOrEditModal.open({ id: this.id });
 
         });
 
@@ -1042,6 +1042,18 @@
 
         abp.event.on('app.createOrEditTodolistModalSaved', function () {
             getTodolists();
+        });
+
+        
+                $('#isCompleted').on('change', function (e) {
+            if($(this).is(":checked")) {
+             $("#status").val(4);
+
+        }
+        else
+        {
+            $("#status").val($("#oldStatus").val())
+        }
         });
         $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
             var target = $(e.target).attr("href") // activated tab
@@ -1106,7 +1118,7 @@ var KTKanbanBoardDemo = function () {
             success: function (data) {
                 debugger;
                 abp.ui.clearBusy();
-
+               
                 // var array = JSON.parse(@Newtonsoft.Json.JsonConvert.SerializeObject('+data+')'.replace(/&quot;/g, "\""));
 
                 //  Kdata = JSON.parse(data.result);
@@ -1218,7 +1230,7 @@ var KTKanbanBoardDemo = function () {
                 if (targetId == "5") {
                     kanban.drake.cancel(true);
                 }
-                else if (data == abp.session.userId)
+              else  if (data == abp.session.userId)
                     if (source === target) {
                         kanban.drake.cancel(true);
                     }
@@ -1248,7 +1260,7 @@ var KTKanbanBoardDemo = function () {
                 // when a board stops dragging
             },
             boards: Kdata
-
+           
         });
         //$('.kanban-drag').slimScroll({
         //    position: 'right',
@@ -1331,8 +1343,8 @@ var KTKanbanBoardDemo = function () {
         }
 
 
-
-
+        
+      
 
     }
 
@@ -1342,7 +1354,7 @@ var KTKanbanBoardDemo = function () {
             element = '#kt_docs_jkanban_fixed_height';
             kanbanEl = document.querySelector(element);
             _demo4();
-
+            
 
             debugger;
             //alert(kanban.getBoardElements(2));

@@ -500,7 +500,8 @@
                 {
                     targets: 5,
                     data: "userName3",
-                    render: function (userName2, type, row, meta) {
+                    name: "userFk.FullName",
+                   render: function (userName2, type, row, meta) {
                         var $container = $("<span/>");
                         var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.documentManagement.creatorUserId;
 
@@ -721,13 +722,17 @@
                                 text: app.localize('View'),
                                 visible: function (full) {
                                     
-                                    //var rev = full.record.documentReviewersName.split(',');
-                                    //const toNumbers = rev.map((i) => Number(i));
-                                   
-                                    //if ((($.inArray(abp.session.userId, toNumbers) != -1) || full.record.documentManagement.author == abp.session.userId) && full.record.documentManagement.creatorUserId != abp.session.userId) {
-                                    //    return true
+                                    var rev = full.record.documentReviewersName.split(',');
+                                    const toNumbers = rev.map((i) => Number(i));
+                                     var cir = full.record.documentCirclesName.split(',');
+                                    const toNumbers1 = cir.map((i) => Number(i));
+                                    //if ((toNumbers.indexOf(abp.session.userId) > -1)) {
+                                    //    alert("hello")
                                     //}
-                                     if (full.record.documentManagement.creatorUserId == abp.session.userId) {
+                                    if ((($.inArray(abp.session.userId, toNumbers) != -1) ||($.inArray(abp.session.userId, toNumbers1) != -1) || full.record.documentManagement.author == abp.session.userId) && full.record.documentManagement.creatorUserId != abp.session.userId) {
+                                        return true
+                                    }
+                                    else if (full.record.documentManagement.creatorUserId == abp.session.userId) {
                                         return true
                                     }
                                     else {
@@ -759,8 +764,17 @@
                                 }
                             },
                             {
-                                text: app.localize('Sendforcommunication'),
+                                text: app.localize('Sendforimplementation'),
+                                 visible: function (full) {
+                                 
+                                     if (full.record.documentManagement.creatorUserId == abp.session.userId) {
+                                        return true
+                                    }
+                                    else {
+                                        return false;
+                                    }
 
+                                },
                                 action: function (full) {
                                     var Id = full.record.documentManagement.id;
                                     var Title = full.record.documentManagement.documentName;
@@ -802,6 +816,8 @@
                 {
                     targets: 5,
                     data: "userName3",
+                                        name: "userFk.FullName",
+
                     render: function (userName2, type, row, meta) {
                         var $container = $("<span/>");
                         var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.documentManagement.creatorUserId;
@@ -970,6 +986,8 @@
 
         abp.event.on('app.createOrEditDocumentManagementModalSaved', function () {
             getDocumentManagements();
+             getDocumentManagements1();
+
         });
 
         $('#GetDocumentManagementsButton').click(function (e) {

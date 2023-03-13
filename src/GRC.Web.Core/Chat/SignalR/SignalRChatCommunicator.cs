@@ -13,6 +13,7 @@ using GRC.Friendships.Dto;
 using GRC.Common.Dtos;
 using GRC.Common;
 using System;
+using GRC.WorkManagement.Dtos;
 
 namespace GRC.Web.Chat.SignalR
 {
@@ -70,7 +71,7 @@ namespace GRC.Web.Chat.SignalR
             }
         }
 
-        public async Task UpdateApproverCount(IReadOnlyList<IOnlineClient> clients, GetApplicationCommentsForViewDto message)
+        public async Task UpdateApproverCount(IReadOnlyList<IOnlineClient> clients, ApprovalDetails message)
         {
             foreach (var client in clients)
             {
@@ -81,7 +82,7 @@ namespace GRC.Web.Chat.SignalR
                 }
                 try
                 {
-                    await signalRClient.SendAsync("getAppoverCount", message);
+                    await signalRClient.SendAsync("getApprovalCount", message);
                 }
                 catch (Exception ex)
                 {
