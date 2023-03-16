@@ -294,7 +294,9 @@ var _risksService = abp.services.app.risks;
                             id: Id
                         }).done(function () {
                             abp.notify.success(app.localize('SuccessfullyDeleted'));
+
                             checkTab()
+                            abp.event.trigger('app.ReloadProjectFileApproverModel', { Id: $("input[name = id]").val() });
 
                         });
                     }
@@ -314,7 +316,7 @@ var _risksService = abp.services.app.risks;
                 url: abp.appPath + "App/ProjectFiles/RestoreProjectFile",
                 datatype: 'html',
                 async: true,
-                data: { id: data.Id.result },
+                data: { id: data.Id },
                 success: function (response) {
                     $("#ProjectFileInformationsTab").html("")
                     $("#ProjectFileInformationsTab").html(response)

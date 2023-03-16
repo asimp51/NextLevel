@@ -536,7 +536,7 @@ namespace GRC.WorkManagement
 																					   LastModificationTime=p.LastModificationTime,
 																					   ResolutionStatus=p.ResolutionStatus,
 																					   DocumentName=p.DocumentName,
-																					  ProjectFiles = ObjectMapper.Map<List<ProjectFileDto>>(_projectFileRepository.GetAll().Where(c => c.DocumentName == p.DocumentName).ToList())
+																					  ProjectFiles = ObjectMapper.Map<List<ProjectFileDto>>(_projectFileRepository.GetAll().Where(c => c.DocumentName == p.DocumentName && c.ProjectId == Id).ToList())
 																					 }).ToList()
 							   	//	 from p in _projectFileRepository.GetAll() select new { p.FileName, p.FileSize, ChildQuantity = _projectFileRepository.GetAll().Where(c => c.ParentId == p.Id).Count() };
 
@@ -597,7 +597,7 @@ namespace GRC.WorkManagement
 							   PriorityName = s5 == null || s5.PriorityName == null ? "" : s5.PriorityName.ToString(),
 							   StatusColor = s4 == null || s4.Color == null ? "" : s4.Color.ToString(),
 							   PriorityColor = s5 == null || s5.Color == null ? "" : s5.Color.ToString(),
-							   ProjectFiles = ObjectMapper.Map<List<ProjectFileDto>>(_projectFileRepository.GetAll().Where(c => c.RecordId == Id && c.ModuleId==(int)GRC.Status.ModuleStatusNames.ChatModuleName.Project).ToList())
+							   ProjectFiles = ObjectMapper.Map<List<ProjectFileDto>>(_projectFileRepository.GetAll().Where(c => c.ProjectId == Id && c.ModuleId==(int)GRC.Status.ModuleStatusNames.ChatModuleName.Project).ToList())
 
 						   };
 				return data.ToList();
@@ -655,7 +655,7 @@ namespace GRC.WorkManagement
 							   PriorityName = s5 == null || s5.PriorityName == null ? "" : s5.PriorityName.ToString(),
 							   StatusColor = s4 == null || s4.Color == null ? "" : s4.Color.ToString(),
 							   PriorityColor = s5 == null || s5.Color == null ? "" : s5.Color.ToString(),
-							   ProjectFiles = ObjectMapper.Map<List<ProjectFileDto>>(_projectFileRepository.GetAll().Where(c => c.RecordId == Id && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Project).ToList())
+							   ProjectFiles = ObjectMapper.Map<List<ProjectFileDto>>(_projectFileRepository.GetAll().Where(c => c.ProjectId == Id && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Project).ToList())
 
 						   };
 				return data.ToList();

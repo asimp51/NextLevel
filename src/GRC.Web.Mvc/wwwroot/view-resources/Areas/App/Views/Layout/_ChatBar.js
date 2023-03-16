@@ -927,8 +927,9 @@ var chat = {
         loadApproverMessages: function () {
                        
             _projectFileWorkflowsService.getMyPendingApproval().done(function (result) {
-                $("span[id=MyApprovalMenu]").after('<span class="dl-ref bg-primary-500 hidden-nav-function-minify hidden-nav-function-top">'+result+'</span>');
-
+                if ($("#MyApprovalMenu").next().length == 1)
+                    $("span[id=MyApprovalMenu]").next().html('');
+                $("span[id=MyApprovalMenu]").after('<span id="AppCount" class="dl-ref bg-primary-500 hidden-nav-function-minify hidden-nav-function-top">' + result + '</span>');
             });
         },
 

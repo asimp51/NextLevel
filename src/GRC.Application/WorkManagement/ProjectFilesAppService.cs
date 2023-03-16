@@ -80,7 +80,7 @@ namespace GRC.WorkManagement
                 .PageBy(input);
 
             var projectFiles = from o in pagedAndFilteredProjectFiles
-                               join o1 in _lookup_projectRepository.GetAll() on o.RecordId equals o1.Id into j1
+                               join o1 in _lookup_projectRepository.GetAll() on o.ProjectId equals o1.Id into j1
                                from s1 in j1.DefaultIfEmpty()
                                where o.ModuleId ==input.ModuleId
 
@@ -550,9 +550,56 @@ new ApprovalDetails { Message = projectFile.FileName + " need your approval", Us
             return input.Id;
         }
 
+        public async Task<GetProjectFileForViewDto> CurrentFile(int id)
+        {
+            var projectFile = _projectFileRepository.GetAll()
+               .Include(c => c.ProjectFileWorkflows).ThenInclude(c => c.UserFk).Where(c => c.Id == id).FirstOrDefault();
+            projectFile.CurrentFile = true;
+            projectFile.ActiveFile = true;
+
+            await _projectFileRepository.UpdateAsync(projectFile);
+
+            var ProjectFiles = _projectFileRepository.GetAll().Where(c => c.DocumentName == projectFile.DocumentName && (c.Id != projectFile.Id && c.FileName != projectFile.FileName)).ToList();
+            foreach (var itm in ProjectFiles)
+            {
+                var data = await _projectFileRepository.GetAsync(itm.Id);
+               
+                    data.ActiveFile = false;
+                    data.CurrentFile = false;
+                
+                await _projectFileRepository.UpdateAsync(data);
+            }
+            var output = new GetProjectFileForViewDto { ProjectFile = ObjectMapper.Map<ProjectFileDto>(projectFile), ProjectFiles = ObjectMapper.Map<List<ProjectFileDto>>(ProjectFiles)  };
+            var _lookupProject = await _lookup_projectRepository.FirstOrDefaultAsync((int)projectFile.ProjectId);
+            output.ProjectName = _lookupProject?.Name?.ToString();
+
+            return output;
+        }
+
+        public async Task CurrentFile(CurrentProjectFileDto input)
+        {
+            var projectFile = await _projectFileRepository.FirstOrDefaultAsync((int)input.Id);
+            ObjectMapper.Map(input, projectFile);
+        }
+
         public async Task Delete(EntityDto input)
         {
-            await _projectFileRepository.DeleteAsync(input.Id);
+            var projectFile = await _projectFileRepository.FirstOrDefaultAsync((int)input.Id);
+            if (projectFile.ResolutionStatus != 2)
+            {
+                await _projectFileRepository.DeleteAsync(input.Id);
+                await CurrentUnitOfWork.SaveChangesAsync();
+
+
+                var ProjectFiles = _projectFileRepository.GetAll().Where(c => c.DocumentName == projectFile.DocumentName && (c.Id != projectFile.Id && c.FileName != projectFile.FileName)).FirstOrDefault();
+                if (ProjectFiles != null)
+                {
+                    ProjectFiles.ActiveFile = true;
+                    ProjectFiles.CurrentFile = true;
+
+                    await _projectFileRepository.UpdateAsync(ProjectFiles);
+                }
+            }
         }
 
         public async Task<FileDto> GetProjectFilesToExcel(GetAllProjectFilesForExcelInput input)

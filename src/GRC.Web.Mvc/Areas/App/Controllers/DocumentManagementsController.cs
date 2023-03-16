@@ -397,7 +397,13 @@ namespace GRC.Web.Areas.App.Controllers
         {
             int Id = 0;
             var filedata = await _projectFileRepository.GetAsync(Convert.ToInt32(form["id"]));
-            var allRelatedFiles = _projectFileRepository.GetAll().Where(c => c.DocumentName == filedata.DocumentName).ToList();
+            if (filedata.ParentId == null)
+            {
+                filedata.ActiveFile = false;
+                filedata.CurrentFile = false;
+                await _projectFileRepository.UpdateAsync(filedata);
+            }
+            var allRelatedFiles = _projectFileRepository.GetAll().Where(c => c.DocumentName == filedata.DocumentName && c.ParentId == filedata.Id).ToList();
             foreach (var itm in allRelatedFiles)
             {
                 var data = await _projectFileRepository.GetAsync(itm.Id);
@@ -433,10 +439,12 @@ namespace GRC.Web.Areas.App.Controllers
                 Pf.FileExtension = Path.GetExtension(file.FileName);
                 Pf.Bytes = fileBytes;
                 Pf.ContentType = file.ContentType;
-                Pf.FileName = file.FileName;
+                Pf.FileName = Path.GetFileNameWithoutExtension(file.FileName);
                 Pf.DocumentName = filedata.DocumentName;
                 Pf.FileSize = file.Length;
-                Pf.RecordId = filedata.RecordId;
+                Pf.RecordId = filedata.ProjectId;
+
+                Pf.ProjectId = filedata.ProjectId;
                 Pf.ParentId = filedata.Id;
                 Pf.ActiveFile = true;
                 Pf.CurrentFile = true;
@@ -507,7 +515,7 @@ namespace GRC.Web.Areas.App.Controllers
                 Pf.FileName = obj.DocumentName;
                 Pf.DocumentName = obj.DocumentName;
                 Pf.FileSize = file.Length;
-                Pf.RecordId = (int)Id;
+                Pf.RecordId = subfolders.FirstOrDefault().Project.Id;
                 Pf.ProjectId = subfolders.FirstOrDefault().Project.Id;
                 Pf.ActiveFile = true;
                 Pf.DocumentTemplateType = obj.DocumentTemplateType;
@@ -558,7 +566,7 @@ namespace GRC.Web.Areas.App.Controllers
                         Pf.FileName = file.FileName;
                         Pf.DocumentName = obj.DocumentName;
                         Pf.FileSize = file.Length;
-                        Pf.RecordId = (int)Id;
+                    Pf.RecordId = subfolders.FirstOrDefault().Project.Id;
                     Pf.DocumentTemplateType = obj.DocumentTemplateType;
                     Pf.OrganizationUnitId = obj.OrganizationUnitId;
                     Pf.DocumentCategoryId = obj.DocumentCategoryId;
@@ -1014,6 +1022,9 @@ namespace GRC.Web.Areas.App.Controllers
             open.File = openRequest.Files[0];
             return Content(Workbook.Open(open));
         }
+        [AcceptVerbs("Post")]
+        [HttpPost]
+        [Route("Save")]
         [IgnoreAntiforgeryToken]
         public async void Save(SaveSettings saveSettings)
         {

@@ -457,8 +457,9 @@ namespace GRC.Web.Areas.App.Controllers
                     Pf.Bytes = fileBytes;
                     Pf.ContentType = file.ContentType;
                     Pf.FileName = file.FileName;
-                    Pf.DocumentName = file.FileName;
+                    Pf.DocumentName = Path.GetFileNameWithoutExtension(file.FileName);
                     Pf.FileSize = file.Length;
+                    Pf.RecordId = Convert.ToInt32(form["id"]);
                     Pf.ProjectId = Convert.ToInt32(form["id"]);
                     Pf.ActiveFile = true;
                     Pf.RetentionType = 1;
@@ -554,7 +555,13 @@ namespace GRC.Web.Areas.App.Controllers
         {
             int Id=0;
             var filedata = await _projectFileRepository.GetAsync(Convert.ToInt32(form["id"]));
-            var allRelatedFiles =  _projectFileRepository.GetAll().Where(c => c.DocumentName == filedata.DocumentName).ToList();
+            if(filedata.ParentId==null)
+            {
+                filedata.ActiveFile = false;
+                filedata.CurrentFile = false;
+                await _projectFileRepository.UpdateAsync(filedata);
+            }
+            var allRelatedFiles =  _projectFileRepository.GetAll().Where(c => c.DocumentName == filedata.DocumentName && c.ParentId== filedata.Id).ToList();
             foreach(var itm in allRelatedFiles)
             {
                 var data = await _projectFileRepository.GetAsync(itm.Id);
@@ -590,10 +597,12 @@ namespace GRC.Web.Areas.App.Controllers
                     Pf.FileExtension = Path.GetExtension(file.FileName);
                     Pf.Bytes = fileBytes;
                     Pf.ContentType = file.ContentType;
-                    Pf.FileName = file.FileName;
-                    Pf.DocumentName = filedata.DocumentName;
+                Pf.FileName = file.FileName;
+                Pf.DocumentName = filedata.DocumentName;
                     Pf.FileSize = file.Length;
-                    Pf.ProjectId = filedata.RecordId;
+                Pf.RecordId = filedata.ProjectId;
+
+                Pf.ProjectId = filedata.ProjectId;
                     Pf.ParentId= filedata.Id;
                     Pf.ActiveFile = true;
                     Pf.CurrentFile = true;
@@ -636,7 +645,7 @@ namespace GRC.Web.Areas.App.Controllers
                                                                               LastModificationTime = p.LastModificationTime,
                                                                               ResolutionStatus = p.ResolutionStatus,
                                                                               DocumentName = p.DocumentName,
-                                                                              ProjectFiles = ObjectMapper.Map<List<ProjectFileDto>>(_projectFileRepository.GetAll().Where(c => c.DocumentName == p.DocumentName).ToList())
+                                                                              ProjectFiles = ObjectMapper.Map<List<ProjectFileDto>>(_projectFileRepository.GetAll().Where(c => c.DocumentName == p.DocumentName && p.ProjectId== id).ToList())
                                                                           }).ToList();
                 var model = new GetProjectForViewDto()
                 {

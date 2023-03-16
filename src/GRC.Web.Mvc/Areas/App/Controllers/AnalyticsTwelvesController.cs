@@ -24,6 +24,8 @@ using System.Data;
 using System.Linq.Expressions;
 using System.Dynamic;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Syncfusion.EJ2.Spreadsheet;
+using Syncfusion.XlsIO;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -368,7 +370,20 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("DataVisualizationReport");
         }
 
+        [IgnoreAntiforgeryToken]
+        public IActionResult Open(IFormCollection openRequest)
+        {
+            OpenRequest open = new OpenRequest();
+            open.File = openRequest.Files[0];
+            return Content(Workbook.Open(open));
+        }
 
+        [IgnoreAntiforgeryToken]
+        public async void Save(CreateOrEditAnalyticsTwelveDto saveSettings)
+        {
+
+            await _analyticsTwelvesAppService.CreateOrEdit(saveSettings);
+        }
         public static object[] ChartDataYTD(dynamic chartdata)
         {
 

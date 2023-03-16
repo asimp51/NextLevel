@@ -23,9 +23,10 @@ namespace GRC.Analytics.Dtos
 		
 		
 		public string Period { get; set; }
-		
-		
-		 public long? UserId { get; set; }
+
+        public object JsonData { get; set; }
+
+        public long? UserId { get; set; }
 		 
 		 		 public long? OrganizationUnitId { get; set; }
 		 

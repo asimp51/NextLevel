@@ -165,8 +165,7 @@ namespace GRC.Web.Areas.App.Controllers
         }
         public async Task<PartialViewResult> RestoreProjectFile(int id)
         {
-            var getProjectFileForViewDto = await _projectFilesAppService.GetProjectFileForView(id);
-
+            var getProjectFileForViewDto = await _projectFilesAppService.CurrentFile(id);
             var model = new ProjectFileViewModel()
             {
                 ProjectFile = getProjectFileForViewDto.ProjectFile

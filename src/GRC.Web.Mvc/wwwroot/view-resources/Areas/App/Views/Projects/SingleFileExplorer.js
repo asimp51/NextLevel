@@ -130,7 +130,8 @@
                 processData: false,
                 contentType: false,
                 success: function (response) {
-                    abp.event.trigger('app.ReloadProjectFileApproverModel', { Id: response});
+                    abp.event.trigger('app.ReloadProjectFileApproverModel', { Id: response.result });
+                    _modalManager.close();
                 }
             });
         };

@@ -4,6 +4,7 @@
         var _$documentManagementsTable = $('#DocumentManagementsTable');
         var _$documentManagementsTable1 = $('#DocumentManagementsTable1');
         var _todolistsService = abp.services.app.todolists;
+        var _projectFilesService = abp.services.app.projectFiles;
 
         var _documentManagementsService = abp.services.app.documentManagements;
         var _entityTypeFullName = 'GRC.DocumentControl.DocumentManagement';
@@ -77,7 +78,7 @@
             modalClass: 'ViewProjectFileModal'
         });
 
-        
+
         $(document).on("click", ".approval", function (event) {
             event.stopImmediatePropagation()
             _createOrEditModal1.open({ id: this.id });
@@ -142,13 +143,13 @@
                 }
             });
         });
-        
+
         $(document).on("click", ".download", function (event) {
             event.stopImmediatePropagation()
 
 
             var xhr = new XMLHttpRequest();
-            xhr.open("GET", abp.appPath + "App/ProjectFiles/DownloadFile/?id="+this.id, true);
+            xhr.open("GET", abp.appPath + "App/ProjectFiles/DownloadFile/?id=" + this.id, true);
             xhr.responseType = "blob";
             xhr.onload = function (e) {
                 if (this.status == 200) {
@@ -218,7 +219,7 @@
         });
 
 
-        
+
 
 
         var dataTable = _$documentManagementsTable.DataTable({
@@ -413,7 +414,7 @@
                                 action: function (data) {
                                     {
                                         debugger;
-                                        _viewProjectFileModal.open({ id: data.record.documentManagement.id ,isDoc:true});
+                                        _viewProjectFileModal.open({ id: data.record.documentManagement.id, isDoc: true });
 
 
                                     }
@@ -435,7 +436,7 @@
                             {
                                 text: app.localize('Delete'),
                                 visible: function (full) {
-                                    
+
                                     var rev = full.record.documentReviewersName.split(',');
                                     const toNumbers = rev.map((i) => Number(i));
                                     //if ((toNumbers.indexOf(abp.session.userId) > -1)) {
@@ -479,7 +480,7 @@
                     data: "organizationUnitDisplayName",
                     name: "departmentFk.displayName"
                 },
-                                
+
                 {
                     targets: 4,
                     data: "",
@@ -501,7 +502,7 @@
                     targets: 5,
                     data: "userName3",
                     name: "userFk.FullName",
-                   render: function (userName2, type, row, meta) {
+                    render: function (userName2, type, row, meta) {
                         var $container = $("<span/>");
                         var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.documentManagement.creatorUserId;
 
@@ -721,15 +722,15 @@
                             {
                                 text: app.localize('View'),
                                 visible: function (full) {
-                                    
+
                                     var rev = full.record.documentReviewersName.split(',');
                                     const toNumbers = rev.map((i) => Number(i));
-                                     var cir = full.record.documentCirclesName.split(',');
+                                    var cir = full.record.documentCirclesName.split(',');
                                     const toNumbers1 = cir.map((i) => Number(i));
                                     //if ((toNumbers.indexOf(abp.session.userId) > -1)) {
                                     //    alert("hello")
                                     //}
-                                    if ((($.inArray(abp.session.userId, toNumbers) != -1) ||($.inArray(abp.session.userId, toNumbers1) != -1) || full.record.documentManagement.author == abp.session.userId) && full.record.documentManagement.creatorUserId != abp.session.userId) {
+                                    if ((($.inArray(abp.session.userId, toNumbers) != -1) || ($.inArray(abp.session.userId, toNumbers1) != -1) || full.record.documentManagement.author == abp.session.userId) && full.record.documentManagement.creatorUserId != abp.session.userId) {
                                         return true
                                     }
                                     else if (full.record.documentManagement.creatorUserId == abp.session.userId) {
@@ -765,9 +766,9 @@
                             },
                             {
                                 text: app.localize('Sendforimplementation'),
-                                 visible: function (full) {
-                                 
-                                     if (full.record.documentManagement.creatorUserId == abp.session.userId) {
+                                visible: function (full) {
+
+                                    if (full.record.documentManagement.creatorUserId == abp.session.userId) {
                                         return true
                                     }
                                     else {
@@ -799,7 +800,7 @@
                     data: "documentManagement.documentNo",
                     name: "documentNo"
                 },
-               
+
 
                 {
                     targets: 3,
@@ -816,7 +817,7 @@
                 {
                     targets: 5,
                     data: "userName3",
-                                        name: "userFk.FullName",
+                    name: "userFk.FullName",
 
                     render: function (userName2, type, row, meta) {
                         var $container = $("<span/>");
@@ -841,10 +842,10 @@
                     data: "documentManagement.effectiveDate",
                     name: "effectiveDate",
                     render: function (effectiveDate) {
-                        if(effectiveDate)
-                        return moment(effectiveDate).format('L');
+                        if (effectiveDate)
+                            return moment(effectiveDate).format('L');
                         else
-                        return "";
+                            return "";
                     }
                 },
                 {
@@ -852,7 +853,7 @@
                     data: "documentManagement.progress",
                     name: "progress",
                     render: function (progress) {
-                        
+
                         if (progress) {
                             return "<small class='mb-1 d-block'>Completion with: " + progress + "%</small><div class='progress progress-sm'><div class='progress-bar' role='progressbar' style='width:" + progress + "%;' aria-valuenow='" + progress + "' aria-valuemin='0' aria-valuemax='100'></div></div>";
                             //   return Status + " %";
@@ -894,17 +895,26 @@
             deleteDocumentManagement(userId);
         });
 
+        $(document).on('click', '.delete', function () {
+            var userId = this.id;
+
+            deleteDocumentManagement(userId);
+        });
+
         function deleteDocumentManagement(documentManagement) {
             abp.message.confirm(
                 '',
                 app.localize('AreYouSure'),
                 function (isConfirmed) {
                     if (isConfirmed) {
-                        _documentManagementsService.delete({
+                        _projectFilesService.delete({
                             id: documentManagement
                         }).done(function () {
                             getDocumentManagements(true);
                             abp.notify.success(app.localize('SuccessfullyDeleted'));
+                            debugger;
+                            abp.event.trigger('app.ReloadProjectFileApproverModel', { Id: $("input[name = id]").val() });
+
                         });
                     }
                 }
@@ -986,7 +996,7 @@
 
         abp.event.on('app.createOrEditDocumentManagementModalSaved', function () {
             getDocumentManagements();
-             getDocumentManagements1();
+            getDocumentManagements1();
 
         });
 

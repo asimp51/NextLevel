@@ -163,6 +163,15 @@ namespace GRC.WorkManagement.Dtos
 
 	}
 
+    public class CurrentProjectFileDto : EntityDto<int?>
+    {
+
+        public bool CurrentFile { get; set; }
+
+
+    }
+
+
     public class ApprovalDetails : EntityDto<int?>
     {
 
