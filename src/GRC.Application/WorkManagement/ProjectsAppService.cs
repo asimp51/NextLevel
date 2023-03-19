@@ -36,6 +36,7 @@ using OpenAI;
 using System.Text.RegularExpressions;
 using Abp.Notifications;
 using System.Globalization;
+using static Abp.Zero.Configuration.AbpZeroSettingNames;
 
 namespace GRC.WorkManagement
 {
@@ -449,12 +450,24 @@ namespace GRC.WorkManagement
 
 			};
 			var projects = ObjectMapper.Map<List<ProjectDto>>(await _storeProcedureRepository.GetStoreProcedureService("GetProjects", parameters));
-
-			return new ListResultDto<ProjectDto>(
+            Dictionary<int?, int> TaskCounts = new Dictionary<int?, int>();
+            if (projects.Count() != 0)
+            {
+                TaskCounts = await _projectRepository.GetAll().Where(c=>c.Type==4)
+                    .GroupBy(x => x.ParentId)
+                    .Select(groupedUsers => new
+                    {
+                        parentId = groupedUsers.Key,
+                        count = groupedUsers.Count()
+                    }).ToDictionaryAsync(x => x.parentId, y => y.count);
+             
+            }
+            return new ListResultDto<ProjectDto>(
 				projects.Select(ou =>
 				{
 					var projectDto = ObjectMapper.Map<ProjectDto>(ou);
-					return projectDto;
+                    projectDto.TaskCount = TaskCounts.ContainsKey(ou.Id) ? TaskCounts[ou.Id] : 0;
+                    return projectDto;
 				}).ToList());
 		}
 
@@ -566,8 +579,9 @@ namespace GRC.WorkManagement
 											join o51 in _lookup_userRepository.GetAll() on o7.UserId equals o51.Id
 											where o.Id == o7.ProjectId
 											select o51).ToList()
-							where o.ParentId==Id
-						   select new GetProjectForViewDto()
+							where o.ParentId==Id 
+							orderby o.Type descending
+                           select new GetProjectForViewDto()
 						   {
 							   Project = new ProjectDto
 							   {

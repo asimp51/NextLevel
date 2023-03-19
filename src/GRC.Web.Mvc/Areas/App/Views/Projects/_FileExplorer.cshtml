@@ -1,5 +1,19 @@
 ﻿@using GRC.WorkManagement.Dtos
 @model List<GetProjectForViewDto>
+
+    @if(Model.Count>0)
+{
+ <script>
+        $(".DV").html(@Model.FirstOrDefault().ProjectFiles.Count)
+    </script>
+}
+else
+{
+<script>
+        $(".DV").html(0)
+    </script>
+}
+   
 <div class="row">
     <div class="col-md-12">
 
@@ -190,7 +204,7 @@
                                                         <div class="nk-file-info">
                                                             <div class="nk-file-title">
                                                                 <div class="nk-file-icon">
-                                                                    <a class="nk-file-icon-link" href="#">
+                                                                    <a class="nk-file-icon-link opnfolder" href="#" id="@itm.Project.Id" data-displayName="@itm.Project.Name" data-type="@itm.Project.Type" >
                                                                         <span class="nk-file-icon-type">
                                                                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72">
                                                                                 <g>
@@ -207,7 +221,7 @@
                                                                 </div>
                                                                 <div class="nk-file-name">
                                                                     <div class="nk-file-name-text">
-                                                                        <a href="#" class="title">@itm.Project.Name</a>
+                                                                        <a href="#" class="title" id="@itm.Project.Id">@itm.Project.Name</a>
                                                                         <div class="asterisk" id="@itm.Project.Id">
                                                                             <a href="#">
                                                                                 <em class="asterisk-off icon mi ni-star"></em>
@@ -229,7 +243,7 @@
                                                                 <div class="dropdown-menu dropdown-menu-end">
                                                                     <ul class="link-list-plain no-bdr">
                                                                         <li>
-                                                                            <a href="#" class="detail" id="@itm.Project.Id">
+                                                                            <a href="#" class="tblData" id="@itm.Project.Id">
                                                                                 <em class="icon mi ni-eye"></em>
                                                                                 <span>Details</span>
                                                                             </a>
@@ -240,7 +254,7 @@
                                                                                 <span>Share</span>
                                                                             </a>
                                                                         </li>
-                                                                        <li>
+                                                                        @*<li>
                                                                             <a href="#" class="copy" data-type="1" id="@itm.Project.Id">
                                                                                 <em class="icon mi ni-copy"></em>
                                                                                 <span>Copy</span>
@@ -251,7 +265,7 @@
                                                                                 <em class="icon mi ni-forward-arrow"></em>
                                                                                 <span>Move</span>
                                                                             </a>
-                                                                        </li>
+                                                                        </li>*@
                                                                         <li>
                                                                             <a href="#" id="@itm.Project.Id" class="file-dl-toast download">
                                                                                 <em class="icon mi ni-download"></em>
@@ -259,7 +273,7 @@
                                                                             </a>
                                                                         </li>
                                                                         <li>
-                                                                            <a href="#" id="@itm.Project.Id" class="rename">
+                                                                            <a href="#" id="@itm.Project.Id" class="tblData">
                                                                                 <em class="icon mi ni-pen"></em>
                                                                                 <span>Rename</span>
                                                                             </a>
@@ -552,18 +566,18 @@
                                                                 <div class="dropdown-menu dropdown-menu-end">
                                                                     <ul class="link-list-plain no-bdr">
                                                                         <li>
-                                                                            <a href="#" class="detail" id="@itm.Project.Id">
+                                                                            <a href="#" class="tblData" id="@itm.Project.Id">
                                                                                 <em class="icon mi ni-eye"></em>
                                                                                 <span>Details</span>
                                                                             </a>
                                                                         </li>
                                                                         <li>
-                                                                            <a href="#" class="share" id="@itm.Project.Id">
+                                                                                <a href="#" class="tblData" id="@itm.Project.Id">
                                                                                 <em class="icon mi ni-share"></em>
                                                                                 <span>Share</span>
                                                                             </a>
                                                                         </li>
-                                                                        <li>
+                                                                       @* <li>
                                                                             <a href="#" class="copy" data-type="1" id="@itm.Project.Id">
                                                                                 <em class="icon mi ni-copy"></em>
                                                                                 <span>Copy</span>
@@ -574,7 +588,7 @@
                                                                                 <em class="icon mi ni-forward-arrow"></em>
                                                                                 <span>Move</span>
                                                                             </a>
-                                                                        </li>
+                                                                        </li>*@
                                                                         <li>
                                                                             <a href="#" id="@itm.Project.Id" class="file-dl-toast download">
                                                                                 <em class="icon mi ni-download"></em>
@@ -582,7 +596,7 @@
                                                                             </a>
                                                                         </li>
                                                                         <li>
-                                                                            <a href="#" id="@itm.Project.Id" class="rename">
+                                                                                <a href="#" id="@itm.Project.Id" class="tblData">
                                                                                 <em class="icon mi ni-pen"></em>
                                                                                 <span>Rename</span>
                                                                             </a>
@@ -898,51 +912,50 @@
                                                         <!--end::Last modified-->
                                                         <!--begin::Actions-->
                                                         <td class="text-end" data-kt-filemanager-table="action_dropdown">
+
                                                             <div class="nk-file-actions">
                                                                 <div class="dropdown">
-                                                                    <a href="#" class="dropdown-toggle btn btn-sm btn-icon btn-trigger" data-toggle="dropdown" aria-expanded="false">
-                                                                        <em class="icon mi ni-more-h"></em>
-                                                                    </a>
+                                                                    <a href="" class="dropdown-toggle btn btn-sm btn-icon btn-trigger" data-toggle="dropdown" aria-expanded="false"><em class="icon mi ni-more-h"></em></a>
                                                                     <div class="dropdown-menu dropdown-menu-end">
                                                                         <ul class="link-list-plain no-bdr">
                                                                             <li>
-                                                                                <a href="#file-details" data-toggle="modal">
+                                                                                <a href="#" class="tblData" id="@itm.Project.Id">
                                                                                     <em class="icon mi ni-eye"></em>
                                                                                     <span>Details</span>
                                                                                 </a>
                                                                             </li>
                                                                             <li>
-                                                                                <a href="#file-share" data-toggle="modal">
+                                                                                <a href="#" class="tblData" id="@itm.Project.Id">
                                                                                     <em class="icon mi ni-share"></em>
                                                                                     <span>Share</span>
                                                                                 </a>
                                                                             </li>
+                                                                            @* <li>
+                                                                <a href="#" class="copy" data-type="1" id="@itm.Project.Id">
+                                                                <em class="icon mi ni-copy"></em>
+                                                                <span>Copy</span>
+                                                                </a>
+                                                                </li>
+                                                                <li>
+                                                                <a href="#" class="move" data-type="2" id="@itm.Project.Id">
+                                                                <em class="icon mi ni-forward-arrow"></em>
+                                                                <span>Move</span>
+                                                                </a>
+                                                                </li>*@
                                                                             <li>
-                                                                                <a href="#file-copy" data-toggle="modal">
-                                                                                    <em class="icon mi ni-copy"></em>
-                                                                                    <span>Copy</span>
-                                                                                </a>
-                                                                            </li>
-                                                                            <li>
-                                                                                <a href="#file-move" data-toggle="modal">
-                                                                                    <em class="icon mi ni-forward-arrow"></em>
-                                                                                    <span>Move</span>
-                                                                                </a>
-                                                                            </li>
-                                                                            <li>
-                                                                                <a href="#" class="file-dl-toast">
+                                                                                <a href="#" id="@itm.Project.Id" class="file-dl-toast download">
                                                                                     <em class="icon mi ni-download"></em>
                                                                                     <span>Download</span>
                                                                                 </a>
                                                                             </li>
                                                                             <li>
-                                                                                <a href="#">
+                                                                                <a href="#" id="@itm.Project.Id" class="tblData">
                                                                                     <em class="icon mi ni-pen"></em>
                                                                                     <span>Rename</span>
                                                                                 </a>
                                                                             </li>
                                                                             <li>
-                                                                                <a href="#">
+                                                                                <a href="#" id="@itm.Project.Id" class="delete">
                                                                                     <em class="icon mi ni-trash"></em>
                                                                                     <span>Delete</span>
                                                                                 </a>

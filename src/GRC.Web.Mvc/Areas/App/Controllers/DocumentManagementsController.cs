@@ -442,7 +442,7 @@ namespace GRC.Web.Areas.App.Controllers
                 Pf.FileName = Path.GetFileNameWithoutExtension(file.FileName);
                 Pf.DocumentName = filedata.DocumentName;
                 Pf.FileSize = file.Length;
-                Pf.RecordId = filedata.ProjectId;
+                Pf.RecordId = filedata.RecordId;
 
                 Pf.ProjectId = filedata.ProjectId;
                 Pf.ParentId = filedata.Id;

@@ -12,8 +12,9 @@ namespace GRC.WorkManagement.Dtos
 
 		public int? ParentId { get; set; }
 		public  string Code { get; set; }
+        public int TaskCount { get; set; }
 
-		public int? Type { get; set; }
+        public int? Type { get; set; }
 		public  DateTime? Completiondate { get; set; }
 		public  decimal? Duration { get; set; }
 

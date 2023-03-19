@@ -1521,6 +1521,7 @@ var _risksService = abp.services.app.risks;
                     code: null,
 
                     set: function (ouInTree) {
+                        debugger;
                         if (!ouInTree) {
                             workManagementTree.selectedOu.id = null;
                             workManagementTree.selectedOu.displayName = null;
@@ -1752,15 +1753,29 @@ debugger
 
                 generateTextOnTree: function (ou) {
                     var itemClass = ou.parentId == null ? 'Projects and folders' : ou.name;
-
+                    if (ou.parentId == null) { 
                     return '<span class="ou-text" data-ou-id="' + ou.id + '" data-ou-type="' + ou.type + '">' +
                         app.htmlUtils.htmlEncodeText(itemClass.slice(0, 20)) +
                         //  ' <i class="fa fa-caret-down text-muted"></i> ' +
-                        ' <span style="font-size: .82em; opacity: .5;">' +
+                        //' <span class="badge1 border border-light bg-warning-700  pos-top pos-left">' + ou.taskCount + ' </span > ' +
                         '</span></span>'
+                }
+                else{
+                        return '<span class="ou-text" data-ou-id="' + ou.id + '" data-ou-type="' + ou.type + '">' +
+                            app.htmlUtils.htmlEncodeText(itemClass.slice(0, 20)) +
+                            ' <i class="fa fa-caret-down text-muted"></i> ' +
+                            ' <span style="font-size: .82em; opacity: .5;">' +
+                            ' <span class="badge1 border border-light   pos-top pos-left">(' + ou.taskCount  +')</span > ' +
+                            '</span></span>'
+                }
 
                 },
 
+                incrementTaskCount: function (ouId, incrementAmount) {
+                    var treeNode = organizationTree.$tree.jstree('get_node', ouId);
+                    treeNode.original.memberCount = treeNode.original.taskCount + incrementAmount;
+                    workManagementTree.$tree.jstree('rename_node', treeNode, workManagementTree.generateTextOnTree(treeNode.original));
+                },
 
                 getTreeDataFromServer: function (callback) {
                     _projectsService.getProjects({ id: $("#Sid").val() }).done(function (result) {
@@ -1815,6 +1830,7 @@ debugger
 
                             workManagementTree.$emptyInfo
                                 .on('changed.jstree', function (e, data) {
+                                    debugger
                                     if (data.selected.length != 1) {
                                         workManagementTree.selectedOu.set(null);
                                     } else {
@@ -1869,6 +1885,8 @@ debugger
                             workManagementTree.setUnitCount(treeData.length);
                             workManagementTree.$tree
                                 .on('changed.jstree', function (e, data) {
+                                    debugger;
+
                                     if (data.selected.length != 1) {
                                         workManagementTree.selectedOu.set(null);
                                     } else {
@@ -1946,7 +1964,7 @@ debugger
 
                             workManagementTree.$tree.on('click', '.ou-text .fa-caret-down', function (e) {
                                 e.preventDefault();
-                                alert("hello")
+                           //     alert("hello")
                                 var ouId = $(this).closest('.ou-text').attr('data-ou-id');
                                 setTimeout(function () {
                                     workManagementTree.$tree.jstree('show_contextmenu', ouId);
@@ -1986,6 +2004,22 @@ debugger
                 });
 
         });
+
+        $(document).on('click', '.opnfolder', function (e) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            selectedNode = {
+                id: this.id,
+                displayName: $(this).data("displayName"),
+                type: $(this).data("type") ,
+                icon: $(this).data("icon")
+            }
+            debugger;
+            workManagementTree.selectedOu.set(selectedNode);
+
+                    checkTab();
+        });
+
         function checkTab() {
             var TabId = $("#TabId").val();
             if (TabId == "WMTable")

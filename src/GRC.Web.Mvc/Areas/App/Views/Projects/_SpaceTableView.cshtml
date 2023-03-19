@@ -4,7 +4,18 @@
     int action = ViewBag.action;
     // var data = Model.Select(c => c.Project).GroupBy(c => c.ParentId).ToList();
 }
-
+@if(Model.Count>0)
+{
+ <script>
+        $(".DV").html(@Model.FirstOrDefault().ProjectFiles.Count)
+    </script>
+}
+else
+{
+<script>
+        $(".DV").html(0)
+    </script>
+}
 @if (action == 1)
 {
     <div class="form-group">
