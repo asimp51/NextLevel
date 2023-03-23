@@ -1496,10 +1496,10 @@ namespace GRC.Migrations
                     b.Property<long?>("LastModifierUserId")
                         .HasColumnType("bigint");
 
-                    b.Property<int>("MasterRecordId")
+                    b.Property<int?>("MasterRecordId")
                         .HasColumnType("int");
 
-                    b.Property<int>("ModuleId")
+                    b.Property<int?>("ModuleId")
                         .HasColumnType("int");
 
                     b.Property<string>("ModuleName")
@@ -12649,7 +12649,7 @@ namespace GRC.Migrations
                     b.Property<long?>("LastModifierUserId")
                         .HasColumnType("bigint");
 
-                    b.Property<int>("MasterRecordId")
+                    b.Property<int?>("MasterRecordId")
                         .HasColumnType("int");
 
                     b.Property<int>("ModuleId")
@@ -12891,6 +12891,9 @@ namespace GRC.Migrations
                     b.Property<int?>("NoOfControls")
                         .HasColumnType("int");
 
+                    b.Property<string>("ReasonForChange")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int?>("ResidualMatrixScore")
                         .HasColumnType("int");
 
@@ -13082,6 +13085,9 @@ namespace GRC.Migrations
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
                     b.Property<int?>("ControlId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ControlLimit")
                         .HasColumnType("int");
 
                     b.Property<DateTime>("CreationTime")

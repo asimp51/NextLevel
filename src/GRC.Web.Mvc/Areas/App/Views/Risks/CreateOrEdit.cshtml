@@ -194,7 +194,7 @@
 
                     </div>
                     <div class="col-md-2 mb-3">
-                        <label class="form-label" for="validationCustom01">@L("RiskMatrixTool") </label>
+                        <label class="form-label" for="validationCustom01">@L("RiskMatrixTool") <a href="#" class="RMV"><i class="fal fa-eye"></i></a></label>
                         @Html.DropDownList("riskMatrixToolId", new SelectList(Model.RiskMatrixList, "Id", "DisplayName", (Model.IsEditMode ? Model.Risk.RiskMatrixToolId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control", @required = "required" })
 
                     </div>

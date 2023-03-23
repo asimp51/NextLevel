@@ -18,6 +18,7 @@ using Abp.Extensions;
 using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
 using GRC.MRM;
+using Z.EntityFramework.Plus;
 
 namespace GRC.RiskManagement
 {
@@ -96,7 +97,7 @@ namespace GRC.RiskManagement
 		public async Task<GetRiskActivityForViewDto> GetRiskActivity(int? id)
 		{
 			var filteredRiskActivities = _riskActivityRepository.GetAll()
-				.Include(e => e.RiskHazards)
+				.Include(e => e.RiskHazards).ThenInclude(e=>e.RiskControls).Include(e=>e.RiskHazards).ThenInclude(e=>e.RiskMitigations)
                 .Where(e => e.RiskId == id);
 
 

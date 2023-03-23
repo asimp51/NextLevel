@@ -72,7 +72,8 @@
                             {
                                 var ctrlScore = 0;
                                 var TotalctrlScore = 0;
-                               
+                                var ctrlCount = 0;
+
 
                                     <input type="hidden" id="tagText@(j)" value="@itm.Description" />
                                     <div class="tab-pane fade @(j==1 ? "active show" :"")" id="v-pills-H@(j)" role="tabpanel" aria-labelledby="v-pills-@(i)">
@@ -188,8 +189,8 @@
 
                                                                                 {
                                                                                     int k = 1;
-                                                                                   
-                                                                                    @foreach (var it in itm.Control)
+                                                                                ctrlCount += itm.Control.Count();
+                                                                                @foreach (var it in itm.Control)
                                                                                     {
                                                                                         { 
                                                                                             if(it.ControlLimit==3)
@@ -211,7 +212,7 @@
                                                                                             <input type="hidden" id="ControlId" name="ControlId" value="@it.Id" />
                                                                                             <div class="form-row ctr@(itm.Id)">
 
-                                                                                                <div class="col-md-9">
+                                                                                                <div class="col-md-10">
                                                                                                     <div class="form-group">
                                                                                                         <div class="input-group">
                                                                                                             <div class="input-group-prepend">
@@ -232,7 +233,7 @@
                                                                                                         </div>
                                                                                                     </div>
                                                                                                 </div>
-                                                                                                <div class="col-md-3">
+                                                                                                <div class="col-md-2">
                                                                                                     <div class="d-flex flex-wrap js-update-hdr-color radiobx">
 
                                                                                                         <div class="col-md-2 custom-control custom-radio radio radiobtn cl1">
@@ -258,7 +259,8 @@
                                                                                         </div>
 
                                                                                         k = k + 1;
-                                                                                        TotalctrlScore = (ctrlScore / itm.Control.Count());
+                                                                           TotalctrlScore = (ctrlScore / ctrlCount);
+
                                                                                     }
                                                                                 }
                                                                                 else
@@ -267,7 +269,7 @@
                                                                                         <input type="hidden" id="ControldId" name="ControlId" value="" />
                                                                                         <div class="form-row ctr@(itm.Id)">
 
-                                                                                            <div class="col-md-9">
+                                                                                            <div class="col-md-10">
                                                                                                 <div class="form-group">
                                                                                                     <div class="input-group">
                                                                                                         <div class="input-group-prepend">
@@ -288,7 +290,7 @@
                                                                                                     </div>
                                                                                                 </div>
                                                                                             </div>
-                                                                                            <div class="col-md-3">
+                                                                                            <div class="col-md-2">
                                                                                                 <div class="d-flex flex-wrap js-update-hdr-color radiobx">
 
                                                                                                     <div class="col-md-2 custom-control custom-radio radio radiobtn cl1">
@@ -398,19 +400,36 @@
 
                                                                     {
                                                                         int k = 1;
-                                                                        @foreach (var it in itm.Mitigation)
+                                                                    ctrlCount += itm.Mitigation.Count();
+                                                                    @foreach (var it in itm.Mitigation)
                                                                         {
+                                                                            { 
+                                                                                            if(it.ControlLimit==3)
+                                                                                            {
+                                                                                                ctrlScore += 33;
+                                                                                            }
+                                                                                            else if(it.ControlLimit==2)
+                                                                                            {
+                                                                                                ctrlScore += 66;
+
+                                                                                            }
+                                                                                            else if (it.ControlLimit == 1)
+                                                                                            {
+                                                                                                ctrlScore += 100;
+
+                                                                                            }
+                                                                                        }
                                                                             <div data-repeater-item="">
                                                                                 <input type="hidden" id="MitigationId" name="MitigationId" value="@it.Id" />
                                                                                 <div class="form-row">
-                                                                                    <div class="col-md-3 mb-3">
+                                                                                    <div class="col-md-2 mb-3">
                                                                                         <div class="form-group">
 
                                                                                             @Html.DropDownList("controlId", new SelectList(Model.MitigationControlList, "Value", "Text", it.ControlId.ToString()), @L("SelectPlease"), new { @class = "form-control" })
 
                                                                                         </div>
                                                                                     </div>
-                                                                                    <div class="col-md-9 mb-3">
+                                                                                    <div class="col-md-8 mb-3">
                                                                                         <div class="form-group">
                                                                                             <div class="input-group">
 
@@ -422,7 +441,7 @@
                                                                                                     </div>
                                                                                                     <div class="input-group-text S">
                                                                                                         <div class="custom-control custom-checkbox">
-                                                                                                            <input type="checkbox" class="custom-control-input" id="checkmeout@(it.Id)" name="TaskAssigned" @Html.Raw(it.TaskAssigned == true ? "checked=\"checked\"" : "") value="@itm.Id"  @Html.Raw(it.TaskAssigned == true ? "disabled=\"disabled\"" : "")>
+                                                                                                            <input type="checkbox" class="custom-control-input" id="checkmeout@(it.Id)"  @Html.Raw(it.TaskAssigned == true ? "checked=\"checked\"" : "") value="@itm.Id"  @Html.Raw(it.TaskAssigned == true ? "disabled=\"disabled\"" : "") name="taskAssigned"/>
                                                                                                             <label class="custom-control-label" for="checkmeout@(it.Id)">Add to task</label>
                                                                                                         </div>
                                                                                                     </div>
@@ -430,6 +449,27 @@
                                                                                             </div>
                                                                                         </div>
                                                                                     </div>
+                                                                                           <div class="col-md-2">
+                                                                                                    <div class="d-flex flex-wrap js-update-hdr-color radiobx">
+
+                                                                                                        <div class="col-md-2 custom-control custom-radio radio radiobtn cl1">
+                                                                                                            <input type="radio" id="customRadio4@(itm.Id)@(it.Id)" name="controlLimit" value="3" data-Id="@itm.Id" class="custom-control-input ctrl" @Html.Raw(it.ControlLimit == 3 ? "checked=\"checked\"" : "")>
+                                                                                                            <label class="custom-control-label" for="customRadio4@(itm.Id)@(it.Id)"></label>
+                                                                                                        </div>
+
+                                                                                                        <div class="col-md-2 custom-control custom-radio radio radiobtn cl2">
+                                                                                                            <input type="radio" id="customRadio5@(itm.Id)@(it.Id)" name="controlLimit" value="2" data-Id="@itm.Id" class="custom-control-input ctrl" @Html.Raw(it.ControlLimit == 2 ? "checked=\"checked\"" : "")>
+                                                                                                            <label class="custom-control-label" for="customRadio5@(itm.Id)@(it.Id)"></label>
+                                                                                                        </div>
+
+
+                                                                                                        <div class="col-md-2 custom-control custom-radio radio radiobtn cl3">
+                                                                                                            <input type="radio" id="customRadio6@(itm.Id)@(it.Id)" name="controlLimit" value="1" data-Id="@itm.Id" class="custom-control-input ctrl" @Html.Raw(it.ControlLimit == 1 ? "checked=\"checked\"" : "")>
+                                                                                                            <label class="custom-control-label" for="customRadio6@(itm.Id)@(it.Id)"></label>
+                                                                                                        </div>
+                                                                                                    </div>
+
+                                                                                                </div>
 
                                                                                    
 
@@ -437,6 +477,8 @@
                                                                             </div>
 
                                                                             k = k + 1;
+                                                                        TotalctrlScore = (ctrlScore / ctrlCount);
+
                                                                         }
                                                                     }
                                                                     else
@@ -444,14 +486,14 @@
                                                                         <div data-repeater-item="">
                                                                             <input type="hidden" id="MitigationId" name="MitigationId" value="" />
                                                                             <div class="form-row">
-                                                                                <div class="col-md-3 mb-3">
+                                                                                <div class="col-md-2 mb-3">
                                                                                     <div class="form-group">
 
                                                                                         @Html.DropDownList("controlId", new SelectList(Model.MitigationControlList, "Value", "Text", ""), @L("SelectPlease"), new { @class = "form-control" })
 
                                                                                     </div>
                                                                                 </div>
-                                                                                <div class="col-md-9 mb-3">
+                                                                                <div class="col-md-8 mb-3">
                                                                                     <div class="form-group">
                                                                                         <div class="input-group">
                                                                                             @*<label for="RiskActivity_ActiviyType">@L("ActiviyType")</label>*@
@@ -462,7 +504,7 @@
                                                                                                 </div>
                                                                                                 <div class="input-group-text S">
                                                                                                     <div class="custom-control custom-checkbox">
-                                                                                                        <input type="checkbox" class="custom-control-input" id="checkmeout@(itm.Id)" name="TaskAssigned" value="@itm.Id">
+                                                                                                        <input type="checkbox" class="custom-control-input" id="checkmeout@(itm.Id)"  value="@itm.Id" name="taskAssigned"/>
                                                                                                         <label class="custom-control-label" for="checkmeout@(itm.Id)">Add to task</label>
                                                                                                     </div>
                                                                                                 </div>
@@ -470,7 +512,27 @@
                                                                                         </div>
                                                                                     </div>
                                                                                 </div>
+                                                                                    <div class="col-md-2">
+                                                                                                    <div class="d-flex flex-wrap js-update-hdr-color radiobx">
 
+                                                                                                        <div class="col-md-2 custom-control custom-radio radio radiobtn cl1">
+                                                                                                            <input type="radio" id="customRadio4@(itm.Id)" name="controlLimit" value="3" data-Id="@itm.Id" class="custom-control-input ctrl" @*@Html.Raw(it.ControlLimit == 3 ? "checked=\"checked\"" : "")*@>
+                                                                                                            <label class="custom-control-label" for="customRadio4@(itm.Id)"></label>
+                                                                                                        </div>
+
+                                                                                                        <div class="col-md-2 custom-control custom-radio radio radiobtn cl2">
+                                                                                                            <input type="radio" id="customRadio5@(itm.Id)" name="controlLimit" value="2" data-Id="@itm.Id" class="custom-control-input ctrl" @*@Html.Raw(it.ControlLimit == 2 ? "checked=\"checked\"" : "")*@>
+                                                                                                            <label class="custom-control-label" for="customRadio5@(itm.Id)"></label>
+                                                                                                        </div>
+
+
+                                                                                                        <div class="col-md-2 custom-control custom-radio radio radiobtn cl3">
+                                                                                                            <input type="radio" id="customRadio6@(itm.Id)" name="controlLimit" value="1" data-Id="@itm.Id" class="custom-control-input ctrl" @*@Html.Raw(it.ControlLimit == 1 ? "checked=\"checked\"" : "")*@>
+                                                                                                            <label class="custom-control-label" for="customRadio6@(itm.Id)"></label>
+                                                                                                        </div>
+                                                                                                    </div>
+
+                                                                                                </div>
 
                                                                             </div>
                                                                         </div>
@@ -925,9 +987,12 @@
                                         if (this.checked && this.name != "isBaseRiskAcceptable" && this.name != "isResidualRiskAcceptable" && this.name != "isContigencyPlan" && this.name != "isLegelConcern" && this.name.indexOf("controlLimit") == -1 ) {
                                             e.stopImmediatePropagation();
                                             $("#hazardId").val(this.value)
+                                            var id=this.id;
+                                            if($(this).parent().parent().parent().parent().find('textarea').val()!="")
+                                            {
                                             save(this.value);
 
-                                            _todolistsService.createOrEdit({
+                                           _todolistsService.createOrEdit({
                                                 MasterRecordId: this.value,
                                                 ModuleId: 9,
                                                 title: $(this).parent().parent().parent().parent().find('textarea').val(),
@@ -942,6 +1007,13 @@
                                             }).always(function () {
 
                                             });
+                                            }
+                                            else
+                                            {
+                                                $("#"+id ).prop( "checked", false );
+                                                 $("#"+id ).trigger( "click" );
+
+                                            }
                                         }
                                        //     $(this).parent().parent().parent().parent().find('textarea').val()                                        }
                                     //    $("#hazardId").val(this.id)
@@ -1066,15 +1138,35 @@
                                                 el = Math.random();//parseInt(el);
                                                 $(this).find(".input-group-append").children().attr("id", "");
 
-                                                $(this).find("input[class='custom-control-input'").attr('id', "checkmeout@(itm.Id)" + el);
-                                                $(this).find("label[class='custom-control-label'").attr('for', "checkmeout@(itm.Id)" + el);
+                                                $(this).find(".custom-checkbox").find("input[class='custom-control-input'").attr('id', "checkmeout@(itm.Id)" + el);
+                                                $(this).find(".custom-checkbox").find("label[class='custom-control-label'").attr('for', "checkmeout@(itm.Id)" + el);
+                                                $(this).find(".custom-checkbox").find("input[class='custom-control-input'").prop('disabled', false);
+
+                                                $(this).find("input*[id*='customRadio4@(itm.Id)']").attr('id', "customRadio4@(itm.Id)" + (el + repeaterItems));
+                                                $(this).find("label*[for*='customRadio4@(itm.Id)']").attr('for', "customRadio4@(itm.Id)" + (el + repeaterItems));
+                                                $(this).find("input*[id*='customRadio5@(itm.Id)']").attr('id', "customRadio5@(itm.Id)" + (el + repeaterItems));
+                                                $(this).find("label*[for*='customRadio5@(itm.Id)']").attr('for', "customRadio5@(itm.Id)" + (el + repeaterItems));
+                                                $(this).find("input*[id*='customRadio6@(itm.Id)']").attr('id', "customRadio6@(itm.Id)" + (el + repeaterItems));
+                                                $(this).find("label*[for*='customRadio6@(itm.Id)']").attr('for', "customRadio6@(itm.Id)" + (el + repeaterItems));
+                                                ////}
+                                                //debugger;
+                                                //if ($(this).find("a").length != 0) {
+                                                //    var id = $(this).find("a")[0].id;
+                                                //    $(this).find("a[id='" + id + "'").attr('id', "");
+                                                //    $(this).find("div[class='input-group-append'").attr('id', "");
+
+                                                //    $(this).find("div")[6].innerHTML = "";
+
+                                                //}
+                                                $(this).find(".input-group-append").attr("id", "");
+
 
                                                 $(this).slideDown();
                                             },
 
                                             hide: function (deleteElement) {
                                                 debugger
-                                                var params = [this];
+                                                var params = @itm.Id;
                                                 var id = $(this).find(".input-group-append").children()[0].id;
                                                 if (id != "") {
                                                     abp.message.confirm(
@@ -1135,6 +1227,36 @@
                                                         }
                                                     }
                                                 }
+
+                                                 deleteElement();
+
+                                                var ctlrscore = 0;
+                                                var Totalctlrscore = 0;
+                                                var dataId = params
+                                                // var id = $("#" + dataId+":checked ")[0].id.substring(12);
+                                                debugger;
+                                                var rVal = $(":checked[data-id=" + dataId + "]").length
+                                                for (i = 0; i < rVal; i++) {
+
+                                                    if ($(":checked[data-id=" + dataId + "]")[i].value == 1) {
+                                                        ctlrscore += 100
+                                                    }
+                                                    else if ($(":checked[data-id=" + dataId + "]")[i].value == 2) {
+                                                        ctlrscore += 66
+                                                    }
+                                                    else if ($(":checked[data-id=" + dataId + "]")[i].value == 3) {
+                                                        ctlrscore += 33
+                                                    }
+
+                                                }
+                                                if (ctlrscore != 0) {
+                                                    Totalctlrscore = parseInt((ctlrscore / rVal));
+                                                }
+                                                else {
+                                                    Totalctlrscore = 0;
+
+                                                }
+                                                $("#CT" + dataId).text(Totalctlrscore + "%");
                                             }
                                         });
 
@@ -1244,6 +1366,7 @@
                                                 var Totalctlrscore = 0;
                                                 var dataId = params
                                                 // var id = $("#" + dataId+":checked ")[0].id.substring(12);
+                                                debugger;
                                                 var rVal = $(":checked[data-id=" + dataId + "]").length
                                                 for (i = 0; i < rVal; i++) {
 
@@ -1533,7 +1656,7 @@
                                         //    debugger;
                                         //    Participant.push(this.value);
                                         //});
-                                       // TaskAssigned
+                                       // taskAssigned
                                        // riskHazard.MemberedParticipant = Participant,
                                             Mitigation = [];
                                         for (i in riskHazard.Repeated) {
@@ -1542,8 +1665,9 @@
                                             json["Id"] = riskHazard.Repeated[i].MitigationId || '0';
                                             json["ControlId"] = riskHazard.Repeated[i].controlId || '0';
                                             json["Description"] = riskHazard.Repeated[i].description || '';
-                                            json["TaskAssigned"] = riskHazard.Repeated[i].TaskAssigned=="1" ? true :false;
-
+                                            json["TaskAssigned"] = riskHazard.Repeated[i].taskAssigned=="1" ? true :false;
+                                            json["ControlLimit"] = riskHazard.Repeated[i].controlLimit || '0';
+                                            if(riskHazard.Repeated[i].description!="")
                                             Mitigation.push(json);
                                         }
                                         Control = [];
@@ -1552,7 +1676,7 @@
                                             json["Id"] = riskHazard.Repeated1[i].ControlId || '0';
                                             json["ControlLimit"] = riskHazard.Repeated1[i].controlLimit || '0';
                                             json["Description"] = riskHazard.Repeated1[i].description || '';
-
+                                           if(riskHazard.Repeated1[i].description!="")
                                             Control.push(json);
                                         }
                                         riskHazard.Control = Control;

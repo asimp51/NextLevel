@@ -187,8 +187,18 @@ namespace GRC.WorkManagement
 				await _lookup_projectFileRepository.UpdateAsync(projectFile);
 				var projectFileWorkflow = await _projectFileWorkflowRepository.FirstOrDefaultAsync((int)input.Id);
 				ObjectMapper.Map(input, projectFileWorkflow);
-				await CurrentUnitOfWork.SaveChangesAsync();
-			}
+                await CurrentUnitOfWork.SaveChangesAsync();
+
+                var projectFileWorkflows =  _projectFileWorkflowRepository.GetAll().Where(c=>c.ProjectFileId==input.Id).ToList();
+				if(projectFileWorkflows.Count>0)
+				{
+					foreach (var itm in projectFileWorkflows)
+					{
+						itm.ActivateFlow = false;
+						await _projectFileWorkflowRepository.UpdateAsync(itm);
+					}
+                }
+            }
 			else if (projectFile.FlowType == 2 && input.Status == 1)
 			{
 				projectFile.ResolutionStatus = 1;

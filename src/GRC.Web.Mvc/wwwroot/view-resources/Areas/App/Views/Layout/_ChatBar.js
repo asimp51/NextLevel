@@ -896,7 +896,6 @@ var chat = {
         },
 
         loadAllMessages: function () {
-            debugger
             //var minMessageId = null;
             //if (user.messages && user.messages.length) {
             //    minMessageId = _.min(user.messages, function (message) { return message.id; }).id;

@@ -273,19 +273,19 @@
                                                     <td>
                                                         <div class="d-flex flex-wrap js-update-hdr-color radiobx">
 
-                                                            <div class="col-md-2 custom-control custom-radio radio radiobtn cl1">
-                                                                <input type="radio" id="customRadio1@(itm2.Id)" name="controlLimit" value="3" data-Id="@itm2.Id" class="custom-control-input ctrl" @Html.Raw(itm2.ControlLimit == 3 ? "checked=\"checked\"" : "")>
-                                                                <label class="custom-control-label" for="customRadio1@(itm2.Id)"></label>
+                                                            <div class="col-md-1 custom-control custom-radio radio radiobtn cl1">
+                                                                <input type="radio" id="customRadio1@(itm1.Id)@(itm2.Id)" name="controlLimit" value="3" class="custom-control-input ctrl" @Html.Raw(itm2.ControlLimit == 3 ? "checked=\"checked\"" : "")>
+                                                                <label class="custom-control-label" for="customRadio1@(itm1.Id)@(itm2.Id)"></label>
                                                             </div>
 
-                                                            <div class="col-md-2 custom-control custom-radio radio radiobtn cl2">
-                                                                <input type="radio" id="customRadio2@(itm2.Id)" name="controlLimit" value="2" data-Id="@itm2.Id" class="custom-control-input ctrl" @Html.Raw(itm2.ControlLimit == 2 ? "checked=\"checked\"" : "")>
-                                                                <label class="custom-control-label" for="customRadio2@(itm2.Id)"></label>
+                                                            <div class="col-md-1 custom-control custom-radio radio radiobtn cl2">
+                                                                <input type="radio" id="customRadio2@(itm1.Id)@(itm2.Id)" name="controlLimit" value="2"  class="custom-control-input ctrl" @Html.Raw(itm2.ControlLimit == 2 ? "checked=\"checked\"" : "")>
+                                                                <label class="custom-control-label" for="customRadio2@(itm1.Id)@(itm2.Id)"></label>
                                                             </div>
 
-                                                            <div class="col-md-2 custom-control custom-radio radio radiobtn cl3">
-                                                                <input type="radio" id="customRadio3@(itm2.Id)" name="controlLimit" value="1" data-Id="@itm2.Id" class="custom-control-input ctrl" @Html.Raw(itm2.ControlLimit == 1 ? "checked=\"checked\"" : "")>
-                                                                <label class="custom-control-label" for="customRadio3@(itm2.Id)"></label>
+                                                            <div class="col-md-1 custom-control custom-radio radio radiobtn cl3">
+                                                                <input type="radio" id="customRadio3@(itm1.Id)@(itm2.Id)" name="controlLimit" value="1"  class="custom-control-input ctrl" @Html.Raw(itm2.ControlLimit == 1 ? "checked=\"checked\"" : "")>
+                                                                <label class="custom-control-label" for="customRadio3@(itm1.Id)@(itm2.Id)"></label>
                                                             </div>
                                                         </div>
                                                     </td>

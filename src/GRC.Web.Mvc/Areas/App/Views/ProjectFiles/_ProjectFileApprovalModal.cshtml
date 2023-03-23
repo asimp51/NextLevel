@@ -53,12 +53,13 @@
                                 }
                             </div>
 
-                          <div class="col-12" id="ResolutionResult" @(Model.ProjectFile.ProjectFileWorkflows.Where(c => c.UserId == AbpSession.UserId).FirstOrDefault().Status == null ? "style=display:none" : "")>
+                          <div class="col-12" id="ResolutionResult" @*@(Model.ProjectFile.ProjectFileWorkflows.Where(c => c.UserId == AbpSession.UserId).FirstOrDefault().Status == null ? "style=display:none" : "")*@>
 
-            @if (Model.ProjectFile.ProjectFileWorkflows.Where(c => c.UserId == AbpSession.UserId).FirstOrDefault().Status != null)
+           @* @if (Model.ProjectFile.ProjectFileWorkflows.Where(c => c.UserId == AbpSession.UserId).FirstOrDefault().Status != null)
             {
-                @await Component.InvokeAsync("ResolutionResult", new { id = Model.ProjectFile.Id })
-            }
+            }*@
+                            @await Component.InvokeAsync("ResolutionResult", new { id = Model.ProjectFile.Id })
+
         </div>
 
                           <div class="col-12 mt-3" id="Workflow">

@@ -2028,7 +2028,7 @@ debugger
                     type: "POST",
                     url: abp.appPath + 'App/Projects/SpaceTableView',
                     dataType: "html",
-                    data: { id: $("#Pid").val(), action: 2 },
+                    data: { id: $("#Pid").val(), action: 1 },
                     async: false,
                     success: function (data) {
                         debugger

@@ -161,6 +161,13 @@ namespace GRC.Web.Areas.App.Controllers
             return ViewComponent("RiskMatrixTool", new { id = RiskMatrixToolId, RiskCode = RiskCode, RiskId = RiskId, IsHeatMap=true , IsReset =true, IsTool =true});
         }
 
+        [HttpPost]
+        public async Task<ViewComponentResult> ViewMatrixGrid(int RiskMatrixToolId)
+        {
+
+            return ViewComponent("RiskMatrixTool", new { id = RiskMatrixToolId, IsViewMatrix = true, IsTool =true});
+        }
+
         public async Task<PartialViewResult> GetReport(int Id)
         {
 

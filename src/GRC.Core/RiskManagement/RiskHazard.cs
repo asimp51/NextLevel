@@ -20,8 +20,9 @@ namespace GRC.RiskManagement
 			
 
 		public virtual string Description { get; set; }
-		
-		public virtual int? IsLegelConcern { get; set; }
+        public virtual string ReasonForChange { get; set; }
+
+        public virtual int? IsLegelConcern { get; set; }
 		
 		public virtual string ExistingControls { get; set; }
 		

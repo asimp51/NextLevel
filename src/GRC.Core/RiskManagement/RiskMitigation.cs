@@ -14,8 +14,9 @@ namespace GRC.RiskManagement
 			
 
 		public virtual int? ControlId { get; set; }
-		
-		public virtual string Description { get; set; }
+        public virtual int? ControlLimit { get; set; }
+
+        public virtual string Description { get; set; }
 
 		public bool? TaskAssigned { get; set; }
 

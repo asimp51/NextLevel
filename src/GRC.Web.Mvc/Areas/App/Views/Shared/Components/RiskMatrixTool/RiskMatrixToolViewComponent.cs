@@ -44,12 +44,12 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskMatrixTool
         }
 
         [UnitOfWork]
-        public async Task<IViewComponentResult> InvokeAsync(bool IsTool,int? RiskId,int? id, string RiskCode, bool IsHeatMap=false, bool IsReset = false)
+        public async Task<IViewComponentResult> InvokeAsync(bool IsTool,int? RiskId,int? id, string RiskCode, bool IsHeatMap=false, bool IsViewMatrix = false, bool IsReset = false)
         {
             ViewBag.MatrixId = id;
             ViewBag.IsHeatMap = IsHeatMap;
             ViewBag.IsTool = IsTool;
-
+            ViewBag.IsViewMatrix = IsViewMatrix;
             ViewBag.data = null;
             ViewBag.data1 = null;
 
@@ -58,7 +58,22 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskMatrixTool
             List<LegendKeyDto> LegendKeyList = new List<LegendKeyDto>();
             List<LikelihoodDto> LikelihoodList = new List<LikelihoodDto>();
             List<ConsequenceDto> ConsequencesList = new List<ConsequenceDto>();
-            if (IsHeatMap)
+            if (IsViewMatrix)
+            {
+                LegendKeyList = ObjectMapper.Map<List<LegendKeyDto>>(from lk in await _legendKeyRepository.GetAllListAsync()
+                                                                     where lk.RiskMatrixId == id
+                                                                     select lk).ToList();
+                LikelihoodList = ObjectMapper.Map<List<LikelihoodDto>>(from lh in await _likelihoodRepository.GetAllListAsync()
+                                                                       where lh.RiskMatrixId == id
+                                                                       select lh).ToList();
+                ConsequencesList = ObjectMapper.Map<List<ConsequenceDto>>(from c in await _consequenceRepository.GetAllListAsync()
+                                                                          where c.RiskMatrixId == id
+                                                                          select c).ToList();
+                
+
+            }
+
+            else if (IsHeatMap)
             {
                 LegendKeyList = ObjectMapper.Map<List<LegendKeyDto>>(from lk in await _legendKeyRepository.GetAllListAsync()
                                                                      where lk.RiskMatrixId == id

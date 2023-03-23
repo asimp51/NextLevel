@@ -9,9 +9,10 @@ namespace GRC.RiskManagement.Dtos
     {
 
 		public int? ControlId { get; set; }
-		
-		
-		public string Description { get; set; }
+        public int? ControlLimit { get; set; }
+
+
+        public string Description { get; set; }
 		
 		
 		 public int? RiskHazardId { get; set; }
