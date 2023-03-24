@@ -115,7 +115,8 @@
 
         </ul>
     
-
+         @if (Model.ProjectFile.ResolutionStatus!=3)
+    {
     <div id="formDiv" @(Model.ProjectFile.ProjectFileWorkflows.Where(c => c.UserId == AbpSession.UserId).FirstOrDefault().Status != null ? "style=display:none" : "")>
         <form name="ProjectFileWorkflowInformationsForm" role="form" novalidate class="form-validation" enctype="multipart/form-data">
 
@@ -146,4 +147,5 @@
         </form>
 
     </div>
+    }
 </div>

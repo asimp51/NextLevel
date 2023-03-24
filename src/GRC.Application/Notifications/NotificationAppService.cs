@@ -59,7 +59,7 @@ namespace GRC.Notifications
                  };
 
                 var data = await _storeProcedureRepository.GetStoreProcedureService("GetNotificationCreatorUserId", parameters);
-               if(data.Count()!=1)
+             //  if(data.Count()!=1)
                 CreatorUserId.Add(data.Select(c=>c.CreatorUserId).FirstOrDefault());
             }
             return new GetNotificationsOutput(totalCount, unreadCount, notifications, CreatorUserId);

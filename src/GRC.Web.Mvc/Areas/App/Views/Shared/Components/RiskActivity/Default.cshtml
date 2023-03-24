@@ -31,7 +31,7 @@
                     <th>@L("BaseRiskRatingName")</th>
                     <th>@L("ResidualRiskRatingName")</th>
                     <th>@L("Trend")</th>
-                    <th>@L("ControlAssessment")</th>
+                    <th>@L("ControlEffectiveness")</th>
                     <th>@L("OpenTask")</th>
 
                 </tr>
@@ -138,10 +138,10 @@
                             {
                             TotalctrlScore = (ctrlScore / ctrlCount);
                             }
-                            <small class="mb-1 d-block">Effectiveness: @TotalctrlScore %</small>
-                            <div class="progress progress-sm">
+@*                            <small class="mb-1 d-block">Effectiveness: @TotalctrlScore %</small>
+*@                            <div class="progress progress-md">
                                 <div class="progress-bar" role="progressbar" style="width:@TotalctrlScore%;" aria-valuenow="@TotalctrlScore" aria-valuemin="0" aria-valuemax="100">
-
+                                    @TotalctrlScore%
                                 </div>
                             </div>
                          </td>

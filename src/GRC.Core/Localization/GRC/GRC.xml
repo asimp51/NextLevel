@@ -143,6 +143,7 @@
     <text name="IncidentFiles">Incident files</text>
     <text name="AssessRisk">Assess Risk</text>
     <text name="ControlAssessment">Control Assessment</text>
+    <text name="ControlEffectiveness">Control Effectiveness</text>
 
     <text name="ThisChecklistisLinkedWithSomeAudit">This checklistis is linked with some audit. You cannot delete it.</text>
     <text name="ThisRiskMatrixisLinkedWithSomeRisk">This risk matrix is linked with some risk. You cannot delete it.</text>

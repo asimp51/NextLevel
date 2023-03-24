@@ -104,7 +104,7 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskMatrixTool
 
 
             }
-            else if (IsReset && id != null)
+            else if (id != null)
             {
                 LegendKeyList = ObjectMapper.Map<List<LegendKeyDto>>(from lk in await _legendKeyRepository.GetAllListAsync()
                                                                      where lk.RiskMatrixId == id

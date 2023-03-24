@@ -121,22 +121,15 @@
         }
          
          
-         function onCreated()
-             {
-                 debugger;
-                    var spreadsheetObj = ej.base.getComponent(document.getElementById('spreadsheet'), 'spreadsheet');
-                   
-                    spreadsheetObj.openFromJson({ file: @Period }); // convert the json data to file and loaded into spreadsheet
-                    
-              }
+        
          
     </script>
 
-                                 <ejs-spreadsheet  height="750px" id="spreadsheet" openUrl="/App/AnalyticsTwelves/Open" created="onCreated"  fileMenuBeforeOpen="fileMenuBeforeOpen">
+                                 <ejs-spreadsheet  height="750px" id="spreadsheet" openUrl="/App/AnalyticsTwelves/Open"   fileMenuBeforeOpen="fileMenuBeforeOpen">
                                                         <e-spreadsheet-sheets>
                                                             <e-spreadsheet-sheet>
                                                                 <e-spreadsheet-ranges>
-                                                                    <e-spreadsheet-range></e-spreadsheet-range>
+                                                                    <e-spreadsheet-range dataSource="ViewBag.data"></e-spreadsheet-range>
                                                                 </e-spreadsheet-ranges>
                                                             </e-spreadsheet-sheet>
                                                         </e-spreadsheet-sheets>
