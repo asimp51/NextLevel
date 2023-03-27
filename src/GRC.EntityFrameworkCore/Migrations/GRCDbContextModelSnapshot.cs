@@ -12748,6 +12748,50 @@ namespace GRC.Migrations
                     b.ToTable("RiskActivities");
                 });
 
+            modelBuilder.Entity("GRC.RiskManagement.RiskChangeReason", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("DeleterUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DeletionTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("LastModifierUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("RiskChangeReasons");
+                });
+
             modelBuilder.Entity("GRC.RiskManagement.RiskControl", b =>
                 {
                     b.Property<int>("Id")
@@ -12807,7 +12851,16 @@ namespace GRC.Migrations
                         .HasColumnType("int")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
+                    b.Property<string>("BaseMatrixConsequences")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("BaseMatrixLikelihood")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int?>("BaseMatrixScore")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("BaseRiskChangeReasonId")
                         .HasColumnType("int");
 
                     b.Property<int?>("BaseRiskMatrixToolId")
@@ -12894,7 +12947,16 @@ namespace GRC.Migrations
                     b.Property<string>("ReasonForChange")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("ResidualMatrixConsequences")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ResidualMatrixLikelihood")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int?>("ResidualMatrixScore")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ResidualRiskChangeReasonId")
                         .HasColumnType("int");
 
                     b.Property<int?>("ResidualRiskMatrixToolId")

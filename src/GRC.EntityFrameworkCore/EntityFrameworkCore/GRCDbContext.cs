@@ -275,6 +275,8 @@ namespace GRC.EntityFrameworkCore
 
         public virtual DbSet<RiskType> RiskTypes { get; set; }
 
+        public virtual DbSet<RiskChangeReason> RiskChangeReasons { get; set; }
+
         public virtual DbSet<RiskImpact> RiskImpacts { get; set; }
 
         public virtual DbSet<RiskActivity> RiskActivities { get; set; }
@@ -1085,7 +1087,11 @@ namespace GRC.EntityFrameworkCore
             {
                 r.HasIndex(e => new { e.TenantId });
             });
- modelBuilder.Entity<RiskImpact>(r =>
+            modelBuilder.Entity<RiskChangeReason>(r =>
+            {
+                r.HasIndex(e => new { e.TenantId });
+            });
+            modelBuilder.Entity<RiskImpact>(r =>
             {
                 r.HasIndex(e => new { e.TenantId });
             });

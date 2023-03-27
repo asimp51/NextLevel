@@ -6,7 +6,7 @@
 @using GRC.Web.Areas.App.Startup
 @using Newtonsoft.Json;
 @using Syncfusion.EJ2.PivotView
-@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("Details")))
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("CreateNewAnalysisData")))
 
 @model CreateOrEditAnalyticsTwelveViewModel
 
@@ -97,9 +97,56 @@
                             <input id="Type1" value="column" type="hidden" />
 
 
-                            <div class="form-row mt-6" >
+                                                      <div class="form-row mt-6"  @*style="display:none"*@>
+                                 @if(Period != null)
+         {
+              <script>
+         function fileMenuBeforeOpen() { // Because the file menu items are created dynamically, you need to perform the hide or show and enable/disable operations
+            // under filemenu before open event.
+            // Hiding the `Save As` and `Open` item.
+            this.hideFileMenuItems(['Save As']);
+            // Set disable state to `New` item. You can perform any file menu items customization by specifying the item id,
+            // if it has more than one same item text. Set the last argument `isUniqueId` as true for using the item id.
+            //this.enableFileMenuItems([`${this.element.id}_New`], false, true);
+            //this.enableFileMenuItems([`${this.element.id}_Open`], false, true);
 
-                                  <ejs-spreadsheet id="spreadsheet">
+        }
+         
+         
+        
+         
+    </script>
+
+                                 <ejs-spreadsheet  height="750px" id="spreadsheet" openUrl="/App/AnalyticsTwelves/Open"   fileMenuBeforeOpen="fileMenuBeforeOpen">
+                                                        <e-spreadsheet-sheets>
+                                                            <e-spreadsheet-sheet>
+                                                                <e-spreadsheet-ranges>
+                                                                    <e-spreadsheet-range dataSource="ViewBag.data"></e-spreadsheet-range>
+                                                                </e-spreadsheet-ranges>
+                                                            </e-spreadsheet-sheet>
+                                                        </e-spreadsheet-sheets>
+                                                    </ejs-spreadsheet>
+                                                    }
+                                                    else
+                                                    {
+                                                         <script>
+         function fileMenuBeforeOpen() { // Because the file menu items are created dynamically, you need to perform the hide or show and enable/disable operations
+            // under filemenu before open event.
+            // Hiding the `Save As` and `Open` item.
+            this.hideFileMenuItems(['Save As']);
+            // Set disable state to `New` item. You can perform any file menu items customization by specifying the item id,
+            // if it has more than one same item text. Set the last argument `isUniqueId` as true for using the item id.
+            //this.enableFileMenuItems([`${this.element.id}_New`], false, true);
+            //this.enableFileMenuItems([`${this.element.id}_Open`], false, true);
+
+        }
+         
+         
+         
+         
+    </script>
+
+                                  <ejs-spreadsheet height="750px" id="spreadsheet" openUrl="/App/AnalyticsTwelves/Open"   fileMenuBeforeOpen="fileMenuBeforeOpen">
                                                         <e-spreadsheet-sheets>
                                                             <e-spreadsheet-sheet>
                                                                 <e-spreadsheet-ranges>
@@ -108,8 +155,10 @@
                                                             </e-spreadsheet-sheet>
                                                         </e-spreadsheet-sheets>
                                                     </ejs-spreadsheet>
+                                                    }
 
                             </div>
+
                         </div>
 
                     </div>

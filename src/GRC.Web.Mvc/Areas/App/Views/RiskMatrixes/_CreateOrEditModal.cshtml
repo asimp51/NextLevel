@@ -7,7 +7,7 @@
 @using GRC.Web.Areas.App.Views.Shared.Components.LegendKeys
 @model CreateOrEditRiskMatrixViewModel
 
-@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("RiskMatrixTool")) : L("RiskMatrixTool")))
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel((L("RiskMatrixTool"))))
 
 <div class="modal-body">
     <div id="RiskMatrixInformationsTab">

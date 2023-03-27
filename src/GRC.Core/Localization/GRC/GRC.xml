@@ -1225,6 +1225,18 @@
 
     <text name="DeleteRiskType">Delete risk type</text>
     <text name="RiskTypes">Risk Type</text>
+
+    <text name="RiskChangeReason">Risk Change Reason</text>
+    <text name="PickRiskChangeReason">Pick risk change reason</text>
+    <text name="GRC.RiskManagement.RiskChangeReason">RiskChangeReason</text>
+    <text name="RiskChangeReasonsHeaderInfo">Risk Change Reason header info</text>
+    <text name="CreateNewRiskChangeReason">Create new risk change reason</text>
+    <text name="EditRiskChangeReason">Edit risk change reason</text>
+
+    <text name="DeleteRiskChangeReason">Delete risk change reason</text>
+    <text name="RiskChangeReasons">Risk Change Reason</text>
+    
+    
     <text name="RiskImpacts">Risk Impact</text>
     <text name="RiskImpact">Risk Impact</text>
     <text name="RiskImpactsHeaderInfo">Risk impacts header info</text>

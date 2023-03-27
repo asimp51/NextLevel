@@ -595,5 +595,171 @@
                 getRiskMatrixes();
             }
         });
+
+
+        //////////////////////////////////////////////// Risk Change Reason ////////////////////////////////////////////
+
+
+        var _$riskChangeReasonsTable = $('#RiskChangeReasonsTable');
+        var _riskChangeReasonsService = abp.services.app.riskChangeReasons;
+
+        $('.date-picker').datetimepicker({
+            locale: abp.localization.currentLanguage.name,
+            format: 'L'
+        });
+
+        var _permissions = {
+            create: abp.auth.hasPermission('Pages.RiskChangeReasons.Create'),
+            edit: abp.auth.hasPermission('Pages.RiskChangeReasons.Edit'),
+            'delete': abp.auth.hasPermission('Pages.RiskChangeReasons.Delete')
+        };
+
+        var _createOrEditModal3 = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/RiskChangeReasons/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/RiskChangeReasons/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditRiskChangeReasonModal'
+        });
+
+        var _viewRiskChangeReasonModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/RiskChangeReasons/ViewriskChangeReasonModal',
+            modalClass: 'ViewRiskChangeReasonModal'
+        });
+
+
+
+
+        var getDateFilter = function (element) {
+            if (element.data("DateTimePicker").date() == null) {
+                return null;
+            }
+            return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
+        }
+
+        var dataTable = _$riskChangeReasonsTable.DataTable({
+            paging: true,
+            serverSide: true,
+            processing: true,
+                        bFilter: false,
+
+            listAction: {
+                ajaxFunction: _riskChangeReasonsService.getAll,
+                inputFilter: function () {
+                    return {
+                        filter: $('#RiskChangeReasonsTableFilter').val(),
+                        titleFilter: $('#TitleFilterId').val(),
+                        descriptionFilter: $('#DescriptionFilterId').val()
+                    };
+                }
+            },
+            columnDefs: [
+                {
+                    width: 120,
+                    targets: 1,
+                    data: null,
+                    orderable: false,
+                    autoWidth: false,
+                    defaultContent: '',
+                    rowAction: {
+                            cssClass: '',
+                        text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
+                        items: [
+                            {
+                                text: app.localize('View'),
+                                action: function (data) {
+                                    _viewRiskChangeReasonModal.open({ id: data.record.riskChangeReason.id });
+                                }
+                            },
+                            {
+                                text: app.localize('Edit'),
+                                visible: function () {
+                                    return _permissions.edit;
+                                },
+                                action: function (data) {
+                                    _createOrEditModal3.open({ id: data.record.riskChangeReason.id });
+                                }
+                            },
+                            {
+                                text: app.localize('Delete'),
+                                visible: function () {
+                                    return _permissions.delete;
+                                },
+                                action: function (data) {
+                                    deleteRiskChangeReason(data.record.riskChangeReason);
+                                }
+                            }]
+                    }
+                },
+                {
+                    targets: 0,
+                    data: "riskChangeReason.title",
+                    name: "title"
+                },
+               
+            ]
+        });
+
+        function getRiskChangeReasons() {
+            dataTable.ajax.reload();
+        }
+
+        function deleteRiskChangeReason(riskChangeReason) {
+            abp.message.confirm(
+                '',
+                app.localize('AreYouSure'),
+                function (isConfirmed) {
+                    if (isConfirmed) {
+                        _riskChangeReasonsService.delete({
+                            id: riskChangeReason.id
+                        }).done(function () {
+                            getRiskChangeReasons(true);
+                            abp.notify.success(app.localize('SuccessfullyDeleted'));
+                        });
+                    }
+                }
+            );
+        }
+
+        $('#ShowAdvancedFiltersSpan').click(function () {
+            $('#ShowAdvancedFiltersSpan').hide();
+            $('#HideAdvancedFiltersSpan').show();
+            $('#AdvacedAuditFiltersArea').slideDown();
+        });
+
+        $('#HideAdvancedFiltersSpan').click(function () {
+            $('#HideAdvancedFiltersSpan').hide();
+            $('#ShowAdvancedFiltersSpan').show();
+            $('#AdvacedAuditFiltersArea').slideUp();
+        });
+
+        $('#CreateNewRiskChangeReasonButton').click(function () {
+            _createOrEditModal3.open();
+        });
+
+        $('#ExportToExcelButton').click(function () {
+            _riskChangeReasonsService
+                .getRiskChangeReasonsToExcel({
+                    filter: $('#RiskChangeReasonsTableFilter').val(),
+                    titleFilter: $('#TitleFilterId').val(),
+                    descriptionFilter: $('#DescriptionFilterId').val()
+                })
+                .done(function (result) {
+                    app.downloadTempFile(result);
+                });
+        });
+
+        abp.event.on('app.createOrEditRiskChangeReasonModalSaved', function () {
+            getRiskChangeReasons();
+        });
+
+        $('#GetRiskChangeReasonsButton').click(function (e) {
+            e.preventDefault();
+            getRiskChangeReasons();
+        });
+
+        $(document).keypress(function (e) {
+            if (e.which === 13) {
+                getRiskChangeReasons();
+            }
+        });
     });
 })();

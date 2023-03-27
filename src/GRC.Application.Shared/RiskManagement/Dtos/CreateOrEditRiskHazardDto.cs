@@ -14,8 +14,10 @@ namespace GRC.RiskManagement.Dtos
 
 		public List<long?> MemberedParticipant { get; set; }
 		public  long? RiskOwner { get; set; }
+        public virtual int? BaseRiskChangeReasonId { get; set; }
 
-		public string Description { get; set; }
+        public virtual int? ResidualRiskChangeReasonId { get; set; }
+        public string Description { get; set; }
 		public virtual DateTime? NextRiskDate { get; set; }
 
 
@@ -23,9 +25,13 @@ namespace GRC.RiskManagement.Dtos
 		
 		
 		public string ExistingControls { get; set; }
-		
-		
-		public string BaseRiskRatingName { get; set; }
+        public  string BaseMatrixLikelihood { get; set; }
+        public  string ResidualMatrixLikelihood { get; set; }
+
+        public  string BaseMatrixConsequences { get; set; }
+        public  string ResidualMatrixConsequences { get; set; }
+
+        public string BaseRiskRatingName { get; set; }
 		
 		
 		public string BaseRiskRatingColor { get; set; }

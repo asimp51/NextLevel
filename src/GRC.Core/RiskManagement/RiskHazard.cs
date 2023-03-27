@@ -50,7 +50,14 @@ namespace GRC.RiskManagement
 		public virtual int? LKId { get; set; }
 		public virtual int? BaseMatrixScore { get; set; }
 		public virtual int? ResidualMatrixScore { get; set; }
-		public virtual DateTime? DueDate { get; set; }
+
+        public virtual string BaseMatrixLikelihood { get; set; }
+        public virtual string ResidualMatrixLikelihood { get; set; }
+
+        public virtual string BaseMatrixConsequences { get; set; }
+        public virtual string ResidualMatrixConsequences { get; set; }
+
+        public virtual DateTime? DueDate { get; set; }
 		public virtual string Code { get; set; }
 
 		public virtual string ContigencyPlan { get; set; }
@@ -68,8 +75,13 @@ namespace GRC.RiskManagement
 		
         [ForeignKey("RiskImpactId")]
 		public RiskImpact RiskImpactFk { get; set; }
-		
-		public virtual int? RiskTypeId { get; set; }
+
+        public virtual int? BaseRiskChangeReasonId { get; set; }
+
+        public virtual int? ResidualRiskChangeReasonId { get; set; }
+
+        
+        public virtual int? RiskTypeId { get; set; }
 		
         [ForeignKey("RiskTypeId")]
 		public RiskType RiskTypeFk { get; set; }

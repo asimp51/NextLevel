@@ -191,9 +191,16 @@ namespace GRC.Web.Areas.App.Controllers
             if (id.HasValue)
             {
                 getAnalyticsTwelveForEditOutput = await _analyticsTwelvesAppService.GetAnalyticsTwelveForEdit(new EntityDto { Id = (int)id });
-                //  ViewBag.data = JsonConvert.DeserializeObject<object>(getAnalyticsTwelveForEditOutput.AnalyticsTwelve.Period);
+                ViewBag.data = JsonConvert.DeserializeObject<object>(getAnalyticsTwelveForEditOutput.AnalyticsTwelve.Period);
                 // getAnalyticsTwelveForEditOutput.AnalyticsTwelve.Period = JsonConvert.SerializeObject(getAnalyticsTwelveForEditOutput.AnalyticsTwelve.Period);
-           if(getAnalyticsTwelveForEditOutput.AnalyticsTwelve!=null)
+
+                if (id.HasValue)
+                {
+                    getAnalyticsTwelveForEditOutput = await _analyticsTwelvesAppService.GetAnalyticsTwelveForEdit(new EntityDto { Id = (int)id });
+                    ViewBag.data = JsonConvert.DeserializeObject<object>(getAnalyticsTwelveForEditOutput.AnalyticsTwelve.Period);
+                    getAnalyticsTwelveForEditOutput.AnalyticsTwelve.MasterRecordId = id;
+                }
+                else
                 {
                     getAnalyticsTwelveForEditOutput = new GetAnalyticsTwelveForEditOutput
                     {
@@ -204,6 +211,8 @@ namespace GRC.Web.Areas.App.Controllers
                     getAnalyticsTwelveForEditOutput.AnalyticsTwelve.MasterRecordId = id;
 
                 }
+
+               
 
             }
            

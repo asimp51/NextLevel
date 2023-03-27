@@ -94,6 +94,8 @@
             public const string RiskMitigations = "RiskManagement.RiskMitigations";
             public const string RiskHazards = "RiskManagement.RiskHazards";
             public const string RiskTypes = "RiskManagement.RiskTypes";
+            public const string RiskChangeReasons = "RiskManagement.RiskChangeReasons";
+
             public const string RiskMatrix = "RiskManagement.RiskMatrix";
 
             public const string RiskImpacts = "RiskManagement.RiskImpacts";

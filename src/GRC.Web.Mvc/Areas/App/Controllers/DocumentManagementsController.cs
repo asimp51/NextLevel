@@ -80,7 +80,7 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IRepository<Project> _projectRepository;
 
 
-        public DocumentManagementsController(IRepository<Project> projectRepository,IRepository<OrganizationUnit, long> lookup_organizationUnitRepository,IRepository<ProjectFileWorkflow> projectFileWorkflowRepository,IProjectFilesAppService projectFilesAppService,IConverter converter,IProjectsAppService projectsAppService,IRepository<ProjectFile> projectFileRepository,IRepository<Todolist> todolistRepository,TenantManager tenantManager, UserManager userManager, IHostEnvironment env, IRepository<DocumentChangeRight> documentChangeRightRepository, IRepository<DocumentViewRight> documentViewRightRepository, IRepository<DocumentManagementReviewer> documentManagementReviewerRepository, IRepository<MediaType> mediaTypeRepository, IRepository<DocumentFlowLine> documentFlowLineRepository, IDocumentManagementsAppService documentManagementsAppService)
+        public DocumentManagementsController(IRepository<Project> projectRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<ProjectFileWorkflow> projectFileWorkflowRepository, IProjectFilesAppService projectFilesAppService, IConverter converter, IProjectsAppService projectsAppService, IRepository<ProjectFile> projectFileRepository, IRepository<Todolist> todolistRepository, TenantManager tenantManager, UserManager userManager, IHostEnvironment env, IRepository<DocumentChangeRight> documentChangeRightRepository, IRepository<DocumentViewRight> documentViewRightRepository, IRepository<DocumentManagementReviewer> documentManagementReviewerRepository, IRepository<MediaType> mediaTypeRepository, IRepository<DocumentFlowLine> documentFlowLineRepository, IDocumentManagementsAppService documentManagementsAppService)
         {
             _projectRepository = projectRepository;
             _lookup_organizationUnitRepository = lookup_organizationUnitRepository;
@@ -231,7 +231,7 @@ namespace GRC.Web.Areas.App.Controllers
 
 
         [AbpMvcAuthorize(AppPermissions.Pages_DocumentManagements_Create, AppPermissions.Pages_DocumentManagements_Edit)]
-        public async Task<ActionResult> CreateOrEdit(int? id,bool IsMOC)
+        public async Task<ActionResult> CreateOrEdit(int? id, bool IsMOC)
         {
             GetProjectFileForEditOutput getProjectFileForEditOutput;
             if (id.HasValue)
@@ -262,7 +262,7 @@ namespace GRC.Web.Areas.App.Controllers
                 //	ProjectFileProjectList = await _projectFilesAppService.GetAllProjectForTableDropdown((int)getProjectFileForEditOutput.ProjectFile.RecordId),                
             };
 
-         
+
 
             return View(viewModel);
         }
@@ -319,13 +319,13 @@ namespace GRC.Web.Areas.App.Controllers
                 DocumentManagementDocumentCategoryList = await _documentManagementsAppService.GetAllDocumentCategoryForTableDropdown(),
                 DocumentManagementOrganizationUnitList = await _documentManagementsAppService.GetAllOrganizationUnitForTableDropdown(),
                 DocumentManagementUserList = await _documentManagementsAppService.UserListWithDepartment(),
-             //   MemberedEditor = MemberedEditor,
+                //   MemberedEditor = MemberedEditor,
                 MemberedReviewer = MemberedReviewer,
-             //   MemberedViewer = MemberedViewer,
+                //   MemberedViewer = MemberedViewer,
                 LoginUserName = Username
             };
 
-    
+
 
 
 
@@ -368,7 +368,7 @@ namespace GRC.Web.Areas.App.Controllers
         public async Task<ViewComponentResult> UpdateCommentVC(int? MasterRecordId, int? ModuleId, long? Approver, long? DocController, long? CreatorId)
         {
 
-            return ViewComponent("AppComments", new { MasterRecordId = MasterRecordId, ModuleId = ModuleId,  Approver= Approver, DocController = DocController, CreatorId= CreatorId });
+            return ViewComponent("AppComments", new { MasterRecordId = MasterRecordId, ModuleId = ModuleId, Approver = Approver, DocController = DocController, CreatorId = CreatorId });
         }
 
         public async Task<PartialViewResult> UploadFiles(int id)
@@ -390,7 +390,7 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("_TransferFile", getProjectForViewDto.Where(c => c.Project.Type != 4).ToList());
         }
 
-       
+
 
         [HttpPost]
         public async Task<ActionResult> AddSingleFile(IFormCollection form)
@@ -540,50 +540,50 @@ namespace GRC.Web.Areas.App.Controllers
                 if (Request.Form.Files.Count > 0)
                 {
 
-                        var file = Request.Form.Files[0];
+                    var file = Request.Form.Files[0];
 
-                        //Check input
-                        if (file == null)
-                        {
-                            throw new UserFriendlyException(L("File_Empty_Error"));
-                        }
+                    //Check input
+                    if (file == null)
+                    {
+                        throw new UserFriendlyException(L("File_Empty_Error"));
+                    }
 
-                        if (file.Length > 10000000) //10MB
-                        {
-                            throw new UserFriendlyException(L("File_SizeLimit_Error"));
-                        }
+                    if (file.Length > 10000000) //10MB
+                    {
+                        throw new UserFriendlyException(L("File_SizeLimit_Error"));
+                    }
 
-                        byte[] fileBytes;
-                        using (var stream = file.OpenReadStream())
-                        {
-                            fileBytes = stream.GetAllBytes();
-                            //long fileSizeibKbs = fileSizeibBytes / 1024;
-                            //long fileSizeibMbs = fileSizeibBytes / (1024 * 1024);
-                        }
-                        Pf.FileExtension = Path.GetExtension(file.FileName);
-                        Pf.Bytes = fileBytes;
-                        Pf.ContentType = file.ContentType;
-                        Pf.FileName = file.FileName;
-                        Pf.DocumentName = obj.DocumentName;
-                        Pf.FileSize = file.Length;
+                    byte[] fileBytes;
+                    using (var stream = file.OpenReadStream())
+                    {
+                        fileBytes = stream.GetAllBytes();
+                        //long fileSizeibKbs = fileSizeibBytes / 1024;
+                        //long fileSizeibMbs = fileSizeibBytes / (1024 * 1024);
+                    }
+                    Pf.FileExtension = Path.GetExtension(file.FileName);
+                    Pf.Bytes = fileBytes;
+                    Pf.ContentType = file.ContentType;
+                    Pf.FileName = file.FileName;
+                    Pf.DocumentName = obj.DocumentName;
+                    Pf.FileSize = file.Length;
                     Pf.RecordId = subfolders.FirstOrDefault().Project.Id;
                     Pf.DocumentTemplateType = obj.DocumentTemplateType;
                     Pf.OrganizationUnitId = obj.OrganizationUnitId;
                     Pf.DocumentCategoryId = obj.DocumentCategoryId;
                     Pf.DocumentTypeId = obj.DocumentTypeId;
                     Pf.ProjectId = subfolders.FirstOrDefault().Project.Id;
-                        Pf.ActiveFile = true;
-                        Pf.RetentionType = 1;
-                        Pf.DocumentNo = obj.DocumentCode;
-                        Pf.Version = "1";
-                        Pf.ModuleId = (int?)GRC.Status.ModuleStatusNames.ChatModuleName.Document;
-                        if (AbpSession.TenantId != null)
-                        {
-                            Pf.TenantId = (int?)AbpSession.TenantId;
-                        }
-                        await _projectFileRepository.InsertAsync(Pf);
-                        await CurrentUnitOfWork.SaveChangesAsync();
-                    
+                    Pf.ActiveFile = true;
+                    Pf.RetentionType = 1;
+                    Pf.DocumentNo = obj.DocumentCode;
+                    Pf.Version = "1";
+                    Pf.ModuleId = (int?)GRC.Status.ModuleStatusNames.ChatModuleName.Document;
+                    if (AbpSession.TenantId != null)
+                    {
+                        Pf.TenantId = (int?)AbpSession.TenantId;
+                    }
+                    await _projectFileRepository.InsertAsync(Pf);
+                    await CurrentUnitOfWork.SaveChangesAsync();
+
                 }
 
             }
@@ -594,10 +594,10 @@ namespace GRC.Web.Areas.App.Controllers
         public async Task<PartialViewResult> WorkManagement()
         {
             GetProjectForEditOutput getProjectForEditOutput;
-            
-                   var DepartmentId = _userManager.FindByIdAsync(AbpSession.GetUserId().ToString()).Result.OrganizationUnitId;
+
+            var DepartmentId = _userManager.FindByIdAsync(AbpSession.GetUserId().ToString()).Result.OrganizationUnitId;
             var Pid = await _documentManagementsAppService.GetProjectId((int)DepartmentId);
-            if (Pid !=0)
+            if (Pid != 0)
             {
                 getProjectForEditOutput = await _projectsAppService.GetProjectForEdit(new EntityDto { Id = (int)Pid });
             }
@@ -632,7 +632,7 @@ namespace GRC.Web.Areas.App.Controllers
             return ViewComponent("DocumentManagementStats");
         }
 
-        public async Task<PartialViewResult> SendTask(int id,string title,string description)
+        public async Task<PartialViewResult> SendTask(int id, string title, string description)
         {
             ViewBag.UserList = await _documentManagementsAppService.GetAllUserForDM(id);
             ViewBag.Selected = await _documentManagementsAppService.GetSelectedUserForDM(id);
@@ -665,15 +665,15 @@ namespace GRC.Web.Areas.App.Controllers
                 {
                     ViewBag.val = ViewBag.MemberedReviewer;
                 }
-           }
+            }
             //else
             //{
             //    ViewBag.val = new[] { string.Join(",", todo) };
 
             //}
             ViewBag.Id = id;
-            ViewBag.Title = "Document Training - ("+ title +")";
-            ViewBag.Description = title+ " is ready for your review.Click on the button to view the document and acknowledge by clicking the checkbox";
+            ViewBag.Title = "Document Training - (" + title + ")";
+            ViewBag.Description = title + " is ready for your review.Click on the button to view the document and acknowledge by clicking the checkbox";
             if (ViewBag.val == null)
             {
                 ViewBag.Users = new MultiSelectList(ViewBag.UserList, "Id", "DisplayName");
@@ -689,29 +689,36 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
 
-        [HttpPost]
-        public async Task<JsonResult> GetSuggestions(int id,string Activityname)
+        //Rewritten code with comments
+        public async Task<JsonResult> GetSuggestions(int id, string Activityname)
         {
-
+            //Declare two lists to store the API result and the data
             List<string> apiresult = new List<string>();
             List<string> data = new List<string>();
 
+            //Create an instance of the OpenAIClient
             var api = new OpenAIClient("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", null);
-            //  var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-davinci-003");
-            // Console.WriteLine(result.ToString().Split('.').Skip(1));
+
+            //Check the value of the id parameter
             if (id == 1)
             {
+                //Try to get the engine details from the API
                 try
                 {
                     var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-davinci-003");
 
+                    //Create a completion using the API
                     var result = await api.CompletionEndpoint.CreateCompletionAsync("Write 10 point safety instructions for: " + Activityname, engine: model, temperature: 0.7, max_tokens: 1875, frequencyPenalty: 0, presencePenalty: 0);
+
+                    //Check if the result is not null
                     if (result != null)
                     {
+                        //Try to split the result and get the list of strings
                         try
                         {
                             apiresult = result.ToString().Split('.').Skip(1).Where(c => char.IsDigit(c, c.Length - 1)).Select(s => s.Substring(0, s.IndexOf("\n"))).ToList();
                         }
+                        //Catch any exceptions
                         catch (Exception ex)
                         {
                             apiresult = result.ToString().Split('.').Skip(1).ToList();
@@ -720,21 +727,27 @@ namespace GRC.Web.Areas.App.Controllers
                     }
 
                 }
+                //Catch any exceptions
                 catch (Exception ex)
                 {
 
+                    //Get the engine details from the API
                     var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-curie-001");
 
+                    //Create a completion using the API
                     var result = await api.CompletionEndpoint.CreateCompletionAsync("Write 10 point safety instructions for  : " + Activityname, engine: model, temperature: 0.7, max_tokens: 1875, frequencyPenalty: 0, presencePenalty: 0);
                     apiresult = result.ToString().Split('.').Skip(1).Where(c => char.IsDigit(c, c.Length - 1)).Select(s => s.Substring(0, s.IndexOf("\n"))).ToList();
 
                 }
 
+                //Loop through the list of strings
                 int i = 1;
                 foreach (var itm in apiresult)
                 {
+                    //Check if the string does not contain a new line character and is not empty
                     if (!itm.Contains("\n") && itm != "")
                     {
+                        //Add the string to the data list
                         data.Add(i + "-" + itm);
                         i++;
 
@@ -742,59 +755,57 @@ namespace GRC.Web.Areas.App.Controllers
 
                 }
 
-
-
-
-
+                //Return the data list as a JSON string
                 return Json(string.Join("\n", data.ToArray()));
             }
+            //Check if the id parameter is equal to 5
             else if (id == 5)
             {
+                //Try to get the engine details from the API
                 try
                 {
                     var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-davinci-003");
 
+                    //Create a completion using the API
                     var result = await api.CompletionEndpoint.CreateCompletionAsync("Write  a procedure for: " + Activityname + ".The procedure should include the following sections:<br/>Purpose $ Scope<br/>Responsibility<br/>Procedure details<br/>Related Record<br/>", engine: model, temperature: 0.7, max_tokens: 2875, frequencyPenalty: 0, presencePenalty: 0);
-                    //if (result != null)
-                    //{
-                    //    try
-                    //    {
-                    //        apiresult = result.ToString().Split('.').Skip(1).Where(c => char.IsDigit(c, c.Length - 1)).Select(s => s.Substring(0, s.IndexOf("\n"))).ToList();
-                    //    }
-                    //    catch (Exception ex)
-                    //    {
-                    //        apiresult = result.ToString().Split('.').Skip(1).ToList();
-
-                    //    }
-                    //}
+                    //Return the result as a JSON string
                     return Json(result.ToString());
 
                 }
+                //Catch any exceptions
                 catch (Exception ex)
                 {
 
+                    //Get the engine details from the API
                     var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-curie-001");
 
+                    //Create a completion using the API
                     var result = await api.CompletionEndpoint.CreateCompletionAsync("Write  a procedure for: " + Activityname + ".The procedure should include the following sections:<br/>Purpose $ Scope<br/>Responsibility<br/>Procedure details<br/>Related Record<br/>", engine: model, temperature: 0.7, max_tokens: 4875, frequencyPenalty: 0, presencePenalty: 0);
+                    //Return the result as a JSON string
                     return Json(result);
 
                 }
 
             }
-
+            //If the id parameter is not equal to 1 or 5
             else
             {
+                //Try to get the engine details from the API
                 try
                 {
                     var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-davinci-003");
 
+                    //Create a completion using the API
                     var result = await api.CompletionEndpoint.CreateCompletionAsync("Write 10 point operational instructions for : " + Activityname, engine: model, temperature: 0.7, max_tokens: 1875, frequencyPenalty: 0, presencePenalty: 0);
+                    //Check if the result is not null
                     if (result != null)
                     {
+                        //Try to split the result and get the list of strings
                         try
                         {
                             apiresult = result.ToString().Split('.').Skip(1).Where(c => char.IsDigit(c, c.Length - 1)).Select(s => s.Substring(0, s.IndexOf("\n"))).ToList();
                         }
+                        //Catch any exceptions
                         catch (Exception ex)
                         {
                             apiresult = result.ToString().Split('.').Skip(1).ToList();
@@ -803,20 +814,26 @@ namespace GRC.Web.Areas.App.Controllers
                     }
 
                 }
+                //Catch any exceptions
                 catch (Exception ex)
                 {
 
+                    //Get the engine details from the API
                     var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-curie-001");
 
+                    //Create a completion using the API
                     var result = await api.CompletionEndpoint.CreateCompletionAsync("Write 10 point operational instructions for  : " + Activityname, engine: model, temperature: 0.7, max_tokens: 1875, frequencyPenalty: 0, presencePenalty: 0);
                     apiresult = result.ToString().Split('.').Skip(1).Where(c => char.IsDigit(c, c.Length - 1)).Select(s => s.Substring(0, s.IndexOf("\n"))).ToList();
 
                 }
+                //Loop through the list of strings
                 int i = 1;
                 foreach (var itm in apiresult)
                 {
+                    //Check if the string does not contain a new line character and is not empty
                     if (!itm.Contains("\n") && itm != "")
                     {
+                        //Add the string to the data list
                         data.Add(i + "-" + itm);
                         i++;
 
@@ -824,16 +841,14 @@ namespace GRC.Web.Areas.App.Controllers
 
                 }
 
-
-
-
-
+                //Return the data list as a JSON string
                 return Json(string.Join("\n", data.ToArray()));
             }
-           
+
         }
 
-        
+
+
         public async Task<PartialViewResult> DraftDoc(CreateOrEditDocumentManagementDto obj)
         {
 
@@ -925,11 +940,11 @@ namespace GRC.Web.Areas.App.Controllers
             string mime = "";
             int ext = 1;
             var path = _env.ContentRootPath + "\\wwwroot\\Reports\\RiskReport.rdlc";
-            Dictionary<string,string> parameters = new Dictionary<string, string>();
+            Dictionary<string, string> parameters = new Dictionary<string, string>();
             parameters.Add("asd", "Risk");
             LocalReport report = new LocalReport(path);
-           var resutl= report.Execute(RenderType.Pdf, ext, parameters, mime);
-            return File(resutl.MainStream,"application/pdf");
+            var resutl = report.Execute(RenderType.Pdf, ext, parameters, mime);
+            return File(resutl.MainStream, "application/pdf");
         }
 
         [HttpPost]
@@ -1031,21 +1046,21 @@ namespace GRC.Web.Areas.App.Controllers
             var data = saveSettings.FileName.Split('-');
             saveSettings.FileName = data[0];
 
-            
-                ExcelEngine excelEngine = new ExcelEngine();
-                IApplication application = excelEngine.Excel;
-                // Convert Spreadsheet data as Stream
-                Stream fileStream = Workbook.Save<Stream>(saveSettings);
-                IWorkbook workbook = application.Workbooks.Open(fileStream);
-                string tenant = "Next Level";
 
-                tenant = _tenantManager.GetByIdAsync(AbpSession.TenantId.Value).Result.TenancyName;
-                var getDocumentManagementForEditOutput = await _documentManagementsAppService.GetDocumentManagementForEdit(new EntityDto { Id =Convert.ToInt32(data[1]) });
+            ExcelEngine excelEngine = new ExcelEngine();
+            IApplication application = excelEngine.Excel;
+            // Convert Spreadsheet data as Stream
+            Stream fileStream = Workbook.Save<Stream>(saveSettings);
+            IWorkbook workbook = application.Workbooks.Open(fileStream);
+            string tenant = "Next Level";
 
-                //// Add your code to get files from database
-                var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant, "DocumentManagement", getDocumentManagementForEditOutput.OrganizationUnitDisplayName, getDocumentManagementForEditOutput.DocumentCategoryDocumentCategoryName, saveSettings.FileName);
-                FileStream outputStream = new FileStream(dir, FileMode.Create);
-              Syncfusion.DocIO.DLS.WordDocument document = new Syncfusion.DocIO.DLS.WordDocument(outputStream, Syncfusion.DocIO.FormatType.Docx);
+            tenant = _tenantManager.GetByIdAsync(AbpSession.TenantId.Value).Result.TenancyName;
+            var getDocumentManagementForEditOutput = await _documentManagementsAppService.GetDocumentManagementForEdit(new EntityDto { Id = Convert.ToInt32(data[1]) });
+
+            //// Add your code to get files from database
+            var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant, "DocumentManagement", getDocumentManagementForEditOutput.OrganizationUnitDisplayName, getDocumentManagementForEditOutput.DocumentCategoryDocumentCategoryName, saveSettings.FileName);
+            FileStream outputStream = new FileStream(dir, FileMode.Create);
+            Syncfusion.DocIO.DLS.WordDocument document = new Syncfusion.DocIO.DLS.WordDocument(outputStream, Syncfusion.DocIO.FormatType.Docx);
             //Iterates into all the revisions in Word document
             //for (int i = document.Revisions.Count - 1; i >= 0; i--)
             //{
@@ -1064,9 +1079,9 @@ namespace GRC.Web.Areas.App.Controllers
             //}
 
             workbook.SaveAs(outputStream);
-                workbook.Close();
-                outputStream.Dispose();
-                
+            workbook.Close();
+            outputStream.Dispose();
+
         }
     }
     [Route("api/[controller]")]
@@ -1078,9 +1093,9 @@ namespace GRC.Web.Areas.App.Controllers
         private IDistributedCache _distributedCache;
         private readonly IDocumentManagementsAppService _documentManagementsAppService;
 
-        public DocumentEditorController(IDocumentManagementsAppService documentManagementsAppService,IDistributedCache distributedCache,TenantManager tenantManager,IHostEnvironment env,IMemoryCache cache)
+        public DocumentEditorController(IDocumentManagementsAppService documentManagementsAppService, IDistributedCache distributedCache, TenantManager tenantManager, IHostEnvironment env, IMemoryCache cache)
         {
-          
+
             _env = env;
             _cache = cache;
             _tenantManager = tenantManager;
@@ -1094,16 +1109,16 @@ namespace GRC.Web.Areas.App.Controllers
         [IgnoreAntiforgeryToken]
         public async Task<string> LoadDefault([FromQuery] string filePath, [FromQuery] string fileName)
         {
-          //  string tenant = "Next Level";
+            //  string tenant = "Next Level";
 
-           
-          //      tenant = _tenantManager.GetByIdAsync(tenantId).Result.TenancyName;
-         //  var getDocumentManagementForEditOutput = await _documentManagementsAppService.GetDocumentManagementForEdit(new EntityDto { Id = (int)id });
+
+            //      tenant = _tenantManager.GetByIdAsync(tenantId).Result.TenancyName;
+            //  var getDocumentManagementForEditOutput = await _documentManagementsAppService.GetDocumentManagementForEdit(new EntityDto { Id = (int)id });
 
             // Add your code to get files from database
             var dir = Path.Combine(_env.ContentRootPath + filePath.Replace("/", "\\"), fileName);
 
-            
+
             if (!System.IO.File.Exists(dir))
                 return null;
             Stream stream = System.IO.File.OpenRead(dir);
@@ -1255,13 +1270,13 @@ namespace GRC.Web.Areas.App.Controllers
             stream.Dispose();
             return document;
         }
- 
-    [AcceptVerbs("Post")]
-    [HttpPost]
-    [Route("Load")]
+
+        [AcceptVerbs("Post")]
+        [HttpPost]
+        [Route("Load")]
         [IgnoreAntiforgeryToken]
         public IActionResult Load([FromBody] Dictionary<string, string> jsonObject)
-    {
+        {
             PdfRenderer pdfviewer = new PdfRenderer(_cache, _distributedCache);
             MemoryStream stream = new MemoryStream();
             object jsonResult = new object();
@@ -1302,129 +1317,129 @@ namespace GRC.Web.Areas.App.Controllers
             jsonResult = pdfviewer.Load(stream, jsonObject);
             return Content(JsonConvert.SerializeObject(jsonResult));
         }
-    [AcceptVerbs("Post")]
-    [HttpPost]
-    [Route("RenderPdfPages")]
+        [AcceptVerbs("Post")]
+        [HttpPost]
+        [Route("RenderPdfPages")]
         [IgnoreAntiforgeryToken]
         public IActionResult RenderPdfPages([FromBody] Dictionary<string, string> jsonObject)
-    {
-        PdfRenderer pdfviewer = new PdfRenderer(_cache);
-        object jsonResult = pdfviewer.GetPage(jsonObject);
-        return Content(JsonConvert.SerializeObject(jsonResult));
-    }
-    [AcceptVerbs("Post")]
-    [HttpPost]
-    [Route("RenderAnnotationComments")]
+        {
+            PdfRenderer pdfviewer = new PdfRenderer(_cache);
+            object jsonResult = pdfviewer.GetPage(jsonObject);
+            return Content(JsonConvert.SerializeObject(jsonResult));
+        }
+        [AcceptVerbs("Post")]
+        [HttpPost]
+        [Route("RenderAnnotationComments")]
         [IgnoreAntiforgeryToken]
         public IActionResult RenderAnnotationComments([FromBody] Dictionary<string, string> jsonObject)
-    {
-        PdfRenderer pdfviewer = new PdfRenderer(_cache);
-        object jsonResult = pdfviewer.GetAnnotationComments(jsonObject);
-        return Content(JsonConvert.SerializeObject(jsonResult));
-    }
-    [AcceptVerbs("Post")]
-    [HttpPost]
-    [Route("Unload")]
+        {
+            PdfRenderer pdfviewer = new PdfRenderer(_cache);
+            object jsonResult = pdfviewer.GetAnnotationComments(jsonObject);
+            return Content(JsonConvert.SerializeObject(jsonResult));
+        }
+        [AcceptVerbs("Post")]
+        [HttpPost]
+        [Route("Unload")]
         [IgnoreAntiforgeryToken]
         public IActionResult Unload([FromBody] Dictionary<string, string> jsonObject)
-    {
-        PdfRenderer pdfviewer = new PdfRenderer(_cache);
-        pdfviewer.ClearCache(jsonObject);
-        return this.Content("Document cache is cleared");
-    }
-    [AcceptVerbs("Post")]
-    [HttpPost]
-    [Route("RenderThumbnailImages")]
+        {
+            PdfRenderer pdfviewer = new PdfRenderer(_cache);
+            pdfviewer.ClearCache(jsonObject);
+            return this.Content("Document cache is cleared");
+        }
+        [AcceptVerbs("Post")]
+        [HttpPost]
+        [Route("RenderThumbnailImages")]
         [IgnoreAntiforgeryToken]
         public IActionResult RenderThumbnailImages([FromBody] Dictionary<string, string> jsonObject)
-    {
-        PdfRenderer pdfviewer = new PdfRenderer(_cache);
-        object result = pdfviewer.GetThumbnailImages(jsonObject);
-        return Content(JsonConvert.SerializeObject(result));
-    }
-    [AcceptVerbs("Post")]
-    [HttpPost]
-    [Route("Bookmarks")]
+        {
+            PdfRenderer pdfviewer = new PdfRenderer(_cache);
+            object result = pdfviewer.GetThumbnailImages(jsonObject);
+            return Content(JsonConvert.SerializeObject(result));
+        }
+        [AcceptVerbs("Post")]
+        [HttpPost]
+        [Route("Bookmarks")]
         [IgnoreAntiforgeryToken]
         public IActionResult Bookmarks([FromBody] Dictionary<string, string> jsonObject)
-    {
-        PdfRenderer pdfviewer = new PdfRenderer(_cache);
-        object jsonResult = pdfviewer.GetBookmarks(jsonObject);
-        return Content(JsonConvert.SerializeObject(jsonResult));
-    }
-    [AcceptVerbs("Post")]
-    [HttpPost]
-    [Route("Download")]
+        {
+            PdfRenderer pdfviewer = new PdfRenderer(_cache);
+            object jsonResult = pdfviewer.GetBookmarks(jsonObject);
+            return Content(JsonConvert.SerializeObject(jsonResult));
+        }
+        [AcceptVerbs("Post")]
+        [HttpPost]
+        [Route("Download")]
         [IgnoreAntiforgeryToken]
         public IActionResult Download([FromBody] Dictionary<string, string> jsonObject)
-    {
-        PdfRenderer pdfviewer = new PdfRenderer(_cache);
-        string documentBase = pdfviewer.GetDocumentAsBase64(jsonObject);
-        return Content(documentBase);
-    }
-    [AcceptVerbs("Post")]
-    [HttpPost]
-    [Route("PrintImages")]
+        {
+            PdfRenderer pdfviewer = new PdfRenderer(_cache);
+            string documentBase = pdfviewer.GetDocumentAsBase64(jsonObject);
+            return Content(documentBase);
+        }
+        [AcceptVerbs("Post")]
+        [HttpPost]
+        [Route("PrintImages")]
         [IgnoreAntiforgeryToken]
         public IActionResult PrintImages([FromBody] Dictionary<string, string> jsonObject)
-    {
-        PdfRenderer pdfviewer = new PdfRenderer(_cache);
-        object pageImage = pdfviewer.GetPrintImage(jsonObject);
-        return Content(JsonConvert.SerializeObject(pageImage));
-    }
-    [AcceptVerbs("Post")]
-    [HttpPost]
-    [Route("ExportAnnotations")]
+        {
+            PdfRenderer pdfviewer = new PdfRenderer(_cache);
+            object pageImage = pdfviewer.GetPrintImage(jsonObject);
+            return Content(JsonConvert.SerializeObject(pageImage));
+        }
+        [AcceptVerbs("Post")]
+        [HttpPost]
+        [Route("ExportAnnotations")]
         [IgnoreAntiforgeryToken]
         public IActionResult ExportAnnotations([FromBody] Dictionary<string, string> jsonObject)
-    {
-        PdfRenderer pdfviewer = new PdfRenderer(_cache);
-        string jsonResult = pdfviewer.ExportAnnotation(jsonObject);
-        return Content(jsonResult);
-    }
-    [AcceptVerbs("Post")]
-    [HttpPost]
-    [Route("ImportAnnotations")]
+        {
+            PdfRenderer pdfviewer = new PdfRenderer(_cache);
+            string jsonResult = pdfviewer.ExportAnnotation(jsonObject);
+            return Content(jsonResult);
+        }
+        [AcceptVerbs("Post")]
+        [HttpPost]
+        [Route("ImportAnnotations")]
         [IgnoreAntiforgeryToken]
         public IActionResult ImportAnnotations([FromBody] Dictionary<string, string> jsonObject)
-    {
-        PdfRenderer pdfviewer = new PdfRenderer(_cache);
-        string jsonResult = string.Empty;
-        if (jsonObject != null && jsonObject.ContainsKey("fileName"))
         {
-            string documentPath = GetDocumentPath(jsonObject["fileName"]);
-            if (!string.IsNullOrEmpty(documentPath))
+            PdfRenderer pdfviewer = new PdfRenderer(_cache);
+            string jsonResult = string.Empty;
+            if (jsonObject != null && jsonObject.ContainsKey("fileName"))
             {
-                jsonResult = System.IO.File.ReadAllText(documentPath);
+                string documentPath = GetDocumentPath(jsonObject["fileName"]);
+                if (!string.IsNullOrEmpty(documentPath))
+                {
+                    jsonResult = System.IO.File.ReadAllText(documentPath);
+                }
+                else
+                {
+                    return Content(jsonObject["document"] + " is not found");
+                }
+            }
+            return Content(jsonResult);
+        }
+        private string GetDocumentPath(string document)
+        {
+            string documentPath = string.Empty;
+            if (!System.IO.File.Exists(document))
+            {
+                var Sourcedir = Path.Combine(_env.ContentRootPath + document.Replace("/", "\\"));
+
+                if (System.IO.File.Exists(Sourcedir))
+                    documentPath = Sourcedir;
             }
             else
             {
-                return Content(jsonObject["document"] + " is not found");
+                documentPath = document;
             }
+            return documentPath;
         }
-        return Content(jsonResult);
-    }
-    private string GetDocumentPath(string document)
-    {
-        string documentPath = string.Empty;
-        if (!System.IO.File.Exists(document))
+        public class CustomParameter
         {
-       var Sourcedir = Path.Combine(_env.ContentRootPath + document.Replace("/", "\\"));
-
-            if (System.IO.File.Exists(Sourcedir))
-                documentPath = Sourcedir;
-        }
-        else
-        {
-            documentPath = document;
-        }
-        return documentPath;
-    }
-    public class CustomParameter
-    {
-        public string content { get; set; }
-        public string type { get; set; }
-        public string fileName { get; set; }
+            public string content { get; set; }
+            public string type { get; set; }
+            public string fileName { get; set; }
             public int tenantId { get; set; }
 
 
@@ -1435,12 +1450,12 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
         public class CustomRestrictParameter
-    {
-        public string passwordBase64 { get; set; }
-        public string saltBase64 { get; set; }
-        public int spinCount { get; set; }
+        {
+            public string passwordBase64 { get; set; }
+            public string saltBase64 { get; set; }
+            public int spinCount { get; set; }
+        }
     }
-}
 
 
 

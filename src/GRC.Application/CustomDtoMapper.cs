@@ -289,6 +289,9 @@ namespace GRC
             configuration.CreateMap<RiskHazardDto, RiskHazard>().ReverseMap();
             configuration.CreateMap<CreateOrEditRiskTypeDto, RiskType>().ReverseMap();
             configuration.CreateMap<RiskTypeDto, RiskType>().ReverseMap();
+            configuration.CreateMap<CreateOrEditRiskChangeReasonDto, RiskChangeReason>().ReverseMap();
+            configuration.CreateMap<RiskChangeReasonDto, RiskChangeReason>().ReverseMap();
+
             configuration.CreateMap<CreateOrEditRiskImpactDto, RiskImpact>().ReverseMap();
             configuration.CreateMap<RiskImpactDto, RiskImpact>().ReverseMap();
             configuration.CreateMap<CreateOrEditRiskActivityDto, RiskActivity>().ReverseMap();

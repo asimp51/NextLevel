@@ -33,7 +33,7 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskMatrixTool
         private readonly IUnitOfWorkManager _unitOfWorkManager;
         private readonly IStoreProcedureRepository _storeProcedureRepository;
 
-        public RiskMatrixToolViewComponent(IStoreProcedureRepository storeProcedureRepository,IUnitOfWorkManager unitOfWorkManager,IRepository<LegendKey> legendKeyRepository,IRepository<Consequence> consequenceRepository, IRepository<Likelihood> likelihoodRepository)
+        public RiskMatrixToolViewComponent(IStoreProcedureRepository storeProcedureRepository, IUnitOfWorkManager unitOfWorkManager, IRepository<LegendKey> legendKeyRepository, IRepository<Consequence> consequenceRepository, IRepository<Likelihood> likelihoodRepository)
         {
             _likelihoodRepository = likelihoodRepository;
             _consequenceRepository = consequenceRepository;
@@ -44,7 +44,7 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskMatrixTool
         }
 
         [UnitOfWork]
-        public async Task<IViewComponentResult> InvokeAsync(bool IsTool,int? RiskId,int? id, string RiskCode, bool IsHeatMap=false, bool IsViewMatrix = false, bool IsReset = false)
+        public async Task<IViewComponentResult> InvokeAsync(bool IsTool, int? RiskId, int? id, string RiskCode, bool IsHeatMap = false, bool IsViewMatrix = false, bool IsReset = false)
         {
             ViewBag.MatrixId = id;
             ViewBag.IsHeatMap = IsHeatMap;
@@ -69,7 +69,7 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskMatrixTool
                 ConsequencesList = ObjectMapper.Map<List<ConsequenceDto>>(from c in await _consequenceRepository.GetAllListAsync()
                                                                           where c.RiskMatrixId == id
                                                                           select c).ToList();
-                
+
 
             }
 
@@ -104,6 +104,19 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskMatrixTool
 
 
             }
+            else if (IsReset && id != null)
+            {
+                LegendKeyList = ObjectMapper.Map<List<LegendKeyDto>>(from lk in await _legendKeyRepository.GetAllListAsync()
+                                                                     where lk.RiskMatrixId == id
+                                                                     select lk).ToList();
+                LikelihoodList = ObjectMapper.Map<List<LikelihoodDto>>(from lh in await _likelihoodRepository.GetAllListAsync()
+                                                                       where lh.RiskMatrixId == id
+                                                                       select lh).ToList();
+                ConsequencesList = ObjectMapper.Map<List<ConsequenceDto>>(from c in await _consequenceRepository.GetAllListAsync()
+                                                                          where c.RiskMatrixId == id
+                                                                          select c).ToList();
+               
+            }
             else if (id != null)
             {
                 LegendKeyList = ObjectMapper.Map<List<LegendKeyDto>>(from lk in await _legendKeyRepository.GetAllListAsync()
@@ -115,63 +128,9 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskMatrixTool
                 ConsequencesList = ObjectMapper.Map<List<ConsequenceDto>>(from c in await _consequenceRepository.GetAllListAsync()
                                                                           where c.RiskMatrixId == id
                                                                           select c).ToList();
-                //if (LikelihoodList.Count == 0)
-                //{
-                //    using (var unitOfWork = _unitOfWorkManager.Begin())
-                //    {
-                //        using (_unitOfWorkManager.Current.SetTenantId(null))
-                //        {
-                //            LikelihoodList = ObjectMapper.Map<List<LikelihoodDto>>(await _likelihoodRepository.GetAllListAsync());
-                //            ConsequencesList = ObjectMapper.Map<List<ConsequenceDto>>(await _consequenceRepository.GetAllListAsync());
-                //        }
-                //        await unitOfWork.CompleteAsync();
-                //    }
 
-                //    foreach (var itm in ConsequencesList)
-                //    {
-                //        itm.Id = 0;
-                //        var Consequences = ObjectMapper.Map<Consequence>(itm);
-                //        if (AbpSession.TenantId != null)
-                //        {
-                //            Consequences.TenantId = (int?)AbpSession.TenantId;
-                //        }
-
-                //        await _consequenceRepository.InsertOrUpdateAndGetIdAsync(Consequences);
-                //    }
-                //    foreach (var itm in LikelihoodList)
-                //    {
-                //        itm.Id = 0;
-                //        var Likelihood = ObjectMapper.Map<Likelihood>(itm);
-                //        if (AbpSession.TenantId != null)
-                //        {
-                //            Likelihood.TenantId = (int?)AbpSession.TenantId;
-                //        }
-
-                //        await _likelihoodRepository.InsertOrUpdateAndGetIdAsync(Likelihood);
-                //    }
-                //    if (id != null)
-                //    {
-                //        LikelihoodList = ObjectMapper.Map<List<LikelihoodDto>>(from lh in await _likelihoodRepository.GetAllListAsync()
-                //                                                               where lh.RiskMatrixId == id
-                //                                                               select lh).ToList();
-                //        ConsequencesList = ObjectMapper.Map<List<ConsequenceDto>>(from c in await _consequenceRepository.GetAllListAsync()
-                //                                                                  where c.RiskMatrixId == id
-                //                                                                  select c).ToList();
-                //    }
-                //    else
-                //    {
-                //        LikelihoodList = ObjectMapper.Map<List<LikelihoodDto>>(from lh in await _likelihoodRepository.GetAllListAsync()
-                //                                                               where lh.RiskMatrixId == null
-                //                                                               select lh).ToList();
-                //        ConsequencesList = ObjectMapper.Map<List<ConsequenceDto>>(from c in await _consequenceRepository.GetAllListAsync()
-                //                                                                  where c.RiskMatrixId == null
-                //                                                                  select c).ToList();
-
-                //    }
-
-                //}
             }
-             else if(IsReset)
+            else if (IsReset)
             {
                 LegendKeyList = new List<LegendKeyDto>(){
                    new LegendKeyDto(){Id=0, Name="Low", Description="",Color="#07deed",IsActive=true,Min=1,Max=4},
@@ -202,8 +161,8 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskMatrixTool
 
             else
             {
-              
-                        LegendKeyList = new List<LegendKeyDto>(){
+
+                LegendKeyList = new List<LegendKeyDto>(){
                    new LegendKeyDto(){Id=0, Name="Low", Description="",Color="#07deed",IsActive=true,Min=1,Max=4},
                    new LegendKeyDto(){Id=0, Name="Moderate", Description="",Color="#51e203",IsActive=true,Min=5,Max=11},
                    new LegendKeyDto(){Id=0, Name="Significant", Description="",Color="#f7ef08",IsActive=true,Min=12,Max=15},
@@ -211,7 +170,7 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskMatrixTool
                    new LegendKeyDto(){Id=0, Name="Extreme", Description="",Color="#f10909",IsActive=true,Min=20,Max=25},
 
                     };
-                        LikelihoodList = new List<LikelihoodDto>(){
+                LikelihoodList = new List<LikelihoodDto>(){
                    new LikelihoodDto(){Id=0, Name="Almost certain", Description="Very likely to happen(Over 75%)"},
                    new LikelihoodDto(){Id=0, Name="Likely", Description="Will probably occur (51-75%)"},
                    new LikelihoodDto(){Id=0, Name="Possible", Description="May occur at some time (26-50%)"},
@@ -228,8 +187,8 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskMatrixTool
                    new ConsequenceDto(){Id=0, Name="Catastrophic", Description="Multiple fatalities or permanent debilitating injuries"},
 
                 };
-                    
-                
+
+
             }
             var model = new RiskMatrixViewModel()
             {
