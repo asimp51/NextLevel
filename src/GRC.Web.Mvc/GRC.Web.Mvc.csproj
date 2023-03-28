@@ -1014,6 +1014,7 @@
     <None Include="Areas\App\Views\RiskHazards\ViewRiskHazard.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\_GetSuggestions.cshtml" />
+    <None Include="Areas\App\Views\RiskHazards\_RiskChangeReason.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\_ViewRiskHazardModal.cshtml" />
     <None Include="Areas\App\Views\RiskImpacts\CreateOrEdit.cshtml" />
     <None Include="Areas\App\Views\RiskImpacts\Index.cshtml" />

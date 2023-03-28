@@ -15,6 +15,7 @@ using System.Linq;
 using GRC.Authorization.Users;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using OpenAI;
+using DocumentFormat.OpenXml.Office2010.Excel;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -41,10 +42,15 @@ namespace GRC.Web.Areas.App.Controllers
 			};
 
             return View(model);
-        } 
-       
+        }
 
-			public async Task<PartialViewResult> CreateOrEditModal(int? id, string Activityname)
+        public async Task<PartialViewResult> RiskChangeReason(int id)
+        {
+            ViewBag.Id = id;
+            ViewBag.ChangeReasonList = await _riskHazardsAppService.GetAllChangeReason();
+            return PartialView("_RiskChangeReason");
+        }
+        public async Task<PartialViewResult> CreateOrEditModal(int? id, string Activityname)
 			{
 				GetRiskHazardForEditOutput getRiskHazardForEditOutput;
 			//List<User> Participants = null;

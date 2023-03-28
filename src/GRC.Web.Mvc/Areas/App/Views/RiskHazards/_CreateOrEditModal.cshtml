@@ -82,7 +82,7 @@
                                                 <div class="col-md-9">
                                                     <div class="panel-tag@(i) ">
                                                         <h5 class="modal-title mt-2">
-                                                            <span><b>@itm.Description</b></span>
+                                                            <span><img src="~/Images/alarm.gif" height="30"><b>@itm.Description</b></span>
                                                         </h5>
                                                         <input type="hidden" id="Hdesc@(itm.Id)" value="@itm.Description"/>
                                                     </div>
@@ -352,6 +352,8 @@
                                                                         <input id="RiskHazard_BaseRiskMatrixToolId@(itm.Id)" value="@itm.BaseRiskMatrixToolId" type="hidden" name="baseRiskMatrixToolId" />
                                                                         <input id="RiskHazard_ResidualRiskMatrixToolId@(itm.Id)" value="@itm.ResidualRiskMatrixToolId" type="hidden" name="residualRiskMatrixToolId" />
                                                                         <input id="RiskHazard_BaseMatrixScore@(itm.Id)" value="@itm.BaseMatrixScore" type="hidden" name="baseMatrixScore" />
+                                                                    <input id="RiskHazard_PBaseRiskRatingName@(itm.Id)" value="@itm.BaseRiskRatingName" type="hidden" />
+
                                                                         <table style="width:10pc;text-align:center;height:30px">
                                                                             <tr>
                                                                                 <td id="BaseRiskResult@(itm.Id)" style="background-color:@itm.BaseRiskRatingColor">@itm.BaseRiskRatingName</td>
@@ -359,8 +361,8 @@
                                                                         </table>
 
                                                                     </div>
-                                                                    <a href="javascript:void(0);" id="@(itm.Id)" class="btn btn-danger btn-md btn-icon waves-effect waves-themed BaseRisk">
-                                                                        <i class="fas fa-calculator"></i>
+                                                                    <a href="javascript:void(0);" id="@(itm.Id)" class="btn  btn-lg btn-icon waves-effect waves-themed BaseRisk">
+                                                                        <img src="~/Images/calculator.gif" height="40"/>
                                                                     </a>
                                                                 </div>
 
@@ -576,16 +578,18 @@
                                                                     <input id="RiskHazard_ResidualMatrixLikelihood@(itm.Id)" value="@itm.ResidualMatrixLikelihood" type="hidden" name="residualMatrixLikelihood" />
                                                                     <input id="RiskHazard_ResidualMatrixConsequences@(itm.Id)" value="@itm.ResidualMatrixConsequences" type="hidden" name="residualMatrixConsequences" />
                                                                     <input id="RiskHazard_ResidualRiskChangeReasonId@(itm.Id)" value="@itm.ResidualRiskChangeReasonId" type="hidden" name="residualRiskChangeReasonId" />
+                                                                    <input id="RiskHazard_PResidualRiskRatingName@(itm.Id)" value="@itm.ResidualRiskRatingName" type="hidden"  />
 
                                                                         <table style="width:10pc;text-align:center;height:30px">
                                                                             <tr>
                                                                                 <td id="ResidualRiskResult@(itm.Id)" style="background-color:@itm.ResidualRiskRatingColor">@itm.ResidualRiskRatingName</td>
+                                                                                
                                                                             </tr>
                                                                         </table>
 
                                                                     </div>
-                                                                    <a href="javascript:void(0);" id="@(itm.Id)" class="btn btn-danger btn-md btn-icon waves-effect waves-themed ResidualRisk">
-                                                                        <i class="fas fa-calculator"></i>
+                                                                    <a href="javascript:void(0);" id="@(itm.Id)" class="btn  btn-lg btn-icon waves-effect waves-themed ResidualRisk">
+                                                                        <img src="~/Images/calculator.gif" height="40"/>
                                                                     </a>
                                                                 </div>
                                                                 <div class="col-md-3">
@@ -731,6 +735,31 @@
 
                                             </div>
                                         </div>
+                                        <div class="panel-content py-2 rounded-bottom border-faded border-left-0 border-right-0 border-bottom-0 text-muted d-flex">
+    <span class="mr-2">
+        @L("LastModifiedBy") :
+
+    </span>
+    @if (itm.LastModifierUserId != null)
+    {
+        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + itm.LastModifierUserId;
+
+        <img src="@profilePicture" alt="me" class="profile-image-sm rounded-circle" />
+
+    }
+
+    <span class=" ml-auto mr-2">
+                                            @L("LastModificationTime") :
+    </span>
+    @if (itm.LastModificationTime != null)
+    {
+
+                                            <span>@itm.LastModificationTime</span>
+
+    }
+
+</div>
+
                                         <button type="button" id="@itm.Id" class="btn btn-success float-right mt-4 edithazard"><i class="fa fa-save"></i> @L("Save")</button>
 
                                     </div>
@@ -1154,7 +1183,10 @@
                                             }
                                         );
                                     }
-
+                                     var _riskChangeReason = new app.ModalManager({
+                                        viewUrl: abp.appPath + 'App/RiskHazards/RiskChangeReason',
+                                        modalClass: 'RiskChangeReason'
+                                    });
                                     var _createOrEditModal = new app.ModalManager({
                                         viewUrl: abp.appPath + 'App/Todolists/CreateOrEditModal',
                                         scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Todolists/_CreateOrEditModal.js',
@@ -1765,16 +1797,43 @@
                                     //    });
 
                                     //}
+                                    $(document).on('click','.save-button',function (e) {
+                                                                               e.stopImmediatePropagation();
+                                        debugger;
+                                        _riskChangeReason.close();
+                                           save($("#crid").val());
 
+                                        
+                                    });
+                                    $(document).on("change","#ChangeReason" ,function (e) {
+                                           e.stopImmediatePropagation();
+                                           debugger;
+                                           var id=$("#crid").val();
+                                        $("#RiskHazard_BaseRiskChangeReasonId" + id).val($(this).val());
 
+                                        
+                                    });
+                                    
 
 
                                     $('.edithazard').click(function (e) {
                                         e.stopImmediatePropagation();
                                         debugger;
                                         var id = this.id;
+                                        var PBaseRiskResult =$("#RiskHazard_PBaseRiskRatingName"+id).val();
+                                        var BaseRiskResult =$("#RiskHazard_BaseRiskRatingName"+id).val();
+                                        var PResidualRiskResult=$("#RiskHazard_PResidualRiskRatingName"+id).val();
+                                        var ResidualRiskResult=$("#RiskHazard_ResidualRiskRatingName"+id).val();
 
-                                        save(id);
+                                        if(((BaseRiskResult !=PBaseRiskResult) && BaseRiskResult!="" && PBaseRiskResult!="") || ((ResidualRiskResult!=PResidualRiskResult) && ResidualRiskResult!=""  && PResidualRiskResult!=""))
+                                        {
+                                            _riskChangeReason.open({id:id});
+                                        }
+                                        else
+                                        {
+                                           save(id);
+
+                                        }
                                     });
 
                                     function save(id) {

@@ -3741,7 +3741,8 @@
     <text name="Status">Status</text>
     <text name="Period">Period</text>
     <text name="DayCount">Day count</text>
-    <text name="LastModificationTime">Last modification time</text>
+    <text name="DataVisualization">Data Visualization</text>
+    <text name="LastModificationTime">Last Modification Time</text>
     <text name="PaymentId">Payment id</text>
     <text name="SubscriptionPaymentGatewayType_Paypal">Paypal</text>
     <text name="SubscriptionPaymentGatewayType_Stripe">Stripe</text>

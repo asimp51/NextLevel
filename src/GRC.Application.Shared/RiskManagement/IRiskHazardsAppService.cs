@@ -32,8 +32,9 @@ namespace GRC.RiskManagement
 		Task<List<dynamic>> UserListWithDepartment();
 
 		Task<List<RiskHazardRiskImpactLookupTableDto>> GetAllRiskImpactForTableDropdown();
-		
-		Task<List<RiskHazardRiskTypeLookupTableDto>> GetAllRiskTypeForTableDropdown();
+        Task<List<RiskHazardRiskImpactLookupTableDto>> GetAllChangeReason();
+
+        Task<List<RiskHazardRiskTypeLookupTableDto>> GetAllRiskTypeForTableDropdown();
 
 		Task<List<RiskHazardRiskTypeLookupTableDto>> GetAllMatrixDropdown();
 

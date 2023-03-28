@@ -35,12 +35,13 @@ namespace GRC.RiskManagement
 		private readonly IStoreProcedureRepository _storeProcedureRepository;
 		private readonly IRepository<RiskMatrix> _riskMatrixRepository;
 		private readonly IRepository<RiskControl> _riskControlRepository;
+        private readonly IRepository<RiskChangeReason> _riskChangeReasonRepository;
 
-		private readonly IRepository<RiskHazardResponsibilty> _riskHazardResponsibiltyRepository;
+        private readonly IRepository<RiskHazardResponsibilty> _riskHazardResponsibiltyRepository;
 		private readonly IUserEmailer _userEmailer;
 		private readonly IAppNotifier _appNotifier;
 		private readonly UserManager _userManager;
-		public RiskHazardsAppService(IRepository<RiskControl> riskControlRepository,IRepository<RiskMatrix> riskMatrixRepository,IStoreProcedureRepository storeProcedureRepository,UserManager userManager, IAppNotifier appNotifier, IUserEmailer userEmailer, IRepository<RiskHazardResponsibilty> riskHazardResponsibiltyRepository, IRepository<RiskMitigation> riskMitigationRepository,IRepository<RiskHazard> riskHazardRepository, IRiskHazardsExcelExporter riskHazardsExcelExporter , IRepository<RiskImpact, int> lookup_riskImpactRepository, IRepository<RiskType, int> lookup_riskTypeRepository) 
+		public RiskHazardsAppService(IRepository<RiskChangeReason> riskChangeReasonRepository,IRepository<RiskControl> riskControlRepository,IRepository<RiskMatrix> riskMatrixRepository,IStoreProcedureRepository storeProcedureRepository,UserManager userManager, IAppNotifier appNotifier, IUserEmailer userEmailer, IRepository<RiskHazardResponsibilty> riskHazardResponsibiltyRepository, IRepository<RiskMitigation> riskMitigationRepository,IRepository<RiskHazard> riskHazardRepository, IRiskHazardsExcelExporter riskHazardsExcelExporter , IRepository<RiskImpact, int> lookup_riskImpactRepository, IRepository<RiskType, int> lookup_riskTypeRepository) 
 		  {
 			_riskHazardRepository = riskHazardRepository;
 			_riskHazardsExcelExporter = riskHazardsExcelExporter;
@@ -48,12 +49,14 @@ namespace GRC.RiskManagement
 		_lookup_riskTypeRepository = lookup_riskTypeRepository;
 			_riskMitigationRepository = riskMitigationRepository;
 			_riskHazardResponsibiltyRepository = riskHazardResponsibiltyRepository;
-			_userEmailer = userEmailer;
+			_riskChangeReasonRepository = riskChangeReasonRepository;
+            _userEmailer = userEmailer;
 			_appNotifier = appNotifier;
 			_userManager = userManager;
 			_storeProcedureRepository = storeProcedureRepository;
 			_riskMatrixRepository = riskMatrixRepository;
 			_riskControlRepository = riskControlRepository;
+
 		}
 
 		public async Task<PagedResultDto<GetRiskHazardForViewDto>> GetAll(GetAllRiskHazardsInput input)
@@ -222,6 +225,10 @@ namespace GRC.RiskManagement
 								  RiskActivityId = rh.RiskActivityId,
 								  NoOfControls = rh.NoOfControls,
 								  BaseMatrixScore = rh.BaseMatrixScore,
+								  LastModifierUserId= rh.LastModifierUserId,
+								  LastModificationTime = rh.LastModificationTime,
+								  CreationTime = rh.CreationTime,
+								  CreatorUserId = rh.CreatorUserId,
 								  ResidualMatrixScore = rh.ResidualMatrixScore,
 								  BaseMatrixLikelihood=rh.BaseMatrixLikelihood,
 								  BaseMatrixConsequences = rh.BaseMatrixConsequences,
@@ -460,8 +467,17 @@ namespace GRC.RiskManagement
             return _riskHazardsExcelExporter.ExportToFile(riskHazardListDtos);
          }
 
+        public async Task<List<RiskHazardRiskImpactLookupTableDto>> GetAllChangeReason()
+        {
+            return await _riskChangeReasonRepository.GetAll()
+                .Select(riskChangeReason => new RiskHazardRiskImpactLookupTableDto
+                {
+                    Id = riskChangeReason.Id,
+                    DisplayName = riskChangeReason == null || riskChangeReason.Title == null ? "" : riskChangeReason.Title.ToString()
+                }).ToListAsync();
+        }
 
-			public async Task<List<RiskHazardRiskImpactLookupTableDto>> GetAllRiskImpactForTableDropdown()
+        public async Task<List<RiskHazardRiskImpactLookupTableDto>> GetAllRiskImpactForTableDropdown()
 			{
 				return await _lookup_riskImpactRepository.GetAll()
 					.Select(riskImpact => new RiskHazardRiskImpactLookupTableDto

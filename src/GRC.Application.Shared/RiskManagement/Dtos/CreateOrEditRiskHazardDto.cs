@@ -6,7 +6,7 @@ using System.Collections.Generic;
 
 namespace GRC.RiskManagement.Dtos
 {
-    public class CreateOrEditRiskHazardDto : EntityDto<int?>
+    public class CreateOrEditRiskHazardDto : AuditedEntityDto<int?>
     {
 		public List<CreateOrEditRiskHazardDto> Hazards { get; set; }
 		public List<CreateOrEditRiskMitigationDto> Mitigation { get; set; }
