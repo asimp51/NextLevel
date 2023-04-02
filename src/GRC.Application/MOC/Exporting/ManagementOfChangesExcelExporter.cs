@@ -17,8 +17,8 @@ namespace GRC.MOC.Exporting
         public ManagementOfChangesExcelExporter(
             ITimeZoneConverter timeZoneConverter,
             IAbpSession abpSession,
-			ITempFileCacheManager tempFileCacheManager) :  
-	base(tempFileCacheManager)
+            ITempFileCacheManager tempFileCacheManager) :
+    base(tempFileCacheManager)
         {
             _timeZoneConverter = timeZoneConverter;
             _abpSession = abpSession;
@@ -30,15 +30,12 @@ namespace GRC.MOC.Exporting
                 "ManagementOfChanges.xlsx",
                 excelPackage =>
                 {
-                    
+
                     var sheet = excelPackage.CreateSheet(L("ManagementOfChanges"));
 
                     AddHeader(
                         sheet,
-                        L("ChangeType"),
                         L("ChangeSource"),
-                        L("OtherChange"),
-                        L("OtherSource"),
                         L("Description"),
                         L("IsRisk"),
                         L("ModuleId"),
@@ -46,20 +43,24 @@ namespace GRC.MOC.Exporting
                         L("RecordId"),
                         L("IsApproved"),
                         L("Signature"),
-                        L("IsImplemented"),
                         L("ImplementationDate"),
                         L("ImplementeeSignature"),
-                        (L("OrganizationUnit")) + L("DisplayName"),
+                        L("MOCCode"),
+                        L("MitigationAction"),
+                        L("IsCustomer"),
+                        L("CustomerEmails"),
+                        L("IsDocumentModified"),
+                        L("IsPersonnelTrained"),
+                        L("IsCustomerNotified"),
                         (L("User")) + L("Name"),
-                        (L("User")) + L("Name")
+                        (L("User")) + L("Name"),
+                        (L("TypeOfChange")) + L("Title"),
+                        (L("OrganizationUnit")) + L("DisplayName")
                         );
 
                     AddObjects(
                         sheet, 2, managementOfChanges,
-                        _ => _.ManagementOfChange.ChangeType,
                         _ => _.ManagementOfChange.ChangeSource,
-                        _ => _.ManagementOfChange.OtherChange,
-                        _ => _.ManagementOfChange.OtherSource,
                         _ => _.ManagementOfChange.Description,
                         _ => _.ManagementOfChange.IsRisk,
                         _ => _.ManagementOfChange.ModuleId,
@@ -67,20 +68,26 @@ namespace GRC.MOC.Exporting
                         _ => _.ManagementOfChange.RecordId,
                         _ => _.ManagementOfChange.IsApproved,
                         _ => _.ManagementOfChange.Signature,
-                        _ => _.ManagementOfChange.IsImplemented,
                         _ => _timeZoneConverter.Convert(_.ManagementOfChange.ImplementationDate, _abpSession.TenantId, _abpSession.GetUserId()),
                         _ => _.ManagementOfChange.ImplementeeSignature,
-                        _ => _.OrganizationUnitDisplayName,
+                        _ => _.ManagementOfChange.MOCCode,
+                        _ => _.ManagementOfChange.MitigationAction,
+                        _ => _.ManagementOfChange.IsCustomer,
+                        _ => _.ManagementOfChange.CustomerEmails,
+                        _ => _.ManagementOfChange.IsDocumentModified,
+                        _ => _.ManagementOfChange.IsPersonnelTrained,
+                        _ => _.ManagementOfChange.IsCustomerNotified,
                         _ => _.UserName,
-                        _ => _.UserName2
+                        _ => _.UserName2,
+                        _ => _.TypeOfChangeTitle,
+                        _ => _.OrganizationUnitDisplayName
                         );
 
-					
-					for (var i = 1; i <= managementOfChanges.Count; i++)
+                    for (var i = 1; i <= managementOfChanges.Count; i++)
                     {
-                        SetCellDataFormat(sheet.GetRow(i).Cells[13], "yyyy-mm-dd");
+                        SetCellDataFormat(sheet.GetRow(i).Cells[9], "yyyy-mm-dd");
                     }
-                    sheet.AutoSizeColumn(13);
+                    sheet.AutoSizeColumn(9);
                 });
         }
     }

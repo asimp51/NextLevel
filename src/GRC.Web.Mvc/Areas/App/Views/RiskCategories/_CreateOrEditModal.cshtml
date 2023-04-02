@@ -1,0 +1,37 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.RiskCategories
+@model CreateOrEditRiskCategoryModalViewModel
+@using Abp.Extensions
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditRiskCategory")) : L("CreateNewRiskCategory")))
+
+<div class="modal-body">
+        <div id="RiskCategoryInformationsTab">
+            <form name="RiskCategoryInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.RiskCategory.Id" />
+                }
+
+				
+                
+				
+								<div class="form-group">
+									<label for="RiskCategory_Title">@L("Title")</label>
+									<input class="form-control" id="RiskCategory_Title" value="@Model.RiskCategory.Title" type="text" name="title"  required    />
+								</div>
+					
+							@*	<div class="form-group">
+									<label for="RiskCategory_Description">@L("Description")</label>
+									<input class="form-control" id="RiskCategory_Description" value="@Model.RiskCategory.Description" type="text" name="description"     />
+								</div>
+					*@
+                
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

@@ -121,6 +121,12 @@ namespace GRC
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditRiskIdentificationDto, RiskIdentification>().ReverseMap();
+            configuration.CreateMap<RiskIdentificationDto, RiskIdentification>().ReverseMap();
+            configuration.CreateMap<CreateOrEditRiskCategoryDto, RiskCategory>().ReverseMap();
+            configuration.CreateMap<RiskCategoryDto, RiskCategory>().ReverseMap();
+            configuration.CreateMap<CreateOrEditTypeOfChangeDto, TypeOfChange>().ReverseMap();
+            configuration.CreateMap<TypeOfChangeDto, TypeOfChange>().ReverseMap();
             configuration.CreateMap<CreateOrEditApplicationReminderDto, ApplicationReminder>().ReverseMap();
             configuration.CreateMap<ApplicationReminderDto, ApplicationReminder>().ReverseMap();
             configuration.CreateMap<CreateOrEditProjectFileWorkflowDto, ProjectFileWorkflow>().ReverseMap();
@@ -146,7 +152,7 @@ namespace GRC
             configuration.CreateMap<ProjectDto, Project>().ReverseMap();
             configuration.CreateMap<CreateOrEditRiskControlDto, RiskControl>().ReverseMap();
             configuration.CreateMap<RiskControlDto, RiskControl>().ReverseMap();
-            configuration.CreateMap<dynamic,HeatMapDto>().ReverseMap();
+            configuration.CreateMap<dynamic, HeatMapDto>().ReverseMap();
 
             configuration.CreateMap<CreateOrEditIncidentFileDto, IncidentFile>().ReverseMap();
             configuration.CreateMap<IncidentFileDto, IncidentFile>().ReverseMap();
@@ -249,7 +255,6 @@ namespace GRC
             configuration.CreateMap<CreateOrEditFiveWhyDto, FiveWhy>().ReverseMap();
             configuration.CreateMap<FiveWhyDto, FiveWhy>().ReverseMap();
             configuration.CreateMap<dynamic, FiveWhyDto>().ReverseMap();
-
 
             configuration.CreateMap<CreateOrEditDocumentActivityDto, DocumentActivity>().ReverseMap();
             configuration.CreateMap<DocumentActivityDto, DocumentActivity>().ReverseMap();
@@ -600,8 +605,7 @@ namespace GRC
             configuration.CreateMap<LTAuditTypeDto, LTAuditType>().ReverseMap();
             configuration.CreateMap<CreateOrEditLTDesignationDto, LTDesignation>().ReverseMap();
             configuration.CreateMap<LTDesignationDto, LTDesignation>().ReverseMap();
-                     
-           
+
             //Inputs
             configuration.CreateMap<CheckboxInputType, FeatureInputTypeDto>();
             configuration.CreateMap<SingleLineStringInputType, FeatureInputTypeDto>();
@@ -642,7 +646,6 @@ namespace GRC
             configuration.CreateMap<Edition, EditionEditDto>();
             configuration.CreateMap<Edition, SubscribableEdition>();
             configuration.CreateMap<Edition, EditionSelectDto>();
-
 
             //Payment
             configuration.CreateMap<SubscriptionPaymentDto, SubscriptionPayment>().ReverseMap();
@@ -713,7 +716,6 @@ namespace GRC
             configuration.CreateMap<EntityDynamicParameterValue, EntityDynamicParameterValueDto>().ReverseMap();
             //User Delegations
             configuration.CreateMap<CreateUserDelegationDto, UserDelegation>();
-
 
             /* ADD YOUR OWN CUSTOM AUTOMAPPER MAPPINGS HERE */
         }

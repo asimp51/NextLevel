@@ -2,6 +2,7 @@
 {
     public class ManagementOfChangesViewModel
     {
-		public string FilterText { get; set; }
+        public string FilterText { get; set; }
+
     }
 }

@@ -15,7 +15,12 @@
             'delete': abp.auth.hasPermission('Pages.ManagementOfChanges.Delete')
         };
 
-               
+         var _createOrEditModal = new app.ModalManager({
+                    viewUrl: abp.appPath + 'App/ManagementOfChanges/CreateOrEditModal',
+                    scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ManagementOfChanges/_CreateOrEditModal.js',
+                    modalClass: 'CreateOrEditManagementOfChangeModal'
+                });
+                   
 
 		 var _viewManagementOfChangeModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/ManagementOfChanges/ViewmanagementOfChangeModal',
@@ -31,6 +36,13 @@
             }
             return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z"); 
         }
+        
+        var getMaxDateFilter = function (element) {
+            if (element.data("DateTimePicker").date() == null) {
+                return null;
+            }
+            return element.data("DateTimePicker").date().format("YYYY-MM-DDT23:59:59Z"); 
+        }
 
         var dataTable = _$managementOfChangesTable.DataTable({
             paging: true,
@@ -41,12 +53,8 @@
                 inputFilter: function () {
                     return {
 					filter: $('#ManagementOfChangesTableFilter').val(),
-					minChangeTypeFilter: $('#MinChangeTypeFilterId').val(),
-					maxChangeTypeFilter: $('#MaxChangeTypeFilterId').val(),
 					minChangeSourceFilter: $('#MinChangeSourceFilterId').val(),
 					maxChangeSourceFilter: $('#MaxChangeSourceFilterId').val(),
-					otherChangeFilter: $('#OtherChangeFilterId').val(),
-					otherSourceFilter: $('#OtherSourceFilterId').val(),
 					descriptionFilter: $('#DescriptionFilterId').val(),
 					minIsRiskFilter: $('#MinIsRiskFilterId').val(),
 					maxIsRiskFilter: $('#MaxIsRiskFilterId').val(),
@@ -58,21 +66,35 @@
 					minIsApprovedFilter: $('#MinIsApprovedFilterId').val(),
 					maxIsApprovedFilter: $('#MaxIsApprovedFilterId').val(),
 					signatureFilter: $('#SignatureFilterId').val(),
-					minIsImplementedFilter: $('#MinIsImplementedFilterId').val(),
-					maxIsImplementedFilter: $('#MaxIsImplementedFilterId').val(),
 					minImplementationDateFilter:  getDateFilter($('#MinImplementationDateFilterId')),
-					maxImplementationDateFilter:  getDateFilter($('#MaxImplementationDateFilterId')),
+					maxImplementationDateFilter:  getMaxDateFilter($('#MaxImplementationDateFilterId')),
 					implementeeSignatureFilter: $('#ImplementeeSignatureFilterId').val(),
-					organizationUnitDisplayNameFilter: $('#OrganizationUnitDisplayNameFilterId').val(),
+					mOCCodeFilter: $('#MOCCodeFilterId').val(),
+					mitigationActionFilter: $('#MitigationActionFilterId').val(),
+					isCustomerFilter: $('#IsCustomerFilterId').val(),
+					customerEmailsFilter: $('#CustomerEmailsFilterId').val(),
+					isDocumentModifiedFilter: $('#IsDocumentModifiedFilterId').val(),
+					isPersonnelTrainedFilter: $('#IsPersonnelTrainedFilterId').val(),
+					isCustomerNotifiedFilter: $('#IsCustomerNotifiedFilterId').val(),
 					userNameFilter: $('#UserNameFilterId').val(),
-					userName2Filter: $('#UserName2FilterId').val()
+					userName2Filter: $('#UserName2FilterId').val(),
+					typeOfChangeTitleFilter: $('#TypeOfChangeTitleFilterId').val(),
+					organizationUnitDisplayNameFilter: $('#OrganizationUnitDisplayNameFilterId').val()
                     };
                 }
             },
             columnDefs: [
                 {
+                    className: 'control responsive',
+                    orderable: false,
+                    render: function () {
+                        return '';
+                    },
+                    targets: 0
+                },
+                {
                     width: 120,
-                    targets: 0,
+                    targets: 1,
                     data: null,
                     orderable: false,
                     autoWidth: false,
@@ -83,21 +105,24 @@
                         items: [
 						{
                                 text: app.localize('View'),
+                                iconStyle: 'far fa-eye mr-2',
                                 action: function (data) {
-                                    window.location="/App/ManagementOfChanges/ViewManagementOfChange/" + data.record.managementOfChange.id;
+                                    _viewManagementOfChangeModal.open({ id: data.record.managementOfChange.id });
                                 }
                         },
 						{
                             text: app.localize('Edit'),
+                            iconStyle: 'far fa-edit mr-2',
                             visible: function () {
                                 return _permissions.edit;
                             },
                             action: function (data) {
-                            window.location="/App/ManagementOfChanges/CreateOrEdit/" + data.record.managementOfChange.id;                                
+                            _createOrEditModal.open({ id: data.record.managementOfChange.id });                                
                             }
                         }, 
 						{
                             text: app.localize('Delete'),
+                            iconStyle: 'far fa-trash-alt mr-2',
                             visible: function () {
                                 return _permissions.delete;
                             },
@@ -108,67 +133,47 @@
                     }
                 },
 					{
-						targets: 1,
-						 data: "managementOfChange.changeType",
-						 name: "changeType"   
-					},
-					{
 						targets: 2,
 						 data: "managementOfChange.changeSource",
 						 name: "changeSource"   
 					},
 					{
 						targets: 3,
-						 data: "managementOfChange.otherChange",
-						 name: "otherChange"   
-					},
-					{
-						targets: 4,
-						 data: "managementOfChange.otherSource",
-						 name: "otherSource"   
-					},
-					{
-						targets: 5,
 						 data: "managementOfChange.description",
 						 name: "description"   
 					},
 					{
-						targets: 6,
+						targets: 4,
 						 data: "managementOfChange.isRisk",
 						 name: "isRisk"   
 					},
 					{
-						targets: 7,
+						targets: 5,
 						 data: "managementOfChange.moduleId",
 						 name: "moduleId"   
 					},
 					{
-						targets: 8,
+						targets: 6,
 						 data: "managementOfChange.moduleName",
 						 name: "moduleName"   
 					},
 					{
-						targets: 9,
+						targets: 7,
 						 data: "managementOfChange.recordId",
 						 name: "recordId"   
 					},
 					{
-						targets: 10,
+						targets: 8,
 						 data: "managementOfChange.isApproved",
 						 name: "isApproved"   
 					},
 					{
-						targets: 11,
+						targets: 9,
 						 data: "managementOfChange.signature",
 						 name: "signature"   
 					},
 					{
-						targets: 12,
-						 data: "managementOfChange.isImplemented",
-						 name: "isImplemented"   
-					},
-					{
-						targets: 13,
+						targets: 10,
 						 data: "managementOfChange.implementationDate",
 						 name: "implementationDate" ,
 					render: function (implementationDate) {
@@ -180,24 +185,92 @@
 			  
 					},
 					{
-						targets: 14,
+						targets: 11,
 						 data: "managementOfChange.implementeeSignature",
 						 name: "implementeeSignature"   
 					},
 					{
+						targets: 12,
+						 data: "managementOfChange.mocCode",
+						 name: "mocCode"   
+					},
+					{
+						targets: 13,
+						 data: "managementOfChange.mitigationAction",
+						 name: "mitigationAction"   
+					},
+					{
+						targets: 14,
+						 data: "managementOfChange.isCustomer",
+						 name: "isCustomer"  ,
+						render: function (isCustomer) {
+							if (isCustomer) {
+								return '<div class="text-center"><i class="fa fa-check kt--font-success" title="True"></i></div>';
+							}
+							return '<div class="text-center"><i class="fa fa-times-circle" title="False"></i></div>';
+					}
+			 
+					},
+					{
 						targets: 15,
-						 data: "organizationUnitDisplayName" ,
-						 name: "organizationUnitFk.displayName" 
+						 data: "managementOfChange.customerEmails",
+						 name: "customerEmails"   
 					},
 					{
 						targets: 16,
+						 data: "managementOfChange.isDocumentModified",
+						 name: "isDocumentModified"  ,
+						render: function (isDocumentModified) {
+							if (isDocumentModified) {
+								return '<div class="text-center"><i class="fa fa-check kt--font-success" title="True"></i></div>';
+							}
+							return '<div class="text-center"><i class="fa fa-times-circle" title="False"></i></div>';
+					}
+			 
+					},
+					{
+						targets: 17,
+						 data: "managementOfChange.isPersonnelTrained",
+						 name: "isPersonnelTrained"  ,
+						render: function (isPersonnelTrained) {
+							if (isPersonnelTrained) {
+								return '<div class="text-center"><i class="fa fa-check kt--font-success" title="True"></i></div>';
+							}
+							return '<div class="text-center"><i class="fa fa-times-circle" title="False"></i></div>';
+					}
+			 
+					},
+					{
+						targets: 18,
+						 data: "managementOfChange.isCustomerNotified",
+						 name: "isCustomerNotified"  ,
+						render: function (isCustomerNotified) {
+							if (isCustomerNotified) {
+								return '<div class="text-center"><i class="fa fa-check kt--font-success" title="True"></i></div>';
+							}
+							return '<div class="text-center"><i class="fa fa-times-circle" title="False"></i></div>';
+					}
+			 
+					},
+					{
+						targets: 19,
 						 data: "userName" ,
 						 name: "assignedToFk.name" 
 					},
 					{
-						targets: 17,
+						targets: 20,
 						 data: "userName2" ,
 						 name: "implementedByFk.name" 
+					},
+					{
+						targets: 21,
+						 data: "typeOfChangeTitle" ,
+						 name: "typeOfChangeFk.title" 
+					},
+					{
+						targets: 22,
+						 data: "organizationUnitDisplayName" ,
+						 name: "organizationUnitFk.displayName" 
 					}
             ]
         });
@@ -235,18 +308,16 @@
             $('#AdvacedAuditFiltersArea').slideUp();
         });
 
-                
+        $('#CreateNewManagementOfChangeButton').click(function () {
+            _createOrEditModal.open();
+        });        
 
 		$('#ExportToExcelButton').click(function () {
             _managementOfChangesService
                 .getManagementOfChangesToExcel({
 				filter : $('#ManagementOfChangesTableFilter').val(),
-					minChangeTypeFilter: $('#MinChangeTypeFilterId').val(),
-					maxChangeTypeFilter: $('#MaxChangeTypeFilterId').val(),
 					minChangeSourceFilter: $('#MinChangeSourceFilterId').val(),
 					maxChangeSourceFilter: $('#MaxChangeSourceFilterId').val(),
-					otherChangeFilter: $('#OtherChangeFilterId').val(),
-					otherSourceFilter: $('#OtherSourceFilterId').val(),
 					descriptionFilter: $('#DescriptionFilterId').val(),
 					minIsRiskFilter: $('#MinIsRiskFilterId').val(),
 					maxIsRiskFilter: $('#MaxIsRiskFilterId').val(),
@@ -258,14 +329,20 @@
 					minIsApprovedFilter: $('#MinIsApprovedFilterId').val(),
 					maxIsApprovedFilter: $('#MaxIsApprovedFilterId').val(),
 					signatureFilter: $('#SignatureFilterId').val(),
-					minIsImplementedFilter: $('#MinIsImplementedFilterId').val(),
-					maxIsImplementedFilter: $('#MaxIsImplementedFilterId').val(),
 					minImplementationDateFilter:  getDateFilter($('#MinImplementationDateFilterId')),
-					maxImplementationDateFilter:  getDateFilter($('#MaxImplementationDateFilterId')),
+					maxImplementationDateFilter:  getMaxDateFilter($('#MaxImplementationDateFilterId')),
 					implementeeSignatureFilter: $('#ImplementeeSignatureFilterId').val(),
-					organizationUnitDisplayNameFilter: $('#OrganizationUnitDisplayNameFilterId').val(),
+					mOCCodeFilter: $('#MOCCodeFilterId').val(),
+					mitigationActionFilter: $('#MitigationActionFilterId').val(),
+					isCustomerFilter: $('#IsCustomerFilterId').val(),
+					customerEmailsFilter: $('#CustomerEmailsFilterId').val(),
+					isDocumentModifiedFilter: $('#IsDocumentModifiedFilterId').val(),
+					isPersonnelTrainedFilter: $('#IsPersonnelTrainedFilterId').val(),
+					isCustomerNotifiedFilter: $('#IsCustomerNotifiedFilterId').val(),
 					userNameFilter: $('#UserNameFilterId').val(),
-					userName2Filter: $('#UserName2FilterId').val()
+					userName2Filter: $('#UserName2FilterId').val(),
+					typeOfChangeTitleFilter: $('#TypeOfChangeTitleFilterId').val(),
+					organizationUnitDisplayNameFilter: $('#OrganizationUnitDisplayNameFilterId').val()
 				})
                 .done(function (result) {
                     app.downloadTempFile(result);
@@ -286,5 +363,8 @@
 			getManagementOfChanges();
 		  }
 		});
+		
+		
+		
     });
 })();

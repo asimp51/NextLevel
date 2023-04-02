@@ -1,6 +1,46 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="ApplicationReminder">Application reminder</text>
+  <texts>    <text name="ManagementOfChangeDescription">Management of change description</text>
+    <text name="PickManagementOfChange">Pick management of change</text>
+    <text name="SelectAManagementOfChange">Select a management of change</text>
+    <text name="MOCCode">MOC Id</text>
+    <text name="MitigationAction">Mitigation action</text>
+    <text name="IsCustomer">Is customer</text>
+    <text name="NotIsCustomer">Not is customer</text>
+    <text name="CustomerEmails">Customer emails</text>
+    <text name="IsDocumentModified">Is document modified</text>
+    <text name="NotIsDocumentModified">Not is document modified</text>
+    <text name="IsPersonnelTrained">Is personnel trained</text>
+    <text name="NotIsPersonnelTrained">Not is personnel trained</text>
+    <text name="IsCustomerNotified">Is customer notified</text>
+    <text name="NotIsCustomerNotified">Not is customer notified</text>
+    <text name="TypeOfChange">Type Of Change</text>
+    <text name="PickTypeOfChange">Pick type of change</text>
+    <text name="SelectATypeOfChange">Select a type of change</text>
+    <text name="PotentialRiskIdentification">Potential Risk identification</text>
+    <text name="GRC.MOC.RiskIdentification">RiskIdentification</text>
+    <text name="Remarks">Remarks</text>
+    <text name="RiskIdentificationsHeaderInfo">Risk identifications header info</text>
+    <text name="CreateNewRiskIdentification">Create new risk identification</text>
+    <text name="EditRiskIdentification">Edit risk identification</text>
+    <text name="DeleteRiskIdentification">Delete risk identification</text>
+    <text name="RiskIdentifications">Risk identifications</text>
+    <text name="RiskCategoryTitle">Risk category title</text>
+    <text name="PickRiskCategory">Pick risk category</text>
+    <text name="SelectARiskCategory">Select a risk category</text>
+    <text name="GRC.MOC.RiskCategory">RiskCategory</text>
+    <text name="RiskCategoriesHeaderInfo">Risk categories header info</text>
+    <text name="CreateNewRiskCategory">Create new risk category</text>
+    <text name="EditRiskCategory">Edit risk category</text>
+    <text name="DeleteRiskCategory">Delete risk category</text>
+    <text name="PotentialRiskCategories">Potential Risk Categories</text>
+    <text name="GRC.MOC.TypeOfChange">TypeOfChange</text>
+    <text name="TypeOfChangesHeaderInfo">Type of changes header info</text>
+    <text name="CreateNewTypeOfChange">Create new type of change</text>
+    <text name="EditTypeOfChange">Edit type of change</text>
+    <text name="DeleteTypeOfChange">Delete type of change</text>
+    <text name="TypeOfChanges">Type of changes</text>
+    <text name="ApplicationReminder">Application reminder</text>
     <text name="GRC.Common.ApplicationReminder">ApplicationReminder</text>
     <text name="ReminderDate">Reminder date</text>
     <text name="IsSingle">Is single</text>
@@ -819,7 +859,7 @@
     <text name="CreateNewManagementOfChange">Create new management of change</text>
     <text name="EditManagementOfChange">Edit management of change</text>
     <text name="DeleteManagementOfChange">Delete management of change</text>
-    <text name="ManagementOfChanges">Management of changes</text>
+    <text name="ManagementOfChanges">Management Of Change</text>
     <text name="ImplementationDateRange">Implementation date range</text>
 
     <text name="CorrectiveActionFile">Corrective action file</text>

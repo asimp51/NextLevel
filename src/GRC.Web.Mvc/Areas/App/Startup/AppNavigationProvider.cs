@@ -15,613 +15,637 @@ namespace GRC.Web.Areas.App.Startup
 
             menu
                 .AddItem(new MenuItemDefinition(AppPageNames.Host.Dashboard, L("Dashboard"), url: "App/HostDashboard", icon: "fas fa-chart-line", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_Host_Dashboard)))
+                         //.AddItem(new MenuItemDefinition(
+                         //        AppPageNames.Common.RiskIdentifications,
+                         //        L("RiskIdentifications"),
+                         //        url: "App/RiskIdentifications",
+                         //        icon: "flaticon-more",
+                         //        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_RiskIdentifications)
+                         //    )
+                         //)
+                         //.AddItem(new MenuItemDefinition(
+                         //        AppPageNames.Common.RiskCategories,
+                         //        L("RiskCategories"),
+                         //        url: "App/RiskCategories",
+                         //        icon: "flaticon-more",
+                         //        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_RiskCategories)
+                         //    )
+                         //)
+                         //.AddItem(new MenuItemDefinition(
+                         //        AppPageNames.Common.TypeOfChanges,
+                         //        L("TypeOfChanges"),
+                         //        url: "App/TypeOfChanges",
+                         //        icon: "flaticon-more",
+                         //        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TypeOfChanges)
+                         //    )
+                         //)
 
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.ApplicationReminders,
-//                        L("ApplicationReminders"),
-//                        url: "App/ApplicationReminders",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ApplicationReminders)
-//                    )
-//                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.ApplicationReminders,
+                         //                        L("ApplicationReminders"),
+                         //                        url: "App/ApplicationReminders",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ApplicationReminders)
+                         //                    )
+                         //                )
 
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.ProjectFileWorkflows,
-//                        L("ProjectFileWorkflows"),
-//                        url: "App/ProjectFileWorkflows",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ProjectFileWorkflows)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.CalenderEvents,
-//                        L("CalenderEvents"),
-//                        url: "App/CalenderEvents",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_CalenderEvents)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.Weekdays,
-//                        L("Weekdays"),
-//                        url: "App/Weekdays",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Weekdays)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.ProjectFiles,
-//                        L("ProjectFiles"),
-//                        url: "App/ProjectFiles",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ProjectFiles)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.ProjectTags,
-//                        L("ProjectTags"),
-//                        url: "App/ProjectTags",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ProjectTags)
-//                    )
-//                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.ProjectFileWorkflows,
+                         //                        L("ProjectFileWorkflows"),
+                         //                        url: "App/ProjectFileWorkflows",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ProjectFileWorkflows)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.CalenderEvents,
+                         //                        L("CalenderEvents"),
+                         //                        url: "App/CalenderEvents",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_CalenderEvents)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.Weekdays,
+                         //                        L("Weekdays"),
+                         //                        url: "App/Weekdays",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Weekdays)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.ProjectFiles,
+                         //                        L("ProjectFiles"),
+                         //                        url: "App/ProjectFiles",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ProjectFiles)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.ProjectTags,
+                         //                        L("ProjectTags"),
+                         //                        url: "App/ProjectTags",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ProjectTags)
+                         //                    )
+                         //                )
 
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.TaskDependencies,
-//                        L("TaskDependencies"),
-//                        url: "App/TaskDependencies",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TaskDependencies)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.TodoAssignees,
-//                        L("TodoAssignees"),
-//                        url: "App/TodoAssignees",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TodoAssignees)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.ProjectAssignees,
-//                        L("ProjectAssignees"),
-//                        url: "App/ProjectAssignees",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ProjectAssignees)
-//                    )
-//                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.TaskDependencies,
+                         //                        L("TaskDependencies"),
+                         //                        url: "App/TaskDependencies",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TaskDependencies)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.TodoAssignees,
+                         //                        L("TodoAssignees"),
+                         //                        url: "App/TodoAssignees",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TodoAssignees)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.ProjectAssignees,
+                         //                        L("ProjectAssignees"),
+                         //                        url: "App/ProjectAssignees",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ProjectAssignees)
+                         //                    )
+                         //                )
 
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.RiskControls,
-//                        L("RiskControls"),
-//                        url: "App/RiskControls",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_RiskControls)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.IncidentResponces,
-//                        L("IncidentResponces"),
-//                        url: "App/IncidentResponces",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentResponces)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.IncidentFiles,
-//                        L("IncidentFiles"),
-//                        url: "App/IncidentFiles",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentFiles)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.SuggestedChanges,
-//                        L("SuggestedChanges"),
-//                        url: "App/SuggestedChanges",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SuggestedChanges)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.RiskMatrixes,
-//                        L("RiskMatrixes"),
-//                        url: "App/RiskMatrixes",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_RiskMatrixes)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.RiskMatrixes,
-//                        L("RiskMatrixes"),
-//                        url: "App/RiskMatrixes",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_RiskMatrixes)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.AnalyticsTwelveDetails,
-//                        L("AnalyticsTwelveDetails"),
-//                        url: "App/AnalyticsTwelveDetails",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_AnalyticsTwelveDetails)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.AnalyticReports,
-//                        L("AnalyticReports"),
-//                        url: "App/AnalyticReports",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_AnalyticReports)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.AnalyticsTwelveDetails,
-//                        L("AnalyticsTwelveDetails"),
-//                        url: "App/AnalyticsTwelveDetails",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_AnalyticsTwelveDetails)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.AnalyticsTwelves,
-//                        L("AnalyticsTwelves"),
-//                        url: "App/AnalyticsTwelves",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_AnalyticsTwelves)
-//                    )
-//                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.RiskControls,
+                         //                        L("RiskControls"),
+                         //                        url: "App/RiskControls",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_RiskControls)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.IncidentResponces,
+                         //                        L("IncidentResponces"),
+                         //                        url: "App/IncidentResponces",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentResponces)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.IncidentFiles,
+                         //                        L("IncidentFiles"),
+                         //                        url: "App/IncidentFiles",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentFiles)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.SuggestedChanges,
+                         //                        L("SuggestedChanges"),
+                         //                        url: "App/SuggestedChanges",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SuggestedChanges)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.RiskMatrixes,
+                         //                        L("RiskMatrixes"),
+                         //                        url: "App/RiskMatrixes",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_RiskMatrixes)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.RiskMatrixes,
+                         //                        L("RiskMatrixes"),
+                         //                        url: "App/RiskMatrixes",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_RiskMatrixes)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.AnalyticsTwelveDetails,
+                         //                        L("AnalyticsTwelveDetails"),
+                         //                        url: "App/AnalyticsTwelveDetails",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_AnalyticsTwelveDetails)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.AnalyticReports,
+                         //                        L("AnalyticReports"),
+                         //                        url: "App/AnalyticReports",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_AnalyticReports)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.AnalyticsTwelveDetails,
+                         //                        L("AnalyticsTwelveDetails"),
+                         //                        url: "App/AnalyticsTwelveDetails",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_AnalyticsTwelveDetails)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.AnalyticsTwelves,
+                         //                        L("AnalyticsTwelves"),
+                         //                        url: "App/AnalyticsTwelves",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_AnalyticsTwelves)
+                         //                    )
+                         //                )
 
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.AnalyticsTwelves,
-//                        L("AnalyticsTwelves"),
-//                        url: "App/AnalyticsTwelves",
-//                        icon: "fas fa-analytics",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_AnalyticsTwelves)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.AnalyticReportDetails,
-//                        L("AnalyticReportDetails"),
-//                        url: "App/AnalyticReportDetails",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_AnalyticReportDetails)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.AnalyticReports,
-//                        L("AnalyticReports"),
-//                        url: "App/AnalyticReports",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_AnalyticReports)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.AnayticsCategories,
-//                        L("AnayticsCategories"),
-//                        url: "App/AnayticsCategories",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_AnayticsCategories)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.IncidentHarms,
-//                        L("IncidentHarms"),
-//                        url: "App/IncidentHarms",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentHarms)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.LinkedObjectives,
-//                        L("LinkedObjectives"),
-//                        url: "App/LinkedObjectives",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_LinkedObjectives)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.LinkedCorporateObjectives,
-//                        L("LinkedCorporateObjectives"),
-//                        url: "App/LinkedCorporateObjectives",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_LinkedCorporateObjectives)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.IncidentCosts,
-//                        L("IncidentCosts"),
-//                        url: "App/IncidentCosts",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentCosts)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.LinkedCorporateObjectives,
-//                        L("LinkedCorporateObjectives"),
-//                        url: "App/LinkedCorporateObjectives",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_LinkedCorporateObjectives)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.CorporateObjectives,
-//                        L("CorporateObjectives"),
-//                        url: "App/CorporateObjectives",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_CorporateObjectives)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.KeyResults,
-//                        L("KeyResults"),
-//                        url: "App/KeyResults",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_KeyResults)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.IncidentResponces,
-//                        L("IncidentResponces"),
-//                        url: "App/IncidentResponces",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentResponces)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.IncidentUnsafePractices,
-//                        L("IncidentUnsafePractices"),
-//                        url: "App/IncidentUnsafePractices",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentUnsafePractices)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.IncidentUnsafeWorkplaces,
-//                        L("IncidentUnsafeWorkplaces"),
-//                        url: "App/IncidentUnsafeWorkplaces",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentUnsafeWorkplaces)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.IncidentInjuryTreatments,
-//                        L("IncidentInjuryTreatments"),
-//                        url: "App/IncidentInjuryTreatments",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentInjuryTreatments)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.IncidentinjuryNatures,
-//                        L("IncidentinjuryNatures"),
-//                        url: "App/IncidentinjuryNatures",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentinjuryNatures)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.IncidentInjusryBodyParts,
-//                        L("IncidentInjusryBodyParts"),
-//                        url: "App/IncidentInjusryBodyParts",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentInjusryBodyParts)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.IncidentInjuries,
-//                        L("IncidentInjuries"),
-//                        url: "App/IncidentInjuries",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentInjuries)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.IncidentVehicleDamages,
-//                        L("IncidentVehicleDamages"),
-//                        url: "App/IncidentVehicleDamages",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentVehicleDamages)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.IncidentVehicles,
-//                        L("IncidentVehicles"),
-//                        url: "App/IncidentVehicles",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentVehicles)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.IncidentAssaults,
-//                        L("IncidentAssaults"),
-//                        url: "App/IncidentAssaults",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentAssaults)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.IncidentPreventions,
-//                        L("IncidentPreventions"),
-//                        url: "App/IncidentPreventions",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentPreventions)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.IncidentUnsafePeoples,
-//                        L("IncidentUnsafePeoples"),
-//                        url: "App/IncidentUnsafePeoples",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentUnsafePeoples)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.IncidentUnsafeConditions,
-//                        L("IncidentUnsafeConditions"),
-//                        url: "App/IncidentUnsafeConditions",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentUnsafeConditions)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.Incidents,
-//                        L("Incidents"),
-//                        url: "App/Incidents",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Incidents)
-//                    )
-//                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.AnalyticsTwelves,
+                         //                        L("AnalyticsTwelves"),
+                         //                        url: "App/AnalyticsTwelves",
+                         //                        icon: "fas fa-analytics",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_AnalyticsTwelves)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.AnalyticReportDetails,
+                         //                        L("AnalyticReportDetails"),
+                         //                        url: "App/AnalyticReportDetails",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_AnalyticReportDetails)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.AnalyticReports,
+                         //                        L("AnalyticReports"),
+                         //                        url: "App/AnalyticReports",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_AnalyticReports)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.AnayticsCategories,
+                         //                        L("AnayticsCategories"),
+                         //                        url: "App/AnayticsCategories",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_AnayticsCategories)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.IncidentHarms,
+                         //                        L("IncidentHarms"),
+                         //                        url: "App/IncidentHarms",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentHarms)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.LinkedObjectives,
+                         //                        L("LinkedObjectives"),
+                         //                        url: "App/LinkedObjectives",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_LinkedObjectives)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.LinkedCorporateObjectives,
+                         //                        L("LinkedCorporateObjectives"),
+                         //                        url: "App/LinkedCorporateObjectives",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_LinkedCorporateObjectives)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.IncidentCosts,
+                         //                        L("IncidentCosts"),
+                         //                        url: "App/IncidentCosts",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentCosts)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.LinkedCorporateObjectives,
+                         //                        L("LinkedCorporateObjectives"),
+                         //                        url: "App/LinkedCorporateObjectives",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_LinkedCorporateObjectives)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.CorporateObjectives,
+                         //                        L("CorporateObjectives"),
+                         //                        url: "App/CorporateObjectives",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_CorporateObjectives)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.KeyResults,
+                         //                        L("KeyResults"),
+                         //                        url: "App/KeyResults",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_KeyResults)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.IncidentResponces,
+                         //                        L("IncidentResponces"),
+                         //                        url: "App/IncidentResponces",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentResponces)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.IncidentUnsafePractices,
+                         //                        L("IncidentUnsafePractices"),
+                         //                        url: "App/IncidentUnsafePractices",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentUnsafePractices)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.IncidentUnsafeWorkplaces,
+                         //                        L("IncidentUnsafeWorkplaces"),
+                         //                        url: "App/IncidentUnsafeWorkplaces",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentUnsafeWorkplaces)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.IncidentInjuryTreatments,
+                         //                        L("IncidentInjuryTreatments"),
+                         //                        url: "App/IncidentInjuryTreatments",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentInjuryTreatments)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.IncidentinjuryNatures,
+                         //                        L("IncidentinjuryNatures"),
+                         //                        url: "App/IncidentinjuryNatures",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentinjuryNatures)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.IncidentInjusryBodyParts,
+                         //                        L("IncidentInjusryBodyParts"),
+                         //                        url: "App/IncidentInjusryBodyParts",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentInjusryBodyParts)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.IncidentInjuries,
+                         //                        L("IncidentInjuries"),
+                         //                        url: "App/IncidentInjuries",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentInjuries)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.IncidentVehicleDamages,
+                         //                        L("IncidentVehicleDamages"),
+                         //                        url: "App/IncidentVehicleDamages",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentVehicleDamages)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.IncidentVehicles,
+                         //                        L("IncidentVehicles"),
+                         //                        url: "App/IncidentVehicles",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentVehicles)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.IncidentAssaults,
+                         //                        L("IncidentAssaults"),
+                         //                        url: "App/IncidentAssaults",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentAssaults)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.IncidentPreventions,
+                         //                        L("IncidentPreventions"),
+                         //                        url: "App/IncidentPreventions",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentPreventions)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.IncidentUnsafePeoples,
+                         //                        L("IncidentUnsafePeoples"),
+                         //                        url: "App/IncidentUnsafePeoples",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentUnsafePeoples)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.IncidentUnsafeConditions,
+                         //                        L("IncidentUnsafeConditions"),
+                         //                        url: "App/IncidentUnsafeConditions",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentUnsafeConditions)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.Incidents,
+                         //                        L("Incidents"),
+                         //                        url: "App/Incidents",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Incidents)
+                         //                    )
+                         //                )
 
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.IncidentEstimators,
-//                        L("IncidentEstimators"),
-//                        url: "App/IncidentEstimators",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentEstimators)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.IncidentCostHeads,
-//                        L("IncidentCostHeads"),
-//                        url: "App/IncidentCostHeads",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentCostHeads)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.IncidentOtherCosts,
-//                        L("IncidentOtherCosts"),
-//                        url: "App/IncidentOtherCosts",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentOtherCosts)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.IncidendSubCosts,
-//                        L("IncidendSubCosts"),
-//                        url: "App/IncidendSubCosts",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidendSubCosts)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.IncidentCosts,
-//                        L("IncidentCosts"),
-//                        url: "App/IncidentCosts",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentCosts)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.Countries,
-//                        L("Countries"),
-//                        url: "App/Countries",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Countries)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.Currencies,
-//                        L("Currencies"),
-//                        url: "App/Currencies",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Currencies)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.SuggestedChanges,
-//                        L("SuggestedChanges"),
-//                        url: "App/SuggestedChanges",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SuggestedChanges)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.PossibleCauses,
-//                        L("PossibleCauses"),
-//                        url: "App/PossibleCauses",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_PossibleCauses)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.EnvironmentConditions,
-//                        L("EnvironmentConditions"),
-//                        url: "App/EnvironmentConditions",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_EnvironmentConditions)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.IncidentTreatments,
-//                        L("IncidentTreatments"),
-//                        url: "App/IncidentTreatments",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentTreatments)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.IncidentClassifications,
-//                        L("IncidentClassifications"),
-//                        url: "App/IncidentClassifications",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentClassifications)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.InjuryClassifications,
-//                        L("InjuryClassifications"),
-//                        url: "App/InjuryClassifications",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_InjuryClassifications)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.BodyParts,
-//                        L("BodyParts"),
-//                        url: "App/BodyParts",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_BodyParts)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.InjuryNatures,
-//                        L("InjuryNatures"),
-//                        url: "App/InjuryNatures",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_InjuryNatures)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.EventSubCategories,
-//                        L("EventSubCategories"),
-//                        url: "App/EventSubCategories",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_EventSubCategories)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.IncidentCostHeads,
-//                        L("IncidentCostHeads"),
-//                        url: "App/IncidentCostHeads",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentCostHeads)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.IncidentCategories,
-//                        L("IncidentCategories"),
-//                        url: "App/IncidentCategories",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentCategories)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.IncidentTreatments,
-//                        L("IncidentTreatments"),
-//                        url: "App/IncidentTreatments",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentTreatments)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.IncidentAnalysises,
-//                        L("IncidentAnalysises"),
-//                        url: "App/IncidentAnalysises",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentAnalysises)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.Incidents,
-//                        L("Incidents"),
-//                        url: "App/Incidents",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Incidents)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.IncidentSubCategories,
-//                        L("IncidentSubCategories"),
-//                        url: "App/IncidentSubCategories",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentSubCategories)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.IncidentCategories,
-//                        L("IncidentCategories"),
-//                        url: "App/IncidentCategories",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentCategories)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.HSECategories,
-//                        L("HSECategories"),
-//                        url: "App/HSECategories",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_HSECategories)
-//                    )
-//                )
-////.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.HSESubs,
-//                        L("HSESubs"),
-//                        url: "App/HSESubs",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_HSESubs)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.HSEMains,
-//                        L("HSEMains"),
-//                        url: "App/HSEMains",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_HSEMains)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.HSESites,
-//                        L("HSESites"),
-//                        url: "App/HSESites",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_HSESites)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.HSECategories,
-//                        L("HSECategories"),
-//                        url: "App/HSECategories",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_HSECategories)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.FiveWhies,
-//                        L("FiveWhies"),
-//                        url: "App/FiveWhies",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_FiveWhies)
-//                    )
-//                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.IncidentEstimators,
+                         //                        L("IncidentEstimators"),
+                         //                        url: "App/IncidentEstimators",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentEstimators)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.IncidentCostHeads,
+                         //                        L("IncidentCostHeads"),
+                         //                        url: "App/IncidentCostHeads",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentCostHeads)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.IncidentOtherCosts,
+                         //                        L("IncidentOtherCosts"),
+                         //                        url: "App/IncidentOtherCosts",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentOtherCosts)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.IncidendSubCosts,
+                         //                        L("IncidendSubCosts"),
+                         //                        url: "App/IncidendSubCosts",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidendSubCosts)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.IncidentCosts,
+                         //                        L("IncidentCosts"),
+                         //                        url: "App/IncidentCosts",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentCosts)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.Countries,
+                         //                        L("Countries"),
+                         //                        url: "App/Countries",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Countries)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.Currencies,
+                         //                        L("Currencies"),
+                         //                        url: "App/Currencies",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Currencies)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.SuggestedChanges,
+                         //                        L("SuggestedChanges"),
+                         //                        url: "App/SuggestedChanges",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SuggestedChanges)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.PossibleCauses,
+                         //                        L("PossibleCauses"),
+                         //                        url: "App/PossibleCauses",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_PossibleCauses)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.EnvironmentConditions,
+                         //                        L("EnvironmentConditions"),
+                         //                        url: "App/EnvironmentConditions",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_EnvironmentConditions)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.IncidentTreatments,
+                         //                        L("IncidentTreatments"),
+                         //                        url: "App/IncidentTreatments",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentTreatments)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.IncidentClassifications,
+                         //                        L("IncidentClassifications"),
+                         //                        url: "App/IncidentClassifications",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentClassifications)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.InjuryClassifications,
+                         //                        L("InjuryClassifications"),
+                         //                        url: "App/InjuryClassifications",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_InjuryClassifications)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.BodyParts,
+                         //                        L("BodyParts"),
+                         //                        url: "App/BodyParts",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_BodyParts)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.InjuryNatures,
+                         //                        L("InjuryNatures"),
+                         //                        url: "App/InjuryNatures",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_InjuryNatures)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.EventSubCategories,
+                         //                        L("EventSubCategories"),
+                         //                        url: "App/EventSubCategories",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_EventSubCategories)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.IncidentCostHeads,
+                         //                        L("IncidentCostHeads"),
+                         //                        url: "App/IncidentCostHeads",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentCostHeads)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.IncidentCategories,
+                         //                        L("IncidentCategories"),
+                         //                        url: "App/IncidentCategories",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentCategories)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.IncidentTreatments,
+                         //                        L("IncidentTreatments"),
+                         //                        url: "App/IncidentTreatments",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentTreatments)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.IncidentAnalysises,
+                         //                        L("IncidentAnalysises"),
+                         //                        url: "App/IncidentAnalysises",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentAnalysises)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.Incidents,
+                         //                        L("Incidents"),
+                         //                        url: "App/Incidents",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Incidents)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.IncidentSubCategories,
+                         //                        L("IncidentSubCategories"),
+                         //                        url: "App/IncidentSubCategories",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentSubCategories)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.IncidentCategories,
+                         //                        L("IncidentCategories"),
+                         //                        url: "App/IncidentCategories",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentCategories)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.HSECategories,
+                         //                        L("HSECategories"),
+                         //                        url: "App/HSECategories",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_HSECategories)
+                         //                    )
+                         //                )
+                         ////.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.HSESubs,
+                         //                        L("HSESubs"),
+                         //                        url: "App/HSESubs",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_HSESubs)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.HSEMains,
+                         //                        L("HSEMains"),
+                         //                        url: "App/HSEMains",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_HSEMains)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.HSESites,
+                         //                        L("HSESites"),
+                         //                        url: "App/HSESites",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_HSESites)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.HSECategories,
+                         //                        L("HSECategories"),
+                         //                        url: "App/HSECategories",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_HSECategories)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.FiveWhies,
+                         //                        L("FiveWhies"),
+                         //                        url: "App/FiveWhies",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_FiveWhies)
+                         //                    )
+                         //                )
 
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.DocumentProcesses,
-//                        L("DocumentProcesses"),
-//                        url: "App/DocumentProcesses",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DocumentProcesses)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.DocumentActivities,
-//                        L("DocumentActivities"),
-//                        url: "App/DocumentActivities",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DocumentActivities)
-//                    )
-//                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.DocumentProcesses,
+                         //                        L("DocumentProcesses"),
+                         //                        url: "App/DocumentProcesses",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DocumentProcesses)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.DocumentActivities,
+                         //                        L("DocumentActivities"),
+                         //                        url: "App/DocumentActivities",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DocumentActivities)
+                         //                    )
+                         //                )
                          //.                AddItem(new MenuItemDefinition(
                          //                        AppPageNames.Common.DocumentActivities,
                          //                        L("DocumentActivities"),
@@ -777,9 +801,6 @@ namespace GRC.Web.Areas.App.Startup
                          //                    )
                          //                )
 
-
-
-
                          //.                AddItem(new MenuItemDefinition(
                          //                        AppPageNames.Common.RiskHazardResponsibilties,
                          //                        L("RiskHazardResponsibilties"),
@@ -796,10 +817,6 @@ namespace GRC.Web.Areas.App.Startup
                          //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_RiskHazards)
                          //                    )
                          //                )
-
-
-
-
 
                          //.                AddItem(new MenuItemDefinition(
                          //                        AppPageNames.Common.DocumentManagements,
@@ -841,8 +858,6 @@ namespace GRC.Web.Areas.App.Startup
                          //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Goals)
                          //                    )
                          //                )
-
-
 
                          //.                AddItem(new MenuItemDefinition(
                          //                        AppPageNames.Common.ApplicationCommentses,
@@ -964,7 +979,6 @@ namespace GRC.Web.Areas.App.Startup
                          //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_AuditQuestions)
                          //                    )
                          //                )
-
 
                          //.                AddItem(new MenuItemDefinition(
                          //                        AppPageNames.Common.ExternalIssueNegativeImpacts,
@@ -1533,35 +1547,35 @@ namespace GRC.Web.Areas.App.Startup
                     )
                 )
                          .AddItem(new MenuItemDefinition(AppPageNames.Common.Administration, L("Administration"), icon: "fas fa-abacus")
-                         .AddItem(new MenuItemDefinition(AppPageNames.Common.LTDesignations,L("LTDesignations"), url: "App/LTDesignations",icon: "fas fa-user-tie", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_LTDesignations)))
+                         .AddItem(new MenuItemDefinition(AppPageNames.Common.LTDesignations, L("LTDesignations"), url: "App/LTDesignations", icon: "fas fa-user-tie", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_LTDesignations)))
                          .AddItem(new MenuItemDefinition(AppPageNames.Common.OrganizationUnits, L("OrganizationUnits"), url: "App/OrganizationUnits", icon: "fas fa-folder-tree", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_OrganizationUnits)))
                          .AddItem(new MenuItemDefinition(AppPageNames.Common.Roles, L("Roles"), url: "App/Roles", icon: "fas fa-suitcase", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_Roles)))
                           .AddItem(new MenuItemDefinition(AppPageNames.Common.Users, L("Users"), url: "App/Users", icon: "fas fa-users", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_Users)))
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.TodoPriorities,
-//                        L("TodoPriorities"),
-//                        url: "App/TodoPriorities",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_TodoPriorities)
-//                    )
-//                )
-//.                AddItem(new MenuItemDefinition(
-//                        AppPageNames.Common.TodoStatuses,
-//                        L("TodoStatuses"),
-//                        url: "App/TodoStatuses",
-//                        icon: "flaticon-more",
-//                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_TodoStatuses)
-//                    )
-//                )
-              
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.TodoPriorities,
+                         //                        L("TodoPriorities"),
+                         //                        url: "App/TodoPriorities",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_TodoPriorities)
+                         //                    )
+                         //                )
+                         //.                AddItem(new MenuItemDefinition(
+                         //                        AppPageNames.Common.TodoStatuses,
+                         //                        L("TodoStatuses"),
+                         //                        url: "App/TodoStatuses",
+                         //                        icon: "flaticon-more",
+                         //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_TodoStatuses)
+                         //                    )
+                         //                )
+
                          .AddItem(new MenuItemDefinition(AppPageNames.Common.Languages, L("Languages"), url: "App/Languages", icon: "fas fa-language", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_Languages)))
                          .AddItem(new MenuItemDefinition(AppPageNames.Common.AuditLogs, L("AuditLogs"), url: "App/AuditLogs", icon: "fas fa-folder-open", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_AuditLogs)))
                          .AddItem(new MenuItemDefinition(AppPageNames.Tenant.SubscriptionManagement, L("Subscription"), url: "App/SubscriptionManagement", icon: "fas fa-repeat", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_Tenant_SubscriptionManagement)))
                           .AddItem(new MenuItemDefinition(AppPageNames.Tenant.Settings, L("Settings"), url: "App/Settings", icon: "fas fa-cog", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_Tenant_Settings)))
-                         // .AddItem(new MenuItemDefinition(AppPageNames.Common.Elsa,L("Workflows"), url: "/Workflows",icon: "flaticon-map",permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Workflows))))
+                           // .AddItem(new MenuItemDefinition(AppPageNames.Common.Elsa,L("Workflows"), url: "/Workflows",icon: "flaticon-map",permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Workflows))))
 
-                          //.AddItem(new MenuItemDefinition(AppPageNames.Common.UiCustomization,L("VisualSettings"), url: "App/UiCustomization",icon: "flaticon-medical",permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_UiCustomization)))
-                           .AddItem(new MenuItemDefinition(AppPageNames.Common.WebhookSubscriptions,L("WebhookSubscriptions"),url: "App/WebhookSubscription",icon: "fas fa-globe", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_WebhookSubscription))))
+                           //.AddItem(new MenuItemDefinition(AppPageNames.Common.UiCustomization,L("VisualSettings"), url: "App/UiCustomization",icon: "flaticon-medical",permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_UiCustomization)))
+                           .AddItem(new MenuItemDefinition(AppPageNames.Common.WebhookSubscriptions, L("WebhookSubscriptions"), url: "App/WebhookSubscription", icon: "fas fa-globe", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_WebhookSubscription))))
 
                           // .AddItem(new MenuItemDefinition(AppPageNames.Common.DynamicEntityParameters,L("DynamicParameters"), icon: "flaticon-interface-8"))
                           // .AddItem(new MenuItemDefinition(AppPageNames.Common.DynamicParameters, L("Definitions"),url: "App/DynamicParameter",icon: "flaticon-map",permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_DynamicParameters)))
@@ -1569,51 +1583,50 @@ namespace GRC.Web.Areas.App.Startup
 
                           .AddItem(new MenuItemDefinition(AppPageNames.Host.Settings, L("Settings"), url: "App/HostSettings", icon: "fas fa-cog", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_Host_Settings)))
 
-                          .AddItem(new MenuItemDefinition(AppPageNames.Common.OrganizationalCharts,L("OrganizationalCharts"), url: "App/OrganizationalCharts", icon: "fas fa-sitemap", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_OrganizationalCharts)))
-                         
-                          
-                          .AddItem(new MenuItemDefinition(AppPageNames.Common.AnalyticsTwelves, L("AnalyticsTwelves"), url: "App/AnalyticsTwelves",icon: "fas fa-analytics", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_AnalyticsTwelves)))
-                      //    .AddItem(new MenuItemDefinition(AppPageNames.Common.AnalyticsTwelves, L("Dashboard"), url: "App/AnalyticsTwelves", icon: "fas fa-analytics", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_AnalyticsTwelves))))
-                    //      .AddItem(new MenuItemDefinition(AppPageNames.Common.AnayticsSetup, L("Setup"), url: "App/AnalyticsTwelves/Setup", icon: "fa fa-wrench")))
+                          .AddItem(new MenuItemDefinition(AppPageNames.Common.OrganizationalCharts, L("OrganizationalCharts"), url: "App/OrganizationalCharts", icon: "fas fa-sitemap", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_OrganizationalCharts)))
 
+                          .AddItem(new MenuItemDefinition(AppPageNames.Common.AnalyticsTwelves, L("AnalyticsTwelves"), url: "App/AnalyticsTwelves", icon: "fas fa-analytics", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_AnalyticsTwelves)))
+                                       //    .AddItem(new MenuItemDefinition(AppPageNames.Common.AnalyticsTwelves, L("Dashboard"), url: "App/AnalyticsTwelves", icon: "fas fa-analytics", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_AnalyticsTwelves))))
+                                       //      .AddItem(new MenuItemDefinition(AppPageNames.Common.AnayticsSetup, L("Setup"), url: "App/AnalyticsTwelves/Setup", icon: "fa fa-wrench")))
 
+                                       ////           QMS                      //////////////////////////////
 
-                     
+                                       //        .AddItem(new MenuItemDefinition(AppPageNames.Application.ManagementSystem, L("ManagementSystem"), icon: "fas fa-cogs")
+                                       ////           .AddItem(new MenuItemDefinition(AppPageNames.Application.ContextOfOrganization, L("ContextOfOrganization"), icon: "fas fa-building", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ContextOfOrganizations))
+                                       ////          .AddItem(new MenuItemDefinition(AppPageNames.Common.ContextOfOrganizations, L("ContextOfOrganization"), url: "App/ContextOfOrganizations", icon: "fas fa-building", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ContextOfOrganizations)))
+                                       //   .AddItem(new MenuItemDefinition(AppPageNames.Common.IssueCategories, L("IssueCategories"), url: "App/IssueCategories", icon: "fas fa-wrench", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IssueCategories)))
+                                       //      .AddItem(new MenuItemDefinition(AppPageNames.Common.IssueTypes, L("IssueTypes"), url: "App/IssueTypes", icon: "fas fa-wrench", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IssueTypes)))
 
-
-                                            ////           QMS                      //////////////////////////////
-
-                                            //        .AddItem(new MenuItemDefinition(AppPageNames.Application.ManagementSystem, L("ManagementSystem"), icon: "fas fa-cogs")
-                                 ////           .AddItem(new MenuItemDefinition(AppPageNames.Application.ContextOfOrganization, L("ContextOfOrganization"), icon: "fas fa-building", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ContextOfOrganizations))
-                                ////          .AddItem(new MenuItemDefinition(AppPageNames.Common.ContextOfOrganizations, L("ContextOfOrganization"), url: "App/ContextOfOrganizations", icon: "fas fa-building", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ContextOfOrganizations)))
-                                      //   .AddItem(new MenuItemDefinition(AppPageNames.Common.IssueCategories, L("IssueCategories"), url: "App/IssueCategories", icon: "fas fa-wrench", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IssueCategories)))
-                                      //      .AddItem(new MenuItemDefinition(AppPageNames.Common.IssueTypes, L("IssueTypes"), url: "App/IssueTypes", icon: "fas fa-wrench", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IssueTypes)))
-
-                                      //                   .AddItem(new MenuItemDefinition(AppPageNames.Common.InterestedParties, L("InterestedParties"), url: "App/InterestedParties", icon: "fas fa-wrench", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_InterestedParties)))
-                                      //    .AddItem(new MenuItemDefinition(AppPageNames.Application.ExternalIssues, L("ExternalIssues"), url: "App/ExternalIssues", icon: "fas fa-wrench"))
-                                      //   .AddItem(new MenuItemDefinition(AppPageNames.Application.InternalIssues, L("InternalIssues"), url: "App/InternalIssues", icon: "fas fa-wrench"))
-                                      //                 .AddItem(new MenuItemDefinition(AppPageNames.Application.InternalIssues, L("InternalAndExternalIssues"), url: "App/ContextIssues", icon: "fas fa-wrench", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_InternalIssues)))
-                                      //.AddItem(new MenuItemDefinition(AppPageNames.Common.ExternalIssues, L("ExternalIssues"), url: "App/ContextIssues", icon: "fas fa-wrench", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ExternalIssues)))
-                                      //              .AddItem(new MenuItemDefinition(AppPageNames.Common.InterestedPartyIssues, L("InterestedPartyIssues"), url: "App/InterestedPartyIssues", icon: "fas fa-wrench", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_InterestedPartyIssues))))
-                                      //        .AddItem(new MenuItemDefinition(AppPageNames.Application.Scope, L("Scope"), url: "App/ContextOfOrganization", icon: "fas fa-building")))
+                                       //                   .AddItem(new MenuItemDefinition(AppPageNames.Common.InterestedParties, L("InterestedParties"), url: "App/InterestedParties", icon: "fas fa-wrench", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_InterestedParties)))
+                                       //    .AddItem(new MenuItemDefinition(AppPageNames.Application.ExternalIssues, L("ExternalIssues"), url: "App/ExternalIssues", icon: "fas fa-wrench"))
+                                       //   .AddItem(new MenuItemDefinition(AppPageNames.Application.InternalIssues, L("InternalIssues"), url: "App/InternalIssues", icon: "fas fa-wrench"))
+                                       //                 .AddItem(new MenuItemDefinition(AppPageNames.Application.InternalIssues, L("InternalAndExternalIssues"), url: "App/ContextIssues", icon: "fas fa-wrench", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_InternalIssues)))
+                                       //.AddItem(new MenuItemDefinition(AppPageNames.Common.ExternalIssues, L("ExternalIssues"), url: "App/ContextIssues", icon: "fas fa-wrench", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ExternalIssues)))
+                                       //              .AddItem(new MenuItemDefinition(AppPageNames.Common.InterestedPartyIssues, L("InterestedPartyIssues"), url: "App/InterestedPartyIssues", icon: "fas fa-wrench", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_InterestedPartyIssues))))
+                                       //        .AddItem(new MenuItemDefinition(AppPageNames.Application.Scope, L("Scope"), url: "App/ContextOfOrganization", icon: "fas fa-building")))
 
                                        .AddItem(new MenuItemDefinition(AppPageNames.Common.ContextOfOrganizations, L("ContextOfOrganization"), icon: "fas fa-building", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ContextOfOrganizations))
-                        
+
                           .AddItem(new MenuItemDefinition(AppPageNames.Common.ContextOfOrganizations, L("Dashboard"), url: "App/ContextOfOrganizations", icon: "fas fa-building", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ContextOfOrganizations)))
 
                           .AddItem(new MenuItemDefinition(AppPageNames.Common.ContextOfOrganizationsSetup, L("Setup"), url: "App/ContextOfOrganizations/Setup", icon: "fa fa-wrench")))
 
-
                                       .AddItem(new MenuItemDefinition(AppPageNames.Common.Todolists, L("TaskManagement"), url: "App/Todolists", icon: "fas fa-tasks", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Todolists)))
-                                  //    .AddItem(new MenuItemDefinition(AppPageNames.Common.ManagementOfChanges, L("ManagementOfChanges"), url: "App/ManagementOfChanges", icon: "fas fa-repeat", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ManagementOfChanges)))
-                                    //  .AddItem(new MenuItemDefinition(AppPageNames.Application.Employee, L("EmployeeManagement"), icon: "fas fa-users-cog"))
-                                    //  .AddItem(new MenuItemDefinition(AppPageNames.Application.Training, L("TrainingManagement"), icon: "fas fa-chalkboard-teacher"))
+                               
+                                      .AddItem(new MenuItemDefinition(AppPageNames.Common.ManagementOfChanges, L("ManagementOfChanges"), icon: "fas fa-repeat", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ManagementOfChanges))
+                                    .AddItem(new MenuItemDefinition(AppPageNames.Common.ManagementOfChanges, L("Dashboard"), url: "App/ManagementOfChanges", icon: "fas fa-repeat", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ManagementOfChanges)))
+                                 .AddItem(new MenuItemDefinition(AppPageNames.Common.ManagementOfChangesSetup, L("Setup"), url: "App/ManagementOfChanges/Setup", icon: "fa fa-wrench")))
+
+
+                                      //.AddItem(new MenuItemDefinition(AppPageNames.Common.ManagementOfChanges, L("ManagementOfChanges"), url: "App/ManagementOfChanges", icon: "fas fa-repeat", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ManagementOfChanges)))
+                           //  .AddItem(new MenuItemDefinition(AppPageNames.Application.Employee, L("EmployeeManagement"), icon: "fas fa-users-cog"))
+                           //  .AddItem(new MenuItemDefinition(AppPageNames.Application.Training, L("TrainingManagement"), icon: "fas fa-chalkboard-teacher"))
 
                            // .AddItem(new MenuItemDefinition(AppPageNames.Common.CorrectiveActions,L("CorrectiveActionsManagement"),url: "App/CorrectiveActions", icon: "fas fa-bug", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_CorrectiveActions)))
                            .AddItem(new MenuItemDefinition(AppPageNames.Common.CorrectiveActions, L("CorrectiveActionsManagement"), url: "App/CorrectiveActions", icon: "fas fa-project-diagram", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_CorrectiveActions)))
 
-                         // .AddItem(new MenuItemDefinition(AppPageNames.Common.CorrectiveActions, L("Dashboard"), url: "App/CorrectiveActions", icon: "fas fa-project-diagram", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_CorrectiveActions))))
-                          // .AddItem(new MenuItemDefinition(AppPageNames.Common.CorrectiveActionsSetup, L("Setup"), url: "App/CorrectiveActions/Setup", icon: "fa fa-wrench")))
+                                      // .AddItem(new MenuItemDefinition(AppPageNames.Common.CorrectiveActions, L("Dashboard"), url: "App/CorrectiveActions", icon: "fas fa-project-diagram", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_CorrectiveActions))))
+                                      // .AddItem(new MenuItemDefinition(AppPageNames.Common.CorrectiveActionsSetup, L("Setup"), url: "App/CorrectiveActions/Setup", icon: "fa fa-wrench")))
 
                                       .AddItem(new MenuItemDefinition(AppPageNames.Application.RiskManagement, L("RiskManagement"), icon: "fas fa-bomb", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Risks))
                           //    .AddItem(new MenuItemDefinition(AppPageNames.Common.Consequences,L("Consequences"),url: "App/Consequences",icon: "flaticon-more"))
@@ -1624,7 +1637,7 @@ namespace GRC.Web.Areas.App.Startup
                           //  .AddItem(new MenuItemDefinition(AppPageNames.Common.RiskTypes,L("RiskTypes"),url: "App/RiskTypes",icon: "fas fa-wrench"))
                           //  .AddItem(new MenuItemDefinition(AppPageNames.Common.RiskImpacts,L("RiskImpacts"),url: "App/RiskImpacts",icon: "fas fa-wrench"))
                           .AddItem(new MenuItemDefinition(AppPageNames.Common.Risks, L("Dashboard"), url: "App/Risks", icon: "fas fa-bomb", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Risks)))
-                         // .AddItem(new MenuItemDefinition(AppPageNames.Common.RiskMatrixes, L("RiskMatrix"), url: "App/RiskMatrixes", icon: "fas fa-grip-horizontal"))
+                          // .AddItem(new MenuItemDefinition(AppPageNames.Common.RiskMatrixes, L("RiskMatrix"), url: "App/RiskMatrixes", icon: "fas fa-grip-horizontal"))
 
                           .AddItem(new MenuItemDefinition(AppPageNames.Common.RisksSetup, L("Setup"), url: "App/Risks/Setup", icon: "fa fa-wrench")))
 
@@ -1669,12 +1682,10 @@ namespace GRC.Web.Areas.App.Startup
                            //                       .AddItem(new MenuItemDefinition(AppPageNames.Common.ObjectiveHints, L("ObjectiveHints"), url: "App/ObjectiveHints", icon: "flaticon-more", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ObjectiveHints)))
                            .AddItem(new MenuItemDefinition(AppPageNames.Common.Objectives, L("Dashboard"), url: "App/Objectives", icon: "fas fa-bullseye-arrow", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Objectives)))
                             .AddItem(new MenuItemDefinition(AppPageNames.Common.ObjectiveSetup, L("Setup"), url: "App/Objectives/Setup", icon: "fa fa-wrench")))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Common.Projects,L("Projects"),icon: "fas fa-chart-network", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Projects))
+                          .AddItem(new MenuItemDefinition(AppPageNames.Common.Projects, L("Projects"), icon: "fas fa-chart-network", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Projects))
 
                            .AddItem(new MenuItemDefinition(AppPageNames.Common.Projects, L("Dashboard"), url: "App/Projects", icon: "fas fa-chart-network", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Projects)))
                             .AddItem(new MenuItemDefinition(AppPageNames.Common.ProjectSetup, L("Setup"), url: "App/Projects/Setup", icon: "fa fa-wrench")))
-
-
 
                           // .AddItem(new MenuItemDefinition(AppPageNames.Common.ImprovementProjects, L("ImprovementProjects"), icon: "fas fa-lightbulb-on", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ImprovementProjects))
                           //// .AddItem(new MenuItemDefinition(AppPageNames.Common.ProjectTypes, L("ProjectTypes"), url: "App/ProjectTypes", icon: "fas fa-wrench", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ProjectTypes)))
@@ -1683,11 +1694,6 @@ namespace GRC.Web.Areas.App.Startup
                           ////   .AddItem(new MenuItemDefinition(AppPageNames.Common.RequiredResouses, L("RequiredResouses"), url: "App/RequiredResouses", icon: "fas fa-wrench", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_RequiredResouses)))
                           //.AddItem(new MenuItemDefinition(AppPageNames.Common.ImprovementProjects, L("Dashboard"), url: "App/ImprovementProjects", icon: "fas fa-lightbulb-on", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ImprovementProjects)))
                           //.AddItem(new MenuItemDefinition(AppPageNames.Common.ImprovementProjectsSetup, L("Setup"), url: "App/ImprovementProjects/Setup", icon: "fa fa-wrench")))
-
-
-
-
-
 
                           //                          .AddItem(new MenuItemDefinition(AppPageNames.Application.Quality, L("Quality"), icon: "fas fa-hand-peace")
                           //                        .AddItem(new MenuItemDefinition(AppPageNames.Application.IncomingInpectionQualityPlan, L("IncomingInpectionQualityPlan"), url: "App/ContextOfOrganization", icon: "fas fa-bomb"))
@@ -1705,18 +1711,16 @@ namespace GRC.Web.Areas.App.Startup
                           .AddItem(new MenuItemDefinition(AppPageNames.Application.Documents, L("Dashboard"), url: "App/DocumentManagements", icon: "fas fa-books", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DocumentManagements)))
                           .AddItem(new MenuItemDefinition(AppPageNames.Common.DocumentManagementsSetup, L("Setup"), url: "App/DocumentManagements/Setup", icon: "fa fa-wrench")))
 
-                         //   .AddItem(new MenuItemDefinition(AppPageNames.Application.ExternalDocuments, L("ExternalDocuments"), url: "App/DocumentManagements", icon: "fas fa-bomb", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DisposalMethods)))
-                         //   .AddItem(new MenuItemDefinition(AppPageNames.Application.Manuals, L("Manuals"), url: "App/DocumentManagements", icon: "fas fa-bomb", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DisposalMethods))))
+                                   //   .AddItem(new MenuItemDefinition(AppPageNames.Application.ExternalDocuments, L("ExternalDocuments"), url: "App/DocumentManagements", icon: "fas fa-bomb", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DisposalMethods)))
+                                   //   .AddItem(new MenuItemDefinition(AppPageNames.Application.Manuals, L("Manuals"), url: "App/DocumentManagements", icon: "fas fa-bomb", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DisposalMethods))))
 
-                                 //  .AddItem(new MenuItemDefinition(AppPageNames.Common.IncidentEstimators, L("IncidentCostEstimator"), icon: "fas fa-calculator")
-                                 //  .AddItem(new MenuItemDefinition(AppPageNames.Common.IncidentEstimators, L("Dashboard"), url: "App/IncidentEstimators", icon: "fas fa-calculator-alt", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentEstimators)))
-                                 //.AddItem(new MenuItemDefinition(AppPageNames.Common.IncidentCosts, L("Setup"),url: "App/IncidentEstimators/Setup", icon: "fa fa-wrench", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentCosts))))
-
+                                   //  .AddItem(new MenuItemDefinition(AppPageNames.Common.IncidentEstimators, L("IncidentCostEstimator"), icon: "fas fa-calculator")
+                                   //  .AddItem(new MenuItemDefinition(AppPageNames.Common.IncidentEstimators, L("Dashboard"), url: "App/IncidentEstimators", icon: "fas fa-calculator-alt", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentEstimators)))
+                                   //.AddItem(new MenuItemDefinition(AppPageNames.Common.IncidentCosts, L("Setup"),url: "App/IncidentEstimators/Setup", icon: "fa fa-wrench", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentCosts))))
 
                                    .AddItem(new MenuItemDefinition(AppPageNames.Common.Incidents, L("IncidentManagement"), icon: "fas fa-exclamation-circle")
                                    .AddItem(new MenuItemDefinition(AppPageNames.Common.Incidents, L("Dashboard"), url: "App/Incidents", icon: "fas fa-exclamation", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Incidents)))
                                  .AddItem(new MenuItemDefinition(AppPageNames.Common.IncidentsSetup, L("Setup"), url: "App/Incidents/Setup", icon: "fa fa-wrench", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Incidents))))
-
 
                          .AddItem(new MenuItemDefinition(AppPageNames.Application.InternalAudit, L("AuditManagement"), icon: "fas fa-clipboard-check", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_InternalAuditSchedules))
 
@@ -1732,23 +1736,18 @@ namespace GRC.Web.Areas.App.Startup
 
                           .AddItem(new MenuItemDefinition(AppPageNames.Common.ManagementReviews, L("Dashboard"), url: "App/ManagementReviews", icon: "fas fa-users", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ManagementReviews)))
                           .AddItem(new MenuItemDefinition(AppPageNames.Application.MeetingSetup, L("Setup"), url: "App/ManagementReviews/Setup", icon: "fa fa-wrench"))
-              
-            
+
                           //.AddItem(new MenuItemDefinition(AppPageNames.Application.QHSE, L("HSEMains"), icon: "fas fa-monitor-heart-rate", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_HSEMains))
 
                           //.AddItem(new MenuItemDefinition(AppPageNames.Common.HSEMains, L("Dashboard"), url: "App/HSEMains", icon: "fas fa-heart-rate", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_HSEMains)))
                           //.AddItem(new MenuItemDefinition(AppPageNames.Application.QHSESetup, L("Setup"), url: "App/HSEMains/Setup", icon: "fa fa-wrench"))
                           );
 
-
             //.AddItem(new MenuItemDefinition(AppPageNames.Common.LTMonitoringFrequencies, L("MonitoringFrequencies"), url: "App/LTMonitoringFrequencies", icon: "flaticon-more", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_LTMonitoringFrequencies)))
             // .AddItem(new MenuItemDefinition(AppPageNames.Application.MRMAgendas, L("MeetingAgenda"), url: "App/MeetingAgendas", icon: "fa fa-wrench", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_MeetingAgendas)))
 
-
-
             //////  End Of QMS ////////////////////////////////////////////////////
             ///
-
 
             ////           FSMS                      //////////////////////////////
 
@@ -1808,8 +1807,6 @@ namespace GRC.Web.Areas.App.Startup
             //.AddItem(new MenuItemDefinition(AppPageNames.Application.MockRecallExercise, L("MockRecallExercise"), url: "App/ContextOfOrganization", icon: "fas fa-building"))
             //.AddItem(new MenuItemDefinition(AppPageNames.Application.ActualProductRecall, L("ActualProductRecall"), url: "App/ContextOfOrganization", icon: "fas fa-building"))))                 
 
-
-
             //////  End Of FSMS ////////////////////////////////////////////////////
             ///
 
@@ -1848,9 +1845,7 @@ namespace GRC.Web.Areas.App.Startup
             //.AddItem(new MenuItemDefinition(AppPageNames.Application.HSEChecklist, L("HSEChecklist"), url: "App/ContextOfOrganization", icon: "fas fa-bomb"))
             //.AddItem(new MenuItemDefinition(AppPageNames.Application.HSEInspection, L("HSEInspection"), url: "App/ContextOfOrganization", icon: "fas fa-bomb"))))
 
-
             //////  End Of HSE ////////////////////////////////////////////////////
-
 
             ////           ISMS                      //////////////////////////////
 
@@ -1858,7 +1853,6 @@ namespace GRC.Web.Areas.App.Startup
 
             //.AddItem(new MenuItemDefinition(AppPageNames.Application.ISMSAssets, L("ISMSAssets"), icon: "fas fa-building")
             //.AddItem(new MenuItemDefinition(AppPageNames.Application.InformationAssetRegister, L("InformationAssetRegister"), url: "App/ContextOfOrganization", icon: "fas fa-building")))
-
 
             //.AddItem(new MenuItemDefinition(AppPageNames.Application.ISMSRisk, L("ISMSRisk"), icon: "fas fa-bomb")
             //.AddItem(new MenuItemDefinition(AppPageNames.Application.RiskRegister, L("RiskRegister"), icon: "fas fa-bomb"))
@@ -1869,17 +1863,10 @@ namespace GRC.Web.Areas.App.Startup
             //.AddItem(new MenuItemDefinition(AppPageNames.Application.ISMSControls, L("ISMSControls"), icon: "fas fa-child")
             //.AddItem(new MenuItemDefinition(AppPageNames.Application.StatementofApplicability, L("StatementofApplicability"), url: "App/ContextOfOrganization", icon: "fas fa-bomb")))
 
-
             //.AddItem(new MenuItemDefinition(AppPageNames.Application.ISMSIncidents, L("ISMSIncidents"), icon: "fas fa-tv")
             //.AddItem(new MenuItemDefinition(AppPageNames.Application.InformationSecurityIncidents, L("InformationSecurityIncidents"), url: "App/ContextOfOrganization", icon: "fas fa-bomb"))))
 
-
-
-
-
-
             //////  End Of ISMS ////////////////////////////////////////////////////
-
 
             //    .AddItem(new MenuItemDefinition(AppPageNames.Application.Master,L("Master"), icon: "flaticon-interface-8")
             //    .AddItem(new MenuItemDefinition(AppPageNames.Application.QMS, L("QMS"), icon: "flaticon-settings")
@@ -1893,7 +1880,6 @@ namespace GRC.Web.Areas.App.Startup
             //.AddItem(new MenuItemDefinition(AppPageNames.Application.AuditType, L("LTAuditTypes"), url: "App/LTAuditTypes", icon: "flaticon-suitcase", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_LTAuditTypes)))
             //      .AddItem(new MenuItemDefinition(AppPageNames.Application.AuditCriteria, L("LTAuditCriterias"), url: "App/LTAuditCriterias", icon: "flaticon-suitcase", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_TblQMSAuditCriterias)))
             //    .AddItem(new MenuItemDefinition(AppPageNames.Common.ChecklistDetails, L("ChecklistMasters"), url: "App/ChecklistDetails", icon: "flaticon-suitcase", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ChecklistDetails))))
-
 
             //      .AddItem(new MenuItemDefinition(AppPageNames.Application.DocumentManagement, L("DocumentManagement"), icon: "flaticon-map")
             //       .AddItem(new MenuItemDefinition(AppPageNames.Common.DisposalMethods, L("DisposalMethods"), url: "App/DisposalMethods", icon: "flaticon-more", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DisposalMethods)))
@@ -1926,12 +1912,8 @@ namespace GRC.Web.Areas.App.Startup
 
             //.AddItem(new MenuItemDefinition(AppPageNames.Application.PRPCategory, L("PRPCategories"), url: "App/TblFSPRPCategories", icon: "fas fa-building", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblFSPRPCategories))))
 
-
-
             //          .AddItem(new MenuItemDefinition(AppPageNames.Application.Recall, L("Recall"), icon: "flaticon-settings")
             //.AddItem(new MenuItemDefinition(AppPageNames.Application.Unit, L("Unit"), url: "App/TblFSUnits", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEHealthRisks)))))
-
-
 
             //////  End Of FSMS ////////////////////////////////////////////////////
             ///
@@ -1979,22 +1961,13 @@ namespace GRC.Web.Areas.App.Startup
             //.AddItem(new MenuItemDefinition(AppPageNames.Common.HSEEmergencyContactLists, L("EmergencyContactList"), url: "App/TblHSEEmergencyContactLists", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEEmergencyContactLists)))
             //.AddItem(new MenuItemDefinition(AppPageNames.Common.HSEEmergencyResponseTeams, L("EmergencyResponseTeam"), url: "App/TblHSEEmergencyResponseTeams", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblHSEEmergencyResponseTeams)))))
 
-
             //////  End Of HSE ////////////////////////////////////////////////////
-
-
-
-
-
-
 
             // .AddItem(new MenuItemDefinition(AppPageNames.Application.ISMS, L("ISMS"), icon: "flaticon-settings")
             // .AddItem(new MenuItemDefinition(AppPageNames.Common.AssetCategories, L("AssetCategory"), url: "App/TblITAssetCategories", icon: "flaticon-settings", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblITAssetCategories)))
             //.AddItem(new MenuItemDefinition(AppPageNames.Common.AssetSubCategories, L("AssetSubCategory"), url: "App/TblITAssetSubCategories", icon: "flaticon-suitcase", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblITAssetSubCategories)))
             //.AddItem(new MenuItemDefinition(AppPageNames.Common.ITIncidentCategories, L("ITIncidentCategory"), url: "App/TblITIncidentCategories", icon: "flaticon-users", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblITIncidentCategories)))
             //.AddItem(new MenuItemDefinition(AppPageNames.Common.ITIncidentSubCategories, L("ITIncidentSubCategory"), url: "App/TblITIncidentSubCategories", icon: "flaticon-tabs", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblITIncidentSubCategories))))
-
-
 
         }
 
@@ -2037,8 +2010,6 @@ namespace GRC.Web.Areas.App.Startup
 //                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ManagementSystemTypes)
 //                    )
 //                )
-
-
 
 //.AddItem(new MenuItemDefinition(
 //                        AppPageNames.Common.DocumentManagements,
@@ -2361,7 +2332,6 @@ namespace GRC.Web.Areas.App.Startup
 //                    )
 //                )
 
-
 //                    ).AddItem(new MenuItemDefinition(
 //                        AppPageNames.Application.MRM,
 //                        L("MRM"),
@@ -2390,4 +2360,3 @@ namespace GRC.Web.Areas.App.Startup
 //        }
 //    }
 //}
-

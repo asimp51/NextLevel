@@ -1126,7 +1126,7 @@ var _risksService = abp.services.app.risks;
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Projects/_CreateOrEditModal.js',
             modalClass: 'CreateOrEditProjectModal'
         });
-        abp.event.on('app.UpdateBoard', function (data) {
+        abp.event.on('app.UpdateBoard', function () {
             var Kdata,
 
                 kanbanEl = document.querySelector('.nk-kanban');

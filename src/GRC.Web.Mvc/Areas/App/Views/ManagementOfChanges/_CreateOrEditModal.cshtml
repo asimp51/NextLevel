@@ -1,0 +1,144 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.ManagementOfChanges
+@model CreateOrEditManagementOfChangeModalViewModel
+@using Abp.Extensions
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditManagementOfChange")) : L("CreateNewManagementOfChange")))
+
+<div class="modal-body">
+        <div id="ManagementOfChangeInformationsTab">
+            <form name="ManagementOfChangeInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.ManagementOfChange.Id" />
+                }
+
+				            
+						@*<div class="form-group">
+							<label for="assignedToId">@L("User")</label>
+							@Html.DropDownList("assignedToId", new SelectList(Model.ManagementOfChangeUserList,"Id","DisplayName", (Model.IsEditMode ? Model.ManagementOfChange.AssignedToId.ToString() : "")),@L("SelectAUser"), new { @class = "form-control"   })
+						</div>
+            
+						<div class="form-group">
+							<label for="implementedById">@L("User")</label>
+							@Html.DropDownList("implementedById", new SelectList(Model.ManagementOfChangeUserList,"Id","DisplayName", (Model.IsEditMode ? Model.ManagementOfChange.ImplementedById.ToString() : "")),@L("SelectAUser"), new { @class = "form-control"   })
+						</div>*@
+            
+						<div class="form-group">
+							<label for="typeOfChangeId">@L("TypeOfChange")</label>
+							@Html.DropDownList("typeOfChangeId", new SelectList(Model.ManagementOfChangeTypeOfChangeList,"Id","DisplayName", (Model.IsEditMode ? Model.ManagementOfChange.TypeOfChangeId.ToString() : "")),@L("SelectATypeOfChange"), new { @class = "form-control"   })
+						</div>
+            
+						<div class="form-group">
+							<label for="organizationUnitId">@L("OrganizationUnit")</label>
+							@Html.DropDownList("organizationUnitId", new SelectList(Model.ManagementOfChangeOrganizationUnitList,"Id","DisplayName", (Model.IsEditMode ? Model.ManagementOfChange.OrganizationUnitId.ToString() : "")),@L("SelectAOrganizationUnit"), new { @class = "form-control"   })
+						</div>
+
+                
+				
+								<div class="form-group">
+									<label for="ManagementOfChange_ChangeSource">@L("ChangeSource")</label>
+									<input class="form-control m-input" id="ManagementOfChange_ChangeSource" value="@Model.ManagementOfChange.ChangeSource?.ToString(CultureInfo.InvariantCulture)" type="number" name="changeSource"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="ManagementOfChange_Description">@L("Description")</label>
+									<input class="form-control" id="ManagementOfChange_Description" value="@Model.ManagementOfChange.Description" type="text" name="description"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="ManagementOfChange_IsRisk">@L("IsRisk")</label>
+									<input class="form-control m-input" id="ManagementOfChange_IsRisk" value="@Model.ManagementOfChange.IsRisk?.ToString(CultureInfo.InvariantCulture)" type="number" name="isRisk"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="ManagementOfChange_ModuleId">@L("ModuleId")</label>
+									<input class="form-control m-input" id="ManagementOfChange_ModuleId" value="@Model.ManagementOfChange.ModuleId?.ToString(CultureInfo.InvariantCulture)" type="number" name="moduleId"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="ManagementOfChange_ModuleName">@L("ModuleName")</label>
+									<input class="form-control" id="ManagementOfChange_ModuleName" value="@Model.ManagementOfChange.ModuleName" type="text" name="moduleName"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="ManagementOfChange_RecordId">@L("RecordId")</label>
+									<input class="form-control m-input" id="ManagementOfChange_RecordId" value="@Model.ManagementOfChange.RecordId?.ToString(CultureInfo.InvariantCulture)" type="number" name="recordId"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="ManagementOfChange_IsApproved">@L("IsApproved")</label>
+									<input class="form-control m-input" id="ManagementOfChange_IsApproved" value="@Model.ManagementOfChange.IsApproved?.ToString(CultureInfo.InvariantCulture)" type="number" name="isApproved"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="ManagementOfChange_Signature">@L("Signature")</label>
+									<input class="form-control" id="ManagementOfChange_Signature" value="@Model.ManagementOfChange.Signature" type="text" name="signature"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="ManagementOfChange_ImplementationDate">@L("ImplementationDate")</label>
+									<input class="form-control m-input date-picker" id="ManagementOfChange_ImplementationDate" type="text" name="implementationDate" value="@Model.ManagementOfChange.ImplementationDate"/>
+								</div>
+					
+								<div class="form-group">
+									<label for="ManagementOfChange_ImplementeeSignature">@L("ImplementeeSignature")</label>
+									<input class="form-control" id="ManagementOfChange_ImplementeeSignature" value="@Model.ManagementOfChange.ImplementeeSignature" type="text" name="implementeeSignature"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="ManagementOfChange_MOCCode">@L("MOCCode")</label>
+									<input class="form-control" id="ManagementOfChange_MOCCode" value="@Model.ManagementOfChange.MOCCode" type="text" name="mocCode"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="ManagementOfChange_MitigationAction">@L("MitigationAction")</label>
+									<input class="form-control" id="ManagementOfChange_MitigationAction" value="@Model.ManagementOfChange.MitigationAction" type="text" name="mitigationAction"     />
+								</div>
+					
+								<div class="m-checkbox-list">
+									<label for="ManagementOfChange_IsCustomer" class="kt-checkbox">
+										<input id="ManagementOfChange_IsCustomer" type="checkbox" name="isCustomer" value="true" @Html.Raw(Model.ManagementOfChange.IsCustomer ?"checked=\"checked\"":"") />
+										@L("IsCustomer")
+										<span></span>
+									</label>
+								</div>
+					
+								<div class="form-group">
+									<label for="ManagementOfChange_CustomerEmails">@L("CustomerEmails")</label>
+									<input class="form-control" id="ManagementOfChange_CustomerEmails" value="@Model.ManagementOfChange.CustomerEmails" type="text" name="customerEmails"     />
+								</div>
+					
+								<div class="m-checkbox-list">
+									<label for="ManagementOfChange_IsDocumentModified" class="kt-checkbox">
+										<input id="ManagementOfChange_IsDocumentModified" type="checkbox" name="isDocumentModified" value="true" @Html.Raw(Model.ManagementOfChange.IsDocumentModified ?"checked=\"checked\"":"") />
+										@L("IsDocumentModified")
+										<span></span>
+									</label>
+								</div>
+					
+								<div class="m-checkbox-list">
+									<label for="ManagementOfChange_IsPersonnelTrained" class="kt-checkbox">
+										<input id="ManagementOfChange_IsPersonnelTrained" type="checkbox" name="isPersonnelTrained" value="true" @Html.Raw(Model.ManagementOfChange.IsPersonnelTrained ?"checked=\"checked\"":"") />
+										@L("IsPersonnelTrained")
+										<span></span>
+									</label>
+								</div>
+					
+								<div class="m-checkbox-list">
+									<label for="ManagementOfChange_IsCustomerNotified" class="kt-checkbox">
+										<input id="ManagementOfChange_IsCustomerNotified" type="checkbox" name="isCustomerNotified" value="true" @Html.Raw(Model.ManagementOfChange.IsCustomerNotified ?"checked=\"checked\"":"") />
+										@L("IsCustomerNotified")
+										<span></span>
+									</label>
+								</div>
+					
+                
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

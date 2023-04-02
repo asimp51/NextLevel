@@ -42,7 +42,11 @@
 					{
 					"type" : "bool",
 					"content" : "
-						.WhereIf(input.{{Property_Name_Here}}Filter > -1,  e => (input.{{Property_Name_Here}}Filter == 1 && e.{{Property_Name_Here}}) || (input.{{Property_Name_Here}}Filter == 0 && !e.{{Property_Name_Here}}) )"
+						.WhereIf(input.{{Property_Name_Here}}Filter.HasValue && input.{{Property_Name_Here}}Filter > -1,  e => (input.{{Property_Name_Here}}Filter == 1 && e.{{Property_Name_Here}}) || (input.{{Property_Name_Here}}Filter == 0 && !e.{{Property_Name_Here}}) )"
+					},
+					{
+					"type" : "file",
+					"content" : ""
 					},
 					{
 					"type" : "default",
@@ -63,6 +67,17 @@
 		{
 			"placeholder" : "{{Property_Manuel_Mapping_Here}}",
 			"condition" : "{{Property_Listed_Here}} == true",
+			"templates" : [					
+					{
+					"type" : "default",
+					"content" : "
+                                o.{{Property_Name_Here}},"
+					}
+				]
+		},
+		{
+			"placeholder" : "{{Property_Manuel_Mapping_Inside_Here}}",
+			"condition" : "{{Property_Listed_Here}} == true",
 			"templates" : [
 					{
 					"type" : "default",
@@ -70,7 +85,79 @@
                                 {{Property_Name_Here}} = o.{{Property_Name_Here}},"
 					}
 				]
-		}
+		},
+		{
+            "placeholder" : "{{Remove_File_Prop_Here}}",            
+            "templates" : [
+                    {
+                    "type" : "file",
+                    "content" : "
+                    [AbpAuthorize(AppPermissions.{{Permission_Name_Here}}_Edit)]
+                    public async Task Remove{{Property_Name_Here}}File(EntityDto{{Primary_Key_Inside_Tag_Here}} input)
+                    {
+                        var {{entity_Name_Here}} = await _{{entity_Name_Here}}Repository.FirstOrDefaultAsync(input.Id);
+                        if ({{entity_Name_Here}} == null)
+                        {
+                            throw new UserFriendlyException(L(\"EntityNotFound\"));
+                        }
+            
+                        if (!{{entity_Name_Here}}.{{Property_Name_Here}}.HasValue)
+                        {
+                            throw new UserFriendlyException(L(\"FileNotFound\"));
+                        }
+            
+                        await _binaryObjectManager.DeleteAsync({{entity_Name_Here}}.{{Property_Name_Here}}.Value);
+                        {{entity_Name_Here}}.{{Property_Name_Here}} = null;
+                    }        
+        "
+                    }
+                ]
+        },
+		{
+			"placeholder" : "{{File_Prop_Get_File_Name_Here}}",
+			"condition" : "{{Project_Version_Here}} >= 100100 && {{Property_Listed_Here}} == true",
+			"templates" : [
+					{
+					"type" : "file",
+					"content" : "res.{{Entity_Name_Here}}.{{Property_Name_Here}}FileName = await GetBinaryFileName(o.{{Property_Name_Here}});
+					"
+					}
+				]
+		},
+		{
+			"placeholder" : "{{File_Prop_Get_File_Name_For_Edit_Here}}",
+			"condition" : "{{Project_Version_Here}} >= 100100 && {{Property_Listed_Here}} == true",
+			"templates" : [
+					{
+					"type" : "file",
+					"content" : "
+					output.{{Property_Name_Here}}FileName = await GetBinaryFileName({{entity_Name_Here}}.{{Property_Name_Here}});
+					"
+					}
+				]
+		},
+		{
+			"placeholder" : "{{File_Prop_Get_File_Name_For_View_Here}}",
+			"condition" : "{{Project_Version_Here}} >= 100100 && {{Property_Listed_Here}} == true",
+			"templates" : [
+					{
+					"type" : "file",
+					"content" : "
+					output.{{Entity_Name_Here}}.{{Property_Name_Here}}FileName = await GetBinaryFileName({{entity_Name_Here}}.{{Property_Name_Here}});
+					"
+					}
+				]
+		},
+		{
+			"placeholder" : "{{Use_Get_Binary_Object_From_Cache_Here}}",
+			"templates" : [
+					{
+					"type" : "file",
+					"content" : "{{entity_Name_Here}}.{{Property_Name_Here}} = await GetBinaryObjectFromCache(input.{{Property_Name_Here}}Token);
+					"
+					}
+				]
+		},
 	],
 "navigationPropertyTemplates":[
 		{
@@ -91,7 +178,7 @@
 					"relation" : "single",
 					"preventDuplicate" : true,
 					"content" : "
-						.WhereIf(!string.IsNullOrWhiteSpace(input.{{NP_Foreign_Entity_Name_Here}}{{NP_Display_Property_Name_Here}}{{NP_Duplication_Number_Here}}Filter), e => e.{{NP_Object_Name_Here}}Fk != null && e.{{NP_Object_Name_Here}}Fk.{{NP_Display_Property_Name_Here}} == input.{{NP_Foreign_Entity_Name_Here}}{{NP_Display_Property_Name_Here}}{{NP_Duplication_Number_Here}}Filter)"
+						.WhereIf(!string.IsNullOrWhiteSpace(input.{{NP_Foreign_Entity_Name_Here}}{{NP_Display_Property_Name_Here}}{{NP_Duplication_Number_Here}}Filter), e => {{NP_Filter_By_Display_Property_Name_Here}} == input.{{NP_Foreign_Entity_Name_Here}}{{NP_Display_Property_Name_Here}}{{NP_Duplication_Number_Here}}Filter)"
 					}
 				]
 		},
@@ -145,7 +232,17 @@
 					{
 					"relation" : "single",
 					"content" : ",
-                         	{{NP_Foreign_Entity_Name_Here}}{{NP_Display_Property_Name_Here}}{{NP_Duplication_Number_Here}} = s{{Loop_Index}} == null || s{{Loop_Index}}.{{NP_Display_Property_Name_Here}} == null ? \"\" : s{{Loop_Index}}.{{NP_Display_Property_Name_Here}}.ToString()"
+                         	{{NP_Foreign_Entity_Name_Here}}{{NP_Display_Property_Name_Here}}{{NP_Duplication_Number_Here}} = {{NP_Display_Properties_For_Looped_Map_Join_Implementation_Here}}"
+					}
+				]
+		},
+		{
+			"placeholder" : "{{NP_Looped_Map_Join_Inside_Here}}",
+			"templates" : [
+					{
+					"relation" : "single",
+					"content" : ",
+                         	{{NP_Foreign_Entity_Name_Here}}{{NP_Display_Property_Name_Here}}{{NP_Duplication_Number_Here}} = o.{{NP_Foreign_Entity_Name_Here}}{{NP_Display_Property_Name_Here}}{{NP_Duplication_Number_Here}}"
 					}
 				]
 		},
@@ -159,7 +256,7 @@
 		    if (output.{{Entity_Name_Here}}.{{NP_Name_Here}} != null)
             {
                 var _lookup{{NP_Foreign_Entity_Name_Here}} = await _lookup_{{nP_Foreign_Entity_Name_Here}}Repository.FirstOrDefaultAsync(({{NP_Id_Type_Here}})output.{{Entity_Name_Here}}.{{NP_Name_Here}});
-                output.{{NP_Foreign_Entity_Name_Here}}{{NP_Display_Property_Name_Here}}{{NP_Duplication_Number_Here}} = _lookup{{NP_Foreign_Entity_Name_Here}}?.{{NP_Display_Property_Name_Here}}?.ToString();
+                output.{{NP_Foreign_Entity_Name_Here}}{{NP_Display_Property_Name_Here}}{{NP_Duplication_Number_Here}} = {{NP_Loop_Include_In_Get_Output_Definition_Here}};
             }"
 					}
 				]
@@ -183,7 +280,6 @@
 					"viewType": "Dropdown",						
 					"preventDuplicate":true,
 					"content" : "using {{NP_Namespace_Here}};
-					using System.Collections.Generic;
 "
 					},
 				]
@@ -202,7 +298,7 @@
          {
              var query = _lookup_{{nP_Foreign_Entity_Name_Here}}Repository.GetAll().WhereIf(
                     !string.IsNullOrWhiteSpace(input.Filter),
-                   e=> e.{{NP_Display_Property_Name_Here}} != null && e.{{NP_Display_Property_Name_Here}}.Contains(input.Filter)
+                   e=> {{NP_Looped_GetAllForLookupTable_Display_Name_Query_Here}}.Contains(input.Filter)
                 );
 
             var totalCount = await query.CountAsync();
@@ -216,7 +312,7 @@
 				lookupTableDtoList.Add(new {{Entity_Name_Here}}{{NP_Foreign_Entity_Name_Here}}LookupTableDto
 				{
 					Id = {{nP_Foreign_Entity_Name_Here}}.Id{{NP_Id_Type_ToStringIfNeeded_Here}},
-					DisplayName = {{nP_Foreign_Entity_Name_Here}}.{{NP_Display_Property_Name_Here}}?.ToString()
+					DisplayName =  {{NP_Looped_GetAllForLookupTable_Display_Name_Definition_For_ViewType_Lookup_Table_Here}}
 				});
 			}
 
@@ -238,7 +334,7 @@
 					.Select({{nP_Foreign_Entity_Name_Here}} => new {{Entity_Name_Here}}{{NP_Foreign_Entity_Name_Here}}LookupTableDto
 					{
 						Id = {{nP_Foreign_Entity_Name_Here}}.Id{{NP_Id_Type_ToStringIfNeeded_Here}},
-						DisplayName = {{nP_Foreign_Entity_Name_Here}} == null || {{nP_Foreign_Entity_Name_Here}}.{{NP_Display_Property_Name_Here}} == null ? \"\" : {{nP_Foreign_Entity_Name_Here}}.{{NP_Display_Property_Name_Here}}.ToString()
+						DisplayName = {{NP_Looped_GetAllForLookupTable_Display_Name_Definition_For_ViewType_Dropdown_Table_Here}}
 					}).ToListAsync();
 			}
 							"
@@ -299,7 +395,7 @@
 			var query = (from o in filtered{{Entity_Name_Plural_Here}}{{NP_Looped_Query_Join_Here}}
                          select new Get{{Entity_Name_Here}}ForViewDto() { 
 							{{Entity_Name_Here}} = new {{Entity_Name_Here}}Dto
-							{{{Property_Manuel_Mapping_Here}}
+							{{{Property_Manuel_Mapping_Inside_Here}}
                                 Id = o.Id
 							}{{NP_Looped_Map_Join_Here}}
 						 });
@@ -365,9 +461,131 @@ using {{Namespace_Here}}.{{Namespace_Relative_Full_Here}}.Exporting;"
             var {{entity_Name_Here}} = await _{{entity_Name_Here}}Repository.GetAsync(id);
 
             var output = new Get{{Entity_Name_Here}}ForViewDto { {{Entity_Name_Here}} = ObjectMapper.Map<{{Entity_Name_Here}}Dto>({{entity_Name_Here}}) };{{NP_Loop_Include_In_Get_Here}}
-			
+			{{File_Prop_Get_File_Name_For_View_Here}}
             return output;
          }"
-		}
-	]
+		},
+		{
+			"placeholder": "{{Get_Binary_Object_From_Cache_Here}}",
+			"condition": "{{Has_File_Prop}} == true && {{Project_Version_Here}} >= 100300",
+			"content": "
+                private async Task<Guid?> GetBinaryObjectFromCache(string fileToken)
+                {
+                    if (fileToken.IsNullOrWhiteSpace())
+                    {
+                        return null;
+                    }
+        
+                    var fileCache = _tempFileCacheManager.GetFileInfo(fileToken);
+        
+                    if (fileCache == null)
+                    {
+                        throw new UserFriendlyException(\"There is no such file with the token: \" + fileToken);
+                    }
+        
+                    var storedFile = new BinaryObject(AbpSession.TenantId, fileCache.File, fileCache.FileName);
+                    await _binaryObjectManager.SaveAsync(storedFile);
+        
+                    return storedFile.Id;
+                }
+                
+                private async Task<string> GetBinaryFileName(Guid? fileId)
+                {
+                    if (!fileId.HasValue)
+                    {
+                        return null;
+                    }
+        
+                    var file = await _binaryObjectManager.GetOrNullAsync(fileId.Value);
+                    return file?.Description;
+                }
+		"
+		},
+		{
+			"placeholder": "{{File_Prop_Ctor_Parameters_Here}}",
+			"condition": "{{Has_File_Prop}} == true && {{Project_Version_Here}} >= 100300",
+			"content": ", ITempFileCacheManager tempFileCacheManager, IBinaryObjectManager binaryObjectManager"
+		},
+		{
+			"placeholder": "{{File_Prop_Declaration_Here}}",
+			"condition": "{{Has_File_Prop}} == true && {{Project_Version_Here}} >= 100300",
+			"content": "
+			        private readonly ITempFileCacheManager _tempFileCacheManager;
+                    private readonly IBinaryObjectManager _binaryObjectManager;
+			"
+		},
+		{
+			"placeholder": "{{File_Prop_Ctor_Initialize_Here}}",
+			"condition": "{{Has_File_Prop}} == true && {{Project_Version_Here}} >= 100300",
+			"content": "
+                    _tempFileCacheManager = tempFileCacheManager;
+                    _binaryObjectManager = binaryObjectManager;
+			"
+		},
+        {
+            "placeholder": "{{Primary_Key_Inside_Tag_Here}}",
+            "condition": "{{Primary_Key_Here}} != 'int'",
+            "content": "<{{Primary_Key_Here}}>"
+        },
+        {
+            "placeholder": "{{NP_Loop_Include_In_Get_Output_Definition_Here}}",
+            "condition": "{{NP_Must_Use_Multiple_Display_Property_Name_Here}} == true",
+            "content": "{{NP_Display_Property_Name_With_String_Format_With_Lookup_Prefix_Here}}"
+        },
+        {
+            "placeholder": "{{NP_Loop_Include_In_Get_Output_Definition_Here}}",
+            "condition": "{{NP_Must_Use_Multiple_Display_Property_Name_Here}} == false",
+            "content": "_lookup{{NP_Foreign_Entity_Name_Here}}?.{{NP_Display_Property_Name_Here}}?.ToString()"
+        },
+        {
+            "placeholder": "{{NP_Looped_GetAllForLookupTable_Display_Name_Query_Here}}",
+            "condition": "{{NP_Must_Use_Multiple_Display_Property_Name_Here}} == true",
+            "content": "{{NP_Looped_GetAllForLookupTable_Display_Name_For_Query_Contains_Here}}"
+        },
+        {
+            "placeholder": "{{NP_Looped_GetAllForLookupTable_Display_Name_Query_Here}}",
+            "condition": "{{NP_Must_Use_Multiple_Display_Property_Name_Here}} == false",
+            "content": "e.{{NP_Display_Property_Name_Here}} != null && e.{{NP_Display_Property_Name_Here}}"
+        },
+        {
+            "placeholder": "{{NP_Looped_GetAllForLookupTable_Display_Name_Definition_For_ViewType_Lookup_Table_Here}}",
+            "condition": "{{NP_Must_Use_Multiple_Display_Property_Name_Here}} == true",
+            "content": "{{NP_Display_Property_Name_With_String_Format_With_Lowercased_Entity_Name_Here}}"
+        },
+        {
+            "placeholder": "{{NP_Looped_GetAllForLookupTable_Display_Name_Definition_For_ViewType_Lookup_Table_Here}}",
+            "condition": "{{NP_Must_Use_Multiple_Display_Property_Name_Here}} == false",
+            "content": "{{nP_Foreign_Entity_Name_Here}}.{{NP_Display_Property_Name_Here}}?.ToString()"
+        },
+        {
+            "placeholder": "{{NP_Filter_By_Display_Property_Name_Here}}",
+            "condition": "{{NP_Must_Use_Multiple_Display_Property_Name_Here}} == true",
+            "content": "{{NP_Display_Property_Names_For_Query_With_E_Dot_Object_Name_Here}}"
+        },
+        {
+            "placeholder": "{{NP_Filter_By_Display_Property_Name_Here}}",
+            "condition": "{{NP_Must_Use_Multiple_Display_Property_Name_Here}} == false",
+            "content": "e.{{NP_Object_Name_Here}}Fk != null && e.{{NP_Object_Name_Here}}Fk.{{NP_Display_Property_Name_Here}}"
+        },
+        {
+            "placeholder": "{{NP_Display_Properties_For_Looped_Map_Join_Implementation_Here}}",
+            "condition": "{{NP_Must_Use_Multiple_Display_Property_Name_Here}} == true",
+            "content": "{{NP_Display_Properties_For_Looped_Map_Join_Here}}"
+        },
+        {
+            "placeholder": "{{NP_Display_Properties_For_Looped_Map_Join_Implementation_Here}}",
+            "condition": "{{NP_Must_Use_Multiple_Display_Property_Name_Here}} == false",
+            "content": "s{{Loop_Index}} == null || s{{Loop_Index}}.{{NP_Display_Property_Name_Here}} == null ? \"\" : s{{Loop_Index}}.{{NP_Display_Property_Name_Here}}.ToString()"
+        },
+        {
+            "placeholder": "{{NP_Looped_GetAllForLookupTable_Display_Name_Definition_For_ViewType_Dropdown_Table_Here}}",
+            "condition": "{{NP_Must_Use_Multiple_Display_Property_Name_Here}} == true",
+            "content": "{{NP_Display_Property_Name_With_String_Format_With_Lowercased_Entity_Name_Here}}"
+        },
+        {
+            "placeholder": "{{NP_Looped_GetAllForLookupTable_Display_Name_Definition_For_ViewType_Dropdown_Table_Here}}",
+            "condition": "{{NP_Must_Use_Multiple_Display_Property_Name_Here}} == false",
+            "content": "{{nP_Foreign_Entity_Name_Here}} == null || {{nP_Foreign_Entity_Name_Here}}.{{NP_Display_Property_Name_Here}} == null ? \"\" : {{nP_Foreign_Entity_Name_Here}}.{{NP_Display_Property_Name_Here}}.ToString()"
+        },
+	],
 }

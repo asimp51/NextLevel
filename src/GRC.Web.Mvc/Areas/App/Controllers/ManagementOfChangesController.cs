@@ -9,6 +9,7 @@ using GRC.MOC;
 using GRC.MOC.Dtos;
 using Abp.Application.Services.Dto;
 using Abp.Extensions;
+using GRC.Web.Areas.App.Models.DocumentManagements;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -21,75 +22,87 @@ namespace GRC.Web.Areas.App.Controllers
         public ManagementOfChangesController(IManagementOfChangesAppService managementOfChangesAppService)
         {
             _managementOfChangesAppService = managementOfChangesAppService;
+
         }
 
         public ActionResult Index()
         {
             var model = new ManagementOfChangesViewModel
-			{
-				FilterText = ""
-			};
-
-            return View(model);
-        } 
-       
-[AbpMvcAuthorize(AppPermissions.Pages_ManagementOfChanges_Create, AppPermissions.Pages_ManagementOfChanges_Edit)]
-			public async Task<ActionResult> CreateOrEdit(int? id)
-			{
-				GetManagementOfChangeForEditOutput getManagementOfChangeForEditOutput;
-
-				if (id.HasValue){
-					getManagementOfChangeForEditOutput = await _managementOfChangesAppService.GetManagementOfChangeForEdit(new EntityDto { Id = (int) id });
-				}
-				else {
-					getManagementOfChangeForEditOutput = new GetManagementOfChangeForEditOutput{
-						ManagementOfChange = new CreateOrEditManagementOfChangeDto()
-					};
-				getManagementOfChangeForEditOutput.ManagementOfChange.ImplementationDate = DateTime.Now;
-				}
-
-				var viewModel = new CreateOrEditManagementOfChangeViewModel()
-				{
-					ManagementOfChange = getManagementOfChangeForEditOutput.ManagementOfChange,
-					OrganizationUnitDisplayName = getManagementOfChangeForEditOutput.OrganizationUnitDisplayName,
-					UserName = getManagementOfChangeForEditOutput.UserName,
-					UserName2 = getManagementOfChangeForEditOutput.UserName2,
-					ManagementOfChangeUserList = await _managementOfChangesAppService.GetAllUserForTableDropdown(),                
-				};
-
-				return View(viewModel);
-			}
-			
-
-        public async Task<ActionResult> ViewManagementOfChange(int id)
-        {
-			var getManagementOfChangeForViewDto = await _managementOfChangesAppService.GetManagementOfChangeForView(id);
-
-            var model = new ManagementOfChangeViewModel()
             {
-                ManagementOfChange = getManagementOfChangeForViewDto.ManagementOfChange
-                , OrganizationUnitDisplayName = getManagementOfChangeForViewDto.OrganizationUnitDisplayName 
-
-                , UserName = getManagementOfChangeForViewDto.UserName 
-
-                , UserName2 = getManagementOfChangeForViewDto.UserName2 
-
+                FilterText = ""
             };
 
             return View(model);
         }
 
-        [AbpMvcAuthorize(AppPermissions.Pages_ManagementOfChanges_Create, AppPermissions.Pages_ManagementOfChanges_Edit)]
-        public PartialViewResult OrganizationUnitLookupTableModal(long? id, string displayName)
+        public ActionResult Setup()
         {
-            var viewModel = new ManagementOfChangeOrganizationUnitLookupTableViewModel()
+
+            var model = new ManagementOfChangesViewModel
             {
-                Id = id,
-                DisplayName = displayName,
                 FilterText = ""
             };
 
-            return PartialView("_ManagementOfChangeOrganizationUnitLookupTableModal", viewModel);
+            return View(model);
+        }
+
+
+        [AbpMvcAuthorize(AppPermissions.Pages_ManagementOfChanges_Create, AppPermissions.Pages_ManagementOfChanges_Edit)]
+        public async Task<PartialViewResult> CreateOrEditModal(int? id)
+        {
+            GetManagementOfChangeForEditOutput getManagementOfChangeForEditOutput;
+
+            if (id.HasValue)
+            {
+                getManagementOfChangeForEditOutput = await _managementOfChangesAppService.GetManagementOfChangeForEdit(new EntityDto { Id = (int)id });
+            }
+            else
+            {
+                getManagementOfChangeForEditOutput = new GetManagementOfChangeForEditOutput
+                {
+                    ManagementOfChange = new CreateOrEditManagementOfChangeDto()
+                };
+                getManagementOfChangeForEditOutput.ManagementOfChange.ImplementationDate = DateTime.Now;
+            }
+
+            var viewModel = new CreateOrEditManagementOfChangeModalViewModel()
+            {
+                ManagementOfChange = getManagementOfChangeForEditOutput.ManagementOfChange,
+                UserName = getManagementOfChangeForEditOutput.UserName,
+                UserName2 = getManagementOfChangeForEditOutput.UserName2,
+                TypeOfChangeTitle = getManagementOfChangeForEditOutput.TypeOfChangeTitle,
+                OrganizationUnitDisplayName = getManagementOfChangeForEditOutput.OrganizationUnitDisplayName,
+                ManagementOfChangeUserList = await _managementOfChangesAppService.GetAllUserForTableDropdown(),
+                ManagementOfChangeTypeOfChangeList = await _managementOfChangesAppService.GetAllTypeOfChangeForTableDropdown(),
+                ManagementOfChangeOrganizationUnitList = await _managementOfChangesAppService.GetAllOrganizationUnitForTableDropdown(),
+
+            };
+
+            return PartialView("_CreateOrEditModal", viewModel);
+        }
+
+        public async Task<PartialViewResult> ViewManagementOfChangeModal(int id)
+        {
+            var getManagementOfChangeForViewDto = await _managementOfChangesAppService.GetManagementOfChangeForView(id);
+
+            var model = new ManagementOfChangeViewModel()
+            {
+                ManagementOfChange = getManagementOfChangeForViewDto.ManagementOfChange
+                ,
+                UserName = getManagementOfChangeForViewDto.UserName
+
+                ,
+                UserName2 = getManagementOfChangeForViewDto.UserName2
+
+                ,
+                TypeOfChangeTitle = getManagementOfChangeForViewDto.TypeOfChangeTitle
+
+                ,
+                OrganizationUnitDisplayName = getManagementOfChangeForViewDto.OrganizationUnitDisplayName
+
+            };
+
+            return PartialView("_ViewManagementOfChangeModal", model);
         }
 
     }

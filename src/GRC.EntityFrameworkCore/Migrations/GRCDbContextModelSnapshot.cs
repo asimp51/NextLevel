@@ -9454,8 +9454,108 @@ namespace GRC.Migrations
                     b.Property<int?>("ChangeSource")
                         .HasColumnType("int");
 
-                    b.Property<int?>("ChangeType")
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("CustomerEmails")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long?>("DeleterUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DeletionTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ImplementationDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("ImplementedById")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("ImplementeeSignature")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("IsApproved")
                         .HasColumnType("int");
+
+                    b.Property<bool>("IsCustomer")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsCustomerNotified")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDocumentModified")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsPersonnelTrained")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("IsRisk")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("LastModifierUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("MOCCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("MitigationAction")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("ModuleId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ModuleName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long?>("OrganizationUnitId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int?>("RecordId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Signature")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TypeOfChangeId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssignedToId");
+
+                    b.HasIndex("ImplementedById");
+
+                    b.HasIndex("OrganizationUnitId");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("TypeOfChangeId");
+
+                    b.ToTable("ManagementOfChanges");
+                });
+
+            modelBuilder.Entity("GRC.MOC.RiskCategory", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("datetime2");
@@ -9472,38 +9572,8 @@ namespace GRC.Migrations
                     b.Property<string>("Description")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("FileExtension")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("FileName")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("FilePath")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int?>("FileSize")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime?>("ImplementationDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<long?>("ImplementedById")
-                        .HasColumnType("bigint");
-
-                    b.Property<string>("ImplementeeSignature")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int?>("IsApproved")
-                        .HasColumnType("int");
-
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
-
-                    b.Property<int?>("IsImplemented")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("IsRisk")
-                        .HasColumnType("int");
 
                     b.Property<DateTime?>("LastModificationTime")
                         .HasColumnType("datetime2");
@@ -9511,44 +9581,117 @@ namespace GRC.Migrations
                     b.Property<long?>("LastModifierUserId")
                         .HasColumnType("bigint");
 
-                    b.Property<string>("MOCCode")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int?>("ModuleId")
+                    b.Property<int?>("TenantId")
                         .HasColumnType("int");
 
-                    b.Property<string>("ModuleName")
+                    b.Property<string>("Title")
+                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<long?>("OrganizationUnitId")
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("RiskCategories");
+                });
+
+            modelBuilder.Entity("GRC.MOC.RiskIdentification", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<int?>("ControlLimit")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
                         .HasColumnType("bigint");
 
-                    b.Property<string>("OtherChange")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<long?>("DeleterUserId")
+                        .HasColumnType("bigint");
 
-                    b.Property<string>("OtherSource")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<DateTime?>("DeletionTime")
+                        .HasColumnType("datetime2");
 
-                    b.Property<int?>("RecordId")
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("LastModifierUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int?>("ManagementOfChangeId")
                         .HasColumnType("int");
 
-                    b.Property<string>("Signature")
+                    b.Property<string>("Remarks")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("RiskCategoryId")
+                        .HasColumnType("int");
 
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("AssignedToId");
+                    b.HasIndex("ManagementOfChangeId");
 
-                    b.HasIndex("ImplementedById");
-
-                    b.HasIndex("OrganizationUnitId");
+                    b.HasIndex("RiskCategoryId");
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("ManagementOfChanges");
+                    b.ToTable("RiskIdentifications");
+                });
+
+            modelBuilder.Entity("GRC.MOC.TypeOfChange", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("DeleterUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DeletionTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("LastModifierUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("TypeOfChanges");
                 });
 
             modelBuilder.Entity("GRC.MRM.AgendaMinute", b =>
@@ -13358,6 +13501,12 @@ namespace GRC.Migrations
                     b.Property<long?>("AssignedTo")
                         .HasColumnType("bigint");
 
+                    b.Property<DateTime?>("BaselineEndDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("BaselineStartDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("Code")
                         .IsRequired()
                         .HasColumnType("nvarchar(95)")
@@ -13393,10 +13542,19 @@ namespace GRC.Migrations
                     b.Property<string>("Icon")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<bool>("IsActualBaselineEndDate")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsActualBaselineStartDate")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("IsCompleted")
                         .HasColumnType("bit");
 
                     b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsManual")
                         .HasColumnType("bit");
 
                     b.Property<bool>("IsMilestone")
@@ -13436,6 +13594,9 @@ namespace GRC.Migrations
                         .HasColumnType("int");
 
                     b.Property<int?>("Type")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("Work")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
@@ -14972,6 +15133,21 @@ namespace GRC.Migrations
                     b.HasOne("Abp.Organizations.OrganizationUnit", "OrganizationUnitFk")
                         .WithMany()
                         .HasForeignKey("OrganizationUnitId");
+
+                    b.HasOne("GRC.MOC.TypeOfChange", "TypeOfChangeFk")
+                        .WithMany()
+                        .HasForeignKey("TypeOfChangeId");
+                });
+
+            modelBuilder.Entity("GRC.MOC.RiskIdentification", b =>
+                {
+                    b.HasOne("GRC.MOC.ManagementOfChange", "ManagementOfChangeFk")
+                        .WithMany()
+                        .HasForeignKey("ManagementOfChangeId");
+
+                    b.HasOne("GRC.MOC.RiskCategory", "RiskCategoryFk")
+                        .WithMany()
+                        .HasForeignKey("RiskCategoryId");
                 });
 
             modelBuilder.Entity("GRC.MRM.AgendaTask", b =>

@@ -50,7 +50,6 @@ using GRC.MultiTenancy.Accounting;
 using GRC.MultiTenancy.Payments;
 using GRC.Storage;
 
-
 using static Abp.Zero.Configuration.AbpZeroSettingNames;
 using GRC.Organizations;
 using Abp.Runtime.Session;
@@ -63,6 +62,12 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<RiskIdentification> RiskIdentifications { get; set; }
+
+        public virtual DbSet<RiskCategory> RiskCategories { get; set; }
+
+        public virtual DbSet<TypeOfChange> TypeOfChanges { get; set; }
+
         public virtual DbSet<ApplicationReminder> ApplicationReminders { get; set; }
 
         public virtual DbSet<ProjectFileWorkflow> ProjectFileWorkflows { get; set; }
@@ -84,7 +89,6 @@ namespace GRC.EntityFrameworkCore
         public virtual DbSet<Project> Projects { get; set; }
 
         public virtual DbSet<RiskControl> RiskControls { get; set; }
-
 
         //public IPrincipalAccessor PrincipalAccessor { get; set; }
 
@@ -152,7 +156,6 @@ namespace GRC.EntityFrameworkCore
         public virtual DbSet<TodoPriority> TodoPriorities { get; set; }
 
         public virtual DbSet<TodoStatus> TodoStatuses { get; set; }
-
 
         public virtual DbSet<KeyResult> KeyResults { get; set; }
 
@@ -235,8 +238,6 @@ namespace GRC.EntityFrameworkCore
 
         public virtual DbSet<FiveWhy> FiveWhies { get; set; }
 
-
-
         public virtual DbSet<DocumentActivity> DocumentActivities { get; set; }
 
         public virtual DbSet<DocumentProcess> DocumentProcesses { get; set; }
@@ -313,11 +314,9 @@ namespace GRC.EntityFrameworkCore
 
         public virtual DbSet<TblTeam> TblTeams { get; set; }
 
-
         public virtual DbSet<Quarter> Quarters { get; set; }
 
         public virtual DbSet<TaskAssignee> TaskAssignees { get; set; }
-      
 
         public virtual DbSet<MeetingAttendee> MeetingAttendees { get; set; }
 
@@ -583,10 +582,6 @@ namespace GRC.EntityFrameworkCore
 
         public virtual DbSet<LTDesignation> LTDesignations { get; set; }
 
-
-
-      
-
         /* Define an IDbSet for each entity of the application */
 
         //Master Entities
@@ -598,15 +593,6 @@ namespace GRC.EntityFrameworkCore
         //public DbSet<ProductStage> ProductStages { get; set; }
         //public DbSet<ResourceType> ResourceTypes { get; set; }
         //public DbSet<Site> Sites { get; set; }
-
-
-
-
-
-
-
-
-
 
         // Audit Entities
         //public DbSet<InternalAuditPlan> InternalAuditPlans { get; set; }
@@ -632,7 +618,6 @@ namespace GRC.EntityFrameworkCore
 
         //public DbSet<RiskOpportunity> RiskOpportunities { get; set; }
 
-
         //// HR Entities
 
         //public DbSet<Designation> Designations { get; set; }
@@ -640,7 +625,6 @@ namespace GRC.EntityFrameworkCore
         //public DbSet<Trainee> Trainees { get; set; }
         //public DbSet<IdealCompetence> IdealCompetences { get; set; }
         //public DbSet<IdealCompetencelist> IdealCompetencelists { get; set; }
-
 
         //// Marketing Entities
 
@@ -659,7 +643,6 @@ namespace GRC.EntityFrameworkCore
         //public DbSet<DADVerification> DADVerifications { get; set; }
         //public DbSet<DADValidation> DADValidation { get; set; }
         //public DbSet<DADChange> DADChanges { get; set; }
-
 
         //// Operations Entities
 
@@ -696,7 +679,6 @@ namespace GRC.EntityFrameworkCore
         //public DbSet<ManagementReviewMeeting> ManagementReviewMeetings { get; set; }
         //public DbSet<ManagementReviewMeetingAgenda> ManagementReviewMeetingAgendas { get; set; }
 
-
         //// Purchase Entities
 
         //public DbSet<Supplier> Suppliers { get; set; }
@@ -704,7 +686,6 @@ namespace GRC.EntityFrameworkCore
         //public DbSet<SupplierReevaluationParameter> SupplierReevaluationParameters { get; set; }
         //public DbSet<PurchaseOrder> PurchaseOrders { get; set; }
         //public DbSet<PurchaseOrderItem> PurchaseOrderItems { get; set; }
-
 
         //// Quality Entities
 
@@ -715,21 +696,14 @@ namespace GRC.EntityFrameworkCore
         //public DbSet<FinalInspectionQP> FinalInspectionQPs { get; set; }
         //public DbSet<FinalInspectionQPParameter> FinalInspectionQPParameters { get; set; }
 
-       
         //// DocumentedInformation Entities
         // public DbSet<Documentation> Documentations { get; set; }
-
 
         //Core System Entities
 
         public virtual DbSet<OrganizationUnitExtended> OrganizationUnit { get; set; }
 
-
-
-
-
         // Task Entities
-
 
         public virtual DbSet<BinaryObject> BinaryObjects { get; set; }
 
@@ -749,344 +723,354 @@ namespace GRC.EntityFrameworkCore
 
         public virtual DbSet<UserDelegation> UserDelegations { get; set; }
 
-      
-
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
 
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-            modelBuilder.Entity<ApplicationReminder>(a =>
-            {
-                a.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<ProjectFileWorkflow>(p =>
-            {
-                p.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<CalenderEvent>(c =>
-            {
-                c.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<ProjectFile>(p =>
-            {
-                p.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<ProjectTag>(p =>
-            {
-                p.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<ProjectDependency>(p =>
-            {
-                p.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TaskDependency>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TodoAssignee>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<ProjectAssignee>(p =>
-            {
-                p.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<Project>(p =>
-            {
-                p.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<RiskControl>(r =>
-            {
-                r.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<IncidentFile>(i =>
-            {
-                i.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<RiskMatrix>(r =>
-            {
-                r.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<AnalyticsTwelveDetail>(a =>
-            {
-                a.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<AnalyticsTwelve>(a =>
-            {
-                a.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<AnalyticReportDetail>(a =>
-            {
-                a.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<AnalyticReport>(a =>
-            {
-                a.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<AnayticsCategory>(a =>
-            {
-                a.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<IncidentHarm>(i =>
-            {
-                i.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<LinkedObjective>(l =>
-            {
-                l.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TodoPriority>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TodoStatus>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<LinkedCorporateObjective>(l =>
-            {
-                l.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<CorporateObjective>(c =>
-            {
-                c.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<IncidentResponce>(i =>
-            {
-                i.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<IncidentUnsafePractice>(i =>
-            {
-                i.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<IncidentUnsafeWorkplace>(i =>
-            {
-                i.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<IncidentInjuryTreatment>(i =>
-            {
-                i.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<IncidentinjuryNature>(i =>
-            {
-                i.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<IncidentInjusryBodyPart>(i =>
-            {
-                i.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<IncidentInjury>(i =>
-            {
-                i.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<IncidentVehicleDamage>(i =>
-            {
-                i.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<IncidentVehicle>(i =>
-            {
-                i.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<IncidentAssault>(i =>
-            {
-                i.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<IncidentPrevention>(i =>
-            {
-                i.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<IncidentUnsafePeople>(i =>
-            {
-                i.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<IncidentUnsafeCondition>(i =>
-            {
-                i.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<OrganizationalChart>(o =>
-            {
-                o.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<IncidentEstimator>(i =>
-            {
-                i.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<IncidentOtherCost>(i =>
-            {
-                i.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<IncidendSubCost>(i =>
-            {
-                i.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<IncidentCost>(i =>
-            {
-                i.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<Country>(c =>
-            {
-                c.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<Currency>(c =>
-            {
-                c.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<SuggestedChange>(s =>
-            {
-                s.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<PossibleCause>(p =>
-            {
-                p.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<EnvironmentCondition>(x =>
-            {
-                x.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<IncidentClassification>(i =>
-            {
-                i.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<InjuryClassification>(i =>
-            {
-                i.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<BodyPart>(b =>
-            {
-                b.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<InjuryNature>(i =>
-            {
-                i.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<EventSubCategory>(x =>
-            {
-                x.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<IncidentCostHead>(i =>
-            {
-                i.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<IncidentTreatment>(i =>
-            {
-                i.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<IncidentAnalysis>(i =>
-            {
-                i.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<IncidentSubCategory>(i =>
-            {
-                i.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<HSESub>(h =>
-            {
-                h.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<HSEMain>(h =>
-            {
-                h.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<HSESite>(h =>
-            {
-                h.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<HSECategory>(h =>
-            {
-                h.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<FiveWhy>(f =>
-            {
-                f.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<DocumentActivity>(d =>
-            {
-                d.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<DocumentProcess>(d =>
-            {
-                d.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TaskPriority>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TaskStatus>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<AuditFinding>(a =>
-            {
-                a.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<ManagementOfChange>(m =>
+            modelBuilder.Entity<ManagementOfChange>(m =>
             {
                 m.HasIndex(e => new { e.TenantId });
             });
- modelBuilder.Entity<CorrectiveActionFile>(c =>
-            {
-                c.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<RCAProposedPerson>(r =>
-            {
-                r.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<ProposedActionCommunicate>(p =>
-            {
-                p.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<RCAProposed>(r =>
-            {
-                r.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<CorrectiveActionCommunicate>(c =>
-            {
-                c.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<CorrectiveAction>(c =>
-            {
-                c.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<NCSource>(n =>
-            {
-                n.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<Tester>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<RiskHazardResponsibilty>(r =>
-            {
-                r.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<HazardResponsibility>(h =>
-            {
-                h.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<RiskMitigation>(r =>
-            {
-                r.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<RiskHazard>(r =>
-            {
-                r.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<RiskType>(r =>
-            {
-                r.HasIndex(e => new { e.TenantId });
-            });
+            modelBuilder.Entity<RiskIdentification>(r =>
+                       {
+                           r.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<ManagementOfChange>(m =>
+                       {
+                           m.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<RiskIdentification>(r =>
+                       {
+                           r.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<RiskCategory>(r =>
+                       {
+                           r.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TypeOfChange>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<ApplicationReminder>(a =>
+                       {
+                           a.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<ProjectFileWorkflow>(p =>
+                       {
+                           p.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<CalenderEvent>(c =>
+                       {
+                           c.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<ProjectFile>(p =>
+                       {
+                           p.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<ProjectTag>(p =>
+                       {
+                           p.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<ProjectDependency>(p =>
+                       {
+                           p.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TaskDependency>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TodoAssignee>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<ProjectAssignee>(p =>
+                       {
+                           p.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<Project>(p =>
+                       {
+                           p.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<RiskControl>(r =>
+                       {
+                           r.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<IncidentFile>(i =>
+                       {
+                           i.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<RiskMatrix>(r =>
+                       {
+                           r.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<AnalyticsTwelveDetail>(a =>
+                       {
+                           a.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<AnalyticsTwelve>(a =>
+                       {
+                           a.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<AnalyticReportDetail>(a =>
+                       {
+                           a.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<AnalyticReport>(a =>
+                       {
+                           a.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<AnayticsCategory>(a =>
+                       {
+                           a.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<IncidentHarm>(i =>
+                       {
+                           i.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<LinkedObjective>(l =>
+                       {
+                           l.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TodoPriority>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TodoStatus>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<LinkedCorporateObjective>(l =>
+                       {
+                           l.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<CorporateObjective>(c =>
+                       {
+                           c.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<IncidentResponce>(i =>
+                       {
+                           i.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<IncidentUnsafePractice>(i =>
+                       {
+                           i.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<IncidentUnsafeWorkplace>(i =>
+                       {
+                           i.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<IncidentInjuryTreatment>(i =>
+                       {
+                           i.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<IncidentinjuryNature>(i =>
+                       {
+                           i.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<IncidentInjusryBodyPart>(i =>
+                       {
+                           i.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<IncidentInjury>(i =>
+                       {
+                           i.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<IncidentVehicleDamage>(i =>
+                       {
+                           i.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<IncidentVehicle>(i =>
+                       {
+                           i.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<IncidentAssault>(i =>
+                       {
+                           i.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<IncidentPrevention>(i =>
+                       {
+                           i.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<IncidentUnsafePeople>(i =>
+                       {
+                           i.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<IncidentUnsafeCondition>(i =>
+                       {
+                           i.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<OrganizationalChart>(o =>
+                       {
+                           o.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<IncidentEstimator>(i =>
+                       {
+                           i.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<IncidentOtherCost>(i =>
+                       {
+                           i.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<IncidendSubCost>(i =>
+                       {
+                           i.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<IncidentCost>(i =>
+                       {
+                           i.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<Country>(c =>
+                       {
+                           c.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<Currency>(c =>
+                       {
+                           c.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<SuggestedChange>(s =>
+                       {
+                           s.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<PossibleCause>(p =>
+                       {
+                           p.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<EnvironmentCondition>(x =>
+                       {
+                           x.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<IncidentClassification>(i =>
+                       {
+                           i.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<InjuryClassification>(i =>
+                       {
+                           i.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<BodyPart>(b =>
+                       {
+                           b.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<InjuryNature>(i =>
+                       {
+                           i.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<EventSubCategory>(x =>
+                       {
+                           x.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<IncidentCostHead>(i =>
+                       {
+                           i.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<IncidentTreatment>(i =>
+                       {
+                           i.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<IncidentAnalysis>(i =>
+                       {
+                           i.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<IncidentSubCategory>(i =>
+                       {
+                           i.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<HSESub>(h =>
+                       {
+                           h.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<HSEMain>(h =>
+                       {
+                           h.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<HSESite>(h =>
+                       {
+                           h.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<HSECategory>(h =>
+                       {
+                           h.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<FiveWhy>(f =>
+                       {
+                           f.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<DocumentActivity>(d =>
+                       {
+                           d.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<DocumentProcess>(d =>
+                       {
+                           d.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TaskPriority>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TaskStatus>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<AuditFinding>(a =>
+                       {
+                           a.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<ManagementOfChange>(m =>
+                       {
+                           m.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<CorrectiveActionFile>(c =>
+                       {
+                           c.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<RCAProposedPerson>(r =>
+                       {
+                           r.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<ProposedActionCommunicate>(p =>
+                       {
+                           p.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<RCAProposed>(r =>
+                       {
+                           r.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<CorrectiveActionCommunicate>(c =>
+                       {
+                           c.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<CorrectiveAction>(c =>
+                       {
+                           c.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<NCSource>(n =>
+                       {
+                           n.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<Tester>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<RiskHazardResponsibilty>(r =>
+                       {
+                           r.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<HazardResponsibility>(h =>
+                       {
+                           h.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<RiskMitigation>(r =>
+                       {
+                           r.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<RiskHazard>(r =>
+                       {
+                           r.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<RiskType>(r =>
+                       {
+                           r.HasIndex(e => new { e.TenantId });
+                       });
             modelBuilder.Entity<RiskChangeReason>(r =>
             {
                 r.HasIndex(e => new { e.TenantId });
@@ -1095,594 +1079,594 @@ namespace GRC.EntityFrameworkCore
             {
                 r.HasIndex(e => new { e.TenantId });
             });
- modelBuilder.Entity<RiskActivity>(r =>
-            {
-                r.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<Risk>(r =>
-            {
-                r.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<LegendKey>(l =>
-            {
-                l.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<Consequence>(c =>
-            {
-                c.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<Likelihood>(l =>
-            {
-                l.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<Weekday>(w =>
-            {
-                w.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<ProjectBudget>(p =>
-            {
-                p.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<RequiredResouse>(r =>
-            {
-                r.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<Goal>(g =>
-            {
-                g.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<ProjectResource>(p =>
-            {
-                p.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<ProjectGoal>(p =>
-            {
-                p.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<ProjectSubType>(p =>
-            {
-                p.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<ProjectType>(p =>
-            {
-                p.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<ImprovementProject>(i =>
-            {
-                i.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<ApplicationComments>(a =>
-            {
-                a.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TblTeamMember>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TblTeam>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<KeyResult>(k =>
-            {
-                k.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<Quarter>(q =>
-            {
-                q.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TaskAssignee>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<Todolist>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<MeetingAttendee>(m =>
-            {
-                m.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<AuditQuestion>(a =>
-            {
-                a.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<ObjectiveHint>(o =>
-            {
-                o.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<IncidentCollaboration>(i =>
-            {
-                i.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<IncidentComment>(i =>
-            {
-                i.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<Incident>(i =>
-            {
-                i.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<IncidentCategory>(i =>
-            {
-                i.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<InterestedPartyIssue>(i =>
-            {
-                i.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<InterestedParty>(i =>
-            {
-                i.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<ExternalIssueNegativeImpact>(x =>
-            {
-                x.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<ExternalIssuePositiveImpact>(x =>
-            {
-                x.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<InternalIssueNegativeImpact>(i =>
-            {
-                i.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<InternalIssuePositiveImpact>(i =>
-            {
-                i.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<ContextOfOrganization>(c =>
-            {
-                c.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<ObjectiveResponsibility>(o =>
-            {
-                o.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<InternalAuditPlanChecklist>(i =>
-            {
-                i.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<ChecklistDetail>(c =>
-            {
-                c.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TblITAssetRegister>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TblQMSBreakdownCategory>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TblQMSIncomingMaterialCategory>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TblQMSChangeType>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TblQMSProductCategory>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TblQMSIssueType>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TblQMSIssueCategory>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TblQMSMediaType>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TblQMSDocumentType>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TblQMSDocumentCategory>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TblQMSDisposalMethod>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TblQMSAuditType>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TblQMSAuditCriteria>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TblHSEHazardSituation>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TblHSEHazardSource>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TblHSEHazardCondition>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TblHSEOperationControlType>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TblHSEProposedControlType>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TblHSEHazardSubCategory>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TblHSEHazardCategory>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TblHSEAspectSituation>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TblHSEAspectSource>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TblHSEAspectCondition>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TblHSEEnvironmentalImpact>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TblHSEEnvironmentalAspect>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TblHSEHealthRisk>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TblHSESolidWasteType>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TblHSESolidWasteUnit>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TblHSEWaterWasteUnit>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TblHSEWaterWasteAdditionalControl>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TblHSEWaterWasteComposition>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TblHSEAirEmissionUnit>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TblHSEAirEmissionAdditionalControl>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TblHSEAirEmissionComposition>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TblHSEWorkPermitStatus>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TblHSEEmergencyResponseTeam>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TblHSEEmergencyContactList>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TblHSEIncidentCategory>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TblHSEMSDSType>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TblHSESpecialInstruction>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TblHSEWorkPermitType>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TblHSEEmployeeCategory>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TblHSEEmergencyControlType>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TblHSEEmergencyType>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TblHSEEmergencyImpactMagnitude>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TblHSEEmergencyProbableOccurrence>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TblHSEEmergencyProbableConsequence>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TblHSEEmergencyContactCategory>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TblFSCompositionUnit>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TblFSCondition>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TblFSItem>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TblPreRequisiteProgram>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TblPostOperationalCheck>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TblPreOperationalCheck>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TblFSPRPCategory>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TblFSUnit>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TblITIncidentSubCategory>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TblITAssetSubCategory>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TblITAssetCategory>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TblITIncidentCategory>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TblAssetSubCategory>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<TblAssetCategory>(t =>
-            {
-                t.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<UserDesignation>(u =>
-            {
-                u.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<InternalIssueImpact>(i =>
-            {
-                i.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<InternalIssue>(i =>
-            {
-                i.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<ExternalIssueImpact>(x =>
-            {
-                x.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<ExternalIssue>(x =>
-            {
-                x.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<ContextImpact>(c =>
-            {
-                c.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<ContextIssue>(c =>
-            {
-                c.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<IssueCategory>(i =>
-            {
-                i.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<IssueType>(i =>
-            {
-                i.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<Equipment>(x =>
-            {
-                x.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<AssetType>(a =>
-            {
-                a.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<Calibration>(c =>
-            {
-                c.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<FollowUp>(f =>
-            {
-                f.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<ActionPlanResposibility>(a =>
-            {
-                a.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<ActionPlan>(a =>
-            {
-                a.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<Objective>(o =>
-            {
-                o.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<LTMonitoringFrequency>(l =>
-            {
-                l.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<LTProcess>(l =>
-            {
-                l.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<ObjectiveLevel>(o =>
-            {
-                o.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<DocumentChangeRight>(d =>
-            {
-                d.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<DocumentViewRight>(d =>
-            {
-                d.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<DocumentFlowLine>(d =>
-            {
-                d.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<DocumentManagementReviewer>(d =>
-            {
-                d.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<AgendaTask>(a =>
-            {
-                a.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<AgendaMinute>(a =>
-            {
-                a.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<ManagementReviewParticipant>(m =>
-            {
-                m.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<ManagementReviewAgenda>(m =>
-            {
-                m.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<ManagementReview>(m =>
-            {
-                m.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<ChecklistSubClause>(c =>
-            {
-                c.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<ManagementSystemType>(m =>
-            {
-                m.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<OrganizationProcess>(o =>
-            {
-                o.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<ChecklistQuestionOrganizationProcess>(c =>
-            {
-                c.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<ChecklistQuestion>(c =>
-            {
-                c.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<ChecklistMaster>(c =>
-            {
-                c.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<InternalAuditActivity>(i =>
-            {
-                i.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<DocumentManagement>(d =>
-            {
-                d.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<DisposalMethod>(d =>
-            {
-                d.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<MediaType>(m =>
-            {
-                m.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<DocumentCategory>(d =>
-            {
-                d.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<DocumentType>(d =>
-            {
-                d.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<MeetingAgendas>(m =>
-            {
-                m.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<InternalAuditSchedule>(i =>
-            {
-                i.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<LTMeetingType>(l =>
-            {
-                l.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<LTAuditCriteria>(l =>
-            {
-                l.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<LTAuditType>(l =>
-            {
-                l.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<LTDesignation>(l =>
-            {
-                l.HasIndex(e => new { e.TenantId });
-            });
- modelBuilder.Entity<BinaryObject>(b =>
-            {
-                b.HasIndex(e => new { e.TenantId });
-            });
+            modelBuilder.Entity<RiskActivity>(r =>
+                       {
+                           r.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<Risk>(r =>
+                       {
+                           r.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<LegendKey>(l =>
+                       {
+                           l.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<Consequence>(c =>
+                       {
+                           c.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<Likelihood>(l =>
+                       {
+                           l.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<Weekday>(w =>
+                       {
+                           w.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<ProjectBudget>(p =>
+                       {
+                           p.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<RequiredResouse>(r =>
+                       {
+                           r.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<Goal>(g =>
+                       {
+                           g.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<ProjectResource>(p =>
+                       {
+                           p.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<ProjectGoal>(p =>
+                       {
+                           p.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<ProjectSubType>(p =>
+                       {
+                           p.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<ProjectType>(p =>
+                       {
+                           p.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<ImprovementProject>(i =>
+                       {
+                           i.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<ApplicationComments>(a =>
+                       {
+                           a.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TblTeamMember>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TblTeam>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<KeyResult>(k =>
+                       {
+                           k.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<Quarter>(q =>
+                       {
+                           q.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TaskAssignee>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<Todolist>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<MeetingAttendee>(m =>
+                       {
+                           m.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<AuditQuestion>(a =>
+                       {
+                           a.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<ObjectiveHint>(o =>
+                       {
+                           o.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<IncidentCollaboration>(i =>
+                       {
+                           i.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<IncidentComment>(i =>
+                       {
+                           i.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<Incident>(i =>
+                       {
+                           i.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<IncidentCategory>(i =>
+                       {
+                           i.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<InterestedPartyIssue>(i =>
+                       {
+                           i.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<InterestedParty>(i =>
+                       {
+                           i.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<ExternalIssueNegativeImpact>(x =>
+                       {
+                           x.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<ExternalIssuePositiveImpact>(x =>
+                       {
+                           x.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<InternalIssueNegativeImpact>(i =>
+                       {
+                           i.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<InternalIssuePositiveImpact>(i =>
+                       {
+                           i.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<ContextOfOrganization>(c =>
+                       {
+                           c.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<ObjectiveResponsibility>(o =>
+                       {
+                           o.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<InternalAuditPlanChecklist>(i =>
+                       {
+                           i.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<ChecklistDetail>(c =>
+                       {
+                           c.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TblITAssetRegister>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TblQMSBreakdownCategory>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TblQMSIncomingMaterialCategory>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TblQMSChangeType>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TblQMSProductCategory>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TblQMSIssueType>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TblQMSIssueCategory>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TblQMSMediaType>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TblQMSDocumentType>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TblQMSDocumentCategory>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TblQMSDisposalMethod>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TblQMSAuditType>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TblQMSAuditCriteria>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TblHSEHazardSituation>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TblHSEHazardSource>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TblHSEHazardCondition>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TblHSEOperationControlType>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TblHSEProposedControlType>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TblHSEHazardSubCategory>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TblHSEHazardCategory>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TblHSEAspectSituation>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TblHSEAspectSource>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TblHSEAspectCondition>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TblHSEEnvironmentalImpact>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TblHSEEnvironmentalAspect>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TblHSEHealthRisk>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TblHSESolidWasteType>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TblHSESolidWasteUnit>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TblHSEWaterWasteUnit>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TblHSEWaterWasteAdditionalControl>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TblHSEWaterWasteComposition>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TblHSEAirEmissionUnit>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TblHSEAirEmissionAdditionalControl>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TblHSEAirEmissionComposition>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TblHSEWorkPermitStatus>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TblHSEEmergencyResponseTeam>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TblHSEEmergencyContactList>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TblHSEIncidentCategory>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TblHSEMSDSType>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TblHSESpecialInstruction>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TblHSEWorkPermitType>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TblHSEEmployeeCategory>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TblHSEEmergencyControlType>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TblHSEEmergencyType>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TblHSEEmergencyImpactMagnitude>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TblHSEEmergencyProbableOccurrence>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TblHSEEmergencyProbableConsequence>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TblHSEEmergencyContactCategory>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TblFSCompositionUnit>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TblFSCondition>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TblFSItem>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TblPreRequisiteProgram>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TblPostOperationalCheck>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TblPreOperationalCheck>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TblFSPRPCategory>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TblFSUnit>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TblITIncidentSubCategory>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TblITAssetSubCategory>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TblITAssetCategory>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TblITIncidentCategory>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TblAssetSubCategory>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TblAssetCategory>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<UserDesignation>(u =>
+                       {
+                           u.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<InternalIssueImpact>(i =>
+                       {
+                           i.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<InternalIssue>(i =>
+                       {
+                           i.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<ExternalIssueImpact>(x =>
+                       {
+                           x.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<ExternalIssue>(x =>
+                       {
+                           x.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<ContextImpact>(c =>
+                       {
+                           c.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<ContextIssue>(c =>
+                       {
+                           c.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<IssueCategory>(i =>
+                       {
+                           i.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<IssueType>(i =>
+                       {
+                           i.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<Equipment>(x =>
+                       {
+                           x.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<AssetType>(a =>
+                       {
+                           a.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<Calibration>(c =>
+                       {
+                           c.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<FollowUp>(f =>
+                       {
+                           f.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<ActionPlanResposibility>(a =>
+                       {
+                           a.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<ActionPlan>(a =>
+                       {
+                           a.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<Objective>(o =>
+                       {
+                           o.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<LTMonitoringFrequency>(l =>
+                       {
+                           l.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<LTProcess>(l =>
+                       {
+                           l.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<ObjectiveLevel>(o =>
+                       {
+                           o.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<DocumentChangeRight>(d =>
+                       {
+                           d.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<DocumentViewRight>(d =>
+                       {
+                           d.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<DocumentFlowLine>(d =>
+                       {
+                           d.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<DocumentManagementReviewer>(d =>
+                       {
+                           d.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<AgendaTask>(a =>
+                       {
+                           a.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<AgendaMinute>(a =>
+                       {
+                           a.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<ManagementReviewParticipant>(m =>
+                       {
+                           m.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<ManagementReviewAgenda>(m =>
+                       {
+                           m.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<ManagementReview>(m =>
+                       {
+                           m.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<ChecklistSubClause>(c =>
+                       {
+                           c.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<ManagementSystemType>(m =>
+                       {
+                           m.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<OrganizationProcess>(o =>
+                       {
+                           o.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<ChecklistQuestionOrganizationProcess>(c =>
+                       {
+                           c.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<ChecklistQuestion>(c =>
+                       {
+                           c.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<ChecklistMaster>(c =>
+                       {
+                           c.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<InternalAuditActivity>(i =>
+                       {
+                           i.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<DocumentManagement>(d =>
+                       {
+                           d.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<DisposalMethod>(d =>
+                       {
+                           d.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<MediaType>(m =>
+                       {
+                           m.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<DocumentCategory>(d =>
+                       {
+                           d.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<DocumentType>(d =>
+                       {
+                           d.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<MeetingAgendas>(m =>
+                       {
+                           m.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<InternalAuditSchedule>(i =>
+                       {
+                           i.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<LTMeetingType>(l =>
+                       {
+                           l.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<LTAuditCriteria>(l =>
+                       {
+                           l.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<LTAuditType>(l =>
+                       {
+                           l.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<LTDesignation>(l =>
+                       {
+                           l.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<BinaryObject>(b =>
+                       {
+                           b.HasIndex(e => new { e.TenantId });
+                       });
 
             modelBuilder.Entity<ChatMessage>(b =>
             {

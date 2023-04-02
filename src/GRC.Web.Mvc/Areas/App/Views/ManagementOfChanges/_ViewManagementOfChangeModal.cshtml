@@ -1,0 +1,104 @@
+﻿
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.ManagementOfChanges
+@model ManagementOfChangeViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("Details")))
+
+<div class="modal-body">
+    <div id="ManagementOfChangeInformationsTab">
+        
+        <div class="row">
+            <div class="col-6 mb-3">
+                <h6>@L("ChangeSource") :</h6>
+                @Model.ManagementOfChange.ChangeSource
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("Description") :</h6>
+                @Model.ManagementOfChange.Description
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("IsRisk") :</h6>
+                @Model.ManagementOfChange.IsRisk
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("ModuleId") :</h6>
+                @Model.ManagementOfChange.ModuleId
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("ModuleName") :</h6>
+                @Model.ManagementOfChange.ModuleName
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("RecordId") :</h6>
+                @Model.ManagementOfChange.RecordId
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("IsApproved") :</h6>
+                @Model.ManagementOfChange.IsApproved
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("Signature") :</h6>
+                @Model.ManagementOfChange.Signature
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("ImplementationDate") :</h6>
+                @Model.ManagementOfChange.ImplementationDate
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("ImplementeeSignature") :</h6>
+                @Model.ManagementOfChange.ImplementeeSignature
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("MOCCode") :</h6>
+                @Model.ManagementOfChange.MOCCode
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("MitigationAction") :</h6>
+                @Model.ManagementOfChange.MitigationAction
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("IsCustomer") :</h6>
+                @Model.ManagementOfChange.IsCustomer
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("CustomerEmails") :</h6>
+                @Model.ManagementOfChange.CustomerEmails
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("IsDocumentModified") :</h6>
+                @Model.ManagementOfChange.IsDocumentModified
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("IsPersonnelTrained") :</h6>
+                @Model.ManagementOfChange.IsPersonnelTrained
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("IsCustomerNotified") :</h6>
+                @Model.ManagementOfChange.IsCustomerNotified
+            </div>
+
+            <div class="col-6 mb-3">
+                <h6>(@L("User")) @L("Name") :</h6>
+                @Model.UserName
+            </div>
+            <div class="col-6 mb-3">
+                <h6>(@L("User")) @L("Name") :</h6>
+                @Model.UserName2
+            </div>
+            <div class="col-6 mb-3">
+                <h6>(@L("TypeOfChange")) @L("Title") :</h6>
+                @Model.TypeOfChangeTitle
+            </div>
+            <div class="col-6 mb-3">
+                <h6>(@L("OrganizationUnit")) @L("DisplayName") :</h6>
+                @Model.OrganizationUnitDisplayName
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
+

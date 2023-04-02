@@ -4,6 +4,9 @@
     {
         public static class Common
         {
+            public const string RiskIdentifications = "MOC.RiskIdentifications";
+            public const string RiskCategories = "MOC.RiskCategories";
+            public const string TypeOfChanges = "MOC.TypeOfChanges";
             public const string ApplicationReminders = "Common.ApplicationReminders";
             public const string ProjectFileWorkflows = "WorkManagement.ProjectFileWorkflows";
             public const string CalenderEvents = "WorkManagement.CalenderEvents";
@@ -79,6 +82,8 @@
             public const string TblQMSDocumentCategories = "DocumentControl.TblQMSDocumentCategories";
             public const string TblQMSDocumentTypes = "DocumentControl.TblQMSDocumentTypes";
             public const string ManagementOfChanges = "MOC.ManagementOfChanges";
+            public const string ManagementOfChangesSetup = "MOC.ManagementOfChangesSetup";
+
             public const string CorrectiveActionFiles = "CAR.CorrectiveActionFiles";
             public const string RCAProposedPersons = "CAR.RCAProposedPersons";
             public const string ProposedActionCommunicates = "CAR.ProposedActionCommunicates";
@@ -108,7 +113,6 @@
             public const string Likelihoods = "Risk.Likelihoods";
             public const string Elsa = "Elsa.Main";
 
-
             public const string Weekdays = "LookUps.Weekdays";
             public const string ProjectBudgets = "Improvement.ProjectBudgets";
             public const string RequiredResouses = "LookUps.RequiredResouses";
@@ -124,7 +128,6 @@
             public const string TblTeamMembers = "Lookups.TblTeamMembers";
             public const string TblTeams = "LookUps.TblTeams";
             public const string ProjectSetup = "ProjectSetup";
-
 
             public const string KeyResults = "ObjectiveManagement.KeyResults";
             public const string Quarters = "ObjectiveManagement.Quarters";
@@ -147,7 +150,7 @@
             public const string InternalIssueNegativeImpacts = "OrganizationContext.InternalIssueNegativeImpacts";
             public const string InternalIssuePositiveImpacts = "OrganizationContext.InternalIssuePositiveImpacts";
             public const string ContextOfOrganizations = "OrganizationContext.ContextOfOrganizations";
-            public const string ContextOfOrganizationsSetup= "ContextOfOrganizationsSetup";
+            public const string ContextOfOrganizationsSetup = "ContextOfOrganizationsSetup";
 
             public const string ObjectiveResponsibilities = "ObjectiveManagement.ObjectiveResponsibilities";
             public const string InternalAuditPlanChecklists = "InternalAudit.InternalAuditPlanChecklists";
@@ -226,7 +229,7 @@
             public const string Equipments = "CalibrationManagement.Equipments";
             public const string AssetTypes = "CalibrationManagement.AssetTypes";
             public const string Calibrations = "CalibrationManagement.Calibrations";
-           public const string CalibrationsSetup = "CalibrationsSetup";
+            public const string CalibrationsSetup = "CalibrationsSetup";
 
             public const string FollowUps = "ObjectiveManagement.FollowUps";
             public const string ActionPlanResposibilities = "ObjectiveManagement.ActionPlanResposibilities";
@@ -276,7 +279,7 @@
             public const string LTAuditTypes = "Administration.LookUps.LTAuditTypes";
             public const string LTDesignations = "Administration.LookUps.LTDesignations";
             public const string Appmasterresourcetype = "LookUps.Appmasterresourcetype";
-         
+
             public const string Administration = "Administration";
             public const string Roles = "Administration.Roles";
             public const string Users = "Administration.Users";
@@ -325,17 +328,14 @@
             // public const string AuditManagement = "Audit Management";
             // public const string AuditManagement = "Audit Management";
 
-
-
             public const string AuditManagement = "Audit Management";
             public const string CAPAManagement = "CAPA Management";
 
-           
             public const string Scope = "ContextOfOrganization.Scope";
             public const string ContextOfOrganization = "ContextOfOrganization";
             public const string InternalIssues = "ContextOfOrganization.InternalIssues";
             public const string ExternalIssues = "ContextOfOrganization.ExternalIssues";
-            public const string IssuesType= "ContextOfOrganization.IssuesType";
+            public const string IssuesType = "ContextOfOrganization.IssuesType";
             public const string IssuesCategory = "ContextOfOrganization.IssuesCategory";
             public const string LifeCycleManagement = "ContextOfOrganization.LifeCycleManagement";
             public const string InterestedParty = "ContextOfOrganization.InterestedParty";
@@ -353,7 +353,6 @@
             public const string EnquiryFollowup = "Marketing.EnquiryFollowup";
             public const string EnquiryInternalPurposal = "Marketing.EnquiryInternalPurposal";
             public const string CustomerFeedback = "Marketing.CustomerFeedback";
-
 
             public const string DesignAndDevelopment = "DesignAndDevelopment";
             public const string DesignAndDevelopmentChanges = "DesignAndDevelopment.DesignAndDevelopmentChanges";
@@ -387,7 +386,6 @@
             public const string KeyResult = "ObjectiveAndKeyResult.KeyResult";
             public const string Objective = "PolicyAndObjective.Objective";
 
-
             public const string Quality = "Quality";
             public const string IncomingInpectionQualityPlan = "Quality.IncomingInpectionQualityPlan";
             public const string InProcessQualityPlan = "Quality.InProcessQualityPlan";
@@ -417,7 +415,6 @@
             public const string MRMAgendas = "MRM.MeetingAgendas";
             public const string LTMeetingTypes = "MRM.MeetingTypes";
             public const string MeetingSetup = "MeetingSetup";
-
 
             /// <summary>
             /// HSE
@@ -460,7 +457,6 @@
             /// FSMS
             /// </summary>
 
-
             public const string FSMSPlanning = "FSMSPlanning";
             public const string FSMSTeamIdentification = "FSMSPlanning.FSMSTeamIdentification";
             public const string RawMaterialsCharacteristics = "FSMSPlanning.RawMaterialsCharacteristics";
@@ -488,13 +484,11 @@
             public const string PRPVerification = "FSMSPRP.PRPVerification";
             public const string PRPVerificationLogs = "FSMSPRP.PRPVerificationLogs";
 
-
             public const string FSMSHazardControl = "FSMSHazardControl";
             public const string GeneralFoodSafetyHazardDatabase = "FSMSHazardControl.GeneralFoodSafetyHazardDatabase";
             public const string FoodSafetyHazardIdentification = "FSMSHazardControl.FoodSafetyHazardIdentification";
             public const string FSMSHazardAssessment = "FSMSHazardControl.FSMSHazardAssessment";
             public const string CCPOPRPIdentification = "FSMSHazardControl.CCP/OPRPIdentification";
-
 
             public const string CCPManagement = "CCPManagement";
             public const string CCPPlan = "CCPManagement.CCPPlan";
@@ -504,7 +498,6 @@
             public const string CCPVerificationLog = "CCPManagement.CCPVerificationLog";
             public const string CCPValidationLog = "CCPManagement.CCPValidationLog";
 
-
             public const string OPRPManagement = "OPRPManagement";
             public const string OPRPPlan = "OPRPManagement.OPRPPlan";
             public const string OPRPMonitoring = "OPRPManagement.OPRPMonitoring";
@@ -513,7 +506,6 @@
             public const string OPRPVerificationLog = "OPRPManagement.OPRPVerificationLog";
             public const string OPRPValidationLog = "OPRPManagement.OPRPValidationLog";
 
-
             public const string Recall = "Recall";
             public const string MockRecallPlan = "Recall.MockRecallPlan";
             public const string MockRecallExercise = "Recall.MockRecallExercise";
@@ -521,9 +513,7 @@
 
             // FSMS Master
 
-
             public const string CompositionUnit = "FSMSPlanning.CompositionUnit";
-            
 
             public const string Conditions = "FSMSPRP.Conditions";
             public const string Items = "FSMSPRP. Items";
@@ -532,7 +522,7 @@
             public const string PreRequisiteprogram = "FSMSPRP.PreRequisiteprogram";
             public const string PRPCategory = "FSMSPRP.PRPCategory";
             public const string Unit = "FSMSPRP.Unit";
-           
+
             /// <summary>
             /// ISMS
             /// </summary>
@@ -544,7 +534,7 @@
             public const string ISMSIncidents = "ISMSIncidents";
             public const string InformationSecurityIncidents = "ISMSIncidents.InformationSecurityIncidents";
 
-            public const string ISMSRisk  = "ISMSRisk";
+            public const string ISMSRisk = "ISMSRisk";
             public const string RiskRegister = "ISMSRisk.ISMSRiskRegister";
             public const string RiskTreatmentPlan = "ISMSRisk.RiskTreatmentPlan";
             public const string RiskReassessment = "ISMSRisk.RiskReassessment";
@@ -553,10 +543,6 @@
             public const string ISMSControls = "ISMSControls";
             public const string StatementofApplicability = "ISMSControls.StatementofApplicability(SOA)";
             public const string ExternalControls = "ISMSControls.ExternalControls";
-
-         
-
-
 
         }
 

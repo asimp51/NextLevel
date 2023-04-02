@@ -6,14 +6,15 @@ namespace GRC.MOC.Dtos
 {
     public class GetManagementOfChangeForEditOutput
     {
-		public CreateOrEditManagementOfChangeDto ManagementOfChange { get; set; }
+        public CreateOrEditManagementOfChangeDto ManagementOfChange { get; set; }
 
-		public string OrganizationUnitDisplayName { get; set;}
+        public string UserName { get; set; }
 
-		public string UserName { get; set;}
+        public string UserName2 { get; set; }
 
-		public string UserName2 { get; set;}
+        public string TypeOfChangeTitle { get; set; }
 
+        public string OrganizationUnitDisplayName { get; set; }
 
     }
 }

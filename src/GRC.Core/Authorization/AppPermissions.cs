@@ -6,6 +6,21 @@
     /// </summary>
     public static class AppPermissions
     {
+        public const string Pages_RiskIdentifications = "Pages.RiskIdentifications";
+        public const string Pages_RiskIdentifications_Create = "Pages.RiskIdentifications.Create";
+        public const string Pages_RiskIdentifications_Edit = "Pages.RiskIdentifications.Edit";
+        public const string Pages_RiskIdentifications_Delete = "Pages.RiskIdentifications.Delete";
+
+        public const string Pages_RiskCategories = "Pages.RiskCategories";
+        public const string Pages_RiskCategories_Create = "Pages.RiskCategories.Create";
+        public const string Pages_RiskCategories_Edit = "Pages.RiskCategories.Edit";
+        public const string Pages_RiskCategories_Delete = "Pages.RiskCategories.Delete";
+
+        public const string Pages_TypeOfChanges = "Pages.TypeOfChanges";
+        public const string Pages_TypeOfChanges_Create = "Pages.TypeOfChanges.Create";
+        public const string Pages_TypeOfChanges_Edit = "Pages.TypeOfChanges.Edit";
+        public const string Pages_TypeOfChanges_Delete = "Pages.TypeOfChanges.Delete";
+
         public const string Pages_ApplicationReminders = "Pages.ApplicationReminders";
         public const string Pages_ApplicationReminders_Create = "Pages.ApplicationReminders.Create";
         public const string Pages_ApplicationReminders_Edit = "Pages.ApplicationReminders.Edit";
@@ -1277,7 +1292,6 @@
         public const string Pages_Administration_EntityDynamicParameterValue_Edit = "Pages.Administration.EntityDynamicParameterValue.Edit";
         public const string Pages_Administration_EntityDynamicParameterValue_Delete = "Pages.Administration.EntityDynamicParameterValue.Delete";
 
-
         //TENANT-SPECIFIC PERMISSIONS
 
         public const string Pages_Tenant_Dashboard = "Pages.Tenant.Dashboard";
@@ -1319,8 +1333,6 @@
         public const string Pages_Incident_Edit = "Pages.Incident.Edit";
         public const string Pages_Incident_Delete = "Pages.Incident.Delete";
         public const string Pages_Incident_Print = "Pages.Tenants.Print";
-
-        
 
     }
 }

@@ -1,0 +1,37 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.TypeOfChanges
+@model CreateOrEditTypeOfChangeModalViewModel
+@using Abp.Extensions
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditTypeOfChange")) : L("CreateNewTypeOfChange")))
+
+<div class="modal-body">
+        <div id="TypeOfChangeInformationsTab">
+            <form name="TypeOfChangeInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.TypeOfChange.Id" />
+                }
+
+				
+                
+				
+								<div class="form-group">
+									<label for="TypeOfChange_Title">@L("Title")</label>
+									<input class="form-control" id="TypeOfChange_Title" value="@Model.TypeOfChange.Title" type="text" name="title"  required    />
+								</div>
+					
+								@*<div class="form-group">
+									<label for="TypeOfChange_Description">@L("Description")</label>
+									<input class="form-control" id="TypeOfChange_Description" value="@Model.TypeOfChange.Description" type="text" name="description"     />
+								</div>*@
+					
+                
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

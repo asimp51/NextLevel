@@ -3,11 +3,5 @@
     public class ManagementOfChangeConsts
     {
 
-						
-						
-						
-						
-						
-						
     }
 }

@@ -1,5 +1,5 @@
 {
-  "IsRegenerate": false,
+  "IsRegenerate": true,
   "MenuPosition": "main",
   "RelativeNamespace": "MOC",
   "EntityName": "ManagementOfChange",
@@ -13,40 +13,22 @@
   "CreateUserInterface": true,
   "CreateViewOnly": true,
   "CreateExcelExport": true,
-  "IsNonModalCRUDPage": true,
+  "IsNonModalCRUDPage": false,
+  "IsMasterDetailPage": false,
   "PagePermission": {
     "Host": true,
     "Tenant": true
   },
   "Properties": [
     {
-      "Name": "ChangeType",
-      "Type": "int",
-      "MaxLength": 0,
-      "MinLength": 0,
-      "Range": {
-        "IsRangeSet": false,
-        "MinimumValue": 0,
-        "MaximumValue": 0
-      },
-      "Required": false,
-      "Nullable": true,
-      "Regex": "",
-      "UserInterface": {
-        "AdvancedFilter": true,
-        "List": true,
-        "CreateOrUpdate": true
-      }
-    },
-    {
       "Name": "ChangeSource",
       "Type": "int",
-      "MaxLength": 0,
-      "MinLength": 0,
+      "MaxLength": -1,
+      "MinLength": -1,
       "Range": {
         "IsRangeSet": false,
-        "MinimumValue": 0,
-        "MaximumValue": 0
+        "MinimumValue": 0.0,
+        "MaximumValue": 0.0
       },
       "Required": false,
       "Nullable": true,
@@ -55,45 +37,8 @@
         "AdvancedFilter": true,
         "List": true,
         "CreateOrUpdate": true
-      }
-    },
-    {
-      "Name": "OtherChange",
-      "Type": "string",
-      "MaxLength": -1,
-      "MinLength": -1,
-      "Range": {
-        "IsRangeSet": false,
-        "MinimumValue": 0,
-        "MaximumValue": 0
       },
-      "Required": false,
-      "Nullable": false,
-      "Regex": "",
-      "UserInterface": {
-        "AdvancedFilter": true,
-        "List": true,
-        "CreateOrUpdate": true
-      }
-    },
-    {
-      "Name": "OtherSource",
-      "Type": "string",
-      "MaxLength": -1,
-      "MinLength": -1,
-      "Range": {
-        "IsRangeSet": false,
-        "MinimumValue": 0,
-        "MaximumValue": 0
-      },
-      "Required": false,
-      "Nullable": false,
-      "Regex": "",
-      "UserInterface": {
-        "AdvancedFilter": true,
-        "List": true,
-        "CreateOrUpdate": true
-      }
+      "ViewType": null
     },
     {
       "Name": "Description",
@@ -102,8 +47,8 @@
       "MinLength": -1,
       "Range": {
         "IsRangeSet": false,
-        "MinimumValue": 0,
-        "MaximumValue": 0
+        "MinimumValue": 0.0,
+        "MaximumValue": 0.0
       },
       "Required": false,
       "Nullable": false,
@@ -112,17 +57,18 @@
         "AdvancedFilter": true,
         "List": true,
         "CreateOrUpdate": true
-      }
+      },
+      "ViewType": null
     },
     {
       "Name": "IsRisk",
       "Type": "int",
-      "MaxLength": 0,
-      "MinLength": 0,
+      "MaxLength": -1,
+      "MinLength": -1,
       "Range": {
         "IsRangeSet": false,
-        "MinimumValue": 0,
-        "MaximumValue": 0
+        "MinimumValue": 0.0,
+        "MaximumValue": 0.0
       },
       "Required": false,
       "Nullable": true,
@@ -131,17 +77,18 @@
         "AdvancedFilter": true,
         "List": true,
         "CreateOrUpdate": true
-      }
+      },
+      "ViewType": null
     },
     {
       "Name": "ModuleId",
       "Type": "int",
-      "MaxLength": 0,
-      "MinLength": 0,
+      "MaxLength": -1,
+      "MinLength": -1,
       "Range": {
         "IsRangeSet": false,
-        "MinimumValue": 0,
-        "MaximumValue": 0
+        "MinimumValue": 0.0,
+        "MaximumValue": 0.0
       },
       "Required": false,
       "Nullable": true,
@@ -150,7 +97,8 @@
         "AdvancedFilter": true,
         "List": true,
         "CreateOrUpdate": true
-      }
+      },
+      "ViewType": null
     },
     {
       "Name": "ModuleName",
@@ -159,8 +107,8 @@
       "MinLength": -1,
       "Range": {
         "IsRangeSet": false,
-        "MinimumValue": 0,
-        "MaximumValue": 0
+        "MinimumValue": 0.0,
+        "MaximumValue": 0.0
       },
       "Required": false,
       "Nullable": false,
@@ -169,17 +117,18 @@
         "AdvancedFilter": true,
         "List": true,
         "CreateOrUpdate": true
-      }
+      },
+      "ViewType": null
     },
     {
       "Name": "RecordId",
       "Type": "int",
-      "MaxLength": 0,
-      "MinLength": 0,
+      "MaxLength": -1,
+      "MinLength": -1,
       "Range": {
         "IsRangeSet": false,
-        "MinimumValue": 0,
-        "MaximumValue": 0
+        "MinimumValue": 0.0,
+        "MaximumValue": 0.0
       },
       "Required": false,
       "Nullable": true,
@@ -188,17 +137,18 @@
         "AdvancedFilter": true,
         "List": true,
         "CreateOrUpdate": true
-      }
+      },
+      "ViewType": null
     },
     {
       "Name": "IsApproved",
       "Type": "int",
-      "MaxLength": 0,
-      "MinLength": 0,
+      "MaxLength": -1,
+      "MinLength": -1,
       "Range": {
         "IsRangeSet": false,
-        "MinimumValue": 0,
-        "MaximumValue": 0
+        "MinimumValue": 0.0,
+        "MaximumValue": 0.0
       },
       "Required": false,
       "Nullable": true,
@@ -207,7 +157,8 @@
         "AdvancedFilter": true,
         "List": true,
         "CreateOrUpdate": true
-      }
+      },
+      "ViewType": null
     },
     {
       "Name": "Signature",
@@ -216,8 +167,8 @@
       "MinLength": -1,
       "Range": {
         "IsRangeSet": false,
-        "MinimumValue": 0,
-        "MaximumValue": 0
+        "MinimumValue": 0.0,
+        "MaximumValue": 0.0
       },
       "Required": false,
       "Nullable": false,
@@ -226,36 +177,18 @@
         "AdvancedFilter": true,
         "List": true,
         "CreateOrUpdate": true
-      }
-    },
-    {
-      "Name": "IsImplemented",
-      "Type": "int",
-      "MaxLength": 0,
-      "MinLength": 0,
-      "Range": {
-        "IsRangeSet": false,
-        "MinimumValue": 0,
-        "MaximumValue": 0
       },
-      "Required": false,
-      "Nullable": true,
-      "Regex": "",
-      "UserInterface": {
-        "AdvancedFilter": true,
-        "List": true,
-        "CreateOrUpdate": true
-      }
+      "ViewType": null
     },
     {
       "Name": "ImplementationDate",
       "Type": "DateTime",
-      "MaxLength": 0,
-      "MinLength": 0,
+      "MaxLength": -1,
+      "MinLength": -1,
       "Range": {
         "IsRangeSet": false,
-        "MinimumValue": 0,
-        "MaximumValue": 0
+        "MinimumValue": 0.0,
+        "MaximumValue": 0.0
       },
       "Required": false,
       "Nullable": true,
@@ -264,7 +197,8 @@
         "AdvancedFilter": true,
         "List": true,
         "CreateOrUpdate": true
-      }
+      },
+      "ViewType": null
     },
     {
       "Name": "ImplementeeSignature",
@@ -273,8 +207,8 @@
       "MinLength": -1,
       "Range": {
         "IsRangeSet": false,
-        "MinimumValue": 0,
-        "MaximumValue": 0
+        "MinimumValue": 0.0,
+        "MaximumValue": 0.0
       },
       "Required": false,
       "Nullable": false,
@@ -283,21 +217,151 @@
         "AdvancedFilter": true,
         "List": true,
         "CreateOrUpdate": true
-      }
+      },
+      "ViewType": null
+    },
+    {
+      "Name": "MOCCode",
+      "Type": "string",
+      "MaxLength": -1,
+      "MinLength": -1,
+      "Range": {
+        "IsRangeSet": false,
+        "MinimumValue": 0.0,
+        "MaximumValue": 0.0
+      },
+      "Required": false,
+      "Nullable": false,
+      "Regex": "",
+      "UserInterface": {
+        "AdvancedFilter": true,
+        "List": true,
+        "CreateOrUpdate": true
+      },
+      "ViewType": null
+    },
+    {
+      "Name": "MitigationAction",
+      "Type": "string",
+      "MaxLength": -1,
+      "MinLength": -1,
+      "Range": {
+        "IsRangeSet": false,
+        "MinimumValue": 0.0,
+        "MaximumValue": 0.0
+      },
+      "Required": false,
+      "Nullable": false,
+      "Regex": "",
+      "UserInterface": {
+        "AdvancedFilter": true,
+        "List": true,
+        "CreateOrUpdate": true
+      },
+      "ViewType": null
+    },
+    {
+      "Name": "IsCustomer",
+      "Type": "bool",
+      "MaxLength": -1,
+      "MinLength": -1,
+      "Range": {
+        "IsRangeSet": false,
+        "MinimumValue": 0.0,
+        "MaximumValue": 0.0
+      },
+      "Required": false,
+      "Nullable": false,
+      "Regex": "",
+      "UserInterface": {
+        "AdvancedFilter": true,
+        "List": true,
+        "CreateOrUpdate": true
+      },
+      "ViewType": null
+    },
+    {
+      "Name": "CustomerEmails",
+      "Type": "string",
+      "MaxLength": -1,
+      "MinLength": -1,
+      "Range": {
+        "IsRangeSet": false,
+        "MinimumValue": 0.0,
+        "MaximumValue": 0.0
+      },
+      "Required": false,
+      "Nullable": false,
+      "Regex": "",
+      "UserInterface": {
+        "AdvancedFilter": true,
+        "List": true,
+        "CreateOrUpdate": true
+      },
+      "ViewType": null
+    },
+    {
+      "Name": "IsDocumentModified",
+      "Type": "bool",
+      "MaxLength": -1,
+      "MinLength": -1,
+      "Range": {
+        "IsRangeSet": false,
+        "MinimumValue": 0.0,
+        "MaximumValue": 0.0
+      },
+      "Required": false,
+      "Nullable": false,
+      "Regex": "",
+      "UserInterface": {
+        "AdvancedFilter": true,
+        "List": true,
+        "CreateOrUpdate": true
+      },
+      "ViewType": null
+    },
+    {
+      "Name": "IsPersonnelTrained",
+      "Type": "bool",
+      "MaxLength": -1,
+      "MinLength": -1,
+      "Range": {
+        "IsRangeSet": false,
+        "MinimumValue": 0.0,
+        "MaximumValue": 0.0
+      },
+      "Required": false,
+      "Nullable": false,
+      "Regex": "",
+      "UserInterface": {
+        "AdvancedFilter": true,
+        "List": true,
+        "CreateOrUpdate": true
+      },
+      "ViewType": null
+    },
+    {
+      "Name": "IsCustomerNotified",
+      "Type": "bool",
+      "MaxLength": -1,
+      "MinLength": -1,
+      "Range": {
+        "IsRangeSet": false,
+        "MinimumValue": 0.0,
+        "MaximumValue": 0.0
+      },
+      "Required": false,
+      "Nullable": false,
+      "Regex": "",
+      "UserInterface": {
+        "AdvancedFilter": true,
+        "List": true,
+        "CreateOrUpdate": true
+      },
+      "ViewType": null
     }
   ],
   "NavigationProperties": [
-    {
-      "Namespace": "Abp.Organizations",
-      "ForeignEntityName": "OrganizationUnit",
-      "IdType": "long",
-      "IsNullable": true,
-      "PropertyName": "OrganizationUnitId",
-      "DisplayPropertyName": "DisplayName",
-      "DuplicationNumber": 0,
-      "RelationType": "single",
-      "ViewType": "LookupTable"
-    },
     {
       "Namespace": "GRC.Authorization.Users",
       "ForeignEntityName": "User",
@@ -319,8 +383,31 @@
       "DuplicationNumber": 2,
       "RelationType": "single",
       "ViewType": "Dropdown"
+    },
+    {
+      "Namespace": "GRC.MOC",
+      "ForeignEntityName": "TypeOfChange",
+      "IdType": "int",
+      "IsNullable": true,
+      "PropertyName": "TypeOfChangeId",
+      "DisplayPropertyName": "Title",
+      "DuplicationNumber": 0,
+      "RelationType": "single",
+      "ViewType": "Dropdown"
+    },
+    {
+      "Namespace": "Abp.Organizations",
+      "ForeignEntityName": "OrganizationUnit",
+      "IdType": "long",
+      "IsNullable": true,
+      "PropertyName": "OrganizationUnitId",
+      "DisplayPropertyName": "DisplayName",
+      "DuplicationNumber": 0,
+      "RelationType": "single",
+      "ViewType": "Dropdown"
     }
   ],
+  "NavigationPropertyOneToManyTables": [],
   "EnumDefinitions": [],
   "DbContext": null
 }
