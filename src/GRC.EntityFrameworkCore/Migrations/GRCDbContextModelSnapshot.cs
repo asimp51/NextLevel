@@ -9448,11 +9448,23 @@ namespace GRC.Migrations
                         .HasColumnType("int")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
+                    b.Property<DateTime?>("AprrovalDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<long?>("AssignedToId")
                         .HasColumnType("bigint");
 
+                    b.Property<byte[]>("Bytes")
+                        .HasColumnType("varbinary(max)");
+
                     b.Property<int?>("ChangeSource")
                         .HasColumnType("int");
+
+                    b.Property<string>("CommunicatedTo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ContentType")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("datetime2");
@@ -9470,6 +9482,12 @@ namespace GRC.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FileExtension")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FileName")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime?>("ImplementationDate")
@@ -9535,6 +9553,9 @@ namespace GRC.Migrations
                     b.Property<int?>("TypeOfChangeId")
                         .HasColumnType("int");
 
+                    b.Property<long?>("VerifiedById")
+                        .HasColumnType("bigint");
+
                     b.HasKey("Id");
 
                     b.HasIndex("AssignedToId");
@@ -9546,6 +9567,8 @@ namespace GRC.Migrations
                     b.HasIndex("TenantId");
 
                     b.HasIndex("TypeOfChangeId");
+
+                    b.HasIndex("VerifiedById");
 
                     b.ToTable("ManagementOfChanges");
                 });
@@ -13759,7 +13782,7 @@ namespace GRC.Migrations
                     b.Property<string>("DocumentNo")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("DocumentTemplateType")
+                    b.Property<int?>("DocumentTemplateType")
                         .HasColumnType("int");
 
                     b.Property<int?>("DocumentTypeId")
@@ -15137,12 +15160,16 @@ namespace GRC.Migrations
                     b.HasOne("GRC.MOC.TypeOfChange", "TypeOfChangeFk")
                         .WithMany()
                         .HasForeignKey("TypeOfChangeId");
+
+                    b.HasOne("GRC.Authorization.Users.User", "VerifiedByFk")
+                        .WithMany()
+                        .HasForeignKey("VerifiedById");
                 });
 
             modelBuilder.Entity("GRC.MOC.RiskIdentification", b =>
                 {
                     b.HasOne("GRC.MOC.ManagementOfChange", "ManagementOfChangeFk")
-                        .WithMany()
+                        .WithMany("RiskIdentification")
                         .HasForeignKey("ManagementOfChangeId");
 
                     b.HasOne("GRC.MOC.RiskCategory", "RiskCategoryFk")

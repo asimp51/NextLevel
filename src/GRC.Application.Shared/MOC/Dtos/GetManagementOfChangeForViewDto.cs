@@ -1,9 +1,20 @@
-﻿namespace GRC.MOC.Dtos
+﻿using GRC.WorkManagement.Dtos;
+using System;
+
+namespace GRC.MOC.Dtos
 {
     public class GetManagementOfChangeForViewDto
     {
         public ManagementOfChangeDto ManagementOfChange { get; set; }
 
+        public ProjectFileDto ProjectFile { get; set; }
+        public int ProjectFileId { get; set; }
+
+        public DateTime CreationTime { get; set; }
+        //
+        // Summary:
+        //     Creator user's id for this entity.
+        public long? CreatorUserId { get; set; }
         public string UserName { get; set; }
 
         public string UserName2 { get; set; }

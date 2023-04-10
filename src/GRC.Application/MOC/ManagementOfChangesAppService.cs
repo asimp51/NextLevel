@@ -19,6 +19,15 @@ using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Abp.UI;
 using GRC.Storage;
+using GRC.RiskManagement.Dtos;
+using GRC.RiskManagement;
+using GRC.OrganizationContext.Dtos;
+using GRC.WorkManagement.Dtos;
+using GRC.StoreProcedure;
+using GRC.WorkManagement;
+using Microsoft.Data.SqlClient;
+using GRC.DocumentControl.Dtos;
+using GRC.MRM;
 
 namespace GRC.MOC
 {
@@ -30,15 +39,26 @@ namespace GRC.MOC
         private readonly IRepository<User, long> _lookup_userRepository;
         private readonly IRepository<TypeOfChange, int> _lookup_typeOfChangeRepository;
         private readonly IRepository<OrganizationUnit, long> _lookup_organizationUnitRepository;
+        private readonly IRepository<RiskCategory> _riskCategoryRepository;
+        private readonly IRepository<RiskIdentification> _riskIdentificationRepository;
+        private readonly IStoreProcedureRepository _storeProcedureRepository;
+        private readonly IRepository<ProjectFileWorkflow> _projectFileWorkflowRepository;
+        private readonly IRepository<ProjectFile> _projectFileRepository;
+        private readonly IRepository<Todolist> _todolistRepository;
 
-        public ManagementOfChangesAppService(IRepository<ManagementOfChange> managementOfChangeRepository, IManagementOfChangesExcelExporter managementOfChangesExcelExporter, IRepository<User, long> lookup_userRepository, IRepository<TypeOfChange, int> lookup_typeOfChangeRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository)
+        public ManagementOfChangesAppService(IRepository<Todolist> todolistRepository,IRepository<ProjectFile> projectFileRepository,IRepository<ProjectFileWorkflow> projectFileWorkflowRepository, IStoreProcedureRepository storeProcedureRepository, IRepository<RiskIdentification> riskIdentificationRepository,IRepository<RiskCategory> riskCategoryRepository,IRepository<ManagementOfChange> managementOfChangeRepository, IManagementOfChangesExcelExporter managementOfChangesExcelExporter, IRepository<User, long> lookup_userRepository, IRepository<TypeOfChange, int> lookup_typeOfChangeRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository)
         {
             _managementOfChangeRepository = managementOfChangeRepository;
             _managementOfChangesExcelExporter = managementOfChangesExcelExporter;
             _lookup_userRepository = lookup_userRepository;
             _lookup_typeOfChangeRepository = lookup_typeOfChangeRepository;
+            _riskCategoryRepository = riskCategoryRepository;
             _lookup_organizationUnitRepository = lookup_organizationUnitRepository;
-
+            _riskIdentificationRepository = riskIdentificationRepository;
+            _storeProcedureRepository = storeProcedureRepository;
+            _projectFileWorkflowRepository = projectFileWorkflowRepository;
+            _projectFileRepository = projectFileRepository;
+            _todolistRepository = todolistRepository;
         }
 
         public async Task<PagedResultDto<GetManagementOfChangeForViewDto>> GetAll(GetAllManagementOfChangesInput input)
@@ -168,6 +188,25 @@ namespace GRC.MOC
             );
 
         }
+        public async Task<List<dynamic>> UserListWithDepartment()
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
+            return await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters);
+
+
+        }
+
+        public async Task<List<ProjectFileWorkflowDto>> GetSelectedUser(int? id)
+        {
+            return ObjectMapper.Map<List<ProjectFileWorkflowDto>>((from p in _projectFileRepository.GetAll()
+                                                                   join pa in _projectFileWorkflowRepository.GetAll() on p.Id equals pa.ProjectFileId
+                                                                   where p.RecordId == id && p.ModuleId == (int?)GRC.Status.ModuleStatusNames.ChatModuleName.MOC
+                                                                   select pa).ToList());
+
+
+        }
 
         public async Task<GetManagementOfChangeForViewDto> GetManagementOfChangeForView(int id)
         {
@@ -236,20 +275,46 @@ namespace GRC.MOC
             return output;
         }
 
-        public async Task CreateOrEdit(CreateOrEditManagementOfChangeDto input)
+        public async Task<List<RiskIdentificationDto>> GetAllRiskIdentification(int id)
+        {
+            return  ObjectMapper.Map<List<RiskIdentificationDto>>(from o in await _riskIdentificationRepository.GetAllListAsync()
+                                                            where o.ManagementOfChangeId == id
+                                                            select o).ToList();
+        }
+
+        public async Task<int> CreateOrEdit(CreateOrEditManagementOfChangeDto input)
         {
             if (input.Id == null)
             {
-                await Create(input);
+              return  await Create(input);
             }
             else
             {
-                await Update(input);
+             return   await Update(input);
             }
         }
 
+        public async Task<List<DocumentManagementUserLookupTableDto>> GetSelectedUserForDM(int Id)
+        {
+            return (from u in await _lookup_userRepository.GetAllListAsync()
+
+                    join oc in await _todolistRepository.GetAllListAsync() on u.Id equals oc.AssignedTo into ps2
+                    from sub in ps2.DefaultIfEmpty()
+                    where u.Id == (sub == null ? 0 : sub.AssignedTo) && sub.MasterRecordId == Id && sub.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.MOC
+
+                    select new DocumentManagementUserLookupTableDto
+                    {
+                        Id = u.Id,
+                        DisplayName = u.FullName,
+                        Status = sub.Status,
+                        Date = sub.CreationTime
+                    }).ToList();
+        }
+
+
+
         [AbpAuthorize(AppPermissions.Pages_ManagementOfChanges_Create)]
-        protected virtual async Task Create(CreateOrEditManagementOfChangeDto input)
+        protected virtual async Task<int> Create(CreateOrEditManagementOfChangeDto input)
         {
             var managementOfChange = ObjectMapper.Map<ManagementOfChange>(input);
 
@@ -258,16 +323,16 @@ namespace GRC.MOC
                 managementOfChange.TenantId = (int?)AbpSession.TenantId;
             }
 
-            await _managementOfChangeRepository.InsertAsync(managementOfChange);
-
+         var Id=   await _managementOfChangeRepository.InsertAndGetIdAsync(managementOfChange);
+            return Id;
         }
 
         [AbpAuthorize(AppPermissions.Pages_ManagementOfChanges_Edit)]
-        protected virtual async Task Update(CreateOrEditManagementOfChangeDto input)
+        protected virtual async Task<int> Update(CreateOrEditManagementOfChangeDto input)
         {
             var managementOfChange = await _managementOfChangeRepository.FirstOrDefaultAsync((int)input.Id);
             ObjectMapper.Map(input, managementOfChange);
-
+            return (int)input.Id;
         }
 
         [AbpAuthorize(AppPermissions.Pages_ManagementOfChanges_Delete)]
@@ -367,7 +432,7 @@ namespace GRC.MOC
                 .Select(user => new ManagementOfChangeUserLookupTableDto
                 {
                     Id = user.Id,
-                    DisplayName = user == null || user.Name == null ? "" : user.Name.ToString()
+                    DisplayName = user == null || user.FullName == null ? "" : user.FullName.ToString()
                 }).ToListAsync();
         }
 
@@ -379,6 +444,16 @@ namespace GRC.MOC
                 {
                     Id = typeOfChange.Id,
                     DisplayName = typeOfChange == null || typeOfChange.Title == null ? "" : typeOfChange.Title.ToString()
+                }).ToListAsync();
+        }
+
+        public async Task<List<ManagementOfChangeTypeOfChangeLookupTableDto>> GetAllRiskCategoryForTableDropdown()
+        {
+            return await _riskCategoryRepository.GetAll()
+                .Select(riskCategory => new ManagementOfChangeTypeOfChangeLookupTableDto
+                {
+                    Id = riskCategory.Id,
+                    DisplayName = riskCategory == null || riskCategory.Title == null ? "" : riskCategory.Title.ToString()
                 }).ToListAsync();
         }
 

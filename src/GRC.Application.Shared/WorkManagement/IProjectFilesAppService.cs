@@ -5,7 +5,7 @@ using Abp.Application.Services.Dto;
 using GRC.WorkManagement.Dtos;
 using GRC.Dto;
 using System.Collections.Generic;
-
+using GRC.MOC.Dtos;
 
 namespace GRC.WorkManagement
 {
@@ -14,7 +14,9 @@ namespace GRC.WorkManagement
         Task<PagedResultDto<GetProjectFileForViewDto>> GetAll(GetAllProjectFilesInput input);
 		Task<PagedResultDto<GetProjectFileForViewDto>> MyApproval(GetAllProjectFilesInput input);
 		Task<PagedResultDto<GetProjectFileForViewDto>> MyApprovalHistory(GetAllProjectFilesInput input);
-		Task<GetProjectFileForViewDto> CurrentFile(int id);
+		Task<PagedResultDto<GetManagementOfChangeForViewDto>> MyMOCApproval(GetAllManagementOfChangesInput input);
+
+        Task<GetProjectFileForViewDto> CurrentFile(int id);
 
         Task<GetProjectFileForViewDto> GetProjectFileForView(int id);
 		Task<List<ProjectFileWorkflowDto>> GetSelectedUser(int? id);
@@ -24,7 +26,9 @@ namespace GRC.WorkManagement
 		
 		int GetProjectFileWorkflowId(int Id);
 
-		Task Create(CreateProjectFileDto input);
+        Task CreateOrEdit(CreateOrEditProjectFileDto input);
+
+        Task Create(CreateProjectFileDto input);
 		Task<int> Update(EditProjectFileDto input);
 		Task<object> RetentoinUpdate(RetentionProjectFileDto input);
 

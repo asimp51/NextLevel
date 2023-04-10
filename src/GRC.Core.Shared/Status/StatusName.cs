@@ -66,14 +66,15 @@ namespace GRC.Status
         Objective = 2,
         KeyResult = 3,
         Project = 4,
-        Document = 6,
         Checklist = 5,
+        Document = 6,
         Incident = 7,
         InternalAuditPlan = 8,
         Risk=9,
         ParentRisk = 11,
         Task = 10,
-            CorrectiveAction = 12,
+        CorrectiveAction = 12,
+        MOC = 13,
 
 
 

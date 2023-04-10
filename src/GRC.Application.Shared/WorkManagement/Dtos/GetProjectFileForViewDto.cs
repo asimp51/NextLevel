@@ -1,4 +1,5 @@
 ﻿using GRC.DocumentControl.Dtos;
+using GRC.MOC.Dtos;
 using System;
 using System.Collections.Generic;
 using System.Web.Mvc;
@@ -9,7 +10,10 @@ namespace GRC.WorkManagement.Dtos
     {
 		public ProjectFileDto ProjectFile { get; set; }
 
-		public string ProjectName { get; set;}
+        
+        public string ProjectName { get; set;}
+        public string MOCCode { get; set; }
+
         public string FullName { get; set; }
 
         public string ApprovalStatusName { get; set; }

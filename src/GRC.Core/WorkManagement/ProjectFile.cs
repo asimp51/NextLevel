@@ -39,7 +39,7 @@ namespace GRC.WorkManagement
 
 		[ForeignKey("DocumentCategoryId")]
 		public DocumentCategory DocumentCategoryFk { get; set; }
-		public virtual int DocumentTemplateType { get; set; }
+		public virtual int? DocumentTemplateType { get; set; }
 
 		public virtual long? OrganizationUnitId { get; set; }
 

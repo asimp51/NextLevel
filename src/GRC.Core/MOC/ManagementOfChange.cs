@@ -7,6 +7,8 @@ using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Abp.Domain.Entities.Auditing;
 using Abp.Domain.Entities;
+using GRC.MOC.Dtos;
+using System.Collections.Generic;
 
 namespace GRC.MOC
 {
@@ -32,6 +34,7 @@ namespace GRC.MOC
         public virtual string Signature { get; set; }
 
         public virtual DateTime? ImplementationDate { get; set; }
+        public virtual DateTime? AprrovalDate { get; set; }
 
         public virtual string ImplementeeSignature { get; set; }
 
@@ -59,6 +62,11 @@ namespace GRC.MOC
         [ForeignKey("ImplementedById")]
         public User ImplementedByFk { get; set; }
 
+        public virtual long? VerifiedById { get; set; }
+
+        [ForeignKey("VerifiedById")]
+        public User VerifiedByFk { get; set; }
+
         public virtual int? TypeOfChangeId { get; set; }
 
         [ForeignKey("TypeOfChangeId")]
@@ -68,6 +76,18 @@ namespace GRC.MOC
 
         [ForeignKey("OrganizationUnitId")]
         public OrganizationUnit OrganizationUnitFk { get; set; }
+
+        public virtual byte[] Bytes { get; set; }
+
+        public virtual string ContentType { get; set; }
+
+        public virtual string CommunicatedTo { get; set; }
+
+        public virtual string FileExtension { get; set; }
+
+        public virtual string FileName { get; set; }
+        public virtual List<RiskIdentification> RiskIdentification { get; set; }
+
 
     }
 }

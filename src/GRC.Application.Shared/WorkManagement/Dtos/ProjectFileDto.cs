@@ -9,8 +9,10 @@ namespace GRC.WorkManagement.Dtos
     public class ProjectFileDto : AuditedEntityDto
     {
 			public  byte[] Bytes { get; set; }
+        //     Creation date of this entity.
+        
 
-		public  string ContentType { get; set; }
+        public string ContentType { get; set; }
 
 		public  string FileExtension { get; set; }
 

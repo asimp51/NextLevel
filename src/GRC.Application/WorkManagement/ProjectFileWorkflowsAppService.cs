@@ -27,6 +27,10 @@ using Abp.RealTime;
 using GRC.Chat;
 using PayPalCheckoutSdk.Orders;
 using Abp;
+using GRC.MOC;
+using GRC.MRM.Dtos;
+using Ical.Net.CalendarComponents;
+using GRC.MRM;
 
 namespace GRC.WorkManagement
 {
@@ -42,7 +46,10 @@ namespace GRC.WorkManagement
 		private readonly UserManager _userManager;
         private readonly IChatCommunicator _chatCommunicator;
         private readonly IOnlineClientManager<ChatChannel> _onlineClientManager;
-        public ProjectFileWorkflowsAppService(IOnlineClientManager<ChatChannel> onlineClientManager,IChatCommunicator chatCommunicator,UserManager userManager, IAppNotifier appNotifier, IUserEmailer userEmailer, IEmailSender emailSender, IRepository<ProjectFileWorkflow> projectFileWorkflowRepository, IProjectFileWorkflowsExcelExporter projectFileWorkflowsExcelExporter , IRepository<User, long> lookup_userRepository, IRepository<ProjectFile, int> lookup_projectFileRepository) 
+        private readonly IRepository<ManagementOfChange> _managementOfChangeRepository;
+        private readonly ITodolistsAppService _todolistsAppService;
+
+        public ProjectFileWorkflowsAppService(ITodolistsAppService todolistsAppService,IRepository<ManagementOfChange> managementOfChangeRepository,IOnlineClientManager<ChatChannel> onlineClientManager,IChatCommunicator chatCommunicator,UserManager userManager, IAppNotifier appNotifier, IUserEmailer userEmailer, IEmailSender emailSender, IRepository<ProjectFileWorkflow> projectFileWorkflowRepository, IProjectFileWorkflowsExcelExporter projectFileWorkflowsExcelExporter , IRepository<User, long> lookup_userRepository, IRepository<ProjectFile, int> lookup_projectFileRepository) 
 		  {
 			_projectFileWorkflowRepository = projectFileWorkflowRepository;
 			_projectFileWorkflowsExcelExporter = projectFileWorkflowsExcelExporter;
@@ -54,7 +61,8 @@ namespace GRC.WorkManagement
 			_userManager = userManager;
 			_chatCommunicator = chatCommunicator;
 			_onlineClientManager = onlineClientManager;
-
+			_managementOfChangeRepository = managementOfChangeRepository;
+			_todolistsAppService = todolistsAppService;
         }
 
 		 public async Task<PagedResultDto<GetProjectFileWorkflowForViewDto>> GetAll(GetAllProjectFileWorkflowsInput input)
@@ -185,7 +193,14 @@ namespace GRC.WorkManagement
 			{
 				projectFile.ResolutionStatus = 3;
 				await _lookup_projectFileRepository.UpdateAsync(projectFile);
-				var projectFileWorkflow = await _projectFileWorkflowRepository.FirstOrDefaultAsync((int)input.Id);
+				if(projectFile.ProjectId==null)
+				{
+					var moc = await _managementOfChangeRepository.FirstOrDefaultAsync((int)projectFile.RecordId);
+					moc.IsApproved = 3;
+                    await _managementOfChangeRepository.UpdateAsync(moc);
+
+                }
+                var projectFileWorkflow = await _projectFileWorkflowRepository.FirstOrDefaultAsync((int)input.Id);
 				ObjectMapper.Map(input, projectFileWorkflow);
                 await CurrentUnitOfWork.SaveChangesAsync();
 
@@ -255,6 +270,22 @@ new ApprovalDetails { Message = projectFile.FileName + " need your approval", Us
                         projectFile.ProjectId = projectFile.MoveAfterId;
 
                     }
+                    if (projectFile.ProjectId == null)
+                    {
+                        var moc = await _managementOfChangeRepository.FirstOrDefaultAsync((int)projectFile.RecordId);
+                        moc.IsApproved = 2;
+                        await _managementOfChangeRepository.UpdateAsync(moc);
+                        CreateOrEditTodolistDto task = new CreateOrEditTodolistDto
+                        {
+							Title = L("MOCneedtoimplement"),
+							MasterRecordId = moc.Id,
+							ModuleId = (int)GRC.Status.ModuleStatusNames.ChatModuleName.MOC,
+							Description = moc.Description,
+							Status = 1,
+							AssignedTo = moc.ImplementedById
+						};
+						await _todolistsAppService.CreateOrEdit(task);
+                    }
                     await _lookup_projectFileRepository.UpdateAsync(projectFile);
                     await CurrentUnitOfWork.SaveChangesAsync();
                 }
@@ -273,7 +304,14 @@ new ApprovalDetails { Message = projectFile.FileName + " need your approval", Us
 						projectFile.ProjectId = projectFile.MoveAfterId;
 
 					}
-					await _lookup_projectFileRepository.UpdateAsync(projectFile);
+                    if (projectFile.ProjectId == null)
+                    {
+                        var moc = await _managementOfChangeRepository.FirstOrDefaultAsync((int)projectFile.RecordId);
+                        moc.IsApproved = 2;
+                        await _managementOfChangeRepository.UpdateAsync(moc);
+
+                    }
+                    await _lookup_projectFileRepository.UpdateAsync(projectFile);
 					await CurrentUnitOfWork.SaveChangesAsync();
 				}
 			}

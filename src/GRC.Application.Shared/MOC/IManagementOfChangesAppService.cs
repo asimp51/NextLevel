@@ -5,9 +5,7 @@ using Abp.Application.Services.Dto;
 using GRC.MOC.Dtos;
 using GRC.Dto;
 using System.Collections.Generic;
-using System.Collections.Generic;
-using System.Collections.Generic;
-using System.Collections.Generic;
+using GRC.WorkManagement.Dtos;
 
 namespace GRC.MOC
 {
@@ -15,19 +13,23 @@ namespace GRC.MOC
     {
         Task<PagedResultDto<GetManagementOfChangeForViewDto>> GetAll(GetAllManagementOfChangesInput input);
 
+        Task<List<dynamic>> UserListWithDepartment();
+        Task<List<ProjectFileWorkflowDto>> GetSelectedUser(int? id);
+
         Task<GetManagementOfChangeForViewDto> GetManagementOfChangeForView(int id);
 
         Task<GetManagementOfChangeForEditOutput> GetManagementOfChangeForEdit(EntityDto input);
 
-        Task CreateOrEdit(CreateOrEditManagementOfChangeDto input);
+        Task<int> CreateOrEdit(CreateOrEditManagementOfChangeDto input);
 
         Task Delete(EntityDto input);
 
         Task<FileDto> GetManagementOfChangesToExcel(GetAllManagementOfChangesForExcelInput input);
 
         Task<List<ManagementOfChangeUserLookupTableDto>> GetAllUserForTableDropdown();
-
+        Task<List<RiskIdentificationDto>> GetAllRiskIdentification(int id);
         Task<List<ManagementOfChangeTypeOfChangeLookupTableDto>> GetAllTypeOfChangeForTableDropdown();
+        Task<List<ManagementOfChangeTypeOfChangeLookupTableDto>> GetAllRiskCategoryForTableDropdown();
 
         Task<List<ManagementOfChangeOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown();
 

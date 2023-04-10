@@ -3,7 +3,7 @@ using Abp.Application.Services.Dto;
 
 namespace GRC.MOC.Dtos
 {
-    public class ManagementOfChangeDto : EntityDto
+    public class ManagementOfChangeDto : AuditedEntityDto
     {
         public int? ChangeSource { get; set; }
 
@@ -46,6 +46,17 @@ namespace GRC.MOC.Dtos
         public int? TypeOfChangeId { get; set; }
 
         public long? OrganizationUnitId { get; set; }
+
+        public string TypeOfChangeTitle { get; set; }
+        public virtual byte[] Bytes { get; set; }
+
+        public virtual string ContentType { get; set; }
+
+        public virtual string CommunicatedTo { get; set; }
+
+        public virtual string FileExtension { get; set; }
+
+        public virtual string FileName { get; set; }
 
     }
 }

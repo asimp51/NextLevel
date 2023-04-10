@@ -1,10 +1,12 @@
 ﻿using System;
 using Abp.Application.Services.Dto;
 using System.ComponentModel.DataAnnotations;
+using GRC.RiskManagement.Dtos;
+using System.Collections.Generic;
 
 namespace GRC.MOC.Dtos
 {
-    public class CreateOrEditManagementOfChangeDto : EntityDto<int?>
+    public class CreateOrEditManagementOfChangeDto : AuditedEntityDto<int?>
     {
 
         public int? ChangeSource { get; set; }
@@ -28,6 +30,9 @@ namespace GRC.MOC.Dtos
         public string ImplementeeSignature { get; set; }
 
         public string MOCCode { get; set; }
+        public virtual int? FlowType { get; set; }
+
+        public String Resolution { get; set; }
 
         public string MitigationAction { get; set; }
 
@@ -48,6 +53,19 @@ namespace GRC.MOC.Dtos
         public int? TypeOfChangeId { get; set; }
 
         public long? OrganizationUnitId { get; set; }
+
+        public List<RiskIdentificationDto> RiskIdentification { get; set; }
+        public long[] Approvers { get; set; }
+        public virtual byte[] Bytes { get; set; }
+
+        public virtual string ContentType { get; set; }
+
+        public virtual string CommunicatedTo { get; set; }
+
+        public virtual string FileExtension { get; set; }
+
+        public virtual string FileName { get; set; }
+
 
     }
 }

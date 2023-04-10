@@ -3,7 +3,7 @@
   <texts>    <text name="ManagementOfChangeDescription">Management of change description</text>
     <text name="PickManagementOfChange">Pick management of change</text>
     <text name="SelectAManagementOfChange">Select a management of change</text>
-    <text name="MOCCode">MOC Id</text>
+    <text name="MOCCode">MOC ID</text>
     <text name="MitigationAction">Mitigation action</text>
     <text name="IsCustomer">Is customer</text>
     <text name="NotIsCustomer">Not is customer</text>
@@ -18,8 +18,12 @@
     <text name="PickTypeOfChange">Pick type of change</text>
     <text name="SelectATypeOfChange">Select a type of change</text>
     <text name="PotentialRiskIdentification">Potential Risk identification</text>
+    <text name="AddPotentialRiskIdentification"> Add Potential Risk identification</text>
+
     <text name="GRC.MOC.RiskIdentification">RiskIdentification</text>
     <text name="Remarks">Remarks</text>
+    <text name="ProposedMitigationAction">Proposed Mitigation Action</text>
+
     <text name="RiskIdentificationsHeaderInfo">Risk identifications header info</text>
     <text name="CreateNewRiskIdentification">Create new risk identification</text>
     <text name="EditRiskIdentification">Edit risk identification</text>
@@ -28,7 +32,7 @@
     <text name="RiskCategoryTitle">Risk category title</text>
     <text name="PickRiskCategory">Pick risk category</text>
     <text name="SelectARiskCategory">Select a risk category</text>
-    <text name="GRC.MOC.RiskCategory">RiskCategory</text>
+    <text name="RiskCategory">RiskCategory</text>
     <text name="RiskCategoriesHeaderInfo">Risk categories header info</text>
     <text name="CreateNewRiskCategory">Create new risk category</text>
     <text name="EditRiskCategory">Edit risk category</text>
@@ -192,8 +196,10 @@
     <text name="IsDefault">Default</text>
     <text name="CancelWorkflow">Cancel Workflow</text>
 
+    <text name="AssignedForImlementation">Assigned for imlementation (after approval)</text>   
     <text name="Sendforcommunication">Send for communication</text>
-    <text name="Sendforimplementation">Send for implementation</text>
+
+    <text name="AdditionalNote">Additional note</text>
 
     <text name="RiskMatrixesHeaderInfo">Risk matrixes header info</text>
     <text name="CreateNewRiskMatrix">Create new risk matrix</text>
@@ -1178,6 +1184,8 @@
     <text name="TotalHazards">Total Risks</text>
     <text name="ObjectiveCorrelation">Objective Correlation</text>
     <text name="Controls">Controls</text>
+    <text name="NoSignificantRisk">No Significant / Negative Risk</text>
+    <text name="SignificantRisk">Potencial change have a Significant Risk / Negative Impact on</text>
 
     <text name="OpenTask">Open Task(s)</text>
 
@@ -3602,6 +3610,8 @@
     <text name="CustomCSS">Custom CSS</text>
     <text name="Upload">Upload</text>
     <text name="Filesthatneedmyapproval">Files that need my approval</text>
+    <text name="MOCsthatneedmyapproval">MOCs that need my approval</text>
+
     <text name="Myapprovalhistory">My approval history</text>
 
     <text name="MyApprovals">My Approvals</text>

@@ -20,7 +20,19 @@
             modalClass: 'OrganizationUnitLookupTableModal'
         });
 		
-		
+        function formatState(state) {
+            if (!state.id) {
+                return state.text;
+            }
+            var profileId = (state.element.title == "" ? null : state.element.title)
+            var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + state.id + "&profilePictureId=" + profileId;
+
+            var $state = $(
+                '<span><img src="' + profilePicture + '" class="profile-image-sm rounded-circle" /> ' + state.text + '</span>'
+            );
+            return $state;
+
+        }
 
         this.init = function (modalManager) {
             _modalManager = modalManager;
@@ -30,12 +42,277 @@
                 locale: abp.localization.currentLanguage.name,
                 format: 'L'
             });
+            var modalId = _modalManager.getModalId();
 
             _$managementOfChangeInformationForm = _modalManager.getModal().find('form[name=ManagementOfChangeInformationsForm]');
             _$managementOfChangeInformationForm.validate();
+            $("#communicatedTo").select2({
+                placeholder: "select users",
+                dropdownParent: $('#' + modalId),
+                templateResult: formatState,
+                templateSelection: formatState
+            });
+            $("#implementedById").select2({
+                dropdownParent: $('#' + modalId),
+                templateResult: formatState,
+                templateSelection: formatState
+            });
+            
+            $(document).on('change', 'input:radio[name="isRisk"]', function (e) {
+                debugger;
+                
+                if (this.value == 1) {
+                    $("#kt_repeater_3").hide()
+                }
+                else {
+                    $("#kt_repeater_3").show()
+
+                }
+
+
+            });
+
+            modal.find('#kt_repeater_1').repeater({
+                initEmpty: false,
+
+                defaultValues: {
+                    'text-input': 'foo'
+                },
+
+                show: function () {
+                    $(this).slideDown();
+                    //   var repeaterItems = $("div[data-repeater-item] > div.col-md-11");
+
+                    debugger;
+                    $(this).find('.select2').removeClass('select2-hidden-accessible');
+                    $(this).find('.select2-container').remove();
+                    var name = $(this).find('select')[0].name;
+                    $("select[name='" + name + "']").select2({
+                        placeholder: "select user",
+                        allowClear: true,
+                        dropdownParent: $('#' + modalId),
+                        templateResult: formatState,
+                        templateSelection: formatState
+                    });
+
+
+                },
+
+                hide: function (deleteElement) {
+                    var params = [this];
+                    debugger
+                    var id = "";
+                    if ($(this).find("input").length != 0) {
+                        id = $(this).find("input").val();
+                    }
+                    if (id != "") {
+                        abp.message.confirm(
+                            '',
+                            app.localize('AreYouSure'),
+                            function (isConfirmed) {
+                                if (isConfirmed) {
+                                    //_meetingAgendasService.delete({
+                                    //    id: id
+                                    //}).done(function () {
+                                    //    $(this).slideUp(deleteElement);
+                                    //    abp.event.trigger('app.createOrEditMeetingAgendaModalSaved');
+
+                                    //    abp.notify.success(app.localize('SuccessfullyDeleted'));
+
+                                    //});
+                                }
+                            }
+                        );
+                    }
+                    else {
+                        $(this).slideUp(deleteElement);
+
+                    }
+                },
+                ready: function (setIndexes) {
+                    modal.find('.aprrover').select2({
+                        placeholder: "select user",
+                        allowClear: true,
+                        dropdownParent: $('#' + modalId),
+                        templateResult: formatState,
+                        templateSelection: formatState
+                    });
+                }
+            });
+
+
+            $('#kt_repeater_3').repeater({
+                initEmpty: false,
+
+                defaultValues: {
+                    'text-input': 'foo'
+                },
+
+                show: function () {
+                    $(this).find("div[id='ion'").hide();
+                    debugger;
+                    var repeaterItems = $('span[id="incrementH"]').length;
+                    var el = $(this).prev().find(".S").children().children("input").attr("id");
+                    el = Math.random();//parseInt(el);
+                    $(this).find(".input-group-append").children().attr("id", "");
+
+                    $(this).find(".custom-checkbox").find("input[class='custom-control-input'").attr('id', "checkmeout" + el);
+                    $(this).find(".custom-checkbox").find("label[class='custom-control-label'").attr('for', "checkmeout" + el);
+                    $(this).find(".custom-checkbox").find("input[class='custom-control-input'").prop('disabled', false);
+
+                    $(this).find("input*[id*='customRadio4']").attr('id', "customRadio4" + (el + repeaterItems));
+                    $(this).find("label*[for*='customRadio4']").attr('for', "customRadio4" + (el + repeaterItems));
+                    $(this).find("input*[id*='customRadio5']").attr('id', "customRadio5" + (el + repeaterItems));
+                    $(this).find("label*[for*='customRadio5']").attr('for', "customRadio5" + (el + repeaterItems));
+                    $(this).find("input*[id*='customRadio6']").attr('id', "customRadio6" + (el + repeaterItems));
+                    $(this).find("label*[for*='customRadio6']").attr('for', "customRadio6" + (el + repeaterItems));
+                    ////}
+                    //debugger;
+                    //if ($(this).find("a").length != 0) {
+                    //    var id = $(this).find("a")[0].id;
+                    //    $(this).find("a[id='" + id + "'").attr('id', "");
+                    //    $(this).find("div[class='input-group-append'").attr('id', "");
+
+                    //    $(this).find("div")[6].innerHTML = "";
+
+                    //}
+                    $(this).find(".input-group-append").attr("id", "");
+
+
+                    $(this).slideDown();
+
+                    //var ctlrscore = 0;
+                    //var Totalctlrscore = 0;
+                    //var dataId = @itm.Id;
+                    //// var id = $("#" + dataId+":checked ")[0].id.substring(12);
+                    //debugger;
+                    //var rVal = ($("input[type=radio][data-id=" + dataId + "]").length / 3)
+                    //for (i = 0; i < rVal; i++) {
+
+                    //    if ($(":checked[data-id=" + dataId + "]")[i] != undefined) {
+                    //        if ($(":checked[data-id=" + dataId + "]")[i].value == 1) {
+                    //            ctlrscore += 100
+                    //        }
+                    //        else if ($(":checked[data-id=" + dataId + "]")[i].value == 2) {
+                    //            ctlrscore += 66
+                    //        }
+                    //        else if ($(":checked[data-id=" + dataId + "]")[i].value == 3) {
+                    //            ctlrscore += 33
+                    //        }
+                    //    }
+                    //}
+                    //if (ctlrscore != 0) {
+                    //    Totalctlrscore = parseInt((ctlrscore / rVal));
+                    //}
+                    //else {
+                    //    Totalctlrscore = 0;
+
+                    //}
+                    //$("#CT" + dataId).text(Totalctlrscore + "%");
+                },
+
+                hide: function (deleteElement) {
+                    debugger
+                    //var params = @itm.Id;
+                    var id = $(this).find(".input-group-append").children()[0].id;
+                    if (id != "") {
+                        abp.message.confirm(
+                            '',
+                            app.localize('AreYouSure'),
+                            function (isConfirmed) {
+                                if (isConfirmed) {
+                                    abp.ui.setBusy();
+
+                                    _riskMitigationsService.delete({
+                                        id: id
+                                    }).done(function () {
+                                        abp.ui.clearBusy();
+                                        $(this).slideUp(deleteElement);
+                                        abp.notify.success(app.localize('SuccessfullyDeleted'));
+                                        var repeaterItems = $(".repeat").find('span[id="incrementH"]').length;
+
+                                        for (let i = 0; i < repeaterItems; i++) {
+                                            if ((parseInt(this.innerText) - 1) == i) {
+                                                //   $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
+
+                                            }
+                                            else if ((parseInt(this.innerText) - 1) < i) {
+                                                $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
+                                                $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i);
+
+                                            }
+                                            else {
+                                                $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
+                                                $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i + 1);
+
+                                            }
+                                            // $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+                                        }
+                                    });
+                                }
+                            }
+                        );
+                    }
+                    else {
+                        $(this).slideUp(deleteElement);
+                        var repeaterItems = $(".repeat").find('span[id="incrementH"]').length;
+
+                        for (let i = 0; i < repeaterItems; i++) {
+                            if ((parseInt(this.innerText) - 1) == i) {
+                                //   $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
+
+                            }
+                            else if ((parseInt(this.innerText) - 1) < i) {
+                                $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
+                                $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i);
+
+                            }
+                            else {
+                                $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
+                                $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i + 1);
+
+                            }
+                        }
+                    }
+
+                    deleteElement();
+
+                    //var ctlrscore = 0;
+                    //var Totalctlrscore = 0;
+                    //var dataId = params
+                    //// var id = $("#" + dataId+":checked ")[0].id.substring(12);
+                    //debugger;
+                    //var rVal = ($("input[type=radio][data-id=" + dataId + "]").length / 3)
+                    //for (i = 0; i < rVal; i++) {
+
+                    //    if ($(":checked[data-id=" + dataId + "]")[i] != undefined) {
+                    //        if ($(":checked[data-id=" + dataId + "]")[i].value == 1) {
+                    //            ctlrscore += 100
+                    //        }
+                    //        else if ($(":checked[data-id=" + dataId + "]")[i].value == 2) {
+                    //            ctlrscore += 66
+                    //        }
+                    //        else if ($(":checked[data-id=" + dataId + "]")[i].value == 3) {
+                    //            ctlrscore += 33
+                    //        }
+                    //    }
+
+                    //}
+                    //if (ctlrscore != 0) {
+                    //    Totalctlrscore = parseInt((ctlrscore / rVal));
+                    //}
+                    //else {
+                    //    Totalctlrscore = 0;
+
+                    //}
+                    //$("#CT" + dataId).text(Totalctlrscore + "%");
+                }
+            });
+
+
         };
 
-		          $('#OpenUserLookupTableButton').click(function () {
+	    $('#OpenUserLookupTableButton').click(function () {
 
             var managementOfChange = _$managementOfChangeInformationForm.serializeFormToObject();
 
@@ -94,47 +371,133 @@
                 _$managementOfChangeInformationForm.find('input[name=organizationUnitDisplayName]').val(''); 
                 _$managementOfChangeInformationForm.find('input[name=organizationUnitId]').val(''); 
         });
-		
 
+        //$('.save-button').click(function () {
+        //    $("#target").submit();
+        //});
 
-        this.save = function () {
+            $("#ManagementOfChangeInformationsForm").submit(function (e) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            debugger;
             if (!_$managementOfChangeInformationForm.valid()) {
                 return;
             }
-            if ($('#ManagementOfChange_AssignedToId').prop('required') && $('#ManagementOfChange_AssignedToId').val() == '') {
-                abp.message.error(app.localize('{0}IsRequired', app.localize('User')));
-                return;
-            }
-            if ($('#ManagementOfChange_ImplementedById').prop('required') && $('#ManagementOfChange_ImplementedById').val() == '') {
-                abp.message.error(app.localize('{0}IsRequired', app.localize('User')));
-                return;
-            }
-            if ($('#ManagementOfChange_TypeOfChangeId').prop('required') && $('#ManagementOfChange_TypeOfChangeId').val() == '') {
-                abp.message.error(app.localize('{0}IsRequired', app.localize('TypeOfChange')));
-                return;
-            }
-            if ($('#ManagementOfChange_OrganizationUnitId').prop('required') && $('#ManagementOfChange_OrganizationUnitId').val() == '') {
-                abp.message.error(app.localize('{0}IsRequired', app.localize('OrganizationUnit')));
-                return;
-            }
+            var managementOfChange = _$managementOfChangeInformationForm.serializeFormToObject();
+
+            var Approvers = [];
+            $.each(managementOfChange.Repeated1, function (i, val) {
+
+                console.log(val.Approvees);
+                Approvers.push(val.Approvees);
+            });
+
+            Control = [];
+            for (i in managementOfChange.Repeated) {
+                var json = {};
+                json["Id"] = managementOfChange.Repeated[i].RiskIdentificationId || '0';
+                json["RiskCategoryId"] = managementOfChange.Repeated[i].riskCategoryId || '0';
+                json["ControlLimit"] = managementOfChange.Repeated[i].controlLimit || '0';
+                json["Remarks"] = managementOfChange.Repeated[i].remarks || '';
+                //if (riskHazard.Repeated1[i].description != "")
+                   Control.push(json);
+                }
+                managementOfChange.Approvers = Approvers;
+                managementOfChange.RiskIdentification = Control;
+                var options = {
+                    initialFormData: new FormData(),
+                    showLeafArrayIndexes: true,
+                    includeNullValues: true,
+                    mapping: function (value) {
+                        if (typeof value === 'boolean') {
+                            return +value ? '1' : '0';
+                        }
+                        return value;
+                    }
+                };
+
+                var Form = window.jsonToFormData(managementOfChange, options);
+            //let Form = new FormData($('form[name=ManagementOfChangeInformationsForm]')[0]);
+
+           
+            //    //  myDropzone.processQueue();
+            //    //myDropzone[0].dropzone.files.forEach((file, i) => {
+            //    //    //let { paramName } = myDropzone[0].dropzone.options;
+            //    //    debugger
+            //    //    Form.append("MyFile", file);
+            //    //});
+            
+            //    Form.append("RiskIdentification", JSON.stringify(Control));
+
+            //    $.each(managementOfChange.Repeated1, function (i, val) {
+
+            //    console.log(val.Approvees);
+            //        Form.append("Approvers", val.Approvees);
+            //   });
+
+
+
+            $.ajax({
+                method: 'POST',
+                url: abp.appPath + "App/ManagementOfChanges/AddFile",
+                datatype: 'Json',
+                data: Form,
+                processData: false,
+                contentType: false,
+                success: function (response) {
+                    debugger;
+                    abp.notify.info(app.localize('SavedSuccessfully'));
+                    _modalManager.close();
+                    abp.event.trigger('app.createOrEditManagementOfChangeModalSaved');
+
+                }
+            });
+
+  
+            return false;
+        });
+
+
+        this.save = function () {
+
+            $("#ManagementOfChangeInformationsForm").submit();
+   //         if (!_$managementOfChangeInformationForm.valid()) {
+   //             return;
+   //         }
+   //         //if ($('#ManagementOfChange_AssignedToId').prop('required') && $('#ManagementOfChange_AssignedToId').val() == '') {
+   //         //    abp.message.error(app.localize('{0}IsRequired', app.localize('User')));
+   //         //    return;
+   //         //}
+   //         //if ($('#ManagementOfChange_ImplementedById').prop('required') && $('#ManagementOfChange_ImplementedById').val() == '') {
+   //         //    abp.message.error(app.localize('{0}IsRequired', app.localize('User')));
+   //         //    return;
+   //         //}
+   //         //if ($('#ManagementOfChange_TypeOfChangeId').prop('required') && $('#ManagementOfChange_TypeOfChangeId').val() == '') {
+   //         //    abp.message.error(app.localize('{0}IsRequired', app.localize('TypeOfChange')));
+   //         //    return;
+   //         //}
+   //         //if ($('#ManagementOfChange_OrganizationUnitId').prop('required') && $('#ManagementOfChange_OrganizationUnitId').val() == '') {
+   //         //    abp.message.error(app.localize('{0}IsRequired', app.localize('OrganizationUnit')));
+   //         //    return;
+   //         //}
 
             
 
-            var managementOfChange = _$managementOfChangeInformationForm.serializeFormToObject();
+   //         var managementOfChange = _$managementOfChangeInformationForm.serializeFormToObject();
             
             
             
 			
-			 _modalManager.setBusy(true);
-			 _managementOfChangesService.createOrEdit(
-				managementOfChange
-			 ).done(function () {
-               abp.notify.info(app.localize('SavedSuccessfully'));
-               _modalManager.close();
-               abp.event.trigger('app.createOrEditManagementOfChangeModalSaved');
-			 }).always(function () {
-               _modalManager.setBusy(false);
-			});
+			// _modalManager.setBusy(true);
+			// _managementOfChangesService.createOrEdit(
+			//	managementOfChange
+			// ).done(function () {
+   //            abp.notify.info(app.localize('SavedSuccessfully'));
+   //            _modalManager.close();
+   //            abp.event.trigger('app.createOrEditManagementOfChangeModalSaved');
+			// }).always(function () {
+   //            _modalManager.setBusy(false);
+			//});
         };
         
         

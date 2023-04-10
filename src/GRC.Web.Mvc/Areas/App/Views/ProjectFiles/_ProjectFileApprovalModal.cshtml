@@ -5,7 +5,7 @@
 
 
 
-@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("ApprovalWorkflowfor") +" " + Model.ProjectFile.DocumentName))
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("ApprovalWorkflowfor") +" " + (Model.ProjectFile.DocumentName==null ? Model.MOCCode : Model.ProjectFile.DocumentName)))
 
 
 <div class="modal-body">
@@ -18,24 +18,35 @@
                             <div class="col-12">
                                 <div class="d-flex flex-column align-items-center justify-content-center p-4">
                                     <img height="100px" src="~/Images/edit.gif" class="" alt="">
+                                @if(Model.ProjectName!=null)
+                                {
                                     <h5 class="mb-0 fw-700 text-center mt-3">
                                         Next Level is asking you to approve a document
                                         <small class="mb-0">Location: @Model.ProjectName</small>
                                     </h5>
-
-                                </div>
+                                }
+                                else
+                                {
+                                    <h5 class="mb-0 fw-700 text-center mt-3">
+                                        Next Level is asking you to approve a MOC
+                                    </h5>
+                                }
+                            </div>
+                            @if (Model.ProjectName != null)
+                            {
                                 <div class="d-flex flex-column align-items-center justify-content-center p-4">
                                     <div class="input-group">
                                         <div class="custom-file">
                                             <input type="text" readonly class="form-control" value="@Model.ProjectFile.FileName" id="@Model.ProjectFile.Id" aria-describedby="inputGroupFileAddon04">
                                         </div>
                                         <div class="input-group-append">
-                                        <a class="btn btn-outline-default waves-effect waves-themed"  asp-action="DownloadFile" asp-route-id="@Model.ProjectFile.Id"><img src="~/Images/file-download.svg" alt="Download file" class="logo"></a>
-                                        <a class="btn btn-outline-default waves-effect waves-themed" asp-action="ViewFile" asp-route-id="@Model.ProjectFile.Id"  target="_blank"><img src="~/Images/file-preview2.svg" alt="Resolution" class="logo"></a>
+                                            <a class="btn btn-outline-default waves-effect waves-themed"  asp-action="DownloadFile" asp-route-id="@Model.ProjectFile.Id"><img src="~/Images/file-download.svg" alt="Download file" class="logo"></a>
+                                            <a class="btn btn-outline-default waves-effect waves-themed" asp-action="ViewFile" asp-route-id="@Model.ProjectFile.Id"  target="_blank"><img src="~/Images/file-preview2.svg" alt="Resolution" class="logo"></a>
                                         </div>
                                     </div>
                                 </div>
-                                <div class="d-flex flex-column justify-content-center p-4">
+                            }
+                            <div class="d-flex flex-column justify-content-center p-4">
 
                                     <h3 class="text-info mb-0 fw-700  mt-3">
                                         @L("Resolution")

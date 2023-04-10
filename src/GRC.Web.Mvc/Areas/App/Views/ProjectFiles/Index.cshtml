@@ -22,6 +22,7 @@
         <ul class="nav nav-tabs mt-3" role="tablist">
             <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#tab_direction-1" role="tab" aria-selected="false">@L("Filesthatneedmyapproval")</a></li>
             <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-2" role="tab" aria-selected="true">@L("Myapprovalhistory")</a></li>
+            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-3" role="tab" aria-selected="true">@L("MOCsthatneedmyapproval")</a></li>
 
         </ul>
         <div class="tab-content p-3">
@@ -65,6 +66,34 @@
                                         <th>@L("CreatedBy")</th>
                                         <th>@L("CreationTime")</th>
                                         <th>@L("Actions")</th>
+
+                                    </tr>
+                                </thead>
+                            </table>
+
+                            <!-- datatable end -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+             <div class="tab-pane fade" id="tab_direction-3" role="tabpanel">
+                <div id="panel-1" class="">
+
+                    <div class="panel-container show">
+                        <div class="panel-content">
+                       
+                         
+                            <table id="MyMOCApproval" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">
+                                <thead>
+                                    <tr>
+                                <th>@L("MOCCode")</th>
+								<th>@L("TypeOfChange")</th>
+@*								<th>@L("Description")</th>
+*@                                <th>@L("CreatedBy")</th>
+                                <th>@L("CreationTime")</th>
+                                <th>@L("Actions")</th>
 
                                     </tr>
                                 </thead>
