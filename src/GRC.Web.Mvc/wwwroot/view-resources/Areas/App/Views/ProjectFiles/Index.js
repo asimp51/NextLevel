@@ -36,6 +36,10 @@
             modalClass: 'ProjectFileApprovalModal'
         });
 
+        var _viewManagementOfChangeModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/ManagementOfChanges/ViewmanagementOfChangeModal',
+            modalClass: 'ViewManagementOfChangeModal'
+        });
 
         var getDateFilter = function (element) {
             if (element.data("DateTimePicker").date() == null) {
@@ -185,13 +189,34 @@
                         text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
                         items: [
                             {
+                                text: app.localize('View'),
+                                visible: function (full) {
+                                    var rev = full.record.reviewerIds;
+                                    // const toNumbers = rev.map((i) => Number(i));
+                                    //if ((toNumbers.indexOf(abp.session.userId) > -1)) {
+                                    //    alert("hello")
+                                    //}
+                                    if (rev.findIndex(x => x.id === abp.session.userId) != -1 || full.record.creatorUserId == abp.session.userId) {
+                                        return true
+                                    }
+
+                                    else {
+                                        return false;
+                                    }
+
+                                },
+                                action: function (data) {
+                                    _viewManagementOfChangeModal.open({ id: data.record.managementOfChange.id });
+                                }
+                            },
+                            {
                                 text: app.localize('Open'),
                                 action: function (data) {
                                     debugger;
                                     _ProjectFileApprovalModal.open({ id: data.record.projectFileId });
                                 }
-                            },
-                            {}]
+                            }]
+
                         //{
                         //                      text: app.localize('Edit'),
                         //                      visible: function () {

@@ -9490,6 +9490,9 @@ namespace GRC.Migrations
                     b.Property<string>("FileName")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<long>("FileSize")
+                        .HasColumnType("bigint");
+
                     b.Property<DateTime?>("ImplementationDate")
                         .HasColumnType("datetime2");
 

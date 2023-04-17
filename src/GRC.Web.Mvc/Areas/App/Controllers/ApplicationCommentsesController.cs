@@ -63,7 +63,7 @@ namespace GRC.Web.Areas.App.Controllers
                 {
                 MasterRecordId=input.MasterRecordId,
                 ModuleId=input.ModuleId,
-              //  Bytes= fileBytes,
+                Bytes= fileBytes,
                 Comment=input.Comment,
                 ContentType=file.ContentType,
                 FileExtension= Path.GetExtension(file.FileName),

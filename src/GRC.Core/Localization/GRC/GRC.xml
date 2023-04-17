@@ -17,8 +17,8 @@
     <text name="TypeOfChange">Type Of Change</text>
     <text name="PickTypeOfChange">Pick type of change</text>
     <text name="SelectATypeOfChange">Select a type of change</text>
-    <text name="PotentialRiskIdentification">Potential Risk identification</text>
-    <text name="AddPotentialRiskIdentification"> Add Potential Risk identification</text>
+    <text name="PotentialRiskIdentification">Potential Risk / Impact Identification</text>
+    <text name="AddPotentialRiskIdentification"> Add Potential Risk / Impact Identification</text>
 
     <text name="GRC.MOC.RiskIdentification">RiskIdentification</text>
     <text name="Remarks">Remarks</text>
@@ -186,6 +186,9 @@
     <text name="DeleteIncidentFile">Delete incident file</text>
     <text name="IncidentFiles">Incident files</text>
     <text name="AssessRisk">Assess Risk</text>
+    <text name="MyTodoList">My to do list</text>
+    <text name="AssignedTasks">Assigned Tasks</text>
+
     <text name="ControlAssessment">Control Assessment</text>
     <text name="ControlEffectiveness">Control Effectiveness</text>
 
@@ -194,9 +197,13 @@
 
     <text name="GRC.RiskManagement.RiskMatrix">RiskMatrix</text>
     <text name="IsDefault">Default</text>
+        <text name="ExternalCommunication">External Communication</text>
+
     <text name="CancelWorkflow">Cancel Workflow</text>
 
-    <text name="AssignedForImlementation">Assigned for imlementation (after approval)</text>   
+    <text name="AssignedForImplementation">Assigned for implementation (after approval)</text>   
+        <text name="SendForImplementation">Send for implementation</text>   
+
     <text name="Sendforcommunication">Send for communication</text>
 
     <text name="AdditionalNote">Additional note</text>
@@ -859,10 +866,14 @@
     <text name="RecordId">Record id</text>
     <text name="Signature">Signature</text>
     <text name="IsImplemented">Is implemented</text>
+
     <text name="ImplementationDate">Implementation date</text>
     <text name="ImplementeeSignature">Implementee signature</text>
     <text name="ManagementOfChangesHeaderInfo">Management of changes header info</text>
     <text name="CreateNewManagementOfChange">Create new management of change</text>
+    <text name="ChangeManagementPlan">Change Management Plan</text>
+    <text name="EditChangeManagementPlan">Edit Change Management Plan</text>
+
     <text name="EditManagementOfChange">Edit management of change</text>
     <text name="DeleteManagementOfChange">Delete management of change</text>
     <text name="ManagementOfChanges">Management Of Change</text>
@@ -1196,7 +1207,7 @@
     <text name="MatrixGrid">Matrix Grid</text>
     <text name="AddActivity">Add Activity</text>
 
-    <text name="RiskAssessment">Risk Assessment</text>
+    <text name="RiskAssessment">Risk / Imapct Assessment</text>
 
     <text name="Addanothercontrol">Add Control</text>
 
@@ -3618,6 +3629,8 @@
     <text name="ChooseAFolder">Choose a folder</text>
 
     <text name="Download">Download</text>
+    <text name="Internalcommunication">Internal Communication</text>
+
     <text name="Usersinthisapprovalworkflow">Users in this approval workflow</text>
 
     <text name="Resolution">Resolution</text>
@@ -3630,6 +3643,8 @@
 
     <text name="MoveAfterApproval">Move after approval</text>
     <text name="ApprovalWorkflowfor">Approval workflow for</text>
+    <text name="ApprovalWorkflow">Approval workflow </text>
+
     <text name="MoveAfterApprovalEveryone">After everyone has approved, move the document to </text>
 
     <text name="UploadLogo_Info">Select a JPG/JPEG/PNG/GIF file with a maximum of 30KB size and 139x35 pixel resolution.</text>

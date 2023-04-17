@@ -34,7 +34,7 @@ namespace GRC.WorkManagement
 
 		Task Delete(EntityDto input);
 
-		Task<FileDto> GetProjectFilesToExcel(GetAllProjectFilesForExcelInput input);
+		//Task<FileDto> GetProjectFilesToExcel(GetAllProjectFilesForExcelInput input);
 
 		
 		Task<List<ProjectFileProjectLookupTableDto>> GetAllProjectForTableDropdown(int id);

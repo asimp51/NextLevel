@@ -20,7 +20,6 @@ using GRC.Storage;
 
 namespace GRC.MOC
 {
-    [AbpAuthorize(AppPermissions.Pages_RiskIdentifications)]
     public class RiskIdentificationsAppService : GRCAppServiceBase, IRiskIdentificationsAppService
     {
         private readonly IRepository<RiskIdentification> _riskIdentificationRepository;
@@ -122,7 +121,6 @@ namespace GRC.MOC
             return output;
         }
 
-        [AbpAuthorize(AppPermissions.Pages_RiskIdentifications_Edit)]
         public async Task<GetRiskIdentificationForEditOutput> GetRiskIdentificationForEdit(EntityDto input)
         {
             var riskIdentification = await _riskIdentificationRepository.FirstOrDefaultAsync(input.Id);
@@ -146,7 +144,7 @@ namespace GRC.MOC
 
         public async Task CreateOrEdit(CreateOrEditRiskIdentificationDto input)
         {
-            if (input.Id == null)
+            if (input.Id == 0)
             {
                 await Create(input);
             }
@@ -156,7 +154,6 @@ namespace GRC.MOC
             }
         }
 
-        [AbpAuthorize(AppPermissions.Pages_RiskIdentifications_Create)]
         protected virtual async Task Create(CreateOrEditRiskIdentificationDto input)
         {
             var riskIdentification = ObjectMapper.Map<RiskIdentification>(input);
@@ -170,7 +167,6 @@ namespace GRC.MOC
 
         }
 
-        [AbpAuthorize(AppPermissions.Pages_RiskIdentifications_Edit)]
         protected virtual async Task Update(CreateOrEditRiskIdentificationDto input)
         {
             var riskIdentification = await _riskIdentificationRepository.FirstOrDefaultAsync((int)input.Id);
@@ -178,7 +174,6 @@ namespace GRC.MOC
 
         }
 
-        [AbpAuthorize(AppPermissions.Pages_RiskIdentifications_Delete)]
         public async Task Delete(EntityDto input)
         {
             await _riskIdentificationRepository.DeleteAsync(input.Id);
@@ -221,7 +216,6 @@ namespace GRC.MOC
             return _riskIdentificationsExcelExporter.ExportToFile(riskIdentificationListDtos);
         }
 
-        [AbpAuthorize(AppPermissions.Pages_RiskIdentifications)]
         public async Task<List<RiskIdentificationRiskCategoryLookupTableDto>> GetAllRiskCategoryForTableDropdown()
         {
             return await _lookup_riskCategoryRepository.GetAll()
@@ -232,7 +226,6 @@ namespace GRC.MOC
                 }).ToListAsync();
         }
 
-        [AbpAuthorize(AppPermissions.Pages_RiskIdentifications)]
         public async Task<List<RiskIdentificationManagementOfChangeLookupTableDto>> GetAllManagementOfChangeForTableDropdown()
         {
             return await _lookup_managementOfChangeRepository.GetAll()

@@ -19,6 +19,12 @@ using GRC.DocumentControl.Dtos;
 using GRC.WorkManagement;
 using Microsoft.AspNetCore.Http;
 using GRC.WorkManagement.Dtos;
+using Abp.Domain.Repositories;
+using System.Linq;
+using System.Linq.Dynamic.Core;
+using GRC.DocumentControl;
+using Abp.Organizations;
+using System.IO;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -29,12 +35,19 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IManagementOfChangesAppService _managementOfChangesAppService;
         private readonly IRiskIdentificationsAppService _riskIdentificationsAppService;
         private readonly IProjectFilesAppService _projectFilesAppService;
+        private readonly IRepository<ProjectFile> _projectFileRepository;
+        private readonly IRepository<DocumentManagement> _documentManagementRepository;
 
-        public ManagementOfChangesController(IProjectFilesAppService projectFilesAppService,IRiskIdentificationsAppService riskIdentificationsAppService,IManagementOfChangesAppService managementOfChangesAppService)
+
+        public ManagementOfChangesController(IRepository<DocumentManagement> documentManagementRepository,IRepository<ProjectFile> projectFileRepository,IProjectsAppService projectsAppService,IRepository<Project> projectRepository,IProjectFilesAppService projectFilesAppService,IRiskIdentificationsAppService riskIdentificationsAppService,IManagementOfChangesAppService managementOfChangesAppService)
         {
             _managementOfChangesAppService = managementOfChangesAppService;
             _riskIdentificationsAppService = riskIdentificationsAppService;
             _projectFilesAppService = projectFilesAppService;
+            _projectFileRepository = projectFileRepository;
+            _documentManagementRepository = documentManagementRepository;
+
+
         }
 
         public ActionResult Index()
@@ -60,7 +73,7 @@ namespace GRC.Web.Areas.App.Controllers
 
 
         [AbpMvcAuthorize(AppPermissions.Pages_ManagementOfChanges_Create, AppPermissions.Pages_ManagementOfChanges_Edit)]
-        public async Task<PartialViewResult> CreateOrEditModal(int? id)
+        public async Task<PartialViewResult> CreateOrEditModal(int? id, int? RecordId)
         {
             GetManagementOfChangeForEditOutput getManagementOfChangeForEditOutput;
             if (id.HasValue)
@@ -76,6 +89,8 @@ namespace GRC.Web.Areas.App.Controllers
                     ManagementOfChange = new CreateOrEditManagementOfChangeDto()
                 };
                 getManagementOfChangeForEditOutput.ManagementOfChange.ImplementationDate = DateTime.Now;
+                getManagementOfChangeForEditOutput.ManagementOfChange.RecordId = RecordId;
+                getManagementOfChangeForEditOutput.ManagementOfChange.ModuleId = (RecordId==null ? null :(int?)GRC.Status.ModuleStatusNames.ChatModuleName.Document);
             }
 
             var viewModel = new CreateOrEditManagementOfChangeModalViewModel()
@@ -100,12 +115,47 @@ namespace GRC.Web.Areas.App.Controllers
         [HttpPost]
         public async Task<ActionResult> AddFile(CreateOrEditManagementOfChangeDto obj, IFormCollection Form)
         {
+            int Id = 0;
+            if (Request.Form.Files.Count > 0)
+            {
 
-            var Id = await _managementOfChangesAppService.CreateOrEdit(obj);
+                var file = Request.Form.Files[0];
+
+                //Check input
+                if (file == null)
+                {
+                    throw new UserFriendlyException(L("File_Empty_Error"));
+                }
+
+                if (file.Length > 10000000) //10MB
+                {
+                    throw new UserFriendlyException(L("File_SizeLimit_Error"));
+                }
+
+                byte[] fileBytes;
+                using (var stream = file.OpenReadStream())
+                {
+                    fileBytes = stream.GetAllBytes();
+                    //long fileSizeibKbs = fileSizeibBytes / 1024;
+                    //long fileSizeibMbs = fileSizeibBytes / (1024 * 1024);
+                }
+                obj.FileExtension = Path.GetExtension(file.FileName);
+                obj.Bytes = fileBytes;
+                obj.ContentType = file.ContentType;
+                obj.FileName = file.FileName;
+                obj.FileSize = file.Length;
+                Id = await _managementOfChangesAppService.CreateOrEdit(obj);
+
+            }
+            else
+            {
+                Id = await _managementOfChangesAppService.CreateOrEdit(obj);
+
+            }
             foreach (var itm in obj.RiskIdentification)
             {
                 CreateOrEditRiskIdentificationDto Ri = new CreateOrEditRiskIdentificationDto();
-                Ri.Id = Id;
+                Ri.Id = itm.Id;
                 Ri.ManagementOfChangeId = Id;
                 Ri.RiskCategoryId = itm.RiskCategoryId;
                 Ri.Remarks=itm.Remarks;
@@ -114,19 +164,51 @@ namespace GRC.Web.Areas.App.Controllers
                await _riskIdentificationsAppService.CreateOrEdit(Ri);
             }
 
-            CreateProjectFileDto Pf = new CreateProjectFileDto();
-            Pf.RecordId = (int?)Id;
-            Pf.FlowType = obj.FlowType;
-            Pf.Resolution = obj.Description;
-            Pf.ModuleId = (int?)GRC.Status.ModuleStatusNames.ChatModuleName.MOC;
-            Pf.IsApproval = true;
-            Pf.Approvers = obj.Approvers;
-            await _projectFilesAppService.Create(Pf);
+            if (obj.RecordId == null)
+            {
+                CreateProjectFileDto Pf = new CreateProjectFileDto();
+                Pf.RecordId = (int?)Id;
+                Pf.FlowType = obj.FlowType;
+                Pf.Resolution = obj.Description;
+                Pf.ModuleId = (int?)GRC.Status.ModuleStatusNames.ChatModuleName.MOC;
+                Pf.IsApproval = true;
+                Pf.Approvers = obj.Approvers;
+                await _projectFilesAppService.Create(Pf);
 
-        
+            }
+            else
+            {
+                var docInfo = _documentManagementRepository.FirstOrDefault(p => p.Id == obj.RecordId);
+                var oldPf = _projectFileRepository.FirstOrDefault(p => p.RecordId == obj.RecordId && p.ModuleId== (int?)GRC.Status.ModuleStatusNames.ChatModuleName.Document);
+                CreateProjectFileDto Pf = new CreateProjectFileDto();
+                Pf.RecordId = (int?)Id;
+                Pf.Resolution = obj.Description;
+                Pf.FlowType = obj.FlowType;
+                Pf.Resolution = obj.Description;
+                Pf.ModuleId = (int?)GRC.Status.ModuleStatusNames.ChatModuleName.MOC;
+                Pf.IsApproval = true;
+                Pf.Approvers = obj.Approvers;
+                Pf.FileExtension = oldPf.FileExtension;
+                Pf.Bytes = oldPf.Bytes;
+                Pf.ContentType = oldPf.ContentType;
+                Pf.FileName = oldPf.FileName;
+                Pf.DocumentName = oldPf.DocumentName;
+                Pf.FileSize = oldPf.FileSize;
+                Pf.RecordId = Id;
+                Pf.DocumentTemplateType = docInfo.DocumentTemplateType;
+                Pf.OrganizationUnitId = docInfo.OrganizationUnitId;
+                Pf.DocumentCategoryId = docInfo.DocumentCategoryId;
+                Pf.DocumentTypeId = docInfo.DocumentTypeId;
+                Pf.ProjectId = oldPf.ProjectId;
+                Pf.ActiveFile = true;
+                Pf.RetentionType = 1;
+                Pf.DocumentNo = docInfo.DocumentCode;
+                await _projectFilesAppService.Create(Pf);
 
-            
-            return Json(Pf.Id);
+            }
+
+
+            return Json(true);
         }
 
         public async Task<PartialViewResult> ViewManagementOfChangeModal(int id)

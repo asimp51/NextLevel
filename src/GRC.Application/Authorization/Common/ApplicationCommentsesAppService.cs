@@ -215,9 +215,10 @@ namespace GRC.Common
                                            Id = o.Id,
                                            ParentId = o.ParentId,
                                            Coordinates = o.Coordinates,
-                                           //FilePath = Path.Combine(_env.ContentRootPath + o.FilePath),
-                                           //FileName = Path.GetFileName(Path.Combine(_env.ContentRootPath + o.FilePath)),
-                                           //FileExt = Path.GetExtension(Path.Combine(_env.ContentRootPath + o.FilePath)),
+                                           Bytes = o.Bytes,
+                                           ContentType = o.ContentType,
+                                           FileName = o.FileName,
+                                           FileExtension = o.FileName,
                                            Latitude = o.Latitude,
                                            Longitude = o.Longitude,
                                            CreationTime = o.CreationTime,
@@ -278,9 +279,10 @@ namespace GRC.Common
                                                Id = o.Id,
                                                ParentId = o.ParentId,
                                                Coordinates = o.Coordinates,
-                                               //FilePath = Path.Combine(_env.ContentRootPath + o.FilePath),
-                                               //FileName = Path.GetFileName(Path.Combine(_env.ContentRootPath + o.FilePath)),
-                                               //FileExt = Path.GetExtension(Path.Combine(_env.ContentRootPath + o.FilePath)),
+                                               Bytes = o.Bytes,
+                                               ContentType = o.ContentType,
+                                               FileName = o.FileName,
+                                               FileExtension = o.FileName,
                                                Latitude = o.Latitude,
                                                Longitude = o.Longitude,
                                                CreationTime = o.CreationTime,
@@ -291,37 +293,37 @@ namespace GRC.Common
                                            UserName = o1 == null || o1.FullName == null ? "" : o1.FullName.ToString(),
                                         //   Assignees = ObjectMapper.Map<List<UserListDto>>(Assignees),
                                        }).FirstOrDefault();
-                  //  foreach (var itm in pAssignees)
-                  //  {
-                  //      var receiver = new UserIdentifier(itm.TenantId, itm.UserId.Value);
-                  //      var sender = new UserIdentifier(AbpSession.TenantId, AbpSession.UserId.Value);
+              //      foreach (var itm in pAssignees)
+              //      {
+                 //       var receiver = new UserIdentifier(itm.TenantId, itm.UserId.Value);
+                        var sender = new UserIdentifier(AbpSession.TenantId, AbpSession.UserId.Value);
 
                   //      var clients = _onlineClientManager.GetAllByUserId(receiver);
-                  //      if (clients.Any())
-                  //      {
-                  //          await _chatCommunicator.SendMessageToAll(clients, UserComment);
-                  //      }
-                  //      else
-                  //      {
-                  //          await _chatCommunicator.SendMessageToAll(
-                  // _onlineClientManager.GetAllByUserId(sender),
-                  // UserComment
-                  // );
+                   //     if (clients.Any())
+                        //{
+                        //    await _chatCommunicator.SendMessageToAll(clients, UserComment);
+                        //}
+                        //else
+                        //{
+                            await _chatCommunicator.SendMessageToAll(
+                   _onlineClientManager.GetAllByUserId(sender),
+                   UserComment
+                   );
                   //          await _chatCommunicator.SendMessageToAll(
                   //_onlineClientManager.GetAllByUserId(receiver),
                   //UserComment
                   //);
-                  //          //var senderTenancyName = sender.TenantId.HasValue ?
-                  //          //       _tenantCache.Get(sender.TenantId.Value).TenancyName :
-                  //          //       null;
-                  //          //await _userEmailer.TryToSendCommentMessageMail(
-                  //          //      _userManager.GetUser(receiver),
-                  //          //      _userManager.GetUser(sender).UserName,
-                  //          //      senderTenancyName,
-                  //          //      applicationComments
-                  //          //  );
-                  //      }
-                  //  }
+                            //var senderTenancyName = sender.TenantId.HasValue ?
+                            //       _tenantCache.Get(sender.TenantId.Value).TenancyName :
+                            //       null;
+                            //await _userEmailer.TryToSendCommentMessageMail(
+                            //      _userManager.GetUser(receiver),
+                            //      _userManager.GetUser(sender).UserName,
+                            //      senderTenancyName,
+                            //      applicationComments
+                            //  );
+                   //     }
+                 //   }
                 }
             }
 
@@ -343,9 +345,10 @@ namespace GRC.Common
                                                Id = o.Id,
                                                ParentId = o.ParentId,
                                                Coordinates = o.Coordinates,
-                                               //FilePath = Path.Combine(_env.ContentRootPath + o.FilePath),
-                                               //FileName = Path.GetFileName(Path.Combine(_env.ContentRootPath + o.FilePath)),
-                                               //FileExt = Path.GetExtension(Path.Combine(_env.ContentRootPath + o.FilePath)),
+                                               Bytes = o.Bytes,
+                                               ContentType = o.ContentType,
+                                               FileName = o.FileName,
+                                               FileExtension = o.FileName,
                                                Latitude = o.Latitude,
                                                Longitude = o.Longitude,
                                                CreationTime = o.CreationTime,
@@ -359,7 +362,7 @@ namespace GRC.Common
                     //  foreach (var itm in pAssignees)
                     //  {
                     //      var receiver = new UserIdentifier(itm.TenantId, itm.UserId.Value);
-                    //      var sender = new UserIdentifier(AbpSession.TenantId, AbpSession.UserId.Value);
+                           var sender = new UserIdentifier(AbpSession.TenantId, AbpSession.UserId.Value);
 
                     //      var clients = _onlineClientManager.GetAllByUserId(receiver);
                     //      if (clients.Any())
@@ -368,10 +371,10 @@ namespace GRC.Common
                     //      }
                     //      else
                     //      {
-                    //          await _chatCommunicator.SendMessageToAll(
-                    // _onlineClientManager.GetAllByUserId(sender),
-                    // UserComment
-                    // );
+                              await _chatCommunicator.SendMessageToAll(
+                     _onlineClientManager.GetAllByUserId(sender),
+                     UserComment
+                     );
                     //          await _chatCommunicator.SendMessageToAll(
                     //_onlineClientManager.GetAllByUserId(receiver),
                     //UserComment
@@ -408,9 +411,10 @@ namespace GRC.Common
                                                Id = o.Id,
                                                ParentId = o.ParentId,
                                                Coordinates = o.Coordinates,
-                                               //FilePath = Path.Combine(_env.ContentRootPath + o.FilePath),
-                                               //FileName = Path.GetFileName(Path.Combine(_env.ContentRootPath + o.FilePath)),
-                                               //FileExt = Path.GetExtension(Path.Combine(_env.ContentRootPath + o.FilePath)),
+                                               Bytes =o.Bytes,
+                                               ContentType= o.ContentType,
+                                               FileName =  o.FileName,
+                                               FileExtension = o.FileName,
                                                Latitude = o.Latitude,
                                                Longitude = o.Longitude,
                                                CreationTime = o.CreationTime,
@@ -424,7 +428,7 @@ namespace GRC.Common
                     //  foreach (var itm in pAssignees)
                     //  {
                     //      var receiver = new UserIdentifier(itm.TenantId, itm.UserId.Value);
-                    //      var sender = new UserIdentifier(AbpSession.TenantId, AbpSession.UserId.Value);
+                            var sender = new UserIdentifier(AbpSession.TenantId, AbpSession.UserId.Value);
 
                     //      var clients = _onlineClientManager.GetAllByUserId(receiver);
                     //      if (clients.Any())
@@ -433,10 +437,10 @@ namespace GRC.Common
                     //      }
                     //      else
                     //      {
-                    //          await _chatCommunicator.SendMessageToAll(
-                    // _onlineClientManager.GetAllByUserId(sender),
-                    // UserComment
-                    // );
+                              await _chatCommunicator.SendMessageToAll(
+                     _onlineClientManager.GetAllByUserId(sender),
+                     UserComment
+                     );
                     //          await _chatCommunicator.SendMessageToAll(
                     //_onlineClientManager.GetAllByUserId(receiver),
                     //UserComment
@@ -473,9 +477,10 @@ namespace GRC.Common
                                                Id = o.Id,
                                                ParentId = o.ParentId,
                                                Coordinates = o.Coordinates,
-                                               //FilePath = Path.Combine(_env.ContentRootPath + o.FilePath),
-                                               //FileName = Path.GetFileName(Path.Combine(_env.ContentRootPath + o.FilePath)),
-                                               //FileExt = Path.GetExtension(Path.Combine(_env.ContentRootPath + o.FilePath)),
+                                               Bytes = o.Bytes,
+                                               ContentType = o.ContentType,
+                                               FileName = o.FileName,
+                                               FileExtension = o.FileName,
                                                Latitude = o.Latitude,
                                                Longitude = o.Longitude,
                                                CreationTime = o.CreationTime,
@@ -489,7 +494,7 @@ namespace GRC.Common
                     //  foreach (var itm in pAssignees)
                     //  {
                     //      var receiver = new UserIdentifier(itm.TenantId, itm.UserId.Value);
-                    //      var sender = new UserIdentifier(AbpSession.TenantId, AbpSession.UserId.Value);
+                          var sender = new UserIdentifier(AbpSession.TenantId, AbpSession.UserId.Value);
 
                     //      var clients = _onlineClientManager.GetAllByUserId(receiver);
                     //      if (clients.Any())
@@ -498,10 +503,10 @@ namespace GRC.Common
                     //      }
                     //      else
                     //      {
-                    //          await _chatCommunicator.SendMessageToAll(
-                    // _onlineClientManager.GetAllByUserId(sender),
-                    // UserComment
-                    // );
+                            await _chatCommunicator.SendMessageToAll(
+                     _onlineClientManager.GetAllByUserId(sender),
+                    UserComment
+                     );
                     //          await _chatCommunicator.SendMessageToAll(
                     //_onlineClientManager.GetAllByUserId(receiver),
                     //UserComment

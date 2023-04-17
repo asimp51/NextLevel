@@ -218,7 +218,7 @@
         $(".select2-multiple").select2().on('select2:open', function (e) {
             // var data = e.params.data;
             debugger;
-            if (this.id != "ncSourceId" && this.id != "ncCategoryId" && this.id !="rcaMethod")
+            if (this.id != "ncSourceId" && this.id != "ncCategoryId" && this.id != "rcaMethod")
                 //   $("#" + this.id + "_select2").find('.select2-results').append('<li class="active-result"><a class="btn btn-blue btn-xs addcriteria">Add New data</a></li>');
                 $(".select2-results:not(:has(a))").append('<a id="' + this.id + '"style="float:right;margin-top: 4px;margin-bottom: 4px;" href="#" class="btn btn-sm btn-warning waves-effect waves-themed">Add New</a>');
         })
@@ -240,8 +240,8 @@
         $(document).on('click', '.chatp', function (e) { /*$("").click(function () {*/
             e.stopPropagation();
             var id = $("#id").val();
-            if(id!="")
-            _createOrEditComment.open({ MasterRecordId: id });
+            if (id != "")
+                _createOrEditComment.open({ MasterRecordId: id });
 
         });
 
@@ -275,7 +275,7 @@
 
             var id = this.value;
             if (id == "1" || id == "2") {
-                
+
                 _createOrEditModal.open({ Type: id });
                 if ($("#FiveId").val() != "") {
                     $(".viewDiv").show();
@@ -320,7 +320,7 @@
             abp.ui.setBusy();
             debugger
             e.stopImmediatePropagation();
-           _OpenAIModal.open({ CAname: $("#CorrectiveAction_NCDescription").val() });
+            _OpenAIModal.open({ CAname: $("#CorrectiveAction_NCDescription").val() });
 
         });
 
@@ -418,7 +418,7 @@
             table = document.querySelector('#kt_file_manager_list');
             const allCheckboxes = table.querySelectorAll('tbody [type="checkbox"]');
             var data = [];
-                      // Count checked boxes
+            // Count checked boxes
             allCheckboxes.forEach(c => {
                 debugger;
                 if (c.checked) {
@@ -738,7 +738,7 @@
             }
         });
 
-      
+
         $('#ClearUserName3Button').click(function () {
             _$correctiveActionInformationForm.find('input[name=userName3]').val('');
             _$correctiveActionInformationForm.find('input[name=correctionAssignedTo]').val('');

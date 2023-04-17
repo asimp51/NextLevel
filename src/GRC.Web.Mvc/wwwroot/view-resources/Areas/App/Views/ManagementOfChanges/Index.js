@@ -24,7 +24,9 @@
 
 		var _viewManagementOfChangeModal = new app.ModalManager({
 			viewUrl: abp.appPath + 'App/ManagementOfChanges/ViewmanagementOfChangeModal',
-			modalClass: 'ViewManagementOfChangeModal'
+			scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ManagementOfChanges/_CreateOrEditModal.js',
+
+			modalClass: 'CreateOrEditManagementOfChangeModal'
 		});
 
 
@@ -182,6 +184,16 @@
 							{
 								'title': 'Rejected',
 								'class': 'label kt-badge kt-badge--danger kt-badge--inline'
+							},
+							4:
+							{
+								'title': 'Implemented',
+								'class': 'label kt-badge kt-badge--info kt-badge--inline'
+							},
+							5:
+							{
+								'title': 'Canclled',
+								'class': 'label kt-badge kt-badge--secondary kt-badge--inline'
 							},
 
 

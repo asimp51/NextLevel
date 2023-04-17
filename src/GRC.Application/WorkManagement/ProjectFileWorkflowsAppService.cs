@@ -193,9 +193,9 @@ namespace GRC.WorkManagement
 			{
 				projectFile.ResolutionStatus = 3;
 				await _lookup_projectFileRepository.UpdateAsync(projectFile);
-				if(projectFile.ProjectId==null)
-				{
-					var moc = await _managementOfChangeRepository.FirstOrDefaultAsync((int)projectFile.RecordId);
+                if (projectFile.ProjectId == null || projectFile.ModuleId == (int?)GRC.Status.ModuleStatusNames.ChatModuleName.MOC)
+                {
+                    var moc = await _managementOfChangeRepository.FirstOrDefaultAsync((int)projectFile.RecordId);
 					moc.IsApproved = 3;
                     await _managementOfChangeRepository.UpdateAsync(moc);
 
@@ -265,12 +265,13 @@ new ApprovalDetails { Message = projectFile.FileName + " need your approval", Us
                 {
                     projectFile.ResolutionStatus = 2;
                     projectFile.IsApproved = true;
+					projectFile.Version = "1";
                     if (projectFile.MoveAfterId != null)
                     {
                         projectFile.ProjectId = projectFile.MoveAfterId;
 
                     }
-                    if (projectFile.ProjectId == null)
+                    if (projectFile.ProjectId == null || projectFile.ModuleId== (int?)GRC.Status.ModuleStatusNames.ChatModuleName.MOC)
                     {
                         var moc = await _managementOfChangeRepository.FirstOrDefaultAsync((int)projectFile.RecordId);
                         moc.IsApproved = 2;
@@ -299,18 +300,29 @@ new ApprovalDetails { Message = projectFile.FileName + " need your approval", Us
 				{
 					projectFile.ResolutionStatus = 2;
 					projectFile.IsApproved = true;
-					if(projectFile.MoveAfterId!=null)
+                    projectFile.Version = "1";
+                    if (projectFile.MoveAfterId!=null)
                     {
 						projectFile.ProjectId = projectFile.MoveAfterId;
 
 					}
-                    if (projectFile.ProjectId == null)
+                    if (projectFile.ProjectId == null || projectFile.ModuleId == (int?)GRC.Status.ModuleStatusNames.ChatModuleName.MOC)
                     {
                         var moc = await _managementOfChangeRepository.FirstOrDefaultAsync((int)projectFile.RecordId);
                         moc.IsApproved = 2;
                         await _managementOfChangeRepository.UpdateAsync(moc);
-
+                        CreateOrEditTodolistDto task = new CreateOrEditTodolistDto
+                        {
+                            Title = L("MOCneedtoimplement"),
+                            MasterRecordId = moc.Id,
+                            ModuleId = (int)GRC.Status.ModuleStatusNames.ChatModuleName.MOC,
+                            Description = moc.Description,
+                            Status = 1,
+                            AssignedTo = moc.ImplementedById
+                        };
+                        await _todolistsAppService.CreateOrEdit(task);
                     }
+                   
                     await _lookup_projectFileRepository.UpdateAsync(projectFile);
 					await CurrentUnitOfWork.SaveChangesAsync();
 				}

@@ -265,10 +265,14 @@ namespace GRC.WorkManagement
 
                                       join o5 in _projectFileWorkflowRepository.GetAll() on o4.Id equals o5.ProjectFileId 
 
-                                      where o5.Status == null && o5.UserId==AbpSession.UserId
-                                          //let Projectfile = (from pf in _projectFileRepository.GetAll()
-                                          //                   where pf.RecordId == o.Id && pf.ModuleId == (int?)GRC.Status.ModuleStatusNames.ChatModuleName.MOC
-                                          //           select pf).FirstOrDefault()
+                                      where o.IsApproved==null && o5.Status == null && o5.UserId==AbpSession.UserId && o4.ModuleId == (int?)GRC.Status.ModuleStatusNames.ChatModuleName.MOC
+                                      //let Projectfile = (from pf in _projectFileRepository.GetAll()
+                                      //                   where pf.RecordId == o.Id && pf.ModuleId == (int?)GRC.Status.ModuleStatusNames.ChatModuleName.MOC
+                                      //           select pf).FirstOrDefault()
+                                      let Reviewers = (from pfw in _projectFileWorkflowRepository.GetAll()
+                                                       where o.Id == o4.Id
+                                                       select pfw.UserId).ToList()
+
                                       select new  GetManagementOfChangeForViewDto()
                                       {
                                           ManagementOfChange = new ManagementOfChangeDto
@@ -293,6 +297,7 @@ namespace GRC.WorkManagement
                                               IsCustomerNotified = o.IsCustomerNotified,
                                               Id = o.Id,
                                           },
+                                          ReviewerIds = Reviewers,
                                           TypeOfChangeTitle = o3.Title.ToString(),
                                           ProjectFileId=o4.Id,
                                           CreationTime=o4.CreationTime,
@@ -610,23 +615,23 @@ new ApprovalDetails { Message = projectFile.FileName + " need your approval", Us
 new ApprovalDetails { Message = projectFile.FileName + " need your approval", UserId = itm });
                                 }
                             }
-
-                        }
-                        else
-                        {
-
-                            //await _userEmailer.(
-                            ProjectFileWorkflow Reviewer = new ProjectFileWorkflow();
-                            Reviewer.ProjectFileId = Id;
-                            Reviewer.UserId = itm;
-                            Reviewer.ActivateFlow = false;
-                            Reviewer.CreatorUserId = AbpSession.UserId;
-                            if (AbpSession.TenantId != null)
+                            else
                             {
-                                Reviewer.TenantId = (int?)AbpSession.TenantId;
+
+                                //await _userEmailer.(
+                                ProjectFileWorkflow Reviewer = new ProjectFileWorkflow();
+                                Reviewer.ProjectFileId = Id;
+                                Reviewer.UserId = itm;
+                                Reviewer.ActivateFlow = false;
+                                Reviewer.CreatorUserId = AbpSession.UserId;
+                                if (AbpSession.TenantId != null)
+                                {
+                                    Reviewer.TenantId = (int?)AbpSession.TenantId;
+                                }
+                                await _projectFileWorkflowRepository.InsertAsync(Reviewer);
                             }
-                            await _projectFileWorkflowRepository.InsertAsync(Reviewer);
                         }
+                      
                         i++;
                     }
                 }
@@ -725,7 +730,7 @@ new ApprovalDetails { Message = projectFile.FileName + " need your approval", Us
                     foreach (var itm in input.Approvers)
                     {
                         var checkUser = (from u in _projectFileWorkflowRepository.GetAll()
-                                         where u.UserId == itm &&  u.ProjectFileId==input.Id
+                                         where u.UserId == itm && u.ProjectFileId == input.Id
                                          select u).FirstOrDefault();
                         if (checkUser == null)
                         {
@@ -774,8 +779,6 @@ new ApprovalDetails { Message = projectFile.FileName + " need your approval", Us
 new ApprovalDetails { Message = projectFile.FileName + " need your approval", UserId = itm });
                                 }
                             }
-                            
-                        }
                             else
                             {
 
@@ -791,26 +794,28 @@ new ApprovalDetails { Message = projectFile.FileName + " need your approval", Us
                                 }
                                 await _projectFileWorkflowRepository.InsertAsync(Reviewer);
                             }
-                            i++;
                         }
+                       
+                        i++;
                     }
-
-                   
-                    //await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), projectFile.FileName + " need your approval", NotificationSeverity.Info);
-
-                    //MailMessage mail = new MailMessage
-                    //{
-                    //    Subject = "File that need my approval",
-                    //    Body = "hello",//mailMessage.ToString(),
-                    //    IsBodyHtml = true,
-                    //    To = { user.EmailAddress },
-                    //    From = new MailAddress(usermain.EmailAddress)
-                    //};
-                    //await _emailSender.SendAsync(mail);
+                }
 
 
+                //await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), projectFile.FileName + " need your approval", NotificationSeverity.Info);
 
-                
+                //MailMessage mail = new MailMessage
+                //{
+                //    Subject = "File that need my approval",
+                //    Body = "hello",//mailMessage.ToString(),
+                //    IsBodyHtml = true,
+                //    To = { user.EmailAddress },
+                //    From = new MailAddress(usermain.EmailAddress)
+                //};
+                //await _emailSender.SendAsync(mail);
+
+
+
+
             }
             return (int)input.Id;
         }
@@ -875,43 +880,43 @@ new ApprovalDetails { Message = projectFile.FileName + " need your approval", Us
             }
         }
 
-        public async Task<FileDto> GetProjectFilesToExcel(GetAllProjectFilesForExcelInput input)
-        {
+        //public async Task<FileDto> GetProjectFilesToExcel(GetAllProjectFilesForExcelInput input)
+        //{
 
-            var filteredProjectFiles = _projectFileRepository.GetAll()
-                        //    .Include(e => e.ProjectFk)
-                        //  .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.FilePath.Contains(input.Filter) || e.FileExtension.Contains(input.Filter) || e.FileName.Contains(input.Filter) || e.FileSize.Contains(input.Filter))
-                        //  .WhereIf(input.MinBytesFilter != null, e => e.Bytes >= input.MinBytesFilter)
-                        //  .WhereIf(input.MaxBytesFilter != null, e => e.Bytes <= input.MaxBytesFilter)
-                        //  .WhereIf(!string.IsNullOrWhiteSpace(input.FilePathFilter), e => e.FilePath == input.FilePathFilter)
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.FileExtensionFilter), e => e.FileExtension == input.FileExtensionFilter)
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.FileNameFilter), e => e.FileName == input.FileNameFilter);
-                      //  .WhereIf(!string.IsNullOrWhiteSpace(input.FileSizeFilter), e => e.FileSize == input.FileSizeFilter)
-                      //  .WhereIf(!string.IsNullOrWhiteSpace(input.ProjectNameFilter), e => e.ProjectFk != null && e.ProjectFk.Name == input.ProjectNameFilter);
+        //    var filteredProjectFiles = _projectFileRepository.GetAll()
+        //                //    .Include(e => e.ProjectFk)
+        //                //  .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.FilePath.Contains(input.Filter) || e.FileExtension.Contains(input.Filter) || e.FileName.Contains(input.Filter) || e.FileSize.Contains(input.Filter))
+        //                //  .WhereIf(input.MinBytesFilter != null, e => e.Bytes >= input.MinBytesFilter)
+        //                //  .WhereIf(input.MaxBytesFilter != null, e => e.Bytes <= input.MaxBytesFilter)
+        //                //  .WhereIf(!string.IsNullOrWhiteSpace(input.FilePathFilter), e => e.FilePath == input.FilePathFilter)
+        //                .WhereIf(!string.IsNullOrWhiteSpace(input.FileExtensionFilter), e => e.FileExtension == input.FileExtensionFilter)
+        //                .WhereIf(!string.IsNullOrWhiteSpace(input.FileNameFilter), e => e.FileName == input.FileNameFilter);
+        //              //  .WhereIf(!string.IsNullOrWhiteSpace(input.FileSizeFilter), e => e.FileSize == input.FileSizeFilter)
+        //              //  .WhereIf(!string.IsNullOrWhiteSpace(input.ProjectNameFilter), e => e.ProjectFk != null && e.ProjectFk.Name == input.ProjectNameFilter);
 
-            var query = (from o in filteredProjectFiles
-                         join o1 in _lookup_projectRepository.GetAll() on o.RecordId equals o1.Id into j1
-                         from s1 in j1.DefaultIfEmpty()
+        //    var query = (from o in filteredProjectFiles
+        //                 join o1 in _lookup_projectRepository.GetAll() on o.RecordId equals o1.Id into j1
+        //                 from s1 in j1.DefaultIfEmpty()
 
-                         select new GetProjectFileForViewDto()
-                         {
-                             ProjectFile = new ProjectFileDto
-                             {
-                                 Bytes = o.Bytes,
-                               //  FilePath = o.FilePath,
-                                 FileExtension = o.FileExtension,
-                                 FileName = o.FileName,
-                              //   FileSize = o.FileSize,
-                                 Id = o.Id
-                             },
-                             ProjectName = s1 == null || s1.Name == null ? "" : s1.Name.ToString()
-                         });
+        //                 select new GetProjectFileForViewDto()
+        //                 {
+        //                     ProjectFile = new ProjectFileDto
+        //                     {
+        //                         Bytes = o.Bytes,
+        //                       //  FilePath = o.FilePath,
+        //                         FileExtension = o.FileExtension,
+        //                         FileName = o.FileName,
+        //                      //   FileSize = o.FileSize,
+        //                         Id = o.Id
+        //                     },
+        //                     ProjectName = s1 == null || s1.Name == null ? "" : s1.Name.ToString()
+        //                 });
 
 
-            var projectFileListDtos = await query.ToListAsync();
+        //    var projectFileListDtos = await query.ToListAsync();
 
-            return _projectFilesExcelExporter.ExportToFile(projectFileListDtos);
-        }
+        //    return _projectFilesExcelExporter.ExportToFile(projectFileListDtos);
+        //}
 
 
         public async Task<List<ProjectFileProjectLookupTableDto>> GetAllProjectForTableDropdown(int id)

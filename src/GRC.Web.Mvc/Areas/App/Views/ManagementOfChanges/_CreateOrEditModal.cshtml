@@ -4,17 +4,121 @@
 @using GRC.Web.Areas.App.Models.ManagementOfChanges
 @model CreateOrEditManagementOfChangeModalViewModel
 @using Abp.Extensions
-@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditManagementOfChange")) : L("CreateNewManagementOfChange")))
+<style>
+    .modal-content2 .modal-body {
+        padding-bottom: 0;
+    }
 
-<div class="modal-body">
+    .modal-content2 {
+        border-radius: 20px;
+        box-shadow: 0px 0px 20px 0px rgba(0, 0, 0, 0.24);
+    }
+
+    .modal-backdrop {
+        background-color: #fff !important;
+    }
+
+        .modal-backdrop.show {
+            opacity: .85 !important;
+        }
+
+    .modal-header1 {
+        background-color: #fff;
+        border-top-left-radius: 20px;
+        border-top-right-radius: 20px;
+        text-align: center;
+        align-items: center;
+        padding: 0.2rem 1.25rem;
+    }
+
+        .modal-header1 .modal-title {
+            margin-top:25px;
+            color: #000;
+            width: 100%;
+            text-align: center;
+            font-size: 25px;
+        }
+
+    
+      
+
+
+    .modal-body-wrp {
+        max-height: 446px;
+        overflow-y: auto;
+    }
+
+ 
+</style>
+<div class="modal-header modal-header1">
+    <div class="ribbon ribbon-clip ribbon-left">
+        @if(Model.IsEditMode)
+        {
+         if (Model.ManagementOfChange.IsApproved == null)
+            {
+        <div class="ribbon-target">
+           
+                <span class="ribbon-inner bg-warning"></span>
+                Pending
+            </div>
+        }
+        else if (Model.ManagementOfChange.IsApproved == 2)
+            {
+        <div class="ribbon-target">
+           
+                <span class="ribbon-inner bg-success"></span>
+                Approved
+            </div>
+        }
+        else if (Model.ManagementOfChange.IsApproved == 3)
+            {
+        <div class="ribbon-target">
+           
+                <span class="ribbon-inner bg-danger"></span>
+                Rejected
+            </div>
+        }
+        else if (Model.ManagementOfChange.IsApproved == 4)
+        {
+            <div class="ribbon-target">
+
+                <span class="ribbon-inner bg-info"></span>
+                Implemented
+            </div>
+        }
+        else
+        {
+            <div class="ribbon-target">
+
+                <span class="ribbon-inner bg-secondary"></span>
+                Cancelled
+            </div>
+            
+        }
+        }
+       
+    </div>
+    <h3 class="modal-title">
+
+        <span><b>@Html.Raw(Model.IsEditMode ? L("EditChangeManagementPlan") : L("ChangeManagementPlan"))</b></span>
+    </h3>
+    
+    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">x</button>
+
+</div>
+
+<div class="modal-body mt-3">
         <div id="ManagementOfChangeInformationsTab">
+
         <form name="ManagementOfChangeInformationsForm" id="ManagementOfChangeInformationsForm" role="form" novalidate class="form-validation" enctype="multipart/form-data" action="~/App/ManagementOfChanges/AddFile">
 
                 @if (Model.IsEditMode)
                 {
                     <input type="hidden" name="id" value="@Model.ManagementOfChange.Id" />
                 }
-
+          
+                <input  id="ManagementOfChange_ModuleId" value="@Model.ManagementOfChange.ModuleId?.ToString(CultureInfo.InvariantCulture)" type="hidden" name="moduleId" />
+            <input id="ManagementOfChange_RecordId" value="@Model.ManagementOfChange.RecordId?.ToString(CultureInfo.InvariantCulture)" type="hidden" name="recordId" />
 				            
 						@*<div class="form-group">
 							<label for="assignedToId">@L("User")</label>
@@ -26,18 +130,24 @@
 							@Html.DropDownList("implementedById", new SelectList(Model.ManagementOfChangeUserList,"Id","DisplayName", (Model.IsEditMode ? Model.ManagementOfChange.ImplementedById.ToString() : "")),@L("SelectAUser"), new { @class = "form-control"   })
 						</div>*@
                          <div class="row">
-							 <div class="col-md-6">
+							 <div class="col-md-4">
 								 <div class="form-group">
 						<label class="form-label" for="ManagementOfChange_MOCCode">@L("MOCCode")</label>
 									<input class="form-control" id="ManagementOfChange_MOCCode" value="@Model.ManagementOfChange.MOCCode" type="text" name="mocCode"     />
 								</div>
 							 </div>
-							 <div class="col-md-6">
+							 <div class="col-md-4">
 								 <div class="form-group">
 							<label class="form-label" for="typeOfChangeId">@L("TypeOfChange")</label>
 							@Html.DropDownList("typeOfChangeId", new SelectList(Model.ManagementOfChangeTypeOfChangeList,"Id","DisplayName", (Model.IsEditMode ? Model.ManagementOfChange.TypeOfChangeId.ToString() : "")),@L("SelectATypeOfChange"), new { @class = "form-control"   })
 						        </div>
 				              </div>
+                              <div class="col-md-4">
+                    <div class="form-group">
+                        <label class="form-label" for="organizationUnitId">@L("Department")</label>
+                    @Html.DropDownList("organizationUnitId", new SelectList(Model.ManagementOfChangeOrganizationUnitList,"Id","DisplayName", (Model.IsEditMode ? Model.ManagementOfChange.OrganizationUnitId.ToString() : "")),@L("SelectAOrganizationUnit"), new { @class = "form-control"   })
+                    </div>
+                              </div>
 						 </div>
 
 			<div class="row mt-2">
@@ -50,6 +160,19 @@
 				
 			</div>
 
+            <div class="row mt-3">
+                <div class="col-md-12">
+                <div class="dropzone needsclick" id="myDropzone">
+                    <div class="dz-message needsclick">
+                        <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
+                        <span class="text-uppercase">Drop files here or click to upload.</span>
+                        <br>
+                    </div>
+                    </div>
+                </div>
+            </div>
+
+
 						@*<div class="form-group">
 							<label for="organizationUnitId">@L("OrganizationUnit")</label>
 							@Html.DropDownList("organizationUnitId", new SelectList(Model.ManagementOfChangeOrganizationUnitList,"Id","DisplayName", (Model.IsEditMode ? Model.ManagementOfChange.OrganizationUnitId.ToString() : "")),@L("SelectAOrganizationUnit"), new { @class = "form-control"   })
@@ -61,21 +184,21 @@
 									<label for="ManagementOfChange_ChangeSource">@L("ChangeSource")</label>
 									<input class="form-control m-input" id="ManagementOfChange_ChangeSource" value="@Model.ManagementOfChange.ChangeSource?.ToString(CultureInfo.InvariantCulture)" type="number" name="changeSource"  />
 								</div>*@
-								<div class="row mt-2">
+								<div class="row mt-3">
 			<div class="col-md-12 ">
 					<label class="form-label" for="ProjectFile_Resolution">@L("RiskAssessment")</label>
 
 				<div class="frame-wrap">
 					<div class="form-check-inline ml-auto">
 						<div class="custom-control custom-radio">
-								<input type="radio" id="customRadio30" value="1" name="isRisk" class="custom-control-input" @Html.Raw(Model.ManagementOfChange.IsRisk == 1 ? "checked=\"checked\"" : "")>
-							<label class="custom-control-label" for="customRadio30">@L("NoSignificantRisk")</label>
+								<input type="radio" id="customRadio3" value="1" name="isRisk" class="custom-control-input" @Html.Raw(Model.ManagementOfChange.IsRisk == 1 ? "checked=\"checked\"" : "")>
+							<label class="custom-control-label" for="customRadio3">@L("NoSignificantRisk")</label>
 						</div>
 					</div>
 					<div class="form-check-inline">
 						<div class="custom-control custom-radio">
-								<input type="radio" id="customRadio4" value="2" name="isRisk" class="custom-control-input" @Html.Raw(Model.ManagementOfChange.IsRisk == 2 ? "checked=\"checked\"" : "")>
-								<label class="custom-control-label" for="customRadio4">@L("SignificantRisk")</label>
+								<input type="radio" id="customRadio0" value="2" name="isRisk" class="custom-control-input" @Html.Raw(Model.ManagementOfChange.IsRisk == 2 ? "checked=\"checked\"" : "")>
+								<label class="custom-control-label" for="customRadio0">@L("SignificantRisk")</label>
 
 						</div>
 					</div>
@@ -226,7 +349,7 @@
                 </div>
 
                 <div class="row">
-                    <div class="col-lg-4">
+                    <div class="col-lg-6">
                         <div data-repeater-create="" class="deletebutton btn btn-sm btn-primary">
                             <i class="la la-plus"></i>@L("AddPotentialRiskIdentification")
                         </div>
@@ -238,21 +361,21 @@
                
             
             </div>
-         <div class="row">
+         <div class="row mt-4">
                 <div class="col-md-8 mt-2">
-                    <label class="form-label" for="ProjectFile_Resolution">@L("Type")</label>
+                    <label class="form-label" for="ProjectFile_Resolution">@L("ApprovalWorkflow")</label>
 
                     <div class="frame-wrap">
                         <div class="form-check-inline ml-auto">
                             <div class="custom-control custom-radio">
-                                <input type="radio" id="customRadio3" value="1" name="flowType" class="custom-control-input" @Html.Raw((Model.ManagementOfChange.FlowType == 1 || Model.ManagementOfChange.FlowType == null) ? "checked=\"checked\"" : "")>
-                                <label class="custom-control-label" for="customRadio3">@L("Parallel")</label>
+                                <input type="radio" id="customRadio1" value="1" name="flowType" class="custom-control-input" @Html.Raw((Model.ManagementOfChange.FlowType == 1 || Model.ManagementOfChange.FlowType == null) ? "checked=\"checked\"" : "")>
+                                <label class="custom-control-label" for="customRadio1">@L("Parallel")</label>
                             </div>
                         </div>
                         <div class="form-check-inline">
                             <div class="custom-control custom-radio">
-                                <input type="radio" id="customRadio40" value="2" name="flowType" class="custom-control-input" @Html.Raw(Model.ManagementOfChange.FlowType == 2 ? "checked=\"checked\"" : "")>
-                                <label class="custom-control-label" for="customRadio40">@L("Serial")</label>
+                                <input type="radio" id="customRadio2" value="2" name="flowType" class="custom-control-input" @Html.Raw(Model.ManagementOfChange.FlowType == 2 ? "checked=\"checked\"" : "")>
+                                <label class="custom-control-label" for="customRadio2">@L("Serial")</label>
 
                             </div>
                         </div>
@@ -261,7 +384,7 @@
 
                 </div>
          </div>
-            <div class="row">
+          <div class="row">
                 <div class="col-md-12 mt-3">
                     <div id="kt_repeater_1">
 
@@ -326,33 +449,44 @@
                 </div>
     </div>
                
-                <div class="row mt-3">
+         <div class="row mt-4">
                     <div class="col-md-5">
                         <div class="form-group">
-                            <label for="implementedById">@L("AssignedForImlementation")</label>
+                            <label for="implementedById">@L("AssignedForImplementation")</label>
                         @Html.DropDownList("implementedById", new SelectList(Model.ProjectFileUserList,"Id", "FullName", (Model.IsEditMode ? Model.ManagementOfChange.ImplementedById.ToString() : ""), "Department"),@L("SelectAUser"), new { @class = "form-control"   })
                         </div>
                     </div>
-                    <div class="col-md-7">
-                        <div class="form-group">
-                            <label class="form-label" for="ManagementOfChange_MitigationAction">@L("AdditionalNote")</label>
-                            <textarea class="form-control" id="ManagementOfChange_MitigationAction" value="@Model.ManagementOfChange.MitigationAction" name="mitigationAction">@Model.ManagementOfChange.MitigationAction</textarea>
-                        </div>
-                    </div>
                 </div>
-            @if (Model.ManagementOfChange.IsApproved == 2)
-            {
+          
                 <div class="row mt-3">
                     <div class="col-md-12">
                         <div class="form-group">
-                            <label class="form-label" for="ManagementOfChange_Description">@L("Sendforcommunication")</label>
+                            <label class="form-label" for="ManagementOfChange_Description">@L("Internalcommunication")</label>
                             @Html.DropDownList("communicatedTo", new SelectList(Model.ProjectFileUserList, "Id", "FullName", "Department"), @L("SelectAUser"), new { @class = "form-control",@multiple="multiple" })
 
                         </div>
                     </div>
 
                 </div>
-            }
+            <div class="row mt-3">
+                <div class="col-md-12">
+                    <div class="form-group">
+                    <label for="ManagementOfChange_ChangeSource">@L("ExternalCommunication")</label>
+                        <input class="form-control m-input" id="ManagementOfChange_CustomerEmails" placeholder="Use comma separated emails" value="@Model.ManagementOfChange.CustomerEmails" type="text" name="customerEmails" />
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="row mt-4">
+                
+                <div class="col-md-12">
+                    <div class="form-group">
+                        <label class="form-label" for="ManagementOfChange_MitigationAction">@L("AdditionalNote")</label>
+                        <textarea class="form-control" id="ManagementOfChange_MitigationAction" value="@Model.ManagementOfChange.MitigationAction" name="mitigationAction">@Model.ManagementOfChange.MitigationAction</textarea>
+                    </div>
+                </div>
+            </div>
 
 
         
@@ -364,7 +498,10 @@
 
 <div class="modal-footer">
     <button type="button" class="btn btn-sm btn-secondary close-button" data-dismiss="modal">@L("Cancel")</button>
-    <button type="button" class="btn btn-sm btn-success save-button"><i class="fa fa-save"></i> <span>@L("Save")</span></button>
+    @if (Model.ManagementOfChange.IsApproved==null)
+    {
+        <button type="button" class="btn btn-sm btn-success save-button"><i class="fa fa-save"></i> <span>@L("Save")</span></button>
+    }
 </div>
 
 @*@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

@@ -77,7 +77,7 @@ namespace GRC.Web.Chat.SignalR
           
             try
             {
-               
+               if(input.Comment!="")
                     await _applicationCommentsesAppService.CreateOrEdit(input);
                     return string.Empty;
                 

@@ -1,5 +1,6 @@
 ﻿using GRC.WorkManagement.Dtos;
 using System;
+using System.Collections.Generic;
 
 namespace GRC.MOC.Dtos
 {
@@ -9,6 +10,7 @@ namespace GRC.MOC.Dtos
 
         public ProjectFileDto ProjectFile { get; set; }
         public int ProjectFileId { get; set; }
+        public List<long?> ReviewerIds { get; set; }
 
         public DateTime CreationTime { get; set; }
         //

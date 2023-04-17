@@ -341,6 +341,7 @@ var chat = {
 
     getAllFormattedMessages: function (applicationComments) {
         $.each(applicationComments, function (index, message) {
+debugger;
             message.creationTime = chat.getFixedMessageTime(message.applicationComments.creationTime);
            // message.cssClass = message.side === app.chat.side.sender ? 'kt-chat__message--right kt-bg-light-brand' : 'kt-bg-light-success';
           //  message.isIn = message.side !== app.chat.side.sender;
@@ -646,9 +647,12 @@ var chat = {
         });
 
         abp.event.on('app.chat.messageAllReceived', function (message) {
+            debugger;
             modulemessages = [];
             modulemessages.push(message);
             modulefriends = message.assignees;
+            if(modulefriends!=null)
+            {
             for (i = 0; i < modulefriends.length; i++) {
 
             abp.notify.info(
@@ -668,6 +672,7 @@ var chat = {
                         //chat.changeChatPanelPinned(true);
                     }
                 });
+          }
         }
             var renderedMessage = chat.renderAllMessages(modulemessages);
             $('#UserCommentMessages').append(renderedMessage);

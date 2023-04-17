@@ -56,6 +56,8 @@ namespace GRC.MOC.Dtos
 
         public List<RiskIdentificationDto> RiskIdentification { get; set; }
         public long[] Approvers { get; set; }
+        public long[] Communicated { get; set; }
+
         public virtual byte[] Bytes { get; set; }
 
         public virtual string ContentType { get; set; }
@@ -66,6 +68,7 @@ namespace GRC.MOC.Dtos
 
         public virtual string FileName { get; set; }
 
+        public virtual long FileSize { get; set; }
 
     }
 }

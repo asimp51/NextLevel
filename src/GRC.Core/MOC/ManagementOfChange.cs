@@ -86,6 +86,8 @@ namespace GRC.MOC
         public virtual string FileExtension { get; set; }
 
         public virtual string FileName { get; set; }
+        public virtual long FileSize { get; set; }
+
         public virtual List<RiskIdentification> RiskIdentification { get; set; }
 
 

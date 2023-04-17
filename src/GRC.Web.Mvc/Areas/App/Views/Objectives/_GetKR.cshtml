@@ -280,7 +280,7 @@
                // ParentId: this.id,
                 MasterRecordId: this.id,
                 ModuleId: 3,
-                Title: $('#Title').val(),
+                Title: $('#Title'+this.id).val(),
                 AssignedTo: abp.session.userId,
                 Status: 1
             }).done(function () {

@@ -13304,7 +13304,7 @@ label.menu-open-button {
         -webkit-box-align: center;
         -ms-flex-align: center;
         align-items: center;
-        padding: 5px 10px;
+        padding: 10px 30px;
         position: absolute;
         z-index: 1;
         background-color: #F64E60;
@@ -13329,8 +13329,8 @@ label.menu-open-button {
 
 .ribbon-ver .ribbon-target {
     padding: 5px 10px;
-    min-width: 32px;
-    min-height: 29px;
+    min-width: 36px;
+    min-height: 46px;
     text-align: center;
 }
 
@@ -13355,7 +13355,7 @@ label.menu-open-button {
 }
 
 .ribbon.ribbon-clip.ribbon-left .ribbon-target {
-    left: -10px;
+    left: -30px;
 }
 
     .ribbon.ribbon-clip.ribbon-left .ribbon-target .ribbon-inner {
@@ -13399,7 +13399,6 @@ label.menu-open-button {
             border-left-color: #181C32 !important;
             right: 0;
         }
-
 
 
 /* Add Ribbon End Here */

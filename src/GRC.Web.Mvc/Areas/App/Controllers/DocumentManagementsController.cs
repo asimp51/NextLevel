@@ -11,7 +11,6 @@ using Abp.Application.Services.Dto;
 using Abp.Extensions;
 using System.Collections.Generic;
 using Abp.Domain.Repositories;
-using System;
 using System.Linq;
 using System.Linq.Dynamic.Core;
 using Syncfusion.EJ2.PdfViewer;
@@ -515,7 +514,7 @@ namespace GRC.Web.Areas.App.Controllers
                 Pf.FileName = obj.DocumentName;
                 Pf.DocumentName = obj.DocumentName;
                 Pf.FileSize = file.Length;
-                Pf.RecordId = subfolders.FirstOrDefault().Project.Id;
+                Pf.RecordId = (int)Id;//subfolders.FirstOrDefault().Project.Id;
                 Pf.ProjectId = subfolders.FirstOrDefault().Project.Id;
                 Pf.ActiveFile = true;
                 Pf.DocumentTemplateType = obj.DocumentTemplateType;
@@ -524,7 +523,7 @@ namespace GRC.Web.Areas.App.Controllers
                 Pf.DocumentTypeId = obj.DocumentTypeId;
                 Pf.RetentionType = 1;
                 Pf.DocumentNo = obj.DocumentCode;
-                Pf.Version = "1";
+               // Pf.Version = "1";
                 Pf.ModuleId = (int?)GRC.Status.ModuleStatusNames.ChatModuleName.Document;
                 if (AbpSession.TenantId != null)
                 {
@@ -566,7 +565,7 @@ namespace GRC.Web.Areas.App.Controllers
                     Pf.FileName = file.FileName;
                     Pf.DocumentName = obj.DocumentName;
                     Pf.FileSize = file.Length;
-                    Pf.RecordId = subfolders.FirstOrDefault().Project.Id;
+                    Pf.RecordId = (int)Id; //subfolders.FirstOrDefault().Project.Id;
                     Pf.DocumentTemplateType = obj.DocumentTemplateType;
                     Pf.OrganizationUnitId = obj.OrganizationUnitId;
                     Pf.DocumentCategoryId = obj.DocumentCategoryId;
@@ -575,7 +574,7 @@ namespace GRC.Web.Areas.App.Controllers
                     Pf.ActiveFile = true;
                     Pf.RetentionType = 1;
                     Pf.DocumentNo = obj.DocumentCode;
-                    Pf.Version = "1";
+                  //  Pf.Version = "1";
                     Pf.ModuleId = (int?)GRC.Status.ModuleStatusNames.ChatModuleName.Document;
                     if (AbpSession.TenantId != null)
                     {

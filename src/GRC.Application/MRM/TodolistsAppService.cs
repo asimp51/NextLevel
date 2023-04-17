@@ -29,6 +29,7 @@ using GRC.DocumentControl;
 using Microsoft.Data.SqlClient;
 using GRC.RiskManagement;
 using GRC.WorkManagement;
+using GRC.MOC;
 
 namespace GRC.MRM
 {
@@ -49,13 +50,14 @@ namespace GRC.MRM
 		private readonly IRepository<DocumentManagement> _documentManagementRepository;
 		private readonly IRepository<RiskHazard> _riskHazardRepository;
 		private readonly IRepository<RiskMitigation> _riskMitigationRepository;
+        private readonly IRepository<ManagementOfChange> _managementOfChangeRepository;
 
-		public IAsyncQueryableExecuter AsyncQueryableExecuter
+        public IAsyncQueryableExecuter AsyncQueryableExecuter
 		{
 			get;
 			set;
 		}
-		public TodolistsAppService(IRepository<ProjectFile> projectFileRepository,IRepository<RiskHazard> riskHazardRepository,IRepository<RiskMitigation> riskMitigationRepository,IRepository<DocumentManagement> documentManagementRepository,IAppNotifier appNotifier, IUserEmailer userEmailer,IEmailSender emailSender, IStoreProcedureRepository storeProcedureRepository,IUnitOfWorkManager unitOfWorkManager,IHostEnvironment env,IRepository<Todolist> todolistRepository, ITodolistsExcelExporter todolistsExcelExporter , IRepository<User, long> lookup_userRepository) 
+		public TodolistsAppService(IRepository<ManagementOfChange> managementOfChangeRepository,IRepository<ProjectFile> projectFileRepository,IRepository<RiskHazard> riskHazardRepository,IRepository<RiskMitigation> riskMitigationRepository,IRepository<DocumentManagement> documentManagementRepository,IAppNotifier appNotifier, IUserEmailer userEmailer,IEmailSender emailSender, IStoreProcedureRepository storeProcedureRepository,IUnitOfWorkManager unitOfWorkManager,IHostEnvironment env,IRepository<Todolist> todolistRepository, ITodolistsExcelExporter todolistsExcelExporter , IRepository<User, long> lookup_userRepository) 
 		  {
 			_todolistRepository = todolistRepository;
 			_todolistsExcelExporter = todolistsExcelExporter;
@@ -70,7 +72,9 @@ namespace GRC.MRM
 			_riskMitigationRepository = riskMitigationRepository;
 			_riskHazardRepository = riskHazardRepository;
 			_projectFileRepository = projectFileRepository;
-		}
+			_managementOfChangeRepository = managementOfChangeRepository;
+
+        }
 
 		 public async Task<PagedResultDto<GetTodolistForViewDto>> GetAll(GetAllTodolistsInput input)
          {
@@ -190,7 +194,20 @@ namespace GRC.MRM
                 var todolist = await _todolistRepository.FirstOrDefaultAsync((int)input.Id);
                 ObjectMapper.Map(input, todolist);
 				await CurrentUnitOfWork.SaveChangesAsync();
-				if (input.Status == 4)
+                if (input.Status == 4 && input.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.MOC)
+                {
+                    var user = await UserManager.GetUserByIdAsync(todolist.CreatorUserId.Value);
+                    todolist.IsCompleted = true;
+                    await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), todolist.Title + " (This task is completed)", NotificationSeverity.Info);
+					var moc = (from m in _managementOfChangeRepository.GetAll()
+							   where m.Id == input.MasterRecordId && input.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.MOC
+							   select m).FirstOrDefault();
+					moc.IsApproved = 4;
+                    await _managementOfChangeRepository.UpdateAsync(moc);
+
+
+                }
+               else if (input.Status == 4)
 				{
 					var user = await UserManager.GetUserByIdAsync(todolist.CreatorUserId.Value);
 
@@ -241,12 +258,24 @@ namespace GRC.MRM
 			if (input.ModuleId != 5)
 			{
 				var todolist = await _todolistRepository.FirstOrDefaultAsync((int)input.Id);
+
 				if (todolist.Status == 4)
 					todolist.IsCompleted = false;
 				todolist.Status = input.Status;
 				var user = await UserManager.GetUserByIdAsync(todolist.CreatorUserId.Value);
+                if (input.Status == 4 && todolist.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.MOC)
+                {
+                    todolist.IsCompleted = true;
+                    await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), todolist.Title + " (This task is completed)", NotificationSeverity.Info);
+                    var moc = (from m in _managementOfChangeRepository.GetAll()
+                               where m.Id == todolist.MasterRecordId && todolist.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.MOC
+                               select m).FirstOrDefault();
+                    moc.IsApproved = 4;
+                    await _managementOfChangeRepository.UpdateAsync(moc);
 
-				if (input.Status == 4)
+
+                }
+               else if (input.Status == 4)
 				{
 					todolist.IsCompleted = true;
 					await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), todolist.Title + " (This task is completed)", NotificationSeverity.Info);

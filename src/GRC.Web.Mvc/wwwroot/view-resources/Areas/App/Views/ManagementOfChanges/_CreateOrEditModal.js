@@ -1,6 +1,8 @@
 ﻿(function ($) {
+    Dropzone.autoDiscover = false;
+    Dropzone.options.myDropzone = false;
     app.modals.CreateOrEditManagementOfChangeModal = function () {
-
+     
         var _managementOfChangesService = abp.services.app.managementOfChanges;
 
         var _modalManager;
@@ -71,6 +73,8 @@
 
 
             });
+
+
 
             modal.find('#kt_repeater_1').repeater({
                 initEmpty: false,
@@ -311,6 +315,23 @@
 
 
         };
+        var myDropzone = $("#myDropzone").dropzone({
+            url: "/App/DocumentManagements/AddFile",
+            autoProcessQueue: false,
+            autoDiscover: false,
+            uploadMultiple: false,
+            parallelUploads: 1,
+            maxFiles: 1,
+            paramName: name,
+            addRemoveLinks: true,
+            chunking: true,
+            retryChunks: true,
+            parallelChunkUploads: true,
+            acceptedFiles: ".png,.jpg,.gif,.bmp,.jpeg,.pdf, .docx, .xlsx,pptx",// use this to restrict file type
+
+
+        });
+
 
 	    $('#OpenUserLookupTableButton').click(function () {
 
@@ -392,6 +413,14 @@
                 Approvers.push(val.Approvees);
             });
 
+                var Communicated = [];
+
+
+                $("#communicatedTo :selected").each(function () {
+                  
+                    Communicated.push(this.value);
+                });
+
             Control = [];
             for (i in managementOfChange.Repeated) {
                 var json = {};
@@ -402,6 +431,7 @@
                 //if (riskHazard.Repeated1[i].description != "")
                    Control.push(json);
                 }
+                managementOfChange.Communicated = Communicated;
                 managementOfChange.Approvers = Approvers;
                 managementOfChange.RiskIdentification = Control;
                 var options = {
@@ -435,6 +465,11 @@
             //        Form.append("Approvers", val.Approvees);
             //   });
 
+                myDropzone[0].dropzone.files.forEach((file, i) => {
+                    //let { paramName } = myDropzone[0].dropzone.options;
+                    debugger
+                    Form.append("MyFile", file);
+                });
 
 
             $.ajax({

@@ -47,7 +47,7 @@ namespace GRC.WorkManagement.Dtos
 
 		public string FileName { get; set; }
 
-		public string FileSize { get; set; }
+		public long FileSize { get; set; }
 
 		public String Tags { get; set; }
 		public String DocumentNo { get; set; }

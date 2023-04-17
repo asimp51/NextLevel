@@ -218,7 +218,11 @@
             _createOrEditModal.open({ parentId: this.id, type: $(this).data("type") });
         });
 
-
+        var _createOrEditModalMOC = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/ManagementOfChanges/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ManagementOfChanges/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditManagementOfChangeModal'
+        });
 
 
 
@@ -710,15 +714,15 @@
                             //        window.location = "/App/DocumentManagements/CreateOrEditForMaster/" + data.record.documentManagement.id;
                             //    }
                             //},
-                            //{
-                            //    text: app.localize('ManagementOfChange'),
-                            //    visible: function () {
-                            //        return _permissions.edit;
-                            //    },
-                            //    action: function (data) {
-                            //        window.location = '/App/DocumentManagements/CreateOrEdit/?Id=' + data.record.documentManagement.id + '&IsMOC=true';
-                            //    }
-                            //},
+                            {
+                                text: app.localize('ManagementOfChange'),
+                                //visible: function () {
+                                //    return _permissions.edit;
+                                //},
+                                action: function (data) {
+                                    _createOrEditModalMOC.open({ RecordId: data.record.documentManagement.id });
+                                }
+                            },
                             {
                                 text: app.localize('View'),
                                 visible: function (full) {
