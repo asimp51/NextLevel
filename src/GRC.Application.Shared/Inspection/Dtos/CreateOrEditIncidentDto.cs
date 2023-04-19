@@ -14,12 +14,15 @@ namespace GRC.Inspection.Dtos
 		public  string IncidentCode { get; set; }
 
 		public int Status { get; set; }
-		
-		
-		public DateTime DueDate { get; set; }
-		
-		
-		public string IncidentName { get; set; }
+
+        public  DateTime? ReportedDate { get; set; }
+
+        public  DateTime? InvestigationDate { get; set; }
+        public DateTime DueDate { get; set; }
+        public  int? IsInternal { get; set; }
+
+
+        public string IncidentName { get; set; }
 		
 		
 		public string IncidentDescription { get; set; }

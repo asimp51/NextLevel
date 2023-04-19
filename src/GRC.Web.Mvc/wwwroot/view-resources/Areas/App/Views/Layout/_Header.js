@@ -202,9 +202,9 @@
                 var rendered = Mustache.render(template, result);
 
                 $li.html(rendered);
-                $('.slimscroll').slimScroll({
+                $('.custom-scroll1').slimScroll({
                     position: 'left',
-                    height: '300px',
+                    height: '360px',
                     railVisible: true,
                     alwaysVisible: true
                 });
@@ -231,10 +231,10 @@
 
             if (messageCount) {
                 $('#chatIconUnRead').show();
-              //  $('#chatIcon').addClass('d-none');
+                //  $('#chatIcon').addClass('d-none');
             } else {
                 $('#chatIconUnRead').hide();
-               // $('#chatIcon').removeClass('d-none');
+                // $('#chatIcon').removeClass('d-none');
             }
         });
 

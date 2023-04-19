@@ -30,6 +30,7 @@ namespace GRC.Authorization.Users
 
         //Can add application specific user properties here
         public string Signature { get; set; }
+        public string EmployeesNo { get; set; }
 
 
         public virtual int? DesignationId { get; set; }
@@ -40,6 +41,7 @@ namespace GRC.Authorization.Users
         public virtual int? Status { get; set; }
 
         public DateTime? DOB { get; set; }
+        public DateTime? DOJ { get; set; }
 
         public virtual bool? ActivateLogin { get; set; }
 

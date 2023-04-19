@@ -1,17 +1,7 @@
 ﻿using GRC.Authorization.Users;
-using GRC.Inspection;
-using GRC.Inspection;
-using GRC.Authorization.Users;
-using GRC.Authorization.Users;
 using GRC.Inpection;
-using GRC.Inspection;
-using GRC.Authorization.Users;
 using Abp.Organizations;
-using GRC.Inspection;
-using GRC.Inspection;
-using GRC.Inspection;
 using System;
-using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Abp.Domain.Entities.Auditing;
 using Abp.Domain.Entities;
@@ -31,8 +21,12 @@ namespace GRC.Inspection
 		public virtual int? Status { get; set; }
 		
 		public virtual DateTime? DueDate { get; set; }
-		
-		public virtual string IncidentName { get; set; }
+        public virtual DateTime? ReportedDate { get; set; }
+
+        public virtual DateTime? InvestigationDate { get; set; }
+
+
+        public virtual string IncidentName { get; set; }
 		
 		public virtual string IncidentDescription { get; set; }
 		
@@ -57,8 +51,10 @@ namespace GRC.Inspection
 		public virtual string Site { get; set; }
 		
 		public virtual int? Classification { get; set; }
-		
-		public virtual int? IsSafe { get; set; }
+
+        public virtual int? IsInternal { get; set; }
+
+        public virtual int? IsSafe { get; set; }
 		
 		public virtual string ObservationSituation { get; set; }
 		

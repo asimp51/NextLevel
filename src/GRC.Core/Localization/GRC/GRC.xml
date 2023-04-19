@@ -658,7 +658,8 @@
     <text name="DeleteIncidentTreatment">Delete incident treatment</text>
     <text name="IncidentTreatments">Incident Treatments</text>
     <text name="Inpection">Inpection</text>
-    <text name="IncidentAnalysis">Incident analysis</text>
+    <text name="IncidentScoring">Incident Scoring</text>
+    <text name="IncidentAnalysis">Incident Analysis</text>
     <text name="GRC.Inpection.IncidentAnalysis">IncidentAnalysis</text>
     <text name="FontIcon">Font icon</text>
     <text name="IncidentAnalysisesHeaderInfo">Incident analysises header info</text>
@@ -1161,6 +1162,7 @@
     <text name="DeleteNCSource">Delete n c source</text>
     <text name="NCSources">N c sources</text>
     <text name="Tester">Tester</text>
+    <text name="CostEstimation">Cost Estimation</text>
     <text name="TaskManagement">Task Management</text>
     <text name="ObjectiveAndKeyResults">Objective And KeyResults</text>
     <text name="MeetingTypes">Meeting Types</text>
@@ -2642,6 +2644,8 @@
     <text name="GRC.MRM.ManagementReview">ManagementReview</text>
     <text name="MeetingType">Meeting Type</text>
     <text name="Problem">Problem</text>
+    <text name="InvolvedPersons">Involved Persons</text>
+    <text name="DetailInvestigation">Detail Investigation</text>
     <text name="WhyThisHappend">Why This Happend</text>
 
     <text name="SelectACategory">Select a Category</text>
@@ -3639,6 +3643,7 @@
     <text name="Parallel">Parallel</text>
     <text name="Serial">Serial</text>
     <text name="After">After</text>
+
     <text name="TakeTheFollowingAction">Take the following action</text>
 
     <text name="MoveAfterApproval">Move after approval</text>

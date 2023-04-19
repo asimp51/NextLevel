@@ -2840,13 +2840,13 @@ html body a:hover {
 .accordion .card .card-header {
 	cursor: pointer;
 	margin: 0;
-	/* padding:0; */
+	padding:0;
 	border-bottom: 0;
 	background-color: #f7f9fa
 }
 
 .accordion .card .card-header .card-title {
-	/* padding:1rem 1rem; */
+	padding:1rem 1rem;
 	margin: 0;
 	font-size: .875rem;
 	font-weight: 500;
@@ -3538,7 +3538,7 @@ html body a:hover {
 
 .card-header .card-title {
 	display: inline-block;
-	padding: 0;
+	/* padding: 0; */
 	margin: 0 .5rem 0 0;
 	color: #fff;
 }
@@ -6291,7 +6291,7 @@ textarea:focus {
 }
 
 a {
-	text-decoration: none !important
+	/* text-decoration: none !important; */
 }
 
 [role=button],

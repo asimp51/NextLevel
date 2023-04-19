@@ -1805,6 +1805,9 @@ namespace GRC.Migrations
                     b.Property<DateTime?>("DOB")
                         .HasColumnType("datetime2");
 
+                    b.Property<DateTime?>("DOJ")
+                        .HasColumnType("datetime2");
+
                     b.Property<long?>("DeleterUserId")
                         .HasColumnType("bigint");
 
@@ -1822,6 +1825,9 @@ namespace GRC.Migrations
                     b.Property<string>("EmailConfirmationCode")
                         .HasColumnType("nvarchar(328)")
                         .HasMaxLength(328);
+
+                    b.Property<string>("EmployeesNo")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("GoogleAuthenticatorKey")
                         .HasColumnType("nvarchar(max)");
@@ -6694,6 +6700,9 @@ namespace GRC.Migrations
                     b.Property<string>("IncidentWitnessName")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTime?>("InvestigationDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
@@ -6759,6 +6768,9 @@ namespace GRC.Migrations
 
                     b.Property<long?>("ReportedById")
                         .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("ReportedDate")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Shift")
                         .HasColumnType("nvarchar(max)");
