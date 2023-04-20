@@ -11,7 +11,7 @@ namespace GRC.Inspection.Dtos
 		public string EmployeeName { get; set; }
 
 
-        public virtual int? IsInternal { get; set; }
+        public int? IsInternal { get; set; }
 
 
 

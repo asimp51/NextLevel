@@ -81,17 +81,30 @@
             },
             ready: function () {
                 // Init select2
-                $('[data-kt-repeater="select2"]').select2();
-
+                $(this).find('.aprrover').each(function (index) {
+                    $(this).removeAttr('id');
+                    $(this).select2({
+                        placeholder: "select user",
+                        allowClear: true,
+                        templateResult: formatState,
+                        templateSelection: formatState
+                    });
+                });
 
             },
             show: function () {
-                debugger;
 
                 $(this).slideDown();
 
-                $(this).find('[data-kt-repeater="select2"]').select2();
-
+                $(this).find('.aprrover').each(function (index) {
+                    $(this).removeAttr('id');
+                    $(this).select2({
+                        placeholder: "select user",
+                        allowClear: true,
+                        templateResult: formatState,
+                        templateSelection: formatState
+                    });
+                });
 
             },
 

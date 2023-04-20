@@ -115,6 +115,9 @@ namespace GRC.MOC
                                       join o4 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o4.Id into j4
                                       from s4 in j4.DefaultIfEmpty()
 
+                                      join o5 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o5.Id into j5
+                                      from s5 in j5.DefaultIfEmpty()
+
                                       select new
                                       {
 
@@ -135,9 +138,12 @@ namespace GRC.MOC
                                           o.IsDocumentModified,
                                           o.IsPersonnelTrained,
                                           o.IsCustomerNotified,
+                                          o.CreationTime,
+                                          o.CreatorUserId,
                                           Id = o.Id,
-                                          UserName = s1 == null || s1.Name == null ? "" : s1.Name.ToString(),
-                                          UserName2 = s2 == null || s2.Name == null ? "" : s2.Name.ToString(),
+                                          UserName = s1 == null || s1.FullName == null ? "" : s1.FullName.ToString(),
+                                          UserName3 = s5 == null || s5.FullName == null ? "" : s5.FullName.ToString(),
+                                          UserName2 = s2 == null || s2.FullName == null ? "" : s2.FullName.ToString(),
                                           TypeOfChangeTitle = s3 == null || s3.Title == null ? "" : s3.Title.ToString(),
                                           OrganizationUnitDisplayName = s4 == null || s4.DisplayName == null ? "" : s4.DisplayName.ToString()
                                       };
@@ -172,9 +178,12 @@ namespace GRC.MOC
                         IsPersonnelTrained = o.IsPersonnelTrained,
                         IsCustomerNotified = o.IsCustomerNotified,
                         Id = o.Id,
+                        CreationTime=o.CreationTime,
+                        CreatorUserId = o.CreatorUserId,
                     },
                     UserName = o.UserName,
                     UserName2 = o.UserName2,
+                    UserName3= o.UserName3,
                     TypeOfChangeTitle = o.TypeOfChangeTitle,
                     OrganizationUnitDisplayName = o.OrganizationUnitDisplayName
                 };

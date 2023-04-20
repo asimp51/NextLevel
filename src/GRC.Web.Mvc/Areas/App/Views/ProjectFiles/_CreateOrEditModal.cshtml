@@ -125,12 +125,11 @@
                                     <div data-repeater-item="" class="row mb-2">
                                         <input type="hidden" name="id" value="" />
                                         <div class="col-md-11">
+                                             
                                             <div class="form-group">
-                                                @*<div class="d-inline-block align-middle status status-success mr-3">
-                                                <span class="profile-image rounded-circle d-block"></span>
-                                            </div>*@   @Html.DropDownList("Approvees", new SelectList(Model.ProjectFileUserList, "Id", "FullName", itm.UserId, "Department"), @L("SelectAUser"), new { @class = "form-control aprrover", id = "ApproverId" })
 
-                                        </div>
+                                                    @Html.DropDownList("Approvees", new SelectList(Model.ProjectFileUserList, "Id", "FullName", itm.UserId, "Department"), @L("SelectAUser"), new { @class = "form-control aprrover", id = "ApproverId" })  
+                                                </div>
                                     </div>
                                     <div class="col-md-1">
                                         <a href="javascript:void(0);" id="@itm.UserId" data-repeater-delete="" class="btn btn-md btn-icon waves-effect waves-themed appId" style="color: #F64E60 ">

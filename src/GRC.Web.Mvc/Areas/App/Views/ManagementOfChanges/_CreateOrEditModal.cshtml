@@ -496,24 +496,24 @@
     </div>
     <div class="panel-content py-2 rounded-bottom border-faded border-left-0 border-right-0 border-bottom-0 text-muted d-flex">
     <span class="mr-2">
-            @L("CreatedBy") :
+            @L("LastModifiedBy") :
 
     </span>
-        @if (Model.ManagementOfChange.CreatorUserId != null)
+        @if (Model.ManagementOfChange.LastModifierUserId != null)
     {
-        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + Model.ManagementOfChange.CreatorUserId;
+            var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + Model.ManagementOfChange.LastModifierUserId;
 
         <img src="@profilePicture" alt="me" class="profile-image-sm rounded-circle" />
 
     }
 
     <span class=" ml-auto mr-2">
-            @L("CreationTime") :
+            @L("LastModificationTime") :
     </span>
-    @if (Model.ManagementOfChange.CreationTime != null)
+    @if (Model.ManagementOfChange.LastModificationTime != null)
     {
 
-            <span>@Model.ManagementOfChange.CreationTime</span>
+            <span>@Model.ManagementOfChange.LastModificationTime</span>
 
     }
 
