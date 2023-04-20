@@ -14,6 +14,24 @@
             <div class="row mb-4">
                 <div class="col-lg-6 col-md-12 col-sm-12">
                     <div class="form-group">
+                        <label for="Project_AccessType">@L("Type")</label>
+                        <div class="frame-wrap">
+                            <div class="demo">
+                                <div class="custom-control custom-radio">
+                                    <input type="radio" class="custom-control-input" value="1" id="Project_AccessType" name="isInternal" @(Model.IncidentInjury.isInternal == 1 ? "checked=checked" : "") />
+                                    <label class="custom-control-label" for="Project_AccessType">@L("Internal")</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input type="radio" class="custom-control-input" value="2" id="Project_AccessType1" name="isInternal" @(Model.IncidentInjury.isInternal == 2 ? "checked=checked" : "")>
+                                    <label class="custom-control-label" for="Project_AccessType1">@L("External")</label>
+                                </div>
+
+                            </div>
+                        </div>
+                        @*<input class="form-control m-input" id="Project_AccessType" value="@Model.Project.AccessType?.ToString(CultureInfo.InvariantCulture)" type="number" name="accessType" />*@
+                    </div>
+
+                    <div class="form-group">
                         <label for="userId">@L("WhoInjured")</label>
                         @Html.DropDownList("userId", new SelectList(Model.IncidentInjuryUserList, "Id", "FullName", (Model.IsEditMode ? Model.IncidentInjury.UserId.ToString() : "")), @L("SelectAUser"), new { @class = "form-control select2-employee" })
                     </div>
@@ -21,35 +39,27 @@
                         <label for="IncidentInjury_EmployeeName">@L("InjuredName")</label>
                         <input class="form-control" id="IncidentInjury_EmployeeName" value="@Model.IncidentInjury.EmployeeName" type="text" name="employeeName" />
                     </div>*@
-                    <div class="form-group">
-                        <label for="IncidentInjury_Sex">@L("Sex")</label>
-                        @Html.DropDownList("sex", new SelectList(Model.SexType, "Value", "Text", (Model.IsEditMode ? Model.IncidentInjury.Sex.ToString() : "")), @L("SelectPlease"), new { @class = "form-control select2-multiple" })
+                    <div class="card mb-g">
+                        <div class="card-body pb-0 px-4">
+                            <div class="d-flex flex-row pb-3 pt-2  border-top-0 border-left-0 border-right-0">
+                                <div class="d-inline-block align-middle status status-success mr-3">
+                                    <span class="profile-image rounded-circle d-block" style="background-image:url('/img/demo/avatars/avatar-e.png'); background-size: cover;"></span>
+                                </div>
+                                <h5 class="mb-0 flex-1 text-dark fw-500">
+                                    Dr. John Cook PhD
+                                    <small class="m-0 l-h-n">
+                                        Human Resources &amp; Psychiatry Division
+                                    </small>
+                                </h5>
+                                <span class="text-muted fs-xs opacity-70">
+                                    3 hours
+                                </span>
+                            </div>
 
-                        @*<input class="form-control m-input" id="IncidentInjury_Sex" value="@Model.IncidentInjury.Sex?.ToString(CultureInfo.InvariantCulture)" type="number" name="sex" />*@
+
+                        </div>
+
                     </div>
-
-                    <div class="form-group">
-                        <label for="IncidentInjury_Age">@L("Age")</label>
-                        <input class="form-control m-input" id="IncidentInjury_Age" value="@Model.IncidentInjury.Age?.ToString(CultureInfo.InvariantCulture)" type="number" name="age" />
-                    </div>
-                    <div class="form-group">
-                        <label for="organizationUnitId">@L("Department")</label>
-                        @Html.DropDownList("organizationUnitId", new SelectList(Model.IncidentInjuryOrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.IncidentInjury.OrganizationUnitId.ToString() : "")), @L("SelectAOrganizationUnit"), new { @class = "form-control" })
-                    </div>
-
-                    <div class="form-group">
-                        <label for="ltDesignationId">@L("LTDesignation")</label>
-                        @Html.DropDownList("ltDesignationId", new SelectList(Model.IncidentInjuryLTDesignationList, "Id", "DisplayName", (Model.IsEditMode ? Model.IncidentInjury.LTDesignationId.ToString() : "")), @L("SelectALTDesignation"), new { @class = "form-control" })
-                    </div>
-
-                   
-                    
-
-
-
-
-
-
 
                     <div class="form-group">
                         <label for="IncidentInjury_Organizationname">@L("OrganizationName")</label>
@@ -61,6 +71,20 @@
                         <input class="form-control" id="IncidentInjury_Description" value="@Model.IncidentInjury.Description" type="text" name="description" />
                     </div>
 
+                    <div class="form-group">
+                        <label for="injuryNatureId">@L("InjuryNature")</label>
+                        @Html.DropDownList("injuryNatureId", new SelectList(Model.IncidentInjuryInjuryNatureList, "Id", "DisplayName", (Model.IsEditMode ? Model.IncidentInjury.InjuryNatureId.ToString() : "")), @L("SelectAInjuryNature"), new { @class = "form-control", @multiple = "multiple" })
+                    </div>
+
+                    <div class="form-group">
+                        <label for="incidentTreatmentId">@L("IncidentTreatment")</label>
+                        @Html.DropDownList("incidentTreatmentId", new SelectList(Model.IncidentInjuryIncidentTreatmentList, "Id", "DisplayName", (Model.IsEditMode ? Model.IncidentInjury.IncidentTreatmentId.ToString() : "")), @L("SelectAIncidentTreatment"), new { @class = "form-control", @multiple = "multiple" })
+                    </div>
+
+                    <div class="form-group">
+                        <label for="injuryClassificationId">@L("InjuryClassification")</label>
+                        @Html.DropDownList("injuryClassificationId", new SelectList(Model.IncidentInjuryInjuryClassificationList, "Id", "DisplayName", (Model.IsEditMode ? Model.IncidentInjury.InjuryClassificationId.ToString() : "")), @L("SelectAInjuryClassification"), new { @class = "form-control" })
+                    </div>
                 </div>
                 <div class="col-lg-6 col-md-12 col-sm-12">
                     <div class="img-box">
@@ -225,20 +249,7 @@
                         @*@Html.DropDownList("bodyPartId", new SelectList(Model.IncidentInjuryBodyPartList, "Id", "DisplayName", (Model.IsEditMode ? Model.IncidentInjury.BodyPartId.ToString() : "")), @L("SelectABodyPart"), new { @class = "form-control" })*@
                         <!--</div>-->
 
-                        <div class="form-group">
-                            <label for="injuryNatureId">@L("InjuryNature")</label>
-                            @Html.DropDownList("injuryNatureId", new SelectList(Model.IncidentInjuryInjuryNatureList, "Id", "DisplayName", (Model.IsEditMode ? Model.IncidentInjury.InjuryNatureId.ToString() : "")), @L("SelectAInjuryNature"), new { @class = "form-control", @multiple = "multiple" })
-                        </div>
-
-                        <div class="form-group">
-                            <label for="incidentTreatmentId">@L("IncidentTreatment")</label>
-                            @Html.DropDownList("incidentTreatmentId", new SelectList(Model.IncidentInjuryIncidentTreatmentList, "Id", "DisplayName", (Model.IsEditMode ? Model.IncidentInjury.IncidentTreatmentId.ToString() : "")), @L("SelectAIncidentTreatment"), new { @class = "form-control", @multiple = "multiple" })
-                        </div>
-
-                        <div class="form-group">
-                            <label for="injuryClassificationId">@L("InjuryClassification")</label>
-                            @Html.DropDownList("injuryClassificationId", new SelectList(Model.IncidentInjuryInjuryClassificationList, "Id", "DisplayName", (Model.IsEditMode ? Model.IncidentInjury.InjuryClassificationId.ToString() : "")), @L("SelectAInjuryClassification"), new { @class = "form-control" })
-                        </div>
+                   
                         <div class="form-group">
                             <div class="input-group-append" data-repeater-delete="">
                                 <span class="input-group-text bg-transparent">

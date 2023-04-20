@@ -22,16 +22,15 @@ namespace GRC.Inspection
 
 		public virtual string EmployeeName { get; set; }
 		
-		public virtual int? Sex { get; set; }
 		
-		public virtual int? Age { get; set; }
 		
 		public virtual string Organizationname { get; set; }
 		
 		public virtual string Description { get; set; }
-		
 
-		public virtual long? UserId { get; set; }
+        public virtual int? IsInternal { get; set; }
+
+        public virtual long? UserId { get; set; }
 		
         [ForeignKey("UserId")]
 		public User UserFk { get; set; }

@@ -88,16 +88,33 @@
                     //   var repeaterItems = $("div[data-repeater-item] > div.col-md-11");
 
                     debugger;
-                    $(this).find('.select2').removeClass('select2-hidden-accessible');
-                    $(this).find('.select2-container').remove();
-                    var name = $(this).find('select')[0].name;
-                    $("select[name='" + name + "']").select2({
-                        placeholder: "select user",
-                        allowClear: true,
-                        dropdownParent: $('#' + modalId),
-                        templateResult: formatState,
-                        templateSelection: formatState
+                    modal.find('.aprrover').each(function (index) {
+                        $(this).removeAttr('id');
+                        $(this).select2({
+                            placeholder: "select user",
+                            allowClear: true,
+                            templateResult: formatState,
+                            templateSelection: formatState
+                        });
+
                     });
+                    //modal.find('.aprrover').removeClass('select2-hidden-accessible');
+                    //modal.find('.select2-container').remove();
+                    //var name = $(this).find('select')[0].name;
+                    // modal.find(".aprrover").select2({
+                    //    placeholder: "select user",
+                    //    allowClear: true,
+                    //    dropdownParent: $('#' + modalId),
+                    //    templateResult: formatState,
+                    //    templateSelection: formatState
+                    //});
+                    //modal.find(".aprrover[name='" + name + "']").select2({
+                    //    placeholder: "select user",
+                    //    allowClear: true,
+                    //    dropdownParent: $('#' + modalId),
+                    //    templateResult: formatState,
+                    //    templateSelection: formatState
+                    //});
 
 
                 },
@@ -134,12 +151,15 @@
                     }
                 },
                 ready: function (setIndexes) {
-                    modal.find('.aprrover').select2({
-                        placeholder: "select user",
-                        allowClear: true,
-                        dropdownParent: $('#' + modalId),
-                        templateResult: formatState,
-                        templateSelection: formatState
+                    modal.find('.aprrover').each(function (index) {
+                        $(this).removeAttr('id');
+                        $(this).select2({
+                            placeholder: "select user",
+                            allowClear: true,
+                            templateResult: formatState,
+                            templateSelection: formatState
+                        });
+
                     });
                 }
             });

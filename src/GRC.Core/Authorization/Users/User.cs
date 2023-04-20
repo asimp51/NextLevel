@@ -31,7 +31,10 @@ namespace GRC.Authorization.Users
         //Can add application specific user properties here
         public string Signature { get; set; }
         public string EmployeesNo { get; set; }
+        public string ContactMobileNo { get; set; }
+        public string ContactOfficeNo { get; set; }
 
+        public int? Sex { get; set; }
 
         public virtual int? DesignationId { get; set; }
         [ForeignKey("DesignationId")]
@@ -42,6 +45,7 @@ namespace GRC.Authorization.Users
 
         public DateTime? DOB { get; set; }
         public DateTime? DOJ { get; set; }
+        public  int? Age { get; set; }
 
         public virtual bool? ActivateLogin { get; set; }
 

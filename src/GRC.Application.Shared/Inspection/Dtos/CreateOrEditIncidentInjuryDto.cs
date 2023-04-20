@@ -9,15 +9,13 @@ namespace GRC.Inspection.Dtos
     {
 
 		public string EmployeeName { get; set; }
-		
-		
-		public int? Sex { get; set; }
-		
-		
-		public int? Age { get; set; }
-		
-		
-		public string Organizationname { get; set; }
+
+
+        public virtual int? IsInternal { get; set; }
+
+
+
+        public string Organizationname { get; set; }
 		
 		
 		public string Description { get; set; }
@@ -25,9 +23,7 @@ namespace GRC.Inspection.Dtos
 		
 		 public long? UserId { get; set; }
 		 
-		 		 public long? OrganizationUnitId { get; set; }
-		 
-		 		 public int? LTDesignationId { get; set; }
+		 		 
 		 
 		 		 public int? BodyPartId { get; set; }
 		 

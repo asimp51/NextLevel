@@ -52,7 +52,6 @@ namespace GRC.Inspection
 		
 		public virtual int? Classification { get; set; }
 
-        public virtual int? IsInternal { get; set; }
 
         public virtual int? IsSafe { get; set; }
 		

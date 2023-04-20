@@ -66,8 +66,6 @@ namespace GRC.Inspection
 			
 			var filteredIncidentInjuries = _incidentInjuryRepository.GetAll()
 						.Include( e => e.UserFk)
-						.Include( e => e.OrganizationUnitFk)
-						.Include( e => e.LTDesignationFk)
 						.Include( e => e.BodyPartFk)
 						.Include( e => e.InjuryNatureFk)
 						.Include( e => e.IncidentTreatmentFk)
@@ -75,15 +73,9 @@ namespace GRC.Inspection
 						.Include( e => e.IncidentFk)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.EmployeeName.Contains(input.Filter) || e.Organizationname.Contains(input.Filter) || e.Description.Contains(input.Filter))
 						.WhereIf(!string.IsNullOrWhiteSpace(input.EmployeeNameFilter),  e => e.EmployeeName == input.EmployeeNameFilter)
-						.WhereIf(input.MinSexFilter != null, e => e.Sex >= input.MinSexFilter)
-						.WhereIf(input.MaxSexFilter != null, e => e.Sex <= input.MaxSexFilter)
-						.WhereIf(input.MinAgeFilter != null, e => e.Age >= input.MinAgeFilter)
-						.WhereIf(input.MaxAgeFilter != null, e => e.Age <= input.MaxAgeFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationnameFilter),  e => e.Organizationname == input.OrganizationnameFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter),  e => e.Description == input.DescriptionFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.UserFk != null && e.UserFk.Name == input.UserNameFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.LTDesignationDesignationTitleFilter), e => e.LTDesignationFk != null && e.LTDesignationFk.DesignationTitle == input.LTDesignationDesignationTitleFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.BodyPartBodyNameFilter), e => e.BodyPartFk != null && e.BodyPartFk.BodyName == input.BodyPartBodyNameFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.InjuryNatureInjuryNatureNameFilter), e => e.InjuryNatureFk != null && e.InjuryNatureFk.InjuryNatureName == input.InjuryNatureInjuryNatureNameFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.IncidentTreatmentNameFilter), e => e.IncidentTreatmentFk != null && e.IncidentTreatmentFk.Name == input.IncidentTreatmentNameFilter)
@@ -97,12 +89,9 @@ namespace GRC.Inspection
 			var incidentInjuries = from o in pagedAndFilteredIncidentInjuries
                          join o1 in _lookup_userRepository.GetAll() on o.UserId equals o1.Id into j1
                          from s1 in j1.DefaultIfEmpty()
+                     
                          
-                         join o2 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o2.Id into j2
-                         from s2 in j2.DefaultIfEmpty()
-                         
-                         join o3 in _lookup_ltDesignationRepository.GetAll() on o.LTDesignationId equals o3.Id into j3
-                         from s3 in j3.DefaultIfEmpty()
+                       
                          
                          join o4 in _lookup_bodyPartRepository.GetAll() on o.BodyPartId equals o4.Id into j4
                          from s4 in j4.DefaultIfEmpty()
@@ -123,15 +112,11 @@ namespace GRC.Inspection
 							IncidentInjury = new IncidentInjuryDto
 							{
                                 EmployeeName = o.EmployeeName,
-                                Sex = o.Sex,
-                                Age = o.Age,
                                 Organizationname = o.Organizationname,
                                 Description = o.Description,
                                 Id = o.Id
 							},
                          	UserName = s1 == null || s1.Name == null ? "" : s1.Name.ToString(),
-                         	OrganizationUnitDisplayName = s2 == null || s2.DisplayName == null ? "" : s2.DisplayName.ToString(),
-                         	LTDesignationDesignationTitle = s3 == null || s3.DesignationTitle == null ? "" : s3.DesignationTitle.ToString(),
                          	BodyPartBodyName = s4 == null || s4.BodyName == null ? "" : s4.BodyName.ToString(),
                          	InjuryNatureInjuryNatureName = s5 == null || s5.InjuryNatureName == null ? "" : s5.InjuryNatureName.ToString(),
                          	IncidentTreatmentName = s6 == null || s6.Name == null ? "" : s6.Name.ToString(),
@@ -215,18 +200,6 @@ namespace GRC.Inspection
             {
                 var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.IncidentInjury.UserId);
                 output.UserName = _lookupUser?.Name?.ToString();
-            }
-
-		    if (output.IncidentInjury.OrganizationUnitId != null)
-            {
-                var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.IncidentInjury.OrganizationUnitId);
-                output.OrganizationUnitDisplayName = _lookupOrganizationUnit?.DisplayName?.ToString();
-            }
-
-		    if (output.IncidentInjury.LTDesignationId != null)
-            {
-                var _lookupLTDesignation = await _lookup_ltDesignationRepository.FirstOrDefaultAsync((int)output.IncidentInjury.LTDesignationId);
-                output.LTDesignationDesignationTitle = _lookupLTDesignation?.DesignationTitle?.ToString();
             }
 
 		    if (output.IncidentInjury.BodyPartId != null)
@@ -314,8 +287,6 @@ namespace GRC.Inspection
 			
 			var filteredIncidentInjuries = _incidentInjuryRepository.GetAll()
 						.Include( e => e.UserFk)
-						.Include( e => e.OrganizationUnitFk)
-						.Include( e => e.LTDesignationFk)
 						.Include( e => e.BodyPartFk)
 						.Include( e => e.InjuryNatureFk)
 						.Include( e => e.IncidentTreatmentFk)
@@ -323,15 +294,9 @@ namespace GRC.Inspection
 						.Include( e => e.IncidentFk)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.EmployeeName.Contains(input.Filter) || e.Organizationname.Contains(input.Filter) || e.Description.Contains(input.Filter))
 						.WhereIf(!string.IsNullOrWhiteSpace(input.EmployeeNameFilter),  e => e.EmployeeName == input.EmployeeNameFilter)
-						.WhereIf(input.MinSexFilter != null, e => e.Sex >= input.MinSexFilter)
-						.WhereIf(input.MaxSexFilter != null, e => e.Sex <= input.MaxSexFilter)
-						.WhereIf(input.MinAgeFilter != null, e => e.Age >= input.MinAgeFilter)
-						.WhereIf(input.MaxAgeFilter != null, e => e.Age <= input.MaxAgeFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationnameFilter),  e => e.Organizationname == input.OrganizationnameFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter),  e => e.Description == input.DescriptionFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.UserFk != null && e.UserFk.Name == input.UserNameFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.LTDesignationDesignationTitleFilter), e => e.LTDesignationFk != null && e.LTDesignationFk.DesignationTitle == input.LTDesignationDesignationTitleFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.BodyPartBodyNameFilter), e => e.BodyPartFk != null && e.BodyPartFk.BodyName == input.BodyPartBodyNameFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.InjuryNatureInjuryNatureNameFilter), e => e.InjuryNatureFk != null && e.InjuryNatureFk.InjuryNatureName == input.InjuryNatureInjuryNatureNameFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.IncidentTreatmentNameFilter), e => e.IncidentTreatmentFk != null && e.IncidentTreatmentFk.Name == input.IncidentTreatmentNameFilter)
@@ -342,12 +307,7 @@ namespace GRC.Inspection
                          join o1 in _lookup_userRepository.GetAll() on o.UserId equals o1.Id into j1
                          from s1 in j1.DefaultIfEmpty()
                          
-                         join o2 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o2.Id into j2
-                         from s2 in j2.DefaultIfEmpty()
-                         
-                         join o3 in _lookup_ltDesignationRepository.GetAll() on o.LTDesignationId equals o3.Id into j3
-                         from s3 in j3.DefaultIfEmpty()
-                         
+                                                
                          join o4 in _lookup_bodyPartRepository.GetAll() on o.BodyPartId equals o4.Id into j4
                          from s4 in j4.DefaultIfEmpty()
                          
@@ -367,15 +327,11 @@ namespace GRC.Inspection
 							IncidentInjury = new IncidentInjuryDto
 							{
                                 EmployeeName = o.EmployeeName,
-                                Sex = o.Sex,
-                                Age = o.Age,
                                 Organizationname = o.Organizationname,
                                 Description = o.Description,
                                 Id = o.Id
 							},
                          	UserName = s1 == null || s1.Name == null ? "" : s1.Name.ToString(),
-                         	OrganizationUnitDisplayName = s2 == null || s2.DisplayName == null ? "" : s2.DisplayName.ToString(),
-                         	LTDesignationDesignationTitle = s3 == null || s3.DesignationTitle == null ? "" : s3.DesignationTitle.ToString(),
                          	BodyPartBodyName = s4 == null || s4.BodyName == null ? "" : s4.BodyName.ToString(),
                          	InjuryNatureInjuryNatureName = s5 == null || s5.InjuryNatureName == null ? "" : s5.InjuryNatureName.ToString(),
                          	IncidentTreatmentName = s6 == null || s6.Name == null ? "" : s6.Name.ToString(),

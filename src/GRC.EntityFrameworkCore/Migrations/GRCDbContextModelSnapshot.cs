@@ -1787,6 +1787,9 @@ namespace GRC.Migrations
                     b.Property<bool?>("ActivateLogin")
                         .HasColumnType("bit");
 
+                    b.Property<int?>("Age")
+                        .HasColumnType("int");
+
                     b.Property<string>("AuthenticationSource")
                         .HasColumnType("nvarchar(64)")
                         .HasMaxLength(64);
@@ -1795,6 +1798,12 @@ namespace GRC.Migrations
                         .IsConcurrencyToken()
                         .HasColumnType("nvarchar(128)")
                         .HasMaxLength(128);
+
+                    b.Property<string>("ContactMobileNo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ContactOfficeNo")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("datetime2");
@@ -1899,6 +1908,9 @@ namespace GRC.Migrations
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("nvarchar(128)")
                         .HasMaxLength(128);
+
+                    b.Property<int?>("Sex")
+                        .HasColumnType("int");
 
                     b.Property<bool>("ShouldChangePasswordOnNextLogin")
                         .HasColumnType("bit");
@@ -7238,9 +7250,6 @@ namespace GRC.Migrations
                         .HasColumnType("int")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
-                    b.Property<int?>("Age")
-                        .HasColumnType("int");
-
                     b.Property<int?>("BodyPartId")
                         .HasColumnType("int");
 
@@ -7277,6 +7286,9 @@ namespace GRC.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
+                    b.Property<int?>("IsInternal")
+                        .HasColumnType("int");
+
                     b.Property<int?>("LTDesignationId")
                         .HasColumnType("int");
 
@@ -7291,9 +7303,6 @@ namespace GRC.Migrations
 
                     b.Property<string>("Organizationname")
                         .HasColumnType("nvarchar(max)");
-
-                    b.Property<int?>("Sex")
-                        .HasColumnType("int");
 
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
