@@ -405,7 +405,7 @@
 
         }
 
-        $(".select2").select2({
+        $(".select2,#assignedTo").select2({
             templateResult: formatState,
             templateSelection: formatState
 

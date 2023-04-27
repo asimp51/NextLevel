@@ -8,22 +8,22 @@
 
     <div data-repeater-list="Repeated" class="repeat">
 
-
-
         <div data-repeater-item="">
             <div class="row mb-4">
                 <div class="col-lg-6 col-md-12 col-sm-12">
                     <div class="form-group">
                         <label for="Project_AccessType">@L("Type")</label>
                         <div class="frame-wrap">
-                            <div class="demo">
+                            <div class="form-check-inline ml-auto">
                                 <div class="custom-control custom-radio">
-                                    <input type="radio" class="custom-control-input" value="1" id="Project_AccessType" name="isInternal" @(Model.IncidentInjury.IsInternal == 1 ? "checked=checked" : "") />
-                                    <label class="custom-control-label" for="Project_AccessType">@L("Internal")</label>
+                                    <input type="radio" class="custom-control-input ctrl" value="1" id="Project_AccessType1" name="isInternal" @(Model.IncidentInjury.IsInternal == 1 ? "checked=checked" : "") />
+                                    <label class="custom-control-label" for="Project_AccessType1">@L("Internal")</label>
                                 </div>
+                            </div>
+                            <div class="form-check-inline">
                                 <div class="custom-control custom-radio">
-                                    <input type="radio" class="custom-control-input" value="2" id="Project_AccessType1" name="isInternal" @(Model.IncidentInjury.IsInternal == 2 ? "checked=checked" : "")>
-                                    <label class="custom-control-label" for="Project_AccessType1">@L("External")</label>
+                                    <input type="radio" class="custom-control-input ctrl" value="2" id="Project_AccessType2" name="isInternal" @(Model.IncidentInjury.IsInternal == 2 ? "checked=checked" : "")>
+                                    <label class="custom-control-label" for="Project_AccessType2">@L("External")</label>
                                 </div>
 
                             </div>
@@ -31,7 +31,7 @@
                         @*<input class="form-control m-input" id="Project_AccessType" value="@Model.Project.AccessType?.ToString(CultureInfo.InvariantCulture)" type="number" name="accessType" />*@
                     </div>
 
-                    <div class="form-group">
+                    <div class="form-group internaluser" style="display:none">
                         <label for="userId">@L("WhoInjured")</label>
                         @Html.DropDownList("userId", new SelectList(Model.IncidentInjuryUserList, "Id", "FullName", (Model.IsEditMode ? Model.IncidentInjury.UserId.ToString() : "")), @L("SelectAUser"), new { @class = "form-control select2-employee" })
                     </div>
@@ -39,6 +39,7 @@
                         <label for="IncidentInjury_EmployeeName">@L("InjuredName")</label>
                         <input class="form-control" id="IncidentInjury_EmployeeName" value="@Model.IncidentInjury.EmployeeName" type="text" name="employeeName" />
                     </div>*@
+                    <div class="form-group EmpDetail" style="display:none">
                     <div class="card mb-g">
                         <div class="card-body pb-0 px-4">
                             <div class="d-flex flex-row pb-3 pt-2  border-top-0 border-left-0 border-right-0">
@@ -60,31 +61,40 @@
                         </div>
 
                     </div>
-
-                    <div class="form-group">
+                    </div>
+                    <div class="form-group externalOrg" style="display:none">
                         <label for="IncidentInjury_Organizationname">@L("OrganizationName")</label>
                         <input class="form-control" id="IncidentInjury_Organizationname" value="@Model.IncidentInjury.Organizationname" type="text" name="organizationname" />
                     </div>
 
-                    <div class="form-group">
+                    <div class="form-group externalDes" style="display:none">
                         <label for="IncidentInjury_Description">@L("Description")</label>
                         <input class="form-control" id="IncidentInjury_Description" value="@Model.IncidentInjury.Description" type="text" name="description" />
                     </div>
 
                     <div class="form-group">
                         <label for="injuryNatureId">@L("InjuryNature")</label>
-                        @Html.DropDownList("injuryNatureId", new SelectList(Model.IncidentInjuryInjuryNatureList, "Id", "DisplayName", (Model.IsEditMode ? Model.IncidentInjury.InjuryNatureId.ToString() : "")), @L("SelectAInjuryNature"), new { @class = "form-control", @multiple = "multiple" })
+                        @Html.DropDownList("injuryNatureId", new SelectList(Model.IncidentInjuryInjuryNatureList, "Id", "DisplayName", (Model.IsEditMode ? Model.IncidentInjury.InjuryNatureId.ToString() : "")), @L("SelectAInjuryNature"), new { @class = "form-control injury", @multiple = "multiple" })
                     </div>
 
                     <div class="form-group">
                         <label for="incidentTreatmentId">@L("IncidentTreatment")</label>
-                        @Html.DropDownList("incidentTreatmentId", new SelectList(Model.IncidentInjuryIncidentTreatmentList, "Id", "DisplayName", (Model.IsEditMode ? Model.IncidentInjury.IncidentTreatmentId.ToString() : "")), @L("SelectAIncidentTreatment"), new { @class = "form-control", @multiple = "multiple" })
+                        @Html.DropDownList("incidentTreatmentId", new SelectList(Model.IncidentInjuryIncidentTreatmentList, "Id", "DisplayName", (Model.IsEditMode ? Model.IncidentInjury.IncidentTreatmentId.ToString() : "")), @L("SelectAIncidentTreatment"), new { @class = "form-control treatment", @multiple = "multiple" })
                     </div>
 
                     <div class="form-group">
                         <label for="injuryClassificationId">@L("InjuryClassification")</label>
-                        @Html.DropDownList("injuryClassificationId", new SelectList(Model.IncidentInjuryInjuryClassificationList, "Id", "DisplayName", (Model.IsEditMode ? Model.IncidentInjury.InjuryClassificationId.ToString() : "")), @L("SelectAInjuryClassification"), new { @class = "form-control" })
+                        @Html.DropDownList("injuryClassificationId", new SelectList(Model.IncidentInjuryInjuryClassificationList, "Id", "DisplayName", (Model.IsEditMode ? Model.IncidentInjury.InjuryClassificationId.ToString() : "")), @L("SelectAInjuryClassification"), new { @class = "form-control classification" })
                     </div>
+
+                    <div class="form-group">
+                        <div class="input-group-append" data-repeater-delete="">
+                            <span class="input-group-text bg-transparent">
+                                <i class="fal fa-trash-alt"></i>
+                            </span>
+                        </div>
+                    </div>
+
                 </div>
                 <div class="col-lg-6 col-md-12 col-sm-12">
                     <div class="img-box">
@@ -231,7 +241,7 @@
                         <div class="checkbox-wrapper checkbox-wrapper-left">
                             <label class="check-box">
                                 <b>Two</b>
-                                <input type="checkbox" value="18" name="injurypart" data-name="Lft Foot">
+                                <input type="checkbox" value="18" name="injurypart" data-name="Left Foot">
                                 <span class="checkmark1"></span>
                             </label>
                         </div>
@@ -250,13 +260,6 @@
                         <!--</div>-->
 
                    
-                        <div class="form-group">
-                            <div class="input-group-append" data-repeater-delete="">
-                                <span class="input-group-text bg-transparent">
-                                    <i class="fal fa-trash"></i>
-                                </span>
-                            </div>
-                        </div>
                         
                     </div>
                 </div>

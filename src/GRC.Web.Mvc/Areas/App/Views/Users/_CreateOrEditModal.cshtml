@@ -94,24 +94,42 @@
                     </div>
                 </div>
 
-                <div class="form-group">
-                    <label for="EmailAddress">@L("EmailAddress")*</label>
+                <div class="form-group row">
+                     <div class="col-md-4">
+                     <label for="EmailAddress">@L("EmailAddress")*</label>
                     <input id="EmailAddress" type="email" name="EmailAddress" class="form-control" value="@Model.User.EmailAddress" required maxlength="@AbpUserBase.MaxEmailAddressLength">
-                </div>
-
-                <div class="form-group">
-                    <label for="PhoneNumber">@L("PhoneNumber")*</label>
+                            </div>
+                            <div class="col-md-4">
+                               <label for="PhoneNumber">@L("PhoneNumber")*</label>
                     <input id="PhoneNumber" type="text" name="PhoneNumber" required class="form-control" value="@Model.User.PhoneNumber" maxlength="@UserConsts.MaxPhoneNumberLength">
-                </div>
-
-                <div class="form-group form-md-line-input form-md-floating-label">
-                    <label for="UserName">@L("UserName")*</label>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="UserName">@L("UserName")*</label>
                     <input id="UserName" type="text" @Html.Raw(!Model.CanChangeUserName ? "disabled=\"disabled\"" : "") name="UserName" class="form-control" value="@Model.User.UserName" required maxlength="@AbpUserBase.MaxUserNameLength">
                     @if (!Model.CanChangeUserName)
                     {
                         <span class="form-text text-muted">@L("CanNotChangeAdminUserName")</span>
                     }
+                            </div>
+                    
                 </div>
+
+                <div class="form-group row">
+                    <div class="col-md-4">
+                     <label for="EmailAddress">@L("DateOfJoining")*</label>
+                                                                <input class="form-control m-input date-picker" id="User_DOJ" type="text" name="doj" value="@Model.User.DOJ" />
+                            </div>
+                            <div class="col-md-4">
+                               <label for="PhoneNumber">@L("DateOfBirth")*</label>
+                                                                <input class="form-control m-input date-picker" id="User_DOB" type="text" name="dob" value="@Model.User.DOB" />
+                            </div>
+                            <div class="col-md-4">
+                               <label for="PhoneNumber">@L("Sex")*</label>
+                        @Html.DropDownList("sex", new SelectList(Model.SexType, "Value", "Text", (Model.IsEditMode ? Model.User.Sex.ToString() : "")), @L("SelectPlease"), new { @class = "form-control select2" })
+                            </div>
+                </div>
+
+               
                 @if (Model.IsEditMode && Model.User.Signature != null)
                 {
                     if (Model.User.Signature != null && Model.User.Signature.Contains(Model.User.Name))

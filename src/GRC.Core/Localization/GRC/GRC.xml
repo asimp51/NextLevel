@@ -681,7 +681,7 @@
     <text name="CreateNewIncidentSubCategory">Create new incident sub category</text>
     <text name="EditIncidentSubCategory">Edit incident sub category</text>
     <text name="DeleteIncidentSubCategory">Delete incident sub category</text>
-    <text name="IncidentSubCategories">Incident sub categories</text>
+    <text name="IncidentSubCategory">Incident sub category</text>
     <text name="LinkedImage">Linked image</text>
     <text name="NotLinkedImage">Not linked image</text>
     <text name="Fonticon">Icon</text>
@@ -735,6 +735,10 @@
     <text name="Filter">Data Filter</text>
 
     <text name="SiteName">Site name</text>
+    <text name="Site">Site</text>
+    <text name="ReportedDate">Reported Date</text>
+    <text name="InvestigationDate">Investigation Date</text>
+
     <text name="HSESitesHeaderInfo">H s e sites header info</text>
     <text name="CreateNewHSESite">Create New HSE Site</text>
     <text name="EditHSESite">Edit h s e site</text>
@@ -3152,7 +3156,9 @@
     <text name="DeletingUser">Deleting user</text>
     <text name="UsersHeaderInfo">Manage users and permissions.</text>
     <text name="CreateNewUser">Create new user</text>
-    <text name="UserName">User name</text>
+    <text name="UserName">Username</text>
+    <text name="DateOfJoining">Date Of Joining</text>
+    <text name="DateOfBirth">Date Of Birth</text>
     <text name="Private">Private</text>
     <text name="Public">Public</text>
     <text name="MySpace">My Spaces</text>
@@ -3633,6 +3639,9 @@
     <text name="ChooseAFolder">Choose a folder</text>
 
     <text name="Download">Download</text>
+    <text name="Internal">Internal</text>
+    <text name="External">External</text>
+
     <text name="Internalcommunication">Internal Communication</text>
 
     <text name="Usersinthisapprovalworkflow">Users in this approval workflow</text>

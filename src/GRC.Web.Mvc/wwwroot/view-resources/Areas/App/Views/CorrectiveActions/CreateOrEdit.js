@@ -1149,6 +1149,7 @@
 
         $('#saveBtn').click(function () {
             save(function () {
+                window.location = "/App/CorrectiveActions";
 
             });
         });

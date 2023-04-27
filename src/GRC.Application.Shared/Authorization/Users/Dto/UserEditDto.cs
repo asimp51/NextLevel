@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using System;
+using System.ComponentModel.DataAnnotations;
 using Abp.Auditing;
 using Abp.Authorization.Users;
 using Abp.Domain.Entities;
@@ -42,9 +43,15 @@ namespace GRC.Authorization.Users.Dto
         [DisableAuditing]
         public string Password { get; set; }
         public string Signature { get; set; }
-
+        public DateTime? DOB { get; set; }
+        public DateTime? DOJ { get; set; }
+        public int? Age { get; set; }
         public bool IsActive { get; set; }
+        public string EmployeesNo { get; set; }
+        public string ContactMobileNo { get; set; }
+        public string ContactOfficeNo { get; set; }
 
+        public int? Sex { get; set; }
         public bool ShouldChangePasswordOnNextLogin { get; set; }
 
         public virtual bool IsTwoFactorEnabled { get; set; }

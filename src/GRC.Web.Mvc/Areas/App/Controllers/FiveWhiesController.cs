@@ -77,7 +77,7 @@ namespace GRC.Web.Areas.App.Controllers
             return ViewComponent("FiveY", new {id=id,isEdit= isEdit, Type = Type });
         }
 
-        public async Task<PartialViewResult> ViewFiveWhy(int id, int? Type)
+        public async Task<PartialViewResult> ViewFiveWhy(int? id, int? Type)
         {
             StringBuilder sb = new StringBuilder();
             string html = string.Empty;

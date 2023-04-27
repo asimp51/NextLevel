@@ -5,6 +5,7 @@ using Abp.AutoMapper;
 using GRC.Authorization.Users.Dto;
 using GRC.Security;
 using GRC.Web.Areas.App.Models.Common;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GRC.Web.Areas.App.Models.Users
 {
@@ -20,6 +21,15 @@ namespace GRC.Web.Areas.App.Models.Users
         {
             get { return Roles.Count(r => r.IsAssigned); }
         }
+        public List<SelectListItem> SexType { get; private set; } = new List<SelectListItem>
+    {
+        new SelectListItem { Value = "1", Text = "Male" },
+        new SelectListItem { Value = "2", Text = "Female" },
+
+
+
+
+    };
 
         public bool IsEditMode => User.Id.HasValue;
 

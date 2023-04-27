@@ -25,7 +25,12 @@
 
         this.init = function (modalManager) {
             _modalManager = modalManager;
+            var modal = _modalManager.getModal();
 
+            modal.find('.date-picker').datetimepicker({
+                locale: abp.localization.currentLanguage.name,
+                format: 'L'
+            });
             _organizationTree = new OrganizationTree();
             _organizationTree.init(_modalManager.getModal().find('.organization-tree'), {
                 cascadeSelectEnabled: false
