@@ -76,7 +76,8 @@
                                     return _permissions.edit;
                                 },
                                 action: function (data) {
-                                    window.location = "/App/DocumentCategories/CreateOrEdit/" + data.record.documentCategory.id;
+                                    _createOrEditModal.open({ id: data.record.documentCategory.id });
+
                                 }
                             },
                             {
@@ -241,7 +242,8 @@
                                 return _permissions.edit;
                             },
                             action: function (data) {
-                                window.location = "/App/DocumentTypes/CreateOrEdit/" + data.record.documentType.id;
+                                _createOrEditModal1.open({ id: data.record.documentType.id });
+
                             }
                         },
                         {

@@ -110,9 +110,9 @@
                             <div class="col-md-6 mb-3">
                                 <div class="form-group">
                                     <label for="Project_Startdate">@L("Date")*</label>
-                                    <input class="form-control m-input date-picker" id="Project_Date" type="text" required name="date" value="@(Model.ManagementReview.StartTime.ToString("dd'/'MM'/'yyyy HH:mm a")) - @(Model.ManagementReview.EndTime.ToString("dd'/'MM'/'yyyy HH:mm a"))" />
-                                    <input id="ManagementReview_StartTime" type="hidden" name="startTimeS" value="@(Model.ManagementReview.StartTime.ToString("dd'/'MM'/'yyyy HH:mm a"))">
-                                    <input id="ManagementReview_EndTime" type="hidden" name="endTimeS" value="@(Model.ManagementReview.EndTime.ToString("dd'/'MM'/'yyyy HH:mm a"))">
+                                    <input class="form-control m-input date-picker" id="Project_Date" type="text" required name="date" value="@(Model.ManagementReview.StartTime.ToString("dd'/'MM'/'yyyy hh:mm tt")) - @(Model.ManagementReview.EndTime.ToString("dd'/'MM'/'yyyy hh:mm tt"))" />
+                                    <input id="ManagementReview_StartTime" type="hidden" name="startTimeS" value="@(Model.ManagementReview.StartTime.ToString("dd'/'MM'/'yyyy hh:mm tt"))">
+                                    <input id="ManagementReview_EndTime" type="hidden" name="endTimeS" value="@(Model.ManagementReview.EndTime.ToString("dd'/'MM'/'yyyy hh:mm tt"))">
 
 
                                 </div>

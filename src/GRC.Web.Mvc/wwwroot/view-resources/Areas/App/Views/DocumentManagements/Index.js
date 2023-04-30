@@ -720,7 +720,7 @@
                                 //    return _permissions.edit;
                                 //},
                                 action: function (data) {
-                                    _createOrEditModalMOC.open({ RecordId: data.record.documentManagement.id });
+                                    _createOrEditModalMOC.open({ RecordId: data.record.documentManagement.recordId });
                                 }
                             },
                             {
@@ -769,7 +769,7 @@
                                 }
                             },
                             {
-                                text: app.localize('Sendforimplementation'),
+                                text: app.localize('SendForImplementation'),
                                 visible: function (full) {
 
                                     if (full.record.documentManagement.creatorUserId == abp.session.userId) {

@@ -22,9 +22,11 @@ namespace GRC.MRM
 		Task<List<dynamic>> UserListWithDepartment();
 
 		Task Delete(EntityDto input);
-		//Task<object> GetChartDataWithStatus(EntityDto input);
+        Task Renotify(int Id);
 
-		Task<List<ManagementReviewLTMeetingTypeLookupTableDto>> GetAllLTMeetingTypeForTableDropdown();
+        //Task<object> GetChartDataWithStatus(EntityDto input);
+
+        Task<List<ManagementReviewLTMeetingTypeLookupTableDto>> GetAllLTMeetingTypeForTableDropdown();
 
 		Task<List<ManagementReviewOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown();
 

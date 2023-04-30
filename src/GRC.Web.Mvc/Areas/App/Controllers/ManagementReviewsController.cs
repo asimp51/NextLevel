@@ -206,13 +206,13 @@ namespace GRC.Web.Areas.App.Controllers
                             let Agenda = from a in _managementReviewAgendaRepository.GetAll()
                                          where a.ManagementReviewId == o.Id
                                          select a
-                            let Participant = from o1 in _meetingAttendeeRepository.GetAll()
-                                              join o2 in _userRepository.GetAll() on o1.UserId equals o2.Id
-                                              where o1.UserId == o2.Id && o1.ManagementReviewId==o.Id
+                            let Participant = from o1 in _managementReviewParticipantRepository.GetAll()
+                                              join o2 in _userRepository.GetAll() on o1.ParticipantId equals o2.Id
+                                              where  o1.ManagementReviewId==o.Id //o1.UserId == o2.Id &&
                                               select o2
                             let Minutes =  from a in _managementReviewAgendaRepository.GetAll()
                                           join m in _agendaMinuteRepository.GetAll() on a.Id equals m.AgendaId
-                                          where a.ManagementReviewId==o.Id && a.Id==m.AgendaId
+                                          where a.ManagementReviewId==o.Id //&& a.Id==m.AgendaId
                                           select m
                             //let Task = from a in _agendaMinuteRepository.GetAll()
                             //           join m in _agendaTaskRepository.GetAll() on a.Id equals m.MasterRecordId

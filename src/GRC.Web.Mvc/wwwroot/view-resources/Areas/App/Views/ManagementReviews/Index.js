@@ -199,13 +199,14 @@
                             },
                             {
                                 text: app.localize('ViewMinutes'),
-                                //visible: function () {
-                                //    return _permissions.delete;
-                                //},
+                                visible: function (data) {
+                                    if (data.record.managementReview.isCompleted)
+                                        return true;
+                                },
                                 action: function (data) {
                                     var Id = data.record.managementReview.id;
-                                    var IsCompleted = data.record.managementReview.isCompleted;
-                                    if (IsCompleted == "false")
+                                    // var IsCompleted = data.record.managementReview.isCompleted;
+                                    if (data.record.managementReview.isCompleted)
                                         _reportModal.open({ id: Id });
                                     else
                                         _reportModal.open({ id: Id });
@@ -230,7 +231,25 @@
                                 //    return _permissions.delete;
                                 //},
                                 action: function (data) {
-                                    abp.notify.success(app.localize('NotificationHasBeenSent'));
+                                    abp.message.confirm(
+                                        '',
+                                        app.localize('Doyouwanttorenotify'),
+                                        function (isConfirmed) {
+                                            if (isConfirmed) {
+                                                abp.ui.setBusy();
+                                                _managementReviewsService.renotify({
+                                                    id: data.record.managementReview.id
+                                                }).done(function (data) {
+                                                    abp.notify.success(app.localize('NotificationHasBeenSent'));
+
+                                                }).always(function () {
+                                                    abp.ui.clearBusy();
+                                                });
+                                            }
+                                        }
+                                    );
+
+
 
                                 }
 
@@ -311,7 +330,7 @@
                     name: "notificationDate",
                     render: function (notificationDate) {
                         if (notificationDate) {
-                            return moment(notificationDate).format('DD/MM/YYYY hh:mm');
+                            return moment.utc(notificationDate).local().format('DD/MM/YYYY hh:mm');
                         }
                         return "";
                     }
@@ -323,7 +342,7 @@
                     name: "completedDate",
                     render: function (completedDate) {
                         if (completedDate) {
-                            return moment(completedDate).format('DD/MM/YYYY hh:mm');
+                            return moment.utc(completedDate).local().format('DD/MM/YYYY hh:mm');
                         }
                         return "";
                     }

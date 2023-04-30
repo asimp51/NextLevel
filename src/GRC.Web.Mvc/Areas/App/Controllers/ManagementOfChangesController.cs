@@ -88,7 +88,7 @@ namespace GRC.Web.Areas.App.Controllers
                 {
                     ManagementOfChange = new CreateOrEditManagementOfChangeDto()
                 };
-                getManagementOfChangeForEditOutput.ManagementOfChange.ImplementationDate = DateTime.Now;
+                getManagementOfChangeForEditOutput.ManagementOfChange.ImplementationDate = DateTime.UtcNow;
                 getManagementOfChangeForEditOutput.ManagementOfChange.RecordId = RecordId;
                 getManagementOfChangeForEditOutput.ManagementOfChange.ModuleId = (RecordId==null ? null :(int?)GRC.Status.ModuleStatusNames.ChatModuleName.Document);
             }

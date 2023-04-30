@@ -494,31 +494,32 @@
         </form>
 
     </div>
-    <div class="panel-content py-2 rounded-bottom border-faded border-left-0 border-right-0 border-bottom-0 text-muted d-flex">
-    <span class="mr-2">
-            @L("LastModifiedBy") :
-
-    </span>
-        @if (Model.ManagementOfChange.LastModifierUserId != null)
+     @if (Model.IsEditMode)
     {
-            var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + Model.ManagementOfChange.LastModifierUserId;
+        <div class="panel-content py-2 rounded-bottom border-faded border-left-0 border-right-0 border-bottom-0 text-muted d-flex">
+            <span class="mr-2">
+                @L("LastModifiedBy") :
 
-        <img src="@profilePicture" alt="me" class="profile-image-sm rounded-circle" />
+            </span>
+            @if (Model.ManagementOfChange.LastModifierUserId != null)
+            {
+                var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + Model.ManagementOfChange.LastModifierUserId;
 
+                <img src="@profilePicture" alt="me" class="profile-image-sm rounded-circle" />
+
+            }
+
+            <span class=" ml-auto mr-2">
+                @L("LastModificationTime") :
+            </span>
+            @if (Model.ManagementOfChange.LastModificationTime != null)
+            {
+                <span>@Model.ManagementOfChange.LastModificationTime</span>
+
+            }
+
+        </div>
     }
-
-    <span class=" ml-auto mr-2">
-            @L("LastModificationTime") :
-    </span>
-    @if (Model.ManagementOfChange.LastModificationTime != null)
-    {
-
-            <span>@Model.ManagementOfChange.LastModificationTime</span>
-
-    }
-
-</div>
-
 </div>
 
 

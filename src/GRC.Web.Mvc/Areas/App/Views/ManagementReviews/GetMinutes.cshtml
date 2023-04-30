@@ -281,8 +281,8 @@
                 </div>
             }
         }
+        @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithNotifyAndEnd.cshtml")
 
-        @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithNotifyAndSend.cshtml")
     }
     else
     {
@@ -393,7 +393,7 @@
                                 <table class="table mt-5">
                                     <thead class="bg-primary-500">
                                         <tr>
-                                            <th class=""> @L("Thismeetingcoveredthefollowingkeytopics") : @L("MeetingAgenda")</th>
+                                            <th class=""> @L("Thismeetingwillcoverthefollowingkeytopics") : @L("MeetingAgenda")</th>
 
                                         </tr>
                                     </thead>
@@ -468,10 +468,11 @@
 
             }
         }
-        @if (NoFooter)
+        @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithNotifyAndSend.cshtml")
+
+       @* @if (NoFooter)
         {
-            @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithNotifyAndEnd.cshtml")
-            }
+            }*@
      }
 
     @*<script>

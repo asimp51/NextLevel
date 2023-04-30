@@ -65,6 +65,9 @@
                     });
                 }
             })
+            debugger
+            new PerfectScrollbar('.modal-body');
+
             //var modal = _modalManager.getModal();
             //modal.find('.date-picker').datetimepicker({
             //    locale: abp.localization.currentLanguage.name,
@@ -808,8 +811,53 @@
             modalClass: 'CreateOrEditTaskModal'
         });
 
+        $(document).on("click", ".AIbutton", function (e) {
+            debugger;
+            abp.ui.setBusy();
+                 e.stopImmediatePropagation();
+            $.ajax({
+                method: 'POST',
+                url: abp.appPath + "App/AgendaMinutes/GetAIData",
+                datatype: 'json',
+                async: true,
+                data: { Notes: CKEDITOR.instances.Notes.getData(), IsGrammer: false },
+                success: function (response) {
+                    abp.ui.clearBusy();
+
+                    CKEDITOR.instances.Notes.setData(response.result)
+
+                }
+            }).always(function () {
+                abp.ui.clearBusy();
+            });;
+        });
+
+        $(document).on("click", ".AIbutton1", function (e) {
+            debugger;
+            abp.ui.setBusy();
+              e.stopImmediatePropagation();
+            $.ajax({
+                method: 'POST',
+                url: abp.appPath + "App/AgendaMinutes/GetAIData",
+                datatype: 'json',
+                async: true,
+                data: { Notes: CKEDITOR.instances.Notes.getData(), IsGrammer: true },
+                success: function (response) {
+                    abp.ui.clearBusy();
+
+                    CKEDITOR.instances.Notes.setData(response.result)
+
+                }
+            }).always(function () {
+                abp.ui.clearBusy();
+            });;
+        });
+
+
+
         $(document).on('click', '.editdata', function (e) {
             e.preventDefault()
+            e.stopImmediatePropagation()
 
             var Id = $(this).attr("data-id");
 

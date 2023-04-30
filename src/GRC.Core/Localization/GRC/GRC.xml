@@ -1183,11 +1183,13 @@
     <text name="SelectObjective">Select Objective(s)</text>
 
     <text name="AddHazard">Add Risk</text>
+    <text name="Doyouwanttorenotify">Do you want to renotify?</text>
     <text name="EditHazard">Edit Risk</text>
     <text name="ViewNotification">View Notification</text>
     <text name="NotificationDate">Notification Date</text>
     <text name="MeetingCompletedDate">Meeting Completed Date</text>
-
+    <text name="NotificationDateTime">Notification Date / Time</text>
+    <text name="MeetingCompletedDateTime">Meeting Completed Date / Time</text>
     <text name="YouCannotOpenCompletedMeeting">You cannot open completed meeting</text>
 
     <text name="Addexitingcontrol">Add existing control</text>
@@ -2685,11 +2687,14 @@
     <text name="EnterpriseRiskDescription">Assess risks that can negatively impact the achievement of your enterprise level goals</text>
 
     <text name="MeetinglocationOrMeetinglink">Meeting location Or Meeting link</text>
-    <text name="Thismeetingwillcoverthefollowingkeytopics">This meeting will cover the following key topics</text>
     <text name="Thismeetingcoveredthefollowingkeytopics">This meeting covered the following key topics</text>
+    <text name="Thismeetingwillcoverthefollowingkeytopics">This meeting will cover the following key topics</text>
 
     <text name="SignAndNotify">Sign and Notify</text>
     <text name="SaveAndEnd">Sign and End</text>
+    <text name="FixGrammar">Fix Grammar</text>
+    <text name="Paraphrase">Paraphrase</text>
+
     <text name="CreateTask">Create Task</text>
     <text name="EditTask">Edit Task</text>
     <text name="Attachment">Attachment</text>

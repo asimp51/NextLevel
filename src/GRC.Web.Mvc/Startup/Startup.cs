@@ -92,7 +92,7 @@ namespace GRC.Web.Startup
         public IServiceProvider ConfigureServices(IServiceCollection services)
         {
            // ConfigureElsa(services);
-            Clock.Provider = ClockProviders.Local;
+            Clock.Provider = ClockProviders.Utc;
             Syncfusion.Licensing.SyncfusionLicenseProvider.RegisterLicense(licenseKey: _appConfiguration["Syncfusion:LicenseKey"].ToString());
             var context = new CustomAssemblyLoadContext();
             context.LoadUnmanagedLibrary(Path.Combine(Directory.GetCurrentDirectory(), "libwkhtmltox.dll"));

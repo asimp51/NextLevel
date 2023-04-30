@@ -16,6 +16,8 @@
             "showDropdowns": true,
             "showWeekNumbers": true,
             timePicker: true,
+            // "timePicker24Hour": true,
+            "autoApply": true,
             //    startDate: $("#ManagementReview_StartTime").val(),
             //     endDate: $("#ManagementReview_EndTime").val(),
             locale: {
@@ -650,7 +652,7 @@
         }
         var _ViewMinutesModal = new app.RightModalManager({
             viewUrl: abp.appPath + 'App/ManagementReviews/GetMinutes',
-         //   scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/AgendaTasks/_CreateOrEditModal.js',
+            //  scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/AgendaTasks/_CreateOrEditModal.js',
             modalClass: 'CreateOrEditAgendaTaskModal'
         });
 

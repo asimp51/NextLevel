@@ -402,7 +402,7 @@ namespace GRC.MRM
 			input.StartTime = DateTime.ParseExact(input.StartTimeS, "dd/MM/yyyy hh:mm tt", CultureInfo.InvariantCulture);
 			input.EndTime = DateTime.ParseExact(input.EndTimeS, "dd/MM/yyyy hh:mm tt", CultureInfo.InvariantCulture);
 			input.IsNotify = true;
-			
+			input.NotificationDate = DateTime.UtcNow;
 			var managementReview = ObjectMapper.Map<ManagementReview>(input);
 
 
@@ -567,10 +567,12 @@ namespace GRC.MRM
 		protected virtual async Task<int> Update(CreateOrEditManagementReviewDto input)
 		{
 			var managementReview = await _managementReviewRepository.FirstOrDefaultAsync((int)input.Id);
-			if (input.IsCompleted)
+            input.StartTime = DateTime.ParseExact(input.StartTimeS, "dd/MM/yyyy hh:mm tt", CultureInfo.InvariantCulture);
+            input.EndTime = DateTime.ParseExact(input.EndTimeS, "dd/MM/yyyy hh:mm tt", CultureInfo.InvariantCulture);
+            if (input.IsCompleted)
 			{
-				input.NotificationDate = DateTime.Now;
-				input.CompletedDate = DateTime.Now;
+				input.NotificationDate = DateTime.UtcNow;
+				input.CompletedDate = DateTime.UtcNow;
 			}
 			ObjectMapper.Map(input, managementReview);
 
@@ -608,8 +610,43 @@ namespace GRC.MRM
 			return (int)input.Id;
 		}
 
+        public async Task Renotify(int id)
+        {
+            var managementReview = await _managementReviewRepository.FirstOrDefaultAsync((int)id);
 
-		public async Task<object> Update(EntityDto input)
+            var memberparticipent = (from mp in _managementReviewParticipantRepository.GetAll()
+                                     where mp.ManagementReviewId == id
+                                     select mp).ToList();
+            var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
+
+            foreach (var itm in memberparticipent)
+            {
+                Attendee attendee = new Attendee();
+                var user = await UserManager.GetUserByIdAsync(itm.ParticipantId);
+                //await _userEmailer.(
+                await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A meeting has been Renotified", NotificationSeverity.Info);
+                MailMessage mail = new MailMessage
+                {
+                    Subject = "Meeting Notification",
+                    Body = "This meeting is renotified",
+                    IsBodyHtml = true,
+                    To = { user.EmailAddress },
+                    From = new MailAddress(usermain.EmailAddress)
+                };
+
+
+
+                await _emailSender.SendAsync(mail);
+            }
+
+
+
+			managementReview.NotificationDate = DateTime.UtcNow;
+            await _managementReviewRepository.UpdateAsync(managementReview);
+
+        }
+
+        public async Task<object> Update(EntityDto input)
         {
            var managementReviewAgenda = await _managementReviewRepository.FirstOrDefaultAsync(input.Id);
             var agenda = (from a in _managementReviewRepository.GetAll()

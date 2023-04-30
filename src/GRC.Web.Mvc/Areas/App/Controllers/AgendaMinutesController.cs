@@ -7,9 +7,14 @@ using GRC.MRM.Dtos;
 using GRC.Web.Areas.App.Models.AgendaMinutes;
 using GRC.Web.Controllers;
 using Microsoft.AspNetCore.Mvc;
+using OpenAI;
+using OpenXmlPowerTools;
+using Syncfusion.XlsIO.Implementation;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Dynamic.Core;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
 namespace GRC.Web.Areas.App.Controllers
@@ -85,6 +90,74 @@ namespace GRC.Web.Areas.App.Controllers
 
             return PartialView("_CreateOrEditModal", viewModel);
         }
+        public static string StripHTML(string input)
+        {
+            return Regex.Replace(input, "<.*?>", String.Empty);
+        }
+        [HttpPost]
+        public async Task<JsonResult> GetAIData(string Notes,bool IsGrammer)
+        {
+            var api = new OpenAIClient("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", null);
+
+            if (IsGrammer)
+            
+                 
+                {
+                //Try to get the engine details from the API
+                try
+                {
+                    var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-davinci-003");
+
+                    //Create a completion using the API
+                    var result = await api.CompletionEndpoint.CreateCompletionAsync("Fix all spelling and grammatical errors and rewrite the following in more professional manner: " + StripHTML(Notes), engine: model, temperature: 0.7, max_tokens: 2875, frequencyPenalty: 0, presencePenalty: 0);
+                    //Return the result as a JSON string
+                    return Json(result.ToString());
+
+                }
+                //Catch any exceptions
+                catch (Exception ex)
+                {
+
+                    //Get the engine details from the API
+                    var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-curie-001");
+
+                    //Create a completion using the API
+                    var result = await api.CompletionEndpoint.CreateCompletionAsync("Fix all spelling and grammatical errors and rewrite the following in more professional manner: " + StripHTML(Notes), engine: model, temperature: 0.7, max_tokens: 2875, frequencyPenalty: 0, presencePenalty: 0);
+                    //Return the result as a JSON string
+                    return Json(result);
+
+                }
+
+            }
+            else
+            {
+                //Try to get the engine details from the API
+                try
+                {
+                    var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-davinci-003");
+
+                    //Create a completion using the API
+                    var result = await api.CompletionEndpoint.CreateCompletionAsync("Fix the Grammatical errors in the following:: " + StripHTML(Notes), engine: model, temperature: 0.7, max_tokens: 2875, frequencyPenalty: 0, presencePenalty: 0);
+                    //Return the result as a JSON string
+                    return Json(result.ToString());
+
+                }
+                //Catch any exceptions
+                catch (Exception ex)
+                {
+
+                    //Get the engine details from the API
+                    var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-curie-001");
+
+                    //Create a completion using the API
+                    var result = await api.CompletionEndpoint.CreateCompletionAsync("Fix the Grammatical errors in the following:: " + StripHTML(Notes), engine: model, temperature: 0.7, max_tokens: 2875, frequencyPenalty: 0, presencePenalty: 0);
+                    //Return the result as a JSON string
+                    return Json(result);
+
+                }
+
+            }
+        }
 
         //[HttpPost]
         //public async Task<PartialViewResult> GetKR(int? id)
@@ -97,7 +170,7 @@ namespace GRC.Web.Areas.App.Controllers
         //    //	var data = await _todolistsAppService.GetAllTodo(itm.Id.Value);
         //    //	var abc = data;
         //    //}
-          
+
         //    //var viewModel = new CreateOrEditObjectiveViewModel()
         //    //{
         //    //    Objective = new CreateOrEditObjectiveDto { Id = id },

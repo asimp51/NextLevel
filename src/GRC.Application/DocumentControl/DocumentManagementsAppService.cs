@@ -248,7 +248,8 @@ namespace GRC.DocumentControl
                                               Progress=o.Progress,
                                               Id = o.Id,
                                               IsApproved = o.IsApproved,
-                                              EffectiveDate = o.DueDate
+                                              EffectiveDate = o.DueDate,
+                                              RecordId=o.RecordId
                                           },
                                           DisposalMethodDisposalMethodName = s1 == null || s1.DisposalMethodName == null ? "" : s1.DisposalMethodName.ToString(),
                                           DocumentTypeDocumentTypeName = s2 == null || s2.DocumentTypeName == null ? "" : s2.DocumentTypeName.ToString(),

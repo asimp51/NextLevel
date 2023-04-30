@@ -300,8 +300,8 @@ namespace GRC.Web.Areas.App.Controllers
                 {
                     DocumentManagement = new CreateOrEditDocumentManagementDto()
                 };
-                getDocumentManagementForEditOutput.DocumentManagement.Retention = DateTime.Now;
-                getDocumentManagementForEditOutput.DocumentManagement.EffectiveDate = DateTime.Now;
+                getDocumentManagementForEditOutput.DocumentManagement.Retention = DateTime.UtcNow;
+                getDocumentManagementForEditOutput.DocumentManagement.EffectiveDate = DateTime.UtcNow;
             }
 
             var viewModel = new CreateOrEditDocumentManagementViewModel()
