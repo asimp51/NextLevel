@@ -196,6 +196,8 @@
     <text name="ThisRiskMatrixisLinkedWithSomeRisk">This risk matrix is linked with some risk. You cannot delete it.</text>
 
     <text name="GRC.RiskManagement.RiskMatrix">RiskMatrix</text>
+    <text name="MeetingInitiator">Meeting Initiator</text>
+
     <text name="IsDefault">Default</text>
         <text name="ExternalCommunication">External Communication</text>
 

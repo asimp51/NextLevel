@@ -111,7 +111,7 @@ namespace GRC.Web.Areas.App.Controllers
                     //Create a completion using the API
                     var result = await api.CompletionEndpoint.CreateCompletionAsync("Fix all spelling and grammatical errors and rewrite the following in more professional manner: " + StripHTML(Notes), engine: model, temperature: 0.7, max_tokens: 2875, frequencyPenalty: 0, presencePenalty: 0);
                     //Return the result as a JSON string
-                    return Json(result.ToString());
+                    return Json(result.Completions[0].Text);
 
                 }
                 //Catch any exceptions
@@ -124,7 +124,7 @@ namespace GRC.Web.Areas.App.Controllers
                     //Create a completion using the API
                     var result = await api.CompletionEndpoint.CreateCompletionAsync("Fix all spelling and grammatical errors and rewrite the following in more professional manner: " + StripHTML(Notes), engine: model, temperature: 0.7, max_tokens: 2875, frequencyPenalty: 0, presencePenalty: 0);
                     //Return the result as a JSON string
-                    return Json(result);
+                    return Json(result.Completions[0].Text);
 
                 }
 
@@ -139,7 +139,7 @@ namespace GRC.Web.Areas.App.Controllers
                     //Create a completion using the API
                     var result = await api.CompletionEndpoint.CreateCompletionAsync("Fix the Grammatical errors in the following:: " + StripHTML(Notes), engine: model, temperature: 0.7, max_tokens: 2875, frequencyPenalty: 0, presencePenalty: 0);
                     //Return the result as a JSON string
-                    return Json(result.ToString());
+                    return Json(result.Completions[0].Text);
 
                 }
                 //Catch any exceptions
@@ -152,7 +152,7 @@ namespace GRC.Web.Areas.App.Controllers
                     //Create a completion using the API
                     var result = await api.CompletionEndpoint.CreateCompletionAsync("Fix the Grammatical errors in the following:: " + StripHTML(Notes), engine: model, temperature: 0.7, max_tokens: 2875, frequencyPenalty: 0, presencePenalty: 0);
                     //Return the result as a JSON string
-                    return Json(result);
+                    return Json(result.Completions[0].Text);
 
                 }
 

@@ -58,9 +58,11 @@ namespace GRC.MRM
 		private readonly IEmailSender _emailSender;
 		private readonly TenantManager _tenantManager;
 		private readonly IHostEnvironment _env;
-		private readonly IStoreProcedureRepository _storeProcedureRepository;
+        private readonly IRepository<User, long> _lookup_userRepository;
 
-		public ManagementReviewsAppService(IStoreProcedureRepository storeProcedureRepository,IHostEnvironment env,TenantManager tenantManager,IEmailSender emailSender,UserManager userManager,IAppNotifier appNotifier,IUserEmailer userEmailer,IRepository<OrganizationUnit, long> organizationUnitRepository, IRepository<ManagementSystemType> managementSystemTypeRepository, IRepository<AgendaTask> agendaTaskRepository, IRepository<ManagementReviewParticipant> managementReviewParticipantRepository, IRepository<ManagementReviewAgenda> managementReviewAgendaRepository, IRepository<AgendaMinute> agendaMinuteRepository, IRepository<ManagementReview> managementReviewRepository, IManagementReviewsExcelExporter managementReviewsExcelExporter, IRepository<LTMeetingType, int> lookup_ltMeetingTypeRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<LTMonitoringFrequency, int> lookup_ltMonitoringFrequencyRepository)
+        private readonly IStoreProcedureRepository _storeProcedureRepository;
+
+		public ManagementReviewsAppService(IRepository<User, long> lookup_userRepository,IStoreProcedureRepository storeProcedureRepository,IHostEnvironment env,TenantManager tenantManager,IEmailSender emailSender,UserManager userManager,IAppNotifier appNotifier,IUserEmailer userEmailer,IRepository<OrganizationUnit, long> organizationUnitRepository, IRepository<ManagementSystemType> managementSystemTypeRepository, IRepository<AgendaTask> agendaTaskRepository, IRepository<ManagementReviewParticipant> managementReviewParticipantRepository, IRepository<ManagementReviewAgenda> managementReviewAgendaRepository, IRepository<AgendaMinute> agendaMinuteRepository, IRepository<ManagementReview> managementReviewRepository, IManagementReviewsExcelExporter managementReviewsExcelExporter, IRepository<LTMeetingType, int> lookup_ltMeetingTypeRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<LTMonitoringFrequency, int> lookup_ltMonitoringFrequencyRepository)
 		{
 			_managementReviewRepository = managementReviewRepository;
 			_lookup_ltMeetingTypeRepository = lookup_ltMeetingTypeRepository;
@@ -79,7 +81,8 @@ namespace GRC.MRM
 			_userManager = userManager;
 			_emailSender = emailSender;
 			_env = env;
-			_tenantManager = tenantManager;
+			_lookup_userRepository = lookup_userRepository;
+            _tenantManager = tenantManager;
 			_storeProcedureRepository = storeProcedureRepository;
 		}
 
@@ -122,10 +125,10 @@ namespace GRC.MRM
 									join o2 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o2.Id into j2
 									from s2 in j2.DefaultIfEmpty()
 
-									//join o3 in _lookup_ltMonitoringFrequencyRepository.GetAll() on o.MonitoringFrequencyId equals o3.Id into j3
-									//from s3 in j3.DefaultIfEmpty()
+                                    join o3 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o3.Id into j3
+                                    from s3 in j3.DefaultIfEmpty()
 
-									select new GetManagementReviewForViewDto()
+                                    select new GetManagementReviewForViewDto()
 									{
 										ManagementReview = new ManagementReviewDto
 										{
@@ -144,8 +147,13 @@ namespace GRC.MRM
 											Status = o.Status.Value,
 											ReminderTime = o.ReminderTime,
 											Id = o.Id,
+											CreationTime = o.CreationTime,
+											CreatorUserId = o.CreatorUserId,
+											
 										},
-										LTMeetingTypeMeetingTypeName = s1 == null || s1.MeetingTypeName == null ? "" : s1.MeetingTypeName.ToString(),
+                                        UserName = s3 == null || s3.FullName == null ? "" : s3.FullName.ToString(),
+
+                                        LTMeetingTypeMeetingTypeName = s1 == null || s1.MeetingTypeName == null ? "" : s1.MeetingTypeName.ToString(),
 										OrganizationUnitDisplayName = s2 == null || s2.DisplayName == null ? "" : s2.DisplayName.ToString(),
 										//LTMonitoringFrequencyFrequencyName = s3 == null || s3.FrequencyName == null ? "" : s3.FrequencyName.ToString()
 									};

@@ -865,6 +865,7 @@ new ApprovalDetails { Message = projectFile.FileName + " need your approval", Us
             var projectFile = await _projectFileRepository.FirstOrDefaultAsync((int)input.Id);
             if (projectFile.ResolutionStatus != 2)
             {
+                await _projectFileWorkflowRepository.DeleteAsync(c => c.ProjectFileId==input.Id);
                 await _projectFileRepository.DeleteAsync(input.Id);
                 await CurrentUnitOfWork.SaveChangesAsync();
 

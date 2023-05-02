@@ -310,10 +310,6 @@ namespace GRC.Web.Areas.App.Controllers
         public async Task<ActionResult> AddFile(CreateOrEditCorrectiveActionDto obj)
         {
 
-
-          
-
-
           var id=  await _correctiveActionsAppService.CreateOrEdit(obj);
 
 

@@ -11,6 +11,7 @@
 @section Scripts
 {
     <script abp-src="/view-resources/Areas/App/Views/Incidents/CreateOrEdit.js" asp-append-version="true"></script>
+    	<script src="https://unpkg.com/json-form-data@('@')^1.7.0/dist/jsonToFormData.min.js"></script>
 
 }
 
@@ -543,13 +544,13 @@
                                         <div class="card-body">
                                             <div class="form-group">
                                                 <label class="form-label" for="incidentUnsafeConditionId">@L("IncidentUnsafeCondition")</label>
-                                                @Html.DropDownList("UnsafeWorkplaces[]", new MultiSelectList(Model.IncidentIncidentUnsafeConditionList, "Id", "DisplayName", (Model.IsEditMode ? Model.Incident.IncidentUnsafeConditionId.ToString() : "")), @L("PleaseSelect"), new { @class = "form-control", @multiple = "multiple", id = "UnsafeWorkplaces" })
+                                                @Html.DropDownList("UnsafeWorkplaces[]", new MultiSelectList(Model.IncidentIncidentUnsafeConditionList, "Id", "DisplayName", (Model.IsEditMode ? Model.Incident.IncidentUnsafeConditionId.ToString() : "")), new { @class = "form-control", @multiple = "multiple", id = "UnsafeWorkplaces" })
                                                   @*@Html.DropDownList("UnsafeWorkplaces", new SelectList(Model.IncidentIncidentUnsafeConditionList, "Id", "DisplayName", (Model.IsEditMode ? Model.Incident.IncidentUnsafeConditionId.ToString() : "")), @L("SelectAIncidentUnsafeCondition"), new { @class = "form-control", @multiple = "multiple" })*@
                                             </div>
 
                                             <div class="form-group">
                                                 <label class="form-label" for="incidentUnsafePeopleId">@L("IncidentUnsafePeople")</label>
-                                                @Html.DropDownList("UnsafePractices[]", new MultiSelectList(Model.IncidentIncidentUnsafePeopleList, "Id", "DisplayName", (Model.IsEditMode ? Model.Incident.IncidentUnsafePeopleId.ToString() : "")), @L("PleaseSelect"), new { @class = "form-control", @multiple = "multiple", id = "UnsafePractices" })
+                                                @Html.DropDownList("UnsafePractices[]", new MultiSelectList(Model.IncidentIncidentUnsafePeopleList, "Id", "DisplayName", (Model.IsEditMode ? Model.Incident.IncidentUnsafePeopleId.ToString() : "")), new { @class = "form-control", @multiple = "multiple", id = "UnsafePractices" })
 
                                                
                                                 
@@ -561,7 +562,7 @@
                                             </div>
                                             <div class="form-group">
                                                 <label class="form-label" for="incidentPreventionId">@L("IncidentPrevention")</label>
-                                                @Html.DropDownList("Prevention[]", new MultiSelectList(Model.IncidentIncidentPreventionList, "Id", "DisplayName", (Model.IsEditMode ? Model.Incident.IncidentPreventionId.ToString() : "")), @L("PleaseSelect"), new { @class = "form-control", @multiple = "multiple", id = "Prevention" })
+                                                @Html.DropDownList("Prevention[]", new MultiSelectList(Model.IncidentIncidentPreventionList, "Id", "DisplayName", (Model.IsEditMode ? Model.Incident.IncidentPreventionId.ToString() : "")), new { @class = "form-control", @multiple = "multiple", id = "Prevention" })
 
                                               
                                                 @*@Html.DropDownList("incidentPreventionId", new SelectList(Model.IncidentIncidentPreventionList, "Id", "DisplayName", (Model.IsEditMode ? Model.Incident.IncidentPreventionId.ToString() : "")), @L("SelectAIncidentPrevention"), new { @class = "form-control", @multiple = "multiple" })*@

@@ -11,14 +11,16 @@ namespace GRC.CAR
     public class CorrectiveActionFile : FullAuditedEntity , IMayHaveTenant
     {
 			public int? TenantId { get; set; }
-			
+        public virtual byte[] Bytes { get; set; }
 
-		public virtual string FilePath { get; set; }
+        public virtual string ContentType { get; set; }
+
+        public virtual string FilePath { get; set; }
 		public virtual string FileExtension { get; set; }
 
 		public virtual string FileName { get; set; }
 
-		public virtual int? FileSize { get; set; }
+		public virtual long? FileSize { get; set; }
 
 		public virtual int? Status { get; set; }
 

@@ -10,8 +10,9 @@ namespace GRC.MRM.Dtos
 		public string LTMeetingTypeMeetingTypeName { get; set;}
 
 		public string OrganizationUnitDisplayName { get; set;}
+        public string UserName { get; set; }
 
-		public string LTMonitoringFrequencyFrequencyName { get; set;}
+        public string LTMonitoringFrequencyFrequencyName { get; set;}
 
         public List<ManagementReviewAgendaDto> Agenda { get; set; }
         public List<UserLoginInfoDto> Participant { get; set; }

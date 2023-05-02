@@ -4,7 +4,7 @@ using Abp.Application.Services.Dto;
 
 namespace GRC.MRM.Dtos
 {
-    public class ManagementReviewDto : EntityDto
+    public class ManagementReviewDto : AuditedEntityDto
     {
 		public DateTime StartTime { get; set; }
 		public  string Objective { get; set; }

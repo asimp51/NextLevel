@@ -18,6 +18,8 @@ using Abp.Runtime.Session;
 using System.Linq;
 using Abp.Domain.Repositories;
 using GRC.Web.Areas.App.Models.IncidentFiles;
+using Abp.IO.Extensions;
+using Abp.UI;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -166,48 +168,42 @@ namespace GRC.Web.Areas.App.Controllers
             var id = await _incidentsAppService.CreateOrEdit(obj);
 
 
-            ////////////////////// AjaxBased ///////////////////////////////
-            var Username = _userManager.FindByIdAsync(AbpSession.GetUserId().ToString()).Result.FullName;
-
-            string tenant = "Next Level";
-
-            if (AbpSession.TenantId != null)
-            {
-                tenant = _tenantManager.GetByIdAsync(AbpSession.GetTenantId()).Result.TenancyName;
-            }
-
-            string filePath = string.Empty;
-            string DirPath = "/Clients/" + tenant + "/Incident/" + id + "/";
-            string DirPathWithFileName = string.Empty;
-            string fileName = string.Empty;
-            string fileExt = string.Empty;
-            var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant, "Incident\\" + id);
+           
 
             if (Request.Form.Files.Count > 0)
             {
-                CreateOrEditIncidentFileDto IncidentFile = new CreateOrEditIncidentFileDto();
-                IncidentFile.IncidentId = (int)id;
-               // IncidentFile.StatusName = obj.StatusName;
-                IncidentFile.Status = obj.Status;
-
-                var file = Request.Form.Files.First();
-                var uniqueFileName = GetUniqueFileName(file.FileName);
-
-                IncidentFile.FilePath = DirPath + uniqueFileName;
-                DirPathWithFileName = Path.Combine(DirPath, uniqueFileName);
-                IncidentFile.FileName = Path.GetFileName(DirPathWithFileName);
-                IncidentFile.FileExtension = Path.GetExtension(DirPathWithFileName);
-                if (!Directory.Exists(dir))
+                foreach (var itm in Request.Form.Files)
                 {
-                    Directory.CreateDirectory(dir);
-                }
-                filePath = Path.Combine(dir, uniqueFileName);
-                //  fileName = Path.GetFileNameWithoutExtension(file.FileName);
-                //  fileExt = Path.GetExtension(file.FileName);
-                await file.CopyToAsync(new FileStream(filePath, FileMode.Create));
-                IncidentFile.FileSize = (int)new System.IO.FileInfo(filePath).Length;
+                    CreateOrEditIncidentFileDto IncidentFile = new CreateOrEditIncidentFileDto();
+                    IncidentFile.IncidentId = (int)id;
+                    var file = itm;
 
-                await _incidentFilesAppService.CreateOrEdit(IncidentFile);
+                    //Check input
+                    if (file == null)
+                    {
+                        throw new UserFriendlyException(L("File_Empty_Error"));
+                    }
+
+                    if (file.Length > 10000000) //10MB
+                    {
+                        throw new UserFriendlyException(L("File_SizeLimit_Error"));
+                    }
+
+                    byte[] fileBytes;
+                    using (var stream = file.OpenReadStream())
+                    {
+                        fileBytes = stream.GetAllBytes();
+                        //long fileSizeibKbs = fileSizeibBytes / 1024;
+                        //long fileSizeibMbs = fileSizeibBytes / (1024 * 1024);
+                    }
+                    IncidentFile.FileExtension = Path.GetExtension(file.FileName);
+                    IncidentFile.Bytes = fileBytes;
+                    IncidentFile.ContentType = file.ContentType;
+                    IncidentFile.FileName = file.FileName;
+                    IncidentFile.FileSize = file.Length;
+
+                    await _incidentFilesAppService.CreateOrEdit(IncidentFile);
+                }
             }
 
             return Json(true);

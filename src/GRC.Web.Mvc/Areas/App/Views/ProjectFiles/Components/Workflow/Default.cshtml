@@ -51,7 +51,7 @@
                             <div class="resolution-response mt-2">
                                 <div><img src="~/Images/resolution-invite-time.svg" alt="Resolution Time" class="logo"></div>
                                 <div class="ml-2">
-                                    @itm.LastModificationTime.Value.ToString("f")
+                                    @itm.LastModificationTime.Value.ToUniversalTime().ToString("f")
 
                                 </div>
                             </div>
@@ -88,7 +88,7 @@
                             <div class="resolution-response mt-2">
                                 <div><img src="~/Images/resolution-invite-time.svg" alt="Resolution Time" class="logo"></div>
                                 <div class="ml-2">
-                                    @itm.LastModificationTime.Value.ToString("f")
+                                    @itm.LastModificationTime.Value.ToUniversalTime().ToString("f")
 
                                 </div>
                             </div>

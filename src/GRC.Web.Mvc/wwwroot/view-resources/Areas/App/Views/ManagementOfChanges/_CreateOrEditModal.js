@@ -74,6 +74,7 @@
 
             });
 
+            $('[data-toggle="tooltip"]').tooltip()
 
 
             modal.find('#kt_repeater_1').repeater({
@@ -84,6 +85,7 @@
                 },
 
                 show: function () {
+
                     $(this).slideDown();
                     //   var repeaterItems = $("div[data-repeater-item] > div.col-md-11");
 
@@ -116,6 +118,7 @@
                     //    templateSelection: formatState
                     //});
 
+                    modal.find('[data-toggle="tooltip"]').tooltip()
 
                 },
 
@@ -335,6 +338,9 @@
 
 
         };
+
+        $('[data-toggle="tooltip"]').tooltip()
+
         var myDropzone = $("#myDropzone").dropzone({
             url: "/App/DocumentManagements/AddFile",
             autoProcessQueue: false,
