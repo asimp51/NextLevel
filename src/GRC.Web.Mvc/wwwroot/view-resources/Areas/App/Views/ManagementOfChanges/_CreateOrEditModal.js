@@ -496,8 +496,9 @@
                     debugger
                     Form.append("MyFile", file);
                 });
+               // myDropzone.processQueue();
 
-
+                debugger
             $.ajax({
                 method: 'POST',
                 url: abp.appPath + "App/ManagementOfChanges/AddFile",

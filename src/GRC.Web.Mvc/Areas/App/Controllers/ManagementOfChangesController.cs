@@ -79,7 +79,10 @@ namespace GRC.Web.Areas.App.Controllers
             if (id.HasValue)
             {
                 getManagementOfChangeForEditOutput = await _managementOfChangesAppService.GetManagementOfChangeForEdit(new EntityDto { Id = (int)id });
-                
+                if(getManagementOfChangeForEditOutput.ManagementOfChange.CommunicatedTo!=null)
+                {
+                    getManagementOfChangeForEditOutput.ManagementOfChange.Communicated= getManagementOfChangeForEditOutput.ManagementOfChange.CommunicatedTo.Split(',').Select(long.Parse).ToArray();
+                }
 
             }
             else
@@ -215,7 +218,10 @@ namespace GRC.Web.Areas.App.Controllers
         {
            
             var    getManagementOfChangeForEditOutput = await _managementOfChangesAppService.GetManagementOfChangeForEdit(new EntityDto { Id = (int)id });
-        
+            if (getManagementOfChangeForEditOutput.ManagementOfChange.CommunicatedTo != null)
+            {
+                getManagementOfChangeForEditOutput.ManagementOfChange.Communicated = getManagementOfChangeForEditOutput.ManagementOfChange.CommunicatedTo.Split(',').Select(long.Parse).ToArray();
+            }
 
             var viewModel = new CreateOrEditManagementOfChangeModalViewModel()
             {
