@@ -56,7 +56,8 @@ namespace GRC.MOC.Dtos
 
         public List<RiskIdentificationDto> RiskIdentification { get; set; }
         public long[] Approvers { get; set; }
-        public long[] Communicated { get; set; }
+
+       public long[] Communicated { get; set; }
 
         public virtual byte[] Bytes { get; set; }
 

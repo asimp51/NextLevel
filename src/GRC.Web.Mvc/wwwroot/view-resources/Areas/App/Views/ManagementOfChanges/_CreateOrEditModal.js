@@ -425,7 +425,9 @@
 
             $("#ManagementOfChangeInformationsForm").submit(function (e) {
             e.preventDefault();
-            e.stopImmediatePropagation();
+                e.stopImmediatePropagation();
+                _modalManager.setBusy(true);
+
             debugger;
             if (!_$managementOfChangeInformationForm.valid()) {
                 return;
@@ -457,7 +459,7 @@
                 //if (riskHazard.Repeated1[i].description != "")
                    Control.push(json);
                 }
-                managementOfChange.Communicated = Communicated;
+               managementOfChange.Communicated = Communicated;
                 managementOfChange.Approvers = Approvers;
                 managementOfChange.RiskIdentification = Control;
                 var options = {
@@ -507,6 +509,7 @@
                 processData: false,
                 contentType: false,
                 success: function (response) {
+                    _modalManager.setBusy(false);
                     debugger;
                     abp.notify.info(app.localize('SavedSuccessfully'));
                     _modalManager.close();
