@@ -364,13 +364,16 @@
                     name: "Priority",
                     render: function (Priority) {
                         if (Priority == 1) {
-                            return "Low";
+                            return '<span><i style="color: rgb(216, 216, 216)" class="fas fa-flag mr-1"></i> Low</span>';
                         }
                         if (Priority == 2) {
-                            return "Medium";
+                            return '<span><i style="color: rgb(111, 221, 255)" class="fas fa-flag mr-1"></i> Medium</span>';
+                        }
+                        if (Priority == 3) {
+                            return '<span><i style="color: rgb(255, 204, 0)" class="fas fa-flag mr-1"></i> High</span>';
                         }
                         else
-                            return "High";
+                            return '<span><i style="color: rgb(245, 0, 0)" class="fas fa-flag mr-1"></i> Urgent</span>';
 
                         //   return Status + " %";
                     }

@@ -177,7 +177,9 @@
                     targets: 3,
                     data: "project.creationTime",
                     render: function (creationTime) {
-                        return moment(creationTime).format('L LT');
+                        return moment.utc(creationTime).local().format('L LT');
+
+                        // return moment(creationTime).format('L LT');
                     }
                 },
                 {
@@ -334,7 +336,7 @@
                                     }
 
                                     else {
-                                        _workManagementModal.open({ id: data.record.project.id });
+                                        _workManagementModal.open({ id: data.record.project.id, isShared: true });
                                     }
                                 }
                             },
@@ -404,7 +406,9 @@
                     targets: 2,
                     data: "project.creationTime",
                     render: function (creationTime) {
-                        return moment(creationTime).format('L LT');
+                        return moment.utc(creationTime).local().format('L LT');
+
+                        // return moment(creationTime).format('L LT');
                     }
                 },
 

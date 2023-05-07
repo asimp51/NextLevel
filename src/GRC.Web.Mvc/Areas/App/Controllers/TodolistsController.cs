@@ -171,8 +171,8 @@ namespace GRC.Web.Areas.App.Controllers
                              //where subpet != null
                              select new {
                                  Title = tl == null ? string.Empty : tl.Title,
-                                 DueDate = tl == null ? string.Empty : tl.DueDate == null ? "" : tl.DueDate.Value.ToString("dd/MM/yyyy"),
-                                 CreationDate= tl ==null ?  DateTime.Now : tl.CreationTime ,
+                                 DueDate = tl == null ? string.Empty : tl.DueDate == null ? "" : tl.DueDate.Value.ToLocalTime().ToString("dd/MM/yyyy"),
+                                 CreationDate= tl ==null ?  DateTime.Now : tl.CreationTime.ToLocalTime() ,
                                  RId = tl == null ? 0 : tl.Id,
                                  Creator = tl == null ? null : tl.CreatorUserId == null ? null : tl.CreatorUserId,
                                  Assignee= tl == null ? null : tl.AssignedToFk == null ? null : String.Format("{0}{1}",tl.AssignedToFk.Name[0], tl.AssignedToFk.Surname[0]),

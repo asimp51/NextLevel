@@ -150,7 +150,9 @@
                     name: "creationTime",
 
                     render: function (creationTime) {
-                        return moment(creationTime).format('L LT');
+                        return moment.utc(creationTime).local().format('L LT');
+
+                        //   return moment(creationTime).format('L LT');
                     }
                 }
             ]
@@ -284,7 +286,9 @@
                     name: "creationTime",
 
                     render: function (creationTime) {
-                        return moment(creationTime).format('L LT');
+                        return moment.utc(creationTime).local().format('L LT');
+
+                        //    return moment(creationTime).format('L LT');
                     }
                 }
             ]
@@ -579,7 +583,9 @@
                     targets: 4,
                     data: "lastModificationTime",
                     render: function (lastModificationTime) {
-                        return moment(lastModificationTime).format('L LT');
+                        return moment.utc(lastModificationTime).local().format('L LT');
+
+                        //    return moment(lastModificationTime).format('L LT');
                     }
                 },
 
@@ -612,7 +618,9 @@
                     name: "creationTime",
 
                     render: function (creationTime) {
-                        return moment(creationTime).format('L LT');
+                        return moment.utc(creationTime).local().format('L LT');
+
+                        //  return moment(creationTime).format('L LT');
                     }
                 }
             ]

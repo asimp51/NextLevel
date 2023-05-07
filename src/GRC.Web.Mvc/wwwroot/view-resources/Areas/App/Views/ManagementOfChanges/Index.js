@@ -91,7 +91,7 @@
 
 				{
 					//width: 120,
-					targets: 4,
+					targets: 6,
 					data: null,
 					orderable: false,
 					autoWidth: false,
@@ -207,6 +207,38 @@
 
 					}
 
+				},
+
+				{
+					targets: 4,
+					data: "userName3",
+					name: "userName3",
+					render: function (userName2, type, row, meta) {
+						var $container = $("<span/>");
+						var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.managementOfChange.creatorUserId;
+
+						if (profilePicture) {
+							var $link = $("<a/>").attr("href", profilePicture).attr("target", "_blank");
+							var $img = $("<img/>")
+								.addClass("profile-image-sm rounded-circle mr-2")
+								.attr("src", profilePicture);
+
+							$link.append($img);
+							$container.append($link);
+						}
+
+						$container.append(userName2);
+						return $container[0].outerHTML;
+					}
+				},
+				{
+					targets: 5,
+					data: "managementOfChange.creationTime",
+					render: function (creationTime) {
+						return moment.utc(creationTime).local().format('L');
+
+						//return moment(creationTime).format('L LT');
+					}
 				},
 				//{
 				//	targets: 9,

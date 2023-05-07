@@ -138,14 +138,14 @@
 							 </div>
 							 <div class="col-md-4">
 								 <div class="form-group">
-							<label class="form-label" for="typeOfChangeId">@L("TypeOfChange")</label>
-							@Html.DropDownList("typeOfChangeId", new SelectList(Model.ManagementOfChangeTypeOfChangeList,"Id","DisplayName", (Model.IsEditMode ? Model.ManagementOfChange.TypeOfChangeId.ToString() : "")),@L("SelectATypeOfChange"), new { @class = "form-control"   })
+							<label class="form-label" for="typeOfChangeId">@L("TypeOfChange")*</label>
+							@Html.DropDownList("typeOfChangeId", new SelectList(Model.ManagementOfChangeTypeOfChangeList,"Id","DisplayName", (Model.IsEditMode ? Model.ManagementOfChange.TypeOfChangeId.ToString() : "")),@L("SelectATypeOfChange"), new { @class = "form-control" ,@required="required"  })
 						        </div>
 				              </div>
                               <div class="col-md-4">
                     <div class="form-group">
-                        <label class="form-label" for="organizationUnitId">@L("Department")</label>
-                    @Html.DropDownList("organizationUnitId", new SelectList(Model.ManagementOfChangeOrganizationUnitList,"Id","DisplayName", (Model.IsEditMode ? Model.ManagementOfChange.OrganizationUnitId.ToString() : "")),@L("SelectAOrganizationUnit"), new { @class = "form-control"   })
+                        <label class="form-label" for="organizationUnitId">@L("Department")*</label>
+                        @Html.DropDownList("organizationUnitId", new SelectList(Model.ManagementOfChangeOrganizationUnitList,"Id","DisplayName", (Model.IsEditMode ? Model.ManagementOfChange.OrganizationUnitId.ToString() : "")),@L("SelectAOrganizationUnit"), new { @class = "form-control",@required="required"   })
                     </div>
                               </div>
 						 </div>
@@ -153,8 +153,8 @@
 			<div class="row mt-2">
 				<div class="col-md-12">
 					<div class="form-group">
-						<label class="form-label" for="ManagementOfChange_Description">@L("Description")</label>
-						<textarea class="form-control" id="ManagementOfChange_Description" value="@Model.ManagementOfChange.Description"  name="description">@Model.ManagementOfChange.Description</textarea>
+						<label class="form-label" for="ManagementOfChange_Description">@L("Description")*</label>
+						<textarea class="form-control" id="ManagementOfChange_Description" value="@Model.ManagementOfChange.Description" required name="description">@Model.ManagementOfChange.Description</textarea>
 					</div>
 				</div>
 				
@@ -452,8 +452,8 @@
          <div class="row mt-4">
                     <div class="col-md-5">
                         <div class="form-group">
-                            <label for="implementedById">@L("AssignedForImplementation")</label>
-                        @Html.DropDownList("implementedById", new SelectList(Model.ProjectFileUserList,"Id", "FullName", (Model.IsEditMode ? Model.ManagementOfChange.ImplementedById.ToString() : ""), "Department"),@L("SelectAUser"), new { @class = "form-control"   })
+                            <label for="implementedById">@L("AssignedForImplementation")*</label>
+                        @Html.DropDownList("implementedById", new SelectList(Model.ProjectFileUserList,"Id", "FullName", (Model.IsEditMode ? Model.ManagementOfChange.ImplementedById.ToString() : ""), "Department"),@L("SelectAUser"), new { @class = "form-control" ,@required="required"  })
                         </div>
                     </div>
                 </div>
@@ -514,7 +514,7 @@
             </span>
             @if (Model.ManagementOfChange.LastModificationTime != null)
             {
-                <span>@Model.ManagementOfChange.LastModificationTime</span>
+                <span>@Model.ManagementOfChange.LastModificationTime.Value.ToLocalTime()</span>
 
             }
 

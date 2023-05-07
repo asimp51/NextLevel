@@ -2505,8 +2505,8 @@ a.btn1.disabled,fieldset:disabled a.btn1{
 }
 .btn-info{
     color:#fff;
-    background-color:#2196f3;
-    border-color:#2196f3
+    background-color: #fff;
+    border-color: #fff;
 }
 .btn-info:hover{
     color:#fff;

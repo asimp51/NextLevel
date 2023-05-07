@@ -768,7 +768,7 @@ namespace GRC.Web.Areas.App.Controllers
                     //Create a completion using the API
                     var result = await api.CompletionEndpoint.CreateCompletionAsync("Write  a procedure for: " + Activityname + ".The procedure should include the following sections:<br/>Purpose $ Scope<br/>Responsibility<br/>Procedure details<br/>Related Record<br/>", engine: model, temperature: 0.7, max_tokens: 2875, frequencyPenalty: 0, presencePenalty: 0);
                     //Return the result as a JSON string
-                    return Json(result.ToString());
+                    return Json(result.Completions[0].Text);
 
                 }
                 //Catch any exceptions
@@ -781,7 +781,7 @@ namespace GRC.Web.Areas.App.Controllers
                     //Create a completion using the API
                     var result = await api.CompletionEndpoint.CreateCompletionAsync("Write  a procedure for: " + Activityname + ".The procedure should include the following sections:<br/>Purpose $ Scope<br/>Responsibility<br/>Procedure details<br/>Related Record<br/>", engine: model, temperature: 0.7, max_tokens: 4875, frequencyPenalty: 0, presencePenalty: 0);
                     //Return the result as a JSON string
-                    return Json(result);
+                    return Json(result.Completions[0].Text);
 
                 }
 

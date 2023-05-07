@@ -3417,7 +3417,7 @@ html body a:hover {
 
 .btn-info {
 	-webkit-box-shadow: 0 2px 6px 0 rgba(33, 150, 243, .5);
-	box-shadow: 0 2px 6px 0 rgba(33, 150, 243, .5)
+	box-shadow: 0 2px 6px 0 rgb(76 25 231 / 50%);
 }
 
 .btn-warning {

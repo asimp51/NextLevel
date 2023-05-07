@@ -1439,7 +1439,7 @@
     @if (itm.LastModificationTime != null)
     {
 
-                                            <span>@itm.LastModificationTime</span>
+                                            <span>@itm.LastModificationTime.Value.ToLocalTime()</span>
 
     }
 
@@ -1640,7 +1640,9 @@
                                                             return _permissions.edit;
                                                         },
                                                         action: function (data) {
-                                                            _createOrEditModal.open({ id: data.record.todolist.id, MasterRecordId: data.record.todolist.id, ModuleId: 9 });
+                                                              $("#hazardId").val(data.record.todolist.masterRecordId)
+
+                                                            _createOrEditModal.open({ id: data.record.todolist.id, MasterRecordId: data.record.todolist.masterRecordId, ModuleId: 9 });
                                                         }
                                                     },
                                                     //{
@@ -1719,13 +1721,16 @@
                                                 name: "Priority",
                                                 render: function (Priority) {
                                                     if (Priority == 1) {
-                                                        return "Low";
+                                                        return '<span><i style="color: rgb(216, 216, 216)" class="fas fa-flag mr-1"></i> Low</span>';
                                                     }
                                                     if (Priority == 2) {
-                                                        return "Medium";
+                                                        return '<span><i style="color: rgb(111, 221, 255)" class="fas fa-flag mr-1"></i> Medium</span>';
                                                     }
-                                                    if (Priority == 2) {
-                                                        return "High";
+                                                    if (Priority == 3) {
+                                                        return '<span><i style="color: rgb(255, 204, 0)" class="fas fa-flag mr-1"></i> High</span>';
+                                                    }
+                                                     if (Priority == 4) {
+                                                        return '<span><i style="color: rgb(245, 0, 0)" class="fas fa-flag mr-1"></i> Urgent</span>';
                                                     }
                                                     else {
                                                         return "";

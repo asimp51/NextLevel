@@ -184,8 +184,11 @@ namespace GRC.MRM
 				{
 
 					var total = _riskMitigationRepository.GetAll().Where(c => c.RiskHazardId == input.MasterRecordId && c.Description.Equals(todolist.Title)).FirstOrDefault();
-					total.TaskAssigned = true;
-					await _riskMitigationRepository.UpdateAsync(total);
+					if (total != null)
+					{
+						total.TaskAssigned = true;
+						await _riskMitigationRepository.UpdateAsync(total);
+					}
 				}
 
 			}
@@ -308,8 +311,8 @@ namespace GRC.MRM
 				{
 					var todo = new Todolist();
 					todo.Title = input.Title;
-					todo.MasterRecordId = input.MasterRecordId;
-					todo.ModuleId = input.ModuleId;
+					todo.MasterRecordId = (int)input.MasterRecordId;
+					todo.ModuleId = (int)input.ModuleId;
 					todo.Description = input.Description;
 					todo.Status = 1;
 					todo.AssignedTo = itm;
@@ -388,7 +391,9 @@ namespace GRC.MRM
 								ModuleId = o.ModuleId,
 								Status = o.Status,
                                 IsCompleted = o.IsCompleted,
-                                Id = o.Id
+                                Id = o.Id,
+								Priority=o.Priority,
+								Progress=(int)o.Progress
 							},
                          	UserName = s1 == null || s1.Name == null ? "" : s1.Name.ToString()
 						 });

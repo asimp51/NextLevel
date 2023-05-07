@@ -199,7 +199,9 @@
     <text name="MeetingInitiator">Meeting Initiator</text>
 
     <text name="IsDefault">Default</text>
-        <text name="ExternalCommunication">External Communication</text>
+    <text name="TaskAssigned">TaskAssigned</text>
+
+    <text name="ExternalCommunication">External Communication</text>
 
     <text name="CancelWorkflow">Cancel Workflow</text>
 

@@ -326,6 +326,7 @@ namespace GRC.MOC
         protected virtual async Task<int> Create(CreateOrEditManagementOfChangeDto input)
         {
             var managementOfChange = ObjectMapper.Map<ManagementOfChange>(input);
+            if(input.Communicated!=null)
             managementOfChange.CommunicatedTo = string.Join(",", input.Communicated);
             if (AbpSession.TenantId != null)
             {
