@@ -193,7 +193,7 @@
 
                                 @if (Model.IsEditMode)
                                 {
-                                    <input type="hidden" name="Id" value="@Model.Todolist.Id" />
+                                    <input type="hidden" name="Id" id="Id" value="@Model.Todolist.Id" />
 
                                 }
                                 <input type="hidden" name="ParentId" value="@Model.Todolist.ParentId" />
@@ -222,7 +222,7 @@
                                     </div>
                                 
                                     <input type="hidden" id="status" name="status" value="@Model.Todolist.Status" />
-                                    <input type="hidden" Id="oldStatus" value="@Model.Todolist.Status" />
+                                    <input type="hidden" id="oldStatus" value="@Model.Todolist.Status" />
 
                                     <input type="hidden" name="assignedTo" value="@Model.Todolist.AssignedTo" />
                                     <div class="form-row">
@@ -256,6 +256,7 @@
     }
 
 </div>
-
-
-@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")
+@if (Model.Todolist.IsCompleted && Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document)
+{
+    @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")
+}

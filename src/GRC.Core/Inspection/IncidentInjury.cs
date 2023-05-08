@@ -2,10 +2,6 @@
 using Abp.Organizations;
 using GRC.LookUps;
 using GRC.Inspection;
-using GRC.Inspection;
-using GRC.Inspection;
-using GRC.Inspection;
-using GRC.Inspection;
 using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -64,8 +60,15 @@ namespace GRC.Inspection
 		
         [ForeignKey("InjuryClassificationId")]
 		public InjuryClassification InjuryClassificationFk { get; set; }
-		
-		public virtual int? IncidentId { get; set; }
+
+        public virtual string InjuryNatureData { get; set; }
+
+        public virtual string IncidentTreatmentData { get; set; }
+
+        public virtual string BodyPartData { get; set; }
+
+
+        public virtual int? IncidentId { get; set; }
 		
         [ForeignKey("IncidentId")]
 		public Incident IncidentFk { get; set; }

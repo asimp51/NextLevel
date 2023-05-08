@@ -157,15 +157,20 @@ namespace GRC.Inspection.Dtos
 		public List<int> Incidentharm { get; set; }
 		public List<IncidentInjuryDto> Repeated { get; set; }
 		public List<int> UnsafeWorkplaces { get; set; }
+        public virtual string UnsafeWorkplaceData { get; set; }
 
-		public List<int> Prevention { get; set; }
+        public virtual string PreventionData { get; set; }
 
-		public List<int> UnsafePractices { get; set; }
+        public List<int> UnsafePractices { get; set; }
+        public List<long> IncidentCollaborations { get; set; }
+        public List<int> Prevention { get; set; }
 
-		public List<long> IncidentCollaborations { get; set; }
-
-		
+        public virtual string UnsafePracticeData { get; set; }
 
 
-	}
+        public virtual string IncidentCollaborationData { get; set; }
+
+
+
+    }
 }

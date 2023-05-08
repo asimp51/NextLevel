@@ -160,6 +160,15 @@ namespace GRC.Inspection
 		public IncidentPrevention IncidentPreventionFk { get; set; }
 		public virtual List<IncidentResponce> IncidentResponces { get; set; }
 
+        public virtual string UnsafeWorkplaceData { get; set; }
 
-	}
+        public virtual string PreventionData { get; set; }
+
+        public virtual string UnsafePracticeData { get; set; }
+
+
+        public virtual string IncidentCollaborationData { get; set; }
+
+
+    }
 }

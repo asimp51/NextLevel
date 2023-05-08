@@ -99,7 +99,7 @@ namespace GRC.DocumentControl
                         .WhereIf(input.DocumentTypeDocumentTypeNameFilter != null, e => e.DocumentTypeId == input.DocumentTypeDocumentTypeNameFilter)
                         .WhereIf(input.DocumentCategoryDocumentCategoryNameFilter != null, e => e.DocumentCategoryId == input.DocumentCategoryDocumentCategoryNameFilter)
                         .WhereIf(input.OrganizationUnitDisplayNameFilter != null, e => e.OrganizationUnitId == input.OrganizationUnitDisplayNameFilter)
-                        .Where(c => c.IsApproved != true && c.ModuleId==(int)GRC.Status.ModuleStatusNames.ChatModuleName.Document);
+                        .Where(c => c.IsApproved != true && c.ParentId==null && c.ModuleId==(int)GRC.Status.ModuleStatusNames.ChatModuleName.Document);
 
 
             var pagedAndFilteredDocumentManagements = filteredDocumentManagements

@@ -2410,6 +2410,12 @@ namespace GRC.Migrations
                         .HasColumnType("int")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
+                    b.Property<byte[]>("Bytes")
+                        .HasColumnType("varbinary(max)");
+
+                    b.Property<string>("ContentType")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int?>("CorrectiveActionId")
                         .HasColumnType("int");
 
@@ -2434,8 +2440,8 @@ namespace GRC.Migrations
                     b.Property<string>("FilePath")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int?>("FileSize")
-                        .HasColumnType("int");
+                    b.Property<long?>("FileSize")
+                        .HasColumnType("bigint");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
@@ -6679,6 +6685,9 @@ namespace GRC.Migrations
                     b.Property<string>("IncidentCode")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("IncidentCollaborationData")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime?>("IncidentDate")
                         .HasColumnType("datetime2");
 
@@ -6775,6 +6784,9 @@ namespace GRC.Migrations
                     b.Property<string>("PossibleCause")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("PreventionData")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int?>("Priority")
                         .HasColumnType("int");
 
@@ -6795,6 +6807,12 @@ namespace GRC.Migrations
 
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
+
+                    b.Property<string>("UnsafePracticeData")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UnsafeWorkplaceData")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("WeatherCondition")
                         .HasColumnType("int");
@@ -7167,6 +7185,12 @@ namespace GRC.Migrations
                         .HasColumnType("int")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
+                    b.Property<byte[]>("Bytes")
+                        .HasColumnType("varbinary(max)");
+
+                    b.Property<string>("ContentType")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("datetime2");
 
@@ -7188,8 +7212,8 @@ namespace GRC.Migrations
                     b.Property<string>("FilePath")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<decimal>("FileSize")
-                        .HasColumnType("decimal(18,2)");
+                    b.Property<long>("FileSize")
+                        .HasColumnType("bigint");
 
                     b.Property<int?>("IncidentId")
                         .HasColumnType("int");
@@ -7250,6 +7274,9 @@ namespace GRC.Migrations
                         .HasColumnType("int")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
+                    b.Property<string>("BodyPartData")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int?>("BodyPartId")
                         .HasColumnType("int");
 
@@ -7274,11 +7301,17 @@ namespace GRC.Migrations
                     b.Property<int?>("IncidentId")
                         .HasColumnType("int");
 
+                    b.Property<string>("IncidentTreatmentData")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int?>("IncidentTreatmentId")
                         .HasColumnType("int");
 
                     b.Property<int?>("InjuryClassificationId")
                         .HasColumnType("int");
+
+                    b.Property<string>("InjuryNatureData")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("InjuryNatureId")
                         .HasColumnType("int");

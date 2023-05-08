@@ -22,6 +22,7 @@ using Microsoft.Data.SqlClient;
 using Abp.Net.Mail;
 using GRC.Notifications;
 using Abp.Notifications;
+using GRC.MOC;
 
 namespace GRC.Inspection
 {
@@ -474,9 +475,51 @@ namespace GRC.Inspection
 		 protected virtual async Task<int> Create(CreateOrEditIncidentDto input)
          {
             var incident = ObjectMapper.Map<Incident>(input);
+            if (input.UnsafeWorkplaces != null)
+            {
+              input.UnsafeWorkplaceData = string.Join(",", input.UnsafeWorkplaces);
 
-			
-			if (AbpSession.TenantId != null)
+            }
+            if (input.UnsafePracticeData != null)
+            {
+                input.UnsafePracticeData = string.Join(",", input.UnsafePractices);
+
+            }
+            if (input.PreventionData != null)
+            {
+                input.PreventionData = string.Join(",", input.Prevention);
+
+            }
+            //if (input.IncidentCollaborations != null)
+            //{
+            //    foreach (var itm in input.IncidentCollaborations)
+            //    {
+            //        IncidentCollaboration incidentCollaboration = new IncidentCollaboration();
+            //        incidentCollaboration.IncidentId = id;
+            //        incidentCollaboration.UserId = Convert.ToInt64(itm);
+            //        if (AbpSession.TenantId != null)
+            //        {
+            //            incidentCollaboration.TenantId = (int?)AbpSession.TenantId;
+            //        }
+            //        await _incidentCollaborationRepository.InsertAsync(incidentCollaboration);
+            //        var user = await UserManager.GetUserByIdAsync(itm);
+            //        var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
+
+            //        //await _userEmailer.(
+            //        await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "An incident is reported", NotificationSeverity.Warn);
+            //        //MailMessage mail = new MailMessage
+            //        //{
+            //        //    Subject = "A Corective action is Rejected",
+            //        //    Body = "A Corective action is Rejected",
+            //        //    IsBodyHtml = true,
+            //        //    To = { user.EmailAddress },
+            //        //    From = new MailAddress(usermain.EmailAddress)
+            //        //};
+            //        //await _emailSender.SendAsync(mail);
+            //    }
+            //}
+
+            if (AbpSession.TenantId != null)
 			{
 				incident.TenantId = (int?) AbpSession.TenantId;
 			}
@@ -498,76 +541,7 @@ namespace GRC.Inspection
 					await _incidentHarmRepository.InsertAsync(incidentHarm);
 				}
 			}
-			if (input.UnsafeWorkplaces != null)
-			{
-				foreach (var itm in input.UnsafeWorkplaces)
-				{
-					IncidentUnsafeWorkplace incidentUnsafeWorkplace = new IncidentUnsafeWorkplace();
-					incidentUnsafeWorkplace.IncidentId = id;
-					incidentUnsafeWorkplace.IncidentUnsafeConditionId = itm;
-					if (AbpSession.TenantId != null)
-					{
-						incidentUnsafeWorkplace.TenantId = (int?)AbpSession.TenantId;
-					}
-					await _incidentUnsafeWorkplaceRepository.InsertAsync(incidentUnsafeWorkplace);
-				}
-			}
-			if (input.UnsafePractices != null)
-			{
-				foreach (var itm in input.UnsafePractices)
-				{
-					IncidentUnsafePractice incidentUnsafePractice = new IncidentUnsafePractice();
-					incidentUnsafePractice.IncidentId = id;
-					incidentUnsafePractice.IncidentUnsafePeopleId = itm;
-					if (AbpSession.TenantId != null)
-					{
-						incidentUnsafePractice.TenantId = (int?)AbpSession.TenantId;
-					}
-					await _incidentUnsafePracticeRepository.InsertAsync(incidentUnsafePractice);
-				}
-			}
-			//if (input.Prevention != null)
-			//{
-			//	foreach (var itm in input.Prevention)
-			//	{
-			//		SuggestedChange suggestedChange = new SuggestedChange();
-			//		suggestedChange.IncidentId = id;
-			//		suggestedChange. = Convert.ToInt64(itm);
-			//		if (AbpSession.TenantId != null)
-			//		{
-			//			Reviewer.TenantId = (int?)AbpSession.TenantId;
-			//		}
-			//		await _documentManagementReviewerRepository.InsertAsync(Reviewer);
-			//	}
-			//}
-			if (input.IncidentCollaborations != null)
-			{
-				foreach (var itm in input.IncidentCollaborations)
-				{
-					IncidentCollaboration incidentCollaboration = new IncidentCollaboration();
-					incidentCollaboration.IncidentId = id;
-					incidentCollaboration.UserId = Convert.ToInt64(itm);
-					if (AbpSession.TenantId != null)
-					{
-						incidentCollaboration.TenantId = (int?)AbpSession.TenantId;
-					}
-					await _incidentCollaborationRepository.InsertAsync(incidentCollaboration);
-					var user = await UserManager.GetUserByIdAsync(itm);
-					var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
-
-					//await _userEmailer.(
-					await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "An incident is reported", NotificationSeverity.Warn);
-					//MailMessage mail = new MailMessage
-					//{
-					//    Subject = "A Corective action is Rejected",
-					//    Body = "A Corective action is Rejected",
-					//    IsBodyHtml = true,
-					//    To = { user.EmailAddress },
-					//    From = new MailAddress(usermain.EmailAddress)
-					//};
-					//await _emailSender.SendAsync(mail);
-				}
-			}
+			
 			if (input.Repeated != null)
 			{
 				foreach (var itm in input.Repeated)
@@ -585,43 +559,19 @@ namespace GRC.Inspection
 					{
 						foreach (var itm1 in itm.injuryNature)
 						{
-							IncidentinjuryNature incidentinjuryNature = new IncidentinjuryNature();
-							incidentinjuryNature.IncidentInjuryId = Id;
-							incidentinjuryNature.InjuryNatureId = itm1;
-							if (AbpSession.TenantId != null)
-							{
-								incidentinjuryNature.TenantId = (int?)AbpSession.TenantId;
-							}
-							await _incidentinjuryNatureRepository.InsertAsync(incidentinjuryNature);
+							
 						}
 					}
 					if (itm.incidentTreatment != null)
 					{
 						foreach (var itm1 in itm.incidentTreatment)
 						{
-							IncidentInjuryTreatment incidentInjuryTreatment = new IncidentInjuryTreatment();
-							incidentInjuryTreatment.IncidentInjuryId = Id;
-							incidentInjuryTreatment.IncidentTreatmentId = itm1;
-							if (AbpSession.TenantId != null)
-							{
-								incidentInjuryTreatment.TenantId = (int?)AbpSession.TenantId;
-							}
-							await _incidentInjuryTreatmentRepository.InsertAsync(incidentInjuryTreatment);
+							
 						}
 					}
 					if (itm.injurypart != null)
 					{
-						foreach (var itm1 in itm.injurypart)
-						{
-							IncidentInjusryBodyPart incidentInjusryBodyPart = new IncidentInjusryBodyPart();
-							incidentInjusryBodyPart.IncidentInjuryId = Id;
-							incidentInjusryBodyPart.BodyPartId = itm1;
-							if (AbpSession.TenantId != null)
-							{
-								incidentInjusryBodyPart.TenantId = (int?)AbpSession.TenantId;
-							}
-							await _incidentInjusryBodyPartRepository.InsertAsync(incidentInjusryBodyPart);
-						}
+						
 					}
 				}
 			}

@@ -230,7 +230,17 @@
         //    }
         //});
 
+        $("#isCompleted").click(function () {
+            if (this.checked) {
+                $("#status").val('4');
+            } else {
+                $("#status").val($("#oldStatus").val());
+            }
+        });
+
         this.save = function () {
+            debugger;
+
             if (!_$todolistInformationForm.valid()) {
                 return;
             }

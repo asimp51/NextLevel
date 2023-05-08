@@ -448,7 +448,7 @@ namespace GRC.Web.Areas.App.Controllers
                 Pf.ActiveFile = true;
                 Pf.CurrentFile = true;
                 Pf.RetentionType = 1;
-                Pf.ModuleId = (int?)GRC.Status.ModuleStatusNames.ChatModuleName.Project;
+                Pf.ModuleId = (int?)GRC.Status.ModuleStatusNames.ChatModuleName.Document;
                 if (AbpSession.TenantId != null)
                 {
                     Pf.TenantId = (int?)AbpSession.TenantId;

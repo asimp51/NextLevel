@@ -194,6 +194,10 @@ namespace GRC.MRM
 			}
             else
             {
+				if(input.IsCompleted)
+				{
+					input.Status = 4;
+				}
                 var todolist = await _todolistRepository.FirstOrDefaultAsync((int)input.Id);
                 ObjectMapper.Map(input, todolist);
 				await CurrentUnitOfWork.SaveChangesAsync();
