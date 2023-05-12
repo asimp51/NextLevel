@@ -5,7 +5,7 @@ using Abp.Application.Services.Dto;
 
 namespace GRC.ObjectiveManagement.Dtos
 {
-    public class ObjectiveDto : EntityDto
+    public class ObjectiveDto : AuditedEntityDto
     {
 		public string Description { get; set; }
 		public virtual bool IsLinked { get; set; }

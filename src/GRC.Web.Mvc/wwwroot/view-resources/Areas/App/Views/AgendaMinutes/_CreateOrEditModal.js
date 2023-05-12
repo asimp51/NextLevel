@@ -350,8 +350,11 @@
                         if (Status == 3) {
                             return "On Hold";
                         }
-                        else
+                         if (Status == 4) {
                             return "Completed";
+                        }
+                        else
+                        return "On Hold";
 
                         //   return Status + " %";
                     }

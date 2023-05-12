@@ -10,6 +10,8 @@
 
 @{
     int? MasterRecordId = Model.MasterRecordId;
+    int? CreatorId = Model.CreatorId;
+
     //  var count = Model.AgendaTask.Count;
     
         var data = ViewBag.data;
@@ -19,6 +21,9 @@
 
 <div class="modal-body">
     <input type="hidden" id="RecordId">
+    <input type="hidden" id="keyresultId" />
+    <input type="hidden" id="ModuleId" value="3" />
+
     <ul class="nav nav-pills" role="tablist">
         <li class="nav-item">
             <a class="nav-link active" data-toggle="tab" id="KR" href="#js_pill_border_icon-4"><i class="fal fa-th-list mr-1"></i>@L("KeyResults")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="taskscounts"></span></a>
@@ -33,11 +38,13 @@
     <div class="tab-content py-3">
         <div class="tab-pane fade active show" id="js_pill_border_icon-4" role="tabpanel">
             <div id="taskManagement">
-                @await Component.InvokeAsync(typeof(KeyResultsViewComponent), new { MasterRecordId = @MasterRecordId })
+                @await Component.InvokeAsync(typeof(KeyResultsViewComponent), new { MasterRecordId = @MasterRecordId,CreatorId=CreatorId })
 
             </div>
-
+               @if (CreatorId == AbpSession.UserId)
+               {
             <button class="btn btn-sm btn-primary addKR">@L("AddKeyResult")</button>
+               }
         </div>
         <div class="tab-pane fade" id="js_pill_border_icon-5" role="tabpanel">
             <div id="panel-2" class="panel panel-sortable" data-panel-fullscreen="false" role="widget">
@@ -271,28 +278,7 @@
                             })
         });
 
-        $(document).on("click", ".addTodo", function (e) {
-            debugger;
-            e.stopImmediatePropagation();
-            var ModuleId = 3;
-            var Id = this.id;
-            _todolistsService.createOrEdit({
-               // ParentId: this.id,
-                MasterRecordId: this.id,
-                ModuleId: 3,
-                Title: $('#Title'+this.id).val(),
-                AssignedTo: abp.session.userId,
-                Status: 1
-            }).done(function () {
-                abp.notify.info(app.localize('SavedSuccessfully'));
-                abp.event.trigger('app.UpdateTodoTVC', { TaskId: Id, ModuleId: ModuleId });
-
-
-            }).always(function () {
-            });
-            //    _createOrEditModal.open({ ParentId: this.id, MasterRecordId: this.id, ModuleId: 10 });
-        });
-
+      
         abp.event.on('app.UpdateTodoTVC', function (data) {
             UpdateTodoTVC(data);
         });

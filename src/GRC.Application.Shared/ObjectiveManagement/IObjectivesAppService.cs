@@ -20,7 +20,7 @@ namespace GRC.ObjectiveManagement
 
 		Task CreateOrEdit(CreateOrEditObjectiveDto input);
 
-		Task Update(CreateOrEditObjectiveDto input);
+		Task Update(ProgressObjectiveDto input);
 
 		Task<List<dynamic>> UserListWithDepartment();
 

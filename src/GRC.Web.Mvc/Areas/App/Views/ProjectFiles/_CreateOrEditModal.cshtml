@@ -13,7 +13,7 @@
         <form name="ProjectFileInformationsForm" role="form" novalidate class="form-validation">
 
 
-            <input type="hidden" name="id" value="@Model.ProjectFile.Id" />
+            <input type="hidden" id="id" name="id" value="@Model.ProjectFile.Id" />
                 <input type="hidden" name="resolutionStatus" value="@Model.ProjectFile.ResolutionStatus" />
 
             <input type="hidden" name="statement" value="@Model.ProjectFile.Statement" />
@@ -73,13 +73,13 @@
                     <div class="frame-wrap">
                         <div class="form-check-inline ml-auto">
                             <div class="custom-control custom-radio">
-                                <input type="radio" id="customRadio30" value="1" name="flowType" class="custom-control-input" @Html.Raw((Model.ProjectFile.FlowType == 1 || Model.ProjectFile.FlowType == null) ? "checked=\"checked\"" : "")>
+                                    <input type="radio" id="customRadio30" value="1" name="flowType" class="custom-control-input" @Html.Raw(Model.ProjectFile.FlowType == 1 ? "checked=\"checked\"" : "") @Html.Raw((Model.ProjectFile.FlowType==1 ||Model.ProjectFile.FlowType==2) ? "disabled=\"disabled\"" : "")>
                                 <label class="custom-control-label" for="customRadio30">@L("Parallel")</label>
                             </div>
                         </div>
                         <div class="form-check-inline">
                             <div class="custom-control custom-radio">
-                                <input type="radio" id="customRadio4" value="2" name="flowType" class="custom-control-input" @Html.Raw(Model.ProjectFile.FlowType == 2 ? "checked=\"checked\"" : "")>
+                                    <input type="radio" id="customRadio4" value="2" name="flowType" class="custom-control-input" @Html.Raw(Model.ProjectFile.FlowType == 2 ? "checked=\"checked\"" : "") @Html.Raw((Model.ProjectFile.FlowType==1 ||Model.ProjectFile.FlowType==2) ? "disabled=\"disabled\"" : "")>
                                 <label class="custom-control-label" for="customRadio4">@L("Serial")</label>
 
                             </div>
@@ -131,14 +131,16 @@
                                                     @Html.DropDownList("Approvees", new SelectList(Model.ProjectFileUserList, "Id", "FullName", itm.UserId, "Department"), @L("SelectAUser"), new { @class = "form-control aprrover", id = "ApproverId" })  
                                                 </div>
                                     </div>
-                                    <div class="col-md-1">
-                                        <a href="javascript:void(0);" id="@itm.UserId" data-repeater-delete="" class="btn btn-md btn-icon waves-effect waves-themed appId" style="color: #F64E60 ">
-                                            <i class="fas fa-trash-alt"></i>
-                                        </a>
+                                            @if (itm.Status == null)
+                                            {
+                                                <div class="col-md-1">
+                                                    <a href="javascript:void(0);" id="@itm.Id" data-repeater-delete="" class="btn btn-md btn-icon waves-effect waves-themed appId" style="color: #F64E60 ">
+                                                        <i class="fas fa-trash-alt"></i>
+                                                    </a>
 
-                                    </div>
-
-                                </div>
+                                                </div>
+                                            }
+                                        </div>
 
                             }
                             }
@@ -244,7 +246,7 @@
                                             <div class="resolution-response mt-2">
                                                 <div><img src="~/Images/resolution-invite-time.svg" alt="Resolution Time" class="logo"></div>
                                                 <div class="ml-2">
-                                                    @itm.LastModificationTime.Value.ToString("f")
+                                                    @itm.LastModificationTime.Value.ToLocalTime().ToString("f")
 
                                                 </div>
                                             </div>
@@ -278,7 +280,7 @@
                                             <div class="resolution-response mt-2">
                                                 <div><img src="~/Images/resolution-invite-time.svg" alt="Resolution Time" class="logo"></div>
                                                 <div class="ml-2">
-                                                    @itm.LastModificationTime.Value.ToString("f")
+                                                    @itm.LastModificationTime.Value.ToLocalTime().ToString("f")
 
                                                 </div>
                                             </div>

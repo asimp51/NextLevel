@@ -190,7 +190,7 @@ namespace GRC.Web.Areas.App.Controllers
 		}
 
 		[HttpPost]
-		public async Task<PartialViewResult> GetKR(int? id)
+		public async Task<PartialViewResult> GetKR(int? id,int? creatorId)
 		{
             var AgendaTask = ObjectMapper.Map<List<CreateOrEditKeyResultDto>>(from o in await _keyResultRepository.GetAllListAsync()
                                                                                where o.ObjectiveId == id 
@@ -205,7 +205,8 @@ namespace GRC.Web.Areas.App.Controllers
 			{
 				Objective = new CreateOrEditObjectiveDto { Id= id },
 				MasterRecordId= id,
-				KeyResult= AgendaTask
+                CreatorId = creatorId,
+                KeyResult = AgendaTask
 			};
 			ViewBag.data = _linkedObjectiveRepository.GetAll().Where(c => c.ObjectiveId == id && c.LinkedObjectiveType == 1).Select(c => c.LinkedObjectiveId).ToList();
 

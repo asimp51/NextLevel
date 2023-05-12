@@ -12,6 +12,7 @@ namespace GRC.Web.Areas.App.Models.Objectives
     {
        public CreateOrEditObjectiveDto Objective { get; set; }
         public int? MasterRecordId { get; set; }
+        public int? CreatorId { get; set; }
 
         public string ObjectiveLevelLevelName { get; set;}
 

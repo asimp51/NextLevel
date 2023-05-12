@@ -15,7 +15,7 @@
             <li class="breadcrumb-item">Project</li>
             <li class="breadcrumb-item">Apps</li>
         </ul>*@
-    <div class="nk-fmg-listing is-scrollable">
+    <div class="nk-fmg-listing is-scrollable" id="transferModal">
         <div class="nk-files nk-files-view-list is-compact">
             <div class="nk-files-list">
                 @foreach (var itm in Model)
@@ -37,9 +37,39 @@
                             </a>
                         </div>
                         <div class="nk-file-actions">
-                            <a href="#" id="@itm.Project.Id" class="btn btn-sm btn-icon btn-trigger subfolder">
-                                <em class="icon ni ni-chevron-right"></em>
-                            </a>
+                            @if (itm.Project.Hierarchy != "")
+                            {
+                                <ul class="pagination justify-content-center">
+
+
+
+                                    <li class="page-item">
+                                        <a class="page-link subfolder" id="@itm.Project.Id" href="#" aria-label="Next">
+                                            <span aria-hidden="true"><i class="fal fa-angle-right"></i></span>
+                                        </a>
+                                    </li>
+                                </ul>
+                                
+                            }
+                            else
+                            {
+                                <ul class="pagination justify-content-center">
+                                    <li class="page-item">
+                                        <a class="page-link subfolder" id="@itm.Project.ParentId" href="#" aria-label="Previous">
+                                            <span aria-hidden="true"><i class="fal fa-angle-left"></i></span>
+                                        </a>
+                                    </li>
+
+
+
+                                    <li class="page-item">
+                                        <a class="page-link subfolder" id="@itm.Project.Id" href="#" aria-label="Next">
+                                            <span aria-hidden="true"><i class="fal fa-angle-right"></i></span>
+                                        </a>
+                                    </li>
+                                </ul>
+                              
+                            }
                         </div>
                     </div>
                 }

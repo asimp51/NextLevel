@@ -151,5 +151,7 @@
                     </form>
                 </div>
         </div>*@
-
+@if (Model.KeyResult.CreatorUserId == AbpSession.UserId || Model.KeyResult.CreatorUserId==null)
+{
     @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")
+}

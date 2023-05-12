@@ -84,7 +84,12 @@ namespace GRC.ObjectiveManagement.Dtos
 		}
 	}
 
-	public class Parent
+    public class ProgressObjectiveDto : EntityDto<int?>
+	{
+        public int? Progress { get; set; }
+
+    }
+    public class Parent
 	{
 
 		public string name { get; set; }

@@ -118,9 +118,11 @@ namespace GRC.ObjectiveManagement
 							 join o5 in _tblTeamMemberRepository.GetAll() on o.TeamId equals o5.Id into j5
 							 from s5 in j5.DefaultIfEmpty()
 
-								 // let team = 
+                             join o6 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o6.Id into j6
+                             from s6 in j6.DefaultIfEmpty()
+                                 // let team = 
 
-							 select new GetObjectiveForViewDto() {
+                             select new GetObjectiveForViewDto() {
 								 Objective = new ObjectiveDto
 								 {
 									 ObjectiveCode=o.ObjectiveCode,
@@ -134,11 +136,14 @@ namespace GRC.ObjectiveManagement
 									 Progress = o.Progress,
 									 IsTeam = o.IsTeam,
 									 Id = o.Id,
-									 UserId=o.UserId
+									 UserId=o.UserId,
+									 CreationTime=o.CreationTime,
+									 CreatorUserId=o.CreatorUserId
 								 },
 								 ObjectiveLevelLevelName = s1 == null || s1.LevelName == null ? "" : s1.LevelName.ToString(),
 								 OrganizationUnitDisplayName = o.IsTeam.Value==1 ?  s2.DisplayName.ToString() : s4.TeamName.ToString(),
-								 UserName = s3 == null || s3.Name == null ? "" : s3.Name.ToString(),
+                                 UserName3 = s6 == null || s6.FullName == null ? "" : s6.FullName.ToString(),
+                                 UserName = s3 == null || s3.Name == null ? "" : s3.Name.ToString(),
 								 TblTeamTeamName = s4 == null || s4.TeamName == null ? "" : s4.TeamName.ToString(),
 								 TblTeamId = (from u in _tblTeamMemberRepository.GetAll() where u.TblTeamId == o.TeamId select u.UserId).ToList()
 							 };
@@ -187,114 +192,143 @@ namespace GRC.ObjectiveManagement
 
 		 public async Task CreateOrEdit(CreateOrEditObjectiveDto input)
          {
-			//         if(input.Id == null){
-			//	await Create(input);
-			//}
-			//else{
-			//	await Update(input);
-			//}
-			var objective = ObjectMapper.Map<Objective>(input);
-
-
-			if (AbpSession.TenantId != null)
+			if (input.Id == null)
 			{
-				objective.TenantId = (int?)AbpSession.TenantId;
+				await Create(input);
 			}
-
-
-			var id = await _objectiveRepository.InsertOrUpdateAndGetIdAsync(objective);
-			if (input.LinkedObjective != null)
+			else
 			{
-				foreach (var item in input.LinkedObjective)
-				{
-					var LinkedObjective = new LinkedObjective();
-
-
-					if (AbpSession.TenantId != null)
-					{
-						LinkedObjective.TenantId = (int?)AbpSession.TenantId;
-					}
-					LinkedObjective.LinkedObjectiveId = item;
-					LinkedObjective.ObjectiveId = id;
-					LinkedObjective.LinkedObjectiveType = 2;
-
-					await _linkedObjectiveRepository.InsertOrUpdateAsync(LinkedObjective);
-				}
+				await Update(input);
 			}
+            
+        }
 
-			if (input.UNLinkedObjective != null)
-			{
-				foreach (var item in input.UNLinkedObjective)
-				{
-					var UNLinkedObjective = new LinkedObjective();
-
-
-					if (AbpSession.TenantId != null)
-					{
-						UNLinkedObjective.TenantId = (int?)AbpSession.TenantId;
-					}
-					UNLinkedObjective.LinkedObjectiveId = item;
-					UNLinkedObjective.LinkedObjectiveType = 1;
-					UNLinkedObjective.ObjectiveId = id;
-
-					await _linkedObjectiveRepository.InsertOrUpdateAsync(UNLinkedObjective);
-				}
-			}
-
-			if (input.agendaTask != null)
-			{
-				foreach (var item in input.agendaTask)
-				{
-					var keyResult = ObjectMapper.Map<KeyResult>(item);
-
-					keyResult.Progress = 0;
-					if (AbpSession.TenantId != null)
-					{
-						keyResult.TenantId = (int?)AbpSession.TenantId;
-					}
-					keyResult.ObjectiveId = id;
-
-					await _keyResultRepository.InsertOrUpdateAsync(keyResult);
-				}
-			}
-		}
-
-		 [AbpAuthorize(AppPermissions.Pages_Objectives_Create)]
-		 protected virtual async Task Create(CreateOrEditObjectiveDto input)
-         {
+        [AbpAuthorize(AppPermissions.Pages_Objectives_Create)]
+        protected virtual async Task Create(CreateOrEditObjectiveDto input)
+        {
             var objective = ObjectMapper.Map<Objective>(input);
 
-			
-			if (AbpSession.TenantId != null)
-			{
-				objective.TenantId = (int?) AbpSession.TenantId;
-			}
-		
 
-           var id= await _objectiveRepository.InsertOrUpdateAndGetIdAsync(objective);
-
-			foreach (var item in input.agendaTask)
-			{
-				var agendaTask = ObjectMapper.Map<KeyResult>(item);
+            if (AbpSession.TenantId != null)
+            {
+                objective.TenantId = (int?)AbpSession.TenantId;
+            }
 
 
-				if (AbpSession.TenantId != null)
-				{
-					agendaTask.TenantId = (int?)AbpSession.TenantId;
-				}
-				agendaTask.ObjectiveId = id;
+            var id = await _objectiveRepository.InsertAndGetIdAsync(objective);
+            if (input.LinkedObjective != null)
+            {
+                foreach (var item in input.LinkedObjective)
+                {
+                    var LinkedObjective = new LinkedObjective();
 
-				await _keyResultRepository.InsertOrUpdateAsync(agendaTask);
-			}
-		}
 
-		public async Task Update(CreateOrEditObjectiveDto input)
+                    if (AbpSession.TenantId != null)
+                    {
+                        LinkedObjective.TenantId = (int?)AbpSession.TenantId;
+                    }
+                    LinkedObjective.LinkedObjectiveId = item;
+                    LinkedObjective.ObjectiveId = id;
+                    LinkedObjective.LinkedObjectiveType = 2;
+
+                    await _linkedObjectiveRepository.InsertOrUpdateAsync(LinkedObjective);
+                }
+            }
+
+            if (input.UNLinkedObjective != null)
+            {
+                foreach (var item in input.UNLinkedObjective)
+                {
+                    var UNLinkedObjective = new LinkedObjective();
+
+
+                    if (AbpSession.TenantId != null)
+                    {
+                        UNLinkedObjective.TenantId = (int?)AbpSession.TenantId;
+                    }
+                    UNLinkedObjective.LinkedObjectiveId = item;
+                    UNLinkedObjective.LinkedObjectiveType = 1;
+                    UNLinkedObjective.ObjectiveId = id;
+
+                    await _linkedObjectiveRepository.InsertOrUpdateAsync(UNLinkedObjective);
+                }
+            }
+
+            if (input.agendaTask != null)
+            {
+                foreach (var item in input.agendaTask)
+                {
+                    var keyResult = ObjectMapper.Map<KeyResult>(item);
+
+                    keyResult.Progress = 0;
+                    if (AbpSession.TenantId != null)
+                    {
+                        keyResult.TenantId = (int?)AbpSession.TenantId;
+                    }
+                    keyResult.ObjectiveId = id;
+
+                    await _keyResultRepository.InsertOrUpdateAsync(keyResult);
+                }
+            }
+        }
+
+        public async Task Update(ProgressObjectiveDto input)
+        {
+            var objective = await _objectiveRepository.FirstOrDefaultAsync((int)input.Id);
+            objective.Progress = input.Progress;
+            await _objectiveRepository.InsertOrUpdateAsync(objective);
+            //   ObjectMapper.Map(input, objective);
+        }
+
+        protected virtual async Task Update(CreateOrEditObjectiveDto input)
          {
             var objective = await _objectiveRepository.FirstOrDefaultAsync((int)input.Id);
-			objective.Progress = input.Progress;
-			await _objectiveRepository.InsertOrUpdateAsync(objective);
-			//   ObjectMapper.Map(input, objective);
-		}
+			
+				objective.Progress = input.Progress;
+				await _objectiveRepository.InsertOrUpdateAsync(objective);
+			
+            if (input.LinkedObjective != null)
+            {
+				await _linkedObjectiveRepository.DeleteAsync(c => c.ObjectiveId == input.Id && c.LinkedObjectiveType==2);
+                foreach (var item in input.LinkedObjective)
+                {
+                    var LinkedObjective = new LinkedObjective();
+
+
+                    if (AbpSession.TenantId != null)
+                    {
+                        LinkedObjective.TenantId = (int?)AbpSession.TenantId;
+                    }
+                    LinkedObjective.LinkedObjectiveId = item;
+                    LinkedObjective.ObjectiveId = input.Id;
+                    LinkedObjective.LinkedObjectiveType = 2;
+
+                    await _linkedObjectiveRepository.InsertAsync(LinkedObjective);
+                }
+            }
+
+            if (input.UNLinkedObjective != null)
+            {
+
+                foreach (var item in input.UNLinkedObjective)
+                {
+                    await _linkedObjectiveRepository.DeleteAsync(c => c.ObjectiveId == input.Id && c.LinkedObjectiveType == 1);
+
+                    var UNLinkedObjective = new LinkedObjective();
+
+
+                    if (AbpSession.TenantId != null)
+                    {
+                        UNLinkedObjective.TenantId = (int?)AbpSession.TenantId;
+                    }
+                    UNLinkedObjective.LinkedObjectiveId = item;
+                    UNLinkedObjective.LinkedObjectiveType = 1;
+                    UNLinkedObjective.ObjectiveId = input.Id;
+
+                    await _linkedObjectiveRepository.InsertAsync(UNLinkedObjective);
+                }
+            }
+        }
 
 		public async Task<GetObjectiveForViewDto> LinkedObjective(int?[] id)
 		{

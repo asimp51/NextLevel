@@ -2,6 +2,7 @@
     app.modals.CreateOrEditProjectFileModal = function () {
 
         var _projectFilesService = abp.services.app.projectFiles;
+        var _projectFileWorkflowsService = abp.services.app.projectFileWorkflows;
 
         var _modalManager;
         var _$projectFileInformationForm = null;
@@ -102,30 +103,33 @@
                 hide: function (deleteElement) {
                     var params = [this];
                     debugger
-                    var id = "";
-                    if ($(this).find("input").length != 0) {
-                        id = $(this).find("input").val();
-                    }
+                    var id = $(this).find(".appId")[0].id;
+                    
                     if (id != "") {
                         abp.message.confirm(
                             '',
                             app.localize('AreYouSure'),
                             function (isConfirmed) {
                                 if (isConfirmed) {
-                                    //_meetingAgendasService.delete({
-                                    //    id: id
-                                    //}).done(function () {
-                                    //    $(this).slideUp(deleteElement);
-                                    //    abp.event.trigger('app.createOrEditMeetingAgendaModalSaved');
+                                    _projectFileWorkflowsService.delete({
+                                        id: id
+                                    }).done(function (response) {
+                                        if (response) {
+                                            $(this).slideUp(deleteElement);
+                                            abp.notify.success(app.localize('SuccessfullyDeleted'));
+                                            abp.event.trigger('app.createOrEditDocumentManagementModalSaved');
 
-                                    //    abp.notify.success(app.localize('SuccessfullyDeleted'));
+                                        }
+                                        else
+                                            abp.notify.success(app.localize('Youcannotdelete'));
 
-                                    //});
+                                    });
                                 }
                             }
                         );
                     }
                     else {
+
                         $(this).slideUp(deleteElement);
 
                     }
@@ -164,13 +168,18 @@
         });
         $(document).on("click", ".subfolder", function (event) {
             event.stopImmediatePropagation()
+            debugger;
+            _modalManager.setBusy("#transferModal");
+
             $.ajax({
                 method: 'POST',
                 url: abp.appPath + "App/Projects/TransferFileSub",
                 datatype: 'html',
-                async: true,
+                async: false,
                 data: { id: this.id, Type: 2  },
                 success: function (response) {
+                    _modalManager.setBusy("#transferModal");
+
                     if (response.trim().length !== 0) {
                         $(".Movesubfolder").html("")
                         $(".Movesubfolder").html(response)
@@ -181,6 +190,32 @@
                     }
                 }
             });
+
+        });
+        
+        $('.cancel-button').on('click', function () {
+            abp.message.confirm(
+                '',
+                app.localize('AreYouSure'),
+                function (isConfirmed) {
+                    if (isConfirmed) {
+                        _projectFilesService.deleteWorkflow({
+                            id: $("#id").val()
+                        }).done(function (result) {
+                            if (result) {
+                                abp.notify.success(app.localize('SuccessfullyDeleted'));
+                                abp.event.trigger('app.ReloadProjectFileApproverModel', { Id: $("#id").val() });
+                                abp.event.trigger('app.createOrEditDocumentManagementModalSaved');
+
+                                _modalManager.close();
+                            }
+                            else
+                                abp.notify.success(app.localize('Youcannotcancel'));
+
+                        });
+                    }
+                }
+            );
 
         });
         $(document).on('change', 'input:radio[name="moveAfterradioId"]', function (e) {
@@ -203,7 +238,7 @@
             $("#MoveAfterName").val("");
         });
         
-
+       
 
         this.save = function () {
             if (!_$projectFileInformationForm.valid()) {
@@ -230,7 +265,14 @@
                  $(".approval").text(app.localize('ViewApprovalWorkflow'))
                  $("#start").hide()
                  $("#startAndcancel").show()
+                 debugger;
+
+                 var href = document.location.href;
+                 var lastPathSegment = href.substr(href.lastIndexOf('/') + 1);
+                 if (lastPathSegment =="DocumentManagements")
                  abp.event.trigger('app.createOrEditDocumentManagementModalSaved');
+                 else
+                 abp.event.trigger('app.OpenWorkflow', { isClose: true });
                _modalManager.close();
 
 			 }).always(function () {

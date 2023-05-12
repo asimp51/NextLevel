@@ -18,6 +18,7 @@ using GRC.Web.Areas.App.Models.Todolists;
 using GRC.ObjectiveManagement;
 using GRC.ObjectiveManagement.Dtos;
 using GRC.Web.Areas.App.Models.KeyResults;
+using Nito.AsyncEx;
 
 namespace GRC.Web.Areas.App.Views.Shared.Components.KeyResults
 {
@@ -27,14 +28,16 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.KeyResults
         private readonly ITodolistsAppService _todolistsAppService;
         private readonly IRepository<User, long> _lookup_userRepository;
         private readonly IKeyResultsAppService _keyResultsAppService;
+        private readonly IRepository<Todolist> _todolistRepository;
 
 
-        public KeyResultsViewComponent(IKeyResultsAppService keyResultsAppService,IRepository<KeyResult> keyResultRepository,IRepository<User, long> lookup_userRepository,ITodolistsAppService todolistsAppService)
+        public KeyResultsViewComponent(IRepository<Todolist> todolistRepository,IKeyResultsAppService keyResultsAppService,IRepository<KeyResult> keyResultRepository,IRepository<User, long> lookup_userRepository,ITodolistsAppService todolistsAppService)
         {
             _keyResultRepository = keyResultRepository;
             _todolistsAppService = todolistsAppService;
             _lookup_userRepository = lookup_userRepository;
             _keyResultsAppService = keyResultsAppService;
+            _todolistRepository = todolistRepository;
         }
         public async Task<IViewComponentResult> InvokeAsync(int MasterRecordId)
         {
@@ -56,9 +59,11 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.KeyResults
                                       TargetValue = o.TargetValue,
                                       Id = o.Id,
                                       Progress=o.Progress,
-
-                                                                      UserId = o.UserId
-
+                                      UserId = o.UserId,
+                                      CreationTime = o.CreationTime,
+                                      CreatorUserId=o.CreatorUserId,
+                                      LastModificationTime= o.LastModificationTime,
+                                      LastModifierUserId=o.LastModifierUserId
                                   },
                                   UserName = s1 == null || s1.FullName == null ? "" : s1.FullName.ToString(),
                               });
@@ -68,7 +73,6 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.KeyResults
                 KeyResult = new CreateOrEditKeyResultDto(),
                 KeyResultUserList = await _keyResultsAppService.GetAllUserForTableDropdown(),
                 KeyResults = AgendaTask.ToList(),
-
             };
            
 

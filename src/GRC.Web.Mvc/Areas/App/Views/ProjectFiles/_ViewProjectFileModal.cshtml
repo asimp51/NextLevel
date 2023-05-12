@@ -56,7 +56,7 @@
 <div class="modal-header modal-header1 statusdiv">
     <div class="ribbon ribbon-clip ribbon-left">
 
-        @if (Model.ProjectFile.ResolutionStatus == null)
+        @if (Model.ProjectFile.ResolutionStatus == 1)
             {
                 <div class="ribbon-target">
 
@@ -81,7 +81,7 @@
                 </div>
             }
            
-            else
+             else if (Model.ProjectFile.ResolutionStatus == 4)
             {
                 <div class="ribbon-target">
 
@@ -254,7 +254,7 @@
                                                     </td>
 
                                                     <td>
-                                                        @itm.CreationTime.ToString("f")
+                                                        @itm.CreationTime.ToLocalTime().ToString("f")
                                                     </td>
                                                     <!--end::Name=-->
                                                     <!--begin::Size-->
@@ -469,7 +469,7 @@
                                                     </td>
 
                                                     <td>
-                                                        @itm.CreationTime.ToString("f")
+                                                        @itm.CreationTime.ToLocalTime().ToString("f")
                                                     </td>
                                                     <!--end::Name=-->
                                                     <!--begin::Size-->

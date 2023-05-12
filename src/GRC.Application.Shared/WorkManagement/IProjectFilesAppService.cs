@@ -25,6 +25,7 @@ namespace GRC.WorkManagement
 		Task<List<dynamic>> UserListWithDepartment();
 		
 		int GetProjectFileWorkflowId(int Id);
+        Task<bool> DeleteWorkflow(EntityDto input);
 
         Task CreateOrEdit(CreateOrEditProjectFileDto input);
 

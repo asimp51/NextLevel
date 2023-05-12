@@ -241,7 +241,21 @@
         //$('.tableEdit').find('thead tr:first').hide();
         //$('.tableEdit').find('tfoot tr:first').hide();
         //$('.tableEdit').find('thead tr:eq(1) td:last').html('');
+        abp.event.on('app.RedirectToDocDashboard', function () {
 
+            window.location = "/App/DocumentManagements";
+        });
+     
+        abp.event.on('app.OpenWorkflow', function (data) {
+            if (data.isClose) {
+                _createOrEditModal1.onClose(function () {
+                    abp.event.trigger('app.RedirectToDocDashboard');
+                });
+            }
+            else {
+                _createOrEditModal1.open({ id: data.id });
+            }
+        });
 
         $('.date-picker').datetimepicker({
             locale: abp.localization.currentLanguage.name,
@@ -766,7 +780,7 @@
         var typed4;
 
         $('input[name="documentTemplateType1"]').change(function () {
-           
+
             if ($(this).val() == '1') {
                 $("#instruct").val($(this).val())
                 $("#freeStyle").show();
@@ -774,31 +788,31 @@
                     typed1.destroy()
                 if (typed2)
                     typed2.destroy()
-               
-                 typed1 = new Typed('#InstructionQ', {
+
+                typed1 = new Typed('#InstructionQ', {
                     strings: ['<h6>What Safety Instructions are you looking for?</h6>'],
-                     typeSpeed: 40,
-                     cursorChar:" ",
+                    typeSpeed: 40,
+                    cursorChar: " ",
                     contentType: 'html',
 
-                 //   backSpeed: 0,
+                    //   backSpeed: 0,
                     smartBackspace: true, // this is a default
-                 //   loop: true
+                    //   loop: true
                 });
-               
-                 typed2 = new Typed('#InstructionA', {
+
+                typed2 = new Typed('#InstructionA', {
                     strings: ['Type your answer here......'],
                     typeSpeed: 40,
                     startDelay: 400,
 
-                  //  backSpeed: 0,
+                    //  backSpeed: 0,
                     attr: 'placeholder',
-                  //  bindInputFocusEvents: true,
+                    //  bindInputFocusEvents: true,
                 });
 
 
             }
-           else if ($(this).val() == '5') {
+            else if ($(this).val() == '5') {
                 $("#instruct").val($(this).val())
                 $("#freeStyle").show();
                 if (typed1)
@@ -848,8 +862,8 @@
                     smartBackspace: true, // this is a default
                     //   loop: true
                 });
-               
-                 typed2 = new Typed('#InstructionA', {
+
+                typed2 = new Typed('#InstructionA', {
                     strings: ['Type your answer here......'],
                     typeSpeed: 40,
                     startDelay: 400,
@@ -857,7 +871,7 @@
                     //  backSpeed: 0,
                     attr: 'placeholder',
                     //  bindInputFocusEvents: true,
-                 });
+                });
             }
         });
 
@@ -866,23 +880,23 @@
             abp.ui.setBusy();
             debugger
             e.stopImmediatePropagation();
-                $.ajax({
-                    method: 'POST',
-                    url: abp.appPath + "App/DocumentManagements/GetSuggestions",
-                    datatype: 'json',
-                    async: true,
-                    data: { id: $("#instruct").val(), Activityname: $("#InstructionA").val() },
-                    success: function (response) {
-                        abp.ui.clearBusy();
-
-                        $("#InstructionR").val("")
-                        $("#InstructionR").val(response.result)
-
-                    }
-                }).always(function () {
+            $.ajax({
+                method: 'POST',
+                url: abp.appPath + "App/DocumentManagements/GetSuggestions",
+                datatype: 'json',
+                async: true,
+                data: { id: $("#instruct").val(), Activityname: $("#InstructionA").val() },
+                success: function (response) {
                     abp.ui.clearBusy();
-                });
-            
+
+                    $("#InstructionR").val("")
+                    $("#InstructionR").val(response.result)
+
+                }
+            }).always(function () {
+                abp.ui.clearBusy();
+            });
+
         });
 
 
@@ -1014,7 +1028,7 @@
                 //    })
                 //})
 
-              //  $('.RelatedR').html(htm);
+                //  $('.RelatedR').html(htm);
 
                 Form.append('ProcessList', $("#documentProcessList").val());
 
@@ -1032,7 +1046,7 @@
 
             Form.append("DepartmentName", $("#organizationUnitId option:selected").html());
 
-          
+
             $.ajax({
                 method: 'POST',
                 url: abp.appPath + "App/DocumentManagements/AddFile",
@@ -1043,7 +1057,8 @@
                 success: function (response) {
                     debugger;
                     abp.notify.info(app.localize('SavedSuccessfully'));
-                    _createOrEditModal1.open({ id: response.result });
+                    abp.event.trigger('app.OpenWorkflow', { id: response.result, isClose: false });
+
                 }
             });
 
@@ -1293,7 +1308,7 @@
 
             debugger;
             _applicationCommentsesService.createOrEdit({
-              
+
                 comment: CKEDITOR.instances.comment.getData(),
                 masterRecordId: $("#id").val(),
                 moduleId: 6,
@@ -1318,6 +1333,11 @@
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ProjectFiles/_CreateOrEditModal.js',
             modalClass: 'CreateOrEditProjectFileModal'
         });
+
+        _createOrEditModal1.onClose(function () {
+            abp.event.trigger('app.RedirectToDocDashboard');
+        });
+
         $(document).on('click', '.approve', function (e) {
             e.preventDefault();
             e.stopImmediatePropagation();
@@ -1469,10 +1489,9 @@
             //for selected trigger
             var ids = [];
             ids.push($(this).val());
-            if ($("#approver").val() != "")
-            {
+            if ($("#approver").val() != "") {
                 ids.push($("#approver").val())
-                    }
+            }
             $('#ViewAndChangeRights').val(ids).trigger('change');
             $('#ViewRights').val(ids).trigger('change');
         });
@@ -1488,6 +1507,6 @@
 
         });
 
-        
+
     });
 })(jQuery);

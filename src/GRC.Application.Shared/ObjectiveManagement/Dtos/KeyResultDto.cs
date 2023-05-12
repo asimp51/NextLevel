@@ -7,7 +7,7 @@ using GRC.Common.Dtos;
 
 namespace GRC.ObjectiveManagement.Dtos
 {
-    public class KeyResultDto : EntityDto
+    public class KeyResultDto : AuditedEntityDto
     {
 		public string Title { get; set; }
 

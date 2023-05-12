@@ -523,7 +523,8 @@ namespace GRC.WorkManagement
 								   CreationTime = o.CreationTime,
 								   Duration = o.Duration,
 								   AssignedTo=o.AssignedTo,
-								   Predecessor=o.Predecessor
+								   Predecessor=o.Predecessor,
+								   Hierarchy=o.Hierarchy
 							   },
 							   FullName = s7 == null || s7.FullName == null ? "" : s7.FullName.ToString(),
                                AssingedToFullName = s8 == null || s8.FullName == null ? "" : s8.FullName.ToString(),
@@ -560,10 +561,19 @@ namespace GRC.WorkManagement
 			}
 
             else if(action==2)
-            {
-				var data = from o in _projectRepository.GetAll()
 
-						   join o7 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o7.Id into j7
+            {
+                
+                    var parameters = new SqlParameter[] {
+                new  SqlParameter("@Id", Id),
+               new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+
+            };
+
+                    var projects = ObjectMapper.Map<List<ProjectDto>>(await _storeProcedureRepository.GetStoreProcedureService("GetHeirarchy", parameters));
+                    var data = from o in projects
+
+                               join o7 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o7.Id into j7
 						   from s7 in j7.DefaultIfEmpty()
 
                            join o8 in _lookup_userRepository.GetAll() on o.AssignedTo equals o8.Id into j8
@@ -602,7 +612,9 @@ namespace GRC.WorkManagement
                                    CreationTime = o.CreationTime,
                                    Duration = o.Duration,
                                    AssignedTo =o.AssignedTo,
-									Predecessor = o.Predecessor 
+									Predecessor = o.Predecessor ,
+                                   Hierarchy = o.Hierarchy
+
                                },
                                FullName = s7 == null || s7.FullName == null ? "" : s7.FullName.ToString(),
                                AssingedToFullName = s8 == null || s8.FullName == null ? "" : s8.FullName.ToString(),
@@ -660,7 +672,7 @@ namespace GRC.WorkManagement
                                    CreationTime = o.CreationTime,
                                    Duration = o.Duration,
                                    AssignedTo = o.AssignedTo,
-                                   Predecessor = o.Predecessor
+                                   Predecessor = o.Predecessor,
 
                                },
 
@@ -1022,15 +1034,15 @@ namespace GRC.WorkManagement
 		[AbpAuthorize(AppPermissions.Pages_Projects_Create)]
         public async Task<ProjectDto> CreateProject(CreateOrEditProjectDto input)
         {
-			if (input.StartdateS == null && input.EnddateS == null)
+			if (input.StartdateS == null && input.EnddateS == null && input.Type!= (int)GRC.Status.ModuleStatusNames.ProjectType.Folder)
 			{
-				input.Startdate = DateTime.Now;
-				input.Enddate = DateTime.Now;
+				input.Startdate = DateTime.UtcNow;
+				input.Enddate = DateTime.UtcNow;
 				input.Duration = 1; //input.Enddate.Value.Subtract(input.Startdate.Value).Days;
 
 
 			}
-            else
+            else if(input.Type!=(int)GRC.Status.ModuleStatusNames.ProjectType.Folder)
             {
 				input.Startdate = DateTime.ParseExact(input.StartdateS, "dd/MM/yyyy", CultureInfo.InvariantCulture);
 				input.Enddate = DateTime.ParseExact(input.EnddateS, "dd/MM/yyyy", CultureInfo.InvariantCulture);

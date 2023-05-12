@@ -334,6 +334,7 @@ namespace GRC
             configuration.CreateMap<CreateOrEditTblTeamDto, TblTeam>().ReverseMap();
             configuration.CreateMap<TblTeamDto, TblTeam>().ReverseMap();
             configuration.CreateMap<CreateOrEditKeyResultDto, KeyResult>().ReverseMap();
+            configuration.CreateMap<EditKeyResultDto, KeyResult>().ReverseMap();
             configuration.CreateMap<KeyResultDto, KeyResult>().ReverseMap();
             configuration.CreateMap<CreateOrEditQuarterDto, Quarter>().ReverseMap();
             configuration.CreateMap<QuarterDto, Quarter>().ReverseMap();

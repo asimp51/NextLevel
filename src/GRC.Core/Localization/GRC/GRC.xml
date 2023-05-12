@@ -199,7 +199,7 @@
     <text name="MeetingInitiator">Meeting Initiator</text>
 
     <text name="IsDefault">Default</text>
-    <text name="TaskAssigned">TaskAssigned</text>
+    <text name="TaskAssigned">Task Assigned</text>
 
     <text name="ExternalCommunication">External Communication</text>
 
@@ -2409,7 +2409,7 @@
     <text name="AddInterestedParty">Add another interested party</text>
     <text name="AddAnotherIssueType">Add another issue type</text>
     <text name="AddAnotherIssue">Add another issue</text>
-    <text name="AssignATask">Assign task</text>
+    <text name="AssignATask">Assign Task</text>
 
     <text name="ContextIssuesHeaderInfo">Context issues header info</text>
     <text name="CreateNewContextIssue">Create new context issue</text>
@@ -3183,6 +3183,7 @@
     <text name="HolidayCalender">Holidays Calender</text>
 
     <text name="Youcannotdelete">You cannot delete</text>
+    <text name="Youcannotcancel">You cannot cancel</text>
 
     <text name="CreateNewBoard">Create new board</text>
     <text name="EditBoard">Edit board</text>
@@ -3228,7 +3229,7 @@
     <text name="EditingRole">Editing role</text>
     <text name="CreatingNewRole">Creating new role</text>
     <text name="DeletingRole">Deleting role</text>
-    <text name="CreationTime">Creation Date</text>
+    <text name="CreationTime">Creation On</text>
     <text name="SharingTime">Sharing Date</text>
     <text name="SharedBy">Shared By</text>
     <text name="TaskBoard">Task Board</text>
@@ -3828,9 +3829,11 @@
     <text name="Amount">Amount</text>
     <text name="Status">Status</text>
     <text name="Period">Period</text>
+    <text name="TasksTracker">Tasks Tracker</text>
+
     <text name="DayCount">Day count</text>
     <text name="DataVisualization">Data Visualization</text>
-    <text name="LastModificationTime">Last Modification Time</text>
+    <text name="LastModificationTime">Last Modified On</text>
     <text name="PaymentId">Payment id</text>
     <text name="SubscriptionPaymentGatewayType_Paypal">Paypal</text>
     <text name="SubscriptionPaymentGatewayType_Stripe">Stripe</text>

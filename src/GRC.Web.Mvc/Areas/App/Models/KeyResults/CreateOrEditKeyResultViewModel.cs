@@ -13,7 +13,7 @@ namespace GRC.Web.Areas.App.Models.KeyResults
 
 	   		public string UserName { get; set;}
 		public int? MasterRecordId { get; set; }
-
+		public int TaskCount { get; set; }
 		public string ObjectiveDescription { get; set;}
 		public List<GetKeyResultForViewDto> KeyResults { get; set; }
 

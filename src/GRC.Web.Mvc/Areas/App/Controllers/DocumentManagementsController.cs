@@ -522,7 +522,7 @@ namespace GRC.Web.Areas.App.Controllers
                 Pf.DocumentCategoryId = obj.DocumentCategoryId;
                 Pf.DocumentTypeId = obj.DocumentTypeId;
                 Pf.RetentionType = 1;
-                Pf.DocumentNo = obj.DocumentCode;
+                Pf.DocumentNo = obj.DocumentNo;
                // Pf.Version = "1";
                 Pf.ModuleId = (int?)GRC.Status.ModuleStatusNames.ChatModuleName.Document;
                 if (AbpSession.TenantId != null)
@@ -573,8 +573,8 @@ namespace GRC.Web.Areas.App.Controllers
                     Pf.ProjectId = subfolders.FirstOrDefault().Project.Id;
                     Pf.ActiveFile = true;
                     Pf.RetentionType = 1;
-                    Pf.DocumentNo = obj.DocumentCode;
-                  //  Pf.Version = "1";
+                    Pf.DocumentNo = obj.DocumentNo;
+                    //  Pf.Version = "1";
                     Pf.ModuleId = (int?)GRC.Status.ModuleStatusNames.ChatModuleName.Document;
                     if (AbpSession.TenantId != null)
                     {
@@ -1029,432 +1029,432 @@ namespace GRC.Web.Areas.App.Controllers
                    + Path.GetExtension(fileName);
         }
 
-        [IgnoreAntiforgeryToken]
-        public IActionResult Open(IFormCollection openRequest)
-        {
-            OpenRequest open = new OpenRequest();
-            open.File = openRequest.Files[0];
-            return Content(Workbook.Open(open));
-        }
-        [AcceptVerbs("Post")]
-        [HttpPost]
-        [Route("Save")]
-        [IgnoreAntiforgeryToken]
-        public async void Save(SaveSettings saveSettings)
-        {
-            var data = saveSettings.FileName.Split('-');
-            saveSettings.FileName = data[0];
+        //[IgnoreAntiforgeryToken]
+        //public IActionResult Open(IFormCollection openRequest)
+        //{
+        //    OpenRequest open = new OpenRequest();
+        //    open.File = openRequest.Files[0];
+        //    return Content(Workbook.Open(open));
+        //}
+        //[AcceptVerbs("Post")]
+        //[HttpPost]
+        //[Route("Save")]
+        //[IgnoreAntiforgeryToken]
+        //public async void Save(SaveSettings saveSettings)
+        //{
+        //    var data = saveSettings.FileName.Split('-');
+        //    saveSettings.FileName = data[0];
 
 
-            ExcelEngine excelEngine = new ExcelEngine();
-            IApplication application = excelEngine.Excel;
-            // Convert Spreadsheet data as Stream
-            Stream fileStream = Workbook.Save<Stream>(saveSettings);
-            IWorkbook workbook = application.Workbooks.Open(fileStream);
-            string tenant = "Next Level";
+        //    ExcelEngine excelEngine = new ExcelEngine();
+        //    IApplication application = excelEngine.Excel;
+        //    // Convert Spreadsheet data as Stream
+        //    Stream fileStream = Workbook.Save<Stream>(saveSettings);
+        //    IWorkbook workbook = application.Workbooks.Open(fileStream);
+        //    string tenant = "Next Level";
 
-            tenant = _tenantManager.GetByIdAsync(AbpSession.TenantId.Value).Result.TenancyName;
-            var getDocumentManagementForEditOutput = await _documentManagementsAppService.GetDocumentManagementForEdit(new EntityDto { Id = Convert.ToInt32(data[1]) });
+        //    tenant = _tenantManager.GetByIdAsync(AbpSession.TenantId.Value).Result.TenancyName;
+        //    var getDocumentManagementForEditOutput = await _documentManagementsAppService.GetDocumentManagementForEdit(new EntityDto { Id = Convert.ToInt32(data[1]) });
 
-            //// Add your code to get files from database
-            var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant, "DocumentManagement", getDocumentManagementForEditOutput.OrganizationUnitDisplayName, getDocumentManagementForEditOutput.DocumentCategoryDocumentCategoryName, saveSettings.FileName);
-            FileStream outputStream = new FileStream(dir, FileMode.Create);
-            Syncfusion.DocIO.DLS.WordDocument document = new Syncfusion.DocIO.DLS.WordDocument(outputStream, Syncfusion.DocIO.FormatType.Docx);
-            //Iterates into all the revisions in Word document
-            //for (int i = document.Revisions.Count - 1; i >= 0; i--)
-            //{
-            //    //Checks the author of current revision and accepts it.
-            //    if (document.Revisions[i].Author == getDocumentManagementForEditOutput.UserName)
-            //        document.Revisions[i].Accept();
-            //    //Resets to last item when accept the moving related revisions.
-            //    if (i > document.Revisions.Count - 1)
-            //        i = document.Revisions.Count;
+        //    //// Add your code to get files from database
+        //    var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant, "DocumentManagement", getDocumentManagementForEditOutput.OrganizationUnitDisplayName, getDocumentManagementForEditOutput.DocumentCategoryDocumentCategoryName, saveSettings.FileName);
+        //    FileStream outputStream = new FileStream(dir, FileMode.Create);
+        //    Syncfusion.DocIO.DLS.WordDocument document = new Syncfusion.DocIO.DLS.WordDocument(outputStream, Syncfusion.DocIO.FormatType.Docx);
+        //    //Iterates into all the revisions in Word document
+        //    //for (int i = document.Revisions.Count - 1; i >= 0; i--)
+        //    //{
+        //    //    //Checks the author of current revision and accepts it.
+        //    //    if (document.Revisions[i].Author == getDocumentManagementForEditOutput.UserName)
+        //    //        document.Revisions[i].Accept();
+        //    //    //Resets to last item when accept the moving related revisions.
+        //    //    if (i > document.Revisions.Count - 1)
+        //    //        i = document.Revisions.Count;
 
-            //    if (document.Revisions[i].Author == getDocumentManagementForEditOutput.UserName)
-            //        document.Revisions[i].Reject();
-            //    //Resets to last item when reject the moving related revisions.
-            //    if (i > document.Revisions.Count - 1)
-            //        i = document.Revisions.Count;
-            //}
+        //    //    if (document.Revisions[i].Author == getDocumentManagementForEditOutput.UserName)
+        //    //        document.Revisions[i].Reject();
+        //    //    //Resets to last item when reject the moving related revisions.
+        //    //    if (i > document.Revisions.Count - 1)
+        //    //        i = document.Revisions.Count;
+        //    //}
 
-            workbook.SaveAs(outputStream);
-            workbook.Close();
-            outputStream.Dispose();
+        //    workbook.SaveAs(outputStream);
+        //    workbook.Close();
+        //    outputStream.Dispose();
 
-        }
+        //}
     }
-    [Route("api/[controller]")]
-    public class DocumentEditorController : GRCControllerBase
-    {
-        private readonly IHostEnvironment _env;
-        private IMemoryCache _cache;
-        private readonly TenantManager _tenantManager;
-        private IDistributedCache _distributedCache;
-        private readonly IDocumentManagementsAppService _documentManagementsAppService;
+    //[Route("api/[controller]")]
+    //public class DocumentEditorController : GRCControllerBase
+    //{
+    //    private readonly IHostEnvironment _env;
+    //    private IMemoryCache _cache;
+    //    private readonly TenantManager _tenantManager;
+    //    private IDistributedCache _distributedCache;
+    //    private readonly IDocumentManagementsAppService _documentManagementsAppService;
 
-        public DocumentEditorController(IDocumentManagementsAppService documentManagementsAppService, IDistributedCache distributedCache, TenantManager tenantManager, IHostEnvironment env, IMemoryCache cache)
-        {
+    //    public DocumentEditorController(IDocumentManagementsAppService documentManagementsAppService, IDistributedCache distributedCache, TenantManager tenantManager, IHostEnvironment env, IMemoryCache cache)
+    //    {
 
-            _env = env;
-            _cache = cache;
-            _tenantManager = tenantManager;
-            _distributedCache = distributedCache;
-            _documentManagementsAppService = documentManagementsAppService;
-        }
+    //        _env = env;
+    //        _cache = cache;
+    //        _tenantManager = tenantManager;
+    //        _distributedCache = distributedCache;
+    //        _documentManagementsAppService = documentManagementsAppService;
+    //    }
 
-        [AcceptVerbs("Post")]
-        [HttpPost]
-        [Route("LoadDefault")]
-        [IgnoreAntiforgeryToken]
-        public async Task<string> LoadDefault([FromQuery] string filePath, [FromQuery] string fileName)
-        {
-            //  string tenant = "Next Level";
-
-
-            //      tenant = _tenantManager.GetByIdAsync(tenantId).Result.TenancyName;
-            //  var getDocumentManagementForEditOutput = await _documentManagementsAppService.GetDocumentManagementForEdit(new EntityDto { Id = (int)id });
-
-            // Add your code to get files from database
-            var dir = Path.Combine(_env.ContentRootPath + filePath.Replace("/", "\\"), fileName);
+    //    [AcceptVerbs("Post")]
+    //    [HttpPost]
+    //    [Route("LoadDefault")]
+    //    [IgnoreAntiforgeryToken]
+    //    public async Task<string> LoadDefault([FromQuery] string filePath, [FromQuery] string fileName)
+    //    {
+    //        //  string tenant = "Next Level";
 
 
-            if (!System.IO.File.Exists(dir))
-                return null;
-            Stream stream = System.IO.File.OpenRead(dir);
-            stream.Position = 0;
-            // In database if document is stored as varbinary format. Convert it in to Stream and then pass the stream to Load method
-            Syncfusion.EJ2.DocumentEditor.WordDocument document = Syncfusion.EJ2.DocumentEditor.WordDocument.Load(stream, Syncfusion.EJ2.DocumentEditor.FormatType.Docx);
-            string json = JsonConvert.SerializeObject(document);
-            document.Dispose();
-            stream.Close();
-            return json;
-        }
+    //        //      tenant = _tenantManager.GetByIdAsync(tenantId).Result.TenancyName;
+    //        //  var getDocumentManagementForEditOutput = await _documentManagementsAppService.GetDocumentManagementForEdit(new EntityDto { Id = (int)id });
+
+    //        // Add your code to get files from database
+    //        var dir = Path.Combine(_env.ContentRootPath + filePath.Replace("/", "\\"), fileName);
 
 
-        [AcceptVerbs("Post")]
-        [HttpPost]
-        [Route("Import")]
-        [IgnoreAntiforgeryToken]
-        public string Import(IFormCollection data)
-        {
-
-            Stream stream = new MemoryStream();
-            string type = "docx";
-            if (data.Files.Count == 0)
-                return null;
-            IFormFile file = data.Files[0];
-            int index = file.FileName.LastIndexOf('.');
-            type = index > -1 && index < file.FileName.Length - 1 ? file.FileName.Substring(index + 1) : "";
-            file.CopyTo(stream);
-            stream.Position = 0;
-
-            Syncfusion.EJ2.DocumentEditor.WordDocument document = Syncfusion.EJ2.DocumentEditor.WordDocument.Load(stream, GetFormatType(type.ToLower()));
-            string json = JsonConvert.SerializeObject(document);
-            document.Dispose();
-            return json;
-        }
-
-        //Save document in wwwroot folder.
-        [AcceptVerbs("Post")]
-        [HttpPost]
-        [Route("Save")]
-        [IgnoreAntiforgeryToken]
-        public async Task<string> Save([FromBody] CustomParameter param)
-        {
-            string tenant = "Next Level";
+    //        if (!System.IO.File.Exists(dir))
+    //            return null;
+    //        Stream stream = System.IO.File.OpenRead(dir);
+    //        stream.Position = 0;
+    //        // In database if document is stored as varbinary format. Convert it in to Stream and then pass the stream to Load method
+    //        Syncfusion.EJ2.DocumentEditor.WordDocument document = Syncfusion.EJ2.DocumentEditor.WordDocument.Load(stream, Syncfusion.EJ2.DocumentEditor.FormatType.Docx);
+    //        string json = JsonConvert.SerializeObject(document);
+    //        document.Dispose();
+    //        stream.Close();
+    //        return json;
+    //    }
 
 
-            tenant = _tenantManager.GetByIdAsync(param.tenantId).Result.TenancyName;
-            var getDocumentManagementForEditOutput = await _documentManagementsAppService.GetDocumentManagementForEdit(new EntityDto { Id = (int)param.id });
+    //    [AcceptVerbs("Post")]
+    //    [HttpPost]
+    //    [Route("Import")]
+    //    [IgnoreAntiforgeryToken]
+    //    public string Import(IFormCollection data)
+    //    {
 
-            // Add your code to get files from database
-            var dir = Path.Combine(_env.ContentRootPath + getDocumentManagementForEditOutput.DocumentManagement.FilePath.Replace("/", "\\"), getDocumentManagementForEditOutput.DocumentManagement.FileName);
-            int index = param.fileName.LastIndexOf('.');
-            string type = index > -1 && index < param.fileName.Length - 1 ? param.fileName.Substring(index + 1) : "";
-            Byte[] byteArray = Convert.FromBase64String(param.documentData);
-            Stream stream = new MemoryStream(byteArray);
-            Syncfusion.EJ2.DocumentEditor.FormatType Ftype = GetFormatType(type);
-            try
-            {
-                FileStream fileStream = new FileStream(dir, FileMode.Create, FileAccess.ReadWrite);
+    //        Stream stream = new MemoryStream();
+    //        string type = "docx";
+    //        if (data.Files.Count == 0)
+    //            return null;
+    //        IFormFile file = data.Files[0];
+    //        int index = file.FileName.LastIndexOf('.');
+    //        type = index > -1 && index < file.FileName.Length - 1 ? file.FileName.Substring(index + 1) : "";
+    //        file.CopyTo(stream);
+    //        stream.Position = 0;
 
-                if (Ftype != Syncfusion.EJ2.DocumentEditor.FormatType.Docx)
-                {
-                    Syncfusion.DocIO.DLS.WordDocument document = new Syncfusion.DocIO.DLS.WordDocument(stream, Syncfusion.DocIO.FormatType.Docx);
-                    document.Save(fileStream, Syncfusion.DocIO.FormatType.Docx);
-                    document.Close();
-                }
-                else
-                {
-                    stream.Position = 0;
-                    stream.CopyTo(fileStream);
-                }
-                stream.Dispose();
-                fileStream.Dispose();
-                return "Sucess";
-            }
-            catch
-            {
-                Console.WriteLine("err");
-                return "Failure";
-            }
-        }
+    //        Syncfusion.EJ2.DocumentEditor.WordDocument document = Syncfusion.EJ2.DocumentEditor.WordDocument.Load(stream, GetFormatType(type.ToLower()));
+    //        string json = JsonConvert.SerializeObject(document);
+    //        document.Dispose();
+    //        return json;
+    //    }
+
+    //    //Save document in wwwroot folder.
+    //    [AcceptVerbs("Post")]
+    //    [HttpPost]
+    //    [Route("Save")]
+    //    [IgnoreAntiforgeryToken]
+    //    public async Task<string> Save([FromBody] CustomParameter param)
+    //    {
+    //        string tenant = "Next Level";
 
 
-        [AcceptVerbs("Post")]
-        [HttpPost]
-        [Route("SystemClipboard")]
-        public string SystemClipboard([FromBody] CustomParameter param)
-        {
-            if (param.content != null && param.content != "")
-            {
-                Syncfusion.EJ2.DocumentEditor.WordDocument document = Syncfusion.EJ2.DocumentEditor.WordDocument.LoadString(param.content, GetFormatType(param.type.ToLower()));
-                string json = Newtonsoft.Json.JsonConvert.SerializeObject(document);
-                document.Dispose();
-                return json;
-            }
-            return "";
-        }
+    //        tenant = _tenantManager.GetByIdAsync(param.tenantId).Result.TenancyName;
+    //        var getDocumentManagementForEditOutput = await _documentManagementsAppService.GetDocumentManagementForEdit(new EntityDto { Id = (int)param.id });
 
-        [AcceptVerbs("Post")]
-        [HttpPost]
-        [Route("RestrictEditing")]
-        public string[] RestrictEditing([FromBody] CustomRestrictParameter param)
-        {
-            if (param.passwordBase64 == "" && param.passwordBase64 == null)
-                return null;
-            return Syncfusion.EJ2.DocumentEditor.WordDocument.ComputeHash(param.passwordBase64, param.saltBase64, param.spinCount);
-        }
+    //        // Add your code to get files from database
+    //        var dir = Path.Combine(_env.ContentRootPath + getDocumentManagementForEditOutput.DocumentManagement.FilePath.Replace("/", "\\"), getDocumentManagementForEditOutput.DocumentManagement.FileName);
+    //        int index = param.fileName.LastIndexOf('.');
+    //        string type = index > -1 && index < param.fileName.Length - 1 ? param.fileName.Substring(index + 1) : "";
+    //        Byte[] byteArray = Convert.FromBase64String(param.documentData);
+    //        Stream stream = new MemoryStream(byteArray);
+    //        Syncfusion.EJ2.DocumentEditor.FormatType Ftype = GetFormatType(type);
+    //        try
+    //        {
+    //            FileStream fileStream = new FileStream(dir, FileMode.Create, FileAccess.ReadWrite);
 
-        internal static Syncfusion.EJ2.DocumentEditor.FormatType GetFormatType(string format)
-        {
-            if (string.IsNullOrEmpty(format))
-                throw new NotSupportedException("EJ2 Document editor does not support this file format.");
-            switch (format.ToLower())
-            {
-                case "dotx":
-                case "docx":
-                case "docm":
-                case "dotm":
-                    return Syncfusion.EJ2.DocumentEditor.FormatType.Docx;
-                case "dot":
-                case "doc":
-                    return Syncfusion.EJ2.DocumentEditor.FormatType.Doc;
-                case "rtf":
-                case ".rtf":
-                    return Syncfusion.EJ2.DocumentEditor.FormatType.Rtf;
-                case "txt":
-                    return Syncfusion.EJ2.DocumentEditor.FormatType.Txt;
-                case "xml":
-                    return Syncfusion.EJ2.DocumentEditor.FormatType.WordML;
-                case "html":
-                case ".html":
-                    return Syncfusion.EJ2.DocumentEditor.FormatType.Html;
-                default:
-                    throw new NotSupportedException("EJ2 Document editor does not support this file format.");
-            }
-        }
-
-        internal WDocument GetDocument(IFormCollection data)
-        {
-            Stream stream = new MemoryStream();
-            if (data.Files.Count == 0)
-                return null;
-            IFormFile file = data.Files[0];
-
-            file.CopyTo(stream);
-            stream.Position = 0;
-
-            WDocument document = new WDocument(stream, WFormatType.Docx);
-            stream.Dispose();
-            return document;
-        }
-
-        [AcceptVerbs("Post")]
-        [HttpPost]
-        [Route("Load")]
-        [IgnoreAntiforgeryToken]
-        public IActionResult Load([FromBody] Dictionary<string, string> jsonObject)
-        {
-            PdfRenderer pdfviewer = new PdfRenderer(_cache, _distributedCache);
-            MemoryStream stream = new MemoryStream();
-            object jsonResult = new object();
-            if (jsonObject != null && jsonObject.ContainsKey("document"))
-            {
-                if (bool.Parse(jsonObject["isFileName"]))
-                {
-                    string documentPath = GetDocumentPath(jsonObject["document"]);
-                    if (!string.IsNullOrEmpty(documentPath))
-                    {
-                        byte[] bytes = System.IO.File.ReadAllBytes(documentPath);
-                        stream = new MemoryStream(bytes);
-                    }
-                    else
-                    {
-                        string fileName = jsonObject["document"].Split(new string[] { "://" }, StringSplitOptions.None)[0];
-
-                        if (fileName == "http" || fileName == "https")
-                        {
-                            WebClient WebClient = new WebClient();
-
-                            byte[] pdfDoc = WebClient.DownloadData(jsonObject["document"]);
-
-                            stream = new MemoryStream(pdfDoc);
-                        }
-                        else
-                        {
-                            return this.Content(jsonObject["document"] + " is not found");
-                        }
-                    }
-                }
-                else
-                {
-                    byte[] bytes = Convert.FromBase64String(jsonObject["document"]);
-                    stream = new MemoryStream(bytes);
-                }
-            }
-            jsonResult = pdfviewer.Load(stream, jsonObject);
-            return Content(JsonConvert.SerializeObject(jsonResult));
-        }
-        [AcceptVerbs("Post")]
-        [HttpPost]
-        [Route("RenderPdfPages")]
-        [IgnoreAntiforgeryToken]
-        public IActionResult RenderPdfPages([FromBody] Dictionary<string, string> jsonObject)
-        {
-            PdfRenderer pdfviewer = new PdfRenderer(_cache);
-            object jsonResult = pdfviewer.GetPage(jsonObject);
-            return Content(JsonConvert.SerializeObject(jsonResult));
-        }
-        [AcceptVerbs("Post")]
-        [HttpPost]
-        [Route("RenderAnnotationComments")]
-        [IgnoreAntiforgeryToken]
-        public IActionResult RenderAnnotationComments([FromBody] Dictionary<string, string> jsonObject)
-        {
-            PdfRenderer pdfviewer = new PdfRenderer(_cache);
-            object jsonResult = pdfviewer.GetAnnotationComments(jsonObject);
-            return Content(JsonConvert.SerializeObject(jsonResult));
-        }
-        [AcceptVerbs("Post")]
-        [HttpPost]
-        [Route("Unload")]
-        [IgnoreAntiforgeryToken]
-        public IActionResult Unload([FromBody] Dictionary<string, string> jsonObject)
-        {
-            PdfRenderer pdfviewer = new PdfRenderer(_cache);
-            pdfviewer.ClearCache(jsonObject);
-            return this.Content("Document cache is cleared");
-        }
-        [AcceptVerbs("Post")]
-        [HttpPost]
-        [Route("RenderThumbnailImages")]
-        [IgnoreAntiforgeryToken]
-        public IActionResult RenderThumbnailImages([FromBody] Dictionary<string, string> jsonObject)
-        {
-            PdfRenderer pdfviewer = new PdfRenderer(_cache);
-            object result = pdfviewer.GetThumbnailImages(jsonObject);
-            return Content(JsonConvert.SerializeObject(result));
-        }
-        [AcceptVerbs("Post")]
-        [HttpPost]
-        [Route("Bookmarks")]
-        [IgnoreAntiforgeryToken]
-        public IActionResult Bookmarks([FromBody] Dictionary<string, string> jsonObject)
-        {
-            PdfRenderer pdfviewer = new PdfRenderer(_cache);
-            object jsonResult = pdfviewer.GetBookmarks(jsonObject);
-            return Content(JsonConvert.SerializeObject(jsonResult));
-        }
-        [AcceptVerbs("Post")]
-        [HttpPost]
-        [Route("Download")]
-        [IgnoreAntiforgeryToken]
-        public IActionResult Download([FromBody] Dictionary<string, string> jsonObject)
-        {
-            PdfRenderer pdfviewer = new PdfRenderer(_cache);
-            string documentBase = pdfviewer.GetDocumentAsBase64(jsonObject);
-            return Content(documentBase);
-        }
-        [AcceptVerbs("Post")]
-        [HttpPost]
-        [Route("PrintImages")]
-        [IgnoreAntiforgeryToken]
-        public IActionResult PrintImages([FromBody] Dictionary<string, string> jsonObject)
-        {
-            PdfRenderer pdfviewer = new PdfRenderer(_cache);
-            object pageImage = pdfviewer.GetPrintImage(jsonObject);
-            return Content(JsonConvert.SerializeObject(pageImage));
-        }
-        [AcceptVerbs("Post")]
-        [HttpPost]
-        [Route("ExportAnnotations")]
-        [IgnoreAntiforgeryToken]
-        public IActionResult ExportAnnotations([FromBody] Dictionary<string, string> jsonObject)
-        {
-            PdfRenderer pdfviewer = new PdfRenderer(_cache);
-            string jsonResult = pdfviewer.ExportAnnotation(jsonObject);
-            return Content(jsonResult);
-        }
-        [AcceptVerbs("Post")]
-        [HttpPost]
-        [Route("ImportAnnotations")]
-        [IgnoreAntiforgeryToken]
-        public IActionResult ImportAnnotations([FromBody] Dictionary<string, string> jsonObject)
-        {
-            PdfRenderer pdfviewer = new PdfRenderer(_cache);
-            string jsonResult = string.Empty;
-            if (jsonObject != null && jsonObject.ContainsKey("fileName"))
-            {
-                string documentPath = GetDocumentPath(jsonObject["fileName"]);
-                if (!string.IsNullOrEmpty(documentPath))
-                {
-                    jsonResult = System.IO.File.ReadAllText(documentPath);
-                }
-                else
-                {
-                    return Content(jsonObject["document"] + " is not found");
-                }
-            }
-            return Content(jsonResult);
-        }
-        private string GetDocumentPath(string document)
-        {
-            string documentPath = string.Empty;
-            if (!System.IO.File.Exists(document))
-            {
-                var Sourcedir = Path.Combine(_env.ContentRootPath + document.Replace("/", "\\"));
-
-                if (System.IO.File.Exists(Sourcedir))
-                    documentPath = Sourcedir;
-            }
-            else
-            {
-                documentPath = document;
-            }
-            return documentPath;
-        }
-        public class CustomParameter
-        {
-            public string content { get; set; }
-            public string type { get; set; }
-            public string fileName { get; set; }
-            public int tenantId { get; set; }
+    //            if (Ftype != Syncfusion.EJ2.DocumentEditor.FormatType.Docx)
+    //            {
+    //                Syncfusion.DocIO.DLS.WordDocument document = new Syncfusion.DocIO.DLS.WordDocument(stream, Syncfusion.DocIO.FormatType.Docx);
+    //                document.Save(fileStream, Syncfusion.DocIO.FormatType.Docx);
+    //                document.Close();
+    //            }
+    //            else
+    //            {
+    //                stream.Position = 0;
+    //                stream.CopyTo(fileStream);
+    //            }
+    //            stream.Dispose();
+    //            fileStream.Dispose();
+    //            return "Sucess";
+    //        }
+    //        catch
+    //        {
+    //            Console.WriteLine("err");
+    //            return "Failure";
+    //        }
+    //    }
 
 
-            public string documentData { get; set; }
-            public int id { get; set; }
+    //    [AcceptVerbs("Post")]
+    //    [HttpPost]
+    //    [Route("SystemClipboard")]
+    //    public string SystemClipboard([FromBody] CustomParameter param)
+    //    {
+    //        if (param.content != null && param.content != "")
+    //        {
+    //            Syncfusion.EJ2.DocumentEditor.WordDocument document = Syncfusion.EJ2.DocumentEditor.WordDocument.LoadString(param.content, GetFormatType(param.type.ToLower()));
+    //            string json = Newtonsoft.Json.JsonConvert.SerializeObject(document);
+    //            document.Dispose();
+    //            return json;
+    //        }
+    //        return "";
+    //    }
+
+    //    [AcceptVerbs("Post")]
+    //    [HttpPost]
+    //    [Route("RestrictEditing")]
+    //    public string[] RestrictEditing([FromBody] CustomRestrictParameter param)
+    //    {
+    //        if (param.passwordBase64 == "" && param.passwordBase64 == null)
+    //            return null;
+    //        return Syncfusion.EJ2.DocumentEditor.WordDocument.ComputeHash(param.passwordBase64, param.saltBase64, param.spinCount);
+    //    }
+
+    //    internal static Syncfusion.EJ2.DocumentEditor.FormatType GetFormatType(string format)
+    //    {
+    //        if (string.IsNullOrEmpty(format))
+    //            throw new NotSupportedException("EJ2 Document editor does not support this file format.");
+    //        switch (format.ToLower())
+    //        {
+    //            case "dotx":
+    //            case "docx":
+    //            case "docm":
+    //            case "dotm":
+    //                return Syncfusion.EJ2.DocumentEditor.FormatType.Docx;
+    //            case "dot":
+    //            case "doc":
+    //                return Syncfusion.EJ2.DocumentEditor.FormatType.Doc;
+    //            case "rtf":
+    //            case ".rtf":
+    //                return Syncfusion.EJ2.DocumentEditor.FormatType.Rtf;
+    //            case "txt":
+    //                return Syncfusion.EJ2.DocumentEditor.FormatType.Txt;
+    //            case "xml":
+    //                return Syncfusion.EJ2.DocumentEditor.FormatType.WordML;
+    //            case "html":
+    //            case ".html":
+    //                return Syncfusion.EJ2.DocumentEditor.FormatType.Html;
+    //            default:
+    //                throw new NotSupportedException("EJ2 Document editor does not support this file format.");
+    //        }
+    //    }
+
+    //    internal WDocument GetDocument(IFormCollection data)
+    //    {
+    //        Stream stream = new MemoryStream();
+    //        if (data.Files.Count == 0)
+    //            return null;
+    //        IFormFile file = data.Files[0];
+
+    //        file.CopyTo(stream);
+    //        stream.Position = 0;
+
+    //        WDocument document = new WDocument(stream, WFormatType.Docx);
+    //        stream.Dispose();
+    //        return document;
+    //    }
+
+    //    [AcceptVerbs("Post")]
+    //    [HttpPost]
+    //    [Route("Load")]
+    //    [IgnoreAntiforgeryToken]
+    //    public IActionResult Load([FromBody] Dictionary<string, string> jsonObject)
+    //    {
+    //        PdfRenderer pdfviewer = new PdfRenderer(_cache, _distributedCache);
+    //        MemoryStream stream = new MemoryStream();
+    //        object jsonResult = new object();
+    //        if (jsonObject != null && jsonObject.ContainsKey("document"))
+    //        {
+    //            if (bool.Parse(jsonObject["isFileName"]))
+    //            {
+    //                string documentPath = GetDocumentPath(jsonObject["document"]);
+    //                if (!string.IsNullOrEmpty(documentPath))
+    //                {
+    //                    byte[] bytes = System.IO.File.ReadAllBytes(documentPath);
+    //                    stream = new MemoryStream(bytes);
+    //                }
+    //                else
+    //                {
+    //                    string fileName = jsonObject["document"].Split(new string[] { "://" }, StringSplitOptions.None)[0];
+
+    //                    if (fileName == "http" || fileName == "https")
+    //                    {
+    //                        WebClient WebClient = new WebClient();
+
+    //                        byte[] pdfDoc = WebClient.DownloadData(jsonObject["document"]);
+
+    //                        stream = new MemoryStream(pdfDoc);
+    //                    }
+    //                    else
+    //                    {
+    //                        return this.Content(jsonObject["document"] + " is not found");
+    //                    }
+    //                }
+    //            }
+    //            else
+    //            {
+    //                byte[] bytes = Convert.FromBase64String(jsonObject["document"]);
+    //                stream = new MemoryStream(bytes);
+    //            }
+    //        }
+    //        jsonResult = pdfviewer.Load(stream, jsonObject);
+    //        return Content(JsonConvert.SerializeObject(jsonResult));
+    //    }
+    //    [AcceptVerbs("Post")]
+    //    [HttpPost]
+    //    [Route("RenderPdfPages")]
+    //    [IgnoreAntiforgeryToken]
+    //    public IActionResult RenderPdfPages([FromBody] Dictionary<string, string> jsonObject)
+    //    {
+    //        PdfRenderer pdfviewer = new PdfRenderer(_cache);
+    //        object jsonResult = pdfviewer.GetPage(jsonObject);
+    //        return Content(JsonConvert.SerializeObject(jsonResult));
+    //    }
+    //    [AcceptVerbs("Post")]
+    //    [HttpPost]
+    //    [Route("RenderAnnotationComments")]
+    //    [IgnoreAntiforgeryToken]
+    //    public IActionResult RenderAnnotationComments([FromBody] Dictionary<string, string> jsonObject)
+    //    {
+    //        PdfRenderer pdfviewer = new PdfRenderer(_cache);
+    //        object jsonResult = pdfviewer.GetAnnotationComments(jsonObject);
+    //        return Content(JsonConvert.SerializeObject(jsonResult));
+    //    }
+    //    [AcceptVerbs("Post")]
+    //    [HttpPost]
+    //    [Route("Unload")]
+    //    [IgnoreAntiforgeryToken]
+    //    public IActionResult Unload([FromBody] Dictionary<string, string> jsonObject)
+    //    {
+    //        PdfRenderer pdfviewer = new PdfRenderer(_cache);
+    //        pdfviewer.ClearCache(jsonObject);
+    //        return this.Content("Document cache is cleared");
+    //    }
+    //    [AcceptVerbs("Post")]
+    //    [HttpPost]
+    //    [Route("RenderThumbnailImages")]
+    //    [IgnoreAntiforgeryToken]
+    //    public IActionResult RenderThumbnailImages([FromBody] Dictionary<string, string> jsonObject)
+    //    {
+    //        PdfRenderer pdfviewer = new PdfRenderer(_cache);
+    //        object result = pdfviewer.GetThumbnailImages(jsonObject);
+    //        return Content(JsonConvert.SerializeObject(result));
+    //    }
+    //    [AcceptVerbs("Post")]
+    //    [HttpPost]
+    //    [Route("Bookmarks")]
+    //    [IgnoreAntiforgeryToken]
+    //    public IActionResult Bookmarks([FromBody] Dictionary<string, string> jsonObject)
+    //    {
+    //        PdfRenderer pdfviewer = new PdfRenderer(_cache);
+    //        object jsonResult = pdfviewer.GetBookmarks(jsonObject);
+    //        return Content(JsonConvert.SerializeObject(jsonResult));
+    //    }
+    //    [AcceptVerbs("Post")]
+    //    [HttpPost]
+    //    [Route("Download")]
+    //    [IgnoreAntiforgeryToken]
+    //    public IActionResult Download([FromBody] Dictionary<string, string> jsonObject)
+    //    {
+    //        PdfRenderer pdfviewer = new PdfRenderer(_cache);
+    //        string documentBase = pdfviewer.GetDocumentAsBase64(jsonObject);
+    //        return Content(documentBase);
+    //    }
+    //    [AcceptVerbs("Post")]
+    //    [HttpPost]
+    //    [Route("PrintImages")]
+    //    [IgnoreAntiforgeryToken]
+    //    public IActionResult PrintImages([FromBody] Dictionary<string, string> jsonObject)
+    //    {
+    //        PdfRenderer pdfviewer = new PdfRenderer(_cache);
+    //        object pageImage = pdfviewer.GetPrintImage(jsonObject);
+    //        return Content(JsonConvert.SerializeObject(pageImage));
+    //    }
+    //    [AcceptVerbs("Post")]
+    //    [HttpPost]
+    //    [Route("ExportAnnotations")]
+    //    [IgnoreAntiforgeryToken]
+    //    public IActionResult ExportAnnotations([FromBody] Dictionary<string, string> jsonObject)
+    //    {
+    //        PdfRenderer pdfviewer = new PdfRenderer(_cache);
+    //        string jsonResult = pdfviewer.ExportAnnotation(jsonObject);
+    //        return Content(jsonResult);
+    //    }
+    //    [AcceptVerbs("Post")]
+    //    [HttpPost]
+    //    [Route("ImportAnnotations")]
+    //    [IgnoreAntiforgeryToken]
+    //    public IActionResult ImportAnnotations([FromBody] Dictionary<string, string> jsonObject)
+    //    {
+    //        PdfRenderer pdfviewer = new PdfRenderer(_cache);
+    //        string jsonResult = string.Empty;
+    //        if (jsonObject != null && jsonObject.ContainsKey("fileName"))
+    //        {
+    //            string documentPath = GetDocumentPath(jsonObject["fileName"]);
+    //            if (!string.IsNullOrEmpty(documentPath))
+    //            {
+    //                jsonResult = System.IO.File.ReadAllText(documentPath);
+    //            }
+    //            else
+    //            {
+    //                return Content(jsonObject["document"] + " is not found");
+    //            }
+    //        }
+    //        return Content(jsonResult);
+    //    }
+    //    private string GetDocumentPath(string document)
+    //    {
+    //        string documentPath = string.Empty;
+    //        if (!System.IO.File.Exists(document))
+    //        {
+    //            var Sourcedir = Path.Combine(_env.ContentRootPath + document.Replace("/", "\\"));
+
+    //            if (System.IO.File.Exists(Sourcedir))
+    //                documentPath = Sourcedir;
+    //        }
+    //        else
+    //        {
+    //            documentPath = document;
+    //        }
+    //        return documentPath;
+    //    }
+    //    public class CustomParameter
+    //    {
+    //        public string content { get; set; }
+    //        public string type { get; set; }
+    //        public string fileName { get; set; }
+    //        public int tenantId { get; set; }
 
 
-        }
+    //        public string documentData { get; set; }
+    //        public int id { get; set; }
 
-        public class CustomRestrictParameter
-        {
-            public string passwordBase64 { get; set; }
-            public string saltBase64 { get; set; }
-            public int spinCount { get; set; }
-        }
-    }
+
+    //    }
+
+    //    public class CustomRestrictParameter
+    //    {
+    //        public string passwordBase64 { get; set; }
+    //        public string saltBase64 { get; set; }
+    //        public int spinCount { get; set; }
+    //    }
+    //}
 
 
 

@@ -55,7 +55,7 @@
         var dataTable = _$objectivesTable.DataTable({
             paging: true,
             serverSide: true,
-            processing: true,
+            processing: false,
 
             bFilter: false,
             //'order': [[2, 'asc']],
@@ -192,14 +192,14 @@
                 //            <a  class='btn btn-sm  btn-icon btn-inline-block mr-1 editdata' href='#' data-id="${full.objective.id}" title='Click To Edit'>
                 //                 <i class=\"fal fa-edit\"></i>
                 //            </a>
-
+                       
                 //        </div>`;
 
                 //    }
                 //},
                 {
-                    // width: 120,
-                    targets: 8,
+                   // width: 120,
+                    targets: 10,
                     data: null,
                     orderable: false,
                     autoWidth: false,
@@ -305,7 +305,6 @@
                     targets: 6,
                     data: "",
                     render: function (userName2, type, row, meta) {
-                        debugger;
                         var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.objective.userId;
                         var html = '<a href="#" class="btn-m-s"><img src = "' + profilePicture + '"}" class="profile-image-sm rounded-circle">  </a >';
                         if (row.tblTeamId.length > 0) {
@@ -348,6 +347,37 @@
                         return "<small class='mb-1 d-block'>Completion with: 0%</small><div class='progress progress-xs' data-progressbar-value='0'><div class='progress-bar'></div></div>";
                     }
                 },
+                	{
+					targets: 8,
+					data: "userName3",
+					name: "userName3",
+					render: function (userName2, type, row, meta) {
+						var $container = $("<span/>");
+						var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.objective.creatorUserId;
+
+						if (profilePicture) {
+							var $link = $("<a/>").attr("href", profilePicture).attr("target", "_blank");
+							var $img = $("<img/>")
+								.addClass("profile-image-sm rounded-circle mr-2")
+								.attr("src", profilePicture);
+
+							$link.append($img);
+							$container.append($link);
+						}
+
+						$container.append(userName2);
+						return $container[0].outerHTML;
+					}
+				},
+				{
+					targets: 9,
+					data: "objective.creationTime",
+					render: function (creationTime) {
+						return moment.utc(creationTime).local().format('L');
+
+						//return moment(creationTime).format('L LT');
+					}
+				},
 
 
             ]
@@ -357,19 +387,16 @@
             UpdateObjectives(data);
         });
         function UpdateObjectives(data) {
-            debugger;
             abp.ui.setBusy();
-            debugger
             _objectivesService.update({
                 id: $("#MasterRecordId").val(),
                 progress: data.Progress
 
             }).done(function () {
-                debugger;
 
                 abp.notify.success(app.localize('SavedSuccessfully'));
                 $("#Ob" + $("#MasterRecordId").val()).find("td:first").trigger("click");
-                $("#Ob" + $("#MasterRecordId").val()).find("td:first").trigger("click");
+             //   $("#Ob" + $("#MasterRecordId").val()).find("td:first").trigger("click");
 
 
             }).always(function () {
@@ -454,16 +481,17 @@
             var Id = $(this).attr("data-id");
 
             _createOrEditObjective.open({ id: Id })
-        });
+        });            
 
-
+       
 
         function format(rowData) {
-            debugger;
             var id = rowData.objective.id;
             $("#MasterRecordId").val(id);
+            $("#CreatorId").val(rowData.objective.creatorUserId);
             $("#Description").val(rowData.objective.description);
 
+            abp.ui.setBusy();
 
             var div = $('<div/>')
                 .addClass('loading')
@@ -473,11 +501,12 @@
                 type: "POST",
                 url: abp.appPath + 'App/Objectives/GetKR',
                 dataType: "html",
-                data: { id: id },
+                data: { id: id,creatorId :rowData.objective.creatorUserId },
                 async: false,
                 success: function (data) {
                     debugger
                     div.html(data).removeClass('loading');
+                                    abp.ui.clearBusy();
 
 
                 },
@@ -794,7 +823,7 @@
                 url: abp.appPath + 'App/Objectives/UpdateTodoVC',
                 dataType: "html",
                 // contentType: "application/json; charset=utf-8",
-                data: { TaskId: data.TaskId, ModuleId: 2 },
+                data: { TaskId: data.TaskId,ModuleId:data.ModuleId },
                 success: function (data) {
                     debugger;
                     $(".smart-form").html("");

@@ -11,6 +11,10 @@
     int? Id = ViewBag.Id;
 
 }
+<script>
+        $("#taskC" + @taskid).text(@Model.Where(c => c.Todolist.IsCompleted == false).Count());
+
+</script>
 @if (IsRisk)
 {
 <span class="badge badge-pill badge-danger fw-400 l-h-n ml-4">@Count </span>
@@ -18,6 +22,7 @@
     if (@Count!= 0) {
         $("#RS" + @Id).show();
     }
+
 </script>
         }
         else
@@ -121,8 +126,8 @@
                         $this.clone().prependTo("#sortablej_" + parentId).effect("highlight", {}, 800);
                         $this.remove();
 
-                        countTasks(parentId);
-                        UpdateTodo(todoId);
+                      //  countTasks(parentId);
+                        UpdateTodo(todoId,parentId);
 
                     });
                 } else {
@@ -139,10 +144,11 @@
                     var $this = $(this);
                     $this.find(".num-of-tasksj_" + parentId).text($this.next().find("li").length);
                     $this.find(".num-of-tasksi_" + parentId).text($this.next().find("li").length);
+                    $("#taskC" + parentId).text($this.next().find("li").length);
                 });
 
             }
-            function UpdateTodo(todoId) {
+            function UpdateTodo(todoId,parentId) {
                 debugger;
                 abp.ui.setBusy();
                 _todolistsService.update({
@@ -150,6 +156,8 @@
                     status: 4
                 }).done(function (data) {
                     abp.notify.info(app.localize('SavedSuccessfully'));
+                 abp.event.trigger('app.UpdateTodoVC', { TaskId: parentId, ModuleId: $('#ModuleId').val() });
+                    abp.event.trigger('app.updateDatatable' + parentId);
 
                 }).always(function () {
                     abp.ui.clearBusy();

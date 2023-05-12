@@ -19,7 +19,9 @@ namespace GRC.DocumentControl.Dtos
 
 		public  int? FileSize { get; set; }
 		public virtual string DocumentCode { get; set; }
-		public virtual string DocumentVersion { get; set; }
+        public virtual string DocumentNo { get; set; }
+
+        public virtual string DocumentVersion { get; set; }
 		public virtual string Statement { get; set; }
 
 		public string DocumentFreeStyle { get; set; }

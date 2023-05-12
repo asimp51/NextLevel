@@ -22,7 +22,7 @@ namespace GRC.WorkManagement
 		int GetMyPendingApproval();
 
 
-		Task Delete(EntityDto input);
+		Task<bool> Delete(EntityDto input);
 
 		Task<FileDto> GetProjectFileWorkflowsToExcel(GetAllProjectFileWorkflowsForExcelInput input);
 

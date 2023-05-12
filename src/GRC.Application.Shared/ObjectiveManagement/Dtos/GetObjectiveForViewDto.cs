@@ -11,8 +11,9 @@ namespace GRC.ObjectiveManagement.Dtos
 		public string OrganizationUnitDisplayName { get; set;}
 
 		public string UserName { get; set;}
+        public string UserName3 { get; set; }
 
-		public string TblTeamTeamName { get; set;}
+        public string TblTeamTeamName { get; set;}
 
 		public List<long> TblTeamId { get; set; }
 		public List<ObjectiveDto> Objectives { get; set; }

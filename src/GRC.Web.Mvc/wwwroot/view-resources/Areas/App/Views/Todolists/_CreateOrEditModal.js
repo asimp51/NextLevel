@@ -1,6 +1,5 @@
 ﻿(function ($) {
     app.modals.CreateOrEditTaskModal = function () {
-        debugger;
         var _todolistsService = abp.services.app.todolists;
 
         var _modalManager;
@@ -11,7 +10,6 @@
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/AgendaTasks/_AgendaTaskUserLookupTableModal.js',
             modalClass: 'UserLookupTableModal'
         });
-        debugger;
         this.init = function (modalManager) {
             _modalManager = modalManager;
 
@@ -44,7 +42,6 @@
                 return $state;
 
             }
-            debugger;
             modalId = _modalManager.getModalId();
             modal.find(".select2-employee").select2({
                 templateResult: formatState,
@@ -58,7 +55,6 @@
                 if (!state.id) {
                     return state.text;
                 }
-                debugger;
                 var profileId;
                 if (state.id == 1) {
                      profileId = '<span>🆕 ' + state.text + '</span>'
@@ -184,7 +180,7 @@
                 url: abp.appPath + 'App/Objectives/UpdateTodoVC',
                 dataType: "html",
                 // contentType: "application/json; charset=utf-8",
-                data: { TaskId: data.TaskId, ModuleId: 2 },
+                data: { TaskId: data.TaskId, ModuleId: data.ModuleId },
                 success: function (data) {
                     debugger;
                     $("#taskManagement").html("");
@@ -260,9 +256,19 @@
                 debugger;
                 abp.event.trigger('app.UpdateKanbanBoard');
                 abp.event.trigger('app.createOrEditTodoModalSaved');
-                abp.event.trigger('app.UpdateTodoVC', { TaskId: $('#Id').val(), ModuleId: ModuleId });
-                if ($('#ModuleId').val()!="10")
-                    abp.event.trigger('app.UpdateTodoVC', { TaskId: $('#keyresultId').val(), ModuleId: ModuleId});
+                if ($('#ModuleId').val()=="3")
+                {
+                abp.event.trigger('app.updateDatatable' + $('#keyresultId').val());
+                 abp.event.trigger('app.UpdateTodoVC', { TaskId: $('#keyresultId').val(), ModuleId: ModuleId });
+
+                }
+                else
+                {
+                    abp.event.trigger('app.UpdateTodoVC', { TaskId: $('#Id').val(), ModuleId: ModuleId });
+
+                }
+               
+               
                 abp.event.trigger('app.createOrEditTodolist' + $('#hazardId').val());
 
 

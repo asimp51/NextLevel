@@ -111,17 +111,20 @@
                 //}),
 
             }).done(function (data) {
+                debugger;
                 //  abp.notify.info(app.localize('SavedSuccessfully'));
                 //$("#P" + data.id).attr("data-percent", data.progress.toString());
                 var dataR = $("#MasterRecordId").val();
                 //  $("#progress" + dataR).css('width', data + "%");
-                $("#Ob" + dataR).find("td:eq(6) > small").text("Completion with:" + data + "%");
+                $("#Ob" + dataR).find("td:eq(7) > small").text("Completion with:" + data + "%");
 
-                $("#Ob" + dataR).find("td:eq(6) > div > div").css('width', data + "%");
-                abp.event.trigger('app.UpdateObjective', {
-                    Progress: data,
+                $("#Ob" + dataR).find("td:eq(7) > div > div").css('width', data + "%");
+                 $("#Ob" + dataR).find("td:first").trigger("click");
+                 $("#Ob" + dataR).find("td:first").trigger("click");
+            //    abp.event.trigger('app.UpdateObjective', {
+            //        Progress: data,
 
-                });
+             //   });
             })
         }
         this.save = function () {
@@ -149,24 +152,24 @@
                  if (Id == undefined) {
                      abp.event.trigger('app.AddNewKeyResultModalSaved', { Id: data });
                  }
-                 $.ajax({
-                     type: "POST",
-                     url: abp.appPath + 'App/Objectives/KeyResultsVC',
-                     dataType: "html",
-                     data: { id: objectiveId },
-                     async: false,
-                     success: function (result) {
+           //      $.ajax({
+             //        type: "POST",
+             //        url: abp.appPath + 'App/Objectives/KeyResultsVC',
+             //        dataType: "html",
+             //        data: { id: objectiveId },
+             //        async: false,
+             //        success: function (result) {
                          //debugger
 
-                         $("#taskManagement").html("");
-                         $("#taskManagement").html(result);
+              //           $("#taskManagement").html("");
+              //           $("#taskManagement").html(result);
                        
 
-                     },
-                     error: function (data) {
+                //     },
+                 //    error: function (data) {
 
-                     },
-                 });
+                  //   },
+       //          });
 
 
 

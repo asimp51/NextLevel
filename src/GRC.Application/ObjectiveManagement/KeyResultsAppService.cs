@@ -21,6 +21,7 @@ using Microsoft.EntityFrameworkCore;
 using Abp.Domain.Uow;
 using GRC.StoreProcedure;
 using Microsoft.Data.SqlClient;
+using Microsoft.AspNetCore.Mvc;
 
 namespace GRC.ObjectiveManagement
 {
@@ -135,7 +136,7 @@ namespace GRC.ObjectiveManagement
             return output;
          }
 
-		 public async Task<object> CreateOrEdit(CreateOrEditKeyResultDto input)
+		 public async Task<object> CreateOrEdit(EditKeyResultDto input)
          {
 			int Id=0;
             if(input.Id == null){
@@ -148,7 +149,7 @@ namespace GRC.ObjectiveManagement
 			return Id;
          }
 
-		 protected virtual async Task<int> Create(CreateOrEditKeyResultDto input)
+		 protected virtual async Task<int> Create(EditKeyResultDto input)
          {
             var keyResult = ObjectMapper.Map<KeyResult>(input);
 
@@ -162,7 +163,7 @@ namespace GRC.ObjectiveManagement
            return await _keyResultRepository.InsertAndGetIdAsync(keyResult);
          }
 
-        protected virtual async Task Update(CreateOrEditKeyResultDto input)
+        protected virtual async Task Update(EditKeyResultDto input)
         {
             var keyResult = await _keyResultRepository.FirstOrDefaultAsync((int)input.Id);
             ObjectMapper.Map(input, keyResult);
@@ -195,8 +196,8 @@ namespace GRC.ObjectiveManagement
 		public async Task<object> UpdateProgress(CreateOrEditKeyResultDto input)
 		{
 			var keyResult = await _keyResultRepository.FirstOrDefaultAsync((int)input.Id);
-			//if (keyResult.Progress != 0)
-			//{
+			if (input.Progress != 0)
+			{
 				using (var unitOfWork = _unitOfWorkManager.Begin())
 				{
 					var result = ((input.Progress - Convert.ToDecimal(keyResult.StartValue)) * 100) / (Convert.ToDecimal(keyResult.TargetValue) - Convert.ToDecimal(keyResult.StartValue));
@@ -205,15 +206,29 @@ namespace GRC.ObjectiveManagement
 					await _unitOfWorkManager.Current.SaveChangesAsync();
 
 					unitOfWork.Complete();
-				}
-			//}
+                }
+            }
+            else
+			{
+                using (var unitOfWork = _unitOfWorkManager.Begin())
+                {
+                    keyResult.Progress = 0;
+                    await _keyResultRepository.InsertOrUpdateAsync(keyResult);
+                    await _unitOfWorkManager.Current.SaveChangesAsync();
+
+                    unitOfWork.Complete();
+                }
+            }
 			var totalRecord = (from a in _objectiveRepository.GetAll()
 							   join ag in _keyResultRepository.GetAll() on a.Id equals ag.ObjectiveId
 							   where a.Id == keyResult.ObjectiveId
 							   select ag.Progress).ToList();
 			var totalProgress = Math.Round(totalRecord.Average().Value);
+			var objective = await _objectiveRepository.FirstOrDefaultAsync((int)keyResult.ObjectiveId);
+			objective.Progress = (int)totalProgress;
+			await _objectiveRepository.UpdateAsync(objective);
 
-			return totalProgress;
+            return totalProgress;
 
 
 		}

@@ -29,6 +29,7 @@ using GRC.Chat;
 using Abp;
 using GRC.MOC;
 using GRC.MOC.Dtos;
+using GRC.HSE;
 
 namespace GRC.WorkManagement
 {
@@ -659,6 +660,10 @@ new ApprovalDetails { Message = projectFile.FileName + " need your approval", Us
         public async Task<int> Update(EditProjectFileDto input)
         {
             var projectFile = await _projectFileRepository.FirstOrDefaultAsync((int)input.Id);
+            if(input.ResolutionStatus==null)
+            {
+                input.ResolutionStatus = 1;
+            }
             ObjectMapper.Map(input, projectFile);
 
             // await _projectFileRepository.UpdateAsync(projectFile);
@@ -880,6 +885,68 @@ new ApprovalDetails { Message = projectFile.FileName + " need your approval", Us
                 }
             }
         }
+
+        public async Task<bool> DeleteWorkflow(EntityDto input)
+        {
+            var projectFile = _projectFileRepository.GetAll()
+              .Include(c => c.ProjectFileWorkflows).ThenInclude(c => c.UserFk).Where(c => c.Id == input.Id).FirstOrDefault();
+            if (projectFile.ProjectFileWorkflows.All(c=>c.Status==null))
+            {
+                await _projectFileWorkflowRepository.DeleteAsync(c => c.ProjectFileId == input.Id);
+                projectFile.Resolution = null;
+                projectFile.ResolutionStatus = null;
+                projectFile.IsApproval = false;
+                projectFile.FlowType = null;
+                await _projectFileRepository.UpdateAsync(projectFile);
+                var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
+
+                foreach (var itm in projectFile.ProjectFileWorkflows)
+                {
+                                     
+                        var user = await UserManager.GetUserByIdAsync((long)itm.UserId);
+
+                    await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), projectFile.FileName + "is removed from your approvals", NotificationSeverity.Info);
+
+                    MailMessage mail = new MailMessage
+                        {
+                        Subject = "You are removed from your approval",
+                        Body = "hello",//mailMessage.ToString(),
+                            IsBodyHtml = true,
+                            To = { user.EmailAddress },
+                            From = new MailAddress(usermain.EmailAddress)
+                        };
+                        await _emailSender.SendAsync(mail);
+                        var receiver = new UserIdentifier((int?)AbpSession.TenantId, (int)itm.UserId);
+                        var sender = new UserIdentifier(AbpSession.TenantId, AbpSession.UserId.Value);
+
+                        var clients = _onlineClientManager.GetAllByUserId(receiver);
+                        if (clients.Any())
+                        {
+                        await _chatCommunicator.UpdateApproverCount(clients, new ApprovalDetails { Message = projectFile.FileName + " is removed from your approval", UserId = (int)itm.UserId });
+                    }
+                    else
+                        {
+                            await _chatCommunicator.UpdateApproverCount(
+                   _onlineClientManager.GetAllByUserId(sender),
+                   new ApprovalDetails { Message = projectFile.FileName + " is removed from your approvals", UserId = (int)itm.UserId }
+                   );
+                            await _chatCommunicator.UpdateApproverCount(
+                  _onlineClientManager.GetAllByUserId(receiver),
+                  new ApprovalDetails { Message = projectFile.FileName + " is removed from your approvals", UserId = (int)itm.UserId }
+                  );
+                        }
+                    }
+                
+
+                return true;
+             }
+            else
+            {
+                return false;
+            }
+            
+        }
+
 
         //public async Task<FileDto> GetProjectFilesToExcel(GetAllProjectFilesForExcelInput input)
         //{
