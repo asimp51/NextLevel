@@ -817,7 +817,7 @@
         function UpdateTodoVC(data) {
             debugger;
             abp.ui.setBusy();
-
+            var taskId=data.TaskId;
             $.ajax({
                 type: "POST",
                 url: abp.appPath + 'App/Objectives/UpdateTodoVC',
@@ -826,8 +826,8 @@
                 data: { TaskId: data.TaskId,ModuleId:data.ModuleId },
                 success: function (data) {
                     debugger;
-                    $(".smart-form").html("");
-                    $(".smart-form").html(data);
+                    $(".smart-form"+taskId).html("");
+                    $(".smart-form"+taskId).html(data);
                     abp.ui.clearBusy();
 
                 },

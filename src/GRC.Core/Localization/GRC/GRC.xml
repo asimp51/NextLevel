@@ -1172,7 +1172,7 @@
     <text name="Tester">Tester</text>
     <text name="CostEstimation">Cost Estimation</text>
     <text name="TaskManagement">Task Management</text>
-    <text name="ObjectiveAndKeyResults">Objective And KeyResults</text>
+    <text name="ObjectiveAndKeyResults">Objective And Key Results</text>
     <text name="MeetingTypes">Meeting Types</text>
     <text name="MyMeetings">My Meetings</text>
     <text name="RiskMatrix">Risk Matrix</text>
@@ -3229,7 +3229,7 @@
     <text name="EditingRole">Editing role</text>
     <text name="CreatingNewRole">Creating new role</text>
     <text name="DeletingRole">Deleting role</text>
-    <text name="CreationTime">Creation On</text>
+    <text name="CreationTime">Created On</text>
     <text name="SharingTime">Sharing Date</text>
     <text name="SharedBy">Shared By</text>
     <text name="TaskBoard">Task Board</text>

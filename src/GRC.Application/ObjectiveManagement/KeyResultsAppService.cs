@@ -143,7 +143,8 @@ namespace GRC.ObjectiveManagement
 				Id=await Create(input);
 			}
 			else{
-				await Update(input);
+				input.IsEdit = true;
+				await UpdateProgress(input);
 				Id = input.Id.Value;
 			}
 			return Id;
@@ -193,11 +194,23 @@ namespace GRC.ObjectiveManagement
 
 
 		//}
-		public async Task<object> UpdateProgress(CreateOrEditKeyResultDto input)
+		public async Task<object> UpdateProgress(EditKeyResultDto input)
 		{
 			var keyResult = await _keyResultRepository.FirstOrDefaultAsync((int)input.Id);
-			if (input.Progress != 0)
+			if(input.IsEdit)
 			{
+                using (var unitOfWork = _unitOfWorkManager.Begin())
+                {
+                    input.Progress = ((input.Progress - Convert.ToDecimal(input.StartValue)) * 100) / (Convert.ToDecimal(input.TargetValue) - Convert.ToDecimal(input.StartValue));
+                    ObjectMapper.Map(input, keyResult);
+                    await _unitOfWorkManager.Current.SaveChangesAsync();
+
+                    unitOfWork.Complete();
+                }
+            }
+			else if (input.Progress != 0)
+			{
+
 				using (var unitOfWork = _unitOfWorkManager.Begin())
 				{
 					var result = ((input.Progress - Convert.ToDecimal(keyResult.StartValue)) * 100) / (Convert.ToDecimal(keyResult.TargetValue) - Convert.ToDecimal(keyResult.StartValue));

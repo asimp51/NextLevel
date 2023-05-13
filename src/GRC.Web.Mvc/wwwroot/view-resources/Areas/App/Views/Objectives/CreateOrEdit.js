@@ -39,7 +39,7 @@
         }).on("dp.change", function (e) {
             $('#Objective_FromDate').data("DateTimePicker").maxDate(e.date);
         });;
-
+       
 
 
         $.fn.datepicker.dates['qtrs'] = {
@@ -69,9 +69,9 @@
             });
 
         });
+       
 
-
-
+      
 
         $('#kt_repeater_1').repeater({
             initEmpty: false,
@@ -90,12 +90,12 @@
                         templateSelection: formatState
                     });
                 });
-
+               
             },
             show: function () {
-
+                
                 $(this).slideDown();
-
+               
                 $(this).find('.aprrover').each(function (index) {
                     $(this).removeAttr('id');
                     $(this).select2({
@@ -105,7 +105,7 @@
                         templateSelection: formatState
                     });
                 });
-
+               
             },
 
             hide: function (deleteElement) {
@@ -113,7 +113,7 @@
                     $(this).slideUp(deleteElement);
                 }
             },
-            //  isFirstItemUndeletable: true
+          //  isFirstItemUndeletable: true
 
 
         });
@@ -439,7 +439,7 @@
         $(document).on("change", "#teamId", function () {
             //alert($(this).val())
             $(".myTeam").html($("select[id='teamId'] option:selected").html())
-
+            
             debugger;
             $this = this.value;
 
@@ -471,23 +471,31 @@
         });
         var rows_selected1 = [];
 
-        $(document).on("change", 'input[name="unobjective"]', function () {
+        $(document).on("change",'input[name="unobjective"]' ,function () {
             debugger;
+ if (this.checked) {
+
             rows_selected1.push($(this).attr('value'))
 
+            }
+            else
+            {
+                            rows_selected1.pop($(this).attr('value'))
+
+            }          
             $("#UNlnkobj").val(rows_selected1);
             $.ajax({
-                url: abp.appPath + "App/objectives/UNLinkedObjective",
-                type: 'POST',
-                datatype: 'html',
+                    url: abp.appPath + "App/objectives/UNLinkedObjective",
+                    type: 'POST',
+                    datatype: 'html',
                 data: { ObjectiveId: rows_selected1 },
-                success: function (data) {
-                    $("#UNlinkedObj").html("");
-                    $("#UNlinkedObj").html(data);
+                    success: function (data) {
+                        $("#UNlinkedObj").html("");
+                        $("#UNlinkedObj").html(data);
 
-                }
+                    }
 
-            });
+                });
 
 
         });
@@ -520,13 +528,13 @@
             debugger;
             if ($this.attr('value') === "1") {
                 $("#Department").show();
-                //   $("#User").show();
+             //   $("#User").show();
                 $("#Team").hide();
                 $(".team").hide();
 
             } else if ($this.attr('value') === "2") {
                 $("#Department").hide();
-                //   $("#User").hide();
+             //   $("#User").hide();
                 $("#Team").show();
                 $(".team").show();
 
@@ -602,7 +610,8 @@
             debugger;
             $("#description").val(CKEDITOR.instances.description.getData())
             var IsQuar = $('input[type="radio"][id="Objective_IsQuarterly"]:checked').val();
-            if (IsQuar == "1") {
+            if (IsQuar == "1")
+            {
                 var period = $("#Objective_ObjectivePeriod").val();
                 $("#datetimepicker1").data("DateTimePicker").date("30/11/2017 11:30");
 
@@ -637,7 +646,7 @@
             });
         });
 
-        $(document).on("click", '.AIbutton', function () {
+        $(document).on("click", '.AIbutton',function () {
             abp.ui.setBusy();
 
             $.ajax({
@@ -696,7 +705,7 @@
 
         var _AddObjectiveModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/objectives/LinkedObjectiveModal',
-            // scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/TblTeams/_CreateOrEditModal.js',
+           // scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/TblTeams/_CreateOrEditModal.js',
             modalClass: 'CreateOrEditTblTeamModal'
         });
         var _AddUNObjectiveModal = new app.XLModalManager({

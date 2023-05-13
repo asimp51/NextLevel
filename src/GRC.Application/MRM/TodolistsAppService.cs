@@ -399,7 +399,9 @@ namespace GRC.MRM
                                 IsCompleted = o.IsCompleted,
                                 Id = o.Id,
 								Priority=o.Priority,
-								Progress=(int)o.Progress
+								Progress=(int)o.Progress,
+								CreationTime=o.CreationTime,
+								CreatorUserId=o.CreatorUserId
 							},
                          	UserName = s1 == null || s1.Name == null ? "" : s1.Name.ToString()
 						 });

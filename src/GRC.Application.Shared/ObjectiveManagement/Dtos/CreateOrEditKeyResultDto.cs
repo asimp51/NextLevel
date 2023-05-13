@@ -95,6 +95,7 @@ namespace GRC.ObjectiveManagement.Dtos
     {
 
         public string Title { get; set; }
+        public bool IsEdit { get; set; }
 
         public List<dynamic> ObjectiveUserList { get; set; }
 

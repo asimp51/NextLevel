@@ -31,8 +31,9 @@
         <li class="nav-item">
             <a class="nav-link" id="comments" data-toggle="tab" href="#js_pill_border_icon-5"><i class="fal fa fa-indent mr-1"></i>@L("Comments")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="commnetscounts"></span></a>
         </li>
-        <li class="nav-item"><a class="nav-link" id="history" data-toggle="tab" href="#js_pill_border_icon-6"><i class="fal fa-history mr-1"></i>@L("History")</a></li>
-        <li class="nav-item"><a class="nav-link" id="LinkedObj" data-toggle="tab" href="#js_pill_border_icon-17"><i class="fal fa fa-sitemap mr-1"></i>@L("LinkedObjective")</a></li>
+@*        <li class="nav-item"><a class="nav-link" id="history" data-toggle="tab" href="#js_pill_border_icon-6"><i class="fal fa-history mr-1"></i>@L("History")</a></li>
+*@      
+<li class="nav-item"><a class="nav-link" id="LinkedObj" data-toggle="tab" href="#js_pill_border_icon-17"><i class="fal fa fa-sitemap mr-1"></i>@L("LinkedObjective")</a></li>
 
     </ul>
     <div class="tab-content py-3">
@@ -43,7 +44,7 @@
             </div>
                @if (CreatorId == AbpSession.UserId)
                {
-            <button class="btn btn-sm btn-primary addKR">@L("AddKeyResult")</button>
+            <button class="btn btn-sm btn-success addKR">@L("AddKeyResult")</button>
                }
         </div>
         <div class="tab-pane fade" id="js_pill_border_icon-5" role="tabpanel">
@@ -279,34 +280,34 @@
         });
 
       
-        abp.event.on('app.UpdateTodoTVC', function (data) {
-            UpdateTodoTVC(data);
-        });
+        //abp.event.on('app.UpdateTodoTVC', function (data) {
+        //    UpdateTodoTVC(data);
+        //});
 
-        function UpdateTodoTVC(data) {
-            debugger;
-            abp.ui.setBusy();
+        //function UpdateTodoTVC(data) {
+        //    debugger;
+        //    abp.ui.setBusy();
 
-            $.ajax({
-                type: "POST",
-                url: abp.appPath + 'App/Objectives/UpdateTodoVC',
-                dataType: "html",
-                // contentType: "application/json; charset=utf-8",
-                data: { TaskId: data.TaskId, ModuleId: data.ModuleId },
-                success: function (data) {
-                    debugger;
-                    $(".smart-form").html("");
-                    $(".smart-form").html(data);
-                    abp.ui.clearBusy();
+        //    $.ajax({
+        //        type: "POST",
+        //        url: abp.appPath + 'App/Objectives/UpdateTodoVC',
+        //        dataType: "html",
+        //        // contentType: "application/json; charset=utf-8",
+        //        data: { TaskId: data.TaskId, ModuleId: data.ModuleId },
+        //        success: function (data) {
+        //            debugger;
+        //            $(".smart-form").html("");
+        //            $(".smart-form").html(data);
+        //            abp.ui.clearBusy();
 
-                },
-                error: function (data) {
-                    abp.ui.clearBusy();
+        //        },
+        //        error: function (data) {
+        //            abp.ui.clearBusy();
 
-                },
-            });
+        //        },
+        //    });
 
-        }
+        //}
 
     @*$('#comments').click(function (e) {
                         debugger;

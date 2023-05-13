@@ -135,7 +135,7 @@
                 </div>
             </div>
         </div>
-        <div class="widget-body smart-form mt-4">
+        <div class="widget-body smart-form@(itm.KeyResult.Id) mt-4">
             @await Component.InvokeAsync(typeof(AppTodoViewComponent), new { TaskId = @itm.KeyResult.Id, ModuleId = 3 })
 
 
@@ -247,7 +247,8 @@
                                                 name: "dueDate",
                                                 render: function (dueDate) {
                                                     if (dueDate) {
-                                                        return moment(dueDate).format('L');
+                                                  return moment.utc(dueDate).local().format('L');
+
                                                     }
                                                     return "";
                                                 }
@@ -259,19 +260,19 @@
                                                 name: "Status",
                                                 render: function (Status) {
                                                     if (Status == 1) {
-                                                        return "New";
+                                                        return '<span>🆕 New</span>';
                                                     }
                                                     if (Status == 2) {
-                                                        return "In Progress";
+                                                        return '<span>🏃‍ In Progress</span>';
                                                     }
                                                     if (Status == 3) {
-                                                        return "On Hold";
+                                                        return '<span>🚩 On Hold</span>';
                                                     }
                                                     if (Status == 4) {
-                                                        return "Completed";
+                                                        return '<span>✅  Completed</span>';
                                                     }
                                                     else {
-                                                        return "Over Due";
+                                                        return '<span>⦿  Overdue</span>';
                                                     }
 
 
@@ -286,16 +287,19 @@
                                                 name: "Priority",
                                                 render: function (Priority) {
                                                     if (Priority == 1) {
-                                                        return "Low";
+                                                        return '<span><i style="color: rgb(216, 216, 216)" class="fas fa-flag mr-1"></i> Low</span>';
                                                     }
                                                     if (Priority == 2) {
-                                                        return "Medium";
+                                                        return '<span> <i style="color: rgb(111, 221, 255)" class="fas fa-flag mr-1"></i> Medium</span>';
                                                     }
-                                                    if (Priority == 2) {
-                                                        return "High";
+                                                    if (Priority == 3) {
+                                                        return '<span> <i style="color: rgb(255, 204, 0)" class="fas fa-flag mr-1"></i>High</span>';
                                                     }
                                                     else {
-                                                        return "";
+                                                        return '<span> <i style="color: rgb(245, 0, 0)" class="fas fa-flag mr-1"></i>Urgent</span>';
+                                                    }
+                                                  if (Priority == 4) {                                                       
+                                                     return '';
                                                     }
 
                                                     //   return Status + " %";
@@ -306,7 +310,24 @@
                                             {
                                                 targets: 4,
                                                 data: "userName",
-                                                name: "assignedToFk.name"
+                                                name: "assignedToFk.name",
+                                                render: function (userName, type, row, meta) {
+						var $container = $("<span/>");
+						var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.todolist.creatorUserId;
+
+						if (profilePicture) {
+							var $link = $("<a/>").attr("href", profilePicture).attr("target", "_blank");
+							var $img = $("<img/>")
+								.addClass("profile-image-sm rounded-circle mr-2")
+								.attr("src", profilePicture);
+
+							$link.append($img);
+							$container.append($link);
+						}
+
+						$container.append(userName);
+						return $container[0].outerHTML;
+					}
                                             }
                                         ]
                                     });
@@ -322,7 +343,7 @@
                                                     }).done(function () {
                                                         getTodos@(itm.KeyResult.Id)();
                                                         abp.notify.success(app.localize('SuccessfullyDeleted'));
-                                                  abp.event.trigger('app.UpdateTodoTVC', { TaskId: @itm.KeyResult.Id, ModuleId: 3 });
+                                                  abp.event.trigger('app.UpdateTodoVC', { TaskId: @itm.KeyResult.Id, ModuleId: 3 });
 
                                                     });
                                                 }
@@ -351,7 +372,7 @@
                 Status: 1
             }).done(function () {
                 abp.notify.info(app.localize('SavedSuccessfully'));
-                abp.event.trigger('app.UpdateTodoTVC', { TaskId: Id, ModuleId: ModuleId });
+                abp.event.trigger('app.UpdateTodoVC', { TaskId: Id, ModuleId: ModuleId });
                  abp.event.trigger('app.updateDatatable' + Id);
                  $("#Title"+Id).val("");
 

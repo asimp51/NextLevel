@@ -191,8 +191,16 @@
 
         $(document).on("change", 'input[name="unobjective"]', function () {
             debugger;
+           if (this.checked) {
+
             rows_selected1.push($(this).attr('value'))
 
+            }
+            else
+            {
+                            rows_selected1.pop($(this).attr('value'))
+
+            }
             $("#UNlnkobj").val(rows_selected1);
             $.ajax({
                 url: abp.appPath + "App/objectives/UNLinkedObjective",

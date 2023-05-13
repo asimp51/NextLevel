@@ -128,6 +128,7 @@
             })
         }
         this.save = function () {
+
             if (!_$keyResultInformationForm.valid()) {
                 return;
             }
@@ -146,11 +147,17 @@
 			 _keyResultsService.createOrEdit(
 				keyResult
              ).done(function (data) {
-                 debugger;
                abp.notify.success(app.localize('SavedSuccessfully'));
                  _modalManager.close();
+                                  debugger;
+
                  if (Id == undefined) {
-                     abp.event.trigger('app.AddNewKeyResultModalSaved', { Id: data });
+                     abp.event.trigger('app.AddNewKeyResultModalSaved', { Id: data});
+                 }
+                 else
+                 {
+                     abp.event.trigger('app.AddNewKeyResultModalSaved', { Id: data});
+
                  }
            //      $.ajax({
              //        type: "POST",
