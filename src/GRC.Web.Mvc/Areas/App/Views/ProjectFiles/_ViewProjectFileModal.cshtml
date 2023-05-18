@@ -53,44 +53,62 @@
 
 </style>
 
-<div class="modal-header modal-header1 statusdiv">
-    <div class="ribbon ribbon-clip ribbon-left">
+<div class="modal-header modal-header1 ">
+    <div class="ribbon ribbon-clip ribbon-left statusdiv">
 
         @if (Model.ProjectFile.ResolutionStatus == 1)
-            {
-                <div class="ribbon-target">
+        {
+            <div class="ribbon-target">
 
-                    <span class="ribbon-inner bg-warning"></span>
-                    Pending
-                </div>
-            }
+                <span class="ribbon-inner bg-warning"></span>
+                Pending
+            </div>
+        }
+        else if (Model.ProjectFile.ResolutionStatus == 2 && Model.ProjectFile.CurrentFile == true)
+        {
+            <div class="ribbon-target">
+
+                <span class="ribbon-inner bg-success"></span>
+                Current
+            </div>
+        }
         else if (Model.ProjectFile.ResolutionStatus == 2)
-            {
-                <div class="ribbon-target">
+        {
+            <div class="ribbon-target">
 
-                    <span class="ribbon-inner bg-success"></span>
-                    Approved
-                </div>
-            }
+                <span class="ribbon-inner bg-success"></span>
+                Approved
+            </div>
+        }
+       
         else if (Model.ProjectFile.ResolutionStatus == 3)
-            {
-                <div class="ribbon-target">
+        {
+            <div class="ribbon-target">
 
-                    <span class="ribbon-inner bg-danger"></span>
-                    Rejected
-                </div>
-            }
-           
-             else if (Model.ProjectFile.ResolutionStatus == 4)
-            {
-                <div class="ribbon-target">
+                <span class="ribbon-inner bg-danger"></span>
+                Rejected
+            </div>
+        }
 
-                    <span class="ribbon-inner bg-secondary"></span>
-                    Cancelled
-                </div>
+        else if (Model.ProjectFile.ResolutionStatus == 4)
+        {
+            <div class="ribbon-target">
 
-            }
-        
+                <span class="ribbon-inner bg-secondary"></span>
+                Draft
+            </div>
+
+        }
+        else
+        {
+            <div class="ribbon-target">
+
+                <span class="ribbon-inner bg-dark"></span>
+                Obsolete
+            </div>
+
+        }
+
 
     </div>
     <h3 class="modal-title">
@@ -127,9 +145,10 @@
             <input type="hidden" name="documentCategoryId" value="@Model.ProjectFile.DocumentCategoryId" />
             <input type="hidden" name="approvalDate" value="@Model.ProjectFile.ApprovalDate" />
             <input type="hidden" name="version" value="@Model.ProjectFile.Version" />
-            <input type="hidden" name="currentFile" value="@Model.ProjectFile.CurrentFile" />
-            <input type="hidden" name="activeFile" value="@Model.ProjectFile.ActiveFile" />
-
+            <input type="hidden" name="currentFile" value="@(Model.ProjectFile.CurrentFile ? "true" : "false")" />
+            <input type="hidden" name="activeFile" value="@(Model.ProjectFile.ActiveFile  ? "true" : "false")" />
+   <input type="hidden" name="oldProjectId" value="@Model.ProjectFile.OldProjectId" />
+                <input type="hidden" name="hierarchy" value="@Model.ProjectFile.Hierarchy" />
 
             <input type="hidden" name="documentNo" value="@Model.ProjectFile.DocumentNo" />
             <input type="hidden" name="documentName" value="@Model.ProjectFile.DocumentName" />
@@ -159,7 +178,7 @@
             @if (Model.ProjectFile.CreatorUserId != AbpSession.UserId)
             {
                 <div class="row">
-                    <div class="col-lg-12 col-xl-8 order-lg-3 order-xl-2">
+                    <div class="col-lg-12 col-xl-9 order-lg-3 order-xl-2">
                         <div class="card mb-2">
                             <div class="card-body">
                                 <a href="javascript:void(0);" id="@Model.ProjectFile.Id" class="d-flex flex-row align-items-center download">
@@ -230,6 +249,7 @@
                                         <tr>
                                             <th>@L("FileName")</th>
                                             <th>@L("CreationTime")</th>
+                                             <th>@L("Status")</th>
                                             <th>@L("Restore")</th>
                                             <th>@L("Actions")</th>
 
@@ -246,15 +266,43 @@
                                                         {<span class='status-ball yellow' title='pending'></span>}
                                                         else if (itm.ResolutionStatus == 2)
                                                         {
-                                                            <span class='status-ball green' title='Approved'></span>}
+                                                            <span class='status-ball green' title='Current'></span>}
                                                         else if (itm.ResolutionStatus == 3)
                                                         {<span class='status-ball red' title='Rejected'></span>}
+                                                         else if (itm.ResolutionStatus == 5)
+                                                        {<span class='status-ball dark' title='Obsolete'></span>}
                                                         @itm.FileName
 
                                                     </td>
 
                                                     <td>
                                                         @itm.CreationTime.ToLocalTime().ToString("f")
+                                                    </td>
+                                                    <td>
+                                                          @if (itm.ResolutionStatus == 1)
+                                                        {
+                                                        <span class="label kt-badge kt-badge--warning kt-badge--inline">Pending</span>
+                                                        }
+                                                         else if (itm.ResolutionStatus == 2 && itm.CurrentFile==true)
+                                                        {
+                                                        <span class="label kt-badge kt-badge--success kt-badge--inline">Current</span>
+                                                        }
+                                                        else if (itm.ResolutionStatus == 2)
+                                                        {
+                                                        <span class="label kt-badge kt-badge--success kt-badge--inline">Approved</span>
+                                                        }
+                                                        else if (itm.ResolutionStatus == 3)
+                                                        {
+                                                        <span class="label kt-badge kt-badge--danger kt-badge--inline">Rejected</span>
+                                                        }
+                                                         else if (itm.ResolutionStatus == 4)
+                                                        {
+                                                        <span class="label kt-badge kt-badge--Secondary kt-badge--inline">Draft</span>
+                                                        }
+                                                         else if (itm.ResolutionStatus == 5)
+                                                        {
+                                                        <span class="label kt-badge kt-badge--dark kt-badge--inline">Obsolete</span>
+                                                        }
                                                     </td>
                                                     <!--end::Name=-->
                                                     <!--begin::Size-->
@@ -266,9 +314,12 @@
                                                     </td>
 
                                                     <td>
-                                                        <a href="#" id="@itm.Id" class="download mr-2"><i class="fas fa-download"></i></a>
-                                                        <a href="#" id="@itm.Id" class="delete"><i class="fas fa-trash-alt"></i></a>
-
+                                                 
+                                                        <a  asp-action="DownloadFile" asp-route-id="@itm.Id" target="_blank" class="mr-2"><i class="fas fa-download"></i></a>
+                                                        @if (itm.ParentId != null)
+                                                        {
+                                                            <a href="#" id="@itm.Id" class="delete"><i class="fas fa-trash-alt"></i></a>
+                                                        }
                                                     </td>
                                                     <!--end::Actions-->
                                                 </tr>
@@ -301,6 +352,8 @@
                                 'columns': [
                                     { data: 'filename' },
                                     { data: 'creationTime' },
+                                    { data: 'status' },
+
                                     { data: 'restore' },
                                     { data: 'action' },
                                 ],
@@ -316,7 +369,7 @@
                             $(table).dataTable(filesListOptions);
                         </script>
                     </div>
-                    <div class="col-lg-6 col-xl-4 order-lg-2 order-xl-3">
+                    <div class="col-lg-6 col-xl-3 order-lg-2 order-xl-3">
                         <div class="card mb-2">
                             <div class="card-body">
                                 <div class="row">
@@ -369,7 +422,7 @@
             else
             {
                 <div class="row">
-                    <div class="col-lg-12 col-xl-8 order-lg-3 order-xl-2">
+                    <div class="col-lg-12 col-xl-9 order-lg-3 order-xl-2">
                         <div class="card mb-2">
                             <div class="card-body">
                                 <a href="javascript:void(0);" id="@Model.ProjectFile.Id" class="d-flex flex-row align-items-center download">
@@ -445,6 +498,8 @@
                                         <tr>
                                             <th>@L("FileName")</th>
                                             <th>@L("CreationTime")</th>
+                                                                                         <th>@L("Status")</th>
+
                                             <th>@L("Restore")</th>
                                             <th>@L("Actions")</th>
 
@@ -471,6 +526,32 @@
                                                     <td>
                                                         @itm.CreationTime.ToLocalTime().ToString("f")
                                                     </td>
+                                                     <td>
+                                                          @if (itm.ResolutionStatus == 1)
+                                                        {
+                                                        <span class="label kt-badge kt-badge--warning kt-badge--inline">Pending</span>
+                                                        }
+                                                         else if (itm.ResolutionStatus == 2 && itm.CurrentFile==true)
+                                                        {
+                                                        <span class="label kt-badge kt-badge--success kt-badge--inline">Current</span>
+                                                        }
+                                                        else if (itm.ResolutionStatus == 2)
+                                                        {
+                                                        <span class="label kt-badge kt-badge--success kt-badge--inline">Approved</span>
+                                                        }
+                                                        else if (itm.ResolutionStatus == 3)
+                                                        {
+                                                        <span class="label kt-badge kt-badge--danger kt-badge--inline">Rejected</span>
+                                                        }
+                                                         else if (itm.ResolutionStatus == 4)
+                                                        {
+                                                        <span class="label kt-badge kt-badge--Secondary kt-badge--inline">Draft</span>
+                                                        }
+                                                         else if (itm.ResolutionStatus == 5)
+                                                        {
+                                                        <span class="label kt-badge kt-badge--dark kt-badge--inline">Obsolete</span>
+                                                        }
+                                                    </td>
                                                     <!--end::Name=-->
                                                     <!--begin::Size-->
                                                     @*<td>-</td>*@
@@ -481,9 +562,11 @@
                                                     </td>
 
                                                     <td>
-                                                        <a href="#" id="@itm.Id" class="download mr-2"><i class="fas fa-download"></i></a>
+                                                        <a  asp-action="DownloadFile" asp-route-id="@itm.Id" target="_blank" class="mr-2"><i class="fas fa-download"></i></a>
+                                                     @if (itm.ParentId != null)
+                                            {
                                                         <a href="#" id="@itm.Id" class="delete"><i class="fas fa-trash-alt"></i></a>
-
+                                            }
                                                     </td>
                                                     <!--end::Actions-->
                                                 </tr>
@@ -516,6 +599,8 @@
                                 'columns': [
                                     { data: 'filename' },
                                     { data: 'creationTime' },
+                                                                        { data: 'status' },
+
                                     { data: 'restore' },
                                     { data: 'action' },
                                 ],
@@ -531,7 +616,7 @@
                             $(table).dataTable(filesListOptions);
                         </script>
                     </div>
-                    <div class="col-lg-6 col-xl-4 order-lg-2 order-xl-3">
+                    <div class="col-lg-6 col-xl-3 order-lg-2 order-xl-3">
                         <div class="card mb-2">
                             <div class="card-body">
                                 <div class="row">
@@ -562,8 +647,8 @@
                         @*<button type="button" id="@Model.ProjectFile.Id" data-name="@Model.ProjectFile.FileName" class="btn btn-primary btn-sm btn-block waves-effect waves-themed lock">
                         @L("LockFile")
                     </button>*@
-                        @if(Model.ProjectFile.ProjectFileWorkflows.Count > 0 && Model.ProjectFile.ProjectFileWorkflows.Where(c=>c.Status == null).Count() ==0 && Model.ProjectFile.IsApproval==true)
-                    {
+@*                        @if(Model.ProjectFile.ParentId==null && (Model.ProjectFiles.Count==0 || (Model.ProjectFiles.All(c=>c.ResolutionStatus==3) && Model.ProjectFiles.All(c=>c.ProjectFileWorkflows.All(l=>l.Status!=null))) ) && Model.ProjectFile.ProjectFileWorkflows.Count > 0 && Model.ProjectFile.ProjectFileWorkflows.Where(c=>c.Status == null).Count() ==0 && Model.ProjectFile.IsApproval==true)
+*@                   @if((Model.ProjectFile.CurrentFile==true && Model.ProjectFile.ResolutionStatus!=2) || Model.ProjectFiles.All(c=>c.ResolutionStatus==3)  ) {
                         <button type="button" id="@(Model.ProjectFile.ParentId == null ? Model.ProjectFile.Id : Model.ProjectFile.ParentId)" class="btn btn-success btn-sm btn-block waves-effect waves-themed upload">
                             @L("UploadNewVersion")
                         </button>

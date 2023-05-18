@@ -3830,6 +3830,7 @@
     <text name="Status">Status</text>
     <text name="Period">Period</text>
     <text name="TasksTracker">Tasks Tracker</text>
+    <text name="TaskTracker">Task Tracker</text>
 
     <text name="DayCount">Day count</text>
     <text name="DataVisualization">Data Visualization</text>

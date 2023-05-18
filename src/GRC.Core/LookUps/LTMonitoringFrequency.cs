@@ -13,7 +13,8 @@ namespace GRC.LookUps
 			
 
 		public virtual string FrequencyName { get; set; }
-		
+
+        public virtual bool IsStatic { get; set; }
 
     }
 }

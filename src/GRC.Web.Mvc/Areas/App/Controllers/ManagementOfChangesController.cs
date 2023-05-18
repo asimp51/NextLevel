@@ -119,6 +119,8 @@ namespace GRC.Web.Areas.App.Controllers
         public async Task<ActionResult> AddFile(CreateOrEditManagementOfChangeDto obj, IFormCollection Form)
         {
             int Id = 0;
+            obj.IsApproved = 1;
+
             if (Request.Form.Files.Count > 0)
             {
 
@@ -147,6 +149,7 @@ namespace GRC.Web.Areas.App.Controllers
                 obj.ContentType = file.ContentType;
                 obj.FileName = file.FileName;
                 obj.FileSize = file.Length;
+
                 Id = await _managementOfChangesAppService.CreateOrEdit(obj);
 
             }
@@ -175,35 +178,37 @@ namespace GRC.Web.Areas.App.Controllers
                 Pf.Resolution = obj.Description;
                 Pf.ModuleId = (int?)GRC.Status.ModuleStatusNames.ChatModuleName.MOC;
                 Pf.IsApproval = true;
+                Pf.ResolutionStatus = 1;
                 Pf.Approvers = obj.Approvers;
                 await _projectFilesAppService.Create(Pf);
 
             }
             else
             {
-                var docInfo = _documentManagementRepository.FirstOrDefault(p => p.Id == obj.RecordId);
-                var oldPf = _projectFileRepository.FirstOrDefault(p => p.RecordId == obj.RecordId && p.ModuleId== (int?)GRC.Status.ModuleStatusNames.ChatModuleName.Document);
+                var docInfo = _projectFileRepository.FirstOrDefault(p => p.Id == obj.RecordId && p.ModuleId == (int?)GRC.Status.ModuleStatusNames.ChatModuleName.Document);
+              //  var oldPf = _projectFileRepository.FirstOrDefault(p => p.RecordId == obj.RecordId && p.ModuleId== (int?)GRC.Status.ModuleStatusNames.ChatModuleName.Document);
                 CreateProjectFileDto Pf = new CreateProjectFileDto();
-                Pf.RecordId = (int?)Id;
                 Pf.Resolution = obj.Description;
                 Pf.FlowType = obj.FlowType;
                 Pf.Resolution = obj.Description;
                 Pf.ModuleId = (int?)GRC.Status.ModuleStatusNames.ChatModuleName.MOC;
                 Pf.IsApproval = true;
                 Pf.Approvers = obj.Approvers;
-                Pf.FileExtension = oldPf.FileExtension;
-                Pf.Bytes = oldPf.Bytes;
-                Pf.ContentType = oldPf.ContentType;
-                Pf.FileName = oldPf.FileName;
-                Pf.DocumentName = oldPf.DocumentName;
-                Pf.FileSize = oldPf.FileSize;
+                Pf.FileExtension = docInfo.FileExtension;
+                Pf.Bytes = docInfo.Bytes;
+                Pf.ContentType = docInfo.ContentType;
+                Pf.FileName = docInfo.FileName;
+                Pf.DocumentName = docInfo.DocumentName;
+                Pf.DocumentNo = docInfo.DocumentNo;
+                Pf.FileSize = docInfo.FileSize;
                 Pf.RecordId = Id;
+                Pf.ResolutionStatus = 1;
                 Pf.DocumentTemplateType = docInfo.DocumentTemplateType;
                 Pf.OrganizationUnitId = docInfo.OrganizationUnitId;
                 Pf.DocumentCategoryId = docInfo.DocumentCategoryId;
                 Pf.DocumentTypeId = docInfo.DocumentTypeId;
-                Pf.ProjectId = oldPf.ProjectId;
-                Pf.ActiveFile = true;
+                Pf.ProjectId = docInfo.OldProjectId;
+                Pf.OldProjectId = docInfo.OldProjectId;
                 Pf.RetentionType = 1;
                 Pf.DocumentNo = docInfo.DocumentCode;
                 await _projectFilesAppService.Create(Pf);

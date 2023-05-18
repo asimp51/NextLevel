@@ -46,7 +46,13 @@
                 .done(function (result) {
                     //store raw server response for custom rendering.
                     settings.rawServerResponse = result;
+                    //if (inputFilter.sorting == "fileName asc") {
+                    //    alert(result.totalCount)
+                    //}
+                    //else if (inputFilter.sorting == "mocCode asc") {
+                    //    alert(result.totalCount)
 
+                    //}
                     //html encoding can be disabled by adding "disableResponseHtmlEncoding: true" to "listAction" field
                     var dataItems;
                     if (listAction.disableResponseHtmlEncoding) {

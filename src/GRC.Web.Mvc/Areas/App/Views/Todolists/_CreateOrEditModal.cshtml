@@ -12,14 +12,100 @@
 @{
     ViewBag.CurrentPageName = AppPageNames.Common.Todolists;
 }
+<style>
+    .modal-content2 .modal-body {
+        padding-bottom: 0;
+    }
+
+    .modal-content2 {
+        border-radius: 20px;
+        box-shadow: 0px 0px 20px 0px rgba(0, 0, 0, 0.24);
+    }
+
+    .modal-backdrop {
+        background-color: #fff !important;
+    }
+
+        .modal-backdrop.show {
+            opacity: .85 !important;
+        }
+
+    .modal-header1 {
+        background-color: #fff;
+        border-top-left-radius: 20px;
+        border-top-right-radius: 20px;
+        text-align: center;
+        align-items: center;
+        padding: 0.2rem 1.25rem;
+    }
+
+        .modal-header1 .modal-title {
+            margin-top: 25px;
+            color: #000;
+            width: 100%;
+            text-align: center;
+            font-size: 25px;
+        }
+
+
+
+
+
+    .modal-body-wrp {
+        max-height: 446px;
+        overflow-y: auto;
+    }
+
+</style>
+
 @*@section Scripts
     {
         <script abp-src="/view-resources/Areas/App/Views/Todolists/CreateOrEdit.js" asp-append-version="true"></script>
     }*@
 
-@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditTask")) : L("CreateTask")))
+<div class="modal-header modal-header1">
+    <div class="ribbon ribbon-clip ribbon-left">
+        @if (Model.IsEditMode && Model.Todolist.DueDate.HasValue)
+        {
+            if (Model.Todolist.DueDate.Value.Subtract(DateTime.UtcNow).Days == 0)
+            {
+                <div class="ribbon-target">
 
-<div class="modal-body">
+                    <span class="ribbon-inner bg-warning"></span>
+                    Due Today
+                </div>
+            }
+            else if (Model.Todolist.DueDate.Value.Subtract(DateTime.UtcNow).Days > 0)
+            {
+                <div class="ribbon-target">
+
+                    <span class="ribbon-inner bg-success"></span>
+                    @Model.Todolist.DueDate.Value.Subtract(DateTime.UtcNow).Days days left
+                </div>
+            }
+            else if (Model.Todolist.DueDate.Value.Subtract(DateTime.UtcNow).Days < 0)
+            {
+                <div class="ribbon-target">
+
+                    <span class="ribbon-inner bg-danger"></span>
+                    @DateTime.UtcNow.Subtract(Model.Todolist.DueDate.Value).Days days Overdue
+
+                </div>
+            }
+           
+        }
+
+    </div>
+    <h3 class="modal-title">
+
+        <span><b>@Html.Raw(L("TaskTracker"))</b></span>
+    </h3>
+
+    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">x</button>
+
+</div>
+
+<div class="modal-body mt-6">
     @if (@Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document)
     {
         <div class="row">
@@ -129,14 +215,14 @@
             <div class="row">
                 <div class="col-lg-12">
                     <ul class="nav nav-pills" role="tablist">
-                     @*   <li class="nav-item">
-                            <a class="nav-link active" data-toggle="tab" id="KR" href="#js_pill_border_icon-4"><i class="fal fa-th-list mr-1"></i>@L("MyTasks")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="taskscounts"></span></a>
-                        </li>*@
+                        <li class="nav-item">
+                            <a class="nav-link active" data-toggle="tab" id="KR" href="#js_pill_border_icon-4"><i class="fal fa-th-list mr-1"></i>@L("MyTodoList")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="taskscounts"></span></a>
+                        </li>
                         <li class="nav-item">
                             <a class="nav-link" id="comments" data-toggle="tab" href="#js_pill_border_icon-5"><i class="fal fa fa-indent mr-1"></i>@L("Comments")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="commnetscounts"></span></a>
                         </li>
-                        <li class="nav-item"><a class="nav-link" id="history" data-toggle="tab" href="#js_pill_border_icon-6"><i class="fal fa fa-sitemap mr-1"></i>@L("History")</a></li>
-                    </ul>
+@*                        <li class="nav-item"><a class="nav-link" id="history" data-toggle="tab" href="#js_pill_border_icon-6"><i class="fal fa fa-sitemap mr-1"></i>@L("History")</a></li>
+*@                    </ul>
                     <div class="tab-content py-3">
                         <div class="tab-pane fade active show" id="js_pill_border_icon-4" role="tabpanel">
                             <div class="form-group">
@@ -144,7 +230,7 @@
                                 <div class="input-group">
                                     <input type="text" class="form-control" aria-label="Text input with segmented dropdown button" id="Title">
                                     <div class="input-group-append">
-                                        <button id="@Model.Todolist.Id" type="button" class="btn btn-default waves-effect waves-themed addKR">@L("AddSubTask")</button>
+                                        <button id="@Model.Todolist.Id" type="button" class="btn btn-secondary waves-effect waves-themed addKR">@L("AddSubTask")</button>
 
 
                                     </div>

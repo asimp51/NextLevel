@@ -126,10 +126,10 @@ namespace GRC.WorkManagement
 			return output;
          }
 
-		public int GetMyPendingApproval()
+		public object GetMyPendingApproval()
 		{
 
-			return _projectFileWorkflowRepository.GetAll().Where(c=>c.UserId==AbpSession.UserId && c.Status==null && c.ActivateFlow==true).Count();
+			return _projectFileWorkflowRepository.GetAll().Where(c=>c.UserId==AbpSession.UserId && c.Status==null && c.ActivateFlow==true).ToList();
 
 
 		}
@@ -184,22 +184,25 @@ namespace GRC.WorkManagement
 			
 			var projectFile = _lookup_projectFileRepository.GetAll()
 				.Include(c => c.ProjectFileWorkflows).ThenInclude(c => c.UserFk).Where(c => c.Id == input.ProjectFileId).FirstOrDefault();
-			if ((projectFile.FlowType == 2 && input.Status == 2) || (projectFile.FlowType == 1 && input.Status == 2) || (projectFile.FlowType == 1 && projectFile.ProjectFileWorkflows.All(c => c.Status != null) && projectFile.ProjectFileWorkflows.Any(c => c.Status == 2)))
-			{
-				projectFile.ResolutionStatus = 3;
-				await _lookup_projectFileRepository.UpdateAsync(projectFile);
+            if ((projectFile.FlowType == 2 && input.Status == 2) || (projectFile.FlowType == 1 && input.Status == 2) || (projectFile.FlowType == 1 && projectFile.ProjectFileWorkflows.All(c => c.Status != null) && projectFile.ProjectFileWorkflows.Any(c => c.Status == 2)))
+            {
+                projectFile.ResolutionStatus = 3;
+                projectFile.ApprovalDate = DateTime.UtcNow;
+
+                await _lookup_projectFileRepository.UpdateAsync(projectFile);
                 if (projectFile.ProjectId == null || projectFile.ModuleId == (int?)GRC.Status.ModuleStatusNames.ChatModuleName.MOC)
                 {
                     var moc = await _managementOfChangeRepository.FirstOrDefaultAsync((int)projectFile.RecordId);
-					moc.IsApproved = 3;
+                    moc.IsApproved = 3;
                     await _managementOfChangeRepository.UpdateAsync(moc);
 
                 }
                 var projectFileWorkflow = await _projectFileWorkflowRepository.FirstOrDefaultAsync((int)input.Id);
-				ObjectMapper.Map(input, projectFileWorkflow);
+                ObjectMapper.Map(input, projectFileWorkflow);
                 await CurrentUnitOfWork.SaveChangesAsync();
-
-                var userdata = projectFile.ProjectFileWorkflows.Where(c => c.Status == null).FirstOrDefault();
+                if (projectFile.FlowType == 2)
+                { 
+                    var userdata = projectFile.ProjectFileWorkflows.Where(c => c.Status == null).FirstOrDefault();
                 if (userdata != null)
                 {
                     userdata.ActivateFlow = true;
@@ -239,6 +242,7 @@ new ApprovalDetails { Message = projectFile.FileName + " need your approval", Us
 new ApprovalDetails { Message = projectFile.FileName + " need your approval", UserId = userdata.UserId.Value });
                     }
                 }
+            }
                 //            var projectFileWorkflows =  _projectFileWorkflowRepository.GetAll().Where(c=>c.ProjectFileId==input.Id).ToList();
                 //if(projectFileWorkflows.Count>0)
                 //{
@@ -298,9 +302,22 @@ new ApprovalDetails { Message = projectFile.FileName + " need your approval", Us
                 }
                 if (projectFile.FlowType == 2 && projectFile.ProjectFileWorkflows.All(c => c.Status != null) && projectFile.ProjectFileWorkflows.All(c => c.Status == 1))
                 {
+                    var pfc = _lookup_projectFileRepository.GetAll().Where(c => c.CurrentFile == true).FirstOrDefault();
+                    if (pfc != null)
+                    {
+                        pfc.CurrentFile = false;
+                        if (pfc.ResolutionStatus == 2)
+                            pfc.ResolutionStatus = 5;
+                        pfc.ActiveFile = false;
+                        await _lookup_projectFileRepository.UpdateAsync(pfc);
+                        await CurrentUnitOfWork.SaveChangesAsync();
+                    }
                     projectFile.ResolutionStatus = 2;
                     projectFile.IsApproved = true;
-				//	projectFile.Version = "1";
+					projectFile.CurrentFile = true;
+                    projectFile.ActiveFile = true;
+                    projectFile.ApprovalDate = DateTime.UtcNow;
+
                     if (projectFile.MoveAfterId != null)
                     {
                         projectFile.ProjectId = projectFile.MoveAfterId;
@@ -331,11 +348,23 @@ new ApprovalDetails { Message = projectFile.FileName + " need your approval", Us
 				var projectFileWorkflow = await _projectFileWorkflowRepository.FirstOrDefaultAsync((int)input.Id);
 				ObjectMapper.Map(input, projectFileWorkflow);
 				await CurrentUnitOfWork.SaveChangesAsync();
-				if (projectFile.FlowType == 1 && projectFile.ProjectFileWorkflows.All(c => c.Status != null) && projectFile.ProjectFileWorkflows.All(c => c.Status == 1))
+				if (projectFile.FlowType == 1 && projectFile.ProjectFileWorkflows.Any(c => c.Status != null) && projectFile.ProjectFileWorkflows.All(c => c.Status == 1))
 				{
-					projectFile.ResolutionStatus = 2;
+                    var pfc = _lookup_projectFileRepository.GetAll().Where(c => c.CurrentFile == true).FirstOrDefault();
+                    if (pfc != null)
+                    {
+                        pfc.CurrentFile = false;
+                        if (pfc.ResolutionStatus == 2)
+                            pfc.ResolutionStatus = 5;
+                        pfc.ActiveFile = false;
+                        await _lookup_projectFileRepository.UpdateAsync(pfc);
+                        await CurrentUnitOfWork.SaveChangesAsync();
+                    }
+                    projectFile.ResolutionStatus = 2;
 					projectFile.IsApproved = true;
-                 //   projectFile.Version = "1";
+                    projectFile.CurrentFile = true;
+                    projectFile.ActiveFile = true;
+                    projectFile.ApprovalDate = DateTime.UtcNow;
                     if (projectFile.MoveAfterId!=null)
                     {
 						projectFile.ProjectId = projectFile.MoveAfterId;
@@ -372,13 +401,16 @@ new ApprovalDetails { Message = projectFile.FileName + " need your approval", Us
          public async Task<bool> Delete(EntityDto input)
          {
             var projectFileWorkflow = await _projectFileWorkflowRepository.FirstOrDefaultAsync((int)input.Id);
-            var projectFile = await _lookup_projectFileRepository.FirstOrDefaultAsync(c => c.Id == projectFileWorkflow.ProjectFileId);
 
             if (projectFileWorkflow.Status == null)
             {
                 var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
                 var user = await UserManager.GetUserByIdAsync((long)projectFileWorkflow.UserId);
-      
+                await _projectFileWorkflowRepository.DeleteAsync(input.Id);
+                await CurrentUnitOfWork.SaveChangesAsync();
+
+                var projectFile = await _lookup_projectFileRepository.FirstOrDefaultAsync(c => c.Id == projectFileWorkflow.ProjectFileId);
+
                 await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), projectFile.FileName + "is removed from your approvals", NotificationSeverity.Info);
 
                 MailMessage mail = new MailMessage
@@ -390,15 +422,57 @@ new ApprovalDetails { Message = projectFile.FileName + " need your approval", Us
                     From = new MailAddress(usermain.EmailAddress)
                 };
                 await _emailSender.SendAsync(mail);
-                var receiver = new UserIdentifier((int?)AbpSession.TenantId,(long)projectFileWorkflow.UserId);
+                var receiver = new UserIdentifier((int?)AbpSession.TenantId, (long)projectFileWorkflow.UserId);
 
                 var clients = _onlineClientManager.GetAllByUserId(receiver);
-                await _projectFileWorkflowRepository.DeleteAsync(input.Id);
 
                 if (clients.Any())
                 {
                     await _chatCommunicator.UpdateApproverCount(clients, new ApprovalDetails { Message = projectFile.FileName + " is removed from your approvals", UserId = (long)projectFileWorkflow.UserId });
                 }
+               if(projectFile.FlowType==2)
+                { 
+                var userdata = projectFile.ProjectFileWorkflows.Where(c => c.Status == null).FirstOrDefault();
+                if (userdata != null)
+                {
+                    userdata.ActivateFlow = true;
+                    var user1 = await UserManager.GetUserByIdAsync((long)userdata.UserId);
+                    var usermain1 = await UserManager.GetUserByIdAsync((long)userdata.CreatorUserId);
+                    //var projectFileWorkflow = await _projectFileWorkflowRepository.FirstOrDefaultAsync((int)input.Id);
+                    //	ObjectMapper.Map(input, projectFileWorkflow);
+                    //	await CurrentUnitOfWork.SaveChangesAsync();
+                    await _projectFileWorkflowRepository.UpdateAsync(userdata);
+                    //   if (projectFile.IsApproved != true)
+                    //       await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), projectFile.FileName + " need your approval", NotificationSeverity.Info);
+
+                    MailMessage mail1 = new MailMessage
+                    {
+                        Subject = "File that need my approval",
+                        Body = "hello",//mailMessage.ToString(),
+                        IsBodyHtml = true,
+                        To = { user.EmailAddress },
+                        From = new MailAddress(usermain1.EmailAddress)
+                    };
+                    await _emailSender.SendAsync(mail);
+                    var receiver1 = new UserIdentifier((int?)AbpSession.TenantId, userdata.UserId.Value);
+                    var sender1 = new UserIdentifier(AbpSession.TenantId, AbpSession.UserId.Value);
+
+                    var clients1 = _onlineClientManager.GetAllByUserId(receiver1);
+                    if (clients1.Any())
+                    {
+                        await _chatCommunicator.UpdateApproverCount(clients1, new ApprovalDetails { Message = projectFile.FileName + " need your approval", UserId = userdata.UserId.Value });
+                    }
+                    else
+                    {
+                        await _chatCommunicator.UpdateApproverCount(
+               _onlineClientManager.GetAllByUserId(sender1),
+new ApprovalDetails { Message = projectFile.FileName + " need your approval", UserId = userdata.UserId.Value });
+                        await _chatCommunicator.UpdateApproverCount(
+              _onlineClientManager.GetAllByUserId(receiver1),
+new ApprovalDetails { Message = projectFile.FileName + " need your approval", UserId = userdata.UserId.Value });
+                    }
+                }
+            }
                 return true;
             }
             else

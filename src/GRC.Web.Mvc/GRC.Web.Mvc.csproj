@@ -709,6 +709,7 @@
     <None Include="Areas\App\Views\DocumentManagements\_DraftDoc.cshtml" />
     <None Include="Areas\App\Views\DocumentManagements\_GetSuggestions.cshtml" />
     <None Include="Areas\App\Views\DocumentManagements\_SendTask.cshtml" />
+    <None Include="Areas\App\Views\DocumentManagements\_UploadFile.cshtml" />
     <None Include="Areas\App\Views\DocumentManagements\_WorkManagement.cshtml" />
     <None Include="Areas\App\Views\DocumentProcesses\CreateOrEdit.cshtml" />
     <None Include="Areas\App\Views\DocumentProcesses\Index.cshtml" />
@@ -1660,6 +1661,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Update="Areas\App\Views\DocumentManagements\_UploadFile.cshtml">
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
     <None Update="Areas\App\Views\ManagementOfChanges\Setup.cshtml">
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
     </None>

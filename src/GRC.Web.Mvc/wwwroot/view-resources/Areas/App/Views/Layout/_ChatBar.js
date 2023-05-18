@@ -127,7 +127,6 @@ var chat = {
     },
 
     initConversationScrollbar: function () {
-        debugger;
         var height = $('#kt_quick_sidebar').outerHeight(true) - $(".kt-messenger-conversation .kt-portlet__head").outerHeight(true) - $('.kt-messenger-conversation .kt-portlet__foot').outerHeight(true) - 75;
 
         $('.kt-messenger-conversation .kt-portlet__body').height(height + 'px');
@@ -258,7 +257,6 @@ var chat = {
 
     //Messages
     sendMessage: function () {
-        debugger
         if (!$('form[name=\'chatMessageForm\']').valid()) {
             return;
         }
@@ -279,7 +277,6 @@ var chat = {
     },
 
     sendAllMessage: function () {
-        debugger
        
         $('#submitreply').attr('disabled', 'disabled');
       
@@ -341,7 +338,6 @@ var chat = {
 
     getAllFormattedMessages: function (applicationComments) {
         $.each(applicationComments, function (index, message) {
-debugger;
             message.creationTime = chat.getFixedMessageTime(message.applicationComments.creationTime);
            // message.cssClass = message.side === app.chat.side.sender ? 'kt-chat__message--right kt-bg-light-brand' : 'kt-bg-light-success';
           //  message.isIn = message.side !== app.chat.side.sender;
@@ -705,7 +701,7 @@ debugger;
                 debugger
                 if($("#MyApprovalMenu").next().length==1)
                 $("span[id=MyApprovalMenu]").next().html('');
-                $("span[id=MyApprovalMenu]").after('<span id="AppCount" class="dl-ref bg-primary-500 hidden-nav-function-minify hidden-nav-function-top">'+result+'</span>');
+                $("span[id=MyApprovalMenu]").after('<span id="AppCount" class="dl-ref bg-primary-500 hidden-nav-function-minify hidden-nav-function-top">' + result.length +'</span>');
 
             });
             }
@@ -933,7 +929,7 @@ debugger;
             _projectFileWorkflowsService.getMyPendingApproval().done(function (result) {
                 if ($("#MyApprovalMenu").next().length == 1)
                     $("span[id=MyApprovalMenu]").next().html('');
-                $("span[id=MyApprovalMenu]").after('<span id="AppCount" class="dl-ref bg-primary-500 hidden-nav-function-minify hidden-nav-function-top">' + result + '</span>');
+                $("span[id=MyApprovalMenu]").after('<span id="AppCount" class="dl-ref bg-primary-500 hidden-nav-function-minify hidden-nav-function-top">' + result.length + '</span>');
             });
         },
 

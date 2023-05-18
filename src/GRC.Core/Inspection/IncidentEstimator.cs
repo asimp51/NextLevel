@@ -13,7 +13,8 @@ namespace GRC.Inspection
 			
 
 		public virtual string Description { get; set; }
-		
+
+        public virtual bool IsStatic { get; set; }
 
     }
 }

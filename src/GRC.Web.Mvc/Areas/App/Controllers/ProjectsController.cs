@@ -313,7 +313,7 @@ namespace GRC.Web.Areas.App.Controllers
         }
 		public async Task<PartialViewResult> SpaceTableView(int? id,int? action)
 		{
-			var getProjectForViewDto = await _projectsAppService.GetProjectChilds((int)id, (int)action);
+			var getProjectForViewDto = await _projectsAppService.GetProjectChilds((int)id, (int)action,0);
 			ViewBag.action = action;
         //  var br= await _projectsAppService.GetBreadcrumb(id);
             //var model = new ProjectViewModel()
@@ -354,7 +354,7 @@ namespace GRC.Web.Areas.App.Controllers
                 ViewBag.Enddate = projectParent.Project.Enddate.Value.ToString("MM/dd/yyyy");
 
             }
-            var getProjectForViewDto = await _projectsAppService.GetProjectChilds(projectParent.Project.Id, 1);
+            var getProjectForViewDto = await _projectsAppService.GetProjectChilds(projectParent.Project.Id, 1, 0);
             foreach (var itm in getProjectForViewDto)
             {
                var Resources = new List<GanttResources>();
@@ -405,14 +405,14 @@ namespace GRC.Web.Areas.App.Controllers
        
         public async Task<PartialViewResult> TransferFile(int id,int Type)
         {
-            var getProjectForViewDto = await _projectsAppService.GetProjectChilds(id, Type);
+            var getProjectForViewDto = await _projectsAppService.GetProjectChilds(id, Type, 0);
             ViewBag.Type = Type;
             return PartialView("_TransferFile", getProjectForViewDto.Where(c => c.Project.Type != 4).ToList());
         }
 
-        public async Task<PartialViewResult> TransferFileSub(int id, int Type)
+        public async Task<PartialViewResult> TransferFileSub(int id, int Type,int? direction)
         {
-            var getProjectForViewDto = await _projectsAppService.GetProjectChilds(id, Type);
+            var getProjectForViewDto = await _projectsAppService.GetProjectChilds(id, Type,direction);
             ViewBag.Type = Type;
             return PartialView("_TransferFileSub", getProjectForViewDto.Where(c => c.Project.Type != 4).ToList());
         }
@@ -470,8 +470,10 @@ namespace GRC.Web.Areas.App.Controllers
                     Pf.FileSize = file.Length;
                     Pf.RecordId = Convert.ToInt32(form["id"]);
                     Pf.ProjectId = Convert.ToInt32(form["id"]);
+                    Pf.OldProjectId = Convert.ToInt32(form["id"]);
                     Pf.ActiveFile = true;
-                    Pf.RetentionType = 1;
+                    Pf.ResolutionStatus = 4;
+                   Pf.RetentionType = 1;
                     Pf.ModuleId = (int?)GRC.Status.ModuleStatusNames.ChatModuleName.Project;
                     if (AbpSession.TenantId != null)
                     {
@@ -567,7 +569,6 @@ namespace GRC.Web.Areas.App.Controllers
             if(filedata.ParentId==null)
             {
                 filedata.ActiveFile = false;
-                filedata.CurrentFile = false;
                 await _projectFileRepository.UpdateAsync(filedata);
             }
             var allRelatedFiles =  _projectFileRepository.GetAll().Where(c => c.DocumentName == filedata.DocumentName && c.ParentId== filedata.Id).ToList();
@@ -575,7 +576,6 @@ namespace GRC.Web.Areas.App.Controllers
             {
                 var data = await _projectFileRepository.GetAsync(itm.Id);
                 data.ActiveFile = false;
-                data.CurrentFile = false;
                await _projectFileRepository.UpdateAsync(data);
             }
             if (Request.Form.Files.Count > 0)
@@ -613,8 +613,10 @@ namespace GRC.Web.Areas.App.Controllers
 
                 Pf.ProjectId = filedata.ProjectId;
                     Pf.ParentId= filedata.Id;
-                    Pf.ActiveFile = true;
-                    Pf.CurrentFile = true;
+                Pf.ProjectId = filedata.OldProjectId;
+                Pf.ResolutionStatus = 4;
+
+                Pf.ActiveFile = true;
                     Pf.RetentionType = 1;
                     Pf.ModuleId = (int?)GRC.Status.ModuleStatusNames.ChatModuleName.Project;
                     if (AbpSession.TenantId != null)
@@ -633,7 +635,7 @@ namespace GRC.Web.Areas.App.Controllers
         {
             var ProjectUserList = await _projectsAppService.GetProjectUsers(id); //await _projectsAppService.UserListWithDepartment();
 
-            var getProjectForViewDto = await _projectsAppService.GetProjectChilds(id, 1);
+            var getProjectForViewDto = await _projectsAppService.GetProjectChilds(id, 1,0);
             if (getProjectForViewDto.Count == 0)
             {
                

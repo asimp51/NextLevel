@@ -22,7 +22,8 @@ namespace GRC.Inspection
 		public virtual bool Favorite { get; set; }
 		
 		public virtual bool LinkedImage { get; set; }
-		
+        public virtual bool IsStatic { get; set; }
+
 
     }
 }

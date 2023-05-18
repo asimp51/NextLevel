@@ -384,7 +384,7 @@ namespace GRC.Web.Areas.App.Controllers
 
         public async Task<PartialViewResult> TransferFile(int id, int Type)
         {
-            var getProjectForViewDto = await _projectsAppService.GetProjectChilds(id, Type);
+            var getProjectForViewDto = await _projectsAppService.GetProjectChilds(id, Type,0);
             ViewBag.Type = Type;
             return PartialView("_TransferFile", getProjectForViewDto.Where(c => c.Project.Type != 4).ToList());
         }
@@ -399,7 +399,6 @@ namespace GRC.Web.Areas.App.Controllers
             if (filedata.ParentId == null)
             {
                 filedata.ActiveFile = false;
-                filedata.CurrentFile = false;
                 await _projectFileRepository.UpdateAsync(filedata);
             }
             var allRelatedFiles = _projectFileRepository.GetAll().Where(c => c.DocumentName == filedata.DocumentName && c.ParentId == filedata.Id).ToList();
@@ -407,7 +406,6 @@ namespace GRC.Web.Areas.App.Controllers
             {
                 var data = await _projectFileRepository.GetAsync(itm.Id);
                 data.ActiveFile = false;
-                data.CurrentFile = false;
                 await _projectFileRepository.UpdateAsync(data);
             }
             if (Request.Form.Files.Count > 0)
@@ -442,11 +440,17 @@ namespace GRC.Web.Areas.App.Controllers
                 Pf.DocumentName = filedata.DocumentName;
                 Pf.FileSize = file.Length;
                 Pf.RecordId = filedata.RecordId;
-
+                Pf.DocumentNo = filedata.DocumentNo;
                 Pf.ProjectId = filedata.ProjectId;
+                Pf.OldProjectId = filedata.OldProjectId;
+                Pf.Hierarchy = filedata.Hierarchy;
+                Pf.DocumentTemplateType = filedata.DocumentTemplateType;
+                Pf.OrganizationUnitId = filedata.OrganizationUnitId;
+                Pf.DocumentCategoryId = filedata.DocumentCategoryId;
+                Pf.DocumentTypeId = filedata.DocumentTypeId;
                 Pf.ParentId = filedata.Id;
+                Pf.ResolutionStatus = 4;
                 Pf.ActiveFile = true;
-                Pf.CurrentFile = true;
                 Pf.RetentionType = 1;
                 Pf.ModuleId = (int?)GRC.Status.ModuleStatusNames.ChatModuleName.Document;
                 if (AbpSession.TenantId != null)
@@ -465,7 +469,7 @@ namespace GRC.Web.Areas.App.Controllers
         {
             var ProjectUserList = await _projectsAppService.GetProjectUsers(id); //await _projectsAppService.UserListWithDepartment();
 
-            var getProjectForViewDto = await _projectsAppService.GetProjectChilds(id, 1);
+            var getProjectForViewDto = await _projectsAppService.GetProjectChilds(id, 1,0);
             // var data = getProjectForViewDto.Where(c => c.Project.Type == 3 || c.ProjectFiles.Count!=0).ToList();
 
 
@@ -481,7 +485,7 @@ namespace GRC.Web.Areas.App.Controllers
             var Pid = (from pf in _projectRepository.GetAll()
                        where pf.Name.Equals(obj.DepartmentName)
                        select pf.Id).FirstOrDefault();
-            var subfolders = await _projectsAppService.GetProjectChilds((int)Pid, 1);
+            var subfolders = await _projectsAppService.GetProjectChilds((int)Pid, 2,0);
             ProjectFile Pf = new ProjectFile();
 
             if (obj.DocumentTemplateType == 2)
@@ -516,12 +520,16 @@ namespace GRC.Web.Areas.App.Controllers
                 Pf.FileSize = file.Length;
                 Pf.RecordId = (int)Id;//subfolders.FirstOrDefault().Project.Id;
                 Pf.ProjectId = subfolders.FirstOrDefault().Project.Id;
+                Pf.OldProjectId = subfolders.FirstOrDefault().Project.Id;
+                Pf.Hierarchy = subfolders.FirstOrDefault().Project.Hierarchy;
                 Pf.ActiveFile = true;
+                Pf.CurrentFile = true;
                 Pf.DocumentTemplateType = obj.DocumentTemplateType;
                 Pf.OrganizationUnitId = obj.OrganizationUnitId;
                 Pf.DocumentCategoryId = obj.DocumentCategoryId;
                 Pf.DocumentTypeId = obj.DocumentTypeId;
                 Pf.RetentionType = 1;
+                Pf.ResolutionStatus = 4;
                 Pf.DocumentNo = obj.DocumentNo;
                // Pf.Version = "1";
                 Pf.ModuleId = (int?)GRC.Status.ModuleStatusNames.ChatModuleName.Document;
@@ -571,8 +579,12 @@ namespace GRC.Web.Areas.App.Controllers
                     Pf.DocumentCategoryId = obj.DocumentCategoryId;
                     Pf.DocumentTypeId = obj.DocumentTypeId;
                     Pf.ProjectId = subfolders.FirstOrDefault().Project.Id;
+                    Pf.OldProjectId = subfolders.FirstOrDefault().Project.Id;
+                    Pf.Hierarchy = subfolders.FirstOrDefault().Project.Hierarchy;
                     Pf.ActiveFile = true;
+                    Pf.CurrentFile = true;
                     Pf.RetentionType = 1;
+                    Pf.ResolutionStatus = 4;
                     Pf.DocumentNo = obj.DocumentNo;
                     //  Pf.Version = "1";
                     Pf.ModuleId = (int?)GRC.Status.ModuleStatusNames.ChatModuleName.Document;

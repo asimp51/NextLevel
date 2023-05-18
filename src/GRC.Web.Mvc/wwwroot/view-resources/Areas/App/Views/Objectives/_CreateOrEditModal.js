@@ -350,7 +350,6 @@
                 _modalManager.close();
                 abp.notify.info(app.localize('SavedSuccessfully'));
                 abp.event.trigger('app.createOrEditObjectiveModalSaved');
-
             }).always(function () {
                 _modalManager.close();
             });

@@ -283,10 +283,8 @@ namespace GRC.ObjectiveManagement
         protected virtual async Task Update(CreateOrEditObjectiveDto input)
          {
             var objective = await _objectiveRepository.FirstOrDefaultAsync((int)input.Id);
-			
-				objective.Progress = input.Progress;
-				await _objectiveRepository.InsertOrUpdateAsync(objective);
-			
+
+            ObjectMapper.Map(input, objective);
             if (input.LinkedObjective != null)
             {
 				await _linkedObjectiveRepository.DeleteAsync(c => c.ObjectiveId == input.Id && c.LinkedObjectiveType==2);

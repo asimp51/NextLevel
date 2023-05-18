@@ -9,6 +9,7 @@ using Abp.Domain.Entities.Auditing;
 using Abp.Domain.Entities;
 using GRC.MOC.Dtos;
 using System.Collections.Generic;
+using GRC.WorkManagement;
 
 namespace GRC.MOC
 {
@@ -87,7 +88,10 @@ namespace GRC.MOC
 
         public virtual string FileName { get; set; }
         public virtual long FileSize { get; set; }
+        public virtual int? ProjectFileId { get; set; }
 
+        [ForeignKey("ProjectFileId")]
+        public ProjectFile ProjectFileFk { get; set; }
         public virtual List<RiskIdentification> RiskIdentification { get; set; }
 
 

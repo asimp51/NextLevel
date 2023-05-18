@@ -14,7 +14,8 @@ namespace GRC.LookUps
 
 		[StringLength(LTMeetingTypeConsts.MaxMeetingTypeNameLength, MinimumLength = LTMeetingTypeConsts.MinMeetingTypeNameLength)]
 		public virtual string MeetingTypeName { get; set; }
-		
+        public virtual bool IsStatic { get; set; }
+
 
     }
 }

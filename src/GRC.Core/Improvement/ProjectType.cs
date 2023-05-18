@@ -15,7 +15,8 @@ namespace GRC.Improvement
 		public virtual string Name { get; set; }
 		
 		public virtual string Icon { get; set; }
-		
+
+        public virtual bool IsStatic { get; set; }
 
     }
 }

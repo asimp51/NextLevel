@@ -13,7 +13,8 @@ namespace GRC.DocumentControl
 			
 
 		public virtual string DocumentTypeName { get; set; }
-		
+        public virtual bool IsStatic { get; set; }
+
 
     }
 }

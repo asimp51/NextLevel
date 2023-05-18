@@ -266,7 +266,7 @@ namespace GRC.WorkManagement
 
                                       join o5 in _projectFileWorkflowRepository.GetAll() on o4.Id equals o5.ProjectFileId 
 
-                                      where o.IsApproved==null && o5.Status == null && o5.UserId==AbpSession.UserId && o4.ModuleId == (int?)GRC.Status.ModuleStatusNames.ChatModuleName.MOC
+                                      where o5.Status == null && o5.UserId==AbpSession.UserId && o4.ModuleId == (int?)GRC.Status.ModuleStatusNames.ChatModuleName.MOC
                                       //let Projectfile = (from pf in _projectFileRepository.GetAll()
                                       //                   where pf.RecordId == o.Id && pf.ModuleId == (int?)GRC.Status.ModuleStatusNames.ChatModuleName.MOC
                                       //           select pf).FirstOrDefault()
@@ -318,12 +318,12 @@ namespace GRC.WorkManagement
 
         public async Task<GetProjectFileForViewDto> GetProjectFileForView(int id)
         {
-          
 
             var projectFile = _projectFileRepository.GetAll()
+                .Include(c => c.ProjectFileWorkflows).ThenInclude(c => c.UserFk).Where(c => (c.ActiveFile == true && c.Id == id) || (c.ActiveFile == true  && c.ParentId == id)).FirstOrDefault() ?? _projectFileRepository.GetAll()
                 .Include(c => c.ProjectFileWorkflows).ThenInclude(c => c.UserFk).Where(c => c.Id == id).FirstOrDefault();
 
-            var output = new GetProjectFileForViewDto { ProjectFile = ObjectMapper.Map<ProjectFileDto>(projectFile), ProjectFiles = ObjectMapper.Map<List<ProjectFileDto>>(_projectFileRepository.GetAll().Where(c => c.DocumentName == projectFile.DocumentName && (c.Id !=projectFile.Id && c.FileName != projectFile.FileName)).ToList()) };
+            var output = new GetProjectFileForViewDto { ProjectFile = ObjectMapper.Map<ProjectFileDto>(projectFile), ProjectFiles = ObjectMapper.Map<List<ProjectFileDto>>(_projectFileRepository.GetAll().Include(c => c.ProjectFileWorkflows).ThenInclude(c => c.UserFk).Where(c => c.DocumentName == projectFile.DocumentName && (c.Id !=projectFile.Id && c.FileName != projectFile.FileName)).ToList()) };
             if (output.ProjectFile.ProjectId != null)
             {
                 var _lookupProject = await _lookup_projectRepository.FirstOrDefaultAsync((int)projectFile.ProjectId);
@@ -660,7 +660,7 @@ new ApprovalDetails { Message = projectFile.FileName + " need your approval", Us
         public async Task<int> Update(EditProjectFileDto input)
         {
             var projectFile = await _projectFileRepository.FirstOrDefaultAsync((int)input.Id);
-            if(input.ResolutionStatus==null)
+            if(input.ResolutionStatus==4)
             {
                 input.ResolutionStatus = 1;
             }
@@ -837,18 +837,16 @@ new ApprovalDetails { Message = projectFile.FileName + " need your approval", Us
         {
             var projectFile = _projectFileRepository.GetAll()
                .Include(c => c.ProjectFileWorkflows).ThenInclude(c => c.UserFk).Where(c => c.Id == id).FirstOrDefault();
-            projectFile.CurrentFile = true;
             projectFile.ActiveFile = true;
 
             await _projectFileRepository.UpdateAsync(projectFile);
 
-            var ProjectFiles = _projectFileRepository.GetAll().Where(c => c.DocumentName == projectFile.DocumentName && (c.Id != projectFile.Id && c.FileName != projectFile.FileName)).ToList();
+            var ProjectFiles = _projectFileRepository.GetAll().Include(c => c.ProjectFileWorkflows).ThenInclude(c => c.UserFk).Where(c => c.DocumentName == projectFile.DocumentName && (c.Id != projectFile.Id && c.FileName != projectFile.FileName)).ToList();
             foreach (var itm in ProjectFiles)
             {
                 var data = await _projectFileRepository.GetAsync(itm.Id);
                
                     data.ActiveFile = false;
-                    data.CurrentFile = false;
                 
                 await _projectFileRepository.UpdateAsync(data);
             }
@@ -897,6 +895,9 @@ new ApprovalDetails { Message = projectFile.FileName + " need your approval", Us
                 projectFile.ResolutionStatus = null;
                 projectFile.IsApproval = false;
                 projectFile.FlowType = null;
+                projectFile.MoveAfter = false;
+                projectFile.MoveAfterId = null;
+                projectFile.MoveAfterName = null;
                 await _projectFileRepository.UpdateAsync(projectFile);
                 var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
 

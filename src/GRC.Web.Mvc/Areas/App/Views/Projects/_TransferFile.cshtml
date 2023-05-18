@@ -23,7 +23,7 @@
                 {
                     <div class="nk-file-item nk-file">
                         <div class="nk-file-info">
-                            <a class="nk-file-link ml-2" href="#">
+                            <a class="nk-file-link ml-2" >
                                 <div class="nk-file-title">
                                     <div class="nk-file-icon">
                                         <input class="form-check-input" type="radio" id="@itm.Project.Name" name="moveAfterradioId"  value="@itm.Project.Id">
@@ -38,16 +38,40 @@
                             </a>
                         </div>
                         <div class="nk-file-actions">
-                          
+
+                            @if (itm.Project.Hierarchy == null)
+                            {
                                 <ul class="pagination justify-content-center">
-                                    
+
+
 
                                     <li class="page-item">
-                                        <a class="page-link subfolder" id="@itm.Project.Id" href="#" aria-label="Next">
+                                        <a class="page-link subfolderN" id="@itm.Project.Id" aria-label="Next">
                                             <span aria-hidden="true"><i class="fal fa-angle-right"></i></span>
                                         </a>
                                     </li>
                                 </ul>
+
+                            }
+                            else
+                            {
+                                <ul class="pagination justify-content-center">
+                                    <li class="page-item">
+                                        <a class="page-link subfolder" id="@itm.Project.ParentId"  aria-label="Previous">
+                                            <span aria-hidden="true"><i class="fal fa-angle-left"></i></span>
+                                        </a>
+                                    </li>
+
+
+
+                                    <li class="page-item">
+                                        <a class="page-link subfolder" id="@itm.Project.Id" aria-label="Next">
+                                            <span aria-hidden="true"><i class="fal fa-angle-right"></i></span>
+                                        </a>
+                                    </li>
+                                </ul>
+
+                            }
                                 
                             
                         </div>

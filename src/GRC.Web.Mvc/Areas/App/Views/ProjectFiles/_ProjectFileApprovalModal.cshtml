@@ -53,44 +53,62 @@
 
 </style>
 
-<div class="modal-header modal-header1">
-    <div class="ribbon ribbon-clip ribbon-left">
+<div class="modal-header modal-header1 ">
+    <div class="ribbon ribbon-clip ribbon-left statusdiv">
 
-        @if (Model.ProjectFile.ResolutionStatus == null)
-            {
-                <div class="ribbon-target">
+        @if (Model.ProjectFile.ResolutionStatus == 1)
+        {
+            <div class="ribbon-target">
 
-                    <span class="ribbon-inner bg-warning"></span>
-                    Pending
-                </div>
-            }
+                <span class="ribbon-inner bg-warning"></span>
+                Pending
+            </div>
+        }
+        else if (Model.ProjectFile.ResolutionStatus == 2 && Model.ProjectFile.CurrentFile == true)
+        {
+            <div class="ribbon-target">
+
+                <span class="ribbon-inner bg-success"></span>
+                Current
+            </div>
+        }
         else if (Model.ProjectFile.ResolutionStatus == 2)
-            {
-                <div class="ribbon-target">
+        {
+            <div class="ribbon-target">
 
-                    <span class="ribbon-inner bg-success"></span>
-                    Approved
-                </div>
-            }
+                <span class="ribbon-inner bg-success"></span>
+                Approved
+            </div>
+        }
+       
         else if (Model.ProjectFile.ResolutionStatus == 3)
-            {
-                <div class="ribbon-target">
+        {
+            <div class="ribbon-target">
 
-                    <span class="ribbon-inner bg-danger"></span>
-                    Rejected
-                </div>
-            }
-           
-            else
-            {
-                <div class="ribbon-target">
+                <span class="ribbon-inner bg-danger"></span>
+                Rejected
+            </div>
+        }
 
-                    <span class="ribbon-inner bg-secondary"></span>
-                    Cancelled
-                </div>
+        else if (Model.ProjectFile.ResolutionStatus == 4)
+        {
+            <div class="ribbon-target">
 
-            }
-        
+                <span class="ribbon-inner bg-secondary"></span>
+                Draft
+            </div>
+
+        }
+        else
+        {
+            <div class="ribbon-target">
+
+                <span class="ribbon-inner bg-dark"></span>
+                Obsolete
+            </div>
+
+        }
+
 
     </div>
     <h3 class="modal-title">
@@ -183,7 +201,7 @@
        
     </div>
 </div>
-@if(Model.ProjectFile.ProjectFileWorkflows.Where(c => c.UserId == AbpSession.UserId).FirstOrDefault().Status == null && Model.ProjectFile.ResolutionStatus!=3)
+@if(Model.ProjectFile.ProjectFileWorkflows.Where(c => c.UserId == AbpSession.UserId).FirstOrDefault().Status == null && Model.ProjectFile.ResolutionStatus!=2)
         { 
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithApproveAndReject.cshtml")
 }

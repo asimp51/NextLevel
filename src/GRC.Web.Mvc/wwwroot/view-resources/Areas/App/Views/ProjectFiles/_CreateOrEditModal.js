@@ -26,7 +26,7 @@
             return $state;
 
         }
-
+        var modalId;
         this.init = function (modalManager) {
             _modalManager = modalManager;
 
@@ -35,14 +35,17 @@
                 locale: abp.localization.currentLanguage.name,
                 format: 'L'
             });
-            var modalId = _modalManager.getModalId();
+             modalId = _modalManager.getModalId();
 
             modal.find("input[name='moveAfter']").on('change', function (event, state) {
                 debugger;
                 if (event.target.checked) {
+                    $("#ProjectFile_MoveAfter").val(true);
+
                     $("#ProjectFile_MoveAfterId").show();
                 }
                 else {
+                    $("#ProjectFile_MoveAfter").val(true);
 
                     $("#ProjectFile_MoveAfterId").hide();
 
@@ -69,21 +72,24 @@
                 defaultValues: {
                     'text-input': 'foo'
                 },
-
+                isFirstItemUndeletable: true,
                 show: function () {
                     $(this).slideDown();
                     //   var repeaterItems = $("div[data-repeater-item] > div.col-md-11");
-
+                    $(this).find(".appId").attr("id","")
                     debugger;
                     modal.find('.aprrover').each(function (index) {
                         $(this).removeAttr('id');
-                        $(this).select2({
-                            placeholder: "select user",
-                            allowClear: true,
-                            dropdownParent: $('#' + modalId),
-                            templateResult: formatState,
-                            templateSelection: formatState
-                        });
+                        if ($(this).attr("type") != "hidden") {
+                            $(this).select2({
+                                placeholder: "select user",
+                                allowClear: true,
+                                dropdownParent: $('#' + modalId),
+                                templateResult: formatState,
+                                templateSelection: formatState
+                            });
+                        }
+
 
                     });
                     //$(this).find('.select2').removeClass('select2-hidden-accessible');
@@ -137,13 +143,15 @@
                 ready: function (setIndexes) {
                     modal.find('.aprrover').each(function (index) {
                         $(this).removeAttr('id');
-                        $(this).select2({
-                            placeholder: "select user",
-                            allowClear: true,
-                            dropdownParent: $('#' + modalId),
-                            templateResult: formatState,
-                            templateSelection: formatState
-                        });
+                        if ($(this).attr("type") != "hidden") {
+                            $(this).select2({
+                                placeholder: "select user",
+                                allowClear: true,
+                                dropdownParent: $('#' + modalId),
+                                templateResult: formatState,
+                                templateSelection: formatState
+                            });
+                        }
 
                     });
                 }
@@ -166,20 +174,20 @@
                 _$projectFileInformationForm.find('input[name=MoveAfterId]').val(data.id);
             });
         });
-        $(document).on("click", ".subfolder", function (event) {
+        $(document).on("click", ".subfolderP", function (event) {
             event.stopImmediatePropagation()
             debugger;
-            _modalManager.setBusy("#transferModal");
+            abp.ui.setBusy("#Movesubfolder");
 
             $.ajax({
                 method: 'POST',
                 url: abp.appPath + "App/Projects/TransferFileSub",
                 datatype: 'html',
                 async: false,
-                data: { id: this.id, Type: 2  },
+                data: { id: this.id, Type: 2 ,direction :1 },
                 success: function (response) {
-                    _modalManager.setBusy("#transferModal");
-
+                    abp.ui.clearBusy("#Movesubfolder");
+                    debugger
                     if (response.trim().length !== 0) {
                         $(".Movesubfolder").html("")
                         $(".Movesubfolder").html(response)
@@ -192,7 +200,32 @@
             });
 
         });
-        
+        $(document).on("click", ".subfolderN", function (event) {
+            event.stopImmediatePropagation()
+            abp.ui.setBusy("#Movesubfolder");
+
+            $.ajax({
+                method: 'POST',
+                url: abp.appPath + "App/Projects/TransferFileSub",
+                datatype: 'html',
+                async: false,
+                data: { id: this.id, Type: 2, direction: 0},
+                success: function (response) {
+                    abp.ui.clearBusy("#Movesubfolder");
+                    debugger;
+                    if (response.trim().length !== 0) {
+                        $(".Movesubfolder").html("")
+                        $(".Movesubfolder").html(response)
+                    }
+                    else {
+                        abp.notify.info(app.localize('FurtherDataNotExist'));
+
+                    }
+                }
+            });
+
+        });
+
         $('.cancel-button').on('click', function () {
             abp.message.confirm(
                 '',
@@ -249,15 +282,19 @@
 
             var projectFile = _$projectFileInformationForm.serializeFormToObject();
             var Approvers = [];
-            $.each(projectFile.Repeated, function (i, val) {
-                
-                console.log(val.Approvees);
-                Approvers.push(val.Approvees);
-            });
-            projectFile.Approvers = Approvers
-           // abp.ui.setBusy();
+            $(".aprrover").each(function () {
+                debugger;
+                Approvers.push(this.value);
 
-			 _modalManager.setBusy(true);
+            });
+            //$.each(projectFile.Repeated, function (i, val) {
+                
+            //    console.log(val.Approvees);
+            //    Approvers.push(val.Approvees);
+            //});
+            projectFile.Approvers = Approvers
+            abp.ui.setBusy("#" + modalId);
+
 			 _projectFilesService.update(
 				projectFile
 			 ).done(function () {
@@ -269,15 +306,15 @@
 
                  var href = document.location.href;
                  var lastPathSegment = href.substr(href.lastIndexOf('/') + 1);
-                 if (lastPathSegment =="DocumentManagements")
+                 if (lastPathSegment == "DocumentManagements" || lastPathSegment == "DocumentManagements#")
                  abp.event.trigger('app.createOrEditDocumentManagementModalSaved');
                  else
                  abp.event.trigger('app.OpenWorkflow', { isClose: true });
                _modalManager.close();
 
 			 }).always(function () {
-               _modalManager.setBusy(false);
-			});
+                 abp.ui.clearBusy("#" + modalId);
+             });
         };
 
 

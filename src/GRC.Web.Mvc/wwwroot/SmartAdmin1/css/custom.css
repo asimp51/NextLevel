@@ -12100,8 +12100,8 @@ button, select {
     width: 20px;
     border-radius: 50%;
     font-size: 0.8rem;
-    background-color: #EBEDF3;
-    color: #3F4254;
+    background-color: #868e96;
+    color: #fff;
     font-weight: 400;
     height: 20px;
     width: 20px;
@@ -13291,7 +13291,7 @@ label.menu-open-button {
 
 
 .ribbon {
-    position: relative;
+    /* position: relative; */
 }
 
     .ribbon .ribbon-target {
@@ -13304,7 +13304,7 @@ label.menu-open-button {
         -webkit-box-align: center;
         -ms-flex-align: center;
         align-items: center;
-        padding: 10px 30px;
+        padding: 10px 31px;
         position: absolute;
         z-index: 1;
         background-color: #F64E60;
@@ -13355,7 +13355,7 @@ label.menu-open-button {
 }
 
 .ribbon.ribbon-clip.ribbon-left .ribbon-target {
-    left: -30px;
+    left: -10px;
 }
 
     .ribbon.ribbon-clip.ribbon-left .ribbon-target .ribbon-inner {

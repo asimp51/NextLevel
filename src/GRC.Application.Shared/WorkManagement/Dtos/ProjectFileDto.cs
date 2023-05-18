@@ -46,8 +46,10 @@ namespace GRC.WorkManagement.Dtos
 		public bool? ShowMetadata { get; set; }
 		public  int? ParentId { get; set; }
 		public int? ProjectId { get; set; }
+        public int? OldProjectId { get; set; }
+        public String Hierarchy { get; set; }
 
-		public DateTime? RetentionDate { get; set; }
+        public DateTime? RetentionDate { get; set; }
 		public  int? RetentionMoveTo { get; set; }
 
 		public  DateTime? DueDate { get; set; }

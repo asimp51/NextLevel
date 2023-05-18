@@ -15,7 +15,8 @@ namespace GRC.Inspection
 		public virtual string InjuryNatureName { get; set; }
 		
 		public virtual string Description { get; set; }
-		
+
+        public virtual bool IsStatic { get; set; }
 
     }
 }

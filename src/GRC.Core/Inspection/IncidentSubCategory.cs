@@ -22,6 +22,8 @@ namespace GRC.Inspection
 		
         [ForeignKey("IncidentCategoryId")]
 		public IncidentCategory IncidentCategoryFk { get; set; }
-		
+        public virtual bool IsStatic { get; set; }
+
+
     }
 }

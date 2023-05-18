@@ -99,7 +99,7 @@ namespace GRC.DocumentControl
                         .WhereIf(input.DocumentTypeDocumentTypeNameFilter != null, e => e.DocumentTypeId == input.DocumentTypeDocumentTypeNameFilter)
                         .WhereIf(input.DocumentCategoryDocumentCategoryNameFilter != null, e => e.DocumentCategoryId == input.DocumentCategoryDocumentCategoryNameFilter)
                         .WhereIf(input.OrganizationUnitDisplayNameFilter != null, e => e.OrganizationUnitId == input.OrganizationUnitDisplayNameFilter)
-                        .Where(c => c.IsApproved != true && c.ParentId==null && c.ModuleId==(int)GRC.Status.ModuleStatusNames.ChatModuleName.Document);
+                        .Where(c => c.IsApproved == false  && c.CurrentFile==true && c.ModuleId==(int)GRC.Status.ModuleStatusNames.ChatModuleName.Document);
 
 
             var pagedAndFilteredDocumentManagements = filteredDocumentManagements
@@ -191,7 +191,7 @@ namespace GRC.DocumentControl
                         .WhereIf(input.DocumentTypeDocumentTypeNameFilter != null, e => e.DocumentTypeId == input.DocumentTypeDocumentTypeNameFilter)
                         .WhereIf(input.DocumentCategoryDocumentCategoryNameFilter != null, e => e.DocumentCategoryId == input.DocumentCategoryDocumentCategoryNameFilter)
                         .WhereIf(input.OrganizationUnitDisplayNameFilter != null, e => e.OrganizationUnitId == input.OrganizationUnitDisplayNameFilter)
-                        .Where(c => c.IsApproved == true && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document);
+                        .Where(c => c.IsApproved == true && c.CurrentFile==true && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document);
 
 
             var pagedAndFilteredDocumentManagements = filteredDocumentManagements
@@ -249,7 +249,8 @@ namespace GRC.DocumentControl
                                               Id = o.Id,
                                               IsApproved = o.IsApproved,
                                               EffectiveDate = o.DueDate,
-                                              RecordId=o.RecordId
+                                              RecordId=o.RecordId,
+                                              ParentId=o.ParentId
                                           },
                                           DisposalMethodDisposalMethodName = s1 == null || s1.DisposalMethodName == null ? "" : s1.DisposalMethodName.ToString(),
                                           DocumentTypeDocumentTypeName = s2 == null || s2.DocumentTypeName == null ? "" : s2.DocumentTypeName.ToString(),

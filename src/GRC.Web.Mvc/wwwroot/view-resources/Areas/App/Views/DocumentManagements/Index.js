@@ -47,8 +47,8 @@
             modalClass: "UploadFileModal"
         });
         var _uploadFile = new app.ModalManager({
-            viewUrl: abp.appPath + "App/Projects/UploadFile",
-            scriptUrl: abp.appPath + "view-resources/Areas/App/Views/Projects/SingleFileExplorer.js",
+            viewUrl: abp.appPath + "App/DocumentManagements/UploadFile",
+            scriptUrl: abp.appPath + "view-resources/Areas/App/Views/DocumentManagements/SingleFileExplorer.js",
             modalClass: "UploadSingleFileModal"
         });
         var _retentionFile = new app.ModalManager({
@@ -176,7 +176,7 @@
         });
         $(document).on("click", ".restore", function (event) {
             event.stopImmediatePropagation()
-            _modalManager.setBusy(true);
+            abp.ui.setBusy();
 
             $.ajax({
                 method: 'POST',
@@ -185,7 +185,7 @@
                 async: true,
                 data: { id: this.id },
                 success: function (response) {
-                    _modalManager.setBusy(false);
+                    abp.ui.clearBusy();
 
                     $("#ProjectFileInformationsTab").html("")
                     $("#ProjectFileInformationsTab").html(response)
@@ -734,7 +734,7 @@
                                 action: function (data) {
                                     {
                                         debugger;
-                                        _viewProjectFileModal.open({ id: data.record.documentManagement.id, isDoc: true });
+                                        _viewProjectFileModal.open({ id: data.record.documentManagement.parentId == null ? data.record.documentManagement.id : data.record.documentManagement.parentId, isDoc: true });
 
 
                                     }

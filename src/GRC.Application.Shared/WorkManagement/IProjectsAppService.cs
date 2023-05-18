@@ -32,7 +32,7 @@ namespace GRC.WorkManagement
 
         Task<List<UserListDto>> GetProjectUsers(int id);
         Task<GetProjectForViewDto> GetProjectForView(int id);
-        Task<List<GetProjectForViewDto>> GetProjectChilds(int id, int action);
+        Task<List<GetProjectForViewDto>> GetProjectChilds(int id, int action,int? direction);
         Task<GetProjectForViewDto> GetProjectParent(int id);
         Task<IQueryable<GetProjectForViewDto>> GetBoard(GetAllProjectsInput input);
 

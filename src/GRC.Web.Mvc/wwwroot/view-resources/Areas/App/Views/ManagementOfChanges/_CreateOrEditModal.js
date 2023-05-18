@@ -92,12 +92,15 @@
                     debugger;
                     modal.find('.aprrover').each(function (index) {
                         $(this).removeAttr('id');
-                        $(this).select2({
-                            placeholder: "select user",
-                            allowClear: true,
-                            templateResult: formatState,
-                            templateSelection: formatState
-                        });
+                        if ($(this).attr("type") != "hidden") {
+                            $(this).select2({
+                                placeholder: "select user",
+                                allowClear: true,
+                                dropdownParent: $('#' + modalId),
+                                templateResult: formatState,
+                                templateSelection: formatState
+                            });
+                        }
 
                     });
                     //modal.find('.aprrover').removeClass('select2-hidden-accessible');
@@ -156,12 +159,15 @@
                 ready: function (setIndexes) {
                     modal.find('.aprrover').each(function (index) {
                         $(this).removeAttr('id');
-                        $(this).select2({
-                            placeholder: "select user",
-                            allowClear: true,
-                            templateResult: formatState,
-                            templateSelection: formatState
-                        });
+                        if ($(this).attr("type") != "hidden") {
+                            $(this).select2({
+                                placeholder: "select user",
+                                allowClear: true,
+                                dropdownParent: $('#' + modalId),
+                                templateResult: formatState,
+                                templateSelection: formatState
+                            });
+                        }
 
                     });
                 }

@@ -21,6 +21,7 @@ namespace GRC.LookUps
         [Required]
         public virtual string DesignationTitle { get; set; }
         public virtual List<User> Users { get; set; }
+        public virtual bool IsStatic { get; set; }
 
 
         //public virtual int? ParentId { get; set; }

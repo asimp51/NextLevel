@@ -19,7 +19,7 @@ namespace GRC.WorkManagement
 		Task<GetProjectFileWorkflowForEditOutput> GetProjectFileWorkflowForEdit(EntityDto input);
 
 		Task CreateOrEdit(CreateOrEditProjectFileWorkflowDto input);
-		int GetMyPendingApproval();
+		object GetMyPendingApproval();
 
 
 		Task<bool> Delete(EntityDto input);

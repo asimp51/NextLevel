@@ -13,7 +13,8 @@ namespace GRC.DocumentControl
 			
 
 		public virtual string MediaTypeName { get; set; }
-		
+        public virtual bool IsStatic { get; set; }
+
 
     }
 }

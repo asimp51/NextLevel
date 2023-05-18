@@ -113,7 +113,9 @@ namespace GRC.MRM
 								Progress = o.Progress.Value,
 								MasterRecordId = o.MasterRecordId,
 								Id = o.Id,
-								AssignedTo = o.AssignedTo,
+                                CreationTime = o.CreationTime,
+                                CreatorUserId = o.CreatorUserId,
+                                AssignedTo = o.AssignedTo,
 								DueDate=o.DueDate
 							},
                          	UserName = s1 == null || s1.FullName == null ? "" : s1.FullName.ToString()
@@ -401,7 +403,8 @@ namespace GRC.MRM
 								Priority=o.Priority,
 								Progress=(int)o.Progress,
 								CreationTime=o.CreationTime,
-								CreatorUserId=o.CreatorUserId
+								CreatorUserId=o.CreatorUserId,
+								AssignedTo=o.AssignedTo
 							},
                          	UserName = s1 == null || s1.Name == null ? "" : s1.Name.ToString()
 						 });

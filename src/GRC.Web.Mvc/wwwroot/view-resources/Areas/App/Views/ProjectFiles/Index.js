@@ -376,6 +376,10 @@
         });
 
         $(document).on("click", '#btnApprove', function () {
+            var _$projectFileWorkflowInformationForm = $('form[name=ProjectFileWorkflowInformationsForm]');
+            if (!_$projectFileWorkflowInformationForm.valid()) {
+                return;
+            }
             let Form = new FormData($('form[name=ProjectFileWorkflowInformationsForm]')[0]);
             //  Form.append('Id', $("id").val());
             var file = $('#fileinput')[0].files;
@@ -410,6 +414,10 @@
 
         });
         $(document).on("click", '#btnReject', function () {
+            var _$projectFileWorkflowInformationForm = $('form[name=ProjectFileWorkflowInformationsForm]');
+            if (!_$projectFileWorkflowInformationForm.valid()) {
+                return;
+            }
             let Form = new FormData($('form[name=ProjectFileWorkflowInformationsForm]')[0]);
             //  Form.append('Id', $("id").val());
             var file = $('#fileinput')[0].files;

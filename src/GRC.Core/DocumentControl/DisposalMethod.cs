@@ -13,7 +13,9 @@ namespace GRC.DocumentControl
 			
 
 		public virtual string DisposalMethodName { get; set; }
-		
+
+        public virtual bool IsStatic { get; set; }
+
 
     }
 }

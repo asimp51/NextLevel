@@ -84,12 +84,14 @@ namespace GRC.WorkManagement
 
 		public virtual DateTime? DueDate { get; set; }
 		public String Resolution { get; set; }
+        public String Hierarchy { get; set; }
 
-		public int? ResolutionStatus { get; set; }
+        public int? ResolutionStatus { get; set; }
 		public virtual int? ModuleId { get; set; }
 		public virtual int? ProjectId { get; set; }
-	
-		[ForeignKey("ProjectId")]
+        public virtual int? OldProjectId { get; set; }
+
+        [ForeignKey("ProjectId")]
 		public Project ProjectFk { get; set; }
 		public virtual int? RecordId { get; set; }
 		[ForeignKey("ParentId")]
