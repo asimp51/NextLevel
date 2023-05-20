@@ -12,6 +12,7 @@ namespace GRC.MOC.Dtos
         public int? IsRisk { get; set; }
 
         public int? ModuleId { get; set; }
+        public int? FlowType { get; set; }
 
         public string ModuleName { get; set; }
 

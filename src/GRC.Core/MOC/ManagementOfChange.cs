@@ -90,6 +90,7 @@ namespace GRC.MOC
         public virtual long FileSize { get; set; }
         public virtual int? ProjectFileId { get; set; }
 
+
         [ForeignKey("ProjectFileId")]
         public ProjectFile ProjectFileFk { get; set; }
         public virtual List<RiskIdentification> RiskIdentification { get; set; }

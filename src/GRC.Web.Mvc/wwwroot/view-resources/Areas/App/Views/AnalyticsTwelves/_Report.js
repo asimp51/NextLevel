@@ -33,6 +33,13 @@
                 allowNumberFormatting: true,
                 allowPdfExport: true,
                 showToolbar: true,
+                allowCalculatedField: true,
+                enableVirtualization: true,
+                allowDeferLayoutUpdate: true,
+                allowDrillThrough: true,
+                showGroupingBar: true,
+                allowGrouping: true,
+                enableValueSorting: true,
                 displayOption: { view: 'Both' },
                 chartSettings: {
                     title: $("#Detail").val(),

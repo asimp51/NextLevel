@@ -118,6 +118,9 @@ namespace GRC.MOC
                                       join o5 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o5.Id into j5
                                       from s5 in j5.DefaultIfEmpty()
 
+                                      //join o6 in _projectFileRepository.GetAll() on new { Id=o.Id, MId=o.ModuleId} equals new { Id=o6.RecordId, MId=(int?)Status.ModuleStatusNames.ChatModuleName.MOC }  into j6
+                                      //from s6 in j6.DefaultIfEmpty()
+
                                       select new
                                       {
 
@@ -140,6 +143,7 @@ namespace GRC.MOC
                                           o.IsCustomerNotified,
                                           o.CreationTime,
                                           o.CreatorUserId,
+                                       //   s6.FlowType,
                                           Id = o.Id,
                                           UserName = s1 == null || s1.FullName == null ? "" : s1.FullName.ToString(),
                                           UserName3 = s5 == null || s5.FullName == null ? "" : s5.FullName.ToString(),
@@ -178,7 +182,8 @@ namespace GRC.MOC
                         IsPersonnelTrained = o.IsPersonnelTrained,
                         IsCustomerNotified = o.IsCustomerNotified,
                         Id = o.Id,
-                        CreationTime=o.CreationTime,
+                     //   FlowType=o.FlowType,
+                        CreationTime =o.CreationTime,
                         CreatorUserId = o.CreatorUserId,
                     },
                     UserName = o.UserName,
@@ -393,6 +398,7 @@ namespace GRC.MOC
             var query = (from o in filteredManagementOfChanges
                          join o1 in _lookup_userRepository.GetAll() on o.AssignedToId equals o1.Id into j1
                          from s1 in j1.DefaultIfEmpty()
+
 
                          join o2 in _lookup_userRepository.GetAll() on o.ImplementedById equals o2.Id into j2
                          from s2 in j2.DefaultIfEmpty()
