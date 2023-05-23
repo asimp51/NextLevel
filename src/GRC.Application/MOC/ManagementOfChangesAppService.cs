@@ -259,14 +259,20 @@ namespace GRC.MOC
         public async Task<GetManagementOfChangeForEditOutput> GetManagementOfChangeForEdit(EntityDto input)
         {
             var managementOfChange = await _managementOfChangeRepository.FirstOrDefaultAsync(input.Id);
-
+            var Pf =await _projectFileRepository.FirstOrDefaultAsync(c => c.RecordId == input.Id);
+           
             var output = new GetManagementOfChangeForEditOutput { ManagementOfChange = ObjectMapper.Map<CreateOrEditManagementOfChangeDto>(managementOfChange) };
 
+            if (Pf != null)
+            {
+                output.ManagementOfChange.FlowType = Pf.FlowType;
+            }
             if (output.ManagementOfChange.AssignedToId != null)
             {
                 var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.ManagementOfChange.AssignedToId);
                 output.UserName = _lookupUser?.Name?.ToString();
             }
+
 
             if (output.ManagementOfChange.ImplementedById != null)
             {

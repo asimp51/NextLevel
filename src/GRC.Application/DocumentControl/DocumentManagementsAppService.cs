@@ -31,6 +31,8 @@ using GRC.MRM;
 using GRC.Authorization.Users.Dto;
 using GRC.WorkManagement.Dtos;
 using GRC.WorkManagement;
+using GRC.MOC;
+using GRC.MOC.Dtos;
 
 namespace GRC.DocumentControl
 {
@@ -58,8 +60,9 @@ namespace GRC.DocumentControl
         private readonly IRepository<ProjectFileWorkflow> _projectFileWorkflowRepository;
         private readonly IRepository<ProjectFile> _projectFileRepository;
         private readonly IRepository<Project, int> _lookup_projectRepository;
+        private readonly IRepository<ManagementOfChange> _managementOfChangeRepository;
 
-        public DocumentManagementsAppService(IRepository<Project, int> lookup_projectRepository,IRepository<ProjectFile> projectFileRepository,IRepository<ProjectFileWorkflow> projectFileWorkflowRepository,IRepository<Todolist> todolistRepository,IRepository<Role> roleRepository,IRepository<UserRole, long> userRoleRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<DocumentManagementReviewer> documentManagementReviewerRepository,IRepository<DocumentChangeRight> documentChangeRightRepository,IRepository<DocumentViewRight> documentViewRightRepository,IHttpContextAccessor httpContextAccessor,TenantManager tenantManager,UserManager userManager,IHostEnvironment env,IRepository<DocumentManagement> documentManagementRepository, IDocumentManagementsExcelExporter documentManagementsExcelExporter , IRepository<DisposalMethod, int> lookup_disposalMethodRepository, IRepository<DocumentType, int> lookup_documentTypeRepository, IRepository<DocumentCategory, int> lookup_documentCategoryRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<User, long> lookup_userRepository) 
+        public DocumentManagementsAppService(IRepository<ManagementOfChange> managementOfChangeRepository, IRepository<Project, int> lookup_projectRepository,IRepository<ProjectFile> projectFileRepository,IRepository<ProjectFileWorkflow> projectFileWorkflowRepository,IRepository<Todolist> todolistRepository,IRepository<Role> roleRepository,IRepository<UserRole, long> userRoleRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<DocumentManagementReviewer> documentManagementReviewerRepository,IRepository<DocumentChangeRight> documentChangeRightRepository,IRepository<DocumentViewRight> documentViewRightRepository,IHttpContextAccessor httpContextAccessor,TenantManager tenantManager,UserManager userManager,IHostEnvironment env,IRepository<DocumentManagement> documentManagementRepository, IDocumentManagementsExcelExporter documentManagementsExcelExporter , IRepository<DisposalMethod, int> lookup_disposalMethodRepository, IRepository<DocumentType, int> lookup_documentTypeRepository, IRepository<DocumentCategory, int> lookup_documentCategoryRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<User, long> lookup_userRepository) 
 		  {
 			_documentManagementRepository = documentManagementRepository;
 			_documentManagementsExcelExporter = documentManagementsExcelExporter;
@@ -82,6 +85,7 @@ namespace GRC.DocumentControl
             _todolistRepository = todolistRepository;
             _projectFileWorkflowRepository = projectFileWorkflowRepository;
             _projectFileRepository = projectFileRepository;
+            _managementOfChangeRepository = managementOfChangeRepository;
           }
 
 		 public async Task<PagedResultDto<GetDocumentManagementForViewDto>> GetAll(GetAllDocumentManagementsInput input)
@@ -120,7 +124,7 @@ namespace GRC.DocumentControl
                                       join o4 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o4.Id into j4
                                       from s4 in j4.DefaultIfEmpty()
 
-                                                                          
+                                     
 
                                       join o7 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o7.Id into j7
                                       from s7 in j7.DefaultIfEmpty()
@@ -137,6 +141,7 @@ namespace GRC.DocumentControl
                                       let Reviewers = (from  pfw in _projectFileWorkflowRepository.GetAll() 
                                                        where o.Id == pfw.ProjectFileId
                                                        select pfw.UserId).ToList()
+                                       
 
                                       select new GetDocumentManagementForViewDto() {
                                           DocumentManagement = new DocumentManagementDto
@@ -163,7 +168,6 @@ namespace GRC.DocumentControl
                                           DocumentReviewersName = string.Join(",", Reviewers),
                                           ReviewerIds = Reviewers,
                                           Reviewers = ObjectMapper.Map<List<UserListDto>>(Reviewer),
-                                          
                                       };
 
             var totalCount = await filteredDocumentManagements.CountAsync();
@@ -232,6 +236,9 @@ namespace GRC.DocumentControl
                                       let Circles = (from td in _todolistRepository.GetAll()
                                                        where o.Id == td.MasterRecordId && td.ModuleId==6
                                                        select td.AssignedTo).ToList()
+                                      let MOC = (from moc in _managementOfChangeRepository.GetAll()
+                                                 where o.RecordId == moc.Id && o.ModuleId == 13
+                                                 select moc).ToList()
 
                                       select new GetDocumentManagementForViewDto()
                                       {
@@ -250,7 +257,9 @@ namespace GRC.DocumentControl
                                               IsApproved = o.IsApproved,
                                               EffectiveDate = o.DueDate,
                                               RecordId=o.RecordId,
-                                              ParentId=o.ParentId
+                                              ParentId=o.ParentId,
+                                              ModuleId=o.ModuleId,
+                                              ResolutionStatus=o.ResolutionStatus
                                           },
                                           DisposalMethodDisposalMethodName = s1 == null || s1.DisposalMethodName == null ? "" : s1.DisposalMethodName.ToString(),
                                           DocumentTypeDocumentTypeName = s2 == null || s2.DocumentTypeName == null ? "" : s2.DocumentTypeName.ToString(),
@@ -263,6 +272,7 @@ namespace GRC.DocumentControl
                                           ReviewerIds = Reviewers,
                                           DocumentCirclesName = string.Join(",", Circles) ,
                                           Reviewers = ObjectMapper.Map<List<UserListDto>>(Reviewer),
+                                          ManagementOfChange = ObjectMapper.Map<List<ManagementOfChangeDto>>(MOC)
 
                                       };
 

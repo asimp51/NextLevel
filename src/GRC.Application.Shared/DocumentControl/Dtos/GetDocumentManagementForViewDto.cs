@@ -1,4 +1,5 @@
 ﻿using GRC.Authorization.Users.Dto;
+using GRC.MOC.Dtos;
 using System.Collections.Generic;
 
 namespace GRC.DocumentControl.Dtos
@@ -6,8 +7,10 @@ namespace GRC.DocumentControl.Dtos
     public class GetDocumentManagementForViewDto
     {
 		public DocumentManagementDto DocumentManagement { get; set; }
+        public List<ManagementOfChangeDto> ManagementOfChange { get; set; }
 
-		public string DisposalMethodDisposalMethodName { get; set;}
+        
+        public string DisposalMethodDisposalMethodName { get; set;}
 
 		public string DocumentTypeDocumentTypeName { get; set;}
 

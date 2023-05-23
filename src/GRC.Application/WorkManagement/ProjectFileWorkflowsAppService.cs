@@ -303,7 +303,7 @@ new ApprovalDetails { Message = projectFile.FileName + " need your approval", Us
                 if (projectFile.FlowType == 2 && projectFile.ProjectFileWorkflows.All(c => c.Status != null) && projectFile.ProjectFileWorkflows.All(c => c.Status == 1))
                 {
                     var pfc = _lookup_projectFileRepository.GetAll().Where(c => c.CurrentFile == true).FirstOrDefault();
-                    if (pfc != null)
+                    if (pfc != null && projectFile.ModuleId!= (int)GRC.Status.ModuleStatusNames.ChatModuleName.MOC)
                     {
                         pfc.CurrentFile = false;
                         if (pfc.ResolutionStatus == 2)
@@ -314,8 +314,11 @@ new ApprovalDetails { Message = projectFile.FileName + " need your approval", Us
                     }
                     projectFile.ResolutionStatus = 2;
                     projectFile.IsApproved = true;
-					projectFile.CurrentFile = true;
-                    projectFile.ActiveFile = true;
+                    if (projectFile.ModuleId != (int?)GRC.Status.ModuleStatusNames.ChatModuleName.MOC)
+                    {
+                        projectFile.CurrentFile = true;
+                        projectFile.ActiveFile = true;
+                    }
                     projectFile.ApprovalDate = DateTime.UtcNow;
 
                     if (projectFile.MoveAfterId != null)
@@ -351,7 +354,7 @@ new ApprovalDetails { Message = projectFile.FileName + " need your approval", Us
 				if (projectFile.FlowType == 1 && projectFile.ProjectFileWorkflows.Any(c => c.Status != null) && projectFile.ProjectFileWorkflows.All(c => c.Status == 1))
 				{
                     var pfc = _lookup_projectFileRepository.GetAll().Where(c => c.CurrentFile == true).FirstOrDefault();
-                    if (pfc != null)
+                    if (pfc != null && projectFile.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.MOC)
                     {
                         pfc.CurrentFile = false;
                         if (pfc.ResolutionStatus == 2)
@@ -362,8 +365,11 @@ new ApprovalDetails { Message = projectFile.FileName + " need your approval", Us
                     }
                     projectFile.ResolutionStatus = 2;
 					projectFile.IsApproved = true;
-                    projectFile.CurrentFile = true;
-                    projectFile.ActiveFile = true;
+                    if (projectFile.ModuleId != (int?)GRC.Status.ModuleStatusNames.ChatModuleName.MOC)
+                    {
+                        projectFile.CurrentFile = true;
+                        projectFile.ActiveFile = true;
+                    }
                     projectFile.ApprovalDate = DateTime.UtcNow;
                     if (projectFile.MoveAfterId!=null)
                     {

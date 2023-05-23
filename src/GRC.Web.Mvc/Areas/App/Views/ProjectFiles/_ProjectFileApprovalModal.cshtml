@@ -113,7 +113,7 @@
     </div>
     <h3 class="modal-title">
 
-        <span><b>@Html.Raw(L("ApprovalWorkflowfor") +" " + (Model.ProjectFile.DocumentName==null ? Model.MOCCode : Model.ProjectFile.DocumentName))</b></span>
+        <span><b>@Html.Raw(L("ApprovalWorkflowfor") +" " + (Model.ProjectFile.ModuleId == (int?)GRC.Status.ModuleStatusNames.ChatModuleName.MOC ? Model.MOCCode : Model.ProjectFile.DocumentName))</b></span>
     </h3>
 
     <button type="button" class="close" data-dismiss="modal" aria-hidden="true">x</button>
@@ -131,7 +131,7 @@
                             <div class="col-12">
                                 <div class="d-flex flex-column align-items-center justify-content-center p-4">
                                     <img height="100px" src="~/Images/edit.gif" class="" alt="">
-                                @if(Model.ProjectName!=null)
+                                @if (Model.ProjectFile.ModuleId != (int?)GRC.Status.ModuleStatusNames.ChatModuleName.MOC)
                                 {
                                     <h5 class="mb-0 fw-700 text-center mt-3">
                                         Next Level is asking you to approve a document

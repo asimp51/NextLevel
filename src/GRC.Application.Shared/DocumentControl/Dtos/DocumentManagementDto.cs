@@ -10,6 +10,8 @@ namespace GRC.DocumentControl.Dtos
 		public virtual string DocumentCode { get; set; }
 		public virtual string DocumentNo { get; set; }
         public virtual int? RecordId { get; set; }
+        public virtual int? ModuleId { get; set; }
+
         public virtual int? ParentId { get; set; }
 
         public virtual string DocumentVersion { get; set; }

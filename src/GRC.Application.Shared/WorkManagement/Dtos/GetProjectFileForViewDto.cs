@@ -10,7 +10,8 @@ namespace GRC.WorkManagement.Dtos
     {
 		public ProjectFileDto ProjectFile { get; set; }
 
-        
+        public ManagementOfChangeDto MOC { get; set; }
+
         public string ProjectName { get; set;}
         public string MOCCode { get; set; }
 

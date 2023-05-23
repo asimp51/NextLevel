@@ -210,7 +210,7 @@ namespace GRC.Web.Areas.App.Controllers
                 Pf.ProjectId = docInfo.OldProjectId;
                 Pf.OldProjectId = docInfo.OldProjectId;
                 Pf.RetentionType = 1;
-                Pf.DocumentNo = docInfo.DocumentCode;
+                Pf.DocumentCode = docInfo.DocumentCode;
                 await _projectFilesAppService.Create(Pf);
 
             }

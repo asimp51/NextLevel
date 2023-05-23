@@ -45,6 +45,7 @@
                 format: 'L'
             });
             var modalId = _modalManager.getModalId();
+            var moduleId = $("#ManagementOfChange_ModuleId").val();
 
             _$managementOfChangeInformationForm = _modalManager.getModal().find('form[name=ManagementOfChangeInformationsForm]');
             _$managementOfChangeInformationForm.validate();
@@ -59,6 +60,18 @@
                 templateResult: formatState,
                 templateSelection: formatState
             });
+            $("#typeOfChangeId").select2({
+                dropdownParent: $('#' + modalId),
+            });
+            $("#organizationUnitId").select2({
+                dropdownParent: $('#' + modalId),
+            });
+            if(moduleId == "6") {
+                debugger
+                $("#typeOfChangeId").val(2).trigger('change');
+
+                $("#typeOfChangeId").prop("disabled", true);
+            }
             
             $(document).on('change', 'input:radio[name="isRisk"]', function (e) {
                 debugger;
@@ -432,6 +445,8 @@
             $("#ManagementOfChangeInformationsForm").submit(function (e) {
             e.preventDefault();
                 e.stopImmediatePropagation();
+                $("#typeOfChangeId").prop("disabled", false);
+
                 _modalManager.setBusy(true);
 
             debugger;

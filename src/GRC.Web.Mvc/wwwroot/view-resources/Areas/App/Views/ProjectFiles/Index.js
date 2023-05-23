@@ -38,7 +38,8 @@
 
         var _viewManagementOfChangeModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/ManagementOfChanges/ViewmanagementOfChangeModal',
-            modalClass: 'ViewManagementOfChangeModal'
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ManagementOfChanges/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditManagementOfChangeModal'
         });
 
         var getDateFilter = function (element) {
@@ -51,7 +52,7 @@
         var dataTable = _$myApprovalTable.DataTable({
             paging: true,
             serverSide: true,
-            processing: true,
+            processing: false,
             bFilter: false,
             listAction: {
                 ajaxFunction: _projectFilesService.myApproval,
@@ -161,7 +162,7 @@
         var dataTable2 = _$myMOCApprovalTable.DataTable({
             paging: true,
             serverSide: true,
-            processing: true,
+            processing: false,
             bFilter: false,
             listAction: {
                 ajaxFunction: _projectFilesService.myMOCApproval,
@@ -208,6 +209,7 @@
 
                                 },
                                 action: function (data) {
+                                    debugger;
                                     _viewManagementOfChangeModal.open({ id: data.record.managementOfChange.id });
                                 }
                             },
@@ -293,6 +295,7 @@
                 }
             ]
         });
+
 
 
         function getProjectFiles() {
@@ -633,9 +636,6 @@
                 }
             ]
         });
-
-
-
 
     });
 })();

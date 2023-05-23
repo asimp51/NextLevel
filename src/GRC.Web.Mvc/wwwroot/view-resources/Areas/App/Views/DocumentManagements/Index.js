@@ -705,7 +705,14 @@
                                 //    return _permissions.edit;
                                 //},
                                 action: function (data) {
-                                    _createOrEditModalMOC.open({ RecordId: data.record.documentManagement.recordId });
+                                    if (data.record.ManagementOfChange != null && data.record.ManagementOfChange.isApproved == 2) {
+                                        _createOrEditModalMOC.open({ Id: data.record.ManagementOfChange.id, RecordId: data.record.documentManagement.id });
+
+                                    }
+                                    else {
+                                        _createOrEditModalMOC.open({ RecordId: data.record.documentManagement.id });
+
+                                    }
                                 }
                             },
                             {

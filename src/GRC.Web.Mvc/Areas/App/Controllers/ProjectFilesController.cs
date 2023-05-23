@@ -124,8 +124,8 @@ namespace GRC.Web.Areas.App.Controllers
 
                 var model = new ProjectFileViewModel()
                 {
-                    ProjectFile = getProjectFileForViewDto.ProjectFile
-                    ,
+                    ProjectFile = getProjectFileForViewDto.ProjectFile ,
+                    MOC=getProjectFileForViewDto.MOC,
                     ProjectName = getProjectFileForViewDto.ProjectName,
                     ProjectFiles = getProjectFileForViewDto.ProjectFiles,
                     ProjectFileUserList = await _projectFilesAppService.UserListWithDepartment(),
@@ -221,7 +221,7 @@ namespace GRC.Web.Areas.App.Controllers
                 DocumentManagementDocumentTypeList = await _documentManagementsAppService.GetAllDocumentTypeForTableDropdown(),
                 DocumentManagementDocumentCategoryList = await _documentManagementsAppService.GetAllDocumentCategoryForTableDropdown(),
                 DocumentManagementOrganizationUnitList = await _documentManagementsAppService.GetAllOrganizationUnitForTableDropdown(),
-
+                MOCCode= getProjectFileForViewDto.MOCCode
             };
 
             return PartialView("_ProjectFileApprovalModal", model);

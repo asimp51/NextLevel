@@ -136,6 +136,7 @@ namespace GRC.WorkManagement
                                from s1 in j1.DefaultIfEmpty()
                                join o7 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o7.Id into j7
                                from s7 in j7.DefaultIfEmpty()
+                               where o.ModuleId == (int?)GRC.Status.ModuleStatusNames.ChatModuleName.Document
                                select new GetProjectFileForViewDto()
                                {
                                    ProjectFile = new ProjectFileDto
@@ -186,6 +187,8 @@ namespace GRC.WorkManagement
 
                                join o7 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o7.Id into j7
                                from s7 in j7.DefaultIfEmpty()
+
+                               where o.ModuleId == (int?)GRC.Status.ModuleStatusNames.ChatModuleName.Document
 
                                //join o8 in _projectFileWorkflowRepository.GetAll() on o.Id equals o8.ProjectFileId into j8
                                //from s8 in j8.DefaultIfEmpty()
@@ -323,16 +326,17 @@ namespace GRC.WorkManagement
                 .Include(c => c.ProjectFileWorkflows).ThenInclude(c => c.UserFk).Where(c => (c.ActiveFile == true && c.Id == id) || (c.ActiveFile == true  && c.ParentId == id)).FirstOrDefault() ?? _projectFileRepository.GetAll()
                 .Include(c => c.ProjectFileWorkflows).ThenInclude(c => c.UserFk).Where(c => c.Id == id).FirstOrDefault();
 
-            var output = new GetProjectFileForViewDto { ProjectFile = ObjectMapper.Map<ProjectFileDto>(projectFile), ProjectFiles = ObjectMapper.Map<List<ProjectFileDto>>(_projectFileRepository.GetAll().Include(c => c.ProjectFileWorkflows).ThenInclude(c => c.UserFk).Where(c => c.DocumentName == projectFile.DocumentName && (c.Id !=projectFile.Id && c.FileName != projectFile.FileName)).ToList()) };
+            var output = new GetProjectFileForViewDto { ProjectFile = ObjectMapper.Map<ProjectFileDto>(projectFile), ProjectFiles = ObjectMapper.Map<List<ProjectFileDto>>(_projectFileRepository.GetAll().Include(c => c.ProjectFileWorkflows).ThenInclude(c => c.UserFk).Where(c => c.DocumentName == projectFile.DocumentName && c.OldProjectId==projectFile.OldProjectId && (c.Id !=projectFile.Id && c.FileName != projectFile.FileName)).ToList()) };
             if (output.ProjectFile.ProjectId != null)
             {
                 var _lookupProject = await _lookup_projectRepository.FirstOrDefaultAsync((int)projectFile.ProjectId);
                 output.ProjectName = _lookupProject?.Name?.ToString();
             }
-            if (output.ProjectFile.RecordId != null && output.ProjectFile.ModuleId== (int?)GRC.Status.ModuleStatusNames.ChatModuleName.MOC)
+            if (output.ProjectFile.RecordId != null /*&& output.ProjectFile.ModuleId== (int?)GRC.Status.ModuleStatusNames.ChatModuleName.MOC*/)
             {
-                var _moc = await _managementOfChangeRepository.FirstOrDefaultAsync((int)output.ProjectFile.RecordId);
-                output.MOCCode = _moc?.MOCCode?.ToString();
+                var _moc = await _managementOfChangeRepository.FirstOrDefaultAsync(c=>c.RecordId==projectFile.Id);
+                if(_moc!=null)
+                output.MOC = ObjectMapper.Map<ManagementOfChangeDto>(_moc);
             }
             //else if (output.ProjectFile.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Project)
             //{
@@ -841,7 +845,7 @@ new ApprovalDetails { Message = projectFile.FileName + " need your approval", Us
 
             await _projectFileRepository.UpdateAsync(projectFile);
 
-            var ProjectFiles = _projectFileRepository.GetAll().Include(c => c.ProjectFileWorkflows).ThenInclude(c => c.UserFk).Where(c => c.DocumentName == projectFile.DocumentName && (c.Id != projectFile.Id && c.FileName != projectFile.FileName)).ToList();
+            var ProjectFiles = _projectFileRepository.GetAll().Include(c => c.ProjectFileWorkflows).ThenInclude(c => c.UserFk).Where(c => c.DocumentName == projectFile.DocumentName && c.OldProjectId==projectFile.OldProjectId && c.ModuleId!=13 && (c.Id != projectFile.Id && c.FileName != projectFile.FileName)).ToList();
             foreach (var itm in ProjectFiles)
             {
                 var data = await _projectFileRepository.GetAsync(itm.Id);
