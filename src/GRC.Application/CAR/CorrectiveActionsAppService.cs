@@ -27,6 +27,7 @@ using GRC.StoreProcedure;
 using Microsoft.Data.SqlClient;
 using Abp.Net.Mail;
 using System.Net.Mail;
+using GRC.MOC;
 
 namespace GRC.CAR
 {
@@ -368,7 +369,6 @@ namespace GRC.CAR
                                 ConclusionReason = o.ConclusionReason,
                                 CorrectiveDescription = o.CorrectiveDescription,
                                 IsProposedRequired = o.IsProposedRequired,
-                                StaffSelection = o.StaffSelection,
                                 RCADate = o.RCADate,
                                 RCASignature = o.RCASignature,
                                 IsReviewAndApproved = o.IsReviewAndApproved,
@@ -684,18 +684,18 @@ namespace GRC.CAR
                 var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.OrganizationUnitId);
                 output.OrganizationUnitDisplayName4 = _lookupOrganizationUnit?.DisplayName?.ToString();
             }
-            if (output.CorrectiveAction.Status == (int?)Status.ModuleStatusNames.CAR.WaitingForApproval)
-            {
-                var MR = (from u in _lookup_userRepository.GetAllList()
-                          join ur in _userRoleRepository.GetAllList() on u.Id equals ur.UserId
-                          join r in _roleRepository.GetAllList() on ur.RoleId equals r.Id
-                          where r.Name == "Management Representative"
-                          select u).FirstOrDefault();
-                if (MR != null)
-                {
-                    output.CorrectiveAction.MRId = MR.Id;
-                }
-            }
+            //if (output.CorrectiveAction.Status == (int?)Status.ModuleStatusNames.CAR.WaitingForApproval)
+            //{
+            //    var MR = (from u in _lookup_userRepository.GetAllList()
+            //              join ur in _userRoleRepository.GetAllList() on u.Id equals ur.UserId
+            //              join r in _roleRepository.GetAllList() on ur.RoleId equals r.Id
+            //              where r.Name == "Management Representative"
+            //              select u).FirstOrDefault();
+            //    if (MR != null)
+            //    {
+            //        output.CorrectiveAction.MRId = MR.Id;
+            //    }
+            //}
             return output;
          }
 
@@ -732,18 +732,18 @@ namespace GRC.CAR
                 var user = await UserManager.GetUserByIdAsync(MR.Id);
                 var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
                 await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A Corective action is created", NotificationSeverity.Info);
-                //MailMessage mail = new MailMessage
-                //{
-                //    Subject = "A Corective action is created",
-                //    Body = "Find the following Information",
-                //    IsBodyHtml = true,
-                //    To = { user.EmailAddress },
-                //    From = new MailAddress(usermain.EmailAddress)
-                //};
+                MailMessage mail = new MailMessage
+                {
+                    Subject = "A Corective action is created",
+                    Body = "Find the following Information",
+                    IsBodyHtml = true,
+                    To = { user.EmailAddress },
+                    From = new MailAddress(usermain.EmailAddress)
+                };
 
 
 
-               // await _emailSender.SendAsync(mail);
+                await _emailSender.SendAsync(mail);
             }
 
 
@@ -766,7 +766,7 @@ namespace GRC.CAR
                 }
                 if (input.Status == (int?)Status.ModuleStatusNames.CAR.WaitingForApproval)
                 {
-                    input.MRSignature = AbpSession.UserId.Value.ToString();
+                    input.MRId = AbpSession.UserId;
                 }
                 var user = await UserManager.GetUserByIdAsync(correctiveAction.CreatorUserId.Value);
                 var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
@@ -900,9 +900,12 @@ namespace GRC.CAR
                 //await _emailSender.SendAsync(mail);
             }
 
-            else if (input.Status == (int?)Status.ModuleStatusNames.CAR.ReviewedAndAssigned && input.CorrectionActionTakekById!=null)
+            else if (input.Status == (int?)Status.ModuleStatusNames.CAR.ReviewedAndAssigned && input.CorrectionActionTakekBy!=null)
             {
                 input.Status = (int?)Status.ModuleStatusNames.CAR.Containment;
+               // input.CorrectionActionTakekBy = string.Join(",", input.CorrectionActionTakekByList);
+                input.CorrectionActionTakekByLastModifiedTime = DateTime.UtcNow;
+                input.CorrectionActionTakekById = AbpSession.UserId;
                 var user = await UserManager.GetUserByIdAsync(input.CorrectionVerificationUserID.Value);
                 var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
 
@@ -917,10 +920,21 @@ namespace GRC.CAR
                 //};
                 //await _emailSender.SendAsync(mail);
             }
-            else if (input.Status == (int?)Status.ModuleStatusNames.CAR.Containment && input.CorrectionVerificationUserID != null)
+            else if (input.Status == (int?)Status.ModuleStatusNames.CAR.Containment && input.ReviewAndVerficationUsers != null)
             {
-                input.Status = (int?)Status.ModuleStatusNames.CAR.ContainmentVerification;
+                if(input.ReviewAndVerificationStatus==2)
+                {
+                    input.Status = (int?)Status.ModuleStatusNames.CAR.ReviewedAndAssigned;
 
+                }
+                else
+                {
+                    input.Status = (int?)Status.ModuleStatusNames.CAR.ContainmentVerification;
+
+                }
+             //   input.ReviewAndVerficationUsers = string.Join(",", input.ReviewAndVerficationUsersList);
+                input.ReviewAndVerficationLastModifiedDate = DateTime.UtcNow;
+                input.ReviewAndVerficationUserId = AbpSession.UserId;
                 var user = await UserManager.GetUserByIdAsync(input.InvestigationUserId.Value);
                 var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
 
@@ -938,7 +952,8 @@ namespace GRC.CAR
             else if (input.Status == (int?)Status.ModuleStatusNames.CAR.ContainmentVerification && input.InvestigationUserId != null)
             {
                 input.Status = (int?)Status.ModuleStatusNames.CAR.Investigation;
-
+                input.RCALastModifeidDate = DateTime.UtcNow;
+                input.RCAUser = AbpSession.UserId;
                 var user = await UserManager.GetUserByIdAsync(input.ReviewAndVerficationUserId.Value);
                 var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
 
@@ -955,8 +970,9 @@ namespace GRC.CAR
             }
             else if (input.Status == (int?)Status.ModuleStatusNames.CAR.Investigation && input.ReviewAndApproveUserId != null)
             {
-                input.Status = (int?)Status.ModuleStatusNames.CAR.ProposedCorrectiveAction;
-
+                input.Status = (int?)Status.ModuleStatusNames.CAR.ApprovalOfProposedAction;
+                input.ReviewAndApprovedLastModifiedTime = DateTime.UtcNow;
+                input.ReviewAndApprovedById = AbpSession.UserId;
                 var user = await UserManager.GetUserByIdAsync(input.StaffSelection.Value);
                 var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
 
@@ -993,7 +1009,8 @@ namespace GRC.CAR
             else if (input.Status == (int?)Status.ModuleStatusNames.CAR.ApprovalOfProposedAction && input.CorrectiveUserId != null)
             {
                 input.Status = (int?)Status.ModuleStatusNames.CAR.CorrectiveActionImplementation;
-
+                input.ImplementationModifiedDate = DateTime.UtcNow;
+                input.CorrectiveActionImplementedBy = AbpSession.UserId;
                 var user = await UserManager.GetUserByIdAsync(input.CorrectiveUserId.Value);
                 var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
 
@@ -1043,7 +1060,8 @@ namespace GRC.CAR
                     //};
                     //await _emailSender.SendAsync(mail);
                 }
-               
+                input.ActionVerfiedLastModifiedDate = DateTime.UtcNow;
+                input.ActionVerfiedUserId = AbpSession.UserId;
             }
 
             ObjectMapper.Map(input, correctiveAction);
@@ -1181,8 +1199,6 @@ namespace GRC.CAR
 						.WhereIf(!string.IsNullOrWhiteSpace(input.ConclusionReasonFilter),  e => e.ConclusionReason == input.ConclusionReasonFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.CorrectiveDescriptionFilter),  e => e.CorrectiveDescription == input.CorrectiveDescriptionFilter)
 						//.WhereIf(input.IsProposedRequiredFilter > -1,  e => (input.IsProposedRequiredFilter == 1 && e.IsProposedRequired) || (input.IsProposedRequiredFilter == 0 && !e.IsProposedRequired) )
-						.WhereIf(input.MinStaffSelectionFilter != null, e => e.StaffSelection >= input.MinStaffSelectionFilter)
-						.WhereIf(input.MaxStaffSelectionFilter != null, e => e.StaffSelection <= input.MaxStaffSelectionFilter)
 						.WhereIf(input.MinRCADateFilter != null, e => e.RCADate >= input.MinRCADateFilter)
 						.WhereIf(input.MaxRCADateFilter != null, e => e.RCADate <= input.MaxRCADateFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.RCASignatureFilter),  e => e.RCASignature == input.RCASignatureFilter)
@@ -1355,7 +1371,6 @@ namespace GRC.CAR
                                 ConclusionReason = o.ConclusionReason,
                                 CorrectiveDescription = o.CorrectiveDescription,
                                 IsProposedRequired = o.IsProposedRequired,
-                                StaffSelection = o.StaffSelection,
                                 RCADate = o.RCADate,
                                 RCASignature = o.RCASignature,
                                 IsReviewAndApproved = o.IsReviewAndApproved,

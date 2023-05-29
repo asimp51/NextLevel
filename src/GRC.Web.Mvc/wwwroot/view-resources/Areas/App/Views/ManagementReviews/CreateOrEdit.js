@@ -24,7 +24,7 @@
                 format: 'DD/MM/YYYY hh:mm a'
             },
             ranges: {
-                'Today': [moment(), moment()],
+                'Today': [moment().local(), moment().local()],
 
             },
 
@@ -713,6 +713,7 @@
         //abp.event.trigger('app.ViewMinutes');
 
         $('#saveBtn').click(function () {
+            debugger;
             save(function (data) {
                 window.location = "/App/ManagementReviews";
 
@@ -720,6 +721,8 @@
             });
         });
         $(document).on("click", "#Notification", function () {
+            debugger;
+
             $("#IsCompleted").val(true);
             save(function (data) {
                 window.location = "/App/ManagementReviews";

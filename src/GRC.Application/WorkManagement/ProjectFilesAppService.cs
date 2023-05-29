@@ -896,7 +896,7 @@ new ApprovalDetails { Message = projectFile.FileName + " need your approval", Us
             {
                 await _projectFileWorkflowRepository.DeleteAsync(c => c.ProjectFileId == input.Id);
                 projectFile.Resolution = null;
-                projectFile.ResolutionStatus = null;
+                projectFile.ResolutionStatus = 4;
                 projectFile.IsApproval = false;
                 projectFile.FlowType = null;
                 projectFile.MoveAfter = false;

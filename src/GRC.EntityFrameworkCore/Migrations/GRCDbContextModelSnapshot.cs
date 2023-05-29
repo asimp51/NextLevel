@@ -1969,8 +1969,20 @@ namespace GRC.Migrations
                     b.Property<string>("ActionSignature")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTime?>("ActionVerfiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ActionVerfiedDescription")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ActionVerfiedLastModifiedDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<long?>("ActionVerfiedUserId")
                         .HasColumnType("bigint");
+
+                    b.Property<string>("ActionVerfiedUsers")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("BatchNo")
                         .HasColumnType("nvarchar(max)");
@@ -1981,11 +1993,20 @@ namespace GRC.Migrations
                     b.Property<string>("CaseId")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("ChangesCommunicated")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("ConclusionReason")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CorrectionActionTakekBy")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<long?>("CorrectionActionTakekById")
                         .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("CorrectionActionTakekByLastModifiedTime")
+                        .HasColumnType("datetime2");
 
                     b.Property<long?>("CorrectionAssignedTo")
                         .HasColumnType("bigint");
@@ -2025,6 +2046,15 @@ namespace GRC.Migrations
 
                     b.Property<int?>("CorrectiveActionId")
                         .HasColumnType("int");
+
+                    b.Property<long?>("CorrectiveActionImplementedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("CorrectiveActionImplementedUsers")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("CorrectiveActionModifiedDate")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("CorrectiveActionSignature")
                         .HasColumnType("nvarchar(max)");
@@ -2125,6 +2155,9 @@ namespace GRC.Migrations
                     b.Property<int?>("HSEIssueType")
                         .HasColumnType("int");
 
+                    b.Property<DateTime?>("ImplementationModifiedDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<int?>("InternalAuditScheduleId")
                         .HasColumnType("int");
 
@@ -2182,6 +2215,9 @@ namespace GRC.Migrations
                     b.Property<bool>("IsReviewAndApproved")
                         .HasColumnType("bit");
 
+                    b.Property<int?>("IsReviewAndVerfication")
+                        .HasColumnType("int");
+
                     b.Property<string>("Jurisdiction")
                         .HasColumnType("nvarchar(max)");
 
@@ -2193,6 +2229,9 @@ namespace GRC.Migrations
 
                     b.Property<string>("LegalIssue")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<long?>("MRId")
+                        .HasColumnType("bigint");
 
                     b.Property<string>("MRSignature")
                         .HasColumnType("nvarchar(max)");
@@ -2245,10 +2284,19 @@ namespace GRC.Migrations
                     b.Property<DateTime?>("RCADate")
                         .HasColumnType("datetime2");
 
+                    b.Property<DateTime?>("RCALastModifeidDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<int?>("RCAMethod")
                         .HasColumnType("int");
 
                     b.Property<string>("RCASignature")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long?>("RCAUser")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("RCAUsers")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<long?>("ReassignUserId")
@@ -2260,11 +2308,26 @@ namespace GRC.Migrations
                     b.Property<int?>("ReviewAndApproveStatus")
                         .HasColumnType("int");
 
+                    b.Property<string>("ReviewAndApproveUser")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<long?>("ReviewAndApproveUserId")
                         .HasColumnType("bigint");
 
+                    b.Property<string>("ReviewAndApprovedBy")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<long?>("ReviewAndApprovedById")
                         .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("ReviewAndApprovedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ReviewAndApprovedDescription")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ReviewAndApprovedLastModifiedTime")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("ReviewAndApprovedSignature")
                         .HasColumnType("nvarchar(max)");
@@ -2275,11 +2338,17 @@ namespace GRC.Migrations
                     b.Property<string>("ReviewAndVerficationDescription")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTime?>("ReviewAndVerficationLastModifiedDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("ReviewAndVerficationSignature")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<long?>("ReviewAndVerficationUserId")
                         .HasColumnType("bigint");
+
+                    b.Property<string>("ReviewAndVerficationUsers")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime?>("ReviewAndVerificationDate")
                         .HasColumnType("datetime2");
@@ -2301,9 +2370,6 @@ namespace GRC.Migrations
 
                     b.Property<string>("ServiceLocation")
                         .HasColumnType("nvarchar(max)");
-
-                    b.Property<int?>("StaffSelection")
-                        .HasColumnType("int");
 
                     b.Property<int?>("Status")
                         .HasColumnType("int");

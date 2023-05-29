@@ -1076,7 +1076,7 @@
     <text name="NotEffective">Not Effective,comments added and sent back to</text>
     <text name="ActionVerfied">Effectiveness of action verified by</text>
 
-    <text name="CorectiveAction">Corrective Action Taken To Address The Non Conformity</text>
+    <text name="CorectiveAction">Proposed Corrective Action To Address The Non Conformity</text>
 
     <text name="RCASignature">R c a signature</text>
     <text name="IsReviewAndApproved">Is review and approved</text>
@@ -2667,6 +2667,7 @@
     <text name="CauseInvestigationRootCauseAnalysis">Cause Investigation / Root Cause Analysis </text>
     <text name="ProposedCorrectiveActions">Proposed Corrective Actions</text>
     <text name="ReviewandVerfication">Review and Verfication</text>
+    <text name="ImplementationandVerfication">Implementation and Verfication</text>
 
     <text name="SelectALTMeetingType">Select a Meeting Type</text>
     <text name="SelectAOrganizationUnit">Select a Department</text>

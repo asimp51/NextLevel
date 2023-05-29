@@ -7,9 +7,9 @@
     int Completed = ViewBag.Completed;
     int Supplier = ViewBag.Operational;
     int Customer = ViewBag.Financial;
-    var DepartmentData = ViewBag.DepartmentData == null ? null : JsonConvert.DeserializeObject(ViewBag.DepartmentData);
+    //var DepartmentData = ViewBag.DepartmentData == null ? null : JsonConvert.DeserializeObject(ViewBag.DepartmentData);
     var Classification = ViewBag.Classification == null ? null : JsonConvert.DeserializeObject(ViewBag.Classification);
-    var AuditData = ViewBag.AuditData == null ? null : JsonConvert.DeserializeObject(ViewBag.AuditData);
+    //var AuditData = ViewBag.AuditData == null ? null : JsonConvert.DeserializeObject(ViewBag.AuditData);
     var ClassificationData = ViewBag.Classification == null ? null : JsonConvert.DeserializeObject(ViewBag.ClassificationData);
 
 
@@ -132,8 +132,44 @@ else
                                         </div>
                                         <div class="row">
                                             <div class="col-md-12">
-                                                <div id="chart_div3" style="padding-left: 15px"></div>
-                                            </div>
+@*                                                <div id="chart_div3" style="padding-left: 15px"></div>
+*@                                            
+ <ejs-chart id="lineContainer"  title="Audit By Type">
+            <e-chart-tooltipsettings enable="true" shared="true" header="<b>${point.tooltip}</b>">
+            </e-chart-tooltipsettings>
+            <e-chart-legendsettings visible="true" enableHighlight="true">
+            </e-chart-legendsettings>
+            <e-chart-primaryxaxis valueType="@Syncfusion.EJ2.Charts.ValueType.Category" interval="1">
+                <e-majorgridlines width="0"></e-majorgridlines>
+                <e-majorticklines width="0"></e-majorticklines>
+            </e-chart-primaryxaxis>
+            <e-chart-primaryyaxis title="Audit Count"  interval="1">
+                <e-majorticklines width="0"></e-majorticklines>
+                <e-linestyle width="0"></e-linestyle>
+            </e-chart-primaryyaxis>
+            <e-chart-zoomsettings enableMouseWheelZooming="true" enableScrollbar="true" enablePinchZooming="true" enableSelectionZooming="true" mode="X"></e-chart-zoomsettings>
+				<e-chart-crosshairsettings enable=true lineType="Both"></e-chart-crosshairsettings>
+            <e-chart-chartarea>
+                <e-chartarea-border width="0"></e-chartarea-border>
+            </e-chart-chartarea>
+            <e-series-collection>
+                @foreach(var itm in ViewBag.AuditField)
+                {
+                    if(itm!=ViewBag.AuditField[0])
+                    {
+                     <e-series dataSource="ViewBag.AuditData" xName="@ViewBag.AuditField[0]" yName="@itm" tooltipMappingName="By Audit Type" name="@itm" columnSpacing="0.1" type="@Syncfusion.EJ2.Charts.ChartSeriesType.Line">
+                </e-series>
+                    }
+                                                            
+                }
+               @* <e-series dataSource="ViewBag.AuditData" xName="Period" yName="Operational Audit" tooltipMappingName="By Audit Type" name="Operational Audit" columnSpacing="0.1" type="@Syncfusion.EJ2.Charts.ChartSeriesType.Line">
+                </e-series>
+                <e-series dataSource="ViewBag.AuditData" xName="Period" yName="Internal Audit" tooltipMappingName="By Audit Type" name="Internal Audit" columnSpacing="0.1" type="@Syncfusion.EJ2.Charts.ChartSeriesType.Line">
+                </e-series>*@
+               
+            </e-series-collection>
+        </ejs-chart>
+</div>
 
                                         </div>
                                     </div>
@@ -202,8 +238,46 @@ else
                                         </div>
                                         <div class="row">
                                             <div class="col-md-12">
-                                                <div id="chart_div2" style="padding-left: 15px"></div>
-                                            </div>
+@*                                                <div id="chart_div2" style="padding-left: 15px"></div>
+*@                                            
+ <ejs-chart id="lineContainer1"  title="Audit By Department">
+            <e-chart-tooltipsettings enable="true" shared="true" header="<b>${point.tooltip}</b>">
+            </e-chart-tooltipsettings>
+            <e-chart-legendsettings visible="true" enableHighlight="true">
+            </e-chart-legendsettings>
+            <e-chart-primaryxaxis valueType="@Syncfusion.EJ2.Charts.ValueType.Category" interval="1">
+                <e-majorgridlines width="0"></e-majorgridlines>
+                <e-majorticklines width="0"></e-majorticklines>
+            </e-chart-primaryxaxis>
+            <e-chart-primaryyaxis title="Audit Count"  interval="1">
+                <e-majorticklines width="0"></e-majorticklines>
+                <e-linestyle width="0"></e-linestyle>
+            </e-chart-primaryyaxis>
+            <e-chart-zoomsettings enableMouseWheelZooming="true" enableScrollbar="true" enablePinchZooming="true" enableSelectionZooming="true" mode="X"></e-chart-zoomsettings>
+				<e-chart-crosshairsettings enable=true lineType="Both"></e-chart-crosshairsettings>
+            <e-chart-chartarea>
+                <e-chartarea-border width="0"></e-chartarea-border>
+            </e-chart-chartarea>
+            <e-series-collection>
+                @foreach(var itm in ViewBag.DepartmentField)
+                {
+                  if(itm!=ViewBag.DepartmentField[0])
+                  {
+                     <e-series dataSource="ViewBag.DepartmentData" xName="@ViewBag.DepartmentField[0]" yName="@itm" tooltipMappingName="By Audit Type" name="@itm" columnSpacing="0.1" type="@Syncfusion.EJ2.Charts.ChartSeriesType.Column">
+                
+                     </e-series>
+                  }
+                                                            
+                }
+               @* <e-series dataSource="ViewBag.AuditData" xName="Period" yName="Operational Audit" tooltipMappingName="By Audit Type" name="Operational Audit" columnSpacing="0.1" type="@Syncfusion.EJ2.Charts.ChartSeriesType.Line">
+                </e-series>
+                <e-series dataSource="ViewBag.AuditData" xName="Period" yName="Internal Audit" tooltipMappingName="By Audit Type" name="Internal Audit" columnSpacing="0.1" type="@Syncfusion.EJ2.Charts.ChartSeriesType.Line">
+                </e-series>*@
+               
+            </e-series-collection>
+        </ejs-chart>
+
+</div>
 
                                         </div>
                                     </div>
@@ -253,157 +327,10 @@ else
         </div>
 
     </div>
+    	<ejs-scripts></ejs-scripts>
+
     <script type="text/javascript">
-        debugger;
-        var ByDepartmentData=@Html.Raw(DepartmentData);
-        if (ByDepartmentData != null) {
-
-            google.charts.load('current', { packages: ['corechart', 'bar', 'table', 'gauge', 'controls'] });
-            google.charts.setOnLoadCallback(drawChart);
-        }
-        function drawChart() {
-            debugger;
-        var data = google.visualization.arrayToDataTable(ByDepartmentData);
-
-            var dashboard = new google.visualization.Dashboard(
-                document.getElementById('dashboard_div2'));
-
-
-
-
-            var slider = new google.visualization.ControlWrapper({
-                'controlType': 'NumberRangeFilter',
-                'containerId': 'slider_div2',
-                'options': {
-                    'filterColumnIndex': 1,
-                    'ui': {
-                        'labelStacking': 'vertical',
-                        'label': 'Count Filter:'
-                    }
-                }
-            });
-            var categoryPicker = new google.visualization.ControlWrapper({
-                'controlType': 'CategoryFilter',
-                'containerId': 'categoryPicker_div2',
-                'options': {
-                    'filterColumnIndex': 0,
-                    'ui': {
-                        'labelStacking': 'vertical',
-                        'label': 'Type Selection:',
-                        'allowTyping': true,
-                        'allowMultiple': true
-                    }
-                }
-            });
-            var ComboChart = new google.visualization.ChartWrapper({
-                'chartType': 'ComboChart',
-                'containerId': 'chart_div2',
-                'options': {
-                    title: 'YTD No Of Audit By Department',
-                    vAxis: { title: 'No Of Audits' },
-                    hAxis: { title: 'Departments' },
-                    seriesType: 'bars',
-                    height: '300'
-                    //backgroundColor: {
-                    //    fill: '#f2f2f2'
-                    //},
-
-                  
-                }
-            });
-            //var table = new google.visualization.ChartWrapper({
-            //    'chartType': 'Table',
-            //    'containerId': 'table_div6',
-            //    'options': {
-            //    }
-            //});
-
-            dashboard.bind([slider, categoryPicker], [ComboChart]);
-            dashboard.draw(data);
-
       
-
-
-
-        }
-
-
-        var ByAuditData =  @Html.Raw(AuditData);
-        if (ByAuditData!= null) {
-
-            google.charts.load('current', { packages: ['corechart', 'bar', 'table', 'gauge', 'controls'] });
-            google.charts.setOnLoadCallback(drawChart1);
-        }
-        
-    function drawChart1() {
-        var data = google.visualization.arrayToDataTable(ByAuditData);
-
-        var dashboard = new google.visualization.Dashboard(
-            document.getElementById('dashboard_div3'));
-
-
-
-
-        var slider = new google.visualization.ControlWrapper({
-            'controlType': 'NumberRangeFilter',
-            'containerId': 'slider_div3',
-            'options': {
-                'filterColumnIndex': 1,
-                'ui': {
-                    'labelStacking': 'vertical',
-                    'label': 'Count Filter:'
-                }
-            }
-        });
-        var categoryPicker = new google.visualization.ControlWrapper({
-            'controlType': 'CategoryFilter',
-            'containerId': 'categoryPicker_div3',
-            'options': {
-                'filterColumnIndex': 0,
-                'ui': {
-                    'labelStacking': 'vertical',
-                    'label': 'Type Selection:',
-                    'allowTyping': true,
-                    'allowMultiple': true
-                }
-            }
-        });
-        var ComboChart = new google.visualization.ChartWrapper({
-            'chartType': 'ComboChart',
-            'containerId': 'chart_div3',
-            'options': {
-                title: 'YTD No Of Audit',
-                //backgroundColor: {
-                //    fill: '#f2f2f2'
-                //},
-                //   vAxis: { title: 'No Of Audits' },
-                //  hAxis: { title: 'Departments' },
-                seriesType: 'bars',
-              
-                legend: {
-                    position: 'top'
-                },
-                height:'300'
-                //width: '100%'
-                //  series: { 5: { type: 'line' } }
-            }
-        });
-        //var table = new google.visualization.ChartWrapper({
-        //    'chartType': 'Table',
-        //    'containerId': 'table_div6',
-        //    'options': {
-        //    }
-        //});
-
-        dashboard.bind([slider, categoryPicker], [ComboChart]);
-        dashboard.draw(data);
-
-     
-
-
-
-
-        }
 
 
     function drawChart6() {

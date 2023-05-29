@@ -217,7 +217,6 @@
 
         $(".select2-multiple").select2().on('select2:open', function (e) {
             // var data = e.params.data;
-            debugger;
             if (this.id != "ncSourceId" && this.id != "ncCategoryId" && this.id != "rcaMethod")
                 //   $("#" + this.id + "_select2").find('.select2-results').append('<li class="active-result"><a class="btn btn-blue btn-xs addcriteria">Add New data</a></li>');
                 $(".select2-results:not(:has(a))").append('<a id="' + this.id + '"style="float:right;margin-top: 4px;margin-bottom: 4px;" href="#" class="btn btn-sm btn-warning waves-effect waves-themed">Add New</a>');
@@ -298,6 +297,7 @@
 
             }
             else if (id == "3") {
+                debugger
                 $(".viewDiv").hide();
                 $(".downloadRCA").hide();
                 $.ajax({
@@ -456,9 +456,13 @@
             var id = this.value;
             if (id == 2) {
                 $(".con").show();
+                $(".pro").hide();
+
             }
             else {
                 $(".con").hide();
+                $(".pro").show();
+
             }
 
 
@@ -469,6 +473,31 @@
             $(".wa").show();
             $(".ws").show();
             $(".wr" + id).show();
+
+        });
+
+        $('input:radio[name="reviewAndVerificationStatus"]').on('change', function (e) {
+            var id = this.value;
+            if (id == 1) {
+                $("#ReviewAndVerficationDiv").hide();
+
+            }
+            else {
+                $("#ReviewAndVerficationDiv").show();
+
+            }
+
+        });
+        $('input:radio[name="reviewAndApproveStatus"]').on('change', function (e) {
+            var id = this.value;
+            if (id == 1) {
+                $("#ReviewAndApprovedDescription").hide();
+
+            }
+            else {
+                $("#ReviewAndApprovedDescription").show();
+
+            }
 
         });
 
@@ -1102,31 +1131,84 @@
             if (!_$correctiveActionInformationForm.valid()) {
                 return;
             }
-            if ($("#Status").val() == "1" && $("#id").val() == "" && $("#mySig1").html() == "") {
-                abp.notify.warn(app.localize('Signatureismissed'));
-                return;
+            //if ($("#Status").val() == "1" && $("#id").val() == "" && $("#mySig1").html() == "") {
+            //    abp.notify.warn(app.localize('Signatureismissed'));
+            //    return;
 
 
-            }
-            else if ($("#Status").val() == "1" && $("#id").val() != "" && $("#mySig2").html() == "") {
-                abp.notify.warn(app.localize('Signatureismissed'));
-                return;
+            //}
+            //else if ($("#Status").val() == "1" && $("#id").val() != "" && $("#mySig2").html() == "") {
+            //    abp.notify.warn(app.localize('Signatureismissed'));
+            //    return;
 
 
-            }
-            else if ($("#Status").val() == "2" && $("#id").val() != "" && $("#mySig3").html() == "") {
-                abp.notify.warn(app.localize('Signatureismissed'));
-                return;
+            //}
+            //else if ($("#Status").val() == "2" && $("#id").val() != "" && $("#mySig3").html() == "") {
+            //    abp.notify.warn(app.localize('Signatureismissed'));
+            //    return;
 
 
-            }
-            if ($("#rcaMethod").val() == "1" || $("#rcaMethod").val() == "2") {
-                html2canvas(document.querySelector("#WhysTables")).then(canvas => {
-                    var base64 = canvas.toDataURL();
-                    // alert(base64)
-                });
-            }
+            //}
+            //if ($("#rcaMethod").val() == "1" || $("#rcaMethod").val() == "2") {
+            //    html2canvas(document.querySelector("#WhysTables")).then(canvas => {
+            //        var base64 = canvas.toDataURL();
+            //        // alert(base64)
+            //    });
+            //}
+            //    if ( $('#correctionActionTakekBy').val() == '') {
+            //       abp.message.error(app.localize('{0}IsRequired', app.localize('ActionTakenBy')));
+            //       return;
+            //   }
+            //    if ($('#reviewAndVerficationUsers').prop('required') && $('#reviewAndVerficationUsers').val() == '') {
+            //       abp.message.error(app.localize('{0}IsRequired', app.localize('ActionVerifiedBy')));
+            //       return;
+            //    }
+            var correctionActionTakekByList = [];
+
+
+            $("#correctionActionTakekBy :selected").each(function () {
+
+                correctionActionTakekByList.push(this.value);
+            });
+
+            var reviewAndVerficationUserList = [];
+
+
+            $("#reviewAndVerficationUsers :selected").each(function () {
+
+                reviewAndVerficationUserList.push(this.value);
+            });
+
+            var RCAUserList = [];
+
+
+            $("#rCAUsers :selected").each(function () {
+
+                RCAUserList.push(this.value);
+            });
+
+            var ChangesCommunicatedList = [];
+
+
+            $("#changesCommunicated :selected").each(function () {
+
+                ChangesCommunicatedList.push(this.value);
+            });
+
+            var CorrectiveActionImplementedUserList = [];
+
+
+            $("#correctiveActionImplementedUsers :selected").each(function () {
+
+                CorrectiveActionImplementedUserList.push(this.value);
+            });
+            debugger;
             var correctiveAction = _$correctiveActionInformationForm.serializeFormToObject();
+            correctiveAction.CorrectionActionTakekBy = correctionActionTakekByList.join();
+            correctiveAction.ReviewAndVerficationUsers = reviewAndVerficationUserList.join();
+            correctiveAction.RCAUser = RCAUserList.join();
+            correctiveAction.ChangesCommunicated = ChangesCommunicatedList.join();
+            correctiveAction.CorrectiveActionImplementedUsers = CorrectiveActionImplementedUserList.join();
 
             abp.ui.setBusy();
             _correctiveActionsService.createOrEdit(

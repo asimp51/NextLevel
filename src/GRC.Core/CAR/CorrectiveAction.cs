@@ -145,8 +145,11 @@ namespace GRC.CAR
 		public virtual string ReviewAndVerficationDescription { get; set; }
 		
 		public virtual DateTime? ReviewAndVerficationDate { get; set; }
-		
-		public virtual string ReviewAndVerficationSignature { get; set; }
+        public virtual DateTime? ReviewAndVerficationLastModifiedDate { get; set; }
+
+        public int? IsReviewAndVerfication { get; set; }
+
+        public virtual string ReviewAndVerficationSignature { get; set; }
 		
 		public virtual string InvestigationDescription { get; set; }
 		
@@ -167,11 +170,13 @@ namespace GRC.CAR
 
 		public int? IsApproved { get; set; }
 
-		public virtual int? StaffSelection { get; set; }
+		public virtual long? RCAUser { get; set; }
 		
 		public virtual DateTime? RCADate { get; set; }
-		
-		public virtual string RCASignature { get; set; }
+        public virtual DateTime? RCALastModifeidDate { get; set; }
+        public virtual string RCAUsers { get; set; }
+
+        public virtual string RCASignature { get; set; }
 		
 		public virtual bool IsReviewAndApproved { get; set; }
 		
@@ -186,8 +191,13 @@ namespace GRC.CAR
 		public virtual string CorrectiveActionSignature { get; set; }
 		
 		public virtual DateTime? CorrectiveActionDate { get; set; }
-		
-		public virtual bool IsRequired { get; set; }
+        public virtual DateTime? CorrectiveActionModifiedDate { get; set; }
+        public virtual long? CorrectiveActionImplementedBy { get; set; }
+        public virtual DateTime? ReviewAndApprovedDate{ get; set; }
+
+        public virtual string CorrectiveActionImplementedUsers { get; set; }
+
+        public virtual bool IsRequired { get; set; }
 		
 		public virtual bool IsConcerned { get; set; }
 		
@@ -252,7 +262,9 @@ namespace GRC.CAR
 		public User InvestigationUserFk { get; set; }
 		
 		public virtual long? ReviewAndApproveUserId { get; set; }
-		
+        public virtual string ReviewAndApproveUser { get; set; }
+
+
         [ForeignKey("ReviewAndApproveUserId")]
 		public User ReviewAndApproveUserFk { get; set; }
 		
@@ -267,17 +279,29 @@ namespace GRC.CAR
 		public User ReviewAndVerificationUserFk { get; set; }
 		
 		public virtual long? CorrectionActionTakekById { get; set; }
-		
+        public virtual string CorrectionActionTakekBy { get; set; }
+        public virtual DateTime? CorrectionActionTakekByLastModifiedTime { get; set; }
+
+
         [ForeignKey("CorrectionActionTakekById")]
 		public User CorrectionActionTakekByFk { get; set; }
-		
-		public virtual long? ReviewAndVerficationUserId { get; set; }
-		
+        
+                    public virtual long? MRId { get; set; }
+
+        public virtual long? ReviewAndVerficationUserId { get; set; }
+        public virtual string ReviewAndVerficationUsers { get; set; }
+
+
         [ForeignKey("ReviewAndVerficationUserId")]
 		public User ReviewAndVerficationUserFk { get; set; }
 		
 		public virtual long? ReviewAndApprovedById { get; set; }
-		
+        public virtual String ReviewAndApprovedBy { get; set; }
+
+        public virtual string ReviewAndApprovedDescription { get; set; }
+        public virtual DateTime? ReviewAndApprovedLastModifiedTime { get; set; }
+
+
         [ForeignKey("ReviewAndApprovedById")]
 		public User ReviewAndApprovedByFk { get; set; }
 		
@@ -292,7 +316,14 @@ namespace GRC.CAR
 		public User SentbackUserFk { get; set; }
 		
 		public virtual long? ActionVerfiedUserId { get; set; }
-		
+        public virtual string ActionVerfiedUsers { get; set; }
+        public virtual DateTime? ActionVerfiedDate{ get; set; }
+        public virtual DateTime? ActionVerfiedLastModifiedDate { get; set; }
+        public virtual DateTime? ImplementationModifiedDate { get; set; }
+
+        public virtual string ActionVerfiedDescription { get; set; }
+
+        public virtual string ChangesCommunicated { get; set; }
         [ForeignKey("ActionVerfiedUserId")]
 		public User ActionVerfiedUserFk { get; set; }
 		

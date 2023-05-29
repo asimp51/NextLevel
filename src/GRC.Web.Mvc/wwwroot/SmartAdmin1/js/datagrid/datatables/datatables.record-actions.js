@@ -16,7 +16,7 @@
         if (fieldItem.action) {
             $a.click(function (e) {
                 e.preventDefault();
-
+                e.stopImmediatePropagation();
                 if (!$(this).closest('li').hasClass('disabled')) {
                     fieldItem.action({
                         record: record

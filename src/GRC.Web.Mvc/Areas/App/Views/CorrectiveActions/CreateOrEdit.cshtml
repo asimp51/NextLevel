@@ -99,13 +99,13 @@
                                 <i class="fal fa-cog"></i>
                                 <span class="hidden-sm-down ml-1"> @L("CauseInvestigationRootCauseAnalysis")</span>
                             </a>
-                            <a class="nav-link" id="v-pills-settings-tab" data-toggle="pill" href="#js_pill_border_icon-5" role="tab" aria-controls="v-pills-settings" aria-selected="true">
+                           @* <a class="nav-link" id="v-pills-settings-tab" data-toggle="pill" href="#js_pill_border_icon-5" role="tab" aria-controls="v-pills-settings" aria-selected="true">
                                 <i class="fal fa-cog"></i>
                                 <span class="hidden-sm-down ml-1"> @L("ProposedCorrectiveActions")</span>
-                            </a>
+                            </a>*@
                             <a class="nav-link" id="v-pills-settings-tab" data-toggle="pill" href="#js_pill_border_icon-6" role="tab" aria-controls="v-pills-settings" aria-selected="true">
                                 <i class="fal fa-cog"></i>
-                                <span class="hidden-sm-down ml-1"> @L("ReviewandVerfication")</span>
+                                <span class="hidden-sm-down ml-1"> @L("ImplementationandVerfication")</span>
                             </a>
                             <a class="nav-link" id="v-pills-settings-tab" data-toggle="pill" href="#js_pill_border_icon-7" role="tab" aria-controls="v-pills-settings" aria-selected="true">
                                 <i class="fal fa-cog"></i>
@@ -536,7 +536,7 @@
                                     </div>
                                 </div>
 
-                                <div class="row">
+@*                                <div class="row">
                                     <div class="col-md-2">
                                         @if (Model.IsEditMode && Model.CorrectiveAction.Status >= (int?)GRC.Status.ModuleStatusNames.CAR.WaitingForApproval)
                                         {
@@ -553,7 +553,7 @@
                                     </div>
 
                                 </div>
-
+*@
                             </div>
                             <div class="tab-pane fade" id="js_pill_border_icon-2" role="tabpanel" aria-labelledby="v-pills-profile-tab">
                                 <table align="center" class="radio-btn mt-4">
@@ -961,7 +961,7 @@
 
                                 </div>
 
-                                <div class="form-row">
+                               @* <div class="form-row">
                                     <div class="col-md-3 mb-3">
                                         <div class="form-group">
                                             <label class="form-label">@L("ReviewAndApproveBy")</label>
@@ -970,9 +970,9 @@
                                         </div>
 
                                     </div>
-                                </div>
+                                </div>*@
                                 <div class="form-row mb-3 ">
-                                    <div class="col-md-6">
+@*                                    <div class="col-md-6">
                                         @if (Model.IsEditMode && Model.CorrectiveAction.Status >= (int)GRC.Status.ModuleStatusNames.CAR.WaitingForApproval && Model.CorrectiveAction.MRSignature != null)
                                         {
                                             @await Component.InvokeAsync(typeof(UserSignatureViewComponent), new { Id = Convert.ToInt32(Model.CorrectiveAction.MRSignature) })
@@ -986,19 +986,8 @@
                                             </button>
                                         }
 
-                                        @*<div class="sigPad" id="smoothed" style="width:404px;">
-                        <ul class="sigNav" style="display: block;">
-                            <li class="drawIt"><a href="#draw-it" class="current">@L("Signhere")</a></li>
-                            <li class="clearButton" style="display: list-item;"><a href="#clear">@L("Clear")</a></li>
-                        </ul>
-                        <div class="sig sigWrapper current" style="height: auto; display: block;">
-                            <div class="typed" style="display: none;"></div>
-                            <canvas class="pad" width="400" height="150"></canvas>
-                            <input type="hidden" name="output-2" class="output" value="[{&quot;lx&quot;:150,&quot;ly&quot;:194,&quot;mx&quot;:150,&quot;my&quot;:193}]">
-                        </div>
-                    </div>*@
                                     </div>
-                                </div>
+*@                                </div>
 
 
                             </div>
@@ -1016,7 +1005,6 @@
 
                                             </div>
                                             <div class="card-body">
-
                                                 <div class="row">
                                                     <div class="col-md-12">
                                                         <div class="form-group">
@@ -1031,42 +1019,53 @@
                                                 </div>
 
 
-                                                <div class="row mt-2">
-                                                    <div class="col-md-3">
+                                                <div class="row mt-2 mb-2">
+                                                    <div class="col-md-9">
 
 
                                                         <div class="form-group">
                                                             <label class="form-label" for="correctionActionTakekById">@L("ActionTakenBy")</label>
-                                                            @Html.DropDownList("correctionActionTakekById", new SelectList(Model.CorrectiveActionUserList, "Id", "FullName", (Model.IsEditMode ? Model.CorrectiveAction.CorrectionActionTakekById.ToString() : ""), "Department"), @L("SelectAUser"), new { @class = "form-control select2-employee" })
+@*                                                            @Html.DropDownList("correctionActionTakekById", new SelectList(Model.CorrectiveActionUserList, "Id", "FullName", (Model.IsEditMode ? Model.CorrectiveAction.CorrectionActionTakekById.ToString() : ""), "Department"), @L("SelectAUser"), new { @class = "form-control select2-employee" })
+*@                                                             @Html.DropDownList("correctionActionTakekBy", new MultiSelectList(Model.CorrectiveActionUserList, "Id", "FullName",Model.CorrectiveAction.CorrectionActionTakekByList, "Department"), @L("SelectAUser"), new { @class = "form-control select2-employee",@multiple="multiple" })
+
                                                         </div>
                                                     </div>
-                                                    <div class="col-md-4">
+                                                    <div class="col-md-3">
                                                         <div class="form-group position-relative">
                                                             <label class="form-label" for="CorrectiveAction_CorrectionImplementationDate">@L("CorrectionImplementationDate")</label>
                                                             <input class="form-control m-input date-picker" id="CorrectiveAction_CorrectionImplementationDate" type="text" name="correctionImplementationDate" value="@Model.CorrectiveAction.CorrectionImplementationDate" />
                                                         </div>
                                                     </div>
                                                 </div>
-                                                <div class="row">
-                                                    <div class="col-md-4 mt-2">
+                                                  <input type="hidden" value="@Model.CorrectiveAction.CorrectionActionTakekById" name="correctionActionTakekById" />
+                                                    <input type="hidden" value="@Model.CorrectiveAction.CorrectionActionTakekByLastModifiedTime" name="correctionActionTakekByLastModifiedTime" />
 
-                                                        @if (Model.IsEditMode && Model.CorrectiveAction.Status >= (int)GRC.Status.ModuleStatusNames.CAR.ReviewedAndAssigned)
-                                                        {
-                                                            @await Component.InvokeAsync(typeof(UserSignatureViewComponent), new { Id = Convert.ToInt32(Model.CorrectiveAction.MRSignature) })
+                                                                                        <div class="panel-content py-2 rounded-bottom border-faded border-left-0 border-right-0 border-bottom-0 text-muted d-flex">
+    <span class="mr-2">
+        @L("LastModifiedBy") :
 
-                                                        }
-                                                        else
-                                                        {
-                                                            <div id="mySig3"></div>
-                                                            <button type="button" id="3" class="btn btn-outline-primary waves-effect waves-themed getsignature">
-                                                                <i class="fal fa-signature mr-1"></i>Click to Sign
-                                                            </button>
-                                                        }
+    </span>
+    @if (Model.CorrectiveAction.CorrectionActionTakekById != null)
+    {
+        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + Model.CorrectiveAction.CorrectionActionTakekById;
 
+        <img src="@profilePicture" alt="me" class="profile-image-sm rounded-circle" />
 
-                                                    </div>
-                                                </div>
-                                            </div>
+    }
+
+    <span class=" ml-auto mr-2">
+                                            @L("LastModificationTime") :
+    </span>
+    @if (Model.CorrectiveAction.CorrectionActionTakekByLastModifiedTime != null)
+    {
+
+                                            <span>@Model.CorrectiveAction.CorrectionActionTakekByLastModifiedTime.Value.ToLocalTime()</span>
+
+    }
+
+</div>
+
+                                          </div>
 
 
                                         </div>
@@ -1078,7 +1077,7 @@
 
 
 
-                                <div class="form-row mb-3">
+                                <div class="form-row mb-3" @(Model.CorrectiveAction.Status <=2 ? "style=display:none" : " ")>
                                     <div class="col-md-12 mb-3">
                                         <div class="card border mb-g">
                                             <!-- notice the additions of utility paddings and display properties on .card-header -->
@@ -1092,18 +1091,50 @@
 
                                             </div>
                                             <div class="card-body">
+                                                <div class="form-row mb-3">
+                                                    <div class="col-md-12">
+                                                        The Proposed change,potential risk and mitigation has been reviewed and based on the above information the change is
 
-                                                @*<div class="panel-tag">
-                                Note:  Describe the
-                            </div>*@
+                                                        <div class="form-check-inline ml-auto">
+                                                            <div class="custom-control custom-radio">
+                                                                <input type="radio" id="customRadio113" value="1" name="reviewAndVerificationStatus" @Html.Raw(Model.CorrectiveAction.ReviewAndVerificationStatus == 1 ? "checked=\"checked\"" : "") class="custom-control-input">
+                                                                <label class="custom-control-label" for="customRadio113">Approved</label>
+                                                            </div>
+                                                        </div>
+                                                        <div class="form-check-inline">
+                                                            <div class="custom-control custom-radio">
+                                                                <input type="radio" id="customRadio114" value="2" name="reviewAndVerificationStatus" @Html.Raw(Model.CorrectiveAction.ReviewAndVerificationStatus == 2 ? "checked=\"checked\"" : "") class="custom-control-input">
+                                                                <label class="custom-control-label" for="customRadio114">Not Approved</label>
+                                                            </div>
+                                                        </div>
+
+
+                                                    </div>
+
+                                                </div>
+                                                                                              <div class="row" @(Model.CorrectiveAction.ReviewAndVerificationStatus == 2 ? "style=display:block" :"style=display:none") id="ReviewAndVerficationDiv" >
+                                                    <div class="col-md-12">
+                                                        <div class="form-group">
+                                                            <label class="form-label" for="CorrectiveAction_NCSubject">@L("Description")</label>
+                                                            <textarea rows="9" class="form-control" id="CorrectiveAction_ReviewAndVerficationDescription" value="@Model.CorrectiveAction.ReviewAndVerficationDescription" type="text" name="reviewAndVerficationDescription">@Model.CorrectiveAction.ReviewAndVerficationDescription</textarea>
+                                                        </div>
+                                                    </div>
+
+
+
+
+                                                </div>
+
 
                                                 <div class="row mb-3">
-                                                    <div class="col-md-3">
+                                                    <div class="col-md-9">
 
 
                                                         <div class="form-group">
                                                             <label class="form-label" for="correctionActionTakekById">@L("ActionVerifiedBy")</label>
-                                                            @Html.DropDownList("reviewAndVerficationUserId", new SelectList(Model.CorrectiveActionUserList, "Id", "FullName", (Model.IsEditMode ? Model.CorrectiveAction.ReviewAndVerficationUserId.ToString() : ""), "Department"), @L("SelectAUser"), new { @class = "form-control select2-employee" })
+@*                                                            @Html.DropDownList("reviewAndVerficationUserId", new SelectList(Model.CorrectiveActionUserList, "Id", "FullName", (Model.IsEditMode ? Model.CorrectiveAction.ReviewAndVerficationUserId.ToString() : ""), "Department"), @L("SelectAUser"), new { @class = "form-control select2-employee" })
+*@                                                             @Html.DropDownList("reviewAndVerficationUsers", new MultiSelectList(Model.CorrectiveActionUserList, "Id", "FullName",Model.CorrectiveAction.ReviewAndVerficationUserList, "Department"), @L("SelectAUser"), new { @class = "form-control select2-employee",@multiple="multiple" })
+
                                                         </div>
                                                     </div>
                                                     <div class="col-md-3">
@@ -1115,35 +1146,35 @@
                                                     </div>
 
                                                 </div>
-                                                <div class="row">
-                                                    <div class="col-md-2">
-                                                        @if (Model.IsEditMode && Model.CorrectiveAction.Status >= (int)GRC.Status.ModuleStatusNames.CAR.Containment)
-                                                        {
-                                                            @await Component.InvokeAsync(typeof(UserSignatureViewComponent), new { Id = (int?)Model.CorrectiveAction.CorrectionActionTakekById })
 
-                                                        }
-                                                        else
-                                                        {
-                                                            <div id="mySig4"></div>
-                                                            <button type="button" id="4" class="btn btn-outline-primary waves-effect waves-themed getsignature">
-                                                                <i class="fal fa-signature mr-1"></i>Click to Sign
-                                                            </button>
-                                                        }
+                                                  <input type="hidden" value="@Model.CorrectiveAction.ReviewAndVerficationUserId" name="reviewAndVerficationUserId"/>
+                                                    <input type="hidden" value="@Model.CorrectiveAction.ReviewAndVerficationLastModifiedDate" name="reviewAndVerficationLastModifiedDate" />
 
-                                                        @*<div class="sigPad" id="smoothed" style="width:354px;">
-                                    <ul class="sigNav" style="display: block;">
-                                        <li class="drawIt"><a href="#draw-it" class="current">@L("Signhere")</a></li>
-                                        <li class="clearButton" style="display: list-item;"><a href="#clear">@L("Clear")</a></li>
-                                    </ul>
-                                    <div class="sig sigWrapper current" style="height: auto; display: block;">
-                                        <div class="typed" style="display: none;"></div>
-                                        <canvas class="pad" width="350" height="150"></canvas>
-                                        <input type="hidden" name="output-2" class="output" value="[{&quot;lx&quot;:150,&quot;ly&quot;:194,&quot;mx&quot;:150,&quot;my&quot;:193}]">
-                                    </div>*@
-                                                    </div>
+                                                                                        <div class="panel-content py-2 rounded-bottom border-faded border-left-0 border-right-0 border-bottom-0 text-muted d-flex">
+    <span class="mr-2">
+        @L("LastModifiedBy") :
 
+    </span>
+    @if (Model.CorrectiveAction.ReviewAndVerficationUserId != null)
+    {
+        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + Model.CorrectiveAction.ReviewAndVerficationUserId;
 
-                                                </div>
+        <img src="@profilePicture" alt="me" class="profile-image-sm rounded-circle" />
+
+    }
+
+    <span class=" ml-auto mr-2">
+                                            @L("LastModificationTime") :
+    </span>
+    @if (Model.CorrectiveAction.ReviewAndVerficationLastModifiedDate != null)
+    {
+
+                                            <span>@Model.CorrectiveAction.ReviewAndVerficationLastModifiedDate.Value.ToLocalTime()</span>
+
+    }
+
+</div>
+
                                             </div>
                                         </div>
                                     </div>
@@ -1214,10 +1245,7 @@
                                             </div>
                                             <div class="card-body">
 
-                                                @*<div class="panel-tag">
-                                Describe the
-                            </div>*@
-
+                                             
 
                                                 <div class="row">
                                                     <div class="col-md-12">
@@ -1245,7 +1273,7 @@
 
 
                                 <div class="form-row mb-3">
-                                    <div class="col-md-10">
+                                    <div class="col-md-12">
                                         @L("IsConclusion")
 
                                         <div class="form-check-inline ml-auto">
@@ -1260,18 +1288,9 @@
                                                 <label class="custom-control-label" for="customRadio4">@L("No")</label>
                                             </div>
                                         </div>
-                                        @*<div class="kt-checkbox-list">
-                        <label for="CorrectiveAction_IsConclusion" class="kt-checkbox">
-                            <input id="CorrectiveAction_IsConclusion" type="checkbox" name="isConclusion" value="true" @Html.Raw(Model.CorrectiveAction.IsConclusion ? "checked=\"checked\"" : "") />
-                            @L("IsConclusion")
-                            <span></span>
-                        </label>
-
-
-
-                    </div>*@
-                                        <div class="row con mt-3" style="display:none">
-                                            <div class="col-md-10 mb-3">
+                                     
+                                        <div class="row con mt-3" @(Model.CorrectiveAction.IsConclusion == 2 ? "style=display:block" :"style=display:none")>
+                                            <div class="col-md-12 mb-3">
                                                 <div class="card border mb-g">
                                                     <!-- notice the additions of utility paddings and display properties on .card-header -->
                                                     <div class="card-header py-2 pr-2 d-flex align-items-center flex-wrap">
@@ -1287,7 +1306,7 @@
 
 
                                                         <div class="row">
-                                                            <div class="col-md-10 mb-3">
+                                                            <div class="col-md-12 mb-3">
                                                                 <div class="form-group">
                                                                     <textarea rows="6" class="form-control" id="CorrectiveAction_ConclusionReason" value="@Model.CorrectiveAction.ConclusionReason" type="text" name="conclusionReason">@Model.CorrectiveAction.ConclusionReason</textarea>
                                                                 </div>
@@ -1296,6 +1315,33 @@
 
                                                         </div>
 
+    <input type="hidden" value="@Model.CorrectiveAction.RCAUser" name="rCAUser"/>
+                                                    <input type="hidden" value="@Model.CorrectiveAction.RCALastModifeidDate" name="rCALastModifeidDate" />
+
+                                                                                        <div class="panel-content py-2 rounded-bottom border-faded border-left-0 border-right-0 border-bottom-0 text-muted d-flex">
+    <span class="mr-2">
+        @L("LastModifiedBy") :
+
+    </span>
+    @if (Model.CorrectiveAction.RCAUser != null)
+    {
+        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + Model.CorrectiveAction.RCAUser;
+
+        <img src="@profilePicture" alt="me" class="profile-image-sm rounded-circle" />
+
+    }
+
+    <span class=" ml-auto mr-2">
+                                            @L("LastModificationTime") :
+    </span>
+    @if (Model.CorrectiveAction.RCALastModifeidDate != null)
+    {
+
+                                            <span>@Model.CorrectiveAction.RCALastModifeidDate.Value.ToLocalTime()</span>
+
+    }
+
+</div>
 
 
                                                     </div>
@@ -1311,28 +1357,9 @@
 
 
                                     </div>
-                                    @*<div class="col-md-4">
-
-
-                    <div class="sigPad" id="smoothed" style="width:404px;">
-                        <ul class="sigNav" style="display: block;">
-                            <li class="drawIt"><a href="#draw-it" class="current">Click here to sign</a></li>
-                            <li class="clearButton" style="display: list-item;"><a href="#clear">Clear</a></li>
-                        </ul>
-                        <div class="sig sigWrapper current" style="height: auto; display: block;">
-                            <div class="typed" style="display: none;"></div>
-                            <canvas class="pad" width="400" height="150"></canvas>
-                            <input type="hidden" name="output-2" class="output" value="[{&quot;lx&quot;:150,&quot;ly&quot;:194,&quot;mx&quot;:150,&quot;my&quot;:193}]">
-                        </div>
-                    </div>
-                </div>*@
+                                    
                                 </div>
-
-                            </div>
-
-                            <div class="tab-pane fade" id="js_pill_border_icon-5" role="tabpanel" aria-labelledby="v-pills-messages-tab">
-
-                                <div class="row">
+                                 <div class="row pro" @(Model.CorrectiveAction.IsConclusion == 2 ? "style=display:block" :"style=display:none")>
                                     <div class="col-md-12 mb-3">
                                         <div class="card border mb-g">
                                             <!-- notice the additions of utility paddings and display properties on .card-header -->
@@ -1346,10 +1373,7 @@
                                             </div>
                                             <div class="card-body">
 
-                                                @*<div class="panel-tag">
-                        Describe the
-                    </div>*@
-
+                                              
 
                                                 <div class="row">
                                                     <div class="col-md-12">
@@ -1362,13 +1386,7 @@
 
                                                 </div>
 
-                                            </div>
-                                        </div>
-                                    </div>
-
-
-                                </div>
-                                <div class="row mb-3">
+                                                <div class="row mb-3 mt-3">
                                     <div class="col-md-12">
                                         @L("IsProposedRequired")
 
@@ -1393,19 +1411,8 @@
                                         <div class="form-group">
                                             <label for="CorrectiveAction_StaffSelection">@L("CommunicatedTo")</label>
 
-                                            @*<select multiple class="form-control select2-employee " name="proposedPersons[]" id="proposedPersons">
-                            @foreach (var group in Model.CorrectiveActionUserList.GroupBy(c => c.DisplayName).ToList())
-                            {
-                                <optgroup class="select2-result-selectable" label="@group.Key">
 
-                                    @foreach (var item in group)
-                                    {
-                                        <option value="@item.Id">@item.fullname</option>
-                                    }
-                                </optgroup>
-                            }
-                        </select>*@
-                                            @Html.DropDownList("proposedPersons", new SelectList(Model.CorrectiveActionUserList, "Id", "FullName", (Model.IsEditMode ? Model.CorrectiveAction.StaffSelection.ToString() : ""), "Department"), @L("SelectAUser"), new { @class = "form-control select2-employee", @Multiple = "Multiple" })
+                                                            @Html.DropDownList("changesCommunicated", new SelectList(Model.CorrectiveActionUserList, "Id", "FullName", Model.CorrectiveAction.ReviewAndVerficationUserList, "Department"), @L("SelectAUser"), new { @class = "form-control select2-employee", @Multiple = "Multiple" })
 
                                         </div>
                                     </div>
@@ -1420,10 +1427,10 @@
 
                                         </div>
                                     </div>
-                                    <div class="col-md-4">
+                                    <div class="col-md-6">
                                         <div class="form-group">
                                             <label for="CorrectiveAction_StaffSelection">@L("RCAProposedBy")</label>
-                                            @Html.DropDownList("RCAPersons", new SelectList(Model.CorrectiveActionUserList, "Id", "FullName", (Model.IsEditMode ? Model.CorrectiveAction.StaffSelection.ToString() : ""), "Department"), @L("SelectUser"), new { @class = "form-control select2-employee" })
+                                         @Html.DropDownList("RCAUsers", new MultiSelectList(Model.CorrectiveActionUserList, "Id", "FullName",Model.CorrectiveAction.RCAUserList, "Department"), @L("SelectAUser"), new { @class = "form-control select2-employee",@multiple="multiple" })
 
                                         </div>
                                     </div>
@@ -1435,36 +1442,43 @@
 
 
                                     </div>
-                                </div>
-                                <div class="row mb-3">
-                                    <div class="col-md-4">
+                                </div> 
+                                  <input type="hidden" value="@Model.CorrectiveAction.RCAUser" name="rCAUser"/>
+                                  <input type="hidden" value="@Model.CorrectiveAction.RCALastModifeidDate" name="rCALastModifeidDate" />
 
-                                        @if (Model.IsEditMode && Model.CorrectiveAction.Status >= (int)GRC.Status.ModuleStatusNames.CAR.ContainmentVerification)
-                                        {
-                                            @await Component.InvokeAsync(typeof(UserSignatureViewComponent), new { Id = (int?)Model.CorrectiveAction.ReviewAndVerficationUserId })
+                                                                                        <div class="panel-content py-2 rounded-bottom border-faded border-left-0 border-right-0 border-bottom-0 text-muted d-flex">
+    <span class="mr-2">
+        @L("LastModifiedBy") :
 
-                                        }
-                                        else
-                                        {
-                                            <div id="mySig5"></div>
-                                            <button type="button" id="5" class="btn btn-outline-primary waves-effect waves-themed getsignature">
-                                                <i class="fal fa-signature mr-1"></i>Click to Sign
-                                            </button>
-                                        }
-                                        @*<div class="sigPad" id="smoothed" style="width:404px;">
-                        <ul class="sigNav" style="display: block;">
-                            <li class="drawIt"><a href="#draw-it" class="current">@L("Signhere")</a></li>
-                            <li class="clearButton" style="display: list-item;"><a href="#clear">@L("Clear")</a></li>
-                        </ul>
-                        <div class="sig sigWrapper current" style="height: auto; display: block;">
-                            <div class="typed" style="display: none;"></div>
-                            <canvas class="pad" width="400" height="150"></canvas>
-                            <input type="hidden" name="output-2" class="output" value="[{&quot;lx&quot;:150,&quot;ly&quot;:194,&quot;mx&quot;:150,&quot;my&quot;:193}]">
-                        </div>
-                    </div>*@
+    </span>
+    @if (Model.CorrectiveAction.RCAUser != null)
+    {
+        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + Model.CorrectiveAction.RCAUser;
+
+        <img src="@profilePicture" alt="me" class="profile-image-sm rounded-circle" />
+
+    }
+
+    <span class=" ml-auto mr-2">
+                                            @L("LastModificationTime") :
+    </span>
+    @if (Model.CorrectiveAction.RCALastModifeidDate != null)
+    {
+
+                                            <span>@Model.CorrectiveAction.RCALastModifeidDate.Value.ToLocalTime()</span>
+
+    }
+
+</div>
+
+                                            </div>
+                                        </div>
                                     </div>
+
+
                                 </div>
-                                <div class="row">
+                                                      
+                                <div class="row" @(Model.CorrectiveAction.Status <=6 ? "style=display:none" : " ")>
                                     <div class="col-md-12 mb-3">
                                         <div class="card border mb-g">
                                             <!-- notice the additions of utility paddings and display properties on .card-header -->
@@ -1488,13 +1502,13 @@
 
                                                         <div class="form-check-inline ml-auto">
                                                             <div class="custom-control custom-radio">
-                                                                <input type="radio" id="customRadio13" value="1" name="isApproved" class="custom-control-input" @Html.Raw(Model.CorrectiveAction.IsApproved == 1 ? "checked=\"checked\"" : "")>
+                                                                <input type="radio" id="customRadio13" value="1" name="reviewAndApproveStatus" class="custom-control-input" @Html.Raw(Model.CorrectiveAction.ReviewAndApproveStatus == 1 ? "checked=\"checked\"" : "")>
                                                                 <label class="custom-control-label" for="customRadio13">@L("Approved")</label>
                                                             </div>
                                                         </div>
                                                         <div class="form-check-inline">
                                                             <div class="custom-control custom-radio">
-                                                                <input type="radio" id="customRadio14" value="2" name="isApproved" class="custom-control-input" @Html.Raw(Model.CorrectiveAction.IsApproved == 2 ? "checked=\"checked\"" : "")>
+                                                                <input type="radio" id="customRadio14" value="2" name="reviewAndApproveStatus" class="custom-control-input" @Html.Raw(Model.CorrectiveAction.ReviewAndApproveStatus == 2 ? "checked=\"checked\"" : "")>
                                                                 <label class="custom-control-label" for="customRadio14">@L("NotApproved")</label>
                                                             </div>
                                                         </div>
@@ -1504,43 +1518,66 @@
 
                                                 </div>
 
-                                                <div class="row mb-3">
-                                                    <div class="col-md-4">
+                                         <div class="row" @(Model.CorrectiveAction.ReviewAndApproveStatus == 2 ? "style=display:block" :"style=display:none") id="ReviewAndApprovedDescriptionDiv" >
+                                                    <div class="col-md-12">
                                                         <div class="form-group">
-                                                            <label for="reviewAndApprovedById">@L("ActionReviewAndApproved")</label>
-                                                            @Html.DropDownList("reviewAndApprovedById", new SelectList(Model.CorrectiveActionUserList, "Id", "FullName", (Model.IsEditMode ? Model.CorrectiveAction.ReviewAndApprovedById.ToString() : ""), "Department"), @L("SelectAUser"), new { @class = "form-control select2-multiple" })
+                                                            <label class="form-label" for="CorrectiveAction_NCSubject">@L("Description")</label>
+                                                            <textarea rows="9" class="form-control" id="CorrectiveAction_ReviewAndVerficationDescription" value="@Model.CorrectiveAction.ReviewAndApprovedDescription" type="text" name="reviewAndApprovedDescription">@Model.CorrectiveAction.ReviewAndVerficationDescription</textarea>
                                                         </div>
                                                     </div>
 
+
+
+
                                                 </div>
-                                                <div class="row">
-                                                    <div class="col-md-4">
-                                                        @if (Model.IsEditMode && Model.CorrectiveAction.Status >= (int)GRC.Status.ModuleStatusNames.CAR.ApprovalOfProposedAction)
-                                                        {
-                                                            @await Component.InvokeAsync(typeof(UserSignatureViewComponent), new { Id = (int?)Model.CorrectiveAction.CorrectiveActionById })
 
-                                                        }
-                                                        else
-                                                        {
-                                                            <div id="mySig6"></div>
-                                                            <button type="button" id="6" class="btn btn-outline-primary waves-effect waves-themed getsignature">
-                                                                <i class="fal fa-signature mr-1"></i>Click to Sign
-                                                            </button>
-                                                        }
+                                                
+                                                                                                <div class="row mt-2 mb-2">
+                                                    <div class="col-md-9">
 
-                                                        @*<div class="sigPad" id="smoothed" style="width:354px;">
-                                        <ul class="sigNav" style="display: block;">
-                                            <li class="drawIt"><a href="#draw-it" class="current">@L("Signhere")</a></li>
-                                            <li class="clearButton" style="display: list-item;"><a href="#clear">@L("Clear")</a></li>
-                                        </ul>
-                                        <div class="sig sigWrapper current" style="height: auto; display: block;">
-                                            <div class="typed" style="display: none;"></div>
-                                            <canvas class="pad" width="350" height="150"></canvas>
-                                            <input type="hidden" name="output-2" class="output" value="[{&quot;lx&quot;:150,&quot;ly&quot;:194,&quot;mx&quot;:150,&quot;my&quot;:193}]">
-                                        </div>
-                                    </div>*@
+
+                                                        <div class="form-group">
+                                                            <label class="form-label" for="correctionActionTakekById">@L("ActionTakenBy")</label>
+@*                                                            @Html.DropDownList("correctionActionTakekById", new SelectList(Model.CorrectiveActionUserList, "Id", "FullName", (Model.IsEditMode ? Model.CorrectiveAction.CorrectionActionTakekById.ToString() : ""), "Department"), @L("SelectAUser"), new { @class = "form-control select2-employee" })
+*@                                                             @Html.DropDownList("reviewAndApprovedBy", new MultiSelectList(Model.CorrectiveActionUserList, "Id", "FullName",Model.CorrectiveAction.ReviewAndApprovedByList, "Department"), @L("SelectAUser"), new { @class = "form-control select2-employee",@multiple="multiple" })
+
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-3">
+                                                        <div class="form-group position-relative">
+                                                            <label class="form-label" for="CorrectiveAction_CorrectionImplementationDate">@L("Date")</label>
+                                                            <input class="form-control m-input date-picker" id="CorrectiveAction_CorrectionImplementationDate" type="text" name="reviewAndApprovedDate" value="@Model.CorrectiveAction.ReviewAndApprovedDate" />
+                                                        </div>
                                                     </div>
                                                 </div>
+
+                                             <input type="hidden" value="@Model.CorrectiveAction.ReviewAndApprovedById" name="reviewAndApprovedById"/>
+                                                    <input type="hidden" value="@Model.CorrectiveAction.ReviewAndApprovedLastModifiedTime" name="reviewAndApprovedLastModifiedTime" />
+
+                                                                                        <div class="panel-content py-2 rounded-bottom border-faded border-left-0 border-right-0 border-bottom-0 text-muted d-flex">
+    <span class="mr-2">
+        @L("LastModifiedBy") :
+
+    </span>
+    @if (Model.CorrectiveAction.ReviewAndApprovedById != null)
+    {
+        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + Model.CorrectiveAction.ReviewAndApprovedById;
+
+        <img src="@profilePicture" alt="me" class="profile-image-sm rounded-circle" />
+
+    }
+
+    <span class=" ml-auto mr-2">
+                                            @L("LastModificationTime") :
+    </span>
+    @if (Model.CorrectiveAction.ReviewAndApprovedLastModifiedTime != null)
+    {
+
+                                            <span>@Model.CorrectiveAction.ReviewAndApprovedLastModifiedTime.Value.ToLocalTime()</span>
+
+    }
+
+</div>
 
 
                                             </div>
@@ -1550,8 +1587,8 @@
 
 
                                 </div>
-
                             </div>
+
 
                             <div class="tab-pane fade" id="js_pill_border_icon-6" role="tabpanel" aria-labelledby="v-pills-settings-tab">
 
@@ -1571,10 +1608,7 @@
                                             </div>
                                             <div class="card-body">
 
-                                                @*<div class="panel-tag">
-                        Describe the
-                    </div>*@
-
+                                           
                                                 <div class="form-row mb-3">
                                                     <div class="col-md-4">
                                                         <div class="form-group">
@@ -1584,7 +1618,7 @@
                                                         </div>
                                                         <div class="form-group">
                                                             <label for="reviewAndApprovedById">@L("CorrectiveActionImplementation")</label>
-                                                            @Html.DropDownList("reviewAndApprovedById", new SelectList(Model.CorrectiveActionUserList, "Id", "FullName", (Model.IsEditMode ? Model.CorrectiveAction.ReviewAndApprovedById.ToString() : ""), "Department"), @L("SelectAUser"), new { @class = "form-control select2-employee" })
+                                                            @Html.DropDownList("correctiveActionImplementedUsers", new MultiSelectList(Model.CorrectiveActionUserList, "Id", "FullName",Model.CorrectiveAction.CorrectiveActionImplementedUserList, "Department"), @L("SelectAUser"), new { @class = "form-control select2-employee",@multiple="multiple" })
                                                         </div>
                                                         <div class="form-group position-relative">
                                                             <label for="CorrectiveAction_CorrectiveActionDate">@L("CorrectiveActionDate")</label>
@@ -1604,37 +1638,34 @@
 
                                                 </div>
 
-                                                <div class="row mb-3">
 
-                                                    <div class="col-md-4">
-                                                        @if (Model.IsEditMode && Model.CorrectiveAction.Status >= (int)GRC.Status.ModuleStatusNames.CAR.CorrectiveActionImplementation)
-                                                        {
-                                                            @await Component.InvokeAsync(typeof(UserSignatureViewComponent), new { Id = (int?)Model.CorrectiveAction.CreatorUserId })
+                                                 <input type="hidden" value="@Model.CorrectiveAction.CorrectiveActionImplementedBy" name="correctiveActionImplementedBy"/>
+                                                    <input type="hidden" value="@Model.CorrectiveAction.ImplementationModifiedDate" name="implementationModifiedDate" />
 
-                                                        }
-                                                        else
-                                                        {
-                                                            <div id="mySig7"></div>
-                                                            <button type="button" id="7" class="btn btn-outline-primary waves-effect waves-themed getsignature">
-                                                                <i class="fal fa-signature mr-1"></i>Click to Sign
-                                                            </button>
-                                                        }
+                                                                                        <div class="panel-content py-2 rounded-bottom border-faded border-left-0 border-right-0 border-bottom-0 text-muted d-flex">
+    <span class="mr-2">
+        @L("LastModifiedBy") :
 
-                                                        @*<div class="sigPad" id="smoothed" style="width:354px;">
-                                <ul class="sigNav" style="display: block;">
-                                    <li class="drawIt"><a href="#draw-it" class="current">@L("Signhere")</a></li>
-                                    <li class="clearButton" style="display: list-item;"><a href="#clear">@L("Clear")</a></li>
-                                </ul>
-                                <div class="sig sigWrapper current" style="height: auto; display: block;">
-                                    <div class="typed" style="display: none;"></div>
-                                    <canvas class="pad" width="350" height="150"></canvas>
-                                    <input type="hidden" name="output-2" class="output" value="[{&quot;lx&quot;:150,&quot;ly&quot;:194,&quot;mx&quot;:150,&quot;my&quot;:193}]">
-                                </div>
-                            </div>*@
-                                                    </div>
+    </span>
+    @if (Model.CorrectiveAction.CorrectiveActionImplementedBy != null)
+    {
+                                                        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + Model.CorrectiveAction.CorrectiveActionImplementedBy;
 
-                                                </div>
+        <img src="@profilePicture" alt="me" class="profile-image-sm rounded-circle" />
 
+    }
+
+    <span class=" ml-auto mr-2">
+                                            @L("LastModificationTime") :
+    </span>
+    @if (Model.CorrectiveAction.ImplementationModifiedDate != null)
+    {
+
+                                                        <span>@Model.CorrectiveAction.ImplementationModifiedDate.Value.ToLocalTime()</span>
+
+    }
+
+</div>
 
                                             </div>
 
@@ -1659,24 +1690,7 @@
                     </div>-->
                                             <div class="card-body">
 
-                                                @*<div class="panel-tag">
-                                Please Describe
-                            </div>*@
-                                                <label class="form-label"> @L("UploadEvidence") </label>
-
-                                                <div class="row">
-                                                    <div class="col-md-12">
-                                                        <div class="dropzone needsclick cardrop" id="myDropzone3">
-                                                            <div class="dz-message needsclick">
-                                                                <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
-                                                                <span class="text-uppercase">Drop files here or click to upload.</span>
-                                                                <br>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-
-
-                                                </div>
+                                
 
 
 
@@ -1727,7 +1741,7 @@
                                                 </div>
 
                                                 <div class="form-row mb-3">
-                                                    <div class="col-md-10 mb-3">
+                                                    <div class="col-md-12 mb-3">
                                                         <div class="custom-control custom-checkbox mb-3">
                                                             <input class="custom-control-input" id="CorrectiveAction_IsRequired" type="checkbox" name="isRequired" value="true" @Html.Raw(Model.CorrectiveAction.IsRequired ? "checked=\"checked\"" : "") />
 
@@ -1761,8 +1775,7 @@
 
                                                         </div>
                                                     </div>
-                                                    @*<div class="col-md-1">
-                                </div>*@                                                            <div class="col-md-4 sentback" style="display:none">
+                                                                                               <div class="col-md-4 sentback" style="display:none">
                                                         <div class="form-group">
                                                             <label for="sentbackUserId"></label>
                                                             @Html.DropDownList("sentbackUserId", new SelectList(Model.CorrectiveActionUserList, "Id", "FullName", (Model.IsEditMode ? Model.CorrectiveAction.SentbackUserId.ToString() : ""), "Department"), @L("SelectAUser"), new { @class = "form-control select2-employee" })
@@ -1771,37 +1784,39 @@
                                                     <div class="col-md-5">
                                                         <div class="form-group">
                                                             <label class="form-label" for="actionVerfiedUserId">@L("ActionVerfied")</label>
-                                                            @Html.DropDownList("actionVerfiedUserId", new SelectList(Model.CorrectiveActionUserList, "Id", "FullName", (Model.IsEditMode ? Model.CorrectiveAction.ActionVerfiedUserId.ToString() : ""), "Department"), @L("SelectAUser"), new { @class = "form-control select2-employee" })
+                                                            @Html.DropDownList("ActionVerfiedUsers", new MultiSelectList(Model.CorrectiveActionUserList, "Id", "FullName",Model.CorrectiveAction.ActionVerfiedUsersList, "Department"), @L("SelectAUser"), new { @class = "form-control select2-employee",@multiple="multiple" })
+
                                                         </div>
                                                     </div>
 
-                                                    <div class="col-md-4">
-                                                        @if (Model.IsEditMode)
-                                                        {
-                                                            @await Component.InvokeAsync(typeof(UserSignatureViewComponent), new { Id = (int?)Model.CorrectiveAction.CreatorUserId })
-
-                                                        }
-                                                        else
-                                                        {
-                                                            <div id="mySig8"></div>
-                                                            <button type="button" id="8" class="btn btn-outline-primary waves-effect waves-themed getsignature">
-                                                                <i class="fal fa-signature mr-1"></i>Click to Sign
-                                                            </button>
-                                                        }
-
-                                                        @*<div class="sigPad" id="smoothed" style="width:354px;">
-                                        <ul class="sigNav" style="display: block;">
-                                            <li class="drawIt"><a href="#draw-it" class="current">@L("Signhere")</a></li>
-                                            <li class="clearButton" style="display: list-item;"><a href="#clear">@L("Clear")</a></li>
-                                        </ul>
-                                        <div class="sig sigWrapper current" style="height: auto; display: block;">
-                                            <div class="typed" style="display: none;"></div>
-                                            <canvas class="pad" width="350" height="150"></canvas>
-                                            <input type="hidden" name="output-2" class="output" value="[{&quot;lx&quot;:150,&quot;ly&quot;:194,&quot;mx&quot;:150,&quot;my&quot;:193}]">
-                                        </div>
-                                    </div>*@
-                                                    </div>
                                                 </div>
+                                                 <input type="hidden" value="@Model.CorrectiveAction.ReviewAndVerficationUserId" name="reviewAndVerficationUserId"/>
+                                                    <input type="hidden" value="@Model.CorrectiveAction.ReviewAndVerficationLastModifiedDate" name="reviewAndVerficationLastModifiedDate" />
+
+                                                                                        <div class="panel-content py-2 rounded-bottom border-faded border-left-0 border-right-0 border-bottom-0 text-muted d-flex">
+    <span class="mr-2">
+        @L("LastModifiedBy") :
+
+    </span>
+    @if (Model.CorrectiveAction.ReviewAndVerficationUserId != null)
+    {
+        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + Model.CorrectiveAction.ReviewAndVerficationUserId;
+
+        <img src="@profilePicture" alt="me" class="profile-image-sm rounded-circle" />
+
+    }
+
+    <span class=" ml-auto mr-2">
+                                            @L("LastModificationTime") :
+    </span>
+    @if (Model.CorrectiveAction.ReviewAndVerficationLastModifiedDate != null)
+    {
+
+                                            <span>@Model.CorrectiveAction.ReviewAndVerficationLastModifiedDate.Value.ToLocalTime()</span>
+
+    }
+
+</div>
 
 
                                             </div>
@@ -1929,7 +1944,7 @@
             </div>
             @if ((Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.WaitingForApproval && !Model.IsEditMode)
 || (Model.CorrectiveAction.MRId == AbpSession.UserId)
-         || (Model.CorrectiveAction.Status != (int?)GRC.Status.ModuleStatusNames.CAR.Rejected && Model.CorrectiveAction.MRSignature != null && Model.CorrectiveAction.Status != (int?)GRC.Status.ModuleStatusNames.CAR.ReviewedAndAssigned)
+ //        || (Model.CorrectiveAction.Status != (int?)GRC.Status.ModuleStatusNames.CAR.Rejected && Model.CorrectiveAction.MRSignature != null && Model.CorrectiveAction.Status != (int?)GRC.Status.ModuleStatusNames.CAR.ReviewedAndAssigned)
 
 //|| (Model.CorrectiveAction.CreatorUserId == AbpSession.UserId &&)
 || (Model.CorrectiveAction.ReassignUserId != null && Model.CorrectiveAction.ReassignUserId == AbpSession.UserId && Model.CorrectiveAction.Status != (int?)GRC.Status.ModuleStatusNames.CAR.Rejected)

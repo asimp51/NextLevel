@@ -245,7 +245,7 @@
 
             window.location = "/App/DocumentManagements";
         });
-     
+
         abp.event.on('app.OpenWorkflow', function (data) {
             if (data.isClose) {
                 _createOrEditModal1.onClose(function () {
@@ -422,7 +422,7 @@
             chunking: true,
             retryChunks: true,
             parallelChunkUploads: true,
-            acceptedFiles: ".png,.jpg,.gif,.bmp,.jpeg,.pdf, .docx, .xlsx,pptx",// use this to restrict file type
+            acceptedFiles: ".png,.jpg,.gif,.bmp,.jpeg,.pdf, .docx, .xlsx,.pptx",// use this to restrict file type
 
             //headers: {
             //    "X-XSRF-TOKEN": abp.security.antiForgery.getToken()
@@ -981,6 +981,7 @@
             if (!_$documentManagementInformationForm.valid()) {
                 return;
             }
+            abp.ui.setBusy();
             let Form = new FormData($('form[name=DocumentManagementInformationsForm]')[0]);
 
             if ($("input[type='radio'][name='documentTemplateType']:checked").val() == "2") {
@@ -1056,6 +1057,7 @@
                 contentType: false,
                 success: function (response) {
                     debugger;
+                    abp.ui.clearBusy();
                     abp.notify.info(app.localize('SavedSuccessfully'));
                     abp.event.trigger('app.OpenWorkflow', { id: response.result, isClose: false });
 

@@ -23,7 +23,7 @@ namespace GRC.RiskManagement
 
 		
 		Task CreateOrEdit(CreateOrEditRiskHazardDto input);
-		Task Update(CreateOrEditRiskHazardDto input);
+		Task Update(EditRiskHazardDto input);
 
 		Task Delete(EntityDto input);
 

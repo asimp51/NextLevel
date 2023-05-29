@@ -156,7 +156,8 @@ namespace GRC.DocumentControl
                                               DocumentNo=o.DocumentNo,
                                               Id = o.Id,
                                               IsApproved = o.IsApproved,
-                                              EffectiveDate = o.DueDate
+                                              EffectiveDate = o.DueDate,
+                                              ResolutionStatus = o.ResolutionStatus,
                                           },
                                           DisposalMethodDisposalMethodName = s1 == null || s1.DisposalMethodName == null ? "" : s1.DisposalMethodName.ToString(),
                                           DocumentTypeDocumentTypeName = s2 == null || s2.DocumentTypeName == null ? "" : s2.DocumentTypeName.ToString(),

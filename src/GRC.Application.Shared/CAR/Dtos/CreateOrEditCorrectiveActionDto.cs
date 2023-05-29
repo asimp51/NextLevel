@@ -301,14 +301,65 @@ namespace GRC.CAR.Dtos
 		 		 public long? ReviewAndApprovedById { get; set; }
 		 
 		 		 public long? CorrectiveActionById { get; set; }
-		 
-		 		 public long? SentbackUserId { get; set; }
+        public  string ReviewAndVerficationUsers { get; set; }
+        public long[] ReviewAndVerficationUserList { get; set; }
+
+        public long? SentbackUserId { get; set; }
 		 
 		 		 public long? ActionVerfiedUserId { get; set; }
 		 
 		 		 public long? OrganizationUnitId { get; set; }
-		 
-		 
+
+        public virtual DateTime? ReviewAndVerficationLastModifiedDate { get; set; }
+
+        public int? IsReviewAndVerfication { get; set; }
+
+       
+        public virtual string ProposedCorrectionActionValid { get; set; }
+        
+        public virtual DateTime? CorrectiveActionModifiedDate { get; set; }
+        public virtual long? CorrectiveActionImplementedBy { get; set; }
+
+        public virtual string CorrectiveActionImplementedUsers { get; set; }
+
+        public virtual long[] CorrectiveActionImplementedUserList { get; set; }
+
+        public virtual string CorrectionActionTakekBy { get; set; }
+        public long[] CorrectionActionTakekByList { get; set; }
+
+        public virtual DateTime? CorrectionActionTakekByLastModifiedTime { get; set; }
+
+        public virtual long? RCAUser { get; set; }
+        public virtual long[] RCAUserList { get; set; }
+
+        public virtual DateTime? RCALastModifeidDate { get; set; }
+        public virtual string RCAUsers { get; set; }
+        public virtual DateTime? ReviewAndApprovedDate { get; set; }
+
+        public virtual DateTime? ActionVerfiedDate { get; set; }
+        public virtual DateTime? ActionVerfiedLastModifiedDate { get; set; }
+
+        public long[] ReviewAndVerficationUsersList { get; set; }
+        public long[] ReviewAndApprovedByList { get; set; }
+
+        public virtual String ReviewAndApprovedBy { get; set; }
+
+        public virtual string ReviewAndApprovedDescription { get; set; }
+        public virtual DateTime? ReviewAndApprovedLastModifiedTime { get; set; }
+        public virtual DateTime? ImplementationModifiedDate { get; set; }
+
+
+
+        public virtual string ActionVerfiedUsers { get; set; }
+        public long[] ActionVerfiedUsersList { get; set; }
+
+        public virtual string ChangesCommunicated { get; set; }
+        public long[] ChangesCommunicatedList { get; set; }
+        public virtual string ActionVerfiedDescription { get; set; }
+
+
+
+
     }
 
 

@@ -440,7 +440,7 @@ else if(Model.ProjectFile.IsApproved == true)
             {
 
             }
-else if (Model.ProjectFile.CreatorUserId == AbpSession.UserId && Model.ProjectFile.ResolutionStatus!=2 && Model.ProjectFile.ProjectFileWorkflows.Any(c => c.Status != null))
+else if (Model.ProjectFile.CreatorUserId == AbpSession.UserId && (Model.ProjectFile.ResolutionStatus != 2 || Model.ProjectFile.ResolutionStatus != 3) && Model.ProjectFile.ProjectFileWorkflows.Any(c => c.Status != null))
 {
     <div id="startAndcancel">
         @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

@@ -324,7 +324,7 @@ namespace GRC.RiskManagement
 			}
 		}
 
-		public async Task Update(CreateOrEditRiskHazardDto input)
+		public async Task Update(EditRiskHazardDto input)
          {
             var riskHazard = await _riskHazardRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, riskHazard);

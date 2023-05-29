@@ -84,6 +84,7 @@
                             {
                                 text: app.localize('Open'),
                                 action: function (data) {
+                                    debugger
                                     _ProjectFileApprovalModal.open({ id: data.record.projectFile.id });
                                 }
                             },
@@ -569,9 +570,9 @@
 
 
                         };
-                        if (typeof Type[data] === 'undefined') {
-                            return '<span class="label kt-badge kt-badge--warning kt-badge--inline">Pending</span>';
-                        }
+                        //if (typeof Type[data] === 'undefined') {
+                        //    return '<span class="label kt-badge kt-badge--warning kt-badge--inline">Pending</span>';
+                        //}
                         return '<span class="' + Type[data].class + '">' + Type[data].title + '</span>';
 
 

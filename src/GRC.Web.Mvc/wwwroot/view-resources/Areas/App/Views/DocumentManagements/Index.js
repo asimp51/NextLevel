@@ -369,7 +369,7 @@
                 //},
                 {
                     //   width: 120,
-                    targets: 7,
+                    targets: 8,
                     data: null,
                     orderable: false,
                     autoWidth: false,
@@ -470,25 +470,9 @@
                     name: "departmentFk.displayName"
                 },
 
+
                 {
                     targets: 4,
-                    data: "",
-                    render: function (userName2, type, row, meta) {
-                        var html = "";
-                        if (row.reviewerIds.length > 0) {
-                            for (i = 0; i < row.reviewerIds.length; i++) {
-                                var profilePicture1 = "/Profile/GetProfilePictureByUser?userId=" + row.reviewerIds[i];
-
-                                html += '<a href="#" class="btn-m-s"><img src = "' + profilePicture1 + '" class="profile-image-sm rounded-circle">  </a >';
-                            }
-                        }
-
-                        return html;
-                    }
-                },
-
-                {
-                    targets: 5,
                     data: "userName3",
                     name: "userFk.FullName",
                     render: function (userName2, type, row, meta) {
@@ -510,12 +494,66 @@
                     }
                 },
                 {
-                    targets: 6,
+                    targets: 5,
                     data: "documentManagement.creationTime",
                     render: function (creationTime) {
                         return moment.utc(creationTime).local().format('L LT');
                     }
                 },
+                {
+                    targets: 6,
+                    data: "",
+                    render: function (userName2, type, row, meta) {
+                        var html = "";
+                        if (row.reviewerIds.length > 0) {
+                            for (i = 0; i < row.reviewerIds.length; i++) {
+                                var profilePicture1 = "/Profile/GetProfilePictureByUser?userId=" + row.reviewerIds[i];
+
+                                html += '<a href="#" class="btn-m-s"><img src = "' + profilePicture1 + '" class="profile-image-sm rounded-circle">  </a >';
+                            }
+                        }
+
+                        return html;
+                    }
+                },
+                {
+                    targets: 7,
+                    data: "documentManagement.resolutionStatus",
+                    name: "resolutionStatus",
+                    render: (data, type, row, meta) => {
+                        var Type = {
+                            1:
+                            {
+                                'title': 'Pending',
+                                'class': 'label kt-badge kt-badge--warning kt-badge--inline'
+                            },
+                            2:
+                            {
+                                'title': 'Approved',
+                                'class': 'label kt-badge kt-badge--success kt-badge--inline'
+                            },
+                            3:
+                            {
+                                'title': 'Rejected',
+                                'class': 'label kt-badge kt-badge--danger kt-badge--inline'
+                            },
+                            4:
+                            {
+                                'title': 'Default',
+                                'class': 'label kt-badge kt-badge--secondary kt-badge--inline'
+                            },
+
+
+                        };
+                        if (typeof Type[data] === 'undefined') {
+                            return '';
+                        }
+                        return '<span class="' + Type[data].class + '">' + Type[data].title + '</span>';
+
+
+                    }
+                },
+
             ]
         });
         var dataTable1 = _$documentManagementsTable1.DataTable({
@@ -705,8 +743,9 @@
                                 //    return _permissions.edit;
                                 //},
                                 action: function (data) {
-                                    if (data.record.ManagementOfChange != null && data.record.ManagementOfChange.isApproved == 2) {
-                                        _createOrEditModalMOC.open({ Id: data.record.ManagementOfChange.id, RecordId: data.record.documentManagement.id });
+                                    debugger;
+                                    if (data.record.documentManagement.resolutionResult == 2) {
+                                        _createOrEditModalMOC.open({ id: data.record.documentManagement.id });
 
                                     }
                                     else {

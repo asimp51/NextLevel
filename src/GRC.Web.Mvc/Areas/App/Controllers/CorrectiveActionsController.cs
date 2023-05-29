@@ -23,6 +23,7 @@ using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Newtonsoft.Json;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using OpenAI;
+using GRC.MOC.Dtos;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -82,7 +83,31 @@ namespace GRC.Web.Areas.App.Controllers
 
 				if (id.HasValue){
 					getCorrectiveActionForEditOutput = await _correctiveActionsAppService.GetCorrectiveActionForEdit(new EntityDto { Id = (int) id });
-				}
+                if (getCorrectiveActionForEditOutput.CorrectiveAction.CorrectionActionTakekBy != null)
+                {
+                    getCorrectiveActionForEditOutput.CorrectiveAction.CorrectionActionTakekByList = getCorrectiveActionForEditOutput.CorrectiveAction.CorrectionActionTakekBy.Split(',').Select(long.Parse).ToArray();
+                }
+                if (getCorrectiveActionForEditOutput.CorrectiveAction.ReviewAndVerficationUsers != null)
+                {
+                    getCorrectiveActionForEditOutput.CorrectiveAction.ReviewAndVerficationUserList = getCorrectiveActionForEditOutput.CorrectiveAction.ReviewAndVerficationUsers.Split(',').Select(long.Parse).ToArray();
+                }
+                if (getCorrectiveActionForEditOutput.CorrectiveAction.ReviewAndApprovedBy != null)
+                {
+                    getCorrectiveActionForEditOutput.CorrectiveAction.ReviewAndApprovedByList = getCorrectiveActionForEditOutput.CorrectiveAction.ReviewAndApprovedBy.Split(',').Select(long.Parse).ToArray();
+                }
+                if (getCorrectiveActionForEditOutput.CorrectiveAction.ChangesCommunicated != null)
+                {
+                    getCorrectiveActionForEditOutput.CorrectiveAction.ChangesCommunicatedList = getCorrectiveActionForEditOutput.CorrectiveAction.ChangesCommunicated.Split(',').Select(long.Parse).ToArray();
+                }
+                if (getCorrectiveActionForEditOutput.CorrectiveAction.CorrectiveActionImplementedUsers != null)
+                {
+                    getCorrectiveActionForEditOutput.CorrectiveAction.CorrectiveActionImplementedUserList = getCorrectiveActionForEditOutput.CorrectiveAction.CorrectiveActionImplementedUsers.Split(',').Select(long.Parse).ToArray();
+                }
+                if (getCorrectiveActionForEditOutput.CorrectiveAction.ActionVerfiedUsers != null)
+                {
+                    getCorrectiveActionForEditOutput.CorrectiveAction.ActionVerfiedUsersList = getCorrectiveActionForEditOutput.CorrectiveAction.ActionVerfiedUsers.Split(',').Select(long.Parse).ToArray();
+                }
+            }
 				else {
                 getCorrectiveActionForEditOutput = new GetCorrectiveActionForEditOutput {
                     CorrectiveAction = new CreateOrEditCorrectiveActionDto
