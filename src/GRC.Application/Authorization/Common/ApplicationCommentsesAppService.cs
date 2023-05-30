@@ -211,14 +211,14 @@ namespace GRC.Common
                                        ApplicationComments = new ApplicationCommentsDto
                                        {
                                            UserId = o.UserId,
-                                           Comment = StripHTML(o.Comment),
+                                           Comment = o.Comment,
                                            Id = o.Id,
                                            ParentId = o.ParentId,
                                            Coordinates = o.Coordinates,
                                            Bytes = o.Bytes,
                                            ContentType = o.ContentType,
                                            FileName = o.FileName,
-                                           FileExtension = o.FileName,
+                                           FileExtension = o.FileExtension,
                                            Latitude = o.Latitude,
                                            Longitude = o.Longitude,
                                            CreationTime = o.CreationTime,
@@ -275,14 +275,14 @@ namespace GRC.Common
                                            ApplicationComments = new ApplicationCommentsDto
                                            {
                                                UserId = o.UserId,
-                                               Comment = StripHTML(o.Comment),
+                                               Comment = o.Comment,
                                                Id = o.Id,
                                                ParentId = o.ParentId,
                                                Coordinates = o.Coordinates,
                                                Bytes = o.Bytes,
                                                ContentType = o.ContentType,
                                                FileName = o.FileName,
-                                               FileExtension = o.FileName,
+                                               FileExtension = o.FileExtension,
                                                Latitude = o.Latitude,
                                                Longitude = o.Longitude,
                                                CreationTime = o.CreationTime,
@@ -341,14 +341,14 @@ namespace GRC.Common
                                            ApplicationComments = new ApplicationCommentsDto
                                            {
                                                UserId = o.UserId,
-                                               Comment = StripHTML(o.Comment),
+                                               Comment = o.Comment,
                                                Id = o.Id,
                                                ParentId = o.ParentId,
                                                Coordinates = o.Coordinates,
                                                Bytes = o.Bytes,
                                                ContentType = o.ContentType,
                                                FileName = o.FileName,
-                                               FileExtension = o.FileName,
+                                               FileExtension = o.FileExtension,
                                                Latitude = o.Latitude,
                                                Longitude = o.Longitude,
                                                CreationTime = o.CreationTime,
@@ -407,14 +407,14 @@ namespace GRC.Common
                                            ApplicationComments = new ApplicationCommentsDto
                                            {
                                                UserId = o.UserId,
-                                               Comment = StripHTML(o.Comment),
+                                               Comment = o.Comment,
                                                Id = o.Id,
                                                ParentId = o.ParentId,
                                                Coordinates = o.Coordinates,
                                                Bytes =o.Bytes,
                                                ContentType= o.ContentType,
                                                FileName =  o.FileName,
-                                               FileExtension = o.FileName,
+                                               FileExtension = o.FileExtension,
                                                Latitude = o.Latitude,
                                                Longitude = o.Longitude,
                                                CreationTime = o.CreationTime,
@@ -473,14 +473,14 @@ namespace GRC.Common
                                            ApplicationComments = new ApplicationCommentsDto
                                            {
                                                UserId = o.UserId,
-                                               Comment = StripHTML(o.Comment),
+                                               Comment = o.Comment,
                                                Id = o.Id,
                                                ParentId = o.ParentId,
                                                Coordinates = o.Coordinates,
                                                Bytes = o.Bytes,
                                                ContentType = o.ContentType,
                                                FileName = o.FileName,
-                                               FileExtension = o.FileName,
+                                               FileExtension = o.FileExtension,
                                                Latitude = o.Latitude,
                                                Longitude = o.Longitude,
                                                CreationTime = o.CreationTime,
@@ -636,7 +636,7 @@ namespace GRC.Common
                                        ApplicationComments = new ApplicationCommentsDto
                                        {
                                            UserId = o.UserId,
-                                           Comment = StripHTML(o.Comment),
+                                           Comment = o.Comment,
                                            Id = o.Id,
                                            ParentId = o.ParentId,
                                            Coordinates = o.Coordinates,

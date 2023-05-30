@@ -277,16 +277,16 @@ var chat = {
     },
 
     sendAllMessage: function () {
-       
-        $('#submitreply').attr('disabled', 'disabled');
-      
+       debugger;
+        $('.Myreply').attr('disabled', 'disabled');
+      var CId=parseInt($("#CId").val());
         app.chat.sendAllMessage({
-            comment:CKEDITOR.instances.comment.getData(),
-            masterRecordId: parseInt($("#RId").val()),
+            comment:CKEDITOR.instances["comment"+CId].getData(),
+            masterRecordId: CId,
             moduleId: parseInt($("#MId").val())
         }, function () {
-            CKEDITOR.instances["comment"].setData("")
-            $('#submitreply').removeAttr('disabled');
+            CKEDITOR.instances["comment"+CId].setData("")
+            $('.Myreply').removeAttr('disabled');
         });
     },
 
@@ -337,6 +337,7 @@ var chat = {
     },
 
     getAllFormattedMessages: function (applicationComments) {
+
         $.each(applicationComments, function (index, message) {
             message.creationTime = chat.getFixedMessageTime(message.applicationComments.creationTime);
            // message.cssClass = message.side === app.chat.side.sender ? 'kt-chat__message--right kt-bg-light-brand' : 'kt-bg-light-success';
@@ -357,6 +358,7 @@ var chat = {
                 message.formattedMessage = uploadedImageMsg;
             }
             else if (message.applicationComments.comment == '[file]') {
+
                 //var file = JSON.parse(message.message.substring('[file]'.length));
                 //var fileUrl = abp.appPath + 'App/Chat/GetFile?id=' + message.id + '&contentType=' + file.contentType;
                 var uploadedFileMsg;
@@ -421,7 +423,7 @@ var chat = {
             //    message.formattedMessage = '<a href="' + linkMessage.message + '" target="_blank" class="chat-link-message"><i class="fa fa-link"></i> ' + linkMessage.message + '</a>';
             //}
             else {
-                message.formattedMessage = Mustache.escape(message.applicationComments.comment);
+                message.formattedMessage = Mustache.to_html(message.applicationComments.comment);
             }
         });
 
@@ -446,17 +448,19 @@ var chat = {
 
     renderAllMessages: function (messages) {
         messages = chat.getAllFormattedMessages(messages);
+        var CId=$("#CId").val();
         console.log(messages);
-        var template = $('#UserCommentMessageTemplate').html();
+        var template = $('#UserCommentMessageTemplate'+CId).html();
         Mustache.parse(template);
 
         return Mustache.render(template, messages);
     },
     scrollToBottomAll: function () {
         debugger;
-       // var scrollToVal = $('#UserCommentMessages').prop('scrollHeight') + 'px';
-        //$('#UserCommentMessages').slimScroll({ scrollTo: scrollToVal });
-        $('#UserCommentMessages').slimScroll({ start: 'bottom' });
+     //  var scrollToVal = $('#UserCommentMessages').prop('scrollHeight') + 'px';
+     //   $('#UserCommentMessages').slimScroll({ scrollTo: scrollToVal });
+         var CId=$("#CId").val();
+            $('#UserCommentMessages'+CId).slimScroll({ start: 'bottom' });
     },
     scrollToBottom: function () {
         var scrollToVal = $('.kt-messenger-conversation .kt-messenger__messages').prop('scrollHeight') + 'px';
@@ -671,7 +675,8 @@ var chat = {
           }
         }
             var renderedMessage = chat.renderAllMessages(modulemessages);
-            $('#UserCommentMessages').append(renderedMessage);
+            var CId=$("#CId").val();
+            $('#UserCommentMessages'+CId).append(renderedMessage);
             $(".timeago").timeago();
           //  chat.scrollToBottomAll();
 
@@ -896,22 +901,22 @@ var chat = {
             });
         },
 
-        loadAllMessages: function () {
+        loadAllMessages: function (RecordId) {
             //var minMessageId = null;
             //if (user.messages && user.messages.length) {
             //    minMessageId = _.min(user.messages, function (message) { return message.id; }).id;
             //}
             _applicationCommentsesService.getAllComments({
-                masterRecordId: parseInt($("#RId").val()),
+                masterRecordId: parseInt(RecordId),
                 moduleId: parseInt($("#MId").val())
             }).done(function (result) {
                 //if (!user.messages) {
                 //    user.messages = [];
                 //}
-
+                
                 //user.messages = result.items.concat(user.messages);
                 var renderedMessages = chat.renderAllMessages(result);
-                $('#UserCommentMessages').html(renderedMessages);
+            $('#UserCommentMessages'+RecordId).html(renderedMessages);
 
                 $(".timeago").timeago();
 
@@ -1085,14 +1090,19 @@ chat.init();
 
 
 
-$(document).on('keypress', '#submitreply', function (e) {
+$(document).on('keypress', '.Myreply', function (e) {
     if (e.which === 13) {
         e.preventDefault();
+            e.stopImmediatePropagation();
+            $('#CId').val(this.id)
         chat.sendAllMessage();
     }
 });
-$(document).on('click', '#submitreply', function (e) {
+$(document).on('click', '.Myreply', function (e) {
     e.preventDefault();
     e.stopImmediatePropagation();
+    debugger;
+                $('#CId').val(this.id)
+
     chat.sendAllMessage();
 });

@@ -53,13 +53,19 @@
                             @foreach (var itm in Model.RiskHazards)
                             {
                                 
-                                    <a class="nav-link @(i==1 ? "active" :"")" id="v-pills-@(i)" data-toggle="pill" href="#v-pills-H@(i)" role="tab" aria-controls="v-pills-@(i)" aria-selected="true">
+                                    <a class="nav-link @(i==1 ? "active" :"")" id="v-pills-@(i)" data-Id="@itm.Id" data-toggle="pill" href="#v-pills-H@(i)" role="tab" aria-controls="v-pills-@(i)" aria-selected="true">
                                         <i class="fal fa-exclamation-triangle"></i>
                                         <span class="hidden-sm-down ml-1"> @L("Hazard") @i</span>
-                                    </a>
-                              
-                              
+                                </a>
+
+                                if(i==1)
+                                {
+                                    <script>
+                                        $("#CId").val("@itm.Id")
+                                    </script>
+                                }
                                 i = i + 1;
+
                             }
                         </div>
                     </div>
@@ -1487,13 +1493,13 @@
                                     var url = abp.appPath + 'App/ApplicationCommentses/UploadFile';
 
                                     //image upload
-                                    $('#commentImageUpload').fileupload({
+                                    $('#commentImageUpload@(itm.Id)').fileupload({
                                         url: url,
                                         dataType: 'json',
                                         maxFileSize: 999000,
                                         dropZone: null,
                                         formData: {
-                                            masterRecordId: $("#RId").val(),
+                                            masterRecordId: @itm.Id,
                                             moduleId: $("#MId").val(),
                                             comment: '[image]'
                                         },
@@ -1531,13 +1537,13 @@
                                         .addClass($.support.fileInput ? undefined : 'disabled');
 
                                     //file upload
-                                    $('#commentFileUpload').fileupload({
+                                    $('#commentFileUpload@(itm.Id)').fileupload({
                                         url: url,
                                         dataType: 'json',
                                         maxFileSize: 999000,
                                         dropZone: null,
                                         formData: {
-                                            masterRecordId: $("#RId").val(),
+                                            masterRecordId: @itm.Id,
                                             moduleId: $("#MId").val(),
                                             comment: '[file]'
                                         },
@@ -2285,113 +2291,21 @@
                 </div>
             </div>
         </div>
-        @*<form name="RiskHazardInformationsForm" role="form" novalidate class="form-validation">
-
-                @if (Model.IsEditMode)
-                {
-                    <input type="hidden" name="id" value="@Model.RiskHazard.Id" />
-                }
-
-
-                        <div class="form-group">
-                            <label for="riskImpactId">@L("RiskImpact")</label>
-                            @Html.DropDownList("riskImpactId", new SelectList(Model.RiskHazardRiskImpactList,"Id","DisplayName", (Model.IsEditMode ? Model.RiskHazard.RiskImpactId.ToString() : "")),@L("SelectARiskImpact"), new { @class = "form-control"   })
-                        </div>
-
-                        <div class="form-group">
-                            <label for="riskTypeId">@L("RiskType")</label>
-                            @Html.DropDownList("riskTypeId", new SelectList(Model.RiskHazardRiskTypeList,"Id","DisplayName", (Model.IsEditMode ? Model.RiskHazard.RiskTypeId.ToString() : "")),@L("SelectARiskType"), new { @class = "form-control"   })
-                        </div>
-
-                        <div class="form-group">
-                            <label for="riskActivityId">@L("RiskActivity")</label>
-                            @Html.DropDownList("riskActivityId", new SelectList(Model.RiskHazardRiskActivityList,"Id","DisplayName", (Model.IsEditMode ? Model.RiskHazard.RiskActivityId.ToString() : "")),@L("SelectARiskActivity"), new { @class = "form-control"   })
-                        </div>
-
-
-
-                                <div class="form-group">
-                                    <label for="RiskHazard_Description">@L("Description")</label>
-                                    <input class="form-control" id="RiskHazard_Description" value="@Model.RiskHazard.Description" type="text" name="description"     />
-                                </div>
-
-                                <div class="form-group">
-                                    <label for="RiskHazard_IsLegelConcern">@L("IsLegelConcern")</label>
-                                    <input class="form-control m-input" id="RiskHazard_IsLegelConcern" value="@Model.RiskHazard.IsLegelConcern?.ToString(CultureInfo.InvariantCulture)" type="number" name="isLegelConcern"  />
-                                </div>
-
-                                <div class="form-group">
-                                    <label for="RiskHazard_ExistingControls">@L("ExistingControls")</label>
-                                    <input class="form-control" id="RiskHazard_ExistingControls" value="@Model.RiskHazard.ExistingControls" type="text" name="existingControls"     />
-                                </div>
-
-                                <div class="form-group">
-                                    <label for="RiskHazard_BaseRiskRatingName">@L("BaseRiskRatingName")</label>
-                                    <input class="form-control" id="RiskHazard_BaseRiskRatingName" value="@Model.RiskHazard.BaseRiskRatingName" type="text" name="baseRiskRatingName"     />
-                                </div>
-
-                                <div class="form-group">
-                                    <label for="RiskHazard_BaseRiskRatingColor">@L("BaseRiskRatingColor")</label>
-                                    <input class="form-control" id="RiskHazard_BaseRiskRatingColor" value="@Model.RiskHazard.BaseRiskRatingColor" type="text" name="baseRiskRatingColor"     />
-                                </div>
-
-                                <div class="form-group">
-                                    <label for="RiskHazard_BaseRiskMatrixToolId">@L("BaseRiskMatrixToolId")</label>
-                                    <input class="form-control m-input" id="RiskHazard_BaseRiskMatrixToolId" value="@Model.RiskHazard.BaseRiskMatrixToolId?.ToString(CultureInfo.InvariantCulture)" type="number" name="baseRiskMatrixToolId"  />
-                                                                  <input class="form-control m-input" id="RiskHazard_ResidualRiskMatrixToolId" value="@Model.RiskHazard.ResidualRiskMatrixToolId?.ToString(CultureInfo.InvariantCulture)" type="number" name="residualRiskMatrixToolId"  />
-
-            </div>
-
-                                <div class="form-group">
-                                    <label for="RiskHazard_IsBaseRiskAcceptable">@L("IsBaseRiskAcceptable")</label>
-                                    <input class="form-control m-input" id="RiskHazard_IsBaseRiskAcceptable" value="@Model.RiskHazard.IsBaseRiskAcceptable?.ToString(CultureInfo.InvariantCulture)" type="number" name="isBaseRiskAcceptable"  />
-                                </div>
-
-                                <div class="form-group">
-                                    <label for="RiskHazard_IsContigencyPlan">@L("IsContigencyPlan")</label>
-                                    <input class="form-control m-input" id="RiskHazard_IsContigencyPlan" value="@Model.RiskHazard.IsContigencyPlan?.ToString(CultureInfo.InvariantCulture)" type="number" name="isContigencyPlan"  />
-                                </div>
-
-                                <div class="form-group">
-                                    <label for="RiskHazard_FilePath">@L("FilePath")</label>
-                                    <input class="form-control" id="RiskHazard_FilePath" value="@Model.RiskHazard.FilePath" type="text" name="filePath"     />
-                              <div class="custom-file">
-                                                            <input type="file" class="custom-file-input" id="customFile">
-                                                            <label class="custom-file-label" for="customFile">Choose file</label>
-                                                        </div>
-                </div>
-
-                                <div class="form-group">
-                                    <label for="RiskHazard_ContigencyPlan">@L("ContigencyPlan")</label>
-                                    <input class="form-control" id="RiskHazard_ContigencyPlan" value="@Model.RiskHazard.ContigencyPlan" type="text" name="contigencyPlan"     />
-                                </div>
-
-                                <div class="form-group">
-                                    <label for="RiskHazard_ResidualRiskRatingName">@L("ResidualRiskRatingName")</label>
-                                    <input class="form-control" id="RiskHazard_ResidualRiskRatingName" value="@Model.RiskHazard.ResidualRiskRatingName" type="text" name="residualRiskRatingName"     />
-                                </div>
-
-                                <div class="form-group">
-                                    <label for="RiskHazard_ResidualRiskRatingColor">@L("ResidualRiskRatingColor")</label>
-                                    <input class="form-control" id="RiskHazard_ResidualRiskRatingColor" value="@Model.RiskHazard.ResidualRiskRatingColor" type="text" name="residualRiskRatingColor"     />
-                                </div>
-
-                                <div class="form-group">
-                                    <label for="RiskHazard_ResidualRiskMatrixToolId">@L("ResidualRiskMatrixToolId")</label>
-                                    <input class="form-control m-input" id="RiskHazard_ResidualRiskMatrixToolId" value="@Model.RiskHazard.ResidualRiskMatrixToolId?.ToString(CultureInfo.InvariantCulture)" type="number" name="residualRiskMatrixToolId"  />
-                                </div>
-
-                                <div class="form-group">
-                                    <label for="RiskHazard_IsResidualRiskAcceptable">@L("IsResidualRiskAcceptable")</label>
-                                    <input class="form-control m-input" id="RiskHazard_IsResidualRiskAcceptable" value="@Model.RiskHazard.IsResidualRiskAcceptable?.ToString(CultureInfo.InvariantCulture)" type="number" name="isResidualRiskAcceptable"  />
-                                </div>
-
-
-            </form>*@
+    
     </div>
 </div>
 <script>
     $('[data-toggle="tooltip"]').tooltip()
+
+      $('a[data-toggle="pill"]').on('shown.bs.tab', function (e) {
+          debugger;
+                var target = $(e.target).attr("data-Id") // activated tab
+
+              $("#CId").val(target);
+               
+
+            });
+
 
 </script>
 @*@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")*@
