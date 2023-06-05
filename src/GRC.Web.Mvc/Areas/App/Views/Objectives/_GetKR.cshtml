@@ -156,13 +156,13 @@
         var url = abp.appPath + 'App/ApplicationCommentses/UploadFile';
 
         //image upload
-        $('#commentImageUpload').fileupload({
+        $('#commentImageUpload@(Model.MasterRecordId)').fileupload({
             url: url,
             dataType: 'json',
             maxFileSize: 999000,
             dropZone: null,
             formData: {
-                masterRecordId: $("#RId").val(),
+                masterRecordId: @Model.MasterRecordId,
                 moduleId: $("#MId").val(),
                 comment: '[image]'
             },
@@ -200,13 +200,13 @@
             .addClass($.support.fileInput ? undefined : 'disabled');
 
         //file upload
-        $('#commentFileUpload').fileupload({
+        $('#commentFileUpload@(Model.MasterRecordId)').fileupload({
             url: url,
             dataType: 'json',
             maxFileSize: 999000,
             dropZone: null,
             formData: {
-                masterRecordId: $("#RId").val(),
+                masterRecordId: @Model.MasterRecordId,
                 moduleId: $("#MId").val(),
                 comment: '[file]'
             },

@@ -488,6 +488,8 @@
         function format(rowData) {
             var id = rowData.objective.id;
             $("#MasterRecordId").val(id);
+             $("#CId").val(id);
+
             $("#CreatorId").val(rowData.objective.creatorUserId);
             $("#Description").val(rowData.objective.description);
 

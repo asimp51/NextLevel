@@ -1,4 +1,6 @@
-﻿using GRC.WorkManagement.Dtos;
+﻿using GRC.KPIManagement.Dtos;
+using GRC.KPIManagement;
+using GRC.WorkManagement.Dtos;
 using GRC.WorkManagement;
 using GRC.Analytics.Dtos;
 using GRC.Analytics;
@@ -121,6 +123,10 @@ namespace GRC
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditKPIEntryDto, KPIEntry>().ReverseMap();
+            configuration.CreateMap<KPIEntryDto, KPIEntry>().ReverseMap();
+            configuration.CreateMap<CreateOrEditKPIDto, KPI>().ReverseMap();
+            configuration.CreateMap<KPIDto, KPI>().ReverseMap();
             configuration.CreateMap<CreateOrEditRiskIdentificationDto, RiskIdentification>().ReverseMap();
             configuration.CreateMap<RiskIdentificationDto, RiskIdentification>().ReverseMap();
             configuration.CreateMap<CreateOrEditRiskCategoryDto, RiskCategory>().ReverseMap();

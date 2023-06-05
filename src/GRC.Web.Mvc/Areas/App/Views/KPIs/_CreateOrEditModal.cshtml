@@ -1,0 +1,270 @@
+﻿@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.KPIs
+@model CreateOrEditKPIModalViewModel
+@using Abp.Extensions
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditKPI")) : L("CreateNewKPI")))
+<style>
+	.irs-line-left {
+  background: #FFBF00;
+  width: 40%;
+}
+
+.irs-line-mid {
+  background:#66b032 ;
+}
+
+.irs-line-mid:before {
+  content: '';
+  background-color: #52a8eccc;
+  position: absolute;
+  left: 54%;
+  top: 0;
+  right: 0;
+  bottom: 0;
+}
+
+.irs-line-right {
+  background: #52a8eccc;
+  width: 40%;
+}
+
+.irs-line-mid {
+  width: 0 !important;
+}
+
+.irs-bar { 
+  background: #66b032;
+}
+</style>
+<div class="modal-body">
+	<div id="KPIInformationsTab">
+		<form name="KPIInformationsForm" role="form" novalidate class="form-validation">
+
+			@if (Model.IsEditMode)
+			{
+				<input type="hidden" name="id" id="id" value="@Model.KPI.Id" />
+			}
+
+			<div class="row">
+				<div class="col-md-4">
+					<div class="form-group">
+						<label class="form-label" for="KPI_KPIName">@L("KPIName")</label>
+						<input class="form-control" id="KPI_KPIName" value="@Model.KPI.KPIName" type="text" name="kpiName" required />
+					</div>
+				</div>
+				<div class="col-md-4">
+					<div class="form-group">
+						<label class="form-label" for="organizationUnitId">@L("OrganizationUnitDisplayName")</label>
+						@Html.DropDownList("organizationUnitId", new SelectList(Model.KPIOrganizationUnitList,"Id","DisplayName", (Model.IsEditMode ? Model.KPI.OrganizationUnitId.ToString() : "")),@L("SelectAOrganizationUnit"), new { @class = "form-control"   })
+					</div>
+				</div>
+				<div class="col-md-4">
+					<div class="form-group">
+						<label class="form-label" for="organizationUnitId">@L("Responsibility")</label>
+                                                @Html.DropDownList("assignedTo", new SelectList(Model.KPIlistUserList, "Id", "FullName", (Model.IsEditMode ? Model.KPI.AssignedTo.ToString() : ""), "Department"), @L("SelectAUser"), new { @class = "form-control select2-employee",@required = "required" })
+					</div>
+				</div>
+			</div>
+			<div class="row mt-3">
+				<div class="col-md-12">
+					<div class="form-group">
+						<label class="form-label" for="KPI_Description">@L("Description")</label>
+						<textarea class="form-control" id="KPI_Description" value="@Model.KPI.Description" type="text" name="description">@Model.KPI.Description</textarea>
+					</div>
+				</div>
+			</div>
+			<div class="row mt-3">
+				<div class="col-md-4">
+					<div class="form-group">
+						<label class="form-label" for="KPI_Frequency">@L("Frequency")</label>
+						@Html.DropDownList("frequency", new SelectList(Model.FrequencyList, "Value", "Text", (Model.IsEditMode ? Model.KPI.Frequency.ToString() : "")), @L("SelectAUser"), new { @class = "form-control" })
+
+					</div>
+				</div>
+				<div class="col-md-4">
+					<div class="form-group">
+						<label class="form-label" for="KPI_Metric">@L("Metric")</label>
+						@Html.DropDownList("metric", new SelectList(Model.MetricList, "Value", "Text", (Model.IsEditMode ? Model.KPI.Metric.ToString() : "")), @L("SelectAUser"), new { @class = "form-control" })
+
+					</div>
+				</div>
+				<div class="col-md-4">
+					<div class="form-group">
+						<label class="form-label" for="KPI_MetricName">@L("Other")</label>
+						<input class="form-control m-input" id="KPI_MetricName" value="@Model.KPI.MetricName" type="text" name="metricName" />
+
+					</div>
+				</div>
+			</div>
+
+			<div class="row mt-3">
+				<div class="col-md-12 ">
+					<div class="form-group">
+						<label class="form-label" for="KPI_Visualization">@L("Visualization")</label>
+						<div class="frame-wrap">
+							<div class="form-check-inline ml-auto">
+								<div class="custom-control custom-radio">
+									<input type="radio" id="customRadio3" value="1" name="visualization" class="custom-control-input" @Html.Raw((Model.KPI.Visualization == 1 || Model.KPI.Visualization == 0)? "checked=\"checked\"" : "")>
+									<label class="custom-control-label" for="customRadio3">@L("Growing")</label>
+								</div>
+							</div>
+							<div class="form-check-inline">
+								<div class="custom-control custom-radio">
+									<input type="radio" id="customRadio0" value="2" name="visualization" class="custom-control-input" @Html.Raw(Model.KPI.Visualization == 2 ? "checked=\"checked\"" : "")>
+									<label class="custom-control-label" for="customRadio0">@L("Horizontal")</label>
+
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="row mt-3">
+				<div class="col-md-6">
+					<div class="form-group">
+						<label class="form-label" id="KPI_StartValuelbl" for="KPI_StartValue">@L("StartValue")*</label>
+						<input class="form-control m-input" id="KPI_StartValue" required value="@(Model.KPI.StartValue==null ? 0 :Model.KPI.StartValue)" type="number" name="startValue" />
+					</div>
+				</div>
+
+				<div class="col-md-6">
+
+					<div class="form-group">
+						<label class="form-label" id="KPI_TargetValuelbl" required for="KPI_TargetValue">@L("TargetValue")*</label>
+						<input class="form-control m-input" id="KPI_TargetValue" value="@(Model.KPI.TargetValue==null ? 100 :Model.KPI.TargetValue)" type="number" name="targetValue" />
+					</div>
+				</div>
+			</div>
+			<div class="row mt-3" id="Thresholds" @((Model.KPI.Visualization==1 || Model.KPI.Visualization==0) ? "style=display:none" : "")>
+				<div class="col-md-12 ">
+					<label class="form-label" for="KPI_Thresholds">@L("Thresholds")</label>
+					<input class="form-control m-input" id="KPI_Thresholds"  type="number" name="thresholds" />
+					<input  id="KPI_ThresholdsStart" value="@Model.KPI.ThresholdsStart" type="hidden" name="thresholdsStart" />
+					<input  id="KPI_ThresholdsEnd" value="@Model.KPI.ThresholdsEnd" type="hidden" name="thresholdsEnd" />
+
+					@*<div class="form-group">
+					<label for="KPI_ThresholdsStart">@L("ThresholdsStart")</label>
+					<input class="form-control m-input" id="KPI_ThresholdsStart" value="@Model.KPI.ThresholdsStart?.ToString(CultureInfo.InvariantCulture)" type="number" name="thresholdsStart"  />
+					</div>
+
+					<div class="form-group">
+					<label for="KPI_ThresholdsEnd">@L("ThresholdsEnd")</label>
+					<input class="form-control m-input" id="KPI_ThresholdsEnd" value="@Model.KPI.ThresholdsEnd?.ToString(CultureInfo.InvariantCulture)" type="number" name="thresholdsEnd"  />
+					</div>*@
+
+				</div>
+			</div>
+
+		</form>
+	</div>
+</div>
+<script>
+	var _$thresholds = $("#KPI_Thresholds");
+	
+	if ($("#id").val()!=undefined)
+	{
+		_$thresholds.ionRangeSlider({
+		skin: "big",
+						type: "double",
+						min:@(Model.KPI.StartValue == null ? 0 : Model.KPI.StartValue) ,
+						max: @(Model.KPI.TargetValue == null ? 100 : Model.KPI.TargetValue),
+						from: @(Model.KPI.ThresholdsStart == null ? 40 : Model.KPI.ThresholdsStart),
+						to:@(Model.KPI.ThresholdsEnd == null ? 80 : Model.KPI.ThresholdsEnd) ,
+						//grid: true,
+						step: 1,
+						 onChange: function (data) {
+							 debugger;
+            var leftWidth = Math.ceil(data.from_percent);
+            var rightWidth = 100 - leftWidth;
+            // set left side width
+            $(".irs-line-left").width(leftWidth + "%" ); 
+			// set right side width
+            $(".irs-line-right").width(rightWidth + "%" ); 
+
+
+        }
+		
+
+	});
+	}
+	else
+	{
+		_$thresholds.ionRangeSlider({
+		skin: "big",
+						type: "double",
+						min:@(Model.KPI.StartValue == null ? 0 : Model.KPI.StartValue) ,
+						max: @(Model.KPI.TargetValue == null ? 100 : Model.KPI.TargetValue),
+						from: @(Model.KPI.ThresholdsStart == null ? 40 : Model.KPI.ThresholdsStart),
+						to:@(Model.KPI.ThresholdsEnd == null ? 80 : Model.KPI.ThresholdsEnd) ,
+					//	grid: true,
+						step: 1,
+						 onChange: function (data) {
+							 debugger;
+            var leftWidth = Math.ceil(data.from_percent);
+            var rightWidth = 100 - leftWidth;
+            // set left side width
+            $(".irs-line-left").width(leftWidth + "%" ); 
+			// set right side width
+            $(".irs-line-right").width(rightWidth + "%" ); 
+
+
+        }
+  
+
+	});
+	}
+	    var _$thresholdsinstance = _$thresholds.data("ionRangeSlider");
+
+	$("#KPI_StartValue").on("focusout", function () {
+		_$thresholdsinstance.update({
+            min: $("#KPI_StartValue").val(),
+            max: $("#KPI_TargetValue").val(),
+         //   from: from,
+          //  to: to,
+            step: 1, 
+			onChange: function (data) {
+							 debugger;
+            var leftWidth = Math.ceil(data.from_percent);
+            var rightWidth = 100 - leftWidth;
+            // set left side width
+            $(".irs-line-left").width(leftWidth + "%" ); 
+			// set right side width
+            $(".irs-line-right").width(rightWidth + "%" ); 
+
+
+        }
+        });
+
+    });
+			$("#KPI_TargetValue").on("focusout", function () {
+				_$thresholdsinstance.update({
+            min: $("#KPI_StartValue").val(),
+            max: $("#KPI_TargetValue").val(),
+          //  from: from,
+         //   to: to,
+            step: 1,
+			 onChange: function (data) {
+							 debugger;
+            var leftWidth = Math.ceil(data.from_percent);
+            var rightWidth = 100 - leftWidth;
+            // set left side width
+            $(".irs-line-left").width(leftWidth + "%" ); 
+			// set right side width
+            $(".irs-line-right").width(rightWidth + "%" ); 
+
+
+        }
+
+		    });
+			});
+	  //var from = rand(min, min + 2000);
+   //     var to = rand(from, from + 5000);
+   //     var max = rand(to, to + 2000);
+   //     var num = rand(4, 15);
+   //     var step = rand(1, 100);
+    function rand (min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+</script>
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

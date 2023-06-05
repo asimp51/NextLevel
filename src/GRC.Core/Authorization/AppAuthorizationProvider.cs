@@ -1206,6 +1206,16 @@ namespace GRC.Authorization
 
             var administration = pages.CreateChildPermission(AppPermissions.Pages_Administration, L("Administration"));
 
+            var kpiEntries = administration.CreateChildPermission(AppPermissions.Pages_Administration_KPIEntries, L("KPIEntries"));
+            kpiEntries.CreateChildPermission(AppPermissions.Pages_Administration_KPIEntries_Create, L("CreateNewKPIEntry"));
+            kpiEntries.CreateChildPermission(AppPermissions.Pages_Administration_KPIEntries_Edit, L("EditKPIEntry"));
+            kpiEntries.CreateChildPermission(AppPermissions.Pages_Administration_KPIEntries_Delete, L("DeleteKPIEntry"));
+
+            var kpIs = administration.CreateChildPermission(AppPermissions.Pages_Administration_KPIs, L("KPIs"));
+            kpIs.CreateChildPermission(AppPermissions.Pages_Administration_KPIs_Create, L("CreateNewKPI"));
+            kpIs.CreateChildPermission(AppPermissions.Pages_Administration_KPIs_Edit, L("EditKPI"));
+            kpIs.CreateChildPermission(AppPermissions.Pages_Administration_KPIs_Delete, L("DeleteKPI"));
+
             var todoPriorities = administration.CreateChildPermission(AppPermissions.Pages_Administration_TodoPriorities, L("TodoPriorities"));
             todoPriorities.CreateChildPermission(AppPermissions.Pages_Administration_TodoPriorities_Create, L("CreateNewTodoPriority"));
             todoPriorities.CreateChildPermission(AppPermissions.Pages_Administration_TodoPriorities_Edit, L("EditTodoPriority"));

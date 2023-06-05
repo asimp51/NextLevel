@@ -6,6 +6,16 @@
     /// </summary>
     public static class AppPermissions
     {
+        public const string Pages_Administration_KPIEntries = "Pages.Administration.KPIEntries";
+        public const string Pages_Administration_KPIEntries_Create = "Pages.Administration.KPIEntries.Create";
+        public const string Pages_Administration_KPIEntries_Edit = "Pages.Administration.KPIEntries.Edit";
+        public const string Pages_Administration_KPIEntries_Delete = "Pages.Administration.KPIEntries.Delete";
+
+        public const string Pages_Administration_KPIs = "Pages.Administration.KPIs";
+        public const string Pages_Administration_KPIs_Create = "Pages.Administration.KPIs.Create";
+        public const string Pages_Administration_KPIs_Edit = "Pages.Administration.KPIs.Edit";
+        public const string Pages_Administration_KPIs_Delete = "Pages.Administration.KPIs.Delete";
+
         public const string Pages_RiskIdentifications = "Pages.RiskIdentifications";
         public const string Pages_RiskIdentifications_Create = "Pages.RiskIdentifications.Create";
         public const string Pages_RiskIdentifications_Edit = "Pages.RiskIdentifications.Edit";

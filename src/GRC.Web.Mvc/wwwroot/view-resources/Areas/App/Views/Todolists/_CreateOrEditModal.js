@@ -135,8 +135,10 @@
                 MasterRecordId: this.id,
                 ModuleId: $('#ModuleId').val(),
                 Title: $('#Title').val(),
+                AssignedTo :abp.session.userId,
                 Status: 1
             }).done(function () {
+                $("#Title").val("");
                 abp.notify.info(app.localize('SavedSuccessfully'));
                 abp.event.trigger('app.UpdateTodoTVC', { TaskId: Id, ModuleId: ModuleId});
 
@@ -167,34 +169,34 @@
             _$todolistInformationForm.find('input[name=userName]').val('');
             _$todolistInformationForm.find('input[name=assignedTo]').val('');
         });
-  //      abp.event.on('app.UpdateTodoTVC', function (data) {
-  //          UpdateTodoTVC(data);
-  //      });
+       abp.event.on('app.UpdateTodoTVC', function (data) {
+           UpdateTodoTVC(data);
+       });
 
-  //      function UpdateTodoTVC(data) {
-   //         debugger;
-  //          abp.ui.setBusy();
+       function UpdateTodoTVC(data) {
+            debugger;
+           abp.ui.setBusy();
 
-  //          $.ajax({
-  //              type: "POST",
-  //              url: abp.appPath + 'App/Objectives/UpdateTodoVC',
-  //              dataType: "html",
-   //             // contentType: "application/json; charset=utf-8",
-    //            data: { TaskId: data.TaskId, ModuleId: data.ModuleId },
-  //              success: function (data) {
-  //                  debugger;
-  //                  $("#taskManagement").html("");
-  //                  $("#taskManagement").html(data);
-  //                  abp.ui.clearBusy();
+            $.ajax({
+                type: "POST",
+                url: abp.appPath + 'App/Objectives/UpdateTodoVC',
+                dataType: "html",
+               // contentType: "application/json; charset=utf-8",
+                data: { TaskId: data.TaskId, ModuleId: data.ModuleId },
+                success: function (data) {
+                    debugger;
+                    $("#taskManagement").html("");
+                    $("#taskManagement").html(data);
+                    abp.ui.clearBusy();
 
-  //              },
-  //              error: function (data) {
-  //                  abp.ui.clearBusy();
+                },
+                error: function (data) {
+                    abp.ui.clearBusy();
 
-  //              },
-  //          });
+               },
+            });
 
-  //      }
+        }
         //$(document).on("change", '#consent', function () {
         //    if (this.checked) {
         //        if (!_$todolistInformationForm.valid()) {
@@ -264,7 +266,7 @@
                 }
                 else
                 {
-                    abp.event.trigger('app.UpdateTodoVC', { TaskId: $('#Id').val(), ModuleId: ModuleId });
+                    abp.event.trigger('app.UpdateTodoTVC', { TaskId: $('#Id').val(), ModuleId: ModuleId });
 
                 }
                

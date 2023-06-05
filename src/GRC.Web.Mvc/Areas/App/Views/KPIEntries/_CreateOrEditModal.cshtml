@@ -1,0 +1,47 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.KPIEntries
+@model CreateOrEditKPIEntryModalViewModel
+@using Abp.Extensions
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditKPIEntry")) : L("CreateNewKPIEntry")))
+
+<div class="modal-body">
+        <div id="KPIEntryInformationsTab">
+            <form name="KPIEntryInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.KPIEntry.Id" />
+                }
+
+				            
+						<div class="form-group">
+							<label for="kpiId">@L("KPI")</label>
+							@Html.DropDownList("kpiId", new SelectList(Model.KPIEntryKPIList,"Id","DisplayName", (Model.IsEditMode ? Model.KPIEntry.KPIId.ToString() : "")),@L("SelectAKPI"), new { @class = "form-control"   })
+						</div>
+
+                
+				
+								<div class="form-group">
+									<label for="KPIEntry_DataValue">@L("DataValue")</label>
+									<input class="form-control m-input" id="KPIEntry_DataValue" value="@Model.KPIEntry.DataValue.ToString(CultureInfo.InvariantCulture)" type="number" name="dataValue"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="KPIEntry_EntryDate">@L("EntryDate")</label>
+									<input class="form-control m-input date-picker" id="KPIEntry_EntryDate" type="text" name="entryDate" value="@Model.KPIEntry.EntryDate"/>
+								</div>
+					
+								<div class="form-group">
+									<label for="KPIEntry_Frequency">@L("Frequency")</label>
+									<input class="form-control" id="KPIEntry_Frequency" value="@Model.KPIEntry.Frequency" type="text" name="frequency"     />
+								</div>
+					
+                
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

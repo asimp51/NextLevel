@@ -4,6 +4,8 @@
     {
         public static class Common
         {
+            public const string KPIEntries = "Administration.KPIManagement.KPIEntries";
+            public const string KPIs = "Administration.KPIManagement.KPIs";
             public const string RiskIdentifications = "MOC.RiskIdentifications";
             public const string RiskCategories = "MOC.RiskCategories";
             public const string TypeOfChanges = "MOC.TypeOfChanges";

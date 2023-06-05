@@ -1,0 +1,36 @@
+﻿
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.KPIEntries
+@model KPIEntryViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("Details")))
+
+<div class="modal-body">
+    <div id="KPIEntryInformationsTab">
+        
+        <div class="row">
+            <div class="col-6 mb-3">
+                <h6>@L("DataValue") :</h6>
+                @Model.KPIEntry.DataValue
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("EntryDate") :</h6>
+                @Model.KPIEntry.EntryDate
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("Frequency") :</h6>
+                @Model.KPIEntry.Frequency
+            </div>
+
+            <div class="col-6 mb-3">
+                <h6>(@L("KPI")) @L("KPIName") :</h6>
+                @Model.KPIKPIName
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
+

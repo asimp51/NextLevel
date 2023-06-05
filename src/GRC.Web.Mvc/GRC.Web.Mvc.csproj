@@ -1012,6 +1012,9 @@
     <None Include="Areas\App\Views\KeyResults\ViewKeyResult.cshtml" />
     <None Include="Areas\App\Views\KeyResults\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\KeyResults\_ViewKeyResultModal.cshtml" />
+    <None Include="Areas\App\Views\KPIs\Index.cshtml" />
+    <None Include="Areas\App\Views\KPIs\_CreateOrEditModal.cshtml" />
+    <None Include="Areas\App\Views\KPIs\_ViewKPIModal.cshtml" />
     <None Include="Areas\App\Views\Languages\Index.cshtml" />
     <None Include="Areas\App\Views\Languages\Texts.cshtml" />
     <None Include="Areas\App\Views\Languages\_CreateOrEditModal.cshtml" />

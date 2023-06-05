@@ -446,11 +446,10 @@ var chat = {
         return theString;
     },
 
-    renderAllMessages: function (messages) {
+    renderAllMessages: function (messages,RecordId) {
         messages = chat.getAllFormattedMessages(messages);
-        var CId=$("#CId").val();
         console.log(messages);
-        var template = $('#UserCommentMessageTemplate'+CId).html();
+        var template = $('#UserCommentMessageTemplate'+RecordId).html();
         Mustache.parse(template);
 
         return Mustache.render(template, messages);
@@ -674,8 +673,9 @@ var chat = {
                 });
           }
         }
-            var renderedMessage = chat.renderAllMessages(modulemessages);
-            var CId=$("#CId").val();
+                    var CId=$("#CId").val();
+
+            var renderedMessage = chat.renderAllMessages(modulemessages,CId);
             $('#UserCommentMessages'+CId).append(renderedMessage);
             $(".timeago").timeago();
           //  chat.scrollToBottomAll();
@@ -906,6 +906,7 @@ var chat = {
             //if (user.messages && user.messages.length) {
             //    minMessageId = _.min(user.messages, function (message) { return message.id; }).id;
             //}
+            debugger;
             _applicationCommentsesService.getAllComments({
                 masterRecordId: parseInt(RecordId),
                 moduleId: parseInt($("#MId").val())
@@ -915,7 +916,7 @@ var chat = {
                 //}
                 
                 //user.messages = result.items.concat(user.messages);
-                var renderedMessages = chat.renderAllMessages(result);
+                var renderedMessages = chat.renderAllMessages(result,RecordId);
             $('#UserCommentMessages'+RecordId).html(renderedMessages);
 
                 $(".timeago").timeago();

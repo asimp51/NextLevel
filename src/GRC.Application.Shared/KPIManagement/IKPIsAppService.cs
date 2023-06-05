@@ -1,0 +1,29 @@
+﻿using System;
+using System.Threading.Tasks;
+using Abp.Application.Services;
+using Abp.Application.Services.Dto;
+using GRC.KPIManagement.Dtos;
+using GRC.Dto;
+using System.Collections.Generic;
+
+namespace GRC.KPIManagement
+{
+    public interface IKPIsAppService : IApplicationService
+    {
+        Task<PagedResultDto<GetKPIForViewDto>> GetAll(GetAllKPIsInput input);
+
+        Task<GetKPIForViewDto> GetKPIForView(int id);
+
+        Task<GetKPIForEditOutput> GetKPIForEdit(EntityDto input);
+
+        Task CreateOrEdit(CreateOrEditKPIDto input);
+
+        Task Delete(EntityDto input);
+
+        Task<FileDto> GetKPIsToExcel(GetAllKPIsForExcelInput input);
+
+        Task<List<KPIOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown();
+		Task<List<dynamic>> UserListWithDepartment();
+
+	}
+}

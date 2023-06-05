@@ -279,9 +279,11 @@ namespace GRC.MRM
                     var moc = (from m in _managementOfChangeRepository.GetAll()
                                where m.Id == todolist.MasterRecordId && todolist.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.MOC
                                select m).FirstOrDefault();
-                    moc.IsApproved = 4;
-                    await _managementOfChangeRepository.UpdateAsync(moc);
-
+					if (moc != null)
+					{
+						moc.IsApproved = 4;
+						await _managementOfChangeRepository.UpdateAsync(moc);
+					}
 
                 }
                else if (input.Status == 4)

@@ -332,11 +332,17 @@ namespace GRC.WorkManagement
                 var _lookupProject = await _lookup_projectRepository.FirstOrDefaultAsync((int)projectFile.ProjectId);
                 output.ProjectName = _lookupProject?.Name?.ToString();
             }
-            if (output.ProjectFile.RecordId != null /*&& output.ProjectFile.ModuleId== (int?)GRC.Status.ModuleStatusNames.ChatModuleName.MOC*/)
+            //if (output.ProjectFile.RecordId != null /*&& output.ProjectFile.ModuleId== (int?)GRC.Status.ModuleStatusNames.ChatModuleName.MOC*/)
+            //{
+            //    var _moc = await _managementOfChangeRepository.FirstOrDefaultAsync(c=>c.RecordId==projectFile.RecordId);
+            //    if(_moc!=null)
+            //    output.MOC = ObjectMapper.Map<ManagementOfChangeDto>(_moc);
+            //}
+
+            if (output.ProjectFile.RecordId != null && output.ProjectFile.ModuleId == (int?)GRC.Status.ModuleStatusNames.ChatModuleName.MOC)
             {
-                var _moc = await _managementOfChangeRepository.FirstOrDefaultAsync(c=>c.RecordId==projectFile.Id);
-                if(_moc!=null)
-                output.MOC = ObjectMapper.Map<ManagementOfChangeDto>(_moc);
+                var _moc = await _managementOfChangeRepository.FirstOrDefaultAsync((int)output.ProjectFile.RecordId);
+                output.MOCCode = _moc?.MOCCode?.ToString();
             }
             //else if (output.ProjectFile.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Project)
             //{

@@ -1,6 +1,34 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="ManagementOfChangeDescription">Management of change description</text>
+  <texts>    <text name="KPIEntry">K p i entry</text>
+    <text name="GRC.KPIManagement.KPIEntry">KPIEntry</text>
+    <text name="DataValue">Data value</text>
+    <text name="EntryDate">Entry date</text>
+    <text name="KPIEntriesHeaderInfo">K p i entries header info</text>
+    <text name="CreateNewKPIEntry">Create new k p i entry</text>
+    <text name="EditKPIEntry">Edit k p i entry</text>
+    <text name="DeleteKPIEntry">Delete k p i entry</text>
+    <text name="KPIEntries">K p i entries</text>
+    <text name="KPIKPIName">K p i k p i name</text>
+    <text name="PickKPI">Pick k p i</text>
+    <text name="SelectAKPI">Select a k p i</text>
+    <text name="EntryDateRange">Entry date range</text>
+    <text name="KPIName">KPI Name</text>
+    <text name="KPIManagement">KPIs Management</text>
+    <text name="GRC.KPIManagement.KPI">KPI</text>
+    <text name="Metric">Metric</text>
+     <text name="Growing">Growing</text>
+    <text name="Horizontal">Horizontal</text>
+    <text name="Visualization">Visualization</text>
+    <text name="Thresholds">Thresholds</text>
+    <text name="ThresholdsStart">Thresholds start</text>
+    <text name="ThresholdsEnd">Thresholds end</text>
+    <text name="KPIsHeaderInfo">K p is header info</text>
+    <text name="CreateNewKPI">Create New KPI</text>
+    <text name="EditKPI">Edit KPI</text>
+    <text name="DeleteKPI">Delete KPI</text>
+    <text name="KPIs">KPIs Management</text>
+    <text name="ManagementOfChangeDescription">Management of change description</text>
     <text name="PickManagementOfChange">Pick management of change</text>
     <text name="SelectAManagementOfChange">Select a management of change</text>
     <text name="MOCCode">MOC ID</text>
@@ -1567,7 +1595,7 @@
 
     <text name="ResultType">Result type</text>
     <text name="ResultTypeName">Result type name</text>
-    <text name="StartValue">Start value</text>
+    <text name="StartValue">Start Value</text>
     <text name="KeyResultsHeaderInfo">Key results header info</text>
     <text name="ListdownAllTheKeyResult">Please list down all key results</text>
     <text name="ListdownAllTheBudgetItem">Please list down all budget items</text>
@@ -3126,8 +3154,8 @@
     <text name="Pick">Pick</text>
     <text name="True">True</text>
     <text name="False">False</text>
-    <text name="MinValue">Min</text>
-    <text name="MaxValue">Max</text>
+    <text name="MinValue">Min Value</text>
+    <text name="MaxValue">Max Value</text>
 
     <text name="HomePage">Home page</text>
     <text name="AboutUs">About us</text>
@@ -3425,7 +3453,7 @@
     <text name="InvlalidLanguageCode">Invalid language code.</text>
     <text name="EditLanguage">Edit language</text>
     <text name="ChangeTexts">Change texts</text>
-    <text name="TargetValue">Target value</text>
+    <text name="TargetValue">Target Value</text>
     <text name="BaseValue">Base value</text>
     <text name="Key">Key</text>
     <text name="SaveAndClose">Save &amp; Close</text>

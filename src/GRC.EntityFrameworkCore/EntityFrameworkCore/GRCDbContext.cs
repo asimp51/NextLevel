@@ -1,4 +1,5 @@
-﻿using GRC.WorkManagement;
+﻿using GRC.KPIManagement;
+using GRC.WorkManagement;
 using GRC.Analytics;
 using GRC.Inpection;
 using GRC.HSE;
@@ -62,6 +63,10 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<KPIEntry> KPIEntries { get; set; }
+
+        public virtual DbSet<KPI> KPIs { get; set; }
+
         public virtual DbSet<RiskIdentification> RiskIdentifications { get; set; }
 
         public virtual DbSet<RiskCategory> RiskCategories { get; set; }
@@ -727,10 +732,18 @@ namespace GRC.EntityFrameworkCore
         {
             base.OnModelCreating(modelBuilder);
 
-            modelBuilder.Entity<ManagementOfChange>(m =>
+            modelBuilder.Entity<KPIEntry>(k =>
             {
-                m.HasIndex(e => new { e.TenantId });
+                k.HasIndex(e => new { e.TenantId });
             });
+            modelBuilder.Entity<KPI>(k =>
+                       {
+                           k.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<ManagementOfChange>(m =>
+                       {
+                           m.HasIndex(e => new { e.TenantId });
+                       });
             modelBuilder.Entity<RiskIdentification>(r =>
                        {
                            r.HasIndex(e => new { e.TenantId });

@@ -1,4 +1,5 @@
-﻿using GRC.WorkManagement;
+﻿using GRC.KPIManagement;
+using GRC.WorkManagement;
 using GRC.DocumentControl;
 using GRC.Improvement;
 using GRC.Common;
@@ -24,6 +25,8 @@ namespace GRC.EntityHistory
 
         public static readonly Type[] HostSideTrackedTypes =
         {
+            typeof(KPIEntry),
+            typeof(KPI),
             typeof(ApplicationReminder),
             typeof(ProjectFileWorkflow),
             typeof(Project),
@@ -58,6 +61,8 @@ namespace GRC.EntityHistory
 
         public static readonly Type[] TenantSideTrackedTypes =
         {
+            typeof(KPIEntry),
+            typeof(KPI),
            typeof(ApplicationReminder),
             typeof(ProjectFileWorkflow),
             typeof(Project),

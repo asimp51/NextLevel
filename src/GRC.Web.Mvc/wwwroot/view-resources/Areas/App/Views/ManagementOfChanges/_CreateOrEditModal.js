@@ -51,12 +51,12 @@
             _$managementOfChangeInformationForm.validate();
             $("#communicatedTo").select2({
                 placeholder: "select users",
-                dropdownParent: $('#' + modalId),
+              //  dropdownParent: $('#' + modalId),
                 templateResult: formatState,
                 templateSelection: formatState
             });
             $("#implementedById").select2({
-                dropdownParent: $('#' + modalId),
+             //   dropdownParent: $('#' + modalId),
                 templateResult: formatState,
                 templateSelection: formatState
             });
