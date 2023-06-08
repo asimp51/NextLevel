@@ -2,7 +2,7 @@
 
 @{
 
-    var MRMByMeetingTypeChart = ViewBag.MRMByMeetingTypeChart == null ? null : JsonConvert.DeserializeObject(ViewBag.MRMByMeetingTypeChart);
+    //var MRMByMeetingTypeChart = ViewBag.MRMByMeetingTypeChart == null ? null : JsonConvert.DeserializeObject(ViewBag.MRMByMeetingTypeChart);
 
 
 }
@@ -10,99 +10,36 @@
 
 <div id="barChart15" style="width:100%; height:400px;">
     <div id="dashboard_div32">
-        <div class="row">
-            <div class="col-md-6">
-                <div id="slider_div32" style="padding-left: 15px"></div>
-            </div>
-            <div class="col-md-6">
-                <div id="categoryPicker_div32"></div>
-            </div>
-        </div>
-        <div class="row">
-            <div class="col-md-6">
-                <div id="chart_div32" style="padding-left: 15px"></div>
-            </div>
-            <div class="col-md-6">
-                <div id="table_div32" class="mt-6"></div>
-            </div>
-        </div>
+                                         <ejs-accumulationchart id="container11" title="Meeting Type Count"  enableAnimation="false" enableBorderOnMouseMove="false">
+           <e-accumulationchart-legendsettings visible="false">
+            </e-accumulationchart-legendsettings>
+            <e-accumulation-series-collection>
+          
+                <e-accumulation-series dataSource="ViewBag.ByMeetingTypeCount" xName="@ViewBag.ByMeetingTypeCountField[0]" yName="@ViewBag.ByMeetingTypeCountField[1]" name="Meeting Type">
+                    <e-accumulationseries-datalabel name="@ViewBag.ByMeetingTypeCountField[2]" visible="true" position="@Syncfusion.EJ2.Charts.AccumulationLabelPosition.Outside">
+                        <e-font fontWeight="600"></e-font>
+                        <e-connectorstyle length="20px" type="@Syncfusion.EJ2.Charts.ConnectorType.Curve"></e-connectorstyle>
+                    </e-accumulationseries-datalabel>
+                </e-accumulation-series>
+           
+               
+            </e-accumulation-series-collection>
+        </ejs-accumulationchart>
+
 
     </div>
 
 </div>
 
 
+        	<ejs-scripts></ejs-scripts>
 
 <script>
 
-                                var ByMRMByMeetingTypeChart=      @Html.Raw(MRMByMeetingTypeChart);
-
-    if (ByMRMByMeetingTypeChart != null) {
-        google.charts.load('current', { 'packages': ['corechart', 'table', 'gauge', 'controls'] });
-            google.charts.setOnLoadCallback(drawChart32);
-        }
+                              
     function drawChart32() {
-        var data = google.visualization.arrayToDataTable(ByMRMByMeetingTypeChart);
-
-        var dashboard = new google.visualization.Dashboard(
-            document.getElementById('dashboard_div32'));
-
-
-
-
-        var slider = new google.visualization.ControlWrapper({
-            'controlType': 'NumberRangeFilter',
-            'containerId': 'slider_div32',
-            'options': {
-                'filterColumnIndex': 1,
-                'ui': {
-                    'labelStacking': 'vertical',
-                    'label': 'Count Filter:'
-                }
-            }
-        });
-        var categoryPicker = new google.visualization.ControlWrapper({
-            'controlType': 'CategoryFilter',
-            'containerId': 'categoryPicker_div32',
-            'options': {
-                'filterColumnIndex': 0,
-                'ui': {
-                    'labelStacking': 'vertical',
-                    'label': 'Type Selection:',
-                    'allowTyping': true,
-                    'allowMultiple': true
-                }
-            }
-        });
-        var pie = new google.visualization.ChartWrapper({
-            'chartType': 'PieChart',
-            'containerId': 'chart_div32',
-            'options': {
-                title:'Count By Type',
-                'width': 300,
-                'height': 300,
-                'legend': 'Document By Type',
-                'chartArea': { 'left': 15, 'top': 15, 'right': 0, 'bottom': 0 },
-                'pieSliceText': 'value',
-                pieHole: 0.4,
-                //backgroundColor: {
-                //fill: '#f2f2f2'
-                //          },
-                is3D: true,
-            },
-        });
-        var table = new google.visualization.ChartWrapper({
-            'chartType': 'Table',
-            'containerId': 'table_div32',
-            'options': {
-            }
-        });
-
-        dashboard.bind([slider, categoryPicker], [pie, table]);
-        dashboard.draw(data);
-
-
-
+         var chartObj = document.getElementById("container11").ej2_instances[0]; 
+              chartObj.refresh(); 
 
 
         }

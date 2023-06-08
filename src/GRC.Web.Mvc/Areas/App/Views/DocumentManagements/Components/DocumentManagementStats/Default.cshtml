@@ -1,11 +1,11 @@
 ﻿@using Newtonsoft.Json;
 @{
 
-    var TypeData = ViewBag.TypeData == null ? null : JsonConvert.DeserializeObject(ViewBag.TypeData);
-    var CategoryData = ViewBag.CategoryData == null ? null : JsonConvert.DeserializeObject(ViewBag.CategoryData);
-    var ByDocCategoryCount = ViewBag.ByDocCategoryCount == null ? null : JsonConvert.DeserializeObject(ViewBag.ByDocCategoryCount);
-    var ByDocTypeCount = ViewBag.ByDocTypeCount == null ? null : JsonConvert.DeserializeObject(ViewBag.ByDocTypeCount);
-    var DocImplementationProgress = ViewBag.DocImplementationProgress == null ? "" : JsonConvert.DeserializeObject(ViewBag.DocImplementationProgress);
+   // var TypeData = ViewBag.TypeData == null ? null : JsonConvert.DeserializeObject(ViewBag.TypeData);
+  //  var CategoryData = ViewBag.CategoryData == null ? null : JsonConvert.DeserializeObject(ViewBag.CategoryData);
+  //  var ByDocCategoryCount = ViewBag.ByDocCategoryCount == null ? null : JsonConvert.DeserializeObject(ViewBag.ByDocCategoryCount);
+  //  var ByDocTypeCount = ViewBag.ByDocTypeCount == null ? null : JsonConvert.DeserializeObject(ViewBag.ByDocTypeCount);
+  //  var DocImplementationProgress = ViewBag.DocImplementationProgress == null ? "" : JsonConvert.DeserializeObject(ViewBag.DocImplementationProgress);
 
 }
 
@@ -32,26 +32,21 @@
                                 <div class="panel-content">
                                     <div id="barChart4" style="width:100%; height:400px;">
                                         <div id="dashboard_div1">
-                                            <table class="columns">
-                                                <tbody>
-                                                    <tr>
-                                                        <td>
-                                                            <div id="slider_div1" style="padding-left: 15px"></div>
-                                                        </td>
-                                                        <td>
-                                                            <div id="categoryPicker_div1"></div>
-                                                        </td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>
-                                                            <div id="chart_div1" style="padding-top: 15px"></div>
-                                                        </td>
-                                                        <td>
-                                                            <div id="table_div1" style="padding-top: 30px"></div>
-                                                        </td>
-                                                    </tr>
-                                                </tbody>
-                                            </table>
+                                            <ejs-accumulationchart id="container1" title="Document Category Count"  enableAnimation="false" enableBorderOnMouseMove="false">
+           <e-accumulationchart-legendsettings visible="false">
+            </e-accumulationchart-legendsettings>
+            <e-accumulation-series-collection>
+          
+                <e-accumulation-series dataSource="ViewBag.ByDocCategoryCount" xName="@ViewBag.ByDocCategoryCountField[0]" yName="@ViewBag.ByDocCategoryCountField[1]" name="Document Category">
+                    <e-accumulationseries-datalabel name="@ViewBag.ByDocCategoryCountField[2]" visible="true" position="@Syncfusion.EJ2.Charts.AccumulationLabelPosition.Outside">
+                        <e-font fontWeight="600"></e-font>
+                        <e-connectorstyle length="20px" type="@Syncfusion.EJ2.Charts.ConnectorType.Curve"></e-connectorstyle>
+                    </e-accumulationseries-datalabel>
+                </e-accumulation-series>
+           
+               
+            </e-accumulation-series-collection>
+        </ejs-accumulationchart>
                                         </div>
 
                                     </div>
@@ -67,26 +62,21 @@
                                 <div class="panel-content">
                                     <div id="barChart5" style="width:100%; height:400px;">
                                         <div id="dashboard_div">
-                                            <table class="columns">
-                                                <tbody>
-                                                    <tr>
-                                                        <td>
-                                                            <div id="slider_div" style="padding-left: 15px"></div>
-                                                        </td>
-                                                        <td>
-                                                            <div id="categoryPicker_div"></div>
-                                                        </td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>
-                                                            <div id="chart_div" style="padding-top: 15px"></div>
-                                                        </td>
-                                                        <td>
-                                                            <div id="table_div" style="padding-top: 30px"></div>
-                                                        </td>
-                                                    </tr>
-                                                </tbody>
-                                            </table>
+                                            <ejs-accumulationchart id="container2" title="Document Type Count"  enableAnimation="false" enableBorderOnMouseMove="false">
+           <e-accumulationchart-legendsettings visible="false">
+            </e-accumulationchart-legendsettings>
+            <e-accumulation-series-collection>
+          
+                <e-accumulation-series dataSource="ViewBag.ByDocTypeCount" xName="@ViewBag.ByDocTypeCountField[0]" yName="@ViewBag.ByDocTypeCountField[1]" name="Document Category">
+                    <e-accumulationseries-datalabel name="@ViewBag.ByDocTypeCountField[2]" visible="true" position="@Syncfusion.EJ2.Charts.AccumulationLabelPosition.Outside">
+                        <e-font fontWeight="600"></e-font>
+                        <e-connectorstyle length="20px" type="@Syncfusion.EJ2.Charts.ConnectorType.Curve"></e-connectorstyle>
+                    </e-accumulationseries-datalabel>
+                </e-accumulation-series>
+           
+               
+            </e-accumulation-series-collection>
+        </ejs-accumulationchart>
                                         </div>
 
                                     </div>
@@ -102,27 +92,43 @@
                                 <div class="panel-content">
                                     <div id="barChart15" style="width:100%; height:400px;">
                                         <div id="dashboard_div2">
-                                            <table class="columns">
-                                                <tbody>
-                                                    <tr>
-                                                        <td>
-                                                            <div id="slider_div2" style="padding-left: 15px"></div>
-                                                        </td>
-                                                        <td>
-                                                            <div id="categoryPicker_div2"></div>
-                                                        </td>
-                                                        <td>
-                                                            <div id="table_div2" style="padding-top: 30px"></div>
-                                                        </td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>
-                                                            <div id="chart_div2" style="padding-top: 15px"></div>
-                                                        </td>
-                                                      
-                                                    </tr>
-                                                </tbody>
-                                            </table>
+                                                                                    <ejs-chart id="lineContainer2"  title="Implementation Progress">
+            <e-chart-tooltipsettings enable="true" shared="true" header="<b>${point.tooltip}</b>">
+            </e-chart-tooltipsettings>
+            <e-chart-legendsettings visible="true" enableHighlight="true">
+            </e-chart-legendsettings>
+            <e-chart-primaryxaxis valueType="@Syncfusion.EJ2.Charts.ValueType.Category" interval="1">
+                <e-majorgridlines width="0"></e-majorgridlines>
+                <e-majorticklines width="0"></e-majorticklines>
+            </e-chart-primaryxaxis>
+            <e-chart-primaryyaxis title="Progress"  interval="1">
+                <e-majorticklines width="0"></e-majorticklines>
+                <e-linestyle width="0"></e-linestyle>
+            </e-chart-primaryyaxis>
+            <e-chart-zoomsettings enableMouseWheelZooming="true" enableScrollbar="true" enablePinchZooming="true" enableSelectionZooming="true" mode="X"></e-chart-zoomsettings>
+				<e-chart-crosshairsettings enable=true lineType="Both"></e-chart-crosshairsettings>
+            <e-chart-chartarea>
+                <e-chartarea-border width="0"></e-chartarea-border>
+            </e-chart-chartarea>
+            <e-series-collection>
+                @foreach(var itm in ViewBag.DocImplementationProgressField)
+                {
+                  if(itm!=ViewBag.DocImplementationProgressField[0])
+                  {
+                     <e-series dataSource="ViewBag.DocImplementationProgress" xName="@ViewBag.DocImplementationProgressField[0]" yName="@itm" tooltipMappingName="By Department" name="@itm" columnSpacing="0.1" type="@Syncfusion.EJ2.Charts.ChartSeriesType.Bar">
+                
+                     </e-series>
+                  }
+                                                            
+                }
+               @* <e-series dataSource="ViewBag.AuditData" xName="Period" yName="Operational Audit" tooltipMappingName="By Audit Type" name="Operational Audit" columnSpacing="0.1" type="@Syncfusion.EJ2.Charts.ChartSeriesType.Line">
+                </e-series>
+                <e-series dataSource="ViewBag.AuditData" xName="Period" yName="Internal Audit" tooltipMappingName="By Audit Type" name="Internal Audit" columnSpacing="0.1" type="@Syncfusion.EJ2.Charts.ChartSeriesType.Line">
+                </e-series>*@
+               
+            </e-series-collection>
+        </ejs-chart>
+
                                         </div>
 
                                     </div>
@@ -131,95 +137,7 @@
                         </div>
                     </div>
                 </div>
-                @*<div class="panel-content p-0">
-                        <div class="row row-grid no-gutters">
-                            <div class="col-sm-12 col-md-6 col-lg-6 col-xl-3">
-                                <div class="px-3 py-2 d-flex align-items-center">
-                                    <div class="js-easy-pie-chart color-primary-300 position-relative d-inline-flex align-items-center justify-content-center" data-percent="75" data-piesize="50" data-linewidth="5" data-linecap="butt" data-scalelength="0">
-                                        <div class="d-flex flex-column align-items-center justify-content-center position-absolute pos-left pos-right pos-top pos-bottom fw-300 fs-lg">
-                                            <span class="js-percent d-block text-dark">75</span>
-                                        </div>
-                                        <canvas width="50" height="50"></canvas>
-                                    </div>
-                                    <span class="d-inline-block ml-2 text-muted">
-                                        SERVER LOAD
-                                        <i class="fal fa-caret-up color-danger-500 ml-1"></i>
-                                    </span>
-                                    <div class="ml-auto d-inline-flex align-items-center">
-                                        <div class="sparklines d-inline-flex" sparktype="line" sparkheight="30" sparkwidth="70" sparklinecolor="#886ab5" sparkfillcolor="false" sparklinewidth="1" values="5,6,5,3,8,6,9,7,4,2"><canvas style="display: inline-block; width: 70px; height: 30px; vertical-align: top;" width="70" height="30"></canvas></div>
-                                        <div class="d-inline-flex flex-column small ml-2">
-                                            <span class="d-inline-block badge badge-success opacity-50 text-center p-1 width-6">97%</span>
-                                            <span class="d-inline-block badge bg-fusion-300 opacity-50 text-center p-1 width-6 mt-1">44%</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-sm-12 col-md-6 col-lg-6 col-xl-3">
-                                <div class="px-3 py-2 d-flex align-items-center">
-                                    <div class="js-easy-pie-chart color-success-500 position-relative d-inline-flex align-items-center justify-content-center" data-percent="79" data-piesize="50" data-linewidth="5" data-linecap="butt">
-                                        <div class="d-flex flex-column align-items-center justify-content-center position-absolute pos-left pos-right pos-top pos-bottom fw-300 fs-lg">
-                                            <span class="js-percent d-block text-dark">79</span>
-                                        </div>
-                                        <canvas width="50" height="50"></canvas>
-                                    </div>
-                                    <span class="d-inline-block ml-2 text-muted">
-                                        DISK SPACE
-                                        <i class="fal fa-caret-down color-success-500 ml-1"></i>
-                                    </span>
-                                    <div class="ml-auto d-inline-flex align-items-center">
-                                        <div class="sparklines d-inline-flex" sparktype="line" sparkheight="30" sparkwidth="70" sparklinecolor="#1dc9b7" sparkfillcolor="false" sparklinewidth="1" values="5,9,7,3,5,2,5,3,9,6"><canvas style="display: inline-block; width: 70px; height: 30px; vertical-align: top;" width="70" height="30"></canvas></div>
-                                        <div class="d-inline-flex flex-column small ml-2">
-                                            <span class="d-inline-block badge badge-info opacity-50 text-center p-1 width-6">76%</span>
-                                            <span class="d-inline-block badge bg-warning-300 opacity-50 text-center p-1 width-6 mt-1">3%</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-sm-12 col-md-6 col-lg-6 col-xl-3">
-                                <div class="px-3 py-2 d-flex align-items-center">
-                                    <div class="js-easy-pie-chart color-info-500 position-relative d-inline-flex align-items-center justify-content-center" data-percent="23" data-piesize="50" data-linewidth="5" data-linecap="butt">
-                                        <div class="d-flex flex-column align-items-center justify-content-center position-absolute pos-left pos-right pos-top pos-bottom fw-300 fs-lg">
-                                            <span class="js-percent d-block text-dark">23</span>
-                                        </div>
-                                        <canvas width="50" height="50"></canvas>
-                                    </div>
-                                    <span class="d-inline-block ml-2 text-muted">
-                                        DATA TTF
-                                        <i class="fal fa-caret-up color-success-500 ml-1"></i>
-                                    </span>
-                                    <div class="ml-auto d-inline-flex align-items-center">
-                                        <div class="sparklines d-inline-flex" sparktype="line" sparkheight="30" sparkwidth="70" sparklinecolor="#51adf6" sparkfillcolor="false" sparklinewidth="1" values="3,5,2,5,3,9,6,5,9,7"><canvas style="display: inline-block; width: 70px; height: 30px; vertical-align: top;" width="70" height="30"></canvas></div>
-                                        <div class="d-inline-flex flex-column small ml-2">
-                                            <span class="d-inline-block badge bg-fusion-500 opacity-50 text-center p-1 width-6">10GB</span>
-                                            <span class="d-inline-block badge bg-fusion-300 opacity-50 text-center p-1 width-6 mt-1">10%</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-sm-12 col-md-6 col-lg-6 col-xl-3">
-                                <div class="px-3 py-2 d-flex align-items-center">
-                                    <div class="js-easy-pie-chart color-fusion-500 position-relative d-inline-flex align-items-center justify-content-center" data-percent="36" data-piesize="50" data-linewidth="5" data-linecap="butt">
-                                        <div class="d-flex flex-column align-items-center justify-content-center position-absolute pos-left pos-right pos-top pos-bottom fw-300 fs-lg">
-                                            <span class="js-percent d-block text-dark">36</span>
-                                        </div>
-                                        <canvas width="50" height="50"></canvas>
-                                    </div>
-                                    <span class="d-inline-block ml-2 text-muted">
-                                        TEMP.
-                                        <i class="fal fa-caret-down color-success-500 ml-1"></i>
-                                    </span>
-                                    <div class="ml-auto d-inline-flex align-items-center">
-                                        <div class="sparklines d-inline-flex" sparktype="line" sparkheight="30" sparkwidth="70" sparklinecolor="#fd3995" sparkfillcolor="false" sparklinewidth="1" values="5,3,9,6,5,9,7,3,5,2"><canvas style="display: inline-block; width: 70px; height: 30px; vertical-align: top;" width="70" height="30"></canvas></div>
-                                        <div class="d-inline-flex flex-column small ml-2">
-                                            <span class="d-inline-block badge badge-danger opacity-50 text-center p-1 width-6">124</span>
-                                            <span class="d-inline-block badge bg-info-300 opacity-50 text-center p-1 width-6 mt-1">40F</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>*@
-
+               
             </div>
             <div class="tab-pane fade" id="tab_default-2" role="tabpanel">
                 <div class="row">
@@ -231,20 +149,43 @@
                                 <div class="panel-content">
                                     <div id="barChart2" style="width:100%; height:300px;">
                                         <div id="dashboard_div3">
-                                            <div class="row">
-                                                <div class="col-md-6">
-                                                    <div id="slider_div3" style="padding-left: 15px"></div>
-                                                </div>
-                                                <div class="col-md-6">
-                                                    <div id="categoryPicker_div3"></div>
-                                                </div>
-                                            </div>
-                                            <div class="row">
-                                                <div class="col-md-12">
-                                                    <div id="chart_div3" style="padding-left: 15px"></div>
-                                                </div>
+                                            <ejs-chart id="lineContainer10"  title="Category By Department">
+            <e-chart-tooltipsettings enable="true" shared="true" header="<b>${point.tooltip}</b>">
+            </e-chart-tooltipsettings>
+            <e-chart-legendsettings visible="true" enableHighlight="true">
+            </e-chart-legendsettings>
+            <e-chart-primaryxaxis valueType="@Syncfusion.EJ2.Charts.ValueType.Category" interval="1">
+                <e-majorgridlines width="0"></e-majorgridlines>
+                <e-majorticklines width="0"></e-majorticklines>
+            </e-chart-primaryxaxis>
+            <e-chart-primaryyaxis title="No Of Document By Category"  interval="1">
+                <e-majorticklines width="0"></e-majorticklines>
+                <e-linestyle width="0"></e-linestyle>
+            </e-chart-primaryyaxis>
+            <e-chart-zoomsettings enableMouseWheelZooming="true" enableScrollbar="true" enablePinchZooming="true" enableSelectionZooming="true" mode="X"></e-chart-zoomsettings>
+				<e-chart-crosshairsettings enable=true lineType="Both"></e-chart-crosshairsettings>
+            <e-chart-chartarea>
+                <e-chartarea-border width="0"></e-chartarea-border>
+            </e-chart-chartarea>
+            <e-series-collection>
+                @foreach(var itm in ViewBag.CategoryDataField)
+                {
+                  if(itm!=ViewBag.CategoryDataField[0])
+                  {
+                     <e-series dataSource="ViewBag.CategoryData" xName="@ViewBag.CategoryDataField[0]" yName="@itm" tooltipMappingName="Department" name="@itm" columnSpacing="0.1" type="@Syncfusion.EJ2.Charts.ChartSeriesType.Column">
+                
+                     </e-series>
+                  }
+                                                            
+                }
+               @* <e-series dataSource="ViewBag.AuditData" xName="Period" yName="Operational Audit" tooltipMappingName="By Audit Type" name="Operational Audit" columnSpacing="0.1" type="@Syncfusion.EJ2.Charts.ChartSeriesType.Line">
+                </e-series>
+                <e-series dataSource="ViewBag.AuditData" xName="Period" yName="Internal Audit" tooltipMappingName="By Audit Type" name="Internal Audit" columnSpacing="0.1" type="@Syncfusion.EJ2.Charts.ChartSeriesType.Line">
+                </e-series>*@
+               
+            </e-series-collection>
+        </ejs-chart>
 
-                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -260,20 +201,43 @@
 
                                     <div id="barChart3" style="width:100%; height:300px;">
                                         <div id="dashboard_div4">
-                                            <div class="row">
-                                                <div class="col-md-6">
-                                                    <div id="slider_div4" style="padding-left: 15px"></div>
-                                                </div>
-                                                <div class="col-md-6">
-                                                    <div id="categoryPicker_div4"></div>
-                                                </div>
-                                            </div>
-                                            <div class="row">
-                                                <div class="col-md-12">
-                                                    <div id="chart_div4" style="padding-left: 15px"></div>
-                                                </div>
+                                             <ejs-chart id="lineContainer1"  title="Type By Department">
+            <e-chart-tooltipsettings enable="true" shared="true" header="<b>${point.tooltip}</b>">
+            </e-chart-tooltipsettings>
+            <e-chart-legendsettings visible="true" enableHighlight="true">
+            </e-chart-legendsettings>
+            <e-chart-primaryxaxis valueType="@Syncfusion.EJ2.Charts.ValueType.Category" interval="1">
+                <e-majorgridlines width="0"></e-majorgridlines>
+                <e-majorticklines width="0"></e-majorticklines>
+            </e-chart-primaryxaxis>
+            <e-chart-primaryyaxis title="No Of Document by Type"  interval="1">
+                <e-majorticklines width="0"></e-majorticklines>
+                <e-linestyle width="0"></e-linestyle>
+            </e-chart-primaryyaxis>
+            <e-chart-zoomsettings enableMouseWheelZooming="true" enableScrollbar="true" enablePinchZooming="true" enableSelectionZooming="true" mode="X"></e-chart-zoomsettings>
+				<e-chart-crosshairsettings enable=true lineType="Both"></e-chart-crosshairsettings>
+            <e-chart-chartarea>
+                <e-chartarea-border width="0"></e-chartarea-border>
+            </e-chart-chartarea>
+            <e-series-collection>
+                @foreach(var itm in ViewBag.TypeDataField)
+                {
+                  if(itm!=ViewBag.TypeDataField[0])
+                  {
+                     <e-series dataSource="ViewBag.TypeData" xName="@ViewBag.TypeDataField[0]" yName="@itm" tooltipMappingName="Department" name="@itm" columnSpacing="0.1" type="@Syncfusion.EJ2.Charts.ChartSeriesType.Column">
+                
+                     </e-series>
+                  }
+                                                            
+                }
+               @* <e-series dataSource="ViewBag.AuditData" xName="Period" yName="Operational Audit" tooltipMappingName="By Audit Type" name="Operational Audit" columnSpacing="0.1" type="@Syncfusion.EJ2.Charts.ChartSeriesType.Line">
+                </e-series>
+                <e-series dataSource="ViewBag.AuditData" xName="Period" yName="Internal Audit" tooltipMappingName="By Audit Type" name="Internal Audit" columnSpacing="0.1" type="@Syncfusion.EJ2.Charts.ChartSeriesType.Line">
+                </e-series>*@
+               
+            </e-series-collection>
+        </ejs-chart>
 
-                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -288,387 +252,33 @@
     </div>
 
 </div>
+    	<ejs-scripts></ejs-scripts>
+
 <script type="text/javascript">
-        debugger;
-    var ByTypeData =  @Html.Raw(TypeData);
-    if (ByTypeData != null) {
-        google.charts.load('current', { packages: ['corechart', 'bar', 'table', 'gauge', 'controls'] });
-            google.charts.setOnLoadCallback(drawChart);
-        }
-    function drawChart() {
-        var data = google.visualization.arrayToDataTable(ByTypeData);
 
-        var dashboard = new google.visualization.Dashboard(
-            document.getElementById('dashboard_div3'));
+  
 
 
 
-        var slider = new google.visualization.ControlWrapper({
-            'controlType': 'NumberRangeFilter',
-            'containerId': 'slider_div3',
-            'options': {
-                'filterColumnIndex': 1,
-                'ui': {
-                    'labelStacking': 'vertical',
-                    'label': 'Progress Filter:'
-                }
-            }
-        });
-        var categoryPicker = new google.visualization.ControlWrapper({
-            'controlType': 'CategoryFilter',
-            'containerId': 'categoryPicker_div3',
-            'options': {
-                'filterColumnIndex': 0,
-                'ui': {
-                    'labelStacking': 'vertical',
-                    'label': 'Type Selection:',
-                    'allowTyping': false,
-                    'allowMultiple': false
-                }
-            }
-        });
-        var bar = new google.visualization.ChartWrapper({
-            'chartType': 'ComboChart',
-            'containerId': 'chart_div3',
-            'options': {
-                title: 'Type By Department',
-                vAxis: { title: 'No Of Document by Type' },
-                hAxis: { title: 'Departments' },
-                seriesType: 'bars',
-                //backgroundColor: {
-                //    fill: '#f2f2f2'
-                //},
-                height: '300'
-            }
-            //backgroundColor: {
-            //    fill: '#f2f2f2'
-            //},
-            // 'view': { 'columns': [0, 1] }
-        });
-        //var table = new google.visualization.ChartWrapper({
-        //    'chartType': 'Table',
-        //    'containerId': 'table_div2',
-        //    'options': {
-        //    }
+        //$(window).resize(function () {
+        //    drawChart();
+        //    drawChart1();
+        //    drawChart4();
+        //    drawChart5();
+        //    drawChart15();
+        // //   drawChart2();
         //});
+        //$('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
 
-        dashboard.bind([slider, categoryPicker], [bar]);
-        dashboard.draw(data);
+        //    drawChart();
+        //    drawChart1();
+        //    drawChart4();
+        //    drawChart5();
+        //    drawChart15();
 
+        //  //  drawChart2();
 
-
-        }
-
-
-        var ByCategoryData =   @Html.Raw(CategoryData);
-        if (ByCategoryData != null) {
-            google.charts.load('current', { packages: ['corechart', 'bar', 'table', 'gauge', 'controls'] });
-            google.charts.setOnLoadCallback(drawChart1);
-        }
-    function drawChart1() {
-        var data = google.visualization.arrayToDataTable(ByCategoryData);
-
-        var dashboard = new google.visualization.Dashboard(
-            document.getElementById('dashboard_div4'));
-
-
-
-        var slider = new google.visualization.ControlWrapper({
-            'controlType': 'NumberRangeFilter',
-            'containerId': 'slider_div4',
-            'options': {
-                'filterColumnIndex': 1,
-                'ui': {
-                    'labelStacking': 'vertical',
-                    'label': 'Progress Filter:'
-                }
-            }
-        });
-        var categoryPicker = new google.visualization.ControlWrapper({
-            'controlType': 'CategoryFilter',
-            'containerId': 'categoryPicker_div4',
-            'options': {
-                'filterColumnIndex': 0,
-                'ui': {
-                    'labelStacking': 'vertical',
-                    'label': 'Type Selection:',
-                    'allowTyping': false,
-                    'allowMultiple': false
-                }
-            }
-        });
-        var bar = new google.visualization.ChartWrapper({
-            'chartType': 'ComboChart',
-            'containerId': 'chart_div4',
-            'options': {
-                title: 'Category By Department',
-                vAxis: { title: 'No Of Document by Category' },
-                hAxis: { title: 'Departments' },
-                seriesType: 'bars',
-                height: '300'
-            }
-                //backgroundColor: {
-                //    fill: '#f2f2f2'
-                //},
-           // 'view': { 'columns': [0, 1] }
-        });
-        //var table = new google.visualization.ChartWrapper({
-        //    'chartType': 'Table',
-        //    'containerId': 'table_div2',
-        //    'options': {
-        //    }
         //});
-
-        dashboard.bind([slider, categoryPicker], [bar]);
-        dashboard.draw(data);
-
-
-
-
-        }
-
-    var ByDocCategoryCount =   @Html.Raw(ByDocCategoryCount);
-    if (ByDocCategoryCount != null) {
-        google.charts.load('current', { 'packages': ['corechart', 'table', 'gauge', 'controls'] });
-            google.charts.setOnLoadCallback(drawChart4);
-    }
-
-    function drawChart4() {
-        var data = google.visualization.arrayToDataTable(ByDocCategoryCount);
-
-        var dashboard = new google.visualization.Dashboard(
-            document.getElementById('dashboard_div1'));
-
-
-
-
-
-        var slider = new google.visualization.ControlWrapper({
-            'controlType': 'NumberRangeFilter',
-            'containerId': 'slider_div1',
-            'options': {
-                'filterColumnIndex': 1,
-                'ui': {
-                    'labelStacking': 'vertical',
-                    'label': 'Count Filter:'
-                }
-            }
-        });
-        var categoryPicker = new google.visualization.ControlWrapper({
-            'controlType': 'CategoryFilter',
-            'containerId': 'categoryPicker_div1',
-            'options': {
-                'filterColumnIndex': 0,
-                'ui': {
-                    'labelStacking': 'vertical',
-                    'label': 'Type Selection:',
-                    'allowTyping': false,
-                    'allowMultiple': false
-                }
-            }
-        });
-        var pie = new google.visualization.ChartWrapper({
-            'chartType': 'PieChart',
-            'containerId': 'chart_div1',
-            'options': {
-                'width': 300,
-                'height': 300,
-                'legend': 'Document By Category',
-                'chartArea': { 'left': 15, 'top': 15, 'right': 0, 'bottom': 0 },
-                'pieSliceText': 'value',
-                //backgroundColor: {
-                //fill: '#f2f2f2'
-                //          },
-                is3D: true,
-            },
-            'view': { 'columns': [0, 1] }
-        });
-        var table = new google.visualization.ChartWrapper({
-            'chartType': 'Table',
-            'containerId': 'table_div1',
-            'options': {
-            }
-        });
-
-        dashboard.bind([slider, categoryPicker], [pie, table]);
-        dashboard.draw(data);
-
-
-
-    }
-
-
-    var ByDocTypeCount =   @Html.Raw(ByDocTypeCount);
-    if (ByDocTypeCount != null) {
-        google.charts.load('current', { 'packages': ['corechart', 'table', 'gauge', 'controls'] });
-            google.charts.setOnLoadCallback(drawChart5);
-        }
-    function drawChart5() {
-        var data = google.visualization.arrayToDataTable(ByDocTypeCount);
-
-
-
-        var dashboard = new google.visualization.Dashboard(
-            document.getElementById('dashboard_div'));
-
-
-
-
-
-        var slider = new google.visualization.ControlWrapper({
-            'controlType': 'NumberRangeFilter',
-            'containerId': 'slider_div',
-            'options': {
-                'filterColumnIndex': 1,
-                'ui': {
-                    'labelStacking': 'vertical',
-                    'label': 'Count Filter:'
-                }
-            }
-        });
-        var categoryPicker = new google.visualization.ControlWrapper({
-            'controlType': 'CategoryFilter',
-            'containerId': 'categoryPicker_div',
-            'options': {
-                'filterColumnIndex': 0,
-                'ui': {
-                    'labelStacking': 'vertical',
-                    'label': 'Type Selection:',
-                    'allowTyping': false,
-                    'allowMultiple': false
-                }
-            }
-        });
-        var pie = new google.visualization.ChartWrapper({
-            'chartType': 'PieChart',
-            'containerId': 'chart_div',
-            'options': {
-                'width': 300,
-                'height': 300,
-                'legend': 'Document By Type',
-                'chartArea': { 'left': 15, 'top': 15, 'right': 0, 'bottom': 0 },
-                'pieSliceText': 'value',
-                //backgroundColor: {
-                //fill: '#f2f2f2'
-                //          },
-                is3D: true,
-            },
-            'view': { 'columns': [0, 1] }
-        });
-        var table = new google.visualization.ChartWrapper({
-            'chartType': 'Table',
-            'containerId': 'table_div',
-            'options': {
-            }
-        });
-
-        dashboard.bind([slider, categoryPicker], [pie, table]);
-        dashboard.draw(data);
-
-    }
-
-
-    debugger
-    var DocImplementationProgress ;
-    if (DocImplementationProgress!="") {
-        
-        google.charts.load('current', { packages: ['corechart', 'bar', 'table', 'gauge', 'controls']});
-        google.charts.setOnLoadCallback(drawChart15);
-        }
-    function drawChart15() {
-        var data = google.visualization.arrayToDataTable(@Html.Raw(DocImplementationProgress));
-        var dashboard = new google.visualization.Dashboard(
-            document.getElementById('dashboard_div2'));
-
-
-
-
-
-        var slider = new google.visualization.ControlWrapper({
-            'controlType': 'NumberRangeFilter',
-            'containerId': 'slider_div2',
-            'options': {
-                'filterColumnIndex': 1,
-                'ui': {
-                    'labelStacking': 'vertical',
-                    'label': 'Progress Filter:'
-                }
-            }
-        });
-        var categoryPicker = new google.visualization.ControlWrapper({
-            'controlType': 'CategoryFilter',
-            'containerId': 'categoryPicker_div2',
-            'options': {
-                'filterColumnIndex': 0,
-                'ui': {
-                    'labelStacking': 'vertical',
-                    'label': 'Document Selection:',
-                    'allowTyping': false,
-                    'allowMultiple': false
-                }
-            }
-        });
-        var bar = new google.visualization.ChartWrapper({
-            'chartType': 'BarChart',
-            'containerId': 'chart_div2',
-            'options': {
-                'width': 600,
-                'height': 300,
-                'legend': 'Implement Progress',
-               // 'chartArea': { 'left': 15, 'top': 15, 'right': 0, 'bottom': 0 },
-                'hAxis': {
-                    'title': 'Overall Progress',
-                    'minValue': '0',
-                    'maxValue': '100'
-                },
-                'vAxis': {
-                    'title': 'Document'
-                },
-                'title': 'Implementaion Progress',
-              //  'pieSliceText': 'value',
-                //backgroundColor: {
-                //fill: '#f2f2f2'
-                //          },
-              //  is3D: true,
-            },
-            'view': { 'columns': [0, 1] }
-        });
-        //var table = new google.visualization.ChartWrapper({
-        //    'chartType': 'Table',
-        //    'containerId': 'table_div2',
-        //    'options': {
-        //    }
-        //});
-
-        dashboard.bind([slider, categoryPicker], [bar]);
-        dashboard.draw(data);
-
-
-
-
-        }
-
-
-
-        $(window).resize(function () {
-            drawChart();
-            drawChart1();
-            drawChart4();
-            drawChart5();
-            drawChart15();
-         //   drawChart2();
-        });
-        $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
-
-            drawChart();
-            drawChart1();
-            drawChart4();
-            drawChart5();
-            drawChart15();
-
-          //  drawChart2();
-
-        });
 </script>
 @section Scripts
 {

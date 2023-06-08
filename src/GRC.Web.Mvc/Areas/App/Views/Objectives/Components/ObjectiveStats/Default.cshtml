@@ -1,8 +1,8 @@
 ﻿@using Newtonsoft.Json;
 @{
 
-    var ByObjectiveDepartmentCount = ViewBag.ByObjectiveDepartmentCount == null ? null : JsonConvert.DeserializeObject(ViewBag.ByObjectiveDepartmentCount);
-    var ByObjectiveLevelCount = ViewBag.ByObjectiveLevelCount == null ? null : JsonConvert.DeserializeObject(ViewBag.ByObjectiveLevelCount);
+    //var ByObjectiveDepartmentCount = ViewBag.ByObjectiveDepartmentCount == null ? null : JsonConvert.DeserializeObject(ViewBag.ByObjectiveDepartmentCount);
+    //var ByObjectiveLevelCount = ViewBag.ByObjectiveLevelCount == null ? null : JsonConvert.DeserializeObject(ViewBag.ByObjectiveLevelCount);
    
 }
 
@@ -36,23 +36,22 @@
 
                         <div class="panel-content">
                             <div id="dashboard_div7">
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <div id="slider_div7" style="padding-left: 15px"></div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div id="categoryPicker_div7"></div>
-                                    </div>
-                                </div>
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <div id="chart_div7" style="padding-left: 15px"></div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div id="table_div7" style="padding-left: 15px"></div>
-                                    </div>
+                                                                           <ejs-accumulationchart id="container3" title="Objectives By Level"  enableAnimation="false" enableBorderOnMouseMove="false">
+           <e-accumulationchart-legendsettings visible="false">
+            </e-accumulationchart-legendsettings>
+            <e-accumulation-series-collection>
+          
+                <e-accumulation-series dataSource="ViewBag.ByObjectiveLevelCount" xName="@ViewBag.ByObjectiveLevelCountField[0]" yName="@ViewBag.ByObjectiveLevelCountField[1]" name="Objective Level">
+                    <e-accumulationseries-datalabel name="@ViewBag.ByObjectiveLevelCountField[2]" visible="true" position="@Syncfusion.EJ2.Charts.AccumulationLabelPosition.Outside">
+                        <e-font fontWeight="600"></e-font>
+                        <e-connectorstyle length="20px" type="@Syncfusion.EJ2.Charts.ConnectorType.Curve"></e-connectorstyle>
+                    </e-accumulationseries-datalabel>
+                </e-accumulation-series>
+           
+               
+            </e-accumulation-series-collection>
+        </ejs-accumulationchart>
 
-                                </div>
                             </div>
 
                         </div>
@@ -66,20 +65,43 @@
 
                         <div class="panel-content">
                                 <div id="dashboard_div8">
-                                      <div class="row">
-                                            <div class="col-md-6">
-                                                <div id="slider_div8" style="padding-left: 15px"></div>
-                                            </div>
-                                            <div class="col-md-6">
-                                                <div id="categoryPicker_div8"></div>
-                                            </div>
-                                        </div>
-                                      <div class="row">
-                                          <div class="col-md-12">
-                                              <div id="chart_div8" style="padding-left: 15px"></div>
-                                          </div>
-                                        
-                                      </div>
+                                                                             <ejs-chart id="lineContainer21"  title="Objective By Department">
+            <e-chart-tooltipsettings enable="true" shared="true" header="<b>${point.tooltip}</b>">
+            </e-chart-tooltipsettings>
+            <e-chart-legendsettings visible="true" enableHighlight="true">
+            </e-chart-legendsettings>
+            <e-chart-primaryxaxis valueType="@Syncfusion.EJ2.Charts.ValueType.Category" interval="1">
+                <e-majorgridlines width="0"></e-majorgridlines>
+                <e-majorticklines width="0"></e-majorticklines>
+            </e-chart-primaryxaxis>
+            <e-chart-primaryyaxis title="Count"  interval="1">
+                <e-majorticklines width="0"></e-majorticklines>
+                <e-linestyle width="0"></e-linestyle>
+            </e-chart-primaryyaxis>
+            <e-chart-zoomsettings enableMouseWheelZooming="true" enableScrollbar="true" enablePinchZooming="true" enableSelectionZooming="true" mode="X"></e-chart-zoomsettings>
+				<e-chart-crosshairsettings enable=true lineType="Both"></e-chart-crosshairsettings>
+            <e-chart-chartarea>
+                <e-chartarea-border width="0"></e-chartarea-border>
+            </e-chart-chartarea>
+            <e-series-collection>
+                @foreach(var itm in ViewBag.ByObjectiveDepartmentCountField)
+                {
+                  if(itm!=ViewBag.ByObjectiveDepartmentCountField[0])
+                  {
+                     <e-series dataSource="ViewBag.ByObjectiveDepartmentCount" xName="@ViewBag.ByObjectiveDepartmentCountField[0]" yName="@itm" tooltipMappingName="Department" name="@itm" columnSpacing="0.1" type="@Syncfusion.EJ2.Charts.ChartSeriesType.Bar">
+                
+                     </e-series>
+                  }
+                                                            
+                }
+               @* <e-series dataSource="ViewBag.AuditData" xName="Period" yName="Operational Audit" tooltipMappingName="By Audit Type" name="Operational Audit" columnSpacing="0.1" type="@Syncfusion.EJ2.Charts.ChartSeriesType.Line">
+                </e-series>
+                <e-series dataSource="ViewBag.AuditData" xName="Period" yName="Internal Audit" tooltipMappingName="By Audit Type" name="Internal Audit" columnSpacing="0.1" type="@Syncfusion.EJ2.Charts.ChartSeriesType.Line">
+                </e-series>*@
+               
+            </e-series-collection>
+        </ejs-chart>
+
                                 </div>
 
                         </div>
@@ -92,163 +114,20 @@
   
 
 </div>
+    	<ejs-scripts></ejs-scripts>
+
 <script type="text/javascript">
-        debugger;
-
-
-    var ByObjectiveDepartmentCount =   @Html.Raw(ByObjectiveDepartmentCount);
-    if (ByObjectiveDepartmentCount != null) {
-        google.charts.load('current', { packages: ['corechart', 'bar', 'table', 'gauge', 'controls'] });
-            google.charts.setOnLoadCallback(drawChart6);
-        }
-    function drawChart6() {
-        var data = google.visualization.arrayToDataTable(ByObjectiveDepartmentCount);
-
-        var dashboard = new google.visualization.Dashboard(
-            document.getElementById('dashboard_div8'));
+  
+  
 
 
 
+        //$(window).resize(function () {
+        //    drawChart5();
 
-
-        var slider = new google.visualization.ControlWrapper({
-            'controlType': 'NumberRangeFilter',
-            'containerId': 'slider_div8',
-            'options': {
-                'filterColumnIndex': 1,
-                'ui': {
-                    'labelStacking': 'vertical',
-                    'label': 'Count Filter:'
-                }
-            }
-        });
-        var categoryPicker = new google.visualization.ControlWrapper({
-            'controlType': 'CategoryFilter',
-            'containerId': 'categoryPicker_div8',
-            'options': {
-                'filterColumnIndex': 0,
-                'ui': {
-                    'labelStacking': 'vertical',
-                    'label': 'Department Selection:',
-                    'allowTyping': true,
-                    'allowMultiple': true
-                }
-            }
-        });
-        var bar = new google.visualization.ChartWrapper({
-            'chartType': 'BarChart',
-            'containerId': 'chart_div8',
-            'options': {
-                'width': 600,
-                'height': 300,
-                //'legend': 'Implement Progress',
-                // 'chartArea': { 'left': 15, 'top': 15, 'right': 0, 'bottom': 0 },
-                'hAxis': {
-
-                    'title': ' Count',
-                    'minValue': '0',
-                },
-                'vAxis': {
-                    'title': 'Department',
-                },
-               'title': 'Objectives By Department',
-                //  'pieSliceText': 'value',
-                //backgroundColor: {
-                //fill: '#f2f2f2'
-                //          },
-                //  is3D: true,
-            },
-        });
-        //var table = new google.visualization.ChartWrapper({
-        //    'chartType': 'Table',
-        //    'containerId': 'table_div2',
-        //    'options': {
-        //    }
+        //    drawChart6();
+        // //   drawChart2();
         //});
-
-        dashboard.bind([slider, categoryPicker], [bar]);
-        dashboard.draw(data);
-
-
-
-
-        }
-
-
-    var ByObjectiveLevelCount =   @Html.Raw(ByObjectiveLevelCount);
-    if (ByObjectiveLevelCount != null) {
-        google.charts.load('current', { packages: ['corechart', 'bar', 'table', 'gauge', 'controls'] });
-            google.charts.setOnLoadCallback(drawChart5);
-        }
-    function drawChart5() {
-        var data = google.visualization.arrayToDataTable(ByObjectiveLevelCount);
-        var dashboard = new google.visualization.Dashboard(
-            document.getElementById('dashboard_div7'));
-        var slider = new google.visualization.ControlWrapper({
-            'controlType': 'NumberRangeFilter',
-            'containerId': 'slider_div7',
-            'options': {
-                'filterColumnIndex': 1,
-                'ui': {
-                    'labelStacking': 'vertical',
-                    'label': 'Count Filter:'
-                }
-            }
-        });
-        var categoryPicker = new google.visualization.ControlWrapper({
-            'controlType': 'CategoryFilter',
-            'containerId': 'categoryPicker_div7',
-            'options': {
-                'filterColumnIndex': 0,
-                'ui': {
-                    'labelStacking': 'vertical',
-                    'label': 'Level Selection:',
-                    'allowTyping': true,
-                    'allowMultiple': true
-                }
-            }
-        });
-        var pie = new google.visualization.ChartWrapper({
-            'chartType': 'PieChart',
-            'containerId': 'chart_div7',
-            'options': {
-                'width': 300,
-                'height': 300,
-                'title': 'Objectives By Level',
-
-                'chartArea': { 'left': 15, 'top': 15, 'right': 0, 'bottom': 0 },
-                'pieSliceText': 'value',
-                //backgroundColor: {
-                //fill: '#f2f2f2'
-                //          },
-                is3D: true,
-            },
-            'view': { 'columns': [0, 1] }
-        });
-        var table = new google.visualization.ChartWrapper({
-            'chartType': 'Table',
-            'containerId': 'table_div7',
-            'options': {
-            }
-        });
-
-        dashboard.bind([slider, categoryPicker], [pie, table]);
-        dashboard.draw(data);
-
-
-        
-
-
-        }
-
-
-
-        $(window).resize(function () {
-            drawChart5();
-
-            drawChart6();
-         //   drawChart2();
-        });
         //$('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
 
         //    drawChart();

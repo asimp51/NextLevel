@@ -368,8 +368,9 @@ namespace GRC.Web.Areas.App.Controllers
             if (ByCARCategoryChart.Count() != 0)
             {
 
-                ViewBag.ByCARCategoryChart = JsonConvert.SerializeObject(ChartData(ByCARCategoryChart));
-            }
+				ViewBag.CategoryData = ByCARCategoryChart;
+				ViewBag.CategoryDataField = Convert(ByCARCategoryChart);
+			}
             return PartialView("_ByCARCategoryChart");
         }
 
@@ -395,8 +396,9 @@ namespace GRC.Web.Areas.App.Controllers
             if (ByCARCountBySource.Count() != 0)
             {
 
-                ViewBag.ByCARCountBySource = JsonConvert.SerializeObject(ChartData(ByCARCountBySource));
-            }
+				ViewBag.SourceData = ByCARCountBySource;
+				ViewBag.SourceDataField = Convert(ByCARCountBySource);
+			}
             return PartialView("_ByCARCountBySource");
         }
 
@@ -421,9 +423,10 @@ namespace GRC.Web.Areas.App.Controllers
             if (CARByDepartmentChart.Count() != 0)
             {
 
-                ViewBag.CARByDepartmentChart = JsonConvert.SerializeObject(ChartData(CARByDepartmentChart));
-            }
-            return PartialView("_CARByDepartmentChart");
+				ViewBag.DepartmentData = CARByDepartmentChart;
+				ViewBag.DepartmentDataField = Convert(CARByDepartmentChart);
+			}
+			return PartialView("_CARByDepartmentChart");
         }
 
 
@@ -476,9 +479,11 @@ namespace GRC.Web.Areas.App.Controllers
             if (CARCategoryByDepartmentChart.Count() != 0)
             {
 
-                ViewBag.CARCategoryByDepartmentChart = JsonConvert.SerializeObject(ChartData(CARCategoryByDepartmentChart));
-            }
-            return PartialView("_CARCategoryByDepartmentChart");
+                ViewBag.CARCategoryByDepartmentChart = CARCategoryByDepartmentChart;
+				ViewBag.CARCategoryByDepartmentChartField = Convert(CARCategoryByDepartmentChart);
+
+			}
+			return PartialView("_CARCategoryByDepartmentChart");
         }
 
 
@@ -582,8 +587,43 @@ namespace GRC.Web.Areas.App.Controllers
             return array;
         }
 
+		public static object[] ConvertYTD(dynamic data)
+		{
 
-    }
+			IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(data[0]);
+			object[] array = new object[anonymousDictionary.Count - 1];
+			int k = -1;
+
+			foreach (var item in anonymousDictionary)
+			{
+				if (k != -1)
+				{
+					array[k] = item.Key;
+				}
+				// array1[k] = item.Key == "1" ? "January" : item.Key == "2" ? "February" : item.Key == "3" ? "March" : item.Key == "4" ? "April" : item.Key == "5" ? "May" : item.Key == "6" ? "June" : item.Key == "7" ? "July" : item.Key == "8" ? "August" : item.Key == "9" ? "September" : item.Key == "10" ? "October" : item.Key == "11" ? "November" : item.Key == "12" ? "December" : item.Key;
+
+				k++;
+			}
+			return array;
+		}
+
+		public static object[] Convert(dynamic data)
+		{
+
+			IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(data[0]);
+			object[] array = new object[anonymousDictionary.Count];
+			int k = 0;
+
+			foreach (var item in anonymousDictionary)
+			{
+				array[k] = item.Key;
+
+				k++;
+			}
+			return array;
+		}
+
+	}
     public class AttachmentsModel
     {
         public long AttachmentID { get; set; }

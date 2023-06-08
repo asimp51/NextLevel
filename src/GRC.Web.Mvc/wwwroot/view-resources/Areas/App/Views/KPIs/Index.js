@@ -188,13 +188,13 @@
                        cssClass: '',
                         text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
                         items: [
-						{
-                                text: app.localize('View'),
-                                iconStyle: 'far fa-eye mr-2',
-                                action: function (data) {
-                                    _viewKPIModal.open({ id: data.record.kpi.id });
-                                }
-                        },
+			//			{
+              //                  text: app.localize('View'),
+                //                iconStyle: 'far fa-eye mr-2',
+                  //              action: function (data) {
+                    //                _viewKPIModal.open({ id: data.record.kpi.id });
+                      //          }
+                      //  },
 						{
                             text: app.localize('Edit'),
                             iconStyle: 'far fa-edit mr-2',
@@ -253,17 +253,204 @@
 					{
 						targets: 3,
 						 data: "kpi.frequency",
-						 name: "frequency"   
+						 name: "frequency"   ,
+                         		render: (data, type, row, meta) => {
+							var Type = {
+								1:
+								{
+									'title': 'Daily',
+									'class': 'label kt-badge kt-badge--warning kt-badge--inline'
+								},
+								2:
+								{
+									'title': 'Weekly',
+									'class': 'label kt-badge kt-badge--success kt-badge--inline'
+								},
+								3:
+								{
+									'title': 'Fortnightly',
+									'class': 'label kt-badge kt-badge--danger kt-badge--inline'
+								},
+								4:
+								{
+									'title': 'Monthly',
+									'class': 'label kt-badge kt-badge--info kt-badge--inline'
+								},
+								
+
+
+
+							};
+							
+							return '<span class="' + Type[data].class + '">' + Type[data].title + '</span>';
+
+
+						}
 					},
 					{
 						targets: 4,
 						 data: "kpi.metric",
-						 name: "metric"   
+						 name: "metric"   ,
+                         	render: (data, type, row, meta) => {
+                                 debugger;
+							var Metric = {
+								1:
+								{
+									'title': '%',
+								//	'class': 'label kt-badge kt-badge--warning kt-badge--inline'
+								},
+								2:
+								{
+									'title': '$',
+								//	'class': 'label kt-badge kt-badge--success kt-badge--inline'
+								},
+								3:
+								{
+									'title': '€',
+								//	'class': 'label kt-badge kt-badge--danger kt-badge--inline'
+								},
+								4:
+								{
+									'title': '£',
+								//	'class': 'label kt-badge kt-badge--info kt-badge--inline'
+								},
+                                5:
+								{
+									'title': '¥',
+								//	'class': 'label kt-badge kt-badge--warning kt-badge--inline'
+								},
+								6:
+								{
+									'title': 'USD',
+								//	'class': 'label kt-badge kt-badge--success kt-badge--inline'
+								},
+								7:
+								{
+									'title': 'EUR',
+								//	'class': 'label kt-badge kt-badge--danger kt-badge--inline'
+								},
+								8:
+								{
+									'title': 'GBP',
+								//	'class': 'label kt-badge kt-badge--info kt-badge--inline'
+								},
+                                9:
+								{
+									'title': 'dollars',
+								//	'class': 'label kt-badge kt-badge--warning kt-badge--inline'
+								},
+								10:
+								{
+									'title': 'euros',
+								//	'class': 'label kt-badge kt-badge--success kt-badge--inline'
+								},
+								11:
+								{
+									'title': 'pounds',
+								//	'class': 'label kt-badge kt-badge--danger kt-badge--inline'
+								},
+								12:
+								{
+									'title': 'answers',
+								//	'class': 'label kt-badge kt-badge--info kt-badge--inline'
+								},
+                                13:
+								{
+									'title': 'articles',
+								//	'class': 'label kt-badge kt-badge--warning kt-badge--inline'
+								},
+								14:
+								{
+									'title': 'clients',
+								//	'class': 'label kt-badge kt-badge--success kt-badge--inline'
+								},
+								15:
+								{
+									'title': 'items',
+								//	'class': 'label kt-badge kt-badge--danger kt-badge--inline'
+								},
+								16:
+								{
+									'title': 'meetings#',
+								//	'class': 'label kt-badge kt-badge--info kt-badge--inline'
+								},
+                                17:
+								{
+									'title': 'NPS',
+								//	'class': 'label kt-badge kt-badge--warning kt-badge--inline'
+								},
+								18:
+								{
+									'title': 'people',
+								//	'class': 'label kt-badge kt-badge--success kt-badge--inline'
+								},
+								19:
+								{
+									'title': 'persons',
+								//	'class': 'label kt-badge kt-badge--danger kt-badge--inline'
+								},
+								20:
+								{
+									'title': 'posts',
+								//	'class': 'label kt-badge kt-badge--info kt-badge--inline'
+								},
+                                21:
+								{
+									'title': 'projects',
+								//	'class': 'label kt-badge kt-badge--warning kt-badge--inline'
+								},
+								22:
+								{
+									'title': 'signups',
+								//	'class': 'label kt-badge kt-badge--success kt-badge--inline'
+								},
+								23:
+								{
+									'title': 'trials',
+								//	'class': 'label kt-badge kt-badge--danger kt-badge--inline'
+								},
+								24:
+								{
+									'title': 'visitors',
+									//'class': 'label kt-badge kt-badge--info kt-badge--inline'
+								},
+                                25:
+								{
+									'title': 'Other',
+								//	'class': 'label kt-badge kt-badge--info kt-badge--inline'
+								},
+                               
+							}
+                             if (typeof Metric[data] === 'Other') {
+								return row.kpi.metricName;
+                                }
+                              return '<span class="' + Metric[data].class + '">' + Metric[data].title + '</span>';
+                         }
 					},
 					{
 						targets: 5,
 						 data: "kpi.visualization",
-						 name: "visualization"   
+						 name: "visualization"   ,
+                         	render: (data, type, row, meta) => {
+							var Type = {
+								1:
+								{
+									'title': 'Growing',
+								//	'class': 'label kt-badge kt-badge--warning kt-badge--inline'
+								},
+								2:
+								{
+									'title': 'Horizontal',
+								//	'class': 'label kt-badge kt-badge--success kt-badge--inline'
+								},
+							
+
+							};
+							
+							return '<span class="' + Type[data].class + '">' + Type[data].title + '</span>';
+
+
+						}
 					},
 					{
 						targets: 6,
@@ -466,24 +653,20 @@ $("#save").click(function(){
        
 
         function format(rowData) {
-            var id = rowData.objective.id;
-            $("#MasterRecordId").val(id);
-             $("#CId").val(id);
-
-            $("#CreatorId").val(rowData.objective.creatorUserId);
-            $("#Description").val(rowData.objective.description);
-
+            var id = rowData.kpi.id;
+          
             abp.ui.setBusy();
 
             var div = $('<div/>')
                 .addClass('loading')
+                .addClass('mt-6')
                 .attr("id", "div" + id)
                 .text('Loading...');
             $.ajax({
                 type: "POST",
-                url: abp.appPath + 'App/Objectives/GetKR',
+                url: abp.appPath + 'App/KPIs/GetKpi',
                 dataType: "html",
-                data: { id: id,creatorId :rowData.objective.creatorUserId },
+                data: { id: id },
                 async: false,
                 success: function (data) {
                     debugger

@@ -2,83 +2,41 @@
 
 @{
 
-    var ByCARCategoryChart = ViewBag.ByCARCategoryChart == null ? null : JsonConvert.DeserializeObject(ViewBag.ByCARCategoryChart);
+    //var ByCARCategoryChart = ViewBag.ByCARCategoryChart == null ? null : JsonConvert.DeserializeObject(ViewBag.ByCARCategoryChart);
 
 
 }
 
 
-<div id="barChart3" style="width:100%; height:400px;"></div>
+<div id="barChart3" style="width:100%; height:400px;">
+            <ejs-accumulationchart id="container6" title="CA By Category"  enableAnimation="false" enableBorderOnMouseMove="false">
+           <e-accumulationchart-legendsettings visible="false">
+            </e-accumulationchart-legendsettings>
+            <e-accumulation-series-collection>
+          
+                <e-accumulation-series dataSource="ViewBag.CategoryData" xName="@ViewBag.CategoryDataField[0]" yName="@ViewBag.CategoryDataField[1]" name="CA Category">
+                    <e-accumulationseries-datalabel name="@ViewBag.CategoryDataField[2]" visible="true" position="@Syncfusion.EJ2.Charts.AccumulationLabelPosition.Outside">
+                        <e-font fontWeight="600"></e-font>
+                        <e-connectorstyle length="20px" type="@Syncfusion.EJ2.Charts.ConnectorType.Curve"></e-connectorstyle>
+                    </e-accumulationseries-datalabel>
+                </e-accumulation-series>
+           
+               
+            </e-accumulation-series-collection>
+        </ejs-accumulationchart>
+
+</div>
 
 
+<ejs-scripts></ejs-scripts>
 
 <script>
 
-                                var ByByCARCategoryChart=      @Html.Raw(ByCARCategoryChart);
-
-        if(ByByCARCategoryChart != null) {
-
-            google.charts.load('current', { packages: ['corechart', 'bar']});
-            google.charts.setOnLoadCallback(drawChart21);
-        }
+                              
     function drawChart21() {
-        var data = google.visualization.arrayToDataTable(ByByCARCategoryChart);
-
-        var options = {
-          //  title: 'YTD No Of Audit',
-         //   vAxis: { title: 'No Of Audits' },
-          //  hAxis: { title: 'Departments' },
-            backgroundColor: {
-                fill: '#f2f2f2'
-            },
-            seriesType: 'bars',
-           // chartArea: { left: 0, top: 0, width: "100%", height: "100%" }
-            //'width': 650,
-            //'height': 300,
-            //chartArea: {
-            //    left: 40,
-            //    width: '60%'
-            //},
-            legend: {
-                position: 'top'
-            },
-            //width: '100%'
-          //  series: { 5: { type: 'line' } }
-        };
-
-        var chart = new google.visualization.ComboChart(document.getElementById('barChart3'));
-        //chart.draw(data, options);
-        //        var dataArray = []
-        //        debugger;
-        //         for (var i = 0; i < ByDepartmentData.Count; i++) {
-        //             dataArray.push(['Department', '2020 Population', '2010 Population', '2000 Population', '1990 Population'])
-
-        //        }
-
-        //        $.each(ByDepartmentData, function (i, item) {
-        //            dataArray.push([item.cityName, item.populationYear2020, item.populationYear2010, item.populationYear2000, item.populationYear1990]);
-        //        });
-        //        var data = google.visualization.arrayToDataTable(dataArray);
-
-
-        //        var options = {
-        //            title: 'Overall Compliance',
-        //            legend: { alignment: 'center', textStyle: {  fontSize: 12 } },
-        //            is3D: true,
-        //        };
-
-
-
-        //            // Create the chart.
-        //        var chart = new google.visualization.PieChart(document.getElementById('pieChart'));
-        //            // Draw the chart, setting the allowHtml option to true for the tooltips.
-               chart.draw(data, options);
-
-
-
-
+         var chartObj = document.getElementById("container6").ej2_instances[0]; 
+              chartObj.refresh(); 
     }
-
     $(window).resize(function () {
 
         drawChart21();

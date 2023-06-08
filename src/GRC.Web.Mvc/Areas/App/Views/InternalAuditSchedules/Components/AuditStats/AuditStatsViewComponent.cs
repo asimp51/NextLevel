@@ -174,8 +174,10 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditStats
             if (ClassificationData.Count() != 0)
             {
 
-                ViewBag.ClassificationData = JsonConvert.SerializeObject(ChartData(ClassificationData));
-            }
+              //  ViewBag.ClassificationData = JsonConvert.SerializeObject(ChartData(ClassificationData));
+				ViewBag.ClassificationData = ClassificationData;
+				ViewBag.ClassificationField = Convert(ClassificationData);
+			}
            
             var Auditor = (from u in await _userRepository.GetAllListAsync()
                        join ur in await _userRoleRepository.GetAllListAsync() on u.Id equals ur.UserId

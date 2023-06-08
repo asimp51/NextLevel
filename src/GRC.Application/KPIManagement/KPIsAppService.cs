@@ -89,6 +89,7 @@ namespace GRC.KPIManagement
                            o.Description,
                            o.Frequency,
                            o.Metric,
+                           o.MetricName,
                            o.Visualization,
                            o.StartValue,
                            o.TargetValue,
@@ -127,8 +128,9 @@ namespace GRC.KPIManagement
                         Id = o.Id,
                         CreationTime = o.CreationTime,
                         CreatorUserId = o.CreatorUserId,
-                        AssignedTo=o.AssignedTo
-                    },
+                        AssignedTo=o.AssignedTo,
+						MetricName=o.MetricName
+					},
                     OrganizationUnitDisplayName = o.OrganizationUnitDisplayName,
                     FullName=o.Fullname
                 };

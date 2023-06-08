@@ -83,24 +83,29 @@ namespace GRC.Web.Areas.App.Views.CorrectiveActions.Components.CARStats
             if (CategoryData.Count() != 0)
             {
 
-                ViewBag.CategoryData = JsonConvert.SerializeObject(ChartData(CategoryData));
-            }
-            IEnumerable<dynamic> SourceData = await _correctiveActionsAppService.ByCARCountBySource();
+                ViewBag.CategoryData = CategoryData;
+				ViewBag.CategoryDataField = Convert(CategoryData);
 
-            if (SourceData.Count() != 0)
+			}
+
+            if (Source.Count() != 0)
             {
 
-                ViewBag.SourceData = JsonConvert.SerializeObject(ChartData(SourceData));
-            }
+                ViewBag.SourceData = Source;
+				ViewBag.SourceDataField = Convert(Source);
 
-            IEnumerable<dynamic> DepartmentData = await _correctiveActionsAppService.CARByDepartmentChart();
+			}
+
+			IEnumerable<dynamic> DepartmentData = await _correctiveActionsAppService.CARByDepartmentChart();
 
             if (DepartmentData.Count() != 0)
             {
 
-                ViewBag.DepartmentData = JsonConvert.SerializeObject(ChartData(DepartmentData));
-            }
-            return await Task.FromResult((IViewComponentResult)View());
+                ViewBag.DepartmentData = DepartmentData;
+				ViewBag.DepartmentDataField = Convert(DepartmentData);
+
+			}
+			return await Task.FromResult((IViewComponentResult)View());
         }
 
         public static object[] ChartDataYTD(dynamic chartdata)
@@ -200,7 +205,43 @@ namespace GRC.Web.Areas.App.Views.CorrectiveActions.Components.CARStats
             return array;
         }
 
-    }
+
+		public static object[] ConvertYTD(dynamic data)
+		{
+
+			IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(data[0]);
+			object[] array = new object[anonymousDictionary.Count - 1];
+			int k = -1;
+
+			foreach (var item in anonymousDictionary)
+			{
+				if (k != -1)
+				{
+					array[k] = item.Key;
+				}
+				// array1[k] = item.Key == "1" ? "January" : item.Key == "2" ? "February" : item.Key == "3" ? "March" : item.Key == "4" ? "April" : item.Key == "5" ? "May" : item.Key == "6" ? "June" : item.Key == "7" ? "July" : item.Key == "8" ? "August" : item.Key == "9" ? "September" : item.Key == "10" ? "October" : item.Key == "11" ? "November" : item.Key == "12" ? "December" : item.Key;
+
+				k++;
+			}
+			return array;
+		}
+
+		public static object[] Convert(dynamic data)
+		{
+
+			IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(data[0]);
+			object[] array = new object[anonymousDictionary.Count];
+			int k = 0;
+
+			foreach (var item in anonymousDictionary)
+			{
+				array[k] = item.Key;
+
+				k++;
+			}
+			return array;
+		}
+	}
 
 }
 

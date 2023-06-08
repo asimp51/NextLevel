@@ -51,42 +51,51 @@ namespace GRC.Web.Areas.App.Views.DocumentManagements.Components.DocumentManagem
             if (CategoryData.Count() != 0)
             {
 
-                ViewBag.CategoryData = JsonConvert.SerializeObject(ChartData(CategoryData));
-            }
-           
-            IEnumerable<dynamic> TypeData = await _documentManagementsAppService.DMTypeByDepartmentChart();
+                ViewBag.CategoryData = CategoryData;
+				ViewBag.CategoryDataField = Convert(CategoryData);
+
+			}
+
+			IEnumerable<dynamic> TypeData = await _documentManagementsAppService.DMTypeByDepartmentChart();
 
             if (TypeData.Count() != 0)
             {
 
-                ViewBag.TypeData = JsonConvert.SerializeObject(ChartData(TypeData));
-            }
+                ViewBag.TypeData = TypeData;
+				ViewBag.TypeDataField = Convert(TypeData);
+			}
 
             IEnumerable<dynamic> ByDocCategoryCount = await _documentManagementsAppService.ByDocCategoryCount();
 
             if (ByDocCategoryCount.Count() != 0)
             {
 
-                ViewBag.ByDocCategoryCount = JsonConvert.SerializeObject(ChartData(ByDocCategoryCount));
-            }
+                ViewBag.ByDocCategoryCount = ByDocCategoryCount;
+				ViewBag.ByDocCategoryCountField = Convert(ByDocCategoryCount);
 
-            IEnumerable<dynamic> ByDocTypeCount = await _documentManagementsAppService.ByDocTypeCount();
+			}
+
+			IEnumerable<dynamic> ByDocTypeCount = await _documentManagementsAppService.ByDocTypeCount();
 
             if (ByDocTypeCount.Count() != 0)
             {
 
-                ViewBag.ByDocTypeCount = JsonConvert.SerializeObject(ChartData(ByDocTypeCount));
-            }
+                ViewBag.ByDocTypeCount = ByDocTypeCount;
+				ViewBag.ByDocTypeCountField = Convert(ByDocTypeCount);
 
-            IEnumerable<dynamic> DocImplementationProgress = await _documentManagementsAppService.DocImplementationProgress();
+			}
+
+			IEnumerable<dynamic> DocImplementationProgress = await _documentManagementsAppService.DocImplementationProgress();
 
             if (DocImplementationProgress.Count() != 0)
             {
 
-                ViewBag.DocImplementationProgress = JsonConvert.SerializeObject(ChartData(DocImplementationProgress));
-            }
+                ViewBag.DocImplementationProgress = DocImplementationProgress;
+				ViewBag.DocImplementationProgressField = Convert(DocImplementationProgress);
 
-            return await Task.FromResult((IViewComponentResult)View());
+			}
+
+			return await Task.FromResult((IViewComponentResult)View());
         }
 
         public static object[] ChartDataYTD(dynamic chartdata)
@@ -186,34 +195,70 @@ namespace GRC.Web.Areas.App.Views.DocumentManagements.Components.DocumentManagem
             return array;
         }
 
-        //public static DataTable Convert(dynamic data)
-        //{
-        //    IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(data[0]);
-        //    DataTable dt = new DataTable();
-        //    foreach (var item in anonymousDictionary)
-        //    { 
-        //      dt.Columns.Add(item.Key=="1"? "Internal Audit" : item.Key == "2" ? "Operational Audit" : item.Key == "3" ? "Financial Audit" : item.Key == "4" ? "Supply Chain Audit" : item.Key == "5" ? "Customer Audit" : item.Key == "6"? "External Audit":item.Key, typeof(string));
+		public static object[] ConvertYTD(dynamic data)
+		{
 
-        //    }
+			IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(data[0]);
+			object[] array = new object[anonymousDictionary.Count - 1];
+			int k = -1;
 
-        //    for (int i = 0; i < data.Count; i++)
-        //    {
-        //        object[] array = new object[dt.Columns.Count];
-                
-        //        int j = 0;
-        //        foreach (var item in data[i])
-        //        {
-        //            array[j] = item;
-        //            j++;
-        //        }
-        //        dt.Rows.Add(array);
-               
-        //    }
+			foreach (var item in anonymousDictionary)
+			{
+				if (k != -1)
+				{
+					array[k] = item.Key;
+				}
+				// array1[k] = item.Key == "1" ? "January" : item.Key == "2" ? "February" : item.Key == "3" ? "March" : item.Key == "4" ? "April" : item.Key == "5" ? "May" : item.Key == "6" ? "June" : item.Key == "7" ? "July" : item.Key == "8" ? "August" : item.Key == "9" ? "September" : item.Key == "10" ? "October" : item.Key == "11" ? "November" : item.Key == "12" ? "December" : item.Key;
 
-        //    return dt;
-        //}
+				k++;
+			}
+			return array;
+		}
 
-    }
+		public static object[] Convert(dynamic data)
+		{
+
+			IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(data[0]);
+			object[] array = new object[anonymousDictionary.Count];
+			int k = 0;
+
+			foreach (var item in anonymousDictionary)
+			{
+				array[k] = item.Key;
+
+				k++;
+			}
+			return array;
+		}
+
+		//public static DataTable Convert(dynamic data)
+		//{
+		//    IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(data[0]);
+		//    DataTable dt = new DataTable();
+		//    foreach (var item in anonymousDictionary)
+		//    { 
+		//      dt.Columns.Add(item.Key=="1"? "Internal Audit" : item.Key == "2" ? "Operational Audit" : item.Key == "3" ? "Financial Audit" : item.Key == "4" ? "Supply Chain Audit" : item.Key == "5" ? "Customer Audit" : item.Key == "6"? "External Audit":item.Key, typeof(string));
+
+		//    }
+
+		//    for (int i = 0; i < data.Count; i++)
+		//    {
+		//        object[] array = new object[dt.Columns.Count];
+
+		//        int j = 0;
+		//        foreach (var item in data[i])
+		//        {
+		//            array[j] = item;
+		//            j++;
+		//        }
+		//        dt.Rows.Add(array);
+
+		//    }
+
+		//    return dt;
+		//}
+
+	}
 }
 
 

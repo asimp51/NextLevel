@@ -2,7 +2,6 @@
 
 @{
 
-    var CARByDepartmentChart = ViewBag.CARByDepartmentChart == null ? null : JsonConvert.DeserializeObject(ViewBag.CARByDepartmentChart);
 
 
 }
@@ -10,93 +9,56 @@
 
 <div id="barChart6" style="width:100%; height:400px;">
     <div id="dashboard_div23">
-        <div class="row">
-            <div class="col-md-6">
-                <div id="slider_div23" style="padding-left: 15px"></div>
-            </div>
-            <div class="col-md-6">
-                <div id="categoryPicker_div23"></div>
-            </div>
-        </div>
-        <div class="row">
-            <div class="col-md-12">
-                <div id="chart_div23" style="padding-left: 15px"></div>
-            </div>
+                                                                                               <ejs-chart id="lineContainer5"  title="Source By Department">
+            <e-chart-tooltipsettings enable="true" shared="true" header="<b>${point.tooltip}</b>">
+            </e-chart-tooltipsettings>
+            <e-chart-legendsettings visible="true" enableHighlight="true">
+            </e-chart-legendsettings>
+            <e-chart-primaryxaxis valueType="@Syncfusion.EJ2.Charts.ValueType.Category" interval="1">
+                <e-majorgridlines width="0"></e-majorgridlines>
+                <e-majorticklines width="0"></e-majorticklines>
+            </e-chart-primaryxaxis>
+            <e-chart-primaryyaxis title="Source Count"  interval="1">
+                <e-majorticklines width="0"></e-majorticklines>
+                <e-linestyle width="0"></e-linestyle>
+            </e-chart-primaryyaxis>
+            <e-chart-zoomsettings enableMouseWheelZooming="true" enableScrollbar="true" enablePinchZooming="true" enableSelectionZooming="true" mode="X"></e-chart-zoomsettings>
+				<e-chart-crosshairsettings enable=true lineType="Both"></e-chart-crosshairsettings>
+            <e-chart-chartarea>
+                <e-chartarea-border width="0"></e-chartarea-border>
+            </e-chart-chartarea>
+            <e-series-collection>
+                @foreach(var itm in ViewBag.DepartmentDataField)
+                {
+                  if(itm!=ViewBag.DepartmentDataField[0])
+                  {
+                     <e-series dataSource="ViewBag.DepartmentData" xName="@ViewBag.DepartmentDataField[0]" yName="@itm" tooltipMappingName="By CA" name="@itm" columnSpacing="0.1" type="@Syncfusion.EJ2.Charts.ChartSeriesType.Column">
+                
+                     </e-series>
+                  }
+                                                            
+                }
+               @* <e-series dataSource="ViewBag.AuditData" xName="Period" yName="Operational Audit" tooltipMappingName="By Audit Type" name="Operational Audit" columnSpacing="0.1" type="@Syncfusion.EJ2.Charts.ChartSeriesType.Line">
+                </e-series>
+                <e-series dataSource="ViewBag.AuditData" xName="Period" yName="Internal Audit" tooltipMappingName="By Audit Type" name="Internal Audit" columnSpacing="0.1" type="@Syncfusion.EJ2.Charts.ChartSeriesType.Line">
+                </e-series>*@
+               
+            </e-series-collection>
+        </ejs-chart>
 
-        </div>
     </div>
 
 </div>
 
 
+<ejs-scripts></ejs-scripts>
 
 <script>
 
-                                var ByCARByDepartmentChart=      @Html.Raw(CARByDepartmentChart);
-
-        if(ByCARByDepartmentChart != null) {
-
-            google.charts.load('current', { packages: ['corechart', 'bar', 'table', 'gauge', 'controls'] });
-            google.charts.setOnLoadCallback(drawChart23);
-        }
+                             
     function drawChart23() {
-        var data = google.visualization.arrayToDataTable(ByCARByDepartmentChart);
-
-        var dashboard = new google.visualization.Dashboard(
-            document.getElementById('dashboard_div23'));
-
-
-
-
-        var slider = new google.visualization.ControlWrapper({
-            'controlType': 'NumberRangeFilter',
-            'containerId': 'slider_div23',
-            'options': {
-                'filterColumnIndex': 1,
-                'ui': {
-                    'labelStacking': 'vertical',
-                    'label': 'Count Filter:'
-                }
-            }
-        });
-        var categoryPicker = new google.visualization.ControlWrapper({
-            'controlType': 'CategoryFilter',
-            'containerId': 'categoryPicker_div23',
-            'options': {
-                'filterColumnIndex': 0,
-                'ui': {
-                    'labelStacking': 'vertical',
-                    'label': 'Type Selection:',
-                    'allowTyping': true,
-                    'allowMultiple': true
-                }
-            }
-        });
-        var ComboChart = new google.visualization.ChartWrapper({
-            'chartType': 'ComboChart',
-            'containerId': 'chart_div23',
-            'options': {
-                title: 'Source By Department',
-                vAxis: { title: 'No Of CAR by source' },
-                hAxis: { title: 'Departments' },
-                seriesType: 'bars',
-                height: '300'
-                //backgroundColor: {
-                //    fill: '#f2f2f2'
-                //},
-            }
-        });
-        //var table = new google.visualization.ChartWrapper({
-        //    'chartType': 'Table',
-        //    'containerId': 'table_div6',
-        //    'options': {
-        //    }
-        //});
-
-        dashboard.bind([slider, categoryPicker], [ComboChart]);
-        dashboard.draw(data);
-
-
+        var chartObj = document.getElementById("lineContainer5").ej2_instances[0]; 
+              chartObj.refresh(); 
 
 
     }

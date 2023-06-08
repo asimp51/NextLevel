@@ -53,6 +53,7 @@ using GRC.Web.Areas.App.Models.Projects;
 using OpenAI;
 using Abp.Organizations;
 using static SkiaSharp.HarfBuzz.SKShaper;
+using DocumentFormat.OpenXml.Drawing.Diagrams;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -917,8 +918,43 @@ namespace GRC.Web.Areas.App.Controllers
             return array;
         }
 
+		public static object[] ConvertYTD(dynamic data)
+		{
 
-        [HttpPost]
+			IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(data[0]);
+			object[] array = new object[anonymousDictionary.Count - 1];
+			int k = -1;
+
+			foreach (var item in anonymousDictionary)
+			{
+				if (k != -1)
+				{
+					array[k] = item.Key;
+				}
+				// array1[k] = item.Key == "1" ? "January" : item.Key == "2" ? "February" : item.Key == "3" ? "March" : item.Key == "4" ? "April" : item.Key == "5" ? "May" : item.Key == "6" ? "June" : item.Key == "7" ? "July" : item.Key == "8" ? "August" : item.Key == "9" ? "September" : item.Key == "10" ? "October" : item.Key == "11" ? "November" : item.Key == "12" ? "December" : item.Key;
+
+				k++;
+			}
+			return array;
+		}
+
+		public static object[] Convert1(dynamic data)
+		{
+
+			IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(data[0]);
+			object[] array = new object[anonymousDictionary.Count];
+			int k = 0;
+
+			foreach (var item in anonymousDictionary)
+			{
+				array[k] = item.Key;
+
+				k++;
+			}
+			return array;
+		}
+
+		[HttpPost]
         public async Task<ActionResult> ByDocCategoryCount()
         {
             IEnumerable<dynamic> ByDocCategoryCount = await _documentManagementsAppService.ByDocCategoryCount();
@@ -926,8 +962,9 @@ namespace GRC.Web.Areas.App.Controllers
             if (ByDocCategoryCount.Count() != 0)
             {
 
-                ViewBag.ByDocCategoryCount = JsonConvert.SerializeObject(ChartData(ByDocCategoryCount));
-            }
+				ViewBag.ByDocCategoryCount = ByDocCategoryCount;
+				ViewBag.ByDocCategoryCountField = Convert1(ByDocCategoryCount);
+			}
             return PartialView("_ByDocCategoryCount");
         }
 
@@ -940,8 +977,9 @@ namespace GRC.Web.Areas.App.Controllers
             if (ByDocTypeCount.Count() != 0)
             {
 
-                ViewBag.ByDocTypeCount = JsonConvert.SerializeObject(ChartData(ByDocTypeCount));
-            }
+				ViewBag.ByDocTypeCount = ByDocTypeCount;
+				ViewBag.ByDocTypeCountField = Convert1(ByDocTypeCount);
+			}
             return PartialView("_ByDocTypeCount");
         }
 
@@ -966,8 +1004,9 @@ namespace GRC.Web.Areas.App.Controllers
             if (DMCategoryByDepartmentChart.Count() != 0)
             {
 
-                ViewBag.DMCategoryByDepartmentChart = JsonConvert.SerializeObject(ChartData(DMCategoryByDepartmentChart));
-            }
+				ViewBag.CategoryData = DMCategoryByDepartmentChart;
+				ViewBag.CategoryDataField = Convert1(DMCategoryByDepartmentChart);
+			}
             return PartialView("_DMCategoryByDepartmentChart");
         }
 
@@ -978,10 +1017,12 @@ namespace GRC.Web.Areas.App.Controllers
             IEnumerable<dynamic> DMTypeByDepartmentChart = await _documentManagementsAppService.DMTypeByDepartmentChart();
 
             if (DMTypeByDepartmentChart.Count() != 0)
-            {
+			{
 
-                ViewBag.DMTypeByDepartmentChart = JsonConvert.SerializeObject(ChartData(DMTypeByDepartmentChart));
-            }
+
+				ViewBag.TypeData = DMTypeByDepartmentChart;
+				ViewBag.TypeDataField = Convert1(DMTypeByDepartmentChart);
+			}
             return PartialView("_DMTypeByDepartmentChart");
         }
 

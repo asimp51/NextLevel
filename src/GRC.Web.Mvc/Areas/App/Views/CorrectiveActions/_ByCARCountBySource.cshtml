@@ -2,7 +2,7 @@
 
 @{
 
-    var ByCARCountBySource = ViewBag.ByCARCountBySource == null ? null : JsonConvert.DeserializeObject(ViewBag.ByCARCountBySource);
+    //var ByCARCountBySource = ViewBag.ByCARCountBySource == null ? null : JsonConvert.DeserializeObject(ViewBag.ByCARCountBySource);
 
 
 }
@@ -10,103 +10,35 @@
 
 <div id="barChart4" style="width:100%; height:400px;">
     <div id="dashboard_div22">
-        <div class="row">
-            <div class="col-md-6">
-                <div id="slider_div22" style="padding-left: 15px"></div>
-            </div>
-            <div class="col-md-6">
-                <div id="categoryPicker_div22"></div>
-            </div>
-        </div>
-        <div class="row">
-            <div class="col-md-12">
-                <div id="chart_div22" style="padding-left: 15px"></div>
-            </div>
+                                                                                                                              <ejs-accumulationchart id="container4" title="CA By Source"  enableAnimation="false" enableBorderOnMouseMove="false">
+           <e-accumulationchart-legendsettings visible="false">
+            </e-accumulationchart-legendsettings>
+            <e-accumulation-series-collection>
+          
+                <e-accumulation-series dataSource="ViewBag.SourceData" xName="@ViewBag.SourceDataField[0]" yName="@ViewBag.SourceDataField[1]" name="Source">
+                    <e-accumulationseries-datalabel name="@ViewBag.SourceDataField[2]" visible="true" position="@Syncfusion.EJ2.Charts.AccumulationLabelPosition.Outside">
+                        <e-font fontWeight="600"></e-font>
+                        <e-connectorstyle length="20px" type="@Syncfusion.EJ2.Charts.ConnectorType.Curve"></e-connectorstyle>
+                    </e-accumulationseries-datalabel>
+                </e-accumulation-series>
+           
+               
+            </e-accumulation-series-collection>
+        </ejs-accumulationchart>
 
-        </div>
     </div>
 
 </div>
 
 
+<ejs-scripts></ejs-scripts>
 
 <script>
 
-                                var ByByCARCountBySource=      @Html.Raw(ByCARCountBySource);
-
-        if(ByByCARCountBySource != null) {
-
-            google.charts.load('current', { 'packages': ['corechart', 'table', 'gauge', 'controls'] });
-            google.charts.setOnLoadCallback(drawChart22);
-        }
     function drawChart22() {
-        var data = google.visualization.arrayToDataTable(ByByCARCountBySource);
-
-        var dashboard = new google.visualization.Dashboard(
-            document.getElementById('dashboard_div22'));
-
-
-
-
-        var slider = new google.visualization.ControlWrapper({
-            'controlType': 'NumberRangeFilter',
-            'containerId': 'slider_div22',
-            'options': {
-                'filterColumnIndex': 1,
-                'ui': {
-                    'labelStacking': 'vertical',
-                    'label': 'Count Filter:'
-                }
-            }
-        });
-        var categoryPicker = new google.visualization.ControlWrapper({
-            'controlType': 'CategoryFilter',
-            'containerId': 'categoryPicker_div22',
-            'options': {
-                'filterColumnIndex': 0,
-                'ui': {
-                    'labelStacking': 'vertical',
-                    'label': 'Type Selection:',
-                    'allowTyping': true,
-                    'allowMultiple': true
-                }
-            }
-        });
-        var ComboChart = new google.visualization.ChartWrapper({
-            'chartType': 'PieChart',
-            'containerId': 'chart_div22',
-            'options': {
-                title: 'CAR Count By Source',
-                //  vAxis: { title: 'No Of CAR by Category' },
-                //  hAxis: { title: 'Departments' },
-                //    seriesType: 'bars',
-                //backgroundColor: {
-                //    fill: '#f2f2f2'
-                //},
-                pieSliceText: 'value',
-                height: '300',
-                 legend: {
-                    position: 'top'
-                },
-                //backgroundColor: {
-                //    fill: '#f2f2f2'
-                //},
-            }
-        });
-        //var table = new google.visualization.ChartWrapper({
-        //    'chartType': 'Table',
-        //    'containerId': 'table_div6',
-        //    'options': {
-        //    }
-        //});
-
-        dashboard.bind([slider, categoryPicker], [ComboChart]);
-        dashboard.draw(data);
-
-
        
-
-
+         var chartObj = document.getElementById("container4").ej2_instances[0]; 
+              chartObj.refresh(); 
 
     }
 

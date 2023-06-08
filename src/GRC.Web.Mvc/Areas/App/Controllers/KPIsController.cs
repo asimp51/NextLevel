@@ -78,5 +78,20 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("_ViewKPIModal", model);
         }
 
-    }
+		public async Task<PartialViewResult> GetKpi(int id)
+		{
+			//var getKPIForViewDto = await _kpIsAppService.GetKPIForView(id);
+
+			//var model = new KPIViewModel()
+			//{
+			//	KPI = getKPIForViewDto.KPI
+			//	,
+			//	OrganizationUnitDisplayName = getKPIForViewDto.OrganizationUnitDisplayName
+
+			//};
+
+			return PartialView("_GetKpi");
+		}
+
+	}
 }

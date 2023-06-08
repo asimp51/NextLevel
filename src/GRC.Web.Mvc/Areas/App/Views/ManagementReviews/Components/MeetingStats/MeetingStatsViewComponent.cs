@@ -44,24 +44,27 @@ namespace GRC.Web.Areas.App.Views.ManagementReviews.Components.MeetingStats
             if (MRMByDepartmentChart.Count() != 0)
             {
 
-                ViewBag.MRMByDepartmentChart = JsonConvert.SerializeObject(ChartData(MRMByDepartmentChart));
-            }
-           
-            IEnumerable<dynamic> ByMeetingTypeCount = await _managementReviewsAppService.ByMeetingTypeCount();
+                ViewBag.MRMByDepartmentChart = MRMByDepartmentChart;
+				ViewBag.MRMByDepartmentField = Convert(MRMByDepartmentChart);
+
+			}
+
+			IEnumerable<dynamic> ByMeetingTypeCount = await _managementReviewsAppService.ByMeetingTypeCount();
 
             if (ByMeetingTypeCount.Count() != 0)
             {
 
-                ViewBag.ByMeetingTypeCount = JsonConvert.SerializeObject(ChartData(ByMeetingTypeCount));
-            }
+                ViewBag.ByMeetingTypeCount = ByMeetingTypeCount;
+				ViewBag.ByMeetingTypeCountField = Convert(ByMeetingTypeCount);
 
-          
+			}
 
 
-            return await Task.FromResult((IViewComponentResult)View());
+
+			return await Task.FromResult((IViewComponentResult)View());
         }
 
-        public static object[] ChartDataYTD(dynamic chartdata)
+		public static object[] ChartDataYTD(dynamic chartdata)
         {
 
             object[] array = new object[chartdata.Count+1];
@@ -158,34 +161,42 @@ namespace GRC.Web.Areas.App.Views.ManagementReviews.Components.MeetingStats
             return array;
         }
 
-        //public static DataTable Convert(dynamic data)
-        //{
-        //    IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(data[0]);
-        //    DataTable dt = new DataTable();
-        //    foreach (var item in anonymousDictionary)
-        //    { 
-        //      dt.Columns.Add(item.Key=="1"? "Internal Audit" : item.Key == "2" ? "Operational Audit" : item.Key == "3" ? "Financial Audit" : item.Key == "4" ? "Supply Chain Audit" : item.Key == "5" ? "Customer Audit" : item.Key == "6"? "External Audit":item.Key, typeof(string));
+		public static object[] ConvertYTD(dynamic data)
+		{
 
-        //    }
+			IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(data[0]);
+			object[] array = new object[anonymousDictionary.Count - 1];
+			int k = -1;
 
-        //    for (int i = 0; i < data.Count; i++)
-        //    {
-        //        object[] array = new object[dt.Columns.Count];
-                
-        //        int j = 0;
-        //        foreach (var item in data[i])
-        //        {
-        //            array[j] = item;
-        //            j++;
-        //        }
-        //        dt.Rows.Add(array);
-               
-        //    }
+			foreach (var item in anonymousDictionary)
+			{
+				if (k != -1)
+				{
+					array[k] = item.Key;
+				}
+				// array1[k] = item.Key == "1" ? "January" : item.Key == "2" ? "February" : item.Key == "3" ? "March" : item.Key == "4" ? "April" : item.Key == "5" ? "May" : item.Key == "6" ? "June" : item.Key == "7" ? "July" : item.Key == "8" ? "August" : item.Key == "9" ? "September" : item.Key == "10" ? "October" : item.Key == "11" ? "November" : item.Key == "12" ? "December" : item.Key;
 
-        //    return dt;
-        //}
+				k++;
+			}
+			return array;
+		}
 
-    }
+		public static object[] Convert(dynamic data)
+		{
+
+			IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(data[0]);
+			object[] array = new object[anonymousDictionary.Count];
+			int k = 0;
+
+			foreach (var item in anonymousDictionary)
+			{
+				array[k] = item.Key;
+
+				k++;
+			}
+			return array;
+		}
+	}
 }
 
 

@@ -27,7 +27,7 @@
     <text name="CreateNewKPI">Create New KPI</text>
     <text name="EditKPI">Edit KPI</text>
     <text name="DeleteKPI">Delete KPI</text>
-    <text name="KPIs">KPIs Management</text>
+    <text name="KPIs">KPIs</text>
     <text name="ManagementOfChangeDescription">Management of change description</text>
     <text name="PickManagementOfChange">Pick management of change</text>
     <text name="SelectAManagementOfChange">Select a management of change</text>

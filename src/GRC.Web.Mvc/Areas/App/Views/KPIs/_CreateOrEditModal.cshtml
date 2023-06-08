@@ -161,7 +161,7 @@
 </div>
 <script>
 	var _$thresholds = $("#KPI_Thresholds");
-	
+
 	if ($("#id").val()!=undefined)
 	{
 		_$thresholds.ionRangeSlider({
@@ -181,22 +181,27 @@
             $(".irs-line-left").width(leftWidth + "%" ); 
 			// set right side width
             $(".irs-line-right").width(rightWidth + "%" ); 
-
+			$("#KPI_ThresholdsStart").val(data.from);
+			$("#KPI_ThresholdsEnd").val(data.to)
 
         }
 		
-
+		
 	});
+			var _percentage= (Math.ceil($("#KPI_ThresholdsStart").val())/(Math.ceil($("#KPI_StartValue").val())+ Math.ceil($("#KPI_TargetValue").val())))*100;
+	 $(".irs-line-left").width(Math.ceil(_percentage)+"%"); 
+			// set right side width
+      $(".irs-line-right").width(Math.ceil((100-_percentage))+"%"); 
 	}
 	else
 	{
 		_$thresholds.ionRangeSlider({
 		skin: "big",
 						type: "double",
-						min:@(Model.KPI.StartValue == null ? 0 : Model.KPI.StartValue) ,
-						max: @(Model.KPI.TargetValue == null ? 100 : Model.KPI.TargetValue),
-						from: @(Model.KPI.ThresholdsStart == null ? 40 : Model.KPI.ThresholdsStart),
-						to:@(Model.KPI.ThresholdsEnd == null ? 80 : Model.KPI.ThresholdsEnd) ,
+						min: 0  ,
+						max: 100 ,
+						from: 40 ,
+						to: 80  ,
 					//	grid: true,
 						step: 1,
 						 onChange: function (data) {
@@ -207,14 +212,15 @@
             $(".irs-line-left").width(leftWidth + "%" ); 
 			// set right side width
             $(".irs-line-right").width(rightWidth + "%" ); 
-
+			$("#KPI_ThresholdsStart").val(data.from);
+			$("#KPI_ThresholdsEnd").val(data.to)
 
         }
   
 
 	});
 	}
-	    var _$thresholdsinstance = _$thresholds.data("ionRangeSlider");
+			    var _$thresholdsinstance = _$thresholds.data("ionRangeSlider");
 
 	$("#KPI_StartValue").on("focusout", function () {
 		_$thresholdsinstance.update({
@@ -224,18 +230,23 @@
           //  to: to,
             step: 1, 
 			onChange: function (data) {
-							 debugger;
             var leftWidth = Math.ceil(data.from_percent);
             var rightWidth = 100 - leftWidth;
             // set left side width
             $(".irs-line-left").width(leftWidth + "%" ); 
 			// set right side width
             $(".irs-line-right").width(rightWidth + "%" ); 
+			$("#KPI_ThresholdsStart").val(data.from);
+			$("#KPI_ThresholdsEnd").val(data.to)
+										 debugger;
 
-
+		
         }
         });
-
+			var _percentage= (Math.ceil($("#KPI_ThresholdsStart").val())/(Math.ceil($("#KPI_StartValue").val())+ Math.ceil($("#KPI_TargetValue").val())))*100;
+	 $(".irs-line-left").width(Math.ceil(_percentage)+"%"); 
+			// set right side width
+      $(".irs-line-right").width(Math.ceil((100-_percentage))+"%"); 
     });
 			$("#KPI_TargetValue").on("focusout", function () {
 				_$thresholdsinstance.update({
@@ -252,11 +263,16 @@
             $(".irs-line-left").width(leftWidth + "%" ); 
 			// set right side width
             $(".irs-line-right").width(rightWidth + "%" ); 
-
-
+			$("#KPI_ThresholdsStart").val(data.from);
+			$("#KPI_ThresholdsEnd").val(data.to)
+			
         }
 
 		    });
+						var _percentage= (Math.ceil($("#KPI_ThresholdsStart").val())/(Math.ceil($("#KPI_StartValue").val())+ Math.ceil($("#KPI_TargetValue").val())))*100;
+	 $(".irs-line-left").width(Math.ceil(_percentage)+"%"); 
+			// set right side width
+      $(".irs-line-right").width(Math.ceil((100-_percentage))+"%"); 
 			});
 	  //var from = rand(min, min + 2000);
    //     var to = rand(from, from + 5000);

@@ -273,22 +273,25 @@ namespace GRC.Web.Areas.App.Controllers
             if (MRMByDepartmentChart.Count() != 0)
             {
 
-                ViewBag.MRMByDepartmentChart = JsonConvert.SerializeObject(ChartData(MRMByDepartmentChart));
-            }
+				ViewBag.MRMByDepartmentChart = MRMByDepartmentChart;
+				ViewBag.MRMByDepartmentField = Convert1(MRMByDepartmentChart);
+			}
             return PartialView("_MRMByDepartmentChart");
         }
 
         [HttpPost]
         public async Task<ActionResult> MRMByMeetingTypeChart()
         {
-            IEnumerable<dynamic> MRMByMeetingTypeChart = await _managementReviewsAppService.MRMByMeetingTypeChart();
+			IEnumerable<dynamic> ByMeetingTypeCount = await _managementReviewsAppService.ByMeetingTypeCount();
 
-            if (MRMByMeetingTypeChart.Count() != 0)
-            {
+			if (ByMeetingTypeCount.Count() != 0)
+			{
 
-                ViewBag.MRMByMeetingTypeChart = JsonConvert.SerializeObject(ChartData(MRMByMeetingTypeChart));
-            }
-            return PartialView("_MRMByMeetingTypeChart");
+				ViewBag.ByMeetingTypeCount = ByMeetingTypeCount;
+				ViewBag.ByMeetingTypeCountField = Convert1(ByMeetingTypeCount);
+
+			}
+			return PartialView("_MRMByMeetingTypeChart");
         }
 
         [HttpPost]
@@ -393,5 +396,42 @@ namespace GRC.Web.Areas.App.Controllers
 
             return array;
         }
-    }
+
+
+		public static object[] ConvertYTD(dynamic data)
+		{
+
+			IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(data[0]);
+			object[] array = new object[anonymousDictionary.Count - 1];
+			int k = -1;
+
+			foreach (var item in anonymousDictionary)
+			{
+				if (k != -1)
+				{
+					array[k] = item.Key;
+				}
+				// array1[k] = item.Key == "1" ? "January" : item.Key == "2" ? "February" : item.Key == "3" ? "March" : item.Key == "4" ? "April" : item.Key == "5" ? "May" : item.Key == "6" ? "June" : item.Key == "7" ? "July" : item.Key == "8" ? "August" : item.Key == "9" ? "September" : item.Key == "10" ? "October" : item.Key == "11" ? "November" : item.Key == "12" ? "December" : item.Key;
+
+				k++;
+			}
+			return array;
+		}
+
+		public static object[] Convert1(dynamic data)
+		{
+
+			IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(data[0]);
+			object[] array = new object[anonymousDictionary.Count];
+			int k = 0;
+
+			foreach (var item in anonymousDictionary)
+			{
+				array[k] = item.Key;
+
+				k++;
+			}
+			return array;
+		}
+	}
 }
