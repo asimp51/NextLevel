@@ -4169,7 +4169,7 @@ html body a:hover {
 	display: -ms-flexbox;
 	display: flex;
 	-webkit-box-orient: vertical;
-	-webkit-box-direction: normal;
+	/* -webkit-box-direction: normal; */
 	-ms-flex-direction: column;
 	flex-direction: column;
 	position: relative;
@@ -4345,11 +4345,11 @@ html body a:hover {
 	-webkit-box-align: center;
 	-ms-flex-align: center;
 	align-items: center;
-	line-height: 3rem;
+	/* line-height: 3rem; */
 	color: inherit;
 	color: #333;
-	position: relative;
-	font-weight: 500
+	position: sticky;
+	font-weight: 500;
 }
 
 .panel-hdr h2:not(:only-child) {

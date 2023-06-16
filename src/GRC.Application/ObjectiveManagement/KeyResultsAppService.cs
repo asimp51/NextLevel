@@ -201,6 +201,7 @@ namespace GRC.ObjectiveManagement
 			{
                 using (var unitOfWork = _unitOfWorkManager.Begin())
                 {
+					if(input.Progress!= keyResult.Progress)
                     input.Progress = ((input.Progress - Convert.ToDecimal(input.StartValue)) * 100) / (Convert.ToDecimal(input.TargetValue) - Convert.ToDecimal(input.StartValue));
                     ObjectMapper.Map(input, keyResult);
                     await _unitOfWorkManager.Current.SaveChangesAsync();

@@ -3275,6 +3275,21 @@ input[type="button"].btn-block {
 .input-group-prepend {
   margin-left: -1px; }
 
+
+.input-group-append .btn1,.input-group-prepend .btn1{
+    position:
+    relative;
+    z-index:2;
+    /* font-size: 1.5625rem; */
+}
+.btnfont{
+
+    font-size: 1.5625rem;
+}
+.input-group-append .btn1:not([class*=btn-outline-]):not(.btn-icon):not(:first-child) {
+   // border-left: 1px solidrgba(0,0,0,.1);
+}
+
 .input-group-append {
   margin-right: -1px; }
 

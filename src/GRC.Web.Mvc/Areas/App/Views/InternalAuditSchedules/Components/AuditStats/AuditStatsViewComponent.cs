@@ -28,6 +28,9 @@ using Newtonsoft.Json;
 using System.Data;
 using GRC.Analytics;
 using NPOI.HPSF;
+using Spire.Presentation;
+using System.Web.Mvc;
+using HtmlHelper = Microsoft.AspNetCore.Mvc.ViewFeatures.HtmlHelper;
 
 namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditStats
 {
@@ -116,12 +119,31 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditStats
             int[] Classificationid = { 1, 2 };
             var labels = new List<KeyValuePair<long, string>>();
             ViewBag.Favorite = IsFavorite;
-            var DepartmentData = await _internalAuditSchedulesAppService.AuditByDepartmentChart();
-            if (DepartmentData.Count != 0)
+            IEnumerable<dynamic> DepartmentData = await _internalAuditSchedulesAppService.AuditByDepartmentChart();
+            if (DepartmentData.Count() != 0)
                {
-                 
-                ViewBag.DepartmentData = DepartmentData;
-                ViewBag.DepartmentField = Convert(DepartmentData);
+                var series = new List<Serie>();
+
+                foreach (var itm in DepartmentData)
+                {
+                    foreach (var ser in itm)
+                    {
+                        if (ser.Key != "Department")
+                        {
+                            var serie = new Serie();
+                            serie.Name = ser.Key;
+                            serie.Data = ApexDataYTD(DepartmentData, ser.Key);
+                            // var  dat= AuditData.Where(c=> c.Key== ser.Key).Select(c=>c.Value).ToArray();
+
+                            series.Add(serie);
+
+                        }
+                    }
+                    break;
+                }
+                ViewBag.DepartmentData = JsonConvert.SerializeObject(series);
+                ViewBag.DepartmentField = JsonConvert.SerializeObject(DepartmentData.Select(c => c.Department).ToArray());
+                
 
             }
 
@@ -163,9 +185,28 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditStats
 
             if (AuditData.Count() != 0)
             {
+                var series = new List<Serie>();
 
-                ViewBag.AuditData = AuditData;
-                ViewBag.AuditField = ConvertYTD(AuditData);
+                foreach (var itm in AuditData)
+                {
+                    foreach (var ser in itm)
+                    {
+                        if (ser.Key != "a" && ser.Key!="Period")
+                        {
+                            var serie = new Serie();
+                            serie.Name = ser.Key;
+                            serie.Data = ApexDataYTD(AuditData, ser.Key);
+                            // var  dat= AuditData.Where(c=> c.Key== ser.Key).Select(c=>c.Value).ToArray();
+                           
+                            series.Add(serie);
+
+                        }
+                    }
+                    break;
+                }
+                 ViewBag.AuditData = JsonConvert.SerializeObject(series);
+                ViewBag.CategoryData = JsonConvert.SerializeObject(AuditData.Select(c => c.Period).ToArray());
+              //  ViewBag.AuditField = ConvertYTD(AuditData);
 
 
             }
@@ -173,10 +214,27 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditStats
 
             if (ClassificationData.Count() != 0)
             {
+                var series = new List<Serie>();
 
-              //  ViewBag.ClassificationData = JsonConvert.SerializeObject(ChartData(ClassificationData));
-				ViewBag.ClassificationData = ClassificationData;
-				ViewBag.ClassificationField = Convert(ClassificationData);
+                foreach (var itm in ClassificationData)
+                {
+                    foreach (var ser in itm)
+                    {
+                        if (ser.Key != "departmentName")
+                        {
+                            var serie = new Serie();
+                            serie.Name = ser.Key;
+                            serie.Data = ApexDataYTD(ClassificationData, ser.Key);
+                            // var  dat= AuditData.Where(c=> c.Key== ser.Key).Select(c=>c.Value).ToArray();
+
+                            series.Add(serie);
+
+                        }
+                    }
+                    break;
+                }
+                ViewBag.ClassificationData = JsonConvert.SerializeObject(series);
+                ViewBag.ClassificationCategory = JsonConvert.SerializeObject(ClassificationData.Select(c => c.departmentName).ToArray());
 			}
            
             var Auditor = (from u in await _userRepository.GetAllListAsync()
@@ -192,9 +250,82 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditStats
 
             return await Task.FromResult((IViewComponentResult)View());
         }
+        public static object[] ApexDataYTD(dynamic chartdata,string Key)
+        {
 
-   
-        public static object[] ChartDataYTD(dynamic chartdata)
+            object[] array = new object[chartdata.Count];
+            int k = 0;
+            foreach (var item in chartdata)
+            {
+                foreach (var itm in item)
+                {
+                    if (itm.Key==Key)
+                    {
+                        array[k] = itm.Value;
+                        k++;
+                    }
+
+                }
+            }
+
+            return array;
+        }
+
+
+        public static object[] ApexData(dynamic chartdata)
+        {
+
+            object[] array = new object[chartdata.Count + 1];
+            for (int i = 0; i < 1; i++)
+            {
+                IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(chartdata[i]);
+                object[] array1 = new object[anonymousDictionary.Count];
+
+                int k = 0;
+                foreach (var item in anonymousDictionary)
+                {
+
+                    array1[k] = item.Key;
+
+                    k++;
+
+                }
+                array[i] = (array1);
+
+            }
+            int j = 1;
+            for (int i = 0; i < chartdata.Count; i++)
+            {
+                IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(chartdata[i]);
+                object[] array1 = new object[anonymousDictionary.Count];
+
+                int k = 0;
+                foreach (var item in anonymousDictionary)
+                {
+
+                    array1[k] = item.Value;
+
+                    k++;
+
+                }
+                array[j] = (array1);
+                j++;
+
+            }
+
+
+
+            return array;
+        }
+        public class Serie
+		{
+			[JsonProperty("name")]
+			public string Name { get; set; }
+
+			[JsonProperty("data")]
+			public IList<object> Data { get; set; }
+		}
+		public static object[] ChartDataYTD(dynamic chartdata)
         {
 
             object[] array = new object[chartdata.Count+1];

@@ -3,6 +3,7 @@
 @using Abp.Configuration
 @using Abp.Extensions
 @using GRC.Web.Areas.App.Views.Shared.Components.AppTodo
+@using CultureHelper = GRC.Localization.CultureHelper
 
 @model CreateOrEditKeyResultViewModel
 @{ 
@@ -28,20 +29,35 @@
         UserId= itm.KeyResult.UserId == null ? 0 : itm.KeyResult.UserId;
         <div id="panel-11" class="panel">
             <div class="panel-hdr">
-                <div class="d-inline-block align-middle  mr-2" title="@itm.UserName">
+                 @{
+                        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + itm.KeyResult.UserId;
+                    }
+                <div class="js-easy-pie-chart color-info-500 position-relative d-inline-flex align-items-center justify-content-center" data-percent="@itm.KeyResult.Progress" data-piesize="40" data-linewidth="10" data-scalelength="5">
+							<div title="@itm.UserName" class="d-flex align-items-center justify-content-center position-absolute">
+								<img src="@profilePicture" class="profile-image-md rounded-circle d-block" alt="@itm.UserName">
+							</div>
+                    </div>
+               @* <div class="d-inline-block align-middle  mr-2" title="@itm.UserName">
                     @{
                         var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + itm.KeyResult.UserId;
                     }
                     <span class="profile-image-md rounded-circle d-block" style="background-image: url('@profilePicture'); background-size: cover;"></span>
-                </div>
+                </div>*@
                 <h2>
                     <span class="">@itm.KeyResult.Title</span>
                 </h2>
                 <div class="mr-3 mt-2 width-xl rounded col-md-3">
                     @if (itm.KeyResult.StartValue != "" && itm.KeyResult.TargetValue != "")
                     {
-                        <input class="form-control m-input P@(itm.KeyResult.Id)" id="@itm.KeyResult.Id" @(Convert.ToDouble(itm.KeyResult.StartValue) > Convert.ToDouble(itm.KeyResult.TargetValue) ? "data-reverse=true" : "" ) name="progress" />
-                    }
+   @if (CultureHelper.IsRtl)
+                        {
+                            <input class="form-control m-input P@(itm.KeyResult.Id)" id="@itm.KeyResult.Id" @(Convert.ToDouble(itm.KeyResult.StartValue) > Convert.ToDouble(itm.KeyResult.TargetValue) ? "" : "data-reverse=true" ) name="progress" />
+                        }
+                        else
+                        {
+                                                        <input class="form-control m-input P@(itm.KeyResult.Id)" id="@itm.KeyResult.Id" @(Convert.ToDouble(itm.KeyResult.StartValue) > Convert.ToDouble(itm.KeyResult.TargetValue) ? "data-reverse=true" : "" ) name="progress" />
+
+                        }                    }
                 </div>
                 <div class="B@(itm.KeyResult.Id)"></div>
 
@@ -162,6 +178,12 @@
                                                                 </thead>
                                                             </table>
                                                             <script>
+                                                                 $('.js-easy-pie-chart').easyPieChart({
+        animate: 2000,
+        lineWidth:3,
+        size:60,
+        barColor:"#1dc9b7"
+    });
                     var _todolistsService = abp.services.app.todolists;
                         var _$todolistsTable = $('#TodolistsTable' +@itm.KeyResult.Id);
                         var _permissions = {
@@ -681,7 +703,16 @@
                         };
 
             function sparkle(el,id) {
+                debugger;
+                if('@CultureHelper.IsRtl')
+                {
+                                    el.addClass("sparkler").append('<span style="margin-right:150px" class="sparkle"></span>');
+
+                }
+                else
+                {
                 el.addClass("sparkler").append('<span style="margin-left:150px" class="sparkle"></span>');
+                }
                 clearTimeout(timeout);
                 var element = el;
                 $(".B" +id).trigger("click");

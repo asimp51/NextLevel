@@ -122,7 +122,7 @@
                  $("#Ob" + dataR).find("td:first").trigger("click");
                  $("#Ob" + dataR).find("td:first").trigger("click");
             //    abp.event.trigger('app.UpdateObjective', {
-            //        Progress: data,
+            ///        Progress: data,
 
              //   });
             })
@@ -151,14 +151,14 @@
                  _modalManager.close();
                                   debugger;
 
-                 if (Id == undefined) {
+                if (Id == undefined) {
                      abp.event.trigger('app.AddNewKeyResultModalSaved', { Id: data});
                  }
-                 else
-                 {
-                     abp.event.trigger('app.AddNewKeyResultModalSaved', { Id: data});
+                 //else
+                 //{
+                 //    abp.event.trigger('app.AddNewKeyResultModalSaved', { Id: data});
 
-                 }
+                 //}
            //      $.ajax({
              //        type: "POST",
              //        url: abp.appPath + 'App/Objectives/KeyResultsVC',

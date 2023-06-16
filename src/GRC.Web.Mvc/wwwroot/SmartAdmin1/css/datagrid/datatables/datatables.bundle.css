@@ -17,7 +17,7 @@ table.dataTable th.dataTables_empty {
 }
 table.dataTable.nowrap td,
 table.dataTable.nowrap th {
- white-space:nowrap
+ /* white-space:nowrap; */
 }
 div.dataTables_wrapper div.dataTables_length label {
  font-weight:400;
