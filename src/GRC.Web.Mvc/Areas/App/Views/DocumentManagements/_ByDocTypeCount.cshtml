@@ -2,43 +2,53 @@
 
 @{
 
-    //var ByDocTypeCount = ViewBag.ByDocTypeCount == null ? null : JsonConvert.DeserializeObject(ViewBag.ByDocTypeCount);
+    var ByDocTypeCount = ViewBag.ByDocTypeCount == null ? null : JsonConvert.DeserializeObject(ViewBag.ByDocTypeCount);
+    var ByDocTypeCountField = ViewBag.ByDocTypeCountField == null ? null : JsonConvert.DeserializeObject(ViewBag.ByDocTypeCountField);
 
 
 }
 
 
-<div id="barChart12" style="width:100%; height:400px;">
-    <div id="dashboard_div" >
-                                                  <ejs-accumulationchart id="container2" title="Document Type Count"  enableAnimation="false" enableBorderOnMouseMove="false">
-           <e-accumulationchart-legendsettings visible="false">
-            </e-accumulationchart-legendsettings>
-            <e-accumulation-series-collection>
-          
-                <e-accumulation-series dataSource="ViewBag.ByDocTypeCount" xName="@ViewBag.ByDocTypeCountField[0]" yName="@ViewBag.ByDocTypeCountField[1]" name="Document Category">
-                    <e-accumulationseries-datalabel name="@ViewBag.ByDocTypeCountField[2]" visible="true" position="@Syncfusion.EJ2.Charts.AccumulationLabelPosition.Outside">
-                        <e-font fontWeight="600"></e-font>
-                        <e-connectorstyle length="20px" type="@Syncfusion.EJ2.Charts.ConnectorType.Curve"></e-connectorstyle>
-                    </e-accumulationseries-datalabel>
-                </e-accumulation-series>
-           
-               
-            </e-accumulation-series-collection>
-        </ejs-accumulationchart>
+<div id="barChart12">
+    
+                                            <div id="chart3">
+                                            </div>
 
-    </div>
+                                       
 
 </div>
 
 
-    	<ejs-scripts></ejs-scripts>
 
 <script>
+      var options3 = {
+          series: @Html.Raw(ByDocTypeCount),
+          chart: {
+          width: 380,
+          type: 'pie',
+        },
+         title: {
+          text: "Document Type Count"
+        },
+        labels: @Html.Raw(ByDocTypeCountField),
+        responsive: [{
+          breakpoint: 480,
+          options: {
+            chart: {
+              width: 200
+            },
+            legend: {
+              position: 'bottom'
+            }
+          }
+        }]
+        };
 
+        var chart3 = new ApexCharts(document.querySelector("#chart3"), options3);
+        chart3.render();
                              
     function drawChart28() {
-        var chartObj = document.getElementById("container2").ej2_instances[0]; 
-              chartObj.refresh(); 
+       
     }
 
     $(window).resize(function () {

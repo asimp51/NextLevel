@@ -10,9 +10,9 @@
     var DepartmentData = ViewBag.DepartmentData == null ? null : JsonConvert.DeserializeObject(ViewBag.DepartmentData);
     
         var DepartmentField = ViewBag.DepartmentField == null ? null : JsonConvert.DeserializeObject(ViewBag.DepartmentField);
-var CategoryData = ViewBag.Classification == null ? null : JsonConvert.DeserializeObject(ViewBag.CategoryData);
+    var CategoryData = ViewBag.CategoryData == null ? null : JsonConvert.DeserializeObject(ViewBag.CategoryData);
     var AuditData = ViewBag.AuditData == null ? null : JsonConvert.DeserializeObject(ViewBag.AuditData);
-    var ClassificationData = ViewBag.Classification == null ? null : JsonConvert.DeserializeObject(ViewBag.ClassificationData);
+    var ClassificationData = ViewBag.ClassificationData == null ? null : JsonConvert.DeserializeObject(ViewBag.ClassificationData);
     var ClassificationCategory = ViewBag.ClassificationCategory == null ? null : JsonConvert.DeserializeObject(ViewBag.ClassificationCategory);
 
 
@@ -118,10 +118,17 @@ else
                     <div class="row">
                         <div class="col-lg-8">
                             <div id="panel-6" class="" role="widget">
-                             
-                                <div id="chart">
-                                    
+
+                                <div class="card">
+                                    <div class="card-body row row-bordered g-0">
+                                        <div class="col-md-12">
+                                            <div id="chart">
+                                            </div>
+
+                                        </div>
+                                    </div>
                                 </div>
+                               
                                
 
                             </div>
@@ -174,8 +181,14 @@ else
                         <div class="col-lg-6 sortable-grid ui-sortable">
                             <div id="panel-6" class="" role="widget">
 
-                                <div id="chart1">
-                                    
+                                <div class="card">
+                                    <div class="card-body row row-bordered g-0">
+                                        <div class="col-md-12">
+                                            <div id="chart1">
+                                            </div>
+
+                                        </div>
+                                    </div>
                                 </div>
 
                             </div>
@@ -186,8 +199,14 @@ else
                                 @*<h2 class="ui-sortable-handle">@L("NoOfFindings")</h2>*@
 
 
-                                <div id="chart2">
-                                   
+                                <div class="card">
+                                    <div class="card-body row row-bordered g-0">
+                                        <div class="col-md-12">
+                                            <div id="chart2">
+                                            </div>
+
+                                        </div>
+                                    </div>
                                 </div>
 
                             </div>
@@ -207,7 +226,13 @@ else
           series:@Html.Raw(AuditData),
           chart: {
           type: 'bar',
-          height: 350
+          height: 350,
+                toolbar: {
+                    show: true
+                },
+                zoom: {
+                    enabled: true
+                }
         },
         plotOptions: {
           bar: {
@@ -217,7 +242,7 @@ else
           },
         },
         dataLabels: {
-          enabled: false
+          enabled: true
         },
         stroke: {
           show: true,
@@ -253,17 +278,24 @@ else
           series:@Html.Raw(ClassificationData),
           chart: {
           type: 'bar',
-          height: 350
+          height: 350,
+                toolbar: {
+                    show: true
+                },
+                zoom: {
+                    enabled: true
+                }
         },
         plotOptions: {
           bar: {
             horizontal: false,
             columnWidth: '55%',
             endingShape: 'rounded'
+
           },
         },
         dataLabels: {
-          enabled: false
+          enabled: true
         },
         stroke: {
           show: true,
@@ -300,7 +332,13 @@ else
           series:@Html.Raw(DepartmentData),
           chart: {
           type: 'bar',
-          height: 350
+          height: 350,
+                toolbar: {
+                    show: true
+                },
+                zoom: {
+                    enabled: true
+                }
         },
         plotOptions: {
           bar: {
@@ -310,7 +348,7 @@ else
           },
         },
         dataLabels: {
-          enabled: false
+          enabled: true
         },
         stroke: {
           show: true,

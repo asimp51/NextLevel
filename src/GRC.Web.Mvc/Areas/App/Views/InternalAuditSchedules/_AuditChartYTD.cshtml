@@ -2,69 +2,74 @@
 
 @{
 
-    //var AuditData = ViewBag.AuditData == null ? null : JsonConvert.DeserializeObject(ViewBag.AuditData);
-
+var CategoryData = ViewBag.CategoryData == null ? null : JsonConvert.DeserializeObject(ViewBag.CategoryData);
+    var AuditData = ViewBag.AuditData == null ? null : JsonConvert.DeserializeObject(ViewBag.AuditData);
 }
 
 <div id="barChart">
-    <div id="dashboard_div3">
-        <div class="row">
-            <div class="col-md-6">
-                <div id="slider_div3" style="padding-left: 15px"></div>
-            </div>
-            <div class="col-md-6">
-                <div id="categoryPicker_div3"></div>
-            </div>
-        </div>
-        <div class="row">
-            <div class="col-md-12">
-@*                <div id="chart_div3" style="padding-left: 15px"></div>
-*@        
- <ejs-chart id="chart-container"  title="Audit By Type">
-            <e-chart-tooltipsettings enable="true" shared="true" header="<b>${point.tooltip}</b>">
-            </e-chart-tooltipsettings>
-            <e-chart-legendsettings visible="true" enableHighlight="true">
-            </e-chart-legendsettings>
-            <e-chart-primaryxaxis valueType="@Syncfusion.EJ2.Charts.ValueType.Category" interval="1">
-                <e-majorgridlines width="0"></e-majorgridlines>
-                <e-majorticklines width="0"></e-majorticklines>
-            </e-chart-primaryxaxis>
-            <e-chart-primaryyaxis title="Audit Count"  interval="1">
-                <e-majorticklines width="0"></e-majorticklines>
-                <e-linestyle width="0"></e-linestyle>
-            </e-chart-primaryyaxis>
-            <e-chart-zoomsettings enableMouseWheelZooming="true" enableScrollbar="true" enablePinchZooming="true" enableSelectionZooming="true" mode="X"></e-chart-zoomsettings>
-				<e-chart-crosshairsettings enable=true lineType="Both"></e-chart-crosshairsettings>
-            <e-chart-chartarea>
-                <e-chartarea-border width="0"></e-chartarea-border>
-            </e-chart-chartarea>
-            <e-series-collection>
-               @foreach(var itm in ViewBag.AuditField)
-                {
-                    if(itm!=ViewBag.AuditField[0])
-                    {
-                     <e-series dataSource="ViewBag.AuditData" xName="@ViewBag.AuditField[0]" yName="@itm" tooltipMappingName="By Audit Type" name="@itm" columnSpacing="0.1" type="@Syncfusion.EJ2.Charts.ChartSeriesType.Line">
-                </e-series>
-                    }
-                                                            
-                }
-               
-            </e-series-collection>
-        </ejs-chart>
+ <div class="card">
+                                    <div class="card-body row row-bordered g-0">
+                                        <div class="col-md-12">
+                                            <div id="chart">
+                                            </div>
 
-</div>
-
-        </div>
-    </div>
-</div>
-<ejs-scripts></ejs-scripts>
+                                        </div>
+                                    </div>
+                                </div></div>
 
 <script>
+       var options = {
+          series:@Html.Raw(AuditData),
+          chart: {
+          type: 'bar',
+          height: 350,
+                toolbar: {
+                    show: true
+                },
+                zoom: {
+                    enabled: true
+                }
+        },
+        plotOptions: {
+          bar: {
+            horizontal: false,
+            columnWidth: '55%',
+            endingShape: 'rounded'
+          },
+        },
+        dataLabels: {
+          enabled: true
+        },
+        stroke: {
+          show: true,
+          width: 2,
+          colors: ['transparent']
+        },
+        xaxis: {
+          categories:@Html.Raw(CategoryData) ,
+        },
+        yaxis: {
+          title: {
+            text: 'Count'
+          }
+        },
+        fill: {
+          opacity: 1
+        },
 
+        tooltip: {
+          y: {
+            //formatter: function (val) {
+            //  return "$ " + val + " thousands"
+            //}
+          }
+        }
+        };
+
+        var chart = new ApexCharts(document.querySelector("#chart"), options);
+        chart.render();
      function drawChart1() {
-         debugger;
-              var chartObj = document.getElementById("chart-container").ej2_instances[0]; 
-              chartObj.refresh(); 
+          
 
      }
 

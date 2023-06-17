@@ -54,6 +54,7 @@ using OpenAI;
 using Abp.Organizations;
 using static SkiaSharp.HarfBuzz.SKShaper;
 using DocumentFormat.OpenXml.Drawing.Diagrams;
+using Spire.Presentation;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -962,8 +963,10 @@ namespace GRC.Web.Areas.App.Controllers
             if (ByDocCategoryCount.Count() != 0)
             {
 
-				ViewBag.ByDocCategoryCount = ByDocCategoryCount;
-				ViewBag.ByDocCategoryCountField = Convert1(ByDocCategoryCount);
+                ViewBag.ByDocCategoryCountField = JsonConvert.SerializeObject(ByDocCategoryCount.Select(c => c.DocumentCategoryName).ToArray());
+                ViewBag.ByDocCategoryCount = JsonConvert.SerializeObject(ByDocCategoryCount.Select(c => c.Series).ToArray());
+
+              
 			}
             return PartialView("_ByDocCategoryCount");
         }
@@ -977,8 +980,9 @@ namespace GRC.Web.Areas.App.Controllers
             if (ByDocTypeCount.Count() != 0)
             {
 
-				ViewBag.ByDocTypeCount = ByDocTypeCount;
-				ViewBag.ByDocTypeCountField = Convert1(ByDocTypeCount);
+
+				ViewBag.ByDocTypeCountField = JsonConvert.SerializeObject(ByDocTypeCount.Select(c => c.DocumentTypeName).ToArray()); 
+				ViewBag.ByDocTypeCount = JsonConvert.SerializeObject(ByDocTypeCount.Select(c => c.Series).ToArray()); 
 			}
             return PartialView("_ByDocTypeCount");
         }
@@ -1026,6 +1030,26 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("_DMTypeByDepartmentChart");
         }
 
+        public static object[] ApexDataYTD(dynamic chartdata, string Key)
+        {
+
+            object[] array = new object[chartdata.Count];
+            int k = 0;
+            foreach (var item in chartdata)
+            {
+                foreach (var itm in item)
+                {
+                    if (itm.Key == Key)
+                    {
+                        array[k] = itm.Value;
+                        k++;
+                    }
+
+                }
+            }
+
+            return array;
+        }
 
 
         public static object[] ChartData(dynamic chartdata)

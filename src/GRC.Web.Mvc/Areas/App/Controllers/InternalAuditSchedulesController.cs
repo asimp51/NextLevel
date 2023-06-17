@@ -23,6 +23,7 @@ using GRC.Authorization.Roles;
 using Newtonsoft.Json;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using GRC.Web.Areas.App.Models.InternalAuditPlans;
+using static GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditStats.AuditStatsViewComponent;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -261,13 +262,35 @@ namespace GRC.Web.Areas.App.Controllers
 		{
 			ViewBag.DepartmentData = null;
 
-			var DepartmentData = await _internalAuditSchedulesAppService.AuditByDepartmentChart();
-			if (DepartmentData.Count != 0)
-			{
+            IEnumerable<dynamic> DepartmentData = await _internalAuditSchedulesAppService.AuditByDepartmentChart();
+            if (DepartmentData.Count() != 0)
+            {
+                var series = new List<Serie>();
 
-				ViewBag.DepartmentData = JsonConvert.SerializeObject(ChartData(DepartmentData));
-			}
-			return PartialView("_AuditByDepartmentChart", ViewBag.DepartmentData);
+                foreach (var itm in DepartmentData)
+                {
+                    foreach (var ser in itm)
+                    {
+                        if (ser.Key != "Department")
+                        {
+                            var serie = new Serie();
+                            serie.Name = ser.Key;
+                            serie.Data = ApexDataYTD(DepartmentData, ser.Key);
+                            // var  dat= AuditData.Where(c=> c.Key== ser.Key).Select(c=>c.Value).ToArray();
+
+                            series.Add(serie);
+
+                        }
+                    }
+                    break;
+                }
+                ViewBag.DepartmentData = JsonConvert.SerializeObject(series);
+                ViewBag.DepartmentField = JsonConvert.SerializeObject(DepartmentData.Select(c => c.Department).ToArray());
+
+
+            }
+
+            return PartialView("_AuditByDepartmentChart", ViewBag.DepartmentData);
 		}
 
 		[HttpPost]
@@ -302,13 +325,34 @@ namespace GRC.Web.Areas.App.Controllers
 		{
 			IEnumerable<dynamic> AuditData = await _internalAuditSchedulesAppService.AuditChartYTD();
 
-			if (AuditData.Count() != 0)
-			{
+            if (AuditData.Count() != 0)
+            {
+                var series = new List<Serie>();
 
-				ViewBag.AuditData = AuditData;
-                ViewBag.AuditField = ConvertYTD(AuditData);
+                foreach (var itm in AuditData)
+                {
+                    foreach (var ser in itm)
+                    {
+                        if (ser.Key != "a" && ser.Key != "Period")
+                        {
+                            var serie = new Serie();
+                            serie.Name = ser.Key;
+                            serie.Data = ApexDataYTD(AuditData, ser.Key);
+                            // var  dat= AuditData.Where(c=> c.Key== ser.Key).Select(c=>c.Value).ToArray();
+
+                            series.Add(serie);
+
+                        }
+                    }
+                    break;
+                }
+                ViewBag.AuditData = JsonConvert.SerializeObject(series);
+                ViewBag.CategoryData = JsonConvert.SerializeObject(AuditData.Select(c => c.Period).ToArray());
+                //  ViewBag.AuditField = ConvertYTD(AuditData);
+
 
             }
+
             return PartialView("_AuditChartYTD");
 		}
 
@@ -317,16 +361,40 @@ namespace GRC.Web.Areas.App.Controllers
 		{
 			IEnumerable<dynamic> ClassificationData = await _internalAuditSchedulesAppService.ByAuditFindingClassificationChart();
 
-			if (ClassificationData.Count() != 0)
-			{
+            if (ClassificationData.Count() != 0)
+            {
+                
+                ViewBag.Classification = JsonConvert.SerializeObject(ClassificationData);
 
-				ViewBag.ClassificationData = JsonConvert.SerializeObject(ChartData(ClassificationData));
-			}
-			return PartialView("_ByAuditFindingClassification");
+            }
+
+            return PartialView("_ByAuditFindingClassification");
 		}
-		
 
-		public static object[] ChartDataYTD(dynamic chartdata)
+        public static object[] ApexDataYTD(dynamic chartdata, string Key)
+        {
+
+            object[] array = new object[chartdata.Count];
+            int k = 0;
+            foreach (var item in chartdata)
+            {
+                foreach (var itm in item)
+                {
+                    if (itm.Key == Key)
+                    {
+                        array[k] = itm.Value;
+                        k++;
+                    }
+
+                }
+            }
+
+            return array;
+        }
+
+
+
+        public static object[] ChartDataYTD(dynamic chartdata)
 		{
 
 			object[] array = new object[chartdata.Count + 1];
