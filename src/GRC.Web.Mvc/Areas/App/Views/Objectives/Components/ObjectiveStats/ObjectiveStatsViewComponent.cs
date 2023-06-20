@@ -43,9 +43,9 @@ namespace GRC.Web.Areas.App.Views.Objectives.Components.ObjectiveStats
 
             if (ByObjectiveDepartmentCount.Count() != 0)
             {
-
-                ViewBag.ByObjectiveDepartmentCount = ByObjectiveDepartmentCount;
-				ViewBag.ByObjectiveDepartmentCountField = Convert(ByObjectiveDepartmentCount);
+                ViewBag.ByObjectiveDepartmentCountField = JsonConvert.SerializeObject(ByObjectiveDepartmentCount.Select(c => c.DisplayName).ToArray());
+                ViewBag.ByObjectiveDepartmentCount = JsonConvert.SerializeObject(ByObjectiveDepartmentCount.Select(c => c.Series).ToArray());
+               
 
 			}
 
@@ -53,9 +53,10 @@ namespace GRC.Web.Areas.App.Views.Objectives.Components.ObjectiveStats
 
             if (ByObjectiveLevelCount.Count() != 0)
             {
+                ViewBag.ByObjectiveLevelCountField = JsonConvert.SerializeObject(ByObjectiveLevelCount.Select(c => c.LevelName).ToArray());
+                ViewBag.ByObjectiveLevelCount = JsonConvert.SerializeObject(ByObjectiveLevelCount.Select(c => c.Series).ToArray());
 
-                ViewBag.ByObjectiveLevelCount = ByObjectiveLevelCount;
-				ViewBag.ByObjectiveLevelCountField = Convert(ByObjectiveLevelCount);
+               
 
 			}
 
@@ -63,6 +64,26 @@ namespace GRC.Web.Areas.App.Views.Objectives.Components.ObjectiveStats
 
 
 			return await Task.FromResult((IViewComponentResult)View());
+        }
+        public static object[] ApexDataYTD(dynamic chartdata, string Key)
+        {
+
+            object[] array = new object[chartdata.Count];
+            int k = 0;
+            foreach (var item in chartdata)
+            {
+                foreach (var itm in item)
+                {
+                    if (itm.Key == Key)
+                    {
+                        array[k] = itm.Value;
+                        k++;
+                    }
+
+                }
+            }
+
+            return array;
         }
 
         public static object[] ChartDataYTD(dynamic chartdata)

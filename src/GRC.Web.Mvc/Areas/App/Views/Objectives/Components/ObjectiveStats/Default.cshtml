@@ -1,9 +1,12 @@
 ﻿@using Newtonsoft.Json;
 @{
 
-    //var ByObjectiveDepartmentCount = ViewBag.ByObjectiveDepartmentCount == null ? null : JsonConvert.DeserializeObject(ViewBag.ByObjectiveDepartmentCount);
-    //var ByObjectiveLevelCount = ViewBag.ByObjectiveLevelCount == null ? null : JsonConvert.DeserializeObject(ViewBag.ByObjectiveLevelCount);
-   
+    var ByObjectiveDepartmentCount = ViewBag.ByObjectiveDepartmentCount == null ? null : JsonConvert.DeserializeObject(ViewBag.ByObjectiveDepartmentCount);
+       var ByObjectiveDepartmentCountField = ViewBag.ByObjectiveDepartmentCountField == null ? null : JsonConvert.DeserializeObject(ViewBag.ByObjectiveDepartmentCountField);
+
+    var ByObjectiveLevelCountField = ViewBag.ByObjectiveLevelCountField == null ? null : JsonConvert.DeserializeObject(ViewBag.ByObjectiveLevelCountField);
+       var ByObjectiveLevelCount = ViewBag.ByObjectiveLevelCount == null ? null : JsonConvert.DeserializeObject(ViewBag.ByObjectiveLevelCount);
+
 }
 
 
@@ -30,97 +33,88 @@
 
         <div class="row">
             <div class="col-lg-6 sortable-grid ui-sortable">
-                <div id="panel-6" class="" role="widget">
+                 <div class="card">
+                                    <div class="card-body row row-bordered g-0">
+                                        <div class="col-md-12">
+                                            <div id="chart22">
+                                            </div>
 
-                    <div class="panel-container show" role="content">
-
-                        <div class="panel-content">
-                            <div id="dashboard_div7">
-                                                                           <ejs-accumulationchart id="container3" title="Objectives By Level"  enableAnimation="false" enableBorderOnMouseMove="false">
-           <e-accumulationchart-legendsettings visible="false">
-            </e-accumulationchart-legendsettings>
-            <e-accumulation-series-collection>
-          
-                <e-accumulation-series dataSource="ViewBag.ByObjectiveLevelCount" xName="@ViewBag.ByObjectiveLevelCountField[0]" yName="@ViewBag.ByObjectiveLevelCountField[1]" name="Objective Level">
-                    <e-accumulationseries-datalabel name="@ViewBag.ByObjectiveLevelCountField[2]" visible="true" position="@Syncfusion.EJ2.Charts.AccumulationLabelPosition.Outside">
-                        <e-font fontWeight="600"></e-font>
-                        <e-connectorstyle length="20px" type="@Syncfusion.EJ2.Charts.ConnectorType.Curve"></e-connectorstyle>
-                    </e-accumulationseries-datalabel>
-                </e-accumulation-series>
-           
-               
-            </e-accumulation-series-collection>
-        </ejs-accumulationchart>
-
-                            </div>
-
-                        </div>
-                    </div>
-                </div>
+                                        </div>
+                                    </div>
+                                </div>
             </div>
             <div class="col-lg-6 sortable-grid ui-sortable">
-                <div id="panel-5" class="" role="widget">
+ <div class="card">
+                                    <div class="card-body row row-bordered g-0">
+                                        <div class="col-md-12">
+                                            <div id="chart23">
+                                            </div>
 
-                    <div class="panel-container show" role="content">
-
-                        <div class="panel-content">
-                                <div id="dashboard_div8">
-                                                                             <ejs-chart id="lineContainer21"  title="Objective By Department">
-            <e-chart-tooltipsettings enable="true" shared="true" header="<b>${point.tooltip}</b>">
-            </e-chart-tooltipsettings>
-            <e-chart-legendsettings visible="true" enableHighlight="true">
-            </e-chart-legendsettings>
-            <e-chart-primaryxaxis valueType="@Syncfusion.EJ2.Charts.ValueType.Category" interval="1">
-                <e-majorgridlines width="0"></e-majorgridlines>
-                <e-majorticklines width="0"></e-majorticklines>
-            </e-chart-primaryxaxis>
-            <e-chart-primaryyaxis title="Count"  interval="1">
-                <e-majorticklines width="0"></e-majorticklines>
-                <e-linestyle width="0"></e-linestyle>
-            </e-chart-primaryyaxis>
-            <e-chart-zoomsettings enableMouseWheelZooming="true" enableScrollbar="true" enablePinchZooming="true" enableSelectionZooming="true" mode="X"></e-chart-zoomsettings>
-				<e-chart-crosshairsettings enable=true lineType="Both"></e-chart-crosshairsettings>
-            <e-chart-chartarea>
-                <e-chartarea-border width="0"></e-chartarea-border>
-            </e-chart-chartarea>
-            <e-series-collection>
-                @foreach(var itm in ViewBag.ByObjectiveDepartmentCountField)
-                {
-                  if(itm!=ViewBag.ByObjectiveDepartmentCountField[0])
-                  {
-                     <e-series dataSource="ViewBag.ByObjectiveDepartmentCount" xName="@ViewBag.ByObjectiveDepartmentCountField[0]" yName="@itm" tooltipMappingName="Department" name="@itm" columnSpacing="0.1" type="@Syncfusion.EJ2.Charts.ChartSeriesType.Bar">
-                
-                     </e-series>
-                  }
-                                                            
-                }
-               @* <e-series dataSource="ViewBag.AuditData" xName="Period" yName="Operational Audit" tooltipMappingName="By Audit Type" name="Operational Audit" columnSpacing="0.1" type="@Syncfusion.EJ2.Charts.ChartSeriesType.Line">
-                </e-series>
-                <e-series dataSource="ViewBag.AuditData" xName="Period" yName="Internal Audit" tooltipMappingName="By Audit Type" name="Internal Audit" columnSpacing="0.1" type="@Syncfusion.EJ2.Charts.ChartSeriesType.Line">
-                </e-series>*@
-               
-            </e-series-collection>
-        </ejs-chart>
-
-                                </div>
-
-                        </div>
-                    </div>
-                </div>
-            </div>
+                                        </div>
+                                    </div>
+                                </div>            </div>
         </div>
 
     </div>
   
 
 </div>
-    	<ejs-scripts></ejs-scripts>
 
 <script type="text/javascript">
   
-  
+   var options22 = {
+          series: @Html.Raw(ByObjectiveDepartmentCount),
+          chart: {
+          width: 480,
+          type: 'pie',
+        },
+         title: {
+          text: "Department Count"
+        },
+        labels: @Html.Raw(ByObjectiveDepartmentCountField),
+        responsive: [{
+          breakpoint: 480,
+          options: {
+            chart: {
+              width: 200
+            },
+            legend: {
+              position: 'bottom'
+            }
+          }
+        }]
+        };
+
+        var chart22 = new ApexCharts(document.querySelector("#chart22"), options22);
+        chart22.render();
 
 
+
+         var options23 = {
+          series: @Html.Raw(ByObjectiveLevelCount),
+          chart: {
+          width: 540,
+          type: 'donut',
+        },
+         title: {
+          text: "Objective Level Count"
+        },
+        labels: @Html.Raw(ByObjectiveLevelCountField),
+        responsive: [{
+          breakpoint: 480,
+          options: {
+            chart: {
+              width: 200
+            },
+            legend: {
+              position: 'bottom'
+            }
+          }
+        }]
+        };
+
+        var chart23 = new ApexCharts(document.querySelector("#chart23"), options23);
+        chart23.render();
 
         //$(window).resize(function () {
         //    drawChart5();

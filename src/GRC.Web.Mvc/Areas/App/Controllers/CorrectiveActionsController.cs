@@ -24,6 +24,7 @@ using Newtonsoft.Json;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using OpenAI;
 using GRC.MOC.Dtos;
+using static GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditStats.AuditStatsViewComponent;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -382,8 +383,28 @@ namespace GRC.Web.Areas.App.Controllers
 
             if (ByCARSourceChart.Count() != 0)
             {
+                var series = new List<Serie>();
 
-                ViewBag.ByCARSourceChart = JsonConvert.SerializeObject(ChartData(ByCARSourceChart));
+                foreach (var itm in ByCARSourceChart)
+                {
+                    foreach (var ser in itm)
+                    {
+                        if (ser.Key != "NCTypeName")
+                        {
+                            var serie = new Serie();
+                            serie.Name = ser.Key;
+                            serie.Data = ApexDataYTD(ByCARSourceChart, ser.Key);
+                            // var  dat= AuditData.Where(c=> c.Key== ser.Key).Select(c=>c.Value).ToArray();
+
+                            series.Add(serie);
+
+                        }
+                    }
+                    break;
+                }
+                ViewBag.ByCARSourceChart = JsonConvert.SerializeObject(series);
+                ViewBag.ByCARSourceChartField = JsonConvert.SerializeObject(ByCARSourceChart.Select(c => c.NCTypeName).ToArray());
+
             }
             return PartialView("_ByCARSourceChart");
         }
@@ -395,9 +416,9 @@ namespace GRC.Web.Areas.App.Controllers
 
             if (ByCARCountBySource.Count() != 0)
             {
-
-				ViewBag.SourceData = ByCARCountBySource;
-				ViewBag.SourceDataField = Convert(ByCARCountBySource);
+                ViewBag.SourceDataField = JsonConvert.SerializeObject(ByCARCountBySource.Select(c => c.bySource).ToArray());
+                ViewBag.SourceData = JsonConvert.SerializeObject(ByCARCountBySource.Select(c => c.Series).ToArray());
+                
 			}
             return PartialView("_ByCARCountBySource");
         }
@@ -409,8 +430,9 @@ namespace GRC.Web.Areas.App.Controllers
 
             if (CARCountByStatus.Count() != 0)
             {
+                ViewBag.CARCountByStatus = JsonConvert.SerializeObject(CARCountByStatus.Select(c => c.byStatus).ToArray());
+                ViewBag.CARCountByStatusData = JsonConvert.SerializeObject(CARCountByStatus.Select(c => c.Series).ToArray());
 
-                ViewBag.CARCountByStatus = JsonConvert.SerializeObject(ChartData(CARCountByStatus));
             }
             return PartialView("_ByCARCountByStatus");
         }
@@ -422,11 +444,31 @@ namespace GRC.Web.Areas.App.Controllers
 
             if (CARByDepartmentChart.Count() != 0)
             {
+                var series = new List<Serie>();
 
-				ViewBag.DepartmentData = CARByDepartmentChart;
-				ViewBag.DepartmentDataField = Convert(CARByDepartmentChart);
-			}
-			return PartialView("_CARByDepartmentChart");
+                foreach (var itm in CARByDepartmentChart)
+                {
+                    foreach (var ser in itm)
+                    {
+                        if (ser.Key != "DepartmentName")
+                        {
+                            var serie = new Serie();
+                            serie.Name = ser.Key;
+                            serie.Data = ApexDataYTD(CARByDepartmentChart, ser.Key);
+                            // var  dat= AuditData.Where(c=> c.Key== ser.Key).Select(c=>c.Value).ToArray();
+
+                            series.Add(serie);
+
+                        }
+                    }
+                    break;
+                }
+                ViewBag.DepartmentData = JsonConvert.SerializeObject(series);
+                ViewBag.DepartmentDataField = JsonConvert.SerializeObject(CARByDepartmentChart.Select(c => c.DepartmentName).ToArray());
+
+
+            }
+            return PartialView("_CARByDepartmentChart");
         }
 
 
@@ -465,8 +507,29 @@ namespace GRC.Web.Areas.App.Controllers
 
             if (CARStatusByDepartmentChart.Count() != 0)
             {
+                var series = new List<Serie>();
 
-                ViewBag.CARStatusByDepartmentChart = JsonConvert.SerializeObject(ChartData(CARStatusByDepartmentChart));
+                foreach (var itm in CARStatusByDepartmentChart)
+                {
+                    foreach (var ser in itm)
+                    {
+                        if (ser.Key != "Department")
+                        {
+                            var serie = new Serie();
+                            serie.Name = ser.Key;
+                            serie.Data = ApexDataYTD(CARStatusByDepartmentChart, ser.Key);
+                            // var  dat= AuditData.Where(c=> c.Key== ser.Key).Select(c=>c.Value).ToArray();
+
+                            series.Add(serie);
+
+                        }
+                    }
+                    break;
+                }
+                ViewBag.CARStatusByDepartmentChart = JsonConvert.SerializeObject(series);
+                ViewBag.CARStatusByDepartmentChartField = JsonConvert.SerializeObject(CARStatusByDepartmentChart.Select(c => c.Department).ToArray());
+
+
             }
             return PartialView("_CARStatusByDepartmentChart");
         }
@@ -478,15 +541,55 @@ namespace GRC.Web.Areas.App.Controllers
             IEnumerable<dynamic> CARCategoryByDepartmentChart = await _correctiveActionsAppService.CARCategoryByDepartmentChart();
             if (CARCategoryByDepartmentChart.Count() != 0)
             {
+                var series = new List<Serie>();
 
-                ViewBag.CARCategoryByDepartmentChart = CARCategoryByDepartmentChart;
-				ViewBag.CARCategoryByDepartmentChartField = Convert(CARCategoryByDepartmentChart);
+                foreach (var itm in CARCategoryByDepartmentChart)
+                {
+                    foreach (var ser in itm)
+                    {
+                        if (ser.Key != "Department")
+                        {
+                            var serie = new Serie();
+                            serie.Name = ser.Key;
+                            serie.Data = ApexDataYTD(CARCategoryByDepartmentChart, ser.Key);
+                            // var  dat= AuditData.Where(c=> c.Key== ser.Key).Select(c=>c.Value).ToArray();
+
+                            series.Add(serie);
+
+                        }
+                    }
+                    break;
+                }
+                ViewBag.CARCategoryByDepartmentChart = JsonConvert.SerializeObject(series);
+                ViewBag.CARCategoryByDepartmentChartField = JsonConvert.SerializeObject(CARCategoryByDepartmentChart.Select(c => c.Department).ToArray());
+
+                
 
 			}
 			return PartialView("_CARCategoryByDepartmentChart");
         }
 
 
+        public static object[] ApexDataYTD(dynamic chartdata, string Key)
+        {
+
+            object[] array = new object[chartdata.Count];
+            int k = 0;
+            foreach (var item in chartdata)
+            {
+                foreach (var itm in item)
+                {
+                    if (itm.Key == Key)
+                    {
+                        array[k] = itm.Value;
+                        k++;
+                    }
+
+                }
+            }
+
+            return array;
+        }
 
 
 

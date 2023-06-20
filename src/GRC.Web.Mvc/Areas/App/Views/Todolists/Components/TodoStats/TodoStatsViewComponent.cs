@@ -29,6 +29,7 @@ using GRC.MRM.Dtos;
 using Newtonsoft.Json;
 using GRC.CAR;
 using GRC.MRM;
+using static GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditStats.AuditStatsViewComponent;
 
 namespace GRC.Web.Areas.App.Views.Todolists.Components.TodoStats
 {
@@ -65,12 +66,12 @@ namespace GRC.Web.Areas.App.Views.Todolists.Components.TodoStats
 
             if (Status.Count() != 0)
             {
-                ViewBag.Open = Status.Where(c => c.Status != 4).Sum(c => c.StatusCount);
-                ViewBag.Closed = Status.Where(c => c.Status == 4).Sum(c => c.StatusCount);
-                ViewBag.OnHold = Status.Where(c => c.Status == 3).Sum(c => c.StatusCount);
-                ViewBag.InProgress = Status.Where(c => c.Status == 2).Sum(c => c.StatusCount);
-                ViewBag.Overdue = Status.Where(c => c.Status == 5).Sum(c => c.StatusCount);
-                ViewBag.New = Status.Where(c => c.Status == 1).Sum(c => c.StatusCount);
+                ViewBag.Open = Status.Where(c => c.Status != 4).Sum(c => c.Series);
+                ViewBag.Closed = Status.Where(c => c.Status == 4).Sum(c => c.Series);
+                ViewBag.OnHold = Status.Where(c => c.Status == 3).Sum(c => c.Series);
+                ViewBag.InProgress = Status.Where(c => c.Status == 2).Sum(c => c.Series);
+                ViewBag.Overdue = Status.Where(c => c.Status == 5).Sum(c => c.Series);
+                ViewBag.New = Status.Where(c => c.Status == 1).Sum(c => c.Series);
 
             }
 
@@ -79,12 +80,58 @@ namespace GRC.Web.Areas.App.Views.Todolists.Components.TodoStats
 
             if (TodoUserStatus.Count() != 0)
             {
+                var series = new List<Serie>();
 
-                ViewBag.TodoUserStatus = JsonConvert.SerializeObject(ChartData(TodoUserStatus));
+                foreach (var itm in TodoUserStatus)
+                {
+                    foreach (var ser in itm)
+                    {
+                        if (ser.Key != "FullName")
+                        {
+                            var serie = new Serie();
+                            serie.Name = ser.Key;
+                            serie.Data = ApexDataYTD(TodoUserStatus, ser.Key);
+                            // var  dat= AuditData.Where(c=> c.Key== ser.Key).Select(c=>c.Value).ToArray();
+
+                            series.Add(serie);
+
+                        }
+                    }
+                    break;
+                }
+                ViewBag.TodoUserStatus = JsonConvert.SerializeObject(series);
+                ViewBag.TodoUserStatusField = JsonConvert.SerializeObject(TodoUserStatus.Select(c => c.FullName).ToArray());
+
+
             }
+
+
+            
             
             return await Task.FromResult((IViewComponentResult)View());
         }
+
+        public static object[] ApexDataYTD(dynamic chartdata, string Key)
+        {
+
+            object[] array = new object[chartdata.Count];
+            int k = 0;
+            foreach (var item in chartdata)
+            {
+                foreach (var itm in item)
+                {
+                    if (itm.Key == Key)
+                    {
+                        array[k] = itm.Value;
+                        k++;
+                    }
+
+                }
+            }
+
+            return array;
+        }
+
 
         public static object[] ChartDataYTD(dynamic chartdata)
         {

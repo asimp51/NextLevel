@@ -41,9 +41,8 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskAnalytics
                 if (ByRiskDepartmentCount.Count() != 0)
                 {
 
-                    //   ViewBag.BaseRiskChartForReport = JsonConvert.SerializeObject(ChartData(BaseRiskChartForReport));
-                    var data = JsonConvert.SerializeObject(ChartData(ByRiskDepartmentCount));
-                    ViewBag.ByRiskDepartmentCount = data;
+                    ViewBag.ByRiskDepartmentCountField = JsonConvert.SerializeObject(ByRiskDepartmentCount.Select(c => c.DisplayName).ToArray());
+                    ViewBag.ByRiskDepartmentCount = JsonConvert.SerializeObject(ByRiskDepartmentCount.Select(c => c.Series).ToArray());
                 }
             }
 

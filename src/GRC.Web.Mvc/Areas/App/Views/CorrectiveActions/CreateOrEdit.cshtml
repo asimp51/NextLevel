@@ -641,7 +641,7 @@
                                                     </div>
                                                 </div>
 
-                                                <div class="row">
+                                                <div class="row mt-3">
                                                     <div class="col-md-4">
                                                         <div class="w-100 rounded-top border-top-right-radius-0">
                                                             <h5 class="mt-4">@L("CARInvestigiation")</h5>
@@ -662,7 +662,7 @@
                                                     </div>
                                                 </div>
 
-                                                <div class="row">
+                                                <div class="row mt-2">
                                                     <div class="col-md-4">
                                                         <div class="w-100 rounded-top border-top-right-radius-0">
                                                             <h5 class="mt-4">@L("CARProposed")</h5>
@@ -682,7 +682,7 @@
                                                     </div>
                                                 </div>
 
-                                                <div class="row">
+                                                <div class="row mt-3">
                                                     <div class="col-md-4">
                                                         <div class="w-100 rounded-top border-top-right-radius-0">
                                                             <h5 class="mt-4">@L("CARCorrective")</h5>
@@ -703,7 +703,7 @@
                                                     </div>
                                                 </div>
 
-                                                <div class="row mt-2">
+                                                <div class="row mt-3">
                                                     <div class="col-md-4">
                                                         <div class="w-100 rounded-top border-top-right-radius-0">
                                                             <h5 class="mt-4">@L("CARVerification")</h5>
@@ -723,174 +723,6 @@
                                                     </div>
                                                 </div>
 
-                                                @*<div class="card-group">
-                                                                <div class="card">
-                                                                    <div class="w-100 rounded-top border-top-right-radius-0" style="text-align:center">
-                                                                        <h5 class="mt-4">@L("Containment")</h5>
-                                                                    </div>
-                                                                    <div class="card-body">
-                                                                        <h5 class="card-title"></h5>
-                                                                        <div class="form-row">
-                                                                            <div class="col-md-12">
-                                                                                <label class="form-label"> @L("AssignedTo") </label>
-                                                                                <div class="form-group">
-                                                                                    @Html.DropDownList("correctionAssignedTo", new SelectList(Model.CorrectiveActionUserWithoutDepartmentList, "Id", "DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.CorrectionAssignedTo.ToString() : "")), @L("SelectAUser"), new { @class = "form-control select2-employee" })
-                                                                                </div>
-
-
-                                                                                <label class="form-label"> @L("CorrectionDueDate") </label>
-                                                                                <div class="form-group position-relative">
-                                                                                    <input class="form-control m-input date-picker" id="CorrectiveAction_CorrectionDueDate" type="text" name="correctionDueDate" value="@Model.CorrectiveAction.CorrectionDueDate" />
-                                                                                </div>
-                                                                                <label class="form-label"> @L("CorrectionStatus") </label>
-                                <div class="form-group">
-                                    @Html.DropDownList("correctionStatus", new SelectList(Model.Status, "Value", "Text", (Model.IsEditMode ? Model.CorrectiveAction.CorrectionStatus.ToString() : "")), @L("SelectAStatus"), new { @class = "form-control select2-multiple" })
-
-                                </div>
-                                                                            </div>
-                                                                        </div>
-
-                                                                    </div>
-                                                                </div>
-                                                                <div class="card">
-
-                                                                    <div class="w-100  rounded-top border-top-right-radius-0" style="text-align:center">
-                                                                        <h5 class="mt-4">@L("CARReviewAndVerification")</h5>
-
-                                                                    </div>
-                                                                    <div class="card-body">
-                                                                        <h5 class="card-title"> </h5>
-                                                                        <div class="form-row">
-                                                                            <div class="col-md-12">
-                                                                                <label class="form-label"> @L("AssignedTo") </label>
-                                                                                <div class="form-group">
-                                                                                    @Html.DropDownList("correctionVerificationUserID", new SelectList(Model.CorrectiveActionUserWithoutDepartmentList, "Id", "DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.CorrectionVerificationUserID.ToString() : "")), @L("SelectAUser"), new { @class = "form-control select2-employee" })
-                                                                                </div>
-
-
-                                                                                <label class="form-label"> @L("CorrectionVerificationDueDate") </label>
-                                                                                <div class="form-group position-relative">
-                                                                                    <input class="form-control m-input date-picker" id="CorrectiveAction_CorrectionVerificationDueDate" type="text" name="correctionVerificationDueDate" value="@Model.CorrectiveAction.CorrectionVerificationDueDate" />
-                                                                                </div>
-                                                                                <label class="form-label"> @L("CorrectionVerificationStatus") </label>
-                                <div class="form-group">
-                                    @Html.DropDownList("correctionVerificationStatus", new SelectList(Model.Status, "Value", "Text", (Model.IsEditMode ? Model.CorrectiveAction.CorrectionVerificationStatus.ToString() : "")), @L("SelectAStatus"), new { @class = "form-control select2-multiple" })
-
-                                </div>
-                                                                            </div>
-                                                                        </div>
-
-                                                                    </div>
-                                                                </div>
-                                                                <div class="card">
-                                                                    <div class="w-100 rounded-top border-top-right-radius-0" style="text-align:center">
-                                                                        <h5 class="mt-4">@L("CARInvestigiation")</h5>
-
-                                                                    </div>
-                                                                    <div class="card-body">
-
-                                                                        <h5 class="card-title"></h5>
-                                                                        <div class="form-row">
-                                                                            <div class="col-md-12">
-                                                                                <label class="form-label"> @L("AssignedTo") </label>
-                                                                                <div class="form-group">
-                                                                                    @Html.DropDownList("investigationUserId", new SelectList(Model.CorrectiveActionUserWithoutDepartmentList, "Id", "DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.InvestigationUserId.ToString() : "")), @L("SelectAUser"), new { @class = "form-control select2-employee" })
-
-                                                                                </div>
-
-                                                                                <label class="form-label"> @L("InvestigationDueDate") </label>
-                                                                                <div class="form-group position-relative">
-                                                                                    <input class="form-control m-input date-picker" id="CorrectiveAction_InvestigationDueDate" type="text" name="investigationDueDate" value="@Model.CorrectiveAction.InvestigationDueDate" />
-                                                                                </div>
-                                                                                <label class="form-label"> @L("InvestigationStatus") </label>
-                                <div class="form-group">
-                                    @Html.DropDownList("investigationStatus", new SelectList(Model.Status, "Value", "Text", (Model.IsEditMode ? Model.CorrectiveAction.InvestigationStatus.ToString() : "")), @L("SelectAStatus"), new { @class = "form-control select2-multiple" })
-
-                                </div>
-                                                                            </div>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                                <div class="card">
-                                                                    <div class="w-100  rounded-top border-top-right-radius-0" style="text-align:center">
-                                                                        <h5 class="mt-4">@L("CARProposed")</h5>
-
-                                                                    </div>                                                            <div class="card-body">
-                                                                        <h5 class="card-title"></h5>
-                                                                        <div class="form-row">
-                                                                            <div class="col-md-12">
-                                                                                <label class="form-label"> @L("AssignedTo") </label>
-                                                                                <div class="form-group">
-                                                                                    @Html.DropDownList("reviewAndApproveUserId", new SelectList(Model.CorrectiveActionUserWithoutDepartmentList, "Id", "DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.ReviewAndApproveUserId.ToString() : "")), @L("SelectAUser"), new { @class = "form-control select2-employee" })
-                                                                                </div>
-
-
-                                                                                <label class="form-label"> @L("ReviewAndApproveDate") </label>
-                                                                                <div class="form-group position-relative">
-                                                                                    <input class="form-control m-input date-picker" id="CorrectiveAction_ReviewAndApproveDate" type="text" name="reviewAndApproveDate" value="@Model.CorrectiveAction.ReviewAndApproveDate" />
-                                                                                </div>
-                                                                                <label class="form-label"> @L("ReviewAndApproveStatus") </label>
-                                <div class="form-group">
-                                    @Html.DropDownList("reviewAndApproveStatus", new SelectList(Model.Status, "Value", "Text", (Model.IsEditMode ? Model.CorrectiveAction.ReviewAndApproveStatus.ToString() : "")), @L("SelectAStatus"), new { @class = "form-control select2-multiple" })
-
-                                </div>
-                                                                            </div>
-                                                                        </div>
-
-                                                                    </div>
-                                                                </div>
-                                                                <div class="card">
-                                                                    <div class="w-100  rounded-top border-top-right-radius-0" style="text-align:center">
-                                                                        <h5 class="mt-4">@L("CARCorrective")</h5>
-
-                                                                    </div>                                                              <div class="card-body">
-                                                                        <h5 class="card-title"> </h5>
-                                                                        <div class="col-md-12">
-                                                                            <label class="form-label"> @L("AssignedTo") </label>
-                                                                            <div class="form-group">
-                                                                                @Html.DropDownList("correctiveUserId", new SelectList(Model.CorrectiveActionUserWithoutDepartmentList, "Id", "DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.CorrectiveUserId.ToString() : "")), @L("SelectAUser"), new { @class = "form-control select2-employee" })
-                                                                            </div>
-
-
-                                                                            <label class="form-label"> @L("CorrectiveDate") </label>
-
-                                                                            <div class="form-group position-relative">
-                                                                                <input class="form-control m-input date-picker" id="CorrectiveAction_CorrectiveDate" type="text" name="correctiveDate" value="@Model.CorrectiveAction.CorrectiveDate" />
-                                                                            </div>
-                                                                            <label class="form-label"> @L("CorrectiveStatus") </label>
-                            <div class="form-group">
-                                @Html.DropDownList("correctiveStatus", new SelectList(Model.Status, "Value", "Text", (Model.IsEditMode ? Model.CorrectiveAction.CorrectiveStatus.ToString() : "")), @L("SelectAStatus"), new { @class = "form-control select2-multiple" })
-
-                            </div>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                                <div class="card">
-                                                                    <div class="w-100  rounded-top border-top-right-radius-0" style="text-align:center">
-                                                                        <h5 class="mt-4">@L("CARVerification")</h5>
-
-                                                                    </div>                                                              <div class="card-body">
-                                                                        <h5 class="card-title"></h5>
-                                                                        <div class="col-md-12">
-                                                                            <label class="form-label"> @L("AssignedTo") </label>
-                                                                            <div class="form-group">
-                                                                                @Html.DropDownList("reviewAndVerificationUserId", new SelectList(Model.CorrectiveActionUserWithoutDepartmentList, "Id", "DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.ReviewAndVerificationUserId.ToString() : "")), @L("SelectAUser"), new { @class = "form-control select2-employee" })
-                                                                            </div>
-
-
-                                                                            <label class="form-label"> @L("ReviewAndVerificationDate") </label>
-                                                                            <div class="form-group position-relative">
-                                                                                <input class="form-control m-input date-picker" id="CorrectiveAction_ReviewAndVerificationDate" type="text" name="reviewAndVerificationDate" value="@Model.CorrectiveAction.ReviewAndVerificationDate" />
-                                                                            </div>
-                                                                            <label class="form-label"> @L("ReviewAndVerificationStatus") </label>
-                            <div class="form-group">
-                                @Html.DropDownList("reviewAndVerificationStatus", new SelectList(Model.Status, "Value", "Text", (Model.IsEditMode ? Model.CorrectiveAction.ReviewAndVerificationStatus.ToString() : "")), @L("SelectAStatus"), new { @class = "form-control select2-multiple" })
-
-                            </div>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                            </div>*@
 
 
 
@@ -961,16 +793,6 @@
 
                                 </div>
 
-                               @* <div class="form-row">
-                                    <div class="col-md-3 mb-3">
-                                        <div class="form-group">
-                                            <label class="form-label">@L("ReviewAndApproveBy")</label>
-                                            @Html.DropDownList("correctiveActionById", new SelectList(Model.CorrectiveActionUserList, "Id", "FullName", (Model.IsEditMode ? Model.CorrectiveAction.CorrectiveActionById.ToString() : ""), "Department"), @L("SelectAUser"), new { @class = "form-control select2-employee" })
-
-                                        </div>
-
-                                    </div>
-                                </div>*@
                                 <div class="form-row mb-3 ">
 @*                                    <div class="col-md-6">
                                         @if (Model.IsEditMode && Model.CorrectiveAction.Status >= (int)GRC.Status.ModuleStatusNames.CAR.WaitingForApproval && Model.CorrectiveAction.MRSignature != null)
@@ -1037,6 +859,27 @@
                                                         </div>
                                                     </div>
                                                 </div>
+
+                                                <div class="row mt-2 mb-2">
+                                                    <div class="col-md-12">
+                                                        <label class="form-label"> @L("UploadEvidence") </label>
+
+                                                        <div class="row">
+                                                            <div class="col-md-12">
+                                                                <div class="dropzone needsclick cardrop" id="myDropzone3">
+                                                                    <div class="dz-message needsclick">
+                                                                        <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
+                                                                        <span class="text-uppercase">Drop files here or click to upload.</span>
+                                                                        <br>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+
+
+                                                        </div>
+                                                    </div>
+                                                </div>
+
                                                   <input type="hidden" value="@Model.CorrectiveAction.CorrectionActionTakekById" name="correctionActionTakekById" />
                                                     <input type="hidden" value="@Model.CorrectiveAction.CorrectionActionTakekByLastModifiedTime" name="correctionActionTakekByLastModifiedTime" />
 
@@ -1146,6 +989,21 @@
                                                     </div>
 
                                                 </div>
+
+                                                <div class="row">
+                                                    <div class="col-md-12">
+                                                        <div class="dropzone needsclick cardrop" id="myDropzone2">
+                                                            <div class="dz-message needsclick">
+                                                                <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
+                                                                <span class="text-uppercase">Drop files here or click to upload.</span>
+                                                                <br>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+
+                                                </div>
+
 
                                                   <input type="hidden" value="@Model.CorrectiveAction.ReviewAndVerficationUserId" name="reviewAndVerficationUserId"/>
                                                     <input type="hidden" value="@Model.CorrectiveAction.ReviewAndVerficationLastModifiedDate" name="reviewAndVerficationLastModifiedDate" />

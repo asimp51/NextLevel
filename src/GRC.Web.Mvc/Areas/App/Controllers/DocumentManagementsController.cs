@@ -55,6 +55,7 @@ using Abp.Organizations;
 using static SkiaSharp.HarfBuzz.SKShaper;
 using DocumentFormat.OpenXml.Drawing.Diagrams;
 using Spire.Presentation;
+using static GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditStats.AuditStatsViewComponent;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -1003,14 +1004,34 @@ namespace GRC.Web.Areas.App.Controllers
         [HttpPost]
         public async Task<ActionResult> DMCategoryByDepartmentChart()
         {
-            IEnumerable<dynamic> DMCategoryByDepartmentChart = await _documentManagementsAppService.DMCategoryByDepartmentChart();
+            IEnumerable<dynamic> CategoryData = await _documentManagementsAppService.DMCategoryByDepartmentChart();
 
-            if (DMCategoryByDepartmentChart.Count() != 0)
+            if (CategoryData.Count() != 0)
             {
+                var series = new List<Serie>();
 
-				ViewBag.CategoryData = DMCategoryByDepartmentChart;
-				ViewBag.CategoryDataField = Convert1(DMCategoryByDepartmentChart);
-			}
+                foreach (var itm in CategoryData)
+                {
+                    foreach (var ser in itm)
+                    {
+                        if (ser.Key != "Department")
+                        {
+                            var serie = new Serie();
+                            serie.Name = ser.Key;
+                            serie.Data = ApexDataYTD(CategoryData, ser.Key);
+                            // var  dat= AuditData.Where(c=> c.Key== ser.Key).Select(c=>c.Value).ToArray();
+
+                            series.Add(serie);
+
+                        }
+                    }
+                    break;
+                }
+                ViewBag.CategoryData = JsonConvert.SerializeObject(series);
+                ViewBag.CategoryDataField = JsonConvert.SerializeObject(CategoryData.Select(c => c.Department).ToArray());
+
+
+            }
             return PartialView("_DMCategoryByDepartmentChart");
         }
 
@@ -1018,15 +1039,35 @@ namespace GRC.Web.Areas.App.Controllers
         [HttpPost]
         public async Task<ActionResult> DMTypeByDepartmentChart()
         {
-            IEnumerable<dynamic> DMTypeByDepartmentChart = await _documentManagementsAppService.DMTypeByDepartmentChart();
 
-            if (DMTypeByDepartmentChart.Count() != 0)
-			{
+            IEnumerable<dynamic> TypeData = await _documentManagementsAppService.DMTypeByDepartmentChart();
+
+            if (TypeData.Count() != 0)
+            {
+                var series = new List<Serie>();
+
+                foreach (var itm in TypeData)
+                {
+                    foreach (var ser in itm)
+                    {
+                        if (ser.Key != "Department")
+                        {
+                            var serie = new Serie();
+                            serie.Name = ser.Key;
+                            serie.Data = ApexDataYTD(TypeData, ser.Key);
+                            // var  dat= AuditData.Where(c=> c.Key== ser.Key).Select(c=>c.Value).ToArray();
+
+                            series.Add(serie);
+
+                        }
+                    }
+                    break;
+                }
+                ViewBag.TypeData = JsonConvert.SerializeObject(series);
+                ViewBag.TypeDataField = JsonConvert.SerializeObject(TypeData.Select(c => c.Department).ToArray());
 
 
-				ViewBag.TypeData = DMTypeByDepartmentChart;
-				ViewBag.TypeDataField = Convert1(DMTypeByDepartmentChart);
-			}
+            }
             return PartialView("_DMTypeByDepartmentChart");
         }
 

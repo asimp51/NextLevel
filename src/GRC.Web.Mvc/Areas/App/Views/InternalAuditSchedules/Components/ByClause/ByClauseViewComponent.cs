@@ -28,18 +28,20 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.ByClause
         public async Task<IViewComponentResult> InvokeAsync(int auditPlanId, int Type)
         {
             Chart chart = new Chart();
-            ViewBag.data = null;
+            ViewBag.PCAuditCount = null;
+            ViewBag.PCAuditCountField = null;
 
             if (Type == 1)
             {
-                var data = await _internalAuditSchedulesAppService.GetByClause(auditPlanId);
-                ViewBag.data = JsonConvert.SerializeObject(data);
+                List<dynamic> data  = await _internalAuditSchedulesAppService.GetByClause(auditPlanId);
+                ViewBag.PCAuditCountField = JsonConvert.SerializeObject(data.Select(c => c.Finding).ToArray());
+                ViewBag.PCAuditCount = JsonConvert.SerializeObject(data.Select(c => c.Percentage).ToArray());
             }
             else
             {
-                var data = await _internalAuditSchedulesAppService.GetByOrganizationProcess(auditPlanId);
-                ViewBag.data = JsonConvert.SerializeObject(data);
-
+                List<dynamic> data  = await _internalAuditSchedulesAppService.GetByOrganizationProcess(auditPlanId);
+                ViewBag.PCAuditCountField = JsonConvert.SerializeObject(data.Select(c => c.Finding).ToArray());
+                ViewBag.PCAuditCount = JsonConvert.SerializeObject(data.Select(c => c.Percentage).ToArray());
             }
             ViewBag.Type = Type;
 

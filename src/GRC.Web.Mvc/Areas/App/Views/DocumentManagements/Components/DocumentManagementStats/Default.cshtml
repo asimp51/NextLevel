@@ -1,11 +1,20 @@
 ﻿@using Newtonsoft.Json;
 @{
 
-   // var TypeData = ViewBag.TypeData == null ? null : JsonConvert.DeserializeObject(ViewBag.TypeData);
-  //  var CategoryData = ViewBag.CategoryData == null ? null : JsonConvert.DeserializeObject(ViewBag.CategoryData);
-  //  var ByDocCategoryCount = ViewBag.ByDocCategoryCount == null ? null : JsonConvert.DeserializeObject(ViewBag.ByDocCategoryCount);
-  //  var ByDocTypeCount = ViewBag.ByDocTypeCount == null ? null : JsonConvert.DeserializeObject(ViewBag.ByDocTypeCount);
-  //  var DocImplementationProgress = ViewBag.DocImplementationProgress == null ? "" : JsonConvert.DeserializeObject(ViewBag.DocImplementationProgress);
+    var TypeData = ViewBag.TypeData == null ? null : JsonConvert.DeserializeObject(ViewBag.TypeData);
+        var TypeDataField = ViewBag.TypeDataField == null ? null : JsonConvert.DeserializeObject(ViewBag.TypeDataField);
+
+    var CategoryData = ViewBag.CategoryData == null ? null : JsonConvert.DeserializeObject(ViewBag.CategoryData);
+       var CategoryDataField = ViewBag.CategoryDataField == null ? null : JsonConvert.DeserializeObject(ViewBag.CategoryDataField);
+
+    var ByDocCategoryCountField = ViewBag.ByDocCategoryCountField == null ? null : JsonConvert.DeserializeObject(ViewBag.ByDocCategoryCountField);
+       var ByDocCategoryCount = ViewBag.ByDocCategoryCount == null ? null : JsonConvert.DeserializeObject(ViewBag.ByDocCategoryCount);
+
+    var ByDocTypeCount = ViewBag.ByDocTypeCount == null ? null : JsonConvert.DeserializeObject(ViewBag.ByDocTypeCount);
+        var ByDocTypeCountField = ViewBag.ByDocTypeCountField == null ? null : JsonConvert.DeserializeObject(ViewBag.ByDocTypeCountField);
+
+    var DocImplementationProgress = ViewBag.DocImplementationProgress == null ? "" : JsonConvert.DeserializeObject(ViewBag.DocImplementationProgress);
+        var DocImplementationProgressField = ViewBag.DocImplementationProgressField == null ? "" : JsonConvert.DeserializeObject(ViewBag.DocImplementationProgressField);
 
 }
 
@@ -25,225 +34,60 @@
             <div class="tab-pane fade active show" id="tab_default-1" role="tabpanel">
                 <div class="row">
                     <div class="col-lg-6 sortable-grid ui-sortable">
-                        <div id="panel-6" class="" role="widget">
+ <div class="card">
+                                    <div class="card-body row row-bordered g-0">
+                                        <div class="col-md-12">
+                                            <div id="chart3">
+                                            </div>
 
-                            <div class="panel-container show" role="content">
-
-                                <div class="panel-content">
-                                    <div id="barChart4" style="width:100%; height:400px;">
-                                        <div id="dashboard_div1">
-                                            <ejs-accumulationchart id="container1" title="Document Category Count"  enableAnimation="false" enableBorderOnMouseMove="false">
-           <e-accumulationchart-legendsettings visible="false">
-            </e-accumulationchart-legendsettings>
-            <e-accumulation-series-collection>
-          
-                <e-accumulation-series dataSource="ViewBag.ByDocCategoryCount" xName="@ViewBag.ByDocCategoryCountField[0]" yName="@ViewBag.ByDocCategoryCountField[1]" name="Document Category">
-                    <e-accumulationseries-datalabel name="@ViewBag.ByDocCategoryCountField[2]" visible="true" position="@Syncfusion.EJ2.Charts.AccumulationLabelPosition.Outside">
-                        <e-font fontWeight="600"></e-font>
-                        <e-connectorstyle length="20px" type="@Syncfusion.EJ2.Charts.ConnectorType.Curve"></e-connectorstyle>
-                    </e-accumulationseries-datalabel>
-                </e-accumulation-series>
-           
-               
-            </e-accumulation-series-collection>
-        </ejs-accumulationchart>
                                         </div>
-
                                     </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                                </div>                    </div>
                     <div class="col-lg-6 sortable-grid ui-sortable">
-                        <div id="panel-5" class="" role="widget">
+ <div class="card">
+                                    <div class="card-body row row-bordered g-0">
+                                        <div class="col-md-12">
+                                            <div id="chart4">
+                                            </div>
 
-                            <div class="panel-container show" role="content">
-
-                                <div class="panel-content">
-                                    <div id="barChart5" style="width:100%; height:400px;">
-                                        <div id="dashboard_div">
-                                            <ejs-accumulationchart id="container2" title="Document Type Count"  enableAnimation="false" enableBorderOnMouseMove="false">
-           <e-accumulationchart-legendsettings visible="false">
-            </e-accumulationchart-legendsettings>
-            <e-accumulation-series-collection>
-          
-                <e-accumulation-series dataSource="ViewBag.ByDocTypeCount" xName="@ViewBag.ByDocTypeCountField[0]" yName="@ViewBag.ByDocTypeCountField[1]" name="Document Category">
-                    <e-accumulationseries-datalabel name="@ViewBag.ByDocTypeCountField[2]" visible="true" position="@Syncfusion.EJ2.Charts.AccumulationLabelPosition.Outside">
-                        <e-font fontWeight="600"></e-font>
-                        <e-connectorstyle length="20px" type="@Syncfusion.EJ2.Charts.ConnectorType.Curve"></e-connectorstyle>
-                    </e-accumulationseries-datalabel>
-                </e-accumulation-series>
-           
-               
-            </e-accumulation-series-collection>
-        </ejs-accumulationchart>
                                         </div>
-
                                     </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                                </div>                    </div>
                     <div class="col-lg-6 sortable-grid ui-sortable mt-4">
-                        <div id="panel-5" class="" role="widget">
-
-                            <div class="panel-container show" role="content">
-
-                                <div class="panel-content">
-                                    <div id="barChart15" style="width:100%; height:400px;">
-                                        <div id="dashboard_div2">
-                                                                                    <ejs-chart id="lineContainer2"  title="Implementation Progress">
-            <e-chart-tooltipsettings enable="true" shared="true" header="<b>${point.tooltip}</b>">
-            </e-chart-tooltipsettings>
-            <e-chart-legendsettings visible="true" enableHighlight="true">
-            </e-chart-legendsettings>
-            <e-chart-primaryxaxis valueType="@Syncfusion.EJ2.Charts.ValueType.Category" interval="1">
-                <e-majorgridlines width="0"></e-majorgridlines>
-                <e-majorticklines width="0"></e-majorticklines>
-            </e-chart-primaryxaxis>
-            <e-chart-primaryyaxis title="Progress"  interval="1">
-                <e-majorticklines width="0"></e-majorticklines>
-                <e-linestyle width="0"></e-linestyle>
-            </e-chart-primaryyaxis>
-            <e-chart-zoomsettings enableMouseWheelZooming="true" enableScrollbar="true" enablePinchZooming="true" enableSelectionZooming="true" mode="X"></e-chart-zoomsettings>
-				<e-chart-crosshairsettings enable=true lineType="Both"></e-chart-crosshairsettings>
-            <e-chart-chartarea>
-                <e-chartarea-border width="0"></e-chartarea-border>
-            </e-chart-chartarea>
-            <e-series-collection>
-                @foreach(var itm in ViewBag.DocImplementationProgressField)
-                {
-                  if(itm!=ViewBag.DocImplementationProgressField[0])
-                  {
-                     <e-series dataSource="ViewBag.DocImplementationProgress" xName="@ViewBag.DocImplementationProgressField[0]" yName="@itm" tooltipMappingName="By Department" name="@itm" columnSpacing="0.1" type="@Syncfusion.EJ2.Charts.ChartSeriesType.Bar">
-                
-                     </e-series>
-                  }
-                                                            
-                }
-               @* <e-series dataSource="ViewBag.AuditData" xName="Period" yName="Operational Audit" tooltipMappingName="By Audit Type" name="Operational Audit" columnSpacing="0.1" type="@Syncfusion.EJ2.Charts.ChartSeriesType.Line">
-                </e-series>
-                <e-series dataSource="ViewBag.AuditData" xName="Period" yName="Internal Audit" tooltipMappingName="By Audit Type" name="Internal Audit" columnSpacing="0.1" type="@Syncfusion.EJ2.Charts.ChartSeriesType.Line">
-                </e-series>*@
-               
-            </e-series-collection>
-        </ejs-chart>
+ <div class="card">
+                                    <div class="card-body row row-bordered g-0">
+                                        <div class="col-md-12">
+                                            <div id="chart9">
+                                            </div>
 
                                         </div>
-
                                     </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                                </div>                    </div>
                 </div>
                
             </div>
             <div class="tab-pane fade" id="tab_default-2" role="tabpanel">
                 <div class="row">
                     <div class="col-lg-6 sortable-grid ui-sortable">
-                        <div id="panel-6" class="" role="widget">
-
-                            <div class="panel-container show" role="content">
-
-                                <div class="panel-content">
-                                    <div id="barChart2" style="width:100%; height:300px;">
-                                        <div id="dashboard_div3">
-                                            <ejs-chart id="lineContainer10"  title="Category By Department">
-            <e-chart-tooltipsettings enable="true" shared="true" header="<b>${point.tooltip}</b>">
-            </e-chart-tooltipsettings>
-            <e-chart-legendsettings visible="true" enableHighlight="true">
-            </e-chart-legendsettings>
-            <e-chart-primaryxaxis valueType="@Syncfusion.EJ2.Charts.ValueType.Category" interval="1">
-                <e-majorgridlines width="0"></e-majorgridlines>
-                <e-majorticklines width="0"></e-majorticklines>
-            </e-chart-primaryxaxis>
-            <e-chart-primaryyaxis title="No Of Document By Category"  interval="1">
-                <e-majorticklines width="0"></e-majorticklines>
-                <e-linestyle width="0"></e-linestyle>
-            </e-chart-primaryyaxis>
-            <e-chart-zoomsettings enableMouseWheelZooming="true" enableScrollbar="true" enablePinchZooming="true" enableSelectionZooming="true" mode="X"></e-chart-zoomsettings>
-				<e-chart-crosshairsettings enable=true lineType="Both"></e-chart-crosshairsettings>
-            <e-chart-chartarea>
-                <e-chartarea-border width="0"></e-chartarea-border>
-            </e-chart-chartarea>
-            <e-series-collection>
-                @foreach(var itm in ViewBag.CategoryDataField)
-                {
-                  if(itm!=ViewBag.CategoryDataField[0])
-                  {
-                     <e-series dataSource="ViewBag.CategoryData" xName="@ViewBag.CategoryDataField[0]" yName="@itm" tooltipMappingName="Department" name="@itm" columnSpacing="0.1" type="@Syncfusion.EJ2.Charts.ChartSeriesType.Column">
-                
-                     </e-series>
-                  }
-                                                            
-                }
-               @* <e-series dataSource="ViewBag.AuditData" xName="Period" yName="Operational Audit" tooltipMappingName="By Audit Type" name="Operational Audit" columnSpacing="0.1" type="@Syncfusion.EJ2.Charts.ChartSeriesType.Line">
-                </e-series>
-                <e-series dataSource="ViewBag.AuditData" xName="Period" yName="Internal Audit" tooltipMappingName="By Audit Type" name="Internal Audit" columnSpacing="0.1" type="@Syncfusion.EJ2.Charts.ChartSeriesType.Line">
-                </e-series>*@
-               
-            </e-series-collection>
-        </ejs-chart>
+ <div class="card">
+                                    <div class="card-body row row-bordered g-0">
+                                        <div class="col-md-12">
+                                            <div id="chart7">
+                                            </div>
 
                                         </div>
                                     </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                                </div>                    </div>
                     <div class="col-lg-6 sortable-grid ui-sortable">
-                        <div id="panel-5" class="" role="widget">
-
-                            <div class="panel-container show" role="content">
-                                <div class="loader"><i class="fal fa-spinner-third fa-spin-4x fs-xxl"></i></div>
-                                <div class="panel-content">
-
-                                    <div id="barChart3" style="width:100%; height:300px;">
-                                        <div id="dashboard_div4">
-                                             <ejs-chart id="lineContainer1"  title="Type By Department">
-            <e-chart-tooltipsettings enable="true" shared="true" header="<b>${point.tooltip}</b>">
-            </e-chart-tooltipsettings>
-            <e-chart-legendsettings visible="true" enableHighlight="true">
-            </e-chart-legendsettings>
-            <e-chart-primaryxaxis valueType="@Syncfusion.EJ2.Charts.ValueType.Category" interval="1">
-                <e-majorgridlines width="0"></e-majorgridlines>
-                <e-majorticklines width="0"></e-majorticklines>
-            </e-chart-primaryxaxis>
-            <e-chart-primaryyaxis title="No Of Document by Type"  interval="1">
-                <e-majorticklines width="0"></e-majorticklines>
-                <e-linestyle width="0"></e-linestyle>
-            </e-chart-primaryyaxis>
-            <e-chart-zoomsettings enableMouseWheelZooming="true" enableScrollbar="true" enablePinchZooming="true" enableSelectionZooming="true" mode="X"></e-chart-zoomsettings>
-				<e-chart-crosshairsettings enable=true lineType="Both"></e-chart-crosshairsettings>
-            <e-chart-chartarea>
-                <e-chartarea-border width="0"></e-chartarea-border>
-            </e-chart-chartarea>
-            <e-series-collection>
-                @foreach(var itm in ViewBag.TypeDataField)
-                {
-                  if(itm!=ViewBag.TypeDataField[0])
-                  {
-                     <e-series dataSource="ViewBag.TypeData" xName="@ViewBag.TypeDataField[0]" yName="@itm" tooltipMappingName="Department" name="@itm" columnSpacing="0.1" type="@Syncfusion.EJ2.Charts.ChartSeriesType.Column">
-                
-                     </e-series>
-                  }
-                                                            
-                }
-               @* <e-series dataSource="ViewBag.AuditData" xName="Period" yName="Operational Audit" tooltipMappingName="By Audit Type" name="Operational Audit" columnSpacing="0.1" type="@Syncfusion.EJ2.Charts.ChartSeriesType.Line">
-                </e-series>
-                <e-series dataSource="ViewBag.AuditData" xName="Period" yName="Internal Audit" tooltipMappingName="By Audit Type" name="Internal Audit" columnSpacing="0.1" type="@Syncfusion.EJ2.Charts.ChartSeriesType.Line">
-                </e-series>*@
-               
-            </e-series-collection>
-        </ejs-chart>
+ <div class="card">
+                                    <div class="card-body row row-bordered g-0">
+                                        <div class="col-md-12">
+                                            <div id="chart8">
+                                            </div>
 
                                         </div>
                                     </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                                </div>                    </div>
                 </div>
 
             </div>
@@ -252,13 +96,186 @@
     </div>
 
 </div>
-    	<ejs-scripts></ejs-scripts>
 
 <script type="text/javascript">
 
-  
+  var options3 = {
+          series: @Html.Raw(ByDocTypeCount),
+          chart: {
+          width: 380,
+          type: 'pie',
+        },
+         title: {
+          text: "Document Type Count"
+        },
+        labels: @Html.Raw(ByDocTypeCountField),
+        responsive: [{
+          breakpoint: 480,
+          options: {
+            chart: {
+              width: 200
+            },
+            legend: {
+              position: 'bottom'
+            }
+          }
+        }]
+        };
+
+        var chart3 = new ApexCharts(document.querySelector("#chart3"), options3);
+        chart3.render();
+                             
+
+          var options4 = {
+          series: @Html.Raw(ByDocCategoryCount),
+          chart: {
+          width: 380,
+          type: 'pie',
+        },
+         title: {
+          text: "Document Category Count"
+        },
+        labels: @Html.Raw(ByDocCategoryCountField),
+        responsive: [{
+          breakpoint: 480,
+          options: {
+            chart: {
+              width: 200
+            },
+            legend: {
+              position: 'bottom'
+            }
+          }
+        }]
+        };
+
+        var chart4 = new ApexCharts(document.querySelector("#chart4"), options4);
+        chart4.render();
+
+          var options7 = {
+          series:@Html.Raw(CategoryData),
+          chart: {
+          type: 'bar',
+          height: 350,
+                toolbar: {
+                    show: true
+                },
+                zoom: {
+                    enabled: true
+                }
+        },
+        plotOptions: {
+          bar: {
+            horizontal: false,
+            columnWidth: '55%',
+            endingShape: 'rounded'
+
+          },
+        },
+        dataLabels: {
+          enabled: true
+        },
+        stroke: {
+          show: true,
+          width: 2,
+          colors: ['transparent']
+        },
+        xaxis: {
+          categories:@Html.Raw(CategoryDataField) ,
+        },
+        yaxis: {
+          title: {
+            text: 'Count'
+          }
+        },
+        fill: {
+          opacity: 1
+        },
+
+        tooltip: {
+          y: {
+            //formatter: function (val) {
+            //  return "$ " + val + " thousands"
+            //}
+          }
+        }
+        };
+
+        var chart7 = new ApexCharts(document.querySelector("#chart7"), options7);
+        chart7.render();
 
 
+
+           var options8 = {
+          series:@Html.Raw(TypeData),
+          chart: {
+          type: 'line',
+          height: 350,
+                toolbar: {
+                    show: false
+                },
+                zoom: {
+                    enabled: true
+                }
+        },
+        markers: {
+          size: 1
+        },
+        dataLabels: {
+          enabled: true
+        },
+        stroke: {
+         curve: 'smooth'
+        },
+        xaxis: {
+          categories:@Html.Raw(TypeDataField) ,
+        },
+        yaxis: {
+          title: {
+            text: 'Count'
+          }
+        },
+        fill: {
+          opacity: 1
+        },
+
+        tooltip: {
+          y: {
+            //formatter: function (val) {
+            //  return "$ " + val + " thousands"
+            //}
+          }
+        }
+        };
+
+        var chart8 = new ApexCharts(document.querySelector("#chart8"), options8);
+        chart8.render();
+
+
+
+        var options9 = {
+          series:@Html.Raw(DocImplementationProgress),
+          chart: {
+          type: 'bar',
+          height: 350
+        },
+        plotOptions: {
+          bar: {
+            borderRadius: 4,
+            horizontal: true,
+          }
+        },
+        dataLabels: {
+          enabled: false
+        },
+        xaxis: {
+          categories: @Html.Raw(DocImplementationProgressField),
+        },
+        
+        };
+
+        var chart9 = new ApexCharts(document.querySelector("#chart9"), options9);
+        chart9.render();
 
         //$(window).resize(function () {
         //    drawChart();

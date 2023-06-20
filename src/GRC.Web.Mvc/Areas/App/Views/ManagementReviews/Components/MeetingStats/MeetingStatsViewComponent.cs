@@ -20,6 +20,7 @@ using GRC.Authorization.Roles;
 using Newtonsoft.Json;
 using System.Data;
 using GRC.MRM;
+using static GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditStats.AuditStatsViewComponent;
 
 namespace GRC.Web.Areas.App.Views.ManagementReviews.Components.MeetingStats
 {
@@ -43,28 +44,69 @@ namespace GRC.Web.Areas.App.Views.ManagementReviews.Components.MeetingStats
 
             if (MRMByDepartmentChart.Count() != 0)
             {
+                var series = new List<Serie>();
 
-                ViewBag.MRMByDepartmentChart = MRMByDepartmentChart;
-				ViewBag.MRMByDepartmentField = Convert(MRMByDepartmentChart);
+                foreach (var itm in MRMByDepartmentChart)
+                {
+                    foreach (var ser in itm)
+                    {
+                        if (ser.Key != "DepartmentName")
+                        {
+                            var serie = new Serie();
+                            serie.Name = ser.Key;
+                            serie.Data = ApexDataYTD(MRMByDepartmentChart, ser.Key);
+                            // var  dat= AuditData.Where(c=> c.Key== ser.Key).Select(c=>c.Value).ToArray();
 
-			}
+                            series.Add(serie);
 
-			IEnumerable<dynamic> ByMeetingTypeCount = await _managementReviewsAppService.ByMeetingTypeCount();
+                        }
+                    }
+                    break;
+                }
+                ViewBag.MRMDepartmentData = JsonConvert.SerializeObject(series);
+                ViewBag.MRMDepartmentField = JsonConvert.SerializeObject(MRMByDepartmentChart.Select(c => c.DepartmentName).ToArray());
+
+
+            }
+
+
+            IEnumerable<dynamic> ByMeetingTypeCount = await _managementReviewsAppService.ByMeetingTypeCount();
 
             if (ByMeetingTypeCount.Count() != 0)
             {
 
-                ViewBag.ByMeetingTypeCount = ByMeetingTypeCount;
-				ViewBag.ByMeetingTypeCountField = Convert(ByMeetingTypeCount);
+                ViewBag.ByMeetingTypeCountField = JsonConvert.SerializeObject(ByMeetingTypeCount.Select(c => c.MeetingTypeName).ToArray());
+                ViewBag.ByMeetingTypeCount = JsonConvert.SerializeObject(ByMeetingTypeCount.Select(c => c.Series).ToArray());
 
-			}
+            }
 
 
 
 			return await Task.FromResult((IViewComponentResult)View());
         }
 
-		public static object[] ChartDataYTD(dynamic chartdata)
+        public static object[] ApexDataYTD(dynamic chartdata, string Key)
+        {
+
+            object[] array = new object[chartdata.Count];
+            int k = 0;
+            foreach (var item in chartdata)
+            {
+                foreach (var itm in item)
+                {
+                    if (itm.Key == Key)
+                    {
+                        array[k] = itm.Value;
+                        k++;
+                    }
+
+                }
+            }
+
+            return array;
+        }
+
+        public static object[] ChartDataYTD(dynamic chartdata)
         {
 
             object[] array = new object[chartdata.Count+1];

@@ -20,6 +20,7 @@ using GRC.Authorization.Roles;
 using Newtonsoft.Json;
 using System.Data;
 using GRC.DocumentControl;
+using static GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditStats.AuditStatsViewComponent;
 
 namespace GRC.Web.Areas.App.Views.DocumentManagements.Components.DocumentManagementStats
 {
@@ -50,19 +51,60 @@ namespace GRC.Web.Areas.App.Views.DocumentManagements.Components.DocumentManagem
 
             if (CategoryData.Count() != 0)
             {
+                var series = new List<Serie>();
 
-                ViewBag.CategoryData = CategoryData;
-				ViewBag.CategoryDataField = Convert(CategoryData);
+                foreach (var itm in CategoryData)
+                {
+                    foreach (var ser in itm)
+                    {
+                        if (ser.Key != "Department")
+                        {
+                            var serie = new Serie();
+                            serie.Name = ser.Key;
+                            serie.Data = ApexDataYTD(CategoryData, ser.Key);
+                            // var  dat= AuditData.Where(c=> c.Key== ser.Key).Select(c=>c.Value).ToArray();
 
-			}
+                            series.Add(serie);
+
+                        }
+                    }
+                    break;
+                }
+                ViewBag.CategoryData = JsonConvert.SerializeObject(series);
+                ViewBag.CategoryDataField = JsonConvert.SerializeObject(CategoryData.Select(c => c.Department).ToArray());
+
+
+            }
+
+			
 
 			IEnumerable<dynamic> TypeData = await _documentManagementsAppService.DMTypeByDepartmentChart();
 
             if (TypeData.Count() != 0)
             {
+                var series = new List<Serie>();
 
-                ViewBag.TypeData = TypeData;
-				ViewBag.TypeDataField = Convert(TypeData);
+                foreach (var itm in TypeData)
+                {
+                    foreach (var ser in itm)
+                    {
+                        if (ser.Key != "Department")
+                        {
+                            var serie = new Serie();
+                            serie.Name = ser.Key;
+                            serie.Data = ApexDataYTD(TypeData, ser.Key);
+                            // var  dat= AuditData.Where(c=> c.Key== ser.Key).Select(c=>c.Value).ToArray();
+
+                            series.Add(serie);
+
+                        }
+                    }
+                    break;
+                }
+                ViewBag.TypeData = JsonConvert.SerializeObject(series);
+                ViewBag.TypeDataField = JsonConvert.SerializeObject(TypeData.Select(c => c.Department).ToArray());
+
+               
 			}
 
             IEnumerable<dynamic> ByDocCategoryCount = await _documentManagementsAppService.ByDocCategoryCount();
@@ -70,33 +112,55 @@ namespace GRC.Web.Areas.App.Views.DocumentManagements.Components.DocumentManagem
             if (ByDocCategoryCount.Count() != 0)
             {
 
-                ViewBag.ByDocCategoryCount = ByDocCategoryCount;
-				ViewBag.ByDocCategoryCountField = Convert(ByDocCategoryCount);
+                ViewBag.ByDocCategoryCountField = JsonConvert.SerializeObject(ByDocCategoryCount.Select(c => c.DocumentCategoryName).ToArray());
+                ViewBag.ByDocCategoryCount = JsonConvert.SerializeObject(ByDocCategoryCount.Select(c => c.Series).ToArray());
 
-			}
 
-			IEnumerable<dynamic> ByDocTypeCount = await _documentManagementsAppService.ByDocTypeCount();
+            }
+
+            IEnumerable<dynamic> ByDocTypeCount = await _documentManagementsAppService.ByDocTypeCount();
 
             if (ByDocTypeCount.Count() != 0)
             {
 
-                ViewBag.ByDocTypeCount = ByDocTypeCount;
-				ViewBag.ByDocTypeCountField = Convert(ByDocTypeCount);
+                ViewBag.ByDocTypeCountField = JsonConvert.SerializeObject(ByDocTypeCount.Select(c => c.DocumentTypeName).ToArray());
+                ViewBag.ByDocTypeCount = JsonConvert.SerializeObject(ByDocTypeCount.Select(c => c.Series).ToArray());
 
-			}
+            }
 
 			IEnumerable<dynamic> DocImplementationProgress = await _documentManagementsAppService.DocImplementationProgress();
 
             if (DocImplementationProgress.Count() != 0)
             {
 
-                ViewBag.DocImplementationProgress = DocImplementationProgress;
-				ViewBag.DocImplementationProgressField = Convert(DocImplementationProgress);
-
-			}
+                ViewBag.DocImplementationProgressField = JsonConvert.SerializeObject(DocImplementationProgress.Select(c => c.Document).ToArray());
+                ViewBag.DocImplementationProgress = JsonConvert.SerializeObject(DocImplementationProgress.Select(c => c.Progress).ToArray());
+            }
 
 			return await Task.FromResult((IViewComponentResult)View());
         }
+
+        public static object[] ApexDataYTD(dynamic chartdata, string Key)
+        {
+
+            object[] array = new object[chartdata.Count];
+            int k = 0;
+            foreach (var item in chartdata)
+            {
+                foreach (var itm in item)
+                {
+                    if (itm.Key == Key)
+                    {
+                        array[k] = itm.Value;
+                        k++;
+                    }
+
+                }
+            }
+
+            return array;
+        }
+
 
         public static object[] ChartDataYTD(dynamic chartdata)
         {

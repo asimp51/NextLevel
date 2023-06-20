@@ -2,44 +2,58 @@
 
 @{
 
-    //var ByCARCountBySource = ViewBag.ByCARCountBySource == null ? null : JsonConvert.DeserializeObject(ViewBag.ByCARCountBySource);
+    var SourceData = ViewBag.SourceData == null ? null : JsonConvert.DeserializeObject(ViewBag.SourceData);
+        var SourceDataField = ViewBag.SourceDataField == null ? null : JsonConvert.DeserializeObject(ViewBag.SourceDataField);
 
 
 }
 
 
-<div id="barChart4" style="width:100%; height:400px;">
-    <div id="dashboard_div22">
-                                                                                                                              <ejs-accumulationchart id="container4" title="CA By Source"  enableAnimation="false" enableBorderOnMouseMove="false">
-           <e-accumulationchart-legendsettings visible="false">
-            </e-accumulationchart-legendsettings>
-            <e-accumulation-series-collection>
-          
-                <e-accumulation-series dataSource="ViewBag.SourceData" xName="@ViewBag.SourceDataField[0]" yName="@ViewBag.SourceDataField[1]" name="Source">
-                    <e-accumulationseries-datalabel name="@ViewBag.SourceDataField[2]" visible="true" position="@Syncfusion.EJ2.Charts.AccumulationLabelPosition.Outside">
-                        <e-font fontWeight="600"></e-font>
-                        <e-connectorstyle length="20px" type="@Syncfusion.EJ2.Charts.ConnectorType.Curve"></e-connectorstyle>
-                    </e-accumulationseries-datalabel>
-                </e-accumulation-series>
-           
-               
-            </e-accumulation-series-collection>
-        </ejs-accumulationchart>
+<div id="barChart4">
+     <div class="card">
+                                    <div class="card-body row row-bordered g-0">
+                                        <div class="col-md-12">
+                                            <div id="chart20">
+                                            </div>
 
-    </div>
+                                        </div>
+                                    </div>
+                                </div>
 
 </div>
 
 
-<ejs-scripts></ejs-scripts>
 
 <script>
+    var options20 = {
+          series: @Html.Raw(SourceData),
+          chart: {
+          width: 380,
+          type: 'pie',
+        },
+         title: {
+          text: "CAR Status Count"
+        },
+        labels: @Html.Raw(SourceDataField),
+        responsive: [{
+          breakpoint: 480,
+          options: {
+            chart: {
+              width: 200
+            },
+            legend: {
+              position: 'bottom'
+            }
+          }
+        }]
+        };
 
+        var chart20= new ApexCharts(document.querySelector("#chart20"), options20);
+        chart20.render();
+    
     function drawChart22() {
        
-         var chartObj = document.getElementById("container4").ej2_instances[0]; 
-              chartObj.refresh(); 
-
+      
     }
 
      $(window).resize(function () {

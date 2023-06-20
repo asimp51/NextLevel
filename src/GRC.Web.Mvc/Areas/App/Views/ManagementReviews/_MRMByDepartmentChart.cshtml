@@ -2,64 +2,84 @@
 
 @{
 
-    //var MRMByDepartmentChart = ViewBag.MRMByDepartmentChart == null ? null : JsonConvert.DeserializeObject(ViewBag.MRMByDepartmentChart);
+   var MRMDepartmentData = ViewBag.MRMDepartmentData == null ? null : JsonConvert.DeserializeObject(ViewBag.MRMDepartmentData);
+       var MRMDepartmentField = ViewBag.MRMDepartmentField == null ? null : JsonConvert.DeserializeObject(ViewBag.MRMDepartmentField);
 
 
 }
 
 
-<div id="barChart41" style="width:100%; height:400px;">
-    <div id="dashboard_div31">
-                <ejs-chart id="lineContainer2"  title="Meeting By Department">
-            <e-chart-tooltipsettings enable="true" shared="true" header="<b>${point.tooltip}</b>">
-            </e-chart-tooltipsettings>
-            <e-chart-legendsettings visible="true" enableHighlight="true">
-            </e-chart-legendsettings>
-            <e-chart-primaryxaxis valueType="@Syncfusion.EJ2.Charts.ValueType.Category" interval="1">
-                <e-majorgridlines width="0"></e-majorgridlines>
-                <e-majorticklines width="0"></e-majorticklines>
-            </e-chart-primaryxaxis>
-            <e-chart-primaryyaxis title="No Of Meeting"  interval="1">
-                <e-majorticklines width="0"></e-majorticklines>
-                <e-linestyle width="0"></e-linestyle>
-            </e-chart-primaryyaxis>
-            <e-chart-zoomsettings enableMouseWheelZooming="true" enableScrollbar="true" enablePinchZooming="true" enableSelectionZooming="true" mode="X"></e-chart-zoomsettings>
-				<e-chart-crosshairsettings enable=true lineType="Both"></e-chart-crosshairsettings>
-            <e-chart-chartarea>
-                <e-chartarea-border width="0"></e-chartarea-border>
-            </e-chart-chartarea>
-            <e-series-collection>
-                @foreach(var itm in ViewBag.MRMByDepartmentField)
-                {
-                  if(itm!=ViewBag.MRMByDepartmentField[0])
-                  {
-                     <e-series dataSource="ViewBag.MRMByDepartmentChart" xName="@ViewBag.MRMByDepartmentField[0]" yName="@itm" tooltipMappingName="Department" name="@itm" columnSpacing="0.1" type="@Syncfusion.EJ2.Charts.ChartSeriesType.Column">
-                
-                     </e-series>
-                  }
-                                                            
-                }
-               @* <e-series dataSource="ViewBag.AuditData" xName="Period" yName="Operational Audit" tooltipMappingName="By Audit Type" name="Operational Audit" columnSpacing="0.1" type="@Syncfusion.EJ2.Charts.ChartSeriesType.Line">
-                </e-series>
-                <e-series dataSource="ViewBag.AuditData" xName="Period" yName="Internal Audit" tooltipMappingName="By Audit Type" name="Internal Audit" columnSpacing="0.1" type="@Syncfusion.EJ2.Charts.ChartSeriesType.Line">
-                </e-series>*@
-               
-            </e-series-collection>
-        </ejs-chart>                               
+<div id="barChart41" >
+   
+                                <div class="card">
+                                    <div class="card-body row row-bordered g-0">
+                                        <div class="col-md-12">
+                                            <div id="chart5">
+                                            </div>
 
-    </div>
+                                        </div>
+                                    </div>
+                                </div>
 
 </div>
 
 
-        	<ejs-scripts></ejs-scripts>
 
 <script>
+      var options5 = {
+          series:@Html.Raw(MRMDepartmentData),
+          chart: {
+          type: 'bar',
+          height: 350,
+                toolbar: {
+                    show: true
+                },
+                zoom: {
+                    enabled: true
+                }
+        },
+        plotOptions: {
+          bar: {
+            horizontal: false,
+            columnWidth: '55%',
+            endingShape: 'rounded'
+          },
+        },
+        dataLabels: {
+          enabled: true
+        },
+        stroke: {
+          show: true,
+          width: 2,
+          colors: ['transparent']
+        },
+        xaxis: {
+          categories:@Html.Raw(MRMDepartmentField) ,
+        },
+        yaxis: {
+          title: {
+            text: 'Count'
+          }
+        },
+        fill: {
+          opacity: 1
+        },
+
+        tooltip: {
+          y: {
+            //formatter: function (val) {
+            //  return "$ " + val + " thousands"
+            //}
+          }
+        }
+        };
+
+        var chart5 = new ApexCharts(document.querySelector("#chart5"), options5);
+        chart5.render();
 
                               
     function drawChart31() {
-        var chartObj = document.getElementById("lineContainer2").ej2_instances[0]; 
-              chartObj.refresh(); 
+        
 
         }
     $(window).resize(function () {

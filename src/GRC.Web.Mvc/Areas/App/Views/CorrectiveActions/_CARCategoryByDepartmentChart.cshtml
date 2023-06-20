@@ -2,70 +2,94 @@
 
 @{
 
-    //var CARCategoryByDepartmentChart = ViewBag.CARCategoryByDepartmentChart == null ? null : JsonConvert.DeserializeObject(ViewBag.CARCategoryByDepartmentChart);
+     var CARCategoryByDepartmentChart = ViewBag.CARCategoryByDepartmentChart == null ? null : JsonConvert.DeserializeObject(ViewBag.CARCategoryByDepartmentChart);
+        var CARCategoryByDepartmentChartField = ViewBag.CARCategoryByDepartmentChartField == null ? null : JsonConvert.DeserializeObject(ViewBag.CARCategoryByDepartmentChartField);
 
 
 }
 
 
-<div id="barChart7" style="width:100%; height:400px;">
-    <div id="dashboard_div24">
-        <ejs-chart id="chart-container1"  title="CA Category By Department">
-            <e-chart-tooltipsettings enable="true" shared="true" header="<b>${point.tooltip}</b>">
-            </e-chart-tooltipsettings>
-            <e-chart-legendsettings visible="true" enableHighlight="true">
-            </e-chart-legendsettings>
-            <e-chart-primaryxaxis valueType="@Syncfusion.EJ2.Charts.ValueType.Category" interval="1">
-                <e-majorgridlines width="0"></e-majorgridlines>
-                <e-majorticklines width="0"></e-majorticklines>
-            </e-chart-primaryxaxis>
-            <e-chart-primaryyaxis title="Category Count"  interval="1">
-                <e-majorticklines width="0"></e-majorticklines>
-                <e-linestyle width="0"></e-linestyle>
-            </e-chart-primaryyaxis>
-            <e-chart-zoomsettings enableMouseWheelZooming="true" enableScrollbar="true" enablePinchZooming="true" enableSelectionZooming="true" mode="X"></e-chart-zoomsettings>
-				<e-chart-crosshairsettings enable=true lineType="Both"></e-chart-crosshairsettings>
-            <e-chart-chartarea>
-                <e-chartarea-border width="0"></e-chartarea-border>
-            </e-chart-chartarea>
-            <e-series-collection>
-               @foreach(var itm in ViewBag.CARCategoryByDepartmentChartField)
-                {
-                    if(itm!=ViewBag.CARCategoryByDepartmentChartField[0])
-                    {
-                     <e-series dataSource="ViewBag.CARCategoryByDepartmentChart" xName="@ViewBag.CARCategoryByDepartmentChartField[0]" yName="@itm" tooltipMappingName="Department" name="@itm" columnSpacing="0.1" type="@Syncfusion.EJ2.Charts.ChartSeriesType.Column">
-                </e-series>
-                    }
-                                                            
-                }
-               
-            </e-series-collection>
-        </ejs-chart>
+<div id="barChart6">
+     <div class="card">
+                                    <div class="card-body row row-bordered g-0">
+                                        <div class="col-md-12">
+                                            <div id="chart14">
+                                            </div>
 
-    </div>
+                                        </div>
+                                    </div>
+                                </div>                     
+
+
 </div>
 
-<ejs-scripts></ejs-scripts>
 
 
 <script>
+      var options14 = {
+          series:@Html.Raw(CARCategoryByDepartmentChart),
+          chart: {
+          type: 'bar',
+          height: 350,
+                toolbar: {
+                    show: true
+                },
+                zoom: {
+                    enabled: true
+                }
+        },
+        plotOptions: {
+          bar: {
+            horizontal: false,
+            columnWidth: '55%',
+            endingShape: 'rounded'
+          },
+        },
+        dataLabels: {
+          enabled: true
+        },
+        stroke: {
+          show: true,
+          width: 2,
+          colors: ['transparent']
+        },
+        xaxis: {
+          categories:@Html.Raw(CARCategoryByDepartmentChartField) ,
+        },
+        yaxis: {
+          title: {
+            text: 'Count'
+          }
+        },
+        fill: {
+          opacity: 1
+        },
 
-  
-    function drawChart24() {
-       var chartObj = document.getElementById("chart-container1").ej2_instances[0]; 
-              chartObj.refresh(); 
+        tooltip: {
+          y: {
+            //formatter: function (val) {
+            //  return "$ " + val + " thousands"
+            //}
+          }
+        }
+        };
+
+        var chart14 = new ApexCharts(document.querySelector("#chart14"), options14);
+        chart14.render();
+                             
+    function drawChart23() {
+       
 
 
     }
-
     $(window).resize(function () {
 
-        drawChart24();
+        drawChart23();
     });
     $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
 
 
-        drawChart24();
+        drawChart23();
 
     });
 </script>

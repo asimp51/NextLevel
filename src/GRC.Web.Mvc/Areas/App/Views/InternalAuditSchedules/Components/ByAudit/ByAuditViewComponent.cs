@@ -8,6 +8,7 @@ using GRC.QMS.InternalAudit.Question;
 using GRC.Web.Areas.App.Models.InternalAuditSchedules;
 using GRC.Web.Views;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore.Internal;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -43,14 +44,16 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.ByAudit
 
             if (auditPlanId != 0)
             {
-                var data = await _internalAuditSchedulesAppService.GetByAudit(auditPlanId);
+                List<dynamic> data = await _internalAuditSchedulesAppService.GetByAudit(auditPlanId);
 
 
-                if (data.Count != 0 && data.Count == 2)
+                if (data.Count() != 0 && data.Count() == 2)
                 {
-                    ViewBag.C = data[0].Percentage;
-                    ViewBag.N = data[1].Percentage;
+                    ViewBag.C = data.Select(c=>c.Percentage).FirstOrDefault();
+                    ViewBag.N = data.Select(c => c.Percentage).LastOrDefault();
                     ViewBag.data = JsonConvert.SerializeObject(data);//(SP.FirstOrDefault(), Formatting.Indented);
+                    ViewBag.AuditCountField = JsonConvert.SerializeObject(data.Select(c => c.Finding).ToArray());
+                    ViewBag.AuditCount = JsonConvert.SerializeObject(data.Select(c => c.Percentage).ToArray());
 
 
                 }

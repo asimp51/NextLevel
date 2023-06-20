@@ -235,7 +235,8 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditStats
                 }
                 ViewBag.ClassificationData = JsonConvert.SerializeObject(series);
                 ViewBag.ClassificationCategory = JsonConvert.SerializeObject(ClassificationData.Select(c => c.departmentName).ToArray());
-			}
+			
+            }
            
             var Auditor = (from u in await _userRepository.GetAllListAsync()
                        join ur in await _userRoleRepository.GetAllListAsync() on u.Id equals ur.UserId
@@ -442,21 +443,6 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditStats
             return array;
         }
 
-        public static object[] Convert(dynamic data)
-        {
-
-            IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(data[0]);
-            object[] array = new object[anonymousDictionary.Count];
-            int k = 0;
-
-            foreach (var item in anonymousDictionary)
-            {
-                    array[k] = item.Key;
-
-                k++;
-            }
-            return array;
-        }
 
     }
 }

@@ -2,62 +2,78 @@
 
 @{
 
-    //var DMTypeByDepartmentChart = ViewBag.DMTypeByDepartmentChart == null ? null : JsonConvert.DeserializeObject(ViewBag.DMTypeByDepartmentChart);
+ var TypeData = ViewBag.TypeData == null ? null : JsonConvert.DeserializeObject(ViewBag.TypeData);
+        var TypeDataField = ViewBag.TypeDataField == null ? null : JsonConvert.DeserializeObject(ViewBag.TypeDataField);
 
 
 }
 
 
-<div id="barChart14" style="width:100%; height:400px;">
-    <div id="dashboard_div30">
-                                                     <ejs-chart id="lineContainer1"  title="Type By Department">
-            <e-chart-tooltipsettings enable="true" shared="true" header="<b>${point.tooltip}</b>">
-            </e-chart-tooltipsettings>
-            <e-chart-legendsettings visible="true" enableHighlight="true">
-            </e-chart-legendsettings>
-            <e-chart-primaryxaxis valueType="@Syncfusion.EJ2.Charts.ValueType.Category" interval="1">
-                <e-majorgridlines width="0"></e-majorgridlines>
-                <e-majorticklines width="0"></e-majorticklines>
-            </e-chart-primaryxaxis>
-            <e-chart-primaryyaxis title="No Of Document by Type"  interval="1">
-                <e-majorticklines width="0"></e-majorticklines>
-                <e-linestyle width="0"></e-linestyle>
-            </e-chart-primaryyaxis>
-            <e-chart-zoomsettings enableMouseWheelZooming="true" enableScrollbar="true" enablePinchZooming="true" enableSelectionZooming="true" mode="X"></e-chart-zoomsettings>
-				<e-chart-crosshairsettings enable=true lineType="Both"></e-chart-crosshairsettings>
-            <e-chart-chartarea>
-                <e-chartarea-border width="0"></e-chartarea-border>
-            </e-chart-chartarea>
-            <e-series-collection>
-                @foreach(var itm in ViewBag.TypeDataField)
-                {
-                  if(itm!=ViewBag.TypeDataField[0])
-                  {
-                     <e-series dataSource="ViewBag.TypeData" xName="@ViewBag.TypeDataField[0]" yName="@itm" tooltipMappingName="Department" name="@itm" columnSpacing="0.1" type="@Syncfusion.EJ2.Charts.ChartSeriesType.Column">
-                
-                     </e-series>
-                  }
-                                                            
-                }
-               @* <e-series dataSource="ViewBag.AuditData" xName="Period" yName="Operational Audit" tooltipMappingName="By Audit Type" name="Operational Audit" columnSpacing="0.1" type="@Syncfusion.EJ2.Charts.ChartSeriesType.Line">
-                </e-series>
-                <e-series dataSource="ViewBag.AuditData" xName="Period" yName="Internal Audit" tooltipMappingName="By Audit Type" name="Internal Audit" columnSpacing="0.1" type="@Syncfusion.EJ2.Charts.ChartSeriesType.Line">
-                </e-series>*@
-               
-            </e-series-collection>
-        </ejs-chart>
+<div id="barChart14" >
+  <div class="card">
+        <div class="card-body row row-bordered g-0">
+            <div class="col-md-12">
+                <div id="chart8">
+                </div>
 
-    </div>
-</div>
+            </div>
+        </div>
+    </div></div>
 
 
-    	<ejs-scripts></ejs-scripts>
 
 <script>
 
+     var options8 = {
+          series:@Html.Raw(TypeData),
+          chart: {
+          type: 'line',
+          height: 350,
+                toolbar: {
+                    show: false
+                },
+                zoom: {
+                    enabled: true
+                }
+        },
+          title: {
+          text: "Document By Type "
+        },
+        markers: {
+          size: 1
+        },
+        dataLabels: {
+          enabled: true
+        },
+        stroke: {
+         curve: 'smooth'
+        },
+        xaxis: {
+          categories:@Html.Raw(TypeDataField) ,
+        },
+        yaxis: {
+          title: {
+            text: 'Count'
+          }
+        },
+        fill: {
+          opacity: 1
+        },
+
+        tooltip: {
+          y: {
+            //formatter: function (val) {
+            //  return "$ " + val + " thousands"
+            //}
+          }
+        }
+        };
+
+        var chart8 = new ApexCharts(document.querySelector("#chart8"), options8);
+        chart8.render();
+
     function drawChart30() {
-       var chartObj = document.getElementById("lineContainer1").ej2_instances[0]; 
-              chartObj.refresh(); 
+      
 
 
     }

@@ -28,6 +28,7 @@ using GRC.HSE;
 using GRC.MRM.Dtos;
 using Newtonsoft.Json;
 using GRC.CAR;
+using static GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditStats.AuditStatsViewComponent;
 
 namespace GRC.Web.Areas.App.Views.CorrectiveActions.Components.CARStats
 {
@@ -64,17 +65,17 @@ namespace GRC.Web.Areas.App.Views.CorrectiveActions.Components.CARStats
 
             if (Status.Count() != 0)
             {
-                ViewBag.Open = Status.Where(c => c.byStatus=="Open").Sum(c => c.StatusCount);
-                ViewBag.Closed = Status.Where(c => c.byStatus == "Closed").Sum(c => c.StatusCount);
-                ViewBag.InProcess = Status.Where(c => c.byStatus == "In Process").Sum(c => c.StatusCount);
+                ViewBag.Open = Status.Where(c => c.byStatus=="Open").Sum(c => c.Series);
+                ViewBag.Closed = Status.Where(c => c.byStatus == "Closed").Sum(c => c.Series);
+                ViewBag.InProcess = Status.Where(c => c.byStatus == "In Process").Sum(c => c.Series);
 
             }
             IEnumerable<dynamic> Source = await _correctiveActionsAppService.ByCARCountBySource();
 
             if (Source.Count() != 0)
             {
-                ViewBag.Internal = Source.Where(c => c.bySource == "Internal").Sum(c => c.SourceCount);
-                ViewBag.External = Source.Where(c => c.bySource == "External").Sum(c => c.SourceCount);
+                ViewBag.Internal = Source.Where(c => c.bySource == "Internal").Sum(c => c.Series);
+                ViewBag.External = Source.Where(c => c.bySource == "External").Sum(c => c.Series);
 
             }
 
@@ -83,29 +84,70 @@ namespace GRC.Web.Areas.App.Views.CorrectiveActions.Components.CARStats
             if (CategoryData.Count() != 0)
             {
 
-                ViewBag.CategoryData = CategoryData;
-				ViewBag.CategoryDataField = Convert(CategoryData);
+                ViewBag.CategoryDataField = JsonConvert.SerializeObject(CategoryData.Select(c => c.NCTypeName).ToArray());
+                ViewBag.CategoryData = JsonConvert.SerializeObject(CategoryData.Select(c => c.Series).ToArray());
+              
 
-			}
+            }
 
             if (Source.Count() != 0)
             {
 
-                ViewBag.SourceData = Source;
-				ViewBag.SourceDataField = Convert(Source);
-
-			}
+         
+                ViewBag.SourceDataField = JsonConvert.SerializeObject(Source.Select(c => c.bySource).ToArray());
+                ViewBag.SourceData = JsonConvert.SerializeObject(Source.Select(c => c.Series).ToArray());
+            }
 
 			IEnumerable<dynamic> DepartmentData = await _correctiveActionsAppService.CARByDepartmentChart();
 
             if (DepartmentData.Count() != 0)
             {
+                var series = new List<Serie>();
 
-                ViewBag.DepartmentData = DepartmentData;
-				ViewBag.DepartmentDataField = Convert(DepartmentData);
+                foreach (var itm in DepartmentData)
+                {
+                    foreach (var ser in itm)
+                    {
+                        if (ser.Key != "DepartmentName")
+                        {
+                            var serie = new Serie();
+                            serie.Name = ser.Key;
+                            serie.Data = ApexDataYTD(DepartmentData, ser.Key);
+                            // var  dat= AuditData.Where(c=> c.Key== ser.Key).Select(c=>c.Value).ToArray();
+
+                            series.Add(serie);
+
+                        }
+                    }
+                    break;
+                }
+                ViewBag.DepartmentData = JsonConvert.SerializeObject(series);
+                ViewBag.DepartmentDataField = JsonConvert.SerializeObject(DepartmentData.Select(c => c.DepartmentName).ToArray());
+        
 
 			}
 			return await Task.FromResult((IViewComponentResult)View());
+        }
+
+        public static object[] ApexDataYTD(dynamic chartdata, string Key)
+        {
+
+            object[] array = new object[chartdata.Count];
+            int k = 0;
+            foreach (var item in chartdata)
+            {
+                foreach (var itm in item)
+                {
+                    if (itm.Key == Key)
+                    {
+                        array[k] = itm.Value;
+                        k++;
+                    }
+
+                }
+            }
+
+            return array;
         }
 
         public static object[] ChartDataYTD(dynamic chartdata)

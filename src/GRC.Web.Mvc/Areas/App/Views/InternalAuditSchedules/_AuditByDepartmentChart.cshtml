@@ -21,32 +21,26 @@
 
 
     <script type="text/javascript">
- var options2 = {
+          var options2 = {
           series:@Html.Raw(DepartmentData),
           chart: {
-          type: 'bar',
+          type: 'line',
           height: 350,
                 toolbar: {
-                    show: true
+                    show: false
                 },
                 zoom: {
                     enabled: true
                 }
         },
-        plotOptions: {
-          bar: {
-            horizontal: false,
-            columnWidth: '55%',
-            endingShape: 'rounded'
-          },
+        markers: {
+          size: 1
         },
         dataLabels: {
           enabled: true
         },
         stroke: {
-          show: true,
-          width: 2,
-          colors: ['transparent']
+         curve: 'smooth'
         },
         xaxis: {
           categories:@Html.Raw(DepartmentField) ,
@@ -68,6 +62,7 @@
           }
         }
         };
+
 
         var chart2 = new ApexCharts(document.querySelector("#chart2"), options2);
         chart2.render();      

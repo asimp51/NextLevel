@@ -5,7 +5,9 @@
 @{
 
 
-    var Chartdata = JsonConvert.DeserializeObject(ViewBag.data);
+    var PCAuditCountField = JsonConvert.DeserializeObject(ViewBag.PCAuditCountField);
+        var PCAuditCount = JsonConvert.DeserializeObject(ViewBag.PCAuditCount);
+
     int Type = ViewBag.Type;
 
 }
@@ -14,7 +16,7 @@
     <div class="col-lg-12">
       
                            
-                    <div id="pieChart1" style="width:100%; height:300px;"></div>
+                    <div id="pieChart1"></div>
 
                
         </div>
@@ -23,46 +25,37 @@
 
 
 <script type="text/javascript">
-    debugger;
-    var Chartdata =  @Html.Raw(Chartdata);
+var options42 = {
+          series: @Html.Raw(PCAuditCount),
+          chart: {
+          height: 350,
+          type: 'pie',
+        },
+         title: {
+          text: "Overall Compliance"
+        },
+        fill: {
+          type: 'gradient',
+        },
+        labels: @Html.Raw(PCAuditCountField),
+        responsive: [{
+          breakpoint: 400,
+          options: {
+            chart: {
+              width: 300
+            },
+            legend: {
+              position: 'right'
+            }
+          }
+        }]
+        };
 
-    if (Chartdata != null) {
-        google.charts.load('current', { 'packages':['corechart']});
-        google.charts.setOnLoadCallback(drawChart);
-
-    }
+        var chart42 = new ApexCharts(document.querySelector("#pieChart1"), options42);
+        chart42.render();    
             function drawChart() {
 
-                debugger;
-                var data = new google.visualization.DataTable();
-                data.addColumn('string', 'Compliant');
-                data.addColumn('number', 'Percentage');
-                for (var i = 0; i < @Chartdata.Count; i++) {
-                    data.addRows([
-                        [Chartdata[i].Finding, Chartdata[i].Percentage ],
-
-                    ]);
-                }
-
-
-                var options = {
-                    title: '@(Type==1 ? L("ByClause") : L("ByProcess"))  Compliance',
-                   // legend: { alignment: 'center', textStyle: {  fontSize: 12 } },
-                    is3D: true,
-                    backgroundColor: {
-                        fill: '#f2f2f2'
-                    },
-                };
-
-
-
-                    // Create the chart.
-                var chart = new google.visualization.PieChart(document.getElementById('pieChart1'));
-                    // Draw the chart, setting the allowHtml option to true for the tooltips.
-                chart.draw(data, options);
-
-
-
+                
 
             }
     $(window).resize(function () {
