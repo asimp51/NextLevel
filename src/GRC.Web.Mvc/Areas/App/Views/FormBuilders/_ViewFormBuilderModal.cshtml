@@ -1,0 +1,28 @@
+﻿@using Newtonsoft.Json;
+
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.FormBuilders
+@using System.Text.Json;
+@model FormBuilderViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.FormBuilder.FormName))
+
+<div class="modal-body">
+    <div id="FormBuilderInformationsTab">
+
+        <div id="fb-editor" class="mt-4 mb-3"></div>
+
+    </div>
+</div>
+
+<script>
+    debugger
+    			var formData = @Html.Raw(@Model.FormBuilder.JsonData);//'[{"type":"text","label":"Full Name","subtype":"text","className":"form-control","name":"text-1476748004559"},{"type":"select","label":"Occupation","className":"form-control","name":"select-1476748006618","values":[{"label":"Street Sweeper","value":"option-1","selected":true},{"label":"Moth Man","value":"option-2"},{"label":"Chemist","value":"option-3"}]},{"type":"textarea","label":"Short Bio","rows":"5","className":"form-control","name":"textarea-1476748007461"}]';
+
+     var formRenderOptions =  {formData} ;
+	  $('#fb-editor').formBuilder('setData', $('#fb-editor').formRender(formRenderOptions))
+
+     //  var formRenderInstance = $('#fb-editor').formRender(formRenderOptions);
+</script>
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
+

@@ -47,7 +47,7 @@ namespace GRC.MRM
 
 		private readonly IUserEmailer _userEmailer;
 		private readonly IAppNotifier _appNotifier;
-		private readonly IRepository<DocumentManagement> _documentManagementRepository;
+		private readonly IRepository<GRC.DocumentControl.DocumentManagement> _documentManagementRepository;
 		private readonly IRepository<RiskHazard> _riskHazardRepository;
 		private readonly IRepository<RiskMitigation> _riskMitigationRepository;
         private readonly IRepository<ManagementOfChange> _managementOfChangeRepository;
@@ -57,7 +57,7 @@ namespace GRC.MRM
 			get;
 			set;
 		}
-		public TodolistsAppService(IRepository<ManagementOfChange> managementOfChangeRepository,IRepository<ProjectFile> projectFileRepository,IRepository<RiskHazard> riskHazardRepository,IRepository<RiskMitigation> riskMitigationRepository,IRepository<DocumentManagement> documentManagementRepository,IAppNotifier appNotifier, IUserEmailer userEmailer,IEmailSender emailSender, IStoreProcedureRepository storeProcedureRepository,IUnitOfWorkManager unitOfWorkManager,IHostEnvironment env,IRepository<Todolist> todolistRepository, ITodolistsExcelExporter todolistsExcelExporter , IRepository<User, long> lookup_userRepository) 
+		public TodolistsAppService(IRepository<ManagementOfChange> managementOfChangeRepository,IRepository<ProjectFile> projectFileRepository,IRepository<RiskHazard> riskHazardRepository,IRepository<RiskMitigation> riskMitigationRepository,IRepository<GRC.DocumentControl.DocumentManagement> documentManagementRepository,IAppNotifier appNotifier, IUserEmailer userEmailer,IEmailSender emailSender, IStoreProcedureRepository storeProcedureRepository,IUnitOfWorkManager unitOfWorkManager,IHostEnvironment env,IRepository<Todolist> todolistRepository, ITodolistsExcelExporter todolistsExcelExporter , IRepository<User, long> lookup_userRepository) 
 		  {
 			_todolistRepository = todolistRepository;
 			_todolistsExcelExporter = todolistsExcelExporter;

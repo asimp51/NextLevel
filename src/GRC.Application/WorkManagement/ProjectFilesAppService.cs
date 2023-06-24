@@ -45,14 +45,14 @@ namespace GRC.WorkManagement
         private readonly IAppNotifier _appNotifier;
         private readonly UserManager _userManager;
         private readonly IRepository<User, long> _lookup_userRepository;
-        private readonly IRepository<DocumentManagement> _documentManagementRepository;
+        private readonly IRepository<GRC.DocumentControl.DocumentManagement> _documentManagementRepository;
         private readonly IChatCommunicator _chatCommunicator;
         private readonly IOnlineClientManager<ChatChannel> _onlineClientManager;
         private readonly IRepository<ManagementOfChange> _managementOfChangeRepository;
         private readonly IRepository<TypeOfChange, int> _lookup_typeOfChangeRepository;
 
 
-        public ProjectFilesAppService(IRepository<TypeOfChange, int> lookup_typeOfChangeRepository,IRepository<ManagementOfChange> managementOfChangeRepository,IOnlineClientManager<ChatChannel> onlineClientManager,IChatCommunicator chatCommunicator,IRepository<DocumentManagement> documentManagementRepository,IRepository<User, long> lookup_userRepository,UserManager userManager,IAppNotifier appNotifier, IUserEmailer userEmailer, IEmailSender emailSender,IRepository<ProjectFileWorkflow> projectFileWorkflowRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<ProjectFile> projectFileRepository, IProjectFilesExcelExporter projectFilesExcelExporter, IRepository<Project, int> lookup_projectRepository)
+        public ProjectFilesAppService(IRepository<TypeOfChange, int> lookup_typeOfChangeRepository,IRepository<ManagementOfChange> managementOfChangeRepository,IOnlineClientManager<ChatChannel> onlineClientManager,IChatCommunicator chatCommunicator,IRepository<GRC.DocumentControl.DocumentManagement> documentManagementRepository,IRepository<User, long> lookup_userRepository,UserManager userManager,IAppNotifier appNotifier, IUserEmailer userEmailer, IEmailSender emailSender,IRepository<ProjectFileWorkflow> projectFileWorkflowRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<ProjectFile> projectFileRepository, IProjectFilesExcelExporter projectFilesExcelExporter, IRepository<Project, int> lookup_projectRepository)
         {
             _projectFileRepository = projectFileRepository;
             _chatCommunicator = chatCommunicator;

@@ -22,6 +22,7 @@
 
   <ItemGroup>
     <Compile Remove="Assets\**" />
+    <Compile Remove="DocumentManagement\**" />
     <Compile Remove="Finance\**" />
     <Compile Remove="HSE\Operations\**" />
     <Compile Remove="INV\**" />
@@ -31,6 +32,7 @@
     <Compile Remove="Structure\**" />
     <Compile Remove="SystemMaintenance\**" />
     <EmbeddedResource Remove="Assets\**" />
+    <EmbeddedResource Remove="DocumentManagement\**" />
     <EmbeddedResource Remove="Finance\**" />
     <EmbeddedResource Remove="HSE\Operations\**" />
     <EmbeddedResource Remove="INV\**" />
@@ -40,6 +42,7 @@
     <EmbeddedResource Remove="Structure\**" />
     <EmbeddedResource Remove="SystemMaintenance\**" />
     <None Remove="Assets\**" />
+    <None Remove="DocumentManagement\**" />
     <None Remove="Finance\**" />
     <None Remove="HSE\Operations\**" />
     <None Remove="INV\**" />

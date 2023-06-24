@@ -762,6 +762,11 @@
     <None Include="Areas\App\Views\FollowUps\CreateOrEdit.cshtml" />
     <None Include="Areas\App\Views\FollowUps\Index.cshtml" />
     <None Include="Areas\App\Views\FollowUps\ViewFollowUp.cshtml" />
+    <None Include="Areas\App\Views\FormBuilders\CreateOrEdit.cshtml" />
+    <None Include="Areas\App\Views\FormBuilders\Index.cshtml" />
+    <None Include="Areas\App\Views\FormBuilders\ViewFormBuilder.cshtml" />
+    <None Include="Areas\App\Views\FormBuilders\_CreateOrEditModal.cshtml" />
+    <None Include="Areas\App\Views\FormBuilders\_ViewFormBuilderModal.cshtml" />
     <None Include="Areas\App\Views\Goals\CreateOrEdit.cshtml" />
     <None Include="Areas\App\Views\Goals\Index.cshtml" />
     <None Include="Areas\App\Views\Goals\ViewGoal.cshtml" />

@@ -224,7 +224,7 @@ namespace GRC.CAR
 		public virtual int? DocumentManagementId { get; set; }
 		
         [ForeignKey("DocumentManagementId")]
-		public DocumentManagement DocumentManagementFk { get; set; }
+		public GRC.DocumentControl.DocumentManagement DocumentManagementFk { get; set; }
 		
 		public virtual long? EquipmentOrganizationUnitId { get; set; }
 		

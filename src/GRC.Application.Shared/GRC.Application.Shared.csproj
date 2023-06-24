@@ -8,8 +8,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="DocumentManagement\**" />
     <Compile Remove="HSE\Operations\**" />
+    <EmbeddedResource Remove="DocumentManagement\**" />
     <EmbeddedResource Remove="HSE\Operations\**" />
+    <None Remove="DocumentManagement\**" />
     <None Remove="HSE\Operations\**" />
   </ItemGroup>
 

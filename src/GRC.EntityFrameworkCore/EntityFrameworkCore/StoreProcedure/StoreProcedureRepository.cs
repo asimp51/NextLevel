@@ -18,6 +18,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.EntityFrameworkCore;
 using System.Data.Common;
 using System.Dynamic;
+using static Abp.Domain.Uow.AbpDataFilters;
 
 namespace GRC.EntityFrameworkCore.StoreProcedure
 {
@@ -111,6 +112,22 @@ namespace GRC.EntityFrameworkCore.StoreProcedure
             catch (Exception ex)
             {
                 return null;
+            }
+        }
+
+        public async Task SetStoreProcedureService(string query)
+        {
+            await EnsureConnectionOpenAsync();
+            try
+            {
+                using (var command = CreateCommand(query, CommandType.Text, null))
+                {
+                    await command.ExecuteNonQueryAsync();
+                }
+            }
+            catch (Exception ex)
+            {
+                throw ex;
             }
         }
 

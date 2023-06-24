@@ -123,6 +123,8 @@ namespace GRC
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditFormBuilderDto, FormBuilder>().ReverseMap();
+            configuration.CreateMap<FormBuilderDto, FormBuilder>().ReverseMap();
             configuration.CreateMap<CreateOrEditKPIEntryDto, KPIEntry>().ReverseMap();
             configuration.CreateMap<KPIEntryDto, KPIEntry>().ReverseMap();
             configuration.CreateMap<CreateOrEditKPIDto, KPI>().ReverseMap();
@@ -575,8 +577,8 @@ namespace GRC
             configuration.CreateMap<ChecklistQuestionDto, ChecklistQuestion>().ReverseMap();
             configuration.CreateMap<CreateOrEditChecklistMasterDto, ChecklistMaster>().ReverseMap();
             configuration.CreateMap<ChecklistMasterDto, ChecklistMaster>().ReverseMap();
-            configuration.CreateMap<CreateOrEditDocumentManagementDto, DocumentManagement>().ReverseMap();
-            configuration.CreateMap<DocumentManagementDto, DocumentManagement>().ReverseMap();
+            configuration.CreateMap<CreateOrEditDocumentManagementDto, GRC.DocumentControl.DocumentManagement>().ReverseMap();
+            configuration.CreateMap<DocumentManagementDto, GRC.DocumentControl.DocumentManagement>().ReverseMap();
             configuration.CreateMap<CreateOrEditDisposalMethodDto, DisposalMethod>().ReverseMap();
             configuration.CreateMap<DisposalMethodDto, DisposalMethod>().ReverseMap();
             configuration.CreateMap<CreateOrEditMediaTypeDto, MediaType>().ReverseMap();

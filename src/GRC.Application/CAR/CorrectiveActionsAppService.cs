@@ -41,7 +41,7 @@ namespace GRC.CAR
 		 private readonly IRepository<NCSource,int> _lookup_ncSourceRepository;
 		 private readonly IRepository<InternalAuditSchedule,int> _lookup_internalAuditScheduleRepository;
 		 private readonly IRepository<OrganizationUnit,long> _lookup_organizationUnitRepository;
-		 private readonly IRepository<DocumentManagement,int> _lookup_documentManagementRepository;
+		 private readonly IRepository<GRC.DocumentControl.DocumentManagement,int> _lookup_documentManagementRepository;
 		 private readonly IRepository<User,long> _lookup_userRepository;
         private readonly IRepository<UserRole, long> _userRoleRepository;
         private readonly IRepository<Role> _roleRepository;
@@ -52,7 +52,7 @@ namespace GRC.CAR
         private readonly IAppNotifier _appNotifier;
         private readonly IRepository<UserOrganizationUnit, long> _userOrganizationUnitRepository;
 
-        public CorrectiveActionsAppService(IEmailSender emailSender,IStoreProcedureRepository storeProcedureRepository,IRepository<UserOrganizationUnit, long> userOrganizationUnitRepository,IRepository<AuditFinding> auditFindingRepository,IAppNotifier appNotifier,IUserEmailer userEmailer,IRepository<Role> roleRepository,IRepository<UserRole, long> userRoleRepository,IRepository<CorrectiveAction> correctiveActionRepository, ICorrectiveActionsExcelExporter correctiveActionsExcelExporter , IRepository<NCSource, int> lookup_ncSourceRepository, IRepository<InternalAuditSchedule, int> lookup_internalAuditScheduleRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<DocumentManagement, int> lookup_documentManagementRepository, IRepository<User, long> lookup_userRepository) 
+        public CorrectiveActionsAppService(IEmailSender emailSender,IStoreProcedureRepository storeProcedureRepository,IRepository<UserOrganizationUnit, long> userOrganizationUnitRepository,IRepository<AuditFinding> auditFindingRepository,IAppNotifier appNotifier,IUserEmailer userEmailer,IRepository<Role> roleRepository,IRepository<UserRole, long> userRoleRepository,IRepository<CorrectiveAction> correctiveActionRepository, ICorrectiveActionsExcelExporter correctiveActionsExcelExporter , IRepository<NCSource, int> lookup_ncSourceRepository, IRepository<InternalAuditSchedule, int> lookup_internalAuditScheduleRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<GRC.DocumentControl.DocumentManagement, int> lookup_documentManagementRepository, IRepository<User, long> lookup_userRepository) 
 		  {
             _auditFindingRepository = auditFindingRepository;
             _correctiveActionRepository = correctiveActionRepository;

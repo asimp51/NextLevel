@@ -8,6 +8,12 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="DocumentManagement\**" />
+    <EmbeddedResource Remove="DocumentManagement\**" />
+    <None Remove="DocumentManagement\**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Abp" Version="5.9.0" />
     <PackageReference Include="Abp.Zero.Common" Version="5.9.0" />
   </ItemGroup>

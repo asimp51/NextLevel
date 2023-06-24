@@ -1,6 +1,15 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="KPIEntry">K p i entry</text>
+  <texts>    <text name="GRC.DocumentControl.FormBuilder">FormBuilder</text>
+    <text name="FormBuilder">Form builder</text>
+    <text name="GRC.DocumentManagement.FormBuilder">FormBuilder</text>
+    <text name="JsonData">Json data</text>
+    <text name="FormBuildersHeaderInfo">Form builders header info</text>
+    <text name="CreateNewFormBuilder">Create new form builder</text>
+    <text name="EditFormBuilder">Edit form builder</text>
+    <text name="DeleteFormBuilder">Delete form builder</text>
+    <text name="FormBuilders">Form builders</text>
+    <text name="KPIEntry">K p i entry</text>
     <text name="GRC.KPIManagement.KPIEntry">KPIEntry</text>
     <text name="DataValue">Data value</text>
     <text name="EntryDate">Entry date</text>

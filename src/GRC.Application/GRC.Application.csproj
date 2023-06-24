@@ -16,16 +16,19 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="DocumentManagement\**" />
     <Compile Remove="FSMS\**" />
     <Compile Remove="HSE\Master\**" />
     <Compile Remove="HSE\Operations\**" />
     <Compile Remove="ISMS\**" />
     <Compile Remove="QMS\Master\**" />
+    <EmbeddedResource Remove="DocumentManagement\**" />
     <EmbeddedResource Remove="FSMS\**" />
     <EmbeddedResource Remove="HSE\Master\**" />
     <EmbeddedResource Remove="HSE\Operations\**" />
     <EmbeddedResource Remove="ISMS\**" />
     <EmbeddedResource Remove="QMS\Master\**" />
+    <None Remove="DocumentManagement\**" />
     <None Remove="FSMS\**" />
     <None Remove="HSE\Master\**" />
     <None Remove="HSE\Operations\**" />
