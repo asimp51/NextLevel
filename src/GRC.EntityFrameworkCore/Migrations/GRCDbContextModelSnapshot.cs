@@ -3674,6 +3674,58 @@ namespace GRC.Migrations
                     b.ToTable("FormBuilders");
                 });
 
+            modelBuilder.Entity("GRC.DocumentControl.FormEntry", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("DeleterUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DeletionTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("FormBuilderId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("FormName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("IsApproved")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("JsonData")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("LastModifierUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FormBuilderId");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("FormEntries");
+                });
+
             modelBuilder.Entity("GRC.DocumentControl.MediaType", b =>
                 {
                     b.Property<int>("Id")
@@ -15002,6 +15054,15 @@ namespace GRC.Migrations
                     b.HasOne("Abp.Organizations.OrganizationUnit", "OrganizationUnitFk")
                         .WithMany()
                         .HasForeignKey("OrganizationUnitId");
+                });
+
+            modelBuilder.Entity("GRC.DocumentControl.FormEntry", b =>
+                {
+                    b.HasOne("GRC.DocumentControl.FormBuilder", "FormBuilderFk")
+                        .WithMany()
+                        .HasForeignKey("FormBuilderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("GRC.HSE.HSEMain", b =>

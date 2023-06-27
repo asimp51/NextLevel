@@ -169,7 +169,7 @@
                             $container.append($link);
                         }
 
-                        $container.append(userName3);
+                        $container.append(row.fullName);
                         return $container[0].outerHTML;
                     }
                 },

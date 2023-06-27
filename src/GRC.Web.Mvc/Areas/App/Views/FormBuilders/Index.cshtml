@@ -7,12 +7,23 @@
 }
 @section Scripts
 {
+
     <script src="https://formbuilder.online/assets/js/form-builder.min.js"></script>
 
     <script src="https://formbuilder.online/assets/js/form-render.min.js"></script>
     <script abp-src="/view-resources/Areas/App/Views/FormBuilders/Index.js" asp-append-version="true"></script>
 }
+<style>
 
+    td.details-control {
+        background: url('https://raw.githubusercontent.com/DataTables/DataTables/1.10.7/examples/resources/details_open.png') no-repeat center center;
+        cursor: pointer;
+    }
+
+    tr.shown td.details-control {
+        background: url('https://raw.githubusercontent.com/DataTables/DataTables/1.10.7/examples/resources/details_close.png') no-repeat center center;
+    }
+</style>
 <div class="subheader">
     <h1 class="subheader-title">
         <i class="subheader-icon fal fa-chart-area"></i>@L("FormBuilders")
@@ -42,6 +53,7 @@
                     <table id="FormBuildersTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100">
                         <thead>
                             <tr>
+                                                            <th width="20px"></th>
 
                                 <th>@L("Name")</th>
                                 <th>@L("Description")</th>

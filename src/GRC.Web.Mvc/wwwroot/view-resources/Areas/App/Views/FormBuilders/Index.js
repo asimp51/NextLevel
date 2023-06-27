@@ -22,6 +22,11 @@
             modalClass: 'ViewFormBuilderModal'
         });
 
+        var _fillFormBuilderModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/FormBuilders/FillformBuilderModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/FormBuilders/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditFormEntryModal'
+        });
 
 
 
@@ -43,6 +48,8 @@
             paging: true,
             serverSide: true,
             processing: true,
+            bFilter: false,
+
             listAction: {
                 ajaxFunction: _formBuildersService.getAll,
                 inputFilter: function () {
@@ -57,11 +64,14 @@
                     };
                 }
             },
+            "fnCreatedRow": function (nRow, aData, iDataIndex) {
+                $(nRow).attr('id', "Fb" + aData.formBuilder.id);
+            },
             columnDefs: [
 
                 {
                     width: 120,
-                    targets: 4,
+                    targets: 5,
                     data: null,
                     orderable: false,
                     autoWidth: false,
@@ -74,7 +84,14 @@
                                 text: app.localize('View'),
                                 iconStyle: 'far fa-eye mr-2',
                                 action: function (data) {
-                                    window.location = "/App/FormBuilders/ViewFormBuilder/" + data.record.formBuilder.id;
+                                    _viewFormBuilderModal.open({ id: data.record.formBuilder.id })
+                                }
+                            },
+                            {
+                                text: app.localize('FillTheForm'),
+                                iconStyle: 'fas fa-file-alt mr-2',
+                                action: function (data) {
+                                    _fillFormBuilderModal.open({ id: data.record.formBuilder.id })
                                 }
                             },
                             {
@@ -87,6 +104,7 @@
                                     window.location = "/App/FormBuilders/CreateOrEdit/" + data.record.formBuilder.id;
                                 }
                             },
+
                             {
                                 text: app.localize('Delete'),
                                 iconStyle: 'far fa-trash-alt mr-2',
@@ -100,29 +118,105 @@
                     }
                 },
                 {
-                    targets: 0,
+                    'targets': 0,
+                    "class": 'details-control',
+                    "orderable": false,
+                    "data": null,
+                    "defaultContent": ''
+
+
+                },
+
+                {
+                    targets: 1,
                     data: "formBuilder.formName",
                     name: "formName"
                 },
                 {
-                    targets: 1,
+                    targets: 2,
                     data: "formBuilder.formDescription",
                     name: "formDescription"
                 },
 
                 {
-                    targets: 2,
+                    targets: 3,
                     data: "formBuilder.isApproved",
                     name: "isApproved"
                 },
                 {
-                    targets: 3,
+                    targets: 4,
                     data: "organizationUnitDisplayName",
                     name: "organizationUnitFk.displayName"
                 }
             ]
         });
 
+        $('#FormBuildersTable tbody').on('click', 'tr.group-start', function () {
+            var name = $(this).data('name');
+            collapsedGroups[name] = !collapsedGroups[name];
+            dataTable.draw(false);
+        });
+
+        $('#FormBuildersTable tbody').on('click', 'td.details-control', function () {
+            var tr = $(this).closest('tr');
+            var row = dataTable.row(tr);
+
+            if (row.child.isShown()) {
+                row.child.hide();
+                tr.removeClass('shown');
+            }
+            else {
+                if (dataTable.row('.shown').length) {
+                    $('.details-control', dataTable.row('.shown').node()).click();
+                }
+
+                row.child(format(row.data())).show();
+                tr.addClass('shown');
+
+            }
+        });
+
+        $(document).on('click', '.editdata', function () {
+            var Id = $(this).attr("data-id");
+
+            _createOrEditObjective.open({ id: Id })
+        });
+
+
+
+        function format(rowData) {
+            var id = rowData.formBuilder.id;
+
+
+            //$("#CreatorId").val(rowData.formBuilder.creatorUserId);
+            //$("#Description").val(rowData.formBuilder.description);
+
+            abp.ui.setBusy();
+
+            var div = $('<div/>')
+                .addClass('loading')
+                .attr("id", "div" + id)
+                .text('Loading...');
+            $.ajax({
+                type: "POST",
+                url: abp.appPath + 'App/FormBuilders/GetFilledForm',
+                dataType: "html",
+                data: { id: id },
+                async: false,
+                success: function (data) {
+                    debugger
+                    div.html(data).removeClass('loading');
+                    abp.ui.clearBusy();
+
+
+                },
+                error: function (data) {
+
+                },
+            });
+            return div;
+
+        }
         function getFormBuilders() {
             dataTable.ajax.reload();
         }

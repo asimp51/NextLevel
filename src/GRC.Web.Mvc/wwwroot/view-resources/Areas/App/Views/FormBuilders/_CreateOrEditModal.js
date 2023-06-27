@@ -1,77 +1,144 @@
 ﻿(function ($) {
-    app.modals.CreateOrEditFormBuilderModal = function () {
+    app.modals.CreateOrEditFormEntryModal = function () {
 
-        var _formBuildersService = abp.services.app.formBuilders;
+        var _formEntriesService = abp.services.app.formEntries;
 
         var _modalManager;
-        var _$formBuilderInformationForm = null;
+        var _$formEntryInformationForm = null;
 
-		        var _FormBuilderorganizationUnitLookupTableModal = new app.ModalManager({
-            viewUrl: abp.appPath + 'App/FormBuilders/OrganizationUnitLookupTableModal',
-            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/FormBuilders/_FormBuilderOrganizationUnitLookupTableModal.js',
-            modalClass: 'OrganizationUnitLookupTableModal'
+        var _FormEntryformBuilderLookupTableModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/FormEntries/FormBuilderLookupTableModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/FormEntries/_FormEntryFormBuilderLookupTableModal.js',
+            modalClass: 'FormBuilderLookupTableModal'
         });
-		
-		
 
+
+        var formBuilder;
         this.init = function (modalManager) {
             _modalManager = modalManager;
 
-			var modal = _modalManager.getModal();
+            var modal = _modalManager.getModal();
             modal.find('.date-picker').datetimepicker({
                 locale: abp.localization.currentLanguage.name,
                 format: 'L'
             });
 
-            _$formBuilderInformationForm = _modalManager.getModal().find('form[name=FormBuilderInformationsForm]');
-            _$formBuilderInformationForm.validate();
+            _$formEntryInformationForm = _modalManager.getModal().find('form[name=FormEntryInformationsForm]');
+            _$formEntryInformationForm.validate();
+            debugger
+            var formData = $("#FormBuilder_JsonData").val();
+            var formRenderOptions = { formData };
+             formBuilder = $('#fb-editor').formRender(formRenderOptions);
+
+           // $('#fb-editor').formBuilder('setData', $('#fb-editor').formRender(formRenderOptions));
         };
 
-		          $('#OpenOrganizationUnitLookupTableButton').click(function () {
+        $('#OpenFormBuilderLookupTableButton').click(function () {
 
-            var formBuilder = _$formBuilderInformationForm.serializeFormToObject();
+            var formEntry = _$formEntryInformationForm.serializeFormToObject();
 
-            _FormBuilderorganizationUnitLookupTableModal.open({ id: formBuilder.organizationUnitId, displayName: formBuilder.organizationUnitDisplayName }, function (data) {
-                _$formBuilderInformationForm.find('input[name=organizationUnitDisplayName]').val(data.displayName); 
-                _$formBuilderInformationForm.find('input[name=organizationUnitId]').val(data.id); 
+            _FormEntryformBuilderLookupTableModal.open({ id: formEntry.formBuilderId, displayName: formEntry.formBuilderFormName }, function (data) {
+                _$formEntryInformationForm.find('input[name=formBuilderFormName]').val(data.displayName);
+                _$formEntryInformationForm.find('input[name=formBuilderId]').val(data.id);
             });
         });
-		
-		$('#ClearOrganizationUnitDisplayNameButton').click(function () {
-                _$formBuilderInformationForm.find('input[name=organizationUnitDisplayName]').val(''); 
-                _$formBuilderInformationForm.find('input[name=organizationUnitId]').val(''); 
+
+        $('#ClearFormBuilderFormNameButton').click(function () {
+            _$formEntryInformationForm.find('input[name=formBuilderFormName]').val('');
+            _$formEntryInformationForm.find('input[name=formBuilderId]').val('');
         });
-		
+
+
+
+        //this.save = function () {
+        //    debugger;
+        //    if (!_$formEntryInformationForm.valid()) {
+        //        return;
+        //    }
+        //    //if ($('#FormEntry_FormBuilderId').prop('required') && $('#FormEntry_FormBuilderId').val() == '') {
+        //    //    abp.message.error(app.localize('{0}IsRequired', app.localize('FormBuilder')));
+        //    //    return;
+        //    //}
+
+
+
+        //    var formEntry = _$formEntryInformationForm.serializeFormToObject();
+        //    formEntry.JsonData = JSON.stringify($('#fb-editor').formRender("userData"))
+
+
+
+
+        //    _modalManager.setBusy(true);
+        //    _formEntriesService.createOrEdit(
+        //        formEntry
+        //    ).done(function () {
+        //        abp.notify.info(app.localize('SavedSuccessfully'));
+        //        _modalManager.close();
+        //        abp.event.trigger('app.createOrEditFormEntryModalSaved');
+        //    }).always(function () {
+        //        _modalManager.setBusy(false);
+        //    });
+        //};
 
 
         this.save = function () {
-            if (!_$formBuilderInformationForm.valid()) {
+            debugger;
+            if (!_$formEntryInformationForm.valid()) {
                 return;
             }
-            if ($('#FormBuilder_OrganizationUnitId').prop('required') && $('#FormBuilder_OrganizationUnitId').val() == '') {
-                abp.message.error(app.localize('{0}IsRequired', app.localize('OrganizationUnit')));
-                return;
-            }
+            $(document).off('focusin.modal');
 
-            
+            swal({
+                title: app.localize('FormName'),
+                content: {
+                    element: "input",
+                    attributes: {
+                        placeholder: "Form Name...",
+                        type: "text",
+                        id: "reason",
+                        required: "required"
+                    }
+                }, button: {
+                    text: "Submit",
+                    closeModal: false,
+                    closeOnClickOutside: false,
+                },
+            })
+                .then(reason => {
+                    debugger;
+                    if (!reason) {
+                        return swal(app.localize('NameIsRequired'));
+                    }
+                    else {
+                        $('#FormEntry_Name').val(reason);
+                      
+                        //if ($('#FormEntry_FormBuilderId').prop('required') && $('#FormEntry_FormBuilderId').val() == '') {
+                        //    abp.message.error(app.localize('{0}IsRequired', app.localize('FormBuilder')));
+                        //    return;
+                        //}
 
-            var formBuilder = _$formBuilderInformationForm.serializeFormToObject();
-            
-            
-            
-			
-			 _modalManager.setBusy(true);
-			 _formBuildersService.createOrEdit(
-				formBuilder
-			 ).done(function () {
-               abp.notify.info(app.localize('SavedSuccessfully'));
-               _modalManager.close();
-               abp.event.trigger('app.createOrEditFormBuilderModalSaved');
-			 }).always(function () {
-               _modalManager.setBusy(false);
-			});
+
+
+                        var formEntry = _$formEntryInformationForm.serializeFormToObject();
+                        formEntry.JsonData = JSON.stringify($('#fb-editor').formRender("userData"))
+
+
+
+
+                        _modalManager.setBusy(true);
+                        _formEntriesService.createOrEdit(
+                            formEntry
+                        ).done(function () {
+                            abp.notify.info(app.localize('SavedSuccessfully'));
+                            _modalManager.close();
+                            abp.event.trigger('app.createOrEditFormEntryModalSaved');
+                        }).always(function () {
+                            _modalManager.setBusy(false);
+                        });
+                    }
+                })
+
         };
-        
-        
+
     };
 })(jQuery);

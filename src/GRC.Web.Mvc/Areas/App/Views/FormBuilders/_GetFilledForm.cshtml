@@ -1,0 +1,131 @@
+﻿
+<input type="hidden" id="formBuilderId" value="@ViewBag.FormBuilderId" />
+<table id="FormEntriesTable" class="display table table-striped table-bordered table-hover dt-responsive nowrap">
+    <thead>
+        <tr>
+            <th>@L("Name")</th>
+            <th>@L("FilledBy")</th>
+            <th>@L("FilledTime")</th>
+            <th>@L("Actions")</th>
+        </tr>
+    </thead>
+</table>
+<script>
+     var _$formEntriesTable = $('#FormEntriesTable');
+        var _formEntriesService = abp.services.app.formEntries;
+
+          var _createOrEditModal = new app.XLModalManager({
+                    viewUrl: abp.appPath + 'App/FormEntries/CreateOrEditModal',
+                    scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/FormEntries/_CreateOrEditModal.js',
+                    modalClass: 'CreateOrEditFormEntryModal'
+                });
+
+
+                        var dataTable = _$formEntriesTable.DataTable({
+            paging: true,
+            serverSide: true,
+            processing: true,
+            			bFilter: false,
+
+            listAction: {
+                ajaxFunction: _formEntriesService.getAll,
+                inputFilter: function () {
+                    return {
+					filter: $('#FormEntriesTableFilter').val(),
+					jsonDataFilter: $('#JsonDataFilterId').val(),
+					formBuilderFormNameFilter: $('#FormBuilderFormNameFilterId').val(),
+                   formBuilderId:$('#formBuilderId').val()
+                    };
+                }
+            },
+            columnDefs: [
+              
+                {
+                    width: 120,
+                    targets: 3,
+                    data: null,
+                    orderable: false,
+                    autoWidth: false,
+                    defaultContent: '',
+                    rowAction: {
+                        cssClass: '',
+                        text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
+                        items: [
+					
+						{
+                            text: app.localize('View'),
+                            iconStyle: 'far fa-eye mr-2',
+                           
+                            action: function (data) {
+                            _createOrEditModal.open({ id: data.record.formEntry.id });                                
+                            }
+                        }, 
+						{
+                            text: app.localize('Delete'),
+                            iconStyle: 'far fa-trash-alt mr-2',
+                           
+                            action: function (data) {
+                                deleteFormEntry(data.record.formEntry);
+                            }
+                        }]
+                    }
+                },
+                {
+						targets: 0,
+                       data: "formEntry.formName",
+                        name: "formName"   
+					},
+						{
+					targets: 1,
+					render: function (userName, type, row, meta) {
+                        debugger
+						var $container = $("<span/>");
+						var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.formEntry.creatorUserId;
+
+						if (profilePicture) {
+							var $link = $("<a/>").attr("href", profilePicture).attr("target", "_blank");
+							var $img = $("<img/>")
+								.addClass("profile-image-sm rounded-circle mr-2")
+								.attr("src", profilePicture);
+
+							$link.append($img);
+							$container.append($link);
+						}
+
+						$container.append(row.userName);
+						return $container[0].outerHTML;
+					}
+				},
+				{
+					targets: 2,
+					data: "formEntry.creationTime",
+					render: function (creationTime) {
+						return moment.utc(creationTime).local().format('L LT');
+
+						//return moment(creationTime).format('L LT');
+					}
+				},
+            ]
+        });
+
+                function deleteFormEntry(formEntry) {
+            abp.message.confirm(
+                '',
+                app.localize('AreYouSure'),
+                function (isConfirmed) {
+                    if (isConfirmed) {
+                        _formEntriesService.delete({
+                            id: formEntry.id
+                        }).done(function () {
+                            getFormEntries(true);
+                            abp.notify.success(app.localize('SuccessfullyDeleted'));
+                        });
+                    }
+                }
+            );
+        }
+         function getFormEntries() {
+            dataTable.ajax.reload();
+        }
+
+</script>

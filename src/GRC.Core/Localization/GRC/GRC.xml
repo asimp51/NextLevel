@@ -1,6 +1,16 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="GRC.DocumentControl.FormBuilder">FormBuilder</text>
+  <texts>    <text name="FormEntry">Form entry</text>
+    <text name="GRC.DocumentControl.FormEntry">FormEntry</text>
+    <text name="FormEntriesHeaderInfo">Form entries header info</text>
+    <text name="CreateNewFormEntry">Create new form entry</text>
+    <text name="EditFormEntry">Edit form entry</text>
+    <text name="DeleteFormEntry">Delete form entry</text>
+    <text name="FormEntries">Form entries</text>
+    <text name="FormBuilderFormName">Form builder form name</text>
+    <text name="PickFormBuilder">Pick form builder</text>
+    <text name="SelectAFormBuilder">Select a form builder</text>
+    <text name="GRC.DocumentControl.FormBuilder">FormBuilder</text>
     <text name="FormBuilder">Form builder</text>
     <text name="GRC.DocumentManagement.FormBuilder">FormBuilder</text>
     <text name="JsonData">Json data</text>
@@ -9,6 +19,8 @@
     <text name="EditFormBuilder">Edit form builder</text>
     <text name="DeleteFormBuilder">Delete form builder</text>
     <text name="FormBuilders">Form builders</text>
+     <text name="FillTheForm">Fill the form</text>
+    <text name="FilledBy">Filled by</text>
     <text name="KPIEntry">K p i entry</text>
     <text name="GRC.KPIManagement.KPIEntry">KPIEntry</text>
     <text name="DataValue">Data value</text>
@@ -3268,6 +3280,8 @@
     <text name="CreatingNewRole">Creating new role</text>
     <text name="DeletingRole">Deleting role</text>
     <text name="CreationTime">Created On</text>
+    <text name="FilledTime">Filled On</text>
+
     <text name="SharingTime">Sharing Date</text>
     <text name="SharedBy">Shared By</text>
     <text name="TaskBoard">Task Board</text>

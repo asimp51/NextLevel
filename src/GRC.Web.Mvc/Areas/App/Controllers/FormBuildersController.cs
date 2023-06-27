@@ -9,7 +9,6 @@ using GRC.DocumentControl;
 using GRC.DocumentControl.Dtos;
 using Abp.Application.Services.Dto;
 using Abp.Extensions;
-using Spire.Xls;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -88,6 +87,27 @@ namespace GRC.Web.Areas.App.Controllers
             };
 
             return PartialView("_ViewformBuilderModal", model);
+        }
+
+		public async Task<PartialViewResult> FillformBuilderModal(int id)
+		{
+			var getFormBuilderForViewDto = await _formBuildersAppService.GetFormBuilderForView(id);
+
+			var model = new FormBuilderViewModel()
+			{
+				FormBuilder = getFormBuilderForViewDto.FormBuilder
+				,
+				OrganizationUnitDisplayName = getFormBuilderForViewDto.OrganizationUnitDisplayName
+			};
+
+			return PartialView("_FillformBuilderModal", model);
+		}
+
+        public async Task<PartialViewResult> GetFilledForm(int id)
+        {
+
+            ViewBag.FormBuilderId = id;
+            return PartialView("_GetFilledForm");
         }
 
     }

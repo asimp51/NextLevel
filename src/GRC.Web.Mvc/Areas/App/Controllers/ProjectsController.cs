@@ -26,7 +26,6 @@ using GRC.RiskManagement;
 using GRC.RiskManagement.Dtos;
 using GRC.Web.Areas.App.Models.Risks;
 using GRC.Web.Areas.App.Models.AnalyticsTwelves;
-using Spire.Xls;
 using GRC.Analytics.Dtos;
 using GRC.Analytics;
 using Devsense.PHP.Syntax.Ast;

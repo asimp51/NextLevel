@@ -14,9 +14,11 @@
 }
 @section Scripts
 {
-	      <script src="https://formbuilder.online/assets/js/form-builder.min.js"></script>
+	      @*<script src="https://formbuilder.online/assets/js/form-builder.min.js"></script>
 		  
-		<script src="https://formbuilder.online/assets/js/form-render.min.js"></script>
+		<script src="https://formbuilder.online/assets/js/form-render.min.js"></script>*@
+	<script src="~/lib/formBuilder/form-builder1.min.js" asp-append-version="true"></script>
+	<script src="~/lib/formBuilder/form-render1.min.js" asp-append-version="true"></script>
 
     <script abp-src="/view-resources/Areas/App/Views/FormBuilders/CreateOrEdit.js" asp-append-version="true"></script>
 
@@ -45,7 +47,7 @@
             @(Model.IsEditMode ? (L("EditFormBuilder")) : L("CreateNewFormBuilder"))
         </small>
     </h1>
-    <a href="\App\ManagementReviews\Index" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed"><i class="fal fa-arrow-left"></i> @L("Dashboard")</a>
+	<a href="\App\FormBuilders\Index" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed"><i class="fal fa-arrow-left"></i> @L("Dashboard")</a>
 
 </div>
 <div class="row border">

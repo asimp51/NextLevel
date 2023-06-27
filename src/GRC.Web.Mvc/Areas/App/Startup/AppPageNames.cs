@@ -4,6 +4,7 @@
     {
         public static class Common
         {
+            public const string FormEntries = "DocumentControl.FormEntries";
             public const string FormBuilders = "DocumentControl.FormBuilders";
             public const string KPIEntries = "Administration.KPIManagement.KPIEntries";
             public const string KPIs = "Administration.KPIManagement.KPIs";

@@ -1,0 +1,37 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.FormEntries
+@using System.Text.Json;
+@using Newtonsoft.Json;
+
+@model CreateOrEditFormEntryModalViewModel
+@using Abp.Extensions
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.FormBuilderFormName))
+@{
+    var jsonData = Model.FormEntry.JsonData == null ? null : JsonConvert.DeserializeObject(Model.FormEntry.JsonData);
+
+}
+<div class="modal-body">
+        <div id="FormEntryInformationsTab">
+            <form name="FormEntryInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.FormEntry.Id" />
+                }
+            <input id="FormEntry_Name" value="@Model.FormEntry.FormName" type="hidden" name="formName" />
+
+			<input  id="FormEntry_JsonData" value="@Model.FormEntry.JsonData" type="hidden" name="jsonData" />
+
+            <div id="fb-editor" class="mt-4 mb-3"></div>
+
+						
+                
+
+            </form>
+
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
