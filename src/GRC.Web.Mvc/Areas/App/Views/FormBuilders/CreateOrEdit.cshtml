@@ -14,11 +14,15 @@
 }
 @section Scripts
 {
+	@*<script src ="https://code.jquery.com/ui/1.12.1/jquery-ui.js" integrity="sha256-T0Vest3yCU7pafRw9r+settMBX6JkKN06dqBnpQ8d30=" crossorigin="anonymous">
+		</script>*@
+
 	      @*<script src="https://formbuilder.online/assets/js/form-builder.min.js"></script>
 		  
 		<script src="https://formbuilder.online/assets/js/form-render.min.js"></script>*@
 	<script src="~/lib/formBuilder/form-builder1.min.js" asp-append-version="true"></script>
 	<script src="~/lib/formBuilder/form-render1.min.js" asp-append-version="true"></script>
+	<script src="~/lib/formBuilder/media.js" asp-append-version="true"></script>
 
     <script abp-src="/view-resources/Areas/App/Views/FormBuilders/CreateOrEdit.js" asp-append-version="true"></script>
 
@@ -42,7 +46,7 @@
 
 <div class="subheader">
     <h1 class="subheader-title">
-        <i class="subheader-icon fal fa-users-class"></i>@L("FormBuilders")
+		<i class="subheader-icon fas fa-window-frame"></i>@L("FormBuilders")
         <small>
             @(Model.IsEditMode ? (L("EditFormBuilder")) : L("CreateNewFormBuilder"))
         </small>
@@ -50,12 +54,13 @@
 	<a href="\App\FormBuilders\Index" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed"><i class="fal fa-arrow-left"></i> @L("Dashboard")</a>
 
 </div>
-<div class="row border">
+<div class="panel-container show row border">
     <div class="col-lg-12 mt-3">
-      
-            <div class="panel-container show">
+		<div class="panel-content p-0">
+		<form id="form-builder-pages" name="FormBuilderInformationsForm" role="form" novalidate class="form-validation">
 
-                      <form name="FormBuilderInformationsForm" role="form" novalidate class="form-validation">
+			<div class="panel-content">
+
          			<input  id="FormBuilder_JsonData"  type="hidden" name="jsonData" value="@jsonData"    />
 
                      <div id="FormBuilderInformationsTab">   
@@ -66,27 +71,39 @@
 							<div class="row">
 							
 							
-								<div class="col-md-4">
+								<div class="col-md-3">
 <div class="form-group">
 									<label for="FormBuilder_Name">@L("Name")</label>
 									<input class="form-control" id="FormBuilder_Name" value="@Model.FormBuilder.FormName" type="text" name="formName"  required   />
 								</div>
 								</div>
-								<div class="col-md-4">
+								<div class="col-md-3">
 									<div class="form-group">
 									<label for="FormBuilder_Description">@L("Description")</label>
 									<input class="form-control" id="FormBuilder_Description" value="@Model.FormBuilder.FormDescription" type="text" name="formDescription"   required  />
 								</div>
 								</div>
-									<div class="col-md-4">
+									<div class="col-md-3">
 <div class="form-group">
 							<label for="organizationUnitId">@L("Department")</label>
 							@Html.DropDownList("organizationUnitId", new SelectList(Model.FormBuilderOrganizationUnitList,"Id","DisplayName", (Model.IsEditMode ? Model.FormBuilder.OrganizationUnitId.ToString() : "")),@L("SelectAOrganizationUnit"), new { @class = "form-control" ,@required="required"  })
 						</div>
 							</div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="organizationUnitId">@L("RecordGroup")</label>
+									@Html.DropDownList("recordGroupTypeId", new SelectList(Model.FormBuilderRecordGroupList,"Id","DisplayName", (Model.IsEditMode ? Model.FormBuilder.RecordGroupTypeId.ToString() : "")),@L("SelectPlease"), new { @class = "form-control" ,@required="required"  })
+								</div>
+							</div>
 				         	</div>
-					<div id="fb-editor" class="mt-4 mb-3"></div>
 
+				@*	<ul id="tabs" class="nav nav-tabs mt-4 mb-3">
+						<li class="nav-item"><a class="nav-link" contenteditable="true" href="#page-1">Page 1</a></li>
+						<li class="nav-item" id="add-page-tab"><a class="nav-link" href="#new-page">+ Page</a></li>
+					</ul>*@
+					<div id="page-1" class="fb-editor mt-4 mb-3"></div>
+@*					<div id="new-page"></div>
+*@
 				            
             </div>
 @*            <div class="kt-portlet__foot">
@@ -97,9 +114,18 @@
 				    </div>
 			   </div>
 		 </div>
-*@         </form>
+*@         
+
 
             </div>
+		<div class="panel-content border-faded border-left-0 border-right-0 border-bottom-0 d-flex flex-row">
+@*			<button class="btn btn-primary ml-auto waves-effect waves-themed" type="submit">Submit form</button>
+
+				*@		                    <a href="#" id="saveBtn" class="btn btn-success ml-auto waves-effect waves-themed mb-4 mt-4"><i class="fa fa-save"></i> @L("Save")</a>
+
+</div>
+		</form>
+		</div>
         </div>
 </div>
 

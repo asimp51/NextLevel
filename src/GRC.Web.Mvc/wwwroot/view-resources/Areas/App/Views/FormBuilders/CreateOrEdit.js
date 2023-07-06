@@ -10,7 +10,16 @@
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/FormBuilders/_FormBuilderOrganizationUnitLookupTableModal.js',
             modalClass: 'OrganizationUnitLookupTableModal'
         });
-        var formBuilder1 = $('#fb-editor').formBuilder();
+
+        var options = {
+            disableFields: ['autocomplete', 'button', 'hidden'],
+            disabledActionButtons: ['clear', 'data', 'save'],
+
+        };
+
+        var formBuilder1 = $('.fb-editor').formBuilder(options);
+        //   formBuilder1.actions.setLang(abp.localization.currentLanguage.name)
+
         debugger
         formBuilder1.promise.then(formBuilder => {
             // after the builder loads, do you stuff here
@@ -18,7 +27,6 @@
 
             formBuilder1.actions.setData(formData);
         });
-
 
         $('.date-picker').datetimepicker({
             locale: abp.localization.currentLanguage.name,
@@ -39,8 +47,56 @@
             _$formBuilderInformationForm.find('input[name=organizationUnitDisplayName]').val('');
             _$formBuilderInformationForm.find('input[name=organizationUnitId]').val('');
         });
+        debugger;
 
 
+        //var $fbPages = $(document.getElementById("form-builder-pages"));
+        //var addPageTab = document.getElementById("add-page-tab");
+        //var fbInstances = [];
+
+        //$fbPages.tabs({
+        //    beforeActivate: function (event, ui) {
+        //        if (ui.newPanel.selector === "#new-page") {
+        //            return false;
+        //        }
+        //    }
+        //});
+
+        //addPageTab.addEventListener(
+        //    "click",
+        //    (click) => {
+        //        const tabCount = document.getElementById("tabs").children.length;
+        //        const tabId = "page-" + tabCount.toString();
+        //        const $newPageTemplate = document.getElementById("new-page");
+        //        const $newTabTemplate = document.getElementById("add-page-tab");
+        //        const $newPage = $newPageTemplate.cloneNode(true);
+        //        $newPage.setAttribute("id", tabId);
+        //        $newPage.classList.add("fb-editor");
+        //        const $newTab = $newTabTemplate.cloneNode(true);
+        //        $newTab.removeAttribute("id");
+        //        const $tabLink = $newTab.querySelector("a");
+        //        $tabLink.setAttribute("contenteditable", "true");
+        //        $tabLink.setAttribute("href", "#" + tabId);
+        //        $tabLink.innerText = "Page " + tabCount;
+
+        //        $newPageTemplate.parentElement.insertBefore($newPage, $newPageTemplate);
+        //        $newTabTemplate.parentElement.insertBefore($newTab, $newTabTemplate);
+        //        $fbPages.tabs("refresh");
+        //        $fbPages.tabs("option", "active", tabCount - 1);
+        //        fbInstances.push($($newPage).formBuilder());
+        //    },
+        //    false
+        //);
+
+        //fbInstances.push($(".fb-editor").formBuilder());
+
+        ////$(document.getElementById("save-all")).click(function () {
+        ////    const allData = fbInstances.map((fb) => {
+        ////        console.log(fb.actions.getData());
+        ////        return fb.formData;
+        ////    });
+        ////    console.log(allData);
+        ////});
 
         function save(successCallback) {
             debugger;
@@ -55,6 +111,10 @@
 
 
             var formBuilder = _$formBuilderInformationForm.serializeFormToObject();
+            //const allData = fbInstances.map((fb) => {
+            //    console.log(fb.actions.getData());
+            //    return fb.formData;
+            //});
             formBuilder.JsonData = formBuilder1.actions.getData('json', true)
 
 
@@ -77,7 +137,7 @@
             _$formBuilderInformationForm[0].reset();
         }
 
-        $(document).on("click", '.save-template', function () {
+        $(document).on("click", '#saveBtn', function () {
             save(function () {
                 window.location = "/App/FormBuilders";
             });

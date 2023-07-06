@@ -1,0 +1,44 @@
+﻿
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.FormFiles
+@model FormFileViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("Details")))
+
+<div class="modal-body">
+    <div id="FormFileInformationsTab">
+        
+        <div class="row">
+            <div class="col-6 mb-3">
+                <h6>@L("FileExtension") :</h6>
+                @Model.FormFile.FileExtension
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("FileName") :</h6>
+                @Model.FormFile.FileName
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("FileSize") :</h6>
+                @Model.FormFile.FileSize
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("Bytes") :</h6>
+                @Model.FormFile.Bytes
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("ContentType") :</h6>
+                @Model.FormFile.ContentType
+            </div>
+
+            <div class="col-6 mb-3">
+                <h6>(@L("FormEntry")) @L("FormName") :</h6>
+                @Model.FormEntryFormName
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
+

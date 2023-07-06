@@ -4,6 +4,8 @@ using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Abp.Domain.Entities.Auditing;
 using Abp.Domain.Entities;
+using GRC.InternalAudit;
+using System.Collections.Generic;
 
 namespace GRC.DocumentControl
 {
@@ -25,7 +27,12 @@ namespace GRC.DocumentControl
         [ForeignKey("OrganizationUnitId")]
         public OrganizationUnit OrganizationUnitFk { get; set; }
 
-		public virtual byte[] Bytes { get; set; }
+        public virtual int? RecordGroupTypeId { get; set; }
+
+        [ForeignKey("RecordGroupTypeId")]
+        public RecordGroupType RecordGroupTypeFk { get; set; }
+
+        public virtual byte[] Bytes { get; set; }
 
 		public virtual string ContentType { get; set; }
 
@@ -34,6 +41,8 @@ namespace GRC.DocumentControl
 		public virtual string FileName { get; set; }
 
 		public virtual long FileSize { get; set; }
+        public virtual List<FormEntry> FormEntries { get; set; }
 
-	}
+
+    }
 }

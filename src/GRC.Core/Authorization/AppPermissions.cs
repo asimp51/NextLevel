@@ -6,6 +6,16 @@
     /// </summary>
     public static class AppPermissions
     {
+        public const string Pages_RecordGroupTypes = "Pages.RecordGroupTypes";
+        public const string Pages_RecordGroupTypes_Create = "Pages.RecordGroupTypes.Create";
+        public const string Pages_RecordGroupTypes_Edit = "Pages.RecordGroupTypes.Edit";
+        public const string Pages_RecordGroupTypes_Delete = "Pages.RecordGroupTypes.Delete";
+
+        public const string Pages_FormFiles = "Pages.FormFiles";
+        public const string Pages_FormFiles_Create = "Pages.FormFiles.Create";
+        public const string Pages_FormFiles_Edit = "Pages.FormFiles.Edit";
+        public const string Pages_FormFiles_Delete = "Pages.FormFiles.Delete";
+
         public const string Pages_FormEntries = "Pages.FormEntries";
         public const string Pages_FormEntries_Create = "Pages.FormEntries.Create";
         public const string Pages_FormEntries_Edit = "Pages.FormEntries.Edit";

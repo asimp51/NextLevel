@@ -17,6 +17,7 @@ using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Abp.UI;
 using GRC.Storage;
+using GRC.Authorization.Users;
 
 namespace GRC.DocumentControl
 {
@@ -26,20 +27,26 @@ namespace GRC.DocumentControl
         private readonly IRepository<FormBuilder> _formBuilderRepository;
         private readonly IFormBuildersExcelExporter _formBuildersExcelExporter;
         private readonly IRepository<OrganizationUnit, long> _lookup_organizationUnitRepository;
-
-        public FormBuildersAppService(IRepository<FormBuilder> formBuilderRepository, IFormBuildersExcelExporter formBuildersExcelExporter, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository)
+        private readonly IRepository<RecordGroupType> _recordGroupTypeRepository;
+		private readonly IRepository<FormEntry> _formEntryRepository;
+		private readonly IRepository<FormFile> _formFileRepository;
+		public FormBuildersAppService(IRepository<FormFile> formFileRepository,IRepository<FormEntry> formEntryRepository,IRepository<RecordGroupType> recordGroupTypeRepository,IRepository<FormBuilder> formBuilderRepository, IFormBuildersExcelExporter formBuildersExcelExporter, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository)
         {
             _formBuilderRepository = formBuilderRepository;
             _formBuildersExcelExporter = formBuildersExcelExporter;
             _lookup_organizationUnitRepository = lookup_organizationUnitRepository;
+            _recordGroupTypeRepository = recordGroupTypeRepository;
+            _formEntryRepository = formEntryRepository;
+            _formFileRepository = formFileRepository;
 
-        }
+		}
 
         public async Task<PagedResultDto<GetFormBuilderForViewDto>> GetAll(GetAllFormBuildersInput input)
         {
 
             var filteredFormBuilders = _formBuilderRepository.GetAll()
                         .Include(e => e.OrganizationUnitFk)
+                        .Include(e=>e.FormEntries)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.FormName.Contains(input.Filter) || e.FormDescription.Contains(input.Filter) || e.JsonData.Contains(input.Filter))
                         .WhereIf(!string.IsNullOrWhiteSpace(input.NameFilter), e => e.FormName == input.NameFilter)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.FormDescription == input.DescriptionFilter)
@@ -56,6 +63,9 @@ namespace GRC.DocumentControl
                                join o1 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o1.Id into j1
                                from s1 in j1.DefaultIfEmpty()
 
+                               join o2 in _recordGroupTypeRepository.GetAll() on o.RecordGroupTypeId equals o2.Id into j2
+                               from s2 in j2.DefaultIfEmpty()
+
                                select new
                                {
 
@@ -63,8 +73,10 @@ namespace GRC.DocumentControl
                                    o.FormDescription,
                                    o.JsonData,
                                    o.IsApproved,
-                                   Id = o.Id,
-                                   OrganizationUnitDisplayName = s1 == null || s1.DisplayName == null ? "" : s1.DisplayName.ToString()
+                                  Id = o.Id,
+                                  OrganizationUnitDisplayName = s1 == null || s1.DisplayName == null ? "" : s1.DisplayName.ToString(),
+                                  entryCount =  o.FormEntries.Count(),
+                                  RecordGroupName= s2 == null || s2.Name == null ? "" : s2.Name.ToString(),
                                };
 
             var totalCount = await filteredFormBuilders.CountAsync();
@@ -84,8 +96,10 @@ namespace GRC.DocumentControl
                         JsonData = o.JsonData,
                         IsApproved = o.IsApproved,
                         Id = o.Id,
+                        Count=o.entryCount
                     },
-                    OrganizationUnitDisplayName = o.OrganizationUnitDisplayName
+                    OrganizationUnitDisplayName = o.OrganizationUnitDisplayName,
+                    RecordGroupName=o.RecordGroupName
                 };
 
                 results.Add(res);
@@ -135,6 +149,10 @@ namespace GRC.DocumentControl
             {
                 await Create(input);
             }
+            else if(input.IsClone)
+            {
+                await Clone(input);
+            }
             else
             {
                 await Update(input);
@@ -163,9 +181,20 @@ namespace GRC.DocumentControl
 
         }
 
+        [AbpAuthorize(AppPermissions.Pages_FormBuilders_Edit)]
+        protected virtual async Task Clone(CreateOrEditFormBuilderDto input)
+        {
+            var formBuilder = await _formBuilderRepository.FirstOrDefaultAsync((int)input.Id);
+            formBuilder.Id = 0;
+            await _formBuilderRepository.InsertAsync(formBuilder);
+
+
+        }
+
         [AbpAuthorize(AppPermissions.Pages_FormBuilders_Delete)]
         public async Task Delete(EntityDto input)
         {
+
             await _formBuilderRepository.DeleteAsync(input.Id);
         }
 
@@ -212,6 +241,17 @@ namespace GRC.DocumentControl
                 {
                     Id = organizationUnit.Id,
                     DisplayName = organizationUnit == null || organizationUnit.DisplayName == null ? "" : organizationUnit.DisplayName.ToString()
+                }).ToListAsync();
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_FormBuilders)]
+        public async Task<List<FormBuilderOrganizationUnitLookupTableDto>> GetAllRecordGroupForTableDropdown()
+        {
+            return await _recordGroupTypeRepository.GetAll()
+                .Select(organizationUnit => new FormBuilderOrganizationUnitLookupTableDto
+                {
+                    Id = organizationUnit.Id,
+                    DisplayName = organizationUnit == null || organizationUnit.Name == null ? "" : organizationUnit.Name.ToString()
                 }).ToListAsync();
         }
 

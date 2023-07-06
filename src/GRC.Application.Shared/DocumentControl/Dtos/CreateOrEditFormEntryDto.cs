@@ -9,8 +9,9 @@ namespace GRC.DocumentControl.Dtos
 		public  string FormName { get; set; }
 		public  int? IsApproved { get; set; }
 		public string JsonData { get; set; }
+		public bool IsFineUploader{ get; set; }
 
-        public int FormBuilderId { get; set; }
+		public int FormBuilderId { get; set; }
 
     }
 }

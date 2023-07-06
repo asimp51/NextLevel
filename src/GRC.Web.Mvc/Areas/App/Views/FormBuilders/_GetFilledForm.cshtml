@@ -14,12 +14,12 @@
      var _$formEntriesTable = $('#FormEntriesTable');
         var _formEntriesService = abp.services.app.formEntries;
 
-          var _createOrEditModal = new app.XLModalManager({
+         var _createOrEditModal = new app.XLModalManager({
                     viewUrl: abp.appPath + 'App/FormEntries/CreateOrEditModal',
                     scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/FormEntries/_CreateOrEditModal.js',
                     modalClass: 'CreateOrEditFormEntryModal'
                 });
-
+               
 
                         var dataTable = _$formEntriesTable.DataTable({
             paging: true,
@@ -60,6 +60,15 @@
                             _createOrEditModal.open({ id: data.record.formEntry.id });                                
                             }
                         }, 
+                        {
+                            text: app.localize('Edit'),
+                            iconStyle: 'far fa-edit mr-2',
+                           
+                            action: function (data) {
+                                debugger;
+                           _createOrEditModal.open({ id: data.record.formEntry.id });
+                           }
+                        }, 
 						{
                             text: app.localize('Delete'),
                             iconStyle: 'far fa-trash-alt mr-2',
@@ -78,7 +87,6 @@
 						{
 					targets: 1,
 					render: function (userName, type, row, meta) {
-                        debugger
 						var $container = $("<span/>");
 						var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.formEntry.creatorUserId;
 
@@ -118,6 +126,8 @@
                             id: formEntry.id
                         }).done(function () {
                             getFormEntries(true);
+                            abp.event.trigger('app.createOrEditFormBuilderModalSaved');
+
                             abp.notify.success(app.localize('SuccessfullyDeleted'));
                         });
                     }

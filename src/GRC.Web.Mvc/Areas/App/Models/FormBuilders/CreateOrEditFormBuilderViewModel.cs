@@ -12,6 +12,9 @@ namespace GRC.Web.Areas.App.Models.FormBuilders
         public string OrganizationUnitDisplayName { get; set; }
 
         public List<FormBuilderOrganizationUnitLookupTableDto> FormBuilderOrganizationUnitList { get; set; }
+        public string RecordGroupName { get; set; }
+
+        public List<FormBuilderOrganizationUnitLookupTableDto> FormBuilderRecordGroupList { get; set; }
 
         public bool IsEditMode => FormBuilder.Id.HasValue;
     }

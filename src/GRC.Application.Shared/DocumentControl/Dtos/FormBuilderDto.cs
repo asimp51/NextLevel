@@ -12,6 +12,8 @@ namespace GRC.DocumentControl.Dtos
         public string JsonData { get; set; }
 
         public int? IsApproved { get; set; }
+        public int? Count { get; set; }
+
 
         public long? OrganizationUnitId { get; set; }
 

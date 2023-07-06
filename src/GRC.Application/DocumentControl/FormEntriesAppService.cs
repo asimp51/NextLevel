@@ -27,15 +27,17 @@ namespace GRC.DocumentControl
         private readonly IFormEntriesExcelExporter _formEntriesExcelExporter;
         private readonly IRepository<FormBuilder, int> _lookup_formBuilderRepository;
         private readonly IRepository<User, long> _lookup_userRepository;
+		private readonly IRepository<FormFile> _formFileRepository;
 
-        public FormEntriesAppService(IRepository<User, long> lookup_userRepository,IRepository<FormEntry> formEntryRepository, IFormEntriesExcelExporter formEntriesExcelExporter, IRepository<FormBuilder, int> lookup_formBuilderRepository)
+		public FormEntriesAppService(IRepository<FormFile> formFileRepository,IRepository<User, long> lookup_userRepository,IRepository<FormEntry> formEntryRepository, IFormEntriesExcelExporter formEntriesExcelExporter, IRepository<FormBuilder, int> lookup_formBuilderRepository)
         {
             _formEntryRepository = formEntryRepository;
             _formEntriesExcelExporter = formEntriesExcelExporter;
             _lookup_formBuilderRepository = lookup_formBuilderRepository;
             _lookup_userRepository = lookup_userRepository;
+            _formFileRepository = formFileRepository;
 
-        }
+		}
 
         public async Task<PagedResultDto<GetFormEntryForViewDto>> GetAll(GetAllFormEntriesInput input)
         {
@@ -66,6 +68,7 @@ namespace GRC.DocumentControl
                                   Id = o.Id,
                                   o.IsApproved,
                                   o.FormName,
+                                  o.FormBuilderId,
                                   FormBuilderFormName = s1 == null || s1.FormName == null ? "" : s1.FormName.ToString(),
                                   UserName = s3 == null || s3.FullName == null ? "" : s3.FullName.ToString(),
 
@@ -89,6 +92,7 @@ namespace GRC.DocumentControl
                         CreatorUserId = o.CreatorUserId,
                         FormName=o.FormName,
                         IsApproved=o.IsApproved,
+                        FormBuilderId=o.FormBuilderId,
                     },
                     FormBuilderFormName = o.FormBuilderFormName,
                     UserName=o.UserName,
@@ -135,19 +139,20 @@ namespace GRC.DocumentControl
             return output;
         }
 
-        public async Task CreateOrEdit(CreateOrEditFormEntryDto input)
+        public async Task<int> CreateOrEdit(CreateOrEditFormEntryDto input)
         {
             if (input.Id == null)
             {
-                await Create(input);
+              return await Create(input);
             }
             else
             {
                 await Update(input);
+                return input.Id.Value;
             }
         }
 
-        protected virtual async Task Create(CreateOrEditFormEntryDto input)
+        protected virtual async Task<int> Create(CreateOrEditFormEntryDto input)
         {
             var formEntry = ObjectMapper.Map<FormEntry>(input);
 
@@ -156,7 +161,7 @@ namespace GRC.DocumentControl
                 formEntry.TenantId = (int?)AbpSession.TenantId;
             }
 
-            await _formEntryRepository.InsertAsync(formEntry);
+          return  await _formEntryRepository.InsertAndGetIdAsync(formEntry);
 
         }
 
@@ -169,7 +174,9 @@ namespace GRC.DocumentControl
 
         public async Task Delete(EntityDto input)
         {
-            await _formEntryRepository.DeleteAsync(input.Id);
+			await _formFileRepository.DeleteAsync(c=>c.FormEntryId==input.Id);
+
+			await _formEntryRepository.DeleteAsync(input.Id);
         }
 
         public async Task<FileDto> GetFormEntriesToExcel(GetAllFormEntriesForExcelInput input)
@@ -210,5 +217,11 @@ namespace GRC.DocumentControl
                 }).ToListAsync();
         }
 
-    }
+		public async Task<List<FormFileDto>> GetAllFormFiles(int? id)
+		{
+            return ObjectMapper.Map<List<FormFileDto>>(await _formFileRepository.GetAll().Where(c => c.FormEntryId == id).ToListAsync());
+				
+		}
+
+	}
 }

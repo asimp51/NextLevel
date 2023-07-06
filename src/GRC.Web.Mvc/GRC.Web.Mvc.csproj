@@ -764,6 +764,7 @@
     <None Include="Areas\App\Views\FollowUps\ViewFollowUp.cshtml" />
     <None Include="Areas\App\Views\FormBuilders\CreateOrEdit.cshtml" />
     <None Include="Areas\App\Views\FormBuilders\Index.cshtml" />
+    <None Include="Areas\App\Views\FormBuilders\Setup.cshtml" />
     <None Include="Areas\App\Views\FormBuilders\ViewFormBuilder.cshtml" />
     <None Include="Areas\App\Views\FormBuilders\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\FormBuilders\_FillformBuilderModal.cshtml" />
@@ -1264,6 +1265,9 @@
     <None Include="Areas\App\Views\RCAProposeds\CreateOrEdit.cshtml" />
     <None Include="Areas\App\Views\RCAProposeds\Index.cshtml" />
     <None Include="Areas\App\Views\RCAProposeds\ViewRCAProposed.cshtml" />
+    <None Include="Areas\App\Views\RecordGroupTypes\Index.cshtml" />
+    <None Include="Areas\App\Views\RecordGroupTypes\_CreateOrEditModal.cshtml" />
+    <None Include="Areas\App\Views\RecordGroupTypes\_ViewRecordGroupTypeModal.cshtml" />
     <None Include="Areas\App\Views\RequiredResouses\CreateOrEdit.cshtml" />
     <None Include="Areas\App\Views\RequiredResouses\Index.cshtml" />
     <None Include="Areas\App\Views\RequiredResouses\ViewRequiredResouse.cshtml" />

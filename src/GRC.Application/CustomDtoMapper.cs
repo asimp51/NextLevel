@@ -123,6 +123,10 @@ namespace GRC
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditRecordGroupTypeDto, RecordGroupType>().ReverseMap();
+            configuration.CreateMap<RecordGroupTypeDto, RecordGroupType>().ReverseMap();
+            configuration.CreateMap<CreateOrEditFormFileDto, FormFile>().ReverseMap();
+            configuration.CreateMap<FormFileDto, FormFile>().ReverseMap();
             configuration.CreateMap<CreateOrEditFormEntryDto, FormEntry>().ReverseMap();
             configuration.CreateMap<FormEntryDto, FormEntry>().ReverseMap();
             configuration.CreateMap<CreateOrEditFormBuilderDto, FormBuilder>().ReverseMap();

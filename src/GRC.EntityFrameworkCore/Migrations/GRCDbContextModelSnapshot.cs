@@ -3662,12 +3662,17 @@ namespace GRC.Migrations
                     b.Property<long?>("OrganizationUnitId")
                         .HasColumnType("bigint");
 
+                    b.Property<int?>("RecordGroupTypeId")
+                        .HasColumnType("int");
+
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
 
                     b.HasIndex("OrganizationUnitId");
+
+                    b.HasIndex("RecordGroupTypeId");
 
                     b.HasIndex("TenantId");
 
@@ -3726,6 +3731,64 @@ namespace GRC.Migrations
                     b.ToTable("FormEntries");
                 });
 
+            modelBuilder.Entity("GRC.DocumentControl.FormFile", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<byte[]>("Bytes")
+                        .HasColumnType("varbinary(max)");
+
+                    b.Property<string>("ContentType")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("DeleterUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DeletionTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("FileExtension")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FileName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long>("FileSize")
+                        .HasColumnType("bigint");
+
+                    b.Property<int?>("FormEntryId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("LastModifierUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FormEntryId");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("FormFiles");
+                });
+
             modelBuilder.Entity("GRC.DocumentControl.MediaType", b =>
                 {
                     b.Property<int>("Id")
@@ -3768,6 +3831,51 @@ namespace GRC.Migrations
                     b.HasIndex("TenantId");
 
                     b.ToTable("MediaTypes");
+                });
+
+            modelBuilder.Entity("GRC.DocumentControl.RecordGroupType", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("DeleterUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DeletionTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("LastModifierUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("RecordGroupTypes");
                 });
 
             modelBuilder.Entity("GRC.FSMS.Master.PRP.Monitoring.Cleaning.TblFSCondition", b =>
@@ -15054,15 +15162,26 @@ namespace GRC.Migrations
                     b.HasOne("Abp.Organizations.OrganizationUnit", "OrganizationUnitFk")
                         .WithMany()
                         .HasForeignKey("OrganizationUnitId");
+
+                    b.HasOne("GRC.DocumentControl.RecordGroupType", "RecordGroupTypeFk")
+                        .WithMany()
+                        .HasForeignKey("RecordGroupTypeId");
                 });
 
             modelBuilder.Entity("GRC.DocumentControl.FormEntry", b =>
                 {
                     b.HasOne("GRC.DocumentControl.FormBuilder", "FormBuilderFk")
-                        .WithMany()
+                        .WithMany("FormEntries")
                         .HasForeignKey("FormBuilderId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("GRC.DocumentControl.FormFile", b =>
+                {
+                    b.HasOne("GRC.DocumentControl.FormEntry", "FormEntryFk")
+                        .WithMany()
+                        .HasForeignKey("FormEntryId");
                 });
 
             modelBuilder.Entity("GRC.HSE.HSEMain", b =>

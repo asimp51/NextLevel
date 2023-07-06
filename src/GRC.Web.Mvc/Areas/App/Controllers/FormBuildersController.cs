@@ -9,6 +9,13 @@ using GRC.DocumentControl;
 using GRC.DocumentControl.Dtos;
 using Abp.Application.Services.Dto;
 using Abp.Extensions;
+using Abp.IO.Extensions;
+using Abp.UI;
+using DinkToPdf;
+using GRC.WorkManagement;
+using Microsoft.AspNetCore.Http;
+using System.IO;
+using Abp.Domain.Repositories;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -17,12 +24,15 @@ namespace GRC.Web.Areas.App.Controllers
     public class FormBuildersController : GRCControllerBase
     {
         private readonly IFormBuildersAppService _formBuildersAppService;
+		private readonly IFormEntriesAppService _formEntriesAppService;
+		private readonly IRepository<GRC.DocumentControl.FormFile> _formFileRepository;
 
-        public FormBuildersController(IFormBuildersAppService formBuildersAppService)
+		public FormBuildersController(IRepository<GRC.DocumentControl.FormFile> formFileRepository,IFormEntriesAppService formEntriesAppService,IFormBuildersAppService formBuildersAppService)
         {
             _formBuildersAppService = formBuildersAppService;
-
-        }
+			_formEntriesAppService = formEntriesAppService;
+			_formFileRepository = formFileRepository;
+		}
 
         public ActionResult Index()
         {
@@ -34,7 +44,17 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         }
 
-        [AbpMvcAuthorize(AppPermissions.Pages_FormBuilders_Create, AppPermissions.Pages_FormBuilders_Edit)]
+		public ActionResult Setup()
+		{
+			var model = new FormBuildersViewModel
+			{
+				FilterText = ""
+			};
+
+			return View(model);
+		}
+
+		[AbpMvcAuthorize(AppPermissions.Pages_FormBuilders_Create, AppPermissions.Pages_FormBuilders_Edit)]
         public async Task<ActionResult> CreateOrEdit(int? id)
         {
             GetFormBuilderForEditOutput getFormBuilderForEditOutput;
@@ -56,6 +76,8 @@ namespace GRC.Web.Areas.App.Controllers
                 FormBuilder = getFormBuilderForEditOutput.FormBuilder,
                 OrganizationUnitDisplayName = getFormBuilderForEditOutput.OrganizationUnitDisplayName,
                 FormBuilderOrganizationUnitList = await _formBuildersAppService.GetAllOrganizationUnitForTableDropdown(),
+                RecordGroupName = getFormBuilderForEditOutput.RecordGroupName,
+                FormBuilderRecordGroupList = await _formBuildersAppService.GetAllRecordGroupForTableDropdown(),
             };
 
             return View(viewModel);
@@ -103,11 +125,109 @@ namespace GRC.Web.Areas.App.Controllers
 			return PartialView("_FillformBuilderModal", model);
 		}
 
-        public async Task<PartialViewResult> GetFilledForm(int id)
+		[HttpPost]
+		public async Task<ActionResult> AddFile(CreateOrEditFormEntryDto obj, IFormCollection Form)
+		{
+
+			//var id = await _formEntriesAppService.CreateOrEdit(obj);
+
+
+			if (Request.Form.Files.Count > 0 && obj.IsFineUploader)
+			{
+				
+					var file = Request.Form.Files[0];
+
+					//Check input
+					if (file == null)
+					{
+						throw new UserFriendlyException(L("File_Empty_Error"));
+					}
+
+					if (file.Length > 10000000) //10MB
+					{
+						throw new UserFriendlyException(L("File_SizeLimit_Error"));
+					}
+
+					byte[] fileBytes;
+					using (var stream = file.OpenReadStream())
+					{
+						fileBytes = stream.GetAllBytes();
+						//long fileSizeibKbs = fileSizeibBytes / 1024;
+						//long fileSizeibMbs = fileSizeibBytes / (1024 * 1024);
+					}
+					GRC.DocumentControl.FormFile Ff = new GRC.DocumentControl.FormFile();
+
+					Ff.FileExtension = Path.GetExtension(file.FileName);
+					Ff.Bytes = fileBytes;
+					Ff.ContentType = file.ContentType;
+					Ff.FileName = file.FileName;
+					Ff.FileSize = file.Length;
+					Ff.FormEntryId = obj.Id;
+					if (AbpSession.TenantId != null)
+					{
+						Ff.TenantId = (int?)AbpSession.TenantId;
+					}
+					await _formFileRepository.InsertAsync(Ff);
+					await CurrentUnitOfWork.SaveChangesAsync();
+
+				
+			}
+			else
+			{
+				for(int i=0; i< Request.Form.Files.Count;i++)
+				{
+					var file = Request.Form.Files[i];
+
+					//Check input
+					if (file == null)
+					{
+						throw new UserFriendlyException(L("File_Empty_Error"));
+					}
+
+					if (file.Length > 10000000) //10MB
+					{
+						throw new UserFriendlyException(L("File_SizeLimit_Error"));
+					}
+
+					byte[] fileBytes;
+					using (var stream = file.OpenReadStream())
+					{
+						fileBytes = stream.GetAllBytes();
+						//long fileSizeibKbs = fileSizeibBytes / 1024;
+						//long fileSizeibMbs = fileSizeibBytes / (1024 * 1024);
+					}
+					GRC.DocumentControl.FormFile Ff = new GRC.DocumentControl.FormFile();
+
+					Ff.FileExtension = Path.GetExtension(file.FileName);
+					Ff.Bytes = fileBytes;
+					Ff.ContentType = file.ContentType;
+					Ff.FileName = file.FileName;
+					Ff.FileSize = file.Length;
+					Ff.FormEntryId = obj.Id;
+					if (AbpSession.TenantId != null)
+					{
+						Ff.TenantId = (int?)AbpSession.TenantId;
+					}
+					await _formFileRepository.InsertAsync(Ff);
+					await CurrentUnitOfWork.SaveChangesAsync();
+				}
+			}
+		
+			return View("Index");
+		}
+
+		public async Task<PartialViewResult> GetFilledForm(int id)
         {
 
             ViewBag.FormBuilderId = id;
             return PartialView("_GetFilledForm");
+        }
+        public async Task<IActionResult> DownloadFile(int id)
+        {
+            var getProjectFileForEditOutput = await _formFileRepository.FirstOrDefaultAsync((int)id);
+
+            byte[] bytes = getProjectFileForEditOutput.Bytes;
+            return File(bytes, getProjectFileForEditOutput.ContentType, getProjectFileForEditOutput.FileName);
         }
 
     }

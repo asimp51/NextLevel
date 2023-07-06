@@ -30,6 +30,16 @@ namespace GRC.Authorization
 
             var pages = context.GetPermissionOrNull(AppPermissions.Pages) ?? context.CreatePermission(AppPermissions.Pages, L("Pages"));
 
+            var recordGroupTypes = pages.CreateChildPermission(AppPermissions.Pages_RecordGroupTypes, L("RecordGroupTypes"));
+            recordGroupTypes.CreateChildPermission(AppPermissions.Pages_RecordGroupTypes_Create, L("CreateNewRecordGroupType"));
+            recordGroupTypes.CreateChildPermission(AppPermissions.Pages_RecordGroupTypes_Edit, L("EditRecordGroupType"));
+            recordGroupTypes.CreateChildPermission(AppPermissions.Pages_RecordGroupTypes_Delete, L("DeleteRecordGroupType"));
+
+            var formFiles = pages.CreateChildPermission(AppPermissions.Pages_FormFiles, L("FormFiles"));
+            formFiles.CreateChildPermission(AppPermissions.Pages_FormFiles_Create, L("CreateNewFormFile"));
+            formFiles.CreateChildPermission(AppPermissions.Pages_FormFiles_Edit, L("EditFormFile"));
+            formFiles.CreateChildPermission(AppPermissions.Pages_FormFiles_Delete, L("DeleteFormFile"));
+
             var formEntries = pages.CreateChildPermission(AppPermissions.Pages_FormEntries, L("FormEntries"));
             formEntries.CreateChildPermission(AppPermissions.Pages_FormEntries_Create, L("CreateNewFormEntry"));
             formEntries.CreateChildPermission(AppPermissions.Pages_FormEntries_Edit, L("EditFormEntry"));

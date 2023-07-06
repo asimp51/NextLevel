@@ -1,0 +1,57 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.FormFiles
+@model CreateOrEditFormFileModalViewModel
+@using Abp.Extensions
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditFormFile")) : L("CreateNewFormFile")))
+
+<div class="modal-body">
+        <div id="FormFileInformationsTab">
+            <form name="FormFileInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.FormFile.Id" />
+                }
+
+				            
+						<div class="form-group">
+							<label for="formEntryId">@L("FormEntry")</label>
+							@Html.DropDownList("formEntryId", new SelectList(Model.FormFileFormEntryList,"Id","DisplayName", (Model.IsEditMode ? Model.FormFile.FormEntryId.ToString() : "")),@L("SelectAFormEntry"), new { @class = "form-control"   })
+						</div>
+
+                
+				
+								<div class="form-group">
+									<label for="FormFile_FileExtension">@L("FileExtension")</label>
+									<input class="form-control" id="FormFile_FileExtension" value="@Model.FormFile.FileExtension" type="text" name="fileExtension"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="FormFile_FileName">@L("FileName")</label>
+									<input class="form-control" id="FormFile_FileName" value="@Model.FormFile.FileName" type="text" name="fileName"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="FormFile_FileSize">@L("FileSize")</label>
+									<input class="form-control m-input" id="FormFile_FileSize" value="@Model.FormFile.FileSize.ToString(CultureInfo.InvariantCulture)" type="number" name="fileSize"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="FormFile_Bytes">@L("Bytes")</label>
+									<input class="form-control m-input" id="FormFile_Bytes" value="@Model.FormFile.Bytes.ToString(CultureInfo.InvariantCulture)" type="number" name="bytes"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="FormFile_ContentType">@L("ContentType")</label>
+									<input class="form-control" id="FormFile_ContentType" value="@Model.FormFile.ContentType" type="text" name="contentType"     />
+								</div>
+					
+                
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

@@ -8,9 +8,14 @@
 @section Scripts
 {
 
-    <script src="https://formbuilder.online/assets/js/form-builder.min.js"></script>
+   @* <script src="https://formbuilder.online/assets/js/form-builder.min.js"></script>
 
-    <script src="https://formbuilder.online/assets/js/form-render.min.js"></script>
+    <script src="https://formbuilder.online/assets/js/form-render.min.js"></script>*@
+
+    <script src="~/lib/formBuilder/form-builder1.min.js" asp-append-version="true"></script>
+	<script src="~/lib/formBuilder/form-render1.min.js" asp-append-version="true"></script>
+	<script src="~/lib/formBuilder/media.js" asp-append-version="true"></script>
+
     <script abp-src="/view-resources/Areas/App/Views/FormBuilders/Index.js" asp-append-version="true"></script>
 }
 <style>
@@ -26,7 +31,7 @@
 </style>
 <div class="subheader">
     <h1 class="subheader-title">
-        <i class="subheader-icon fal fa-chart-area"></i>@L("FormBuilders")
+        <i class="subheader-icon fas fa-window-frame"></i>@L("FormBuilders")
     </h1>
     @if (IsGranted(AppPermissions.Pages_FormBuilders_Create))
     {
@@ -57,8 +62,10 @@
 
                                 <th>@L("Name")</th>
                                 <th>@L("Description")</th>
-                                <th>@L("IsApproved")</th>
+                                <th>@L("Approved")</th>
                                 <th>@L("OrganizationUnitDisplayName")</th>
+                                <th>@L("RecordGroupType")</th>
+
                                 <th>@L("Actions")</th>
 
                             </tr>

@@ -35,7 +35,7 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
         [AbpMvcAuthorize(AppPermissions.Pages_FormEntries_Create, AppPermissions.Pages_FormEntries_Edit)]
-        public async Task<PartialViewResult> CreateOrEditModal(int? id)
+        public async Task<PartialViewResult> CreateOrEditModal(int? id,bool isView=false)
         {
             GetFormEntryForEditOutput getFormEntryForEditOutput;
 
@@ -56,8 +56,9 @@ namespace GRC.Web.Areas.App.Controllers
                 FormEntry = getFormEntryForEditOutput.FormEntry,
                 FormBuilderFormName = getFormEntryForEditOutput.FormBuilderFormName,
                 FormEntryFormBuilderList = await _formEntriesAppService.GetAllFormBuilderForTableDropdown(),
-
-            };
+                FormFileList = await _formEntriesAppService.GetAllFormFiles(id),
+                IsView=isView
+			};
 
             return PartialView("_CreateOrEditModal", viewModel);
         }

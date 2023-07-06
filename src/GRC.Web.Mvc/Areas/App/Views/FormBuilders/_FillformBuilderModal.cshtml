@@ -8,16 +8,75 @@
     var jsonData = Model.FormBuilder.JsonData == null ? null : JsonConvert.DeserializeObject(Model.FormBuilder.JsonData);
 
 }
-@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.FormBuilder.FormName))
+<style>
+    .modal-content2 .modal-body {
+        padding-bottom: 0;
+    }
+
+    .modal-content2 {
+        border-radius: 20px;
+        box-shadow: 0px 0px 20px 0px rgba(0, 0, 0, 0.24);
+    }
+
+    .modal-backdrop {
+        background-color: #fff !important;
+    }
+
+        .modal-backdrop.show {
+            opacity: .85 !important;
+        }
+
+    .modal-header1 {
+        background-color: #fff;
+        border-top-left-radius: 20px;
+        border-top-right-radius: 20px;
+        text-align: center;
+        align-items: center;
+        padding: 0.2rem 1.25rem;
+    }
+
+        .modal-header1 .modal-title {
+            margin-top:25px;
+            color: #000;
+            width: 100%;
+            text-align: center;
+            font-size: 25px;
+        }
+
+    
+      
+
+
+    .modal-body-wrp {
+        max-height: 446px;
+        overflow-y: auto;
+    }
+
+ 
+</style>
+<div class="modal-header modal-header1">
+    
+    <h3 class="modal-title">
+
+        <span><b>@Model.FormBuilder.FormName</b></span>
+    </h3>
+    
+    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">x</button>
+
+</div>
+
 
 <div class="modal-body">
-    <input id="FormBuilder_JsonData" type="hidden" name="jsonData" value="@jsonData" />
+    <input id="FormBuilder_JsonData" type="hidden" value="@jsonData" />
 
     <div id="FormBuilderInformationsTab">
-        <form name="FormEntryInformationsForm" role="form" novalidate class="form-validation">
+        <form name="FormEntryInformationsForm" id="qq-form" method="post" role="form" novalidate class="form-validation" enctype="multipart/form-data" action="~/App/FormBuilders/AddFile">
 
+            <input type="hidden" id="id" name="id" />
+             <input type="hidden" id="isFineUploader" name="isFineUploader" value="false" />
 
             <input type="hidden" name="formBuilderId" value="@Model.FormBuilder.Id" />
+                <input id="FormEntry_JsonData" type="hidden" name="jsonData" value="" />
 
             <input id="FormEntry_Name"  type="hidden" name="formName" />
 

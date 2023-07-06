@@ -17,12 +17,12 @@
 
 
 
-        var _viewFormBuilderModal = new app.ModalManager({
+        var _viewFormBuilderModal = new app.XLModalManager({
             viewUrl: abp.appPath + 'App/FormBuilders/ViewformBuilderModal',
             modalClass: 'ViewFormBuilderModal'
         });
 
-        var _fillFormBuilderModal = new app.ModalManager({
+        var _fillFormBuilderModal = new app.XLModalManager({
             viewUrl: abp.appPath + 'App/FormBuilders/FillformBuilderModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/FormBuilders/_CreateOrEditModal.js',
             modalClass: 'CreateOrEditFormEntryModal'
@@ -71,7 +71,7 @@
 
                 {
                     width: 120,
-                    targets: 5,
+                    targets: 6,
                     data: null,
                     orderable: false,
                     autoWidth: false,
@@ -106,10 +106,34 @@
                             },
 
                             {
+                                text: app.localize('TemplateClone'),
+                                iconStyle: 'fas fa-clone mr-2',
+                                visible: function () {
+                                    return _permissions.edit;
+                                },
+                                action: function (data) {
+                                    abp.ui.setBusy();
+                                    _formBuildersService.createOrEdit({
+                                        id: data.record.formBuilder.id,
+                                        isClone: true
+                                    }).done(function () {
+                                        abp.event.trigger('app.createOrEditFormBuilderModalSaved');
+
+
+                                    }).always(function () {
+                                        abp.ui.clearBusy();
+                                    });
+
+                                }
+                            },
+
+
+                            {
                                 text: app.localize('Delete'),
                                 iconStyle: 'far fa-trash-alt mr-2',
-                                visible: function () {
-                                    return _permissions.delete;
+                                visible: function (data) {
+                                    if (data.record.formBuilder.count == 0)
+                                        return _permissions.delete;
                                 },
                                 action: function (data) {
                                     deleteFormBuilder(data.record.formBuilder);
@@ -130,7 +154,12 @@
                 {
                     targets: 1,
                     data: "formBuilder.formName",
-                    name: "formName"
+                    name: "formName",
+                    render: function (userName, type, row, meta) {
+                        return row.formBuilder.formName + '<span class="badge badge-pill badge-danger fw-400 l-h-n ml-4">' + row.formBuilder.count + '</span>';
+
+                        //return moment(creationTime).format('L LT');
+                    }
                 },
                 {
                     targets: 2,
@@ -141,12 +170,29 @@
                 {
                     targets: 3,
                     data: "formBuilder.isApproved",
-                    name: "isApproved"
+                    name: "isApproved",
+                    render: function (userName, type, row, meta) {
+                        if (row.formBuilder.isApproved == 2) {
+                            return '<span class="label kt-badge kt-badge--success kt-badge--inline">' + app.localize('Yes') + '</span>';
+
+                        }
+                        else {
+                            return '<span class="label kt-badge kt-badge--danger kt-badge--inline">' + app.localize('No') + '</span>';
+
+                        }
+
+                        //return moment(creationTime).format('L LT');
+                    }
                 },
                 {
                     targets: 4,
                     data: "organizationUnitDisplayName",
                     name: "organizationUnitFk.displayName"
+                },
+                {
+                    targets: 5,
+                    data: "recordGroupName",
+                    name: "recordGroupFk.name"
                 }
             ]
         });
@@ -204,7 +250,6 @@
                 data: { id: id },
                 async: false,
                 success: function (data) {
-                    debugger
                     div.html(data).removeClass('loading');
                     abp.ui.clearBusy();
 

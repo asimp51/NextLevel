@@ -9,6 +9,8 @@ namespace GRC.DocumentControl.Dtos
         public CreateOrEditFormBuilderDto FormBuilder { get; set; }
 
         public string OrganizationUnitDisplayName { get; set; }
+        public string RecordGroupName { get; set; }
+
 
     }
 }

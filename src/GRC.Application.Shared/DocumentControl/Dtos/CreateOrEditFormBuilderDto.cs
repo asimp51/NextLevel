@@ -14,6 +14,9 @@ namespace GRC.DocumentControl.Dtos
         public string JsonData { get; set; }
 
         public int? IsApproved { get; set; }
+        public bool IsClone { get; set; }
+
+        public virtual int? RecordGroupTypeId { get; set; }
 
         public long? OrganizationUnitId { get; set; }
 		public virtual byte[] Bytes { get; set; }
@@ -24,7 +27,7 @@ namespace GRC.DocumentControl.Dtos
 
 		public virtual string FileName { get; set; }
 
-		public virtual long FileSize { get; set; }
+		public virtual long? FileSize { get; set; }
 
 	}
 }

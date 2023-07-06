@@ -4,6 +4,8 @@
     {
         public static class Common
         {
+            public const string RecordGroupTypes = "DocumentControl.RecordGroupTypes";
+            public const string FormFiles = "DocumentControl.FormFiles";
             public const string FormEntries = "DocumentControl.FormEntries";
             public const string FormBuilders = "DocumentControl.FormBuilders";
             public const string KPIEntries = "Administration.KPIManagement.KPIEntries";
@@ -261,6 +263,7 @@
             public const string ChecklistMasters = "InternalAudit.ChecklistMasters";
             public const string DocumentManagements = "DocumentControl.DocumentManagements";
             public const string DocumentManagementsSetup = "DocumentManagementsSetup";
+            public const string FormBuildersSetup = "FormBuildersSetup";
 
             public const string DisposalMethods = "DocumentControl.DisposalMethods";
             public const string MediaTypes = "DocumentControl.MediaTypes";

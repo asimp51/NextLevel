@@ -23,6 +23,7 @@ namespace GRC.DocumentControl
         Task<FileDto> GetFormBuildersToExcel(GetAllFormBuildersForExcelInput input);
 
         Task<List<FormBuilderOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown();
+        Task<List<FormBuilderOrganizationUnitLookupTableDto>> GetAllRecordGroupForTableDropdown();
 
     }
 }

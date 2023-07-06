@@ -1,6 +1,25 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="FormEntry">Form entry</text>
+  <texts>    <text name="RecordGroupType">Record group type</text>
+    <text name="GRC.DocumentControl.RecordGroupType">RecordGroupType</text>
+    <text name="RecordGroupTypesHeaderInfo">Record group types header info</text>
+    <text name="CreateNewRecordGroupType">Create new record group type</text>
+    <text name="EditRecordGroupType">Edit record group type</text>
+    <text name="DeleteRecordGroupType">Delete record group type</text>
+    <text name="RecordGroupTypes">Record group types</text>
+    <text name="FormFile">Form file</text>
+    <text name="GRC.DocumentControl.FormFile">FormFile</text>
+    <text name="ContentType">Content type</text>
+    <text name="FormFilesHeaderInfo">Form files header info</text>
+    <text name="CreateNewFormFile">Create new form file</text>
+    <text name="EditFormFile">Edit form file</text>
+    <text name="DeleteFormFile">Delete form file</text>
+    <text name="FormFiles">Form files</text>
+    <text name="FormEntryFormName">Form entry form name</text>
+    <text name="PickFormEntry">Pick form entry</text>
+    <text name="SelectAFormEntry">Select a form entry</text>
+    <text name="FormEntry">Form entry</text>
+    <text name="SaveRecordAs">Save Record As</text>
     <text name="GRC.DocumentControl.FormEntry">FormEntry</text>
     <text name="FormEntriesHeaderInfo">Form entries header info</text>
     <text name="CreateNewFormEntry">Create new form entry</text>
@@ -14,11 +33,12 @@
     <text name="FormBuilder">Form builder</text>
     <text name="GRC.DocumentManagement.FormBuilder">FormBuilder</text>
     <text name="JsonData">Json data</text>
+    <text name="TemplateClone">Template Clone</text>
     <text name="FormBuildersHeaderInfo">Form builders header info</text>
-    <text name="CreateNewFormBuilder">Create new form builder</text>
+    <text name="CreateNewFormBuilder">Create new template</text>
     <text name="EditFormBuilder">Edit form builder</text>
     <text name="DeleteFormBuilder">Delete form builder</text>
-    <text name="FormBuilders">Form builders</text>
+    <text name="FormBuilders">Form builder</text>
      <text name="FillTheForm">Fill the form</text>
     <text name="FilledBy">Filled by</text>
     <text name="KPIEntry">K p i entry</text>

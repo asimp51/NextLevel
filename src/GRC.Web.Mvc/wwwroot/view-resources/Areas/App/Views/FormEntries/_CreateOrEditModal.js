@@ -28,7 +28,26 @@
             debugger
             var formData = $("#FormEntry_JsonData").val();
             var formRenderOptions = { formData };
-            formBuilder = $('#fb-editor').formRender(formRenderOptions);
+            formBuilder = $('#fb-editor').formRender({
+                dataType: 'json',
+                formData: formData,
+                controlConfig: {
+                    'file.fineuploader': {
+                        handler: '/App/FormBuilders/AddFile',
+                        validation: {
+                            sizeLimit: 100000000,
+                            allowedExtensions: ['jpeg', 'jpg', 'gif', 'png', 'xlsx', 'docx', 'pptx', 'pdf']
+
+                        },
+                        autoUpload: false,
+                        debug: true,
+                        camera: {
+                            ios: true
+                        }
+                        // other fine uploader configuration options here
+                    }
+                }
+            });
 
             // $('#fb-editor').formBuilder('setData', $('#fb-editor').formRender(formRenderOptions));
         };
@@ -52,19 +71,24 @@
 
         this.save = function () {
             debugger;
+            if (!_$formEntryInformationForm.valid()) {
+                return;
+            }
+            $(document).off('focusin.modal');
+
             swal({
-                title: app.localize('Name'),
+                title: app.localize('SaveRecordAs'),
                 content: {
                     element: "input",
                     attributes: {
-                        placeholder: "Name...",
+                        placeholder: "Save record as...",
                         type: "text",
                         id: "reason",
                         required: "required"
                     }
                 }, button: {
-                    text: "Save",
-                    closeModal: false,
+                    text: "Submit",
+                    closeModal: true,
                     closeOnClickOutside: false,
                 },
             })
@@ -75,35 +99,62 @@
                     }
                     else {
                         $('#FormEntry_Name').val(reason);
-                        if (!_$formEntryInformationForm.valid()) {
-                            return;
-                        }
+
                         //if ($('#FormEntry_FormBuilderId').prop('required') && $('#FormEntry_FormBuilderId').val() == '') {
                         //    abp.message.error(app.localize('{0}IsRequired', app.localize('FormBuilder')));
                         //    return;
                         //}
 
 
-
+                        $("#FormEntry_JsonData").val(JSON.stringify($('#fb-editor').formRender("userData")));
                         var formEntry = _$formEntryInformationForm.serializeFormToObject();
-                        formEntry.JsonData = JSON.stringify($('#fb-editor').formRender("userData"))
+                        //  formEntry.JsonData = JSON.stringify($('#fb-editor').formRender("userData"));
 
+                        //  $("#qq-form").ajaxSubmit()
 
-
+                        // });
 
                         _modalManager.setBusy(true);
                         _formEntriesService.createOrEdit(
                             formEntry
-                        ).done(function () {
+                        ).done(function (data) {
+                            debugger;
+                            $("#id").val(data);
                             abp.notify.info(app.localize('SavedSuccessfully'));
+                            var id = $(".qq-uploader-selector").parent().attr('id');
+                            if (id != undefined) {
+                                $("#isFineUploader").val("true")
+                                $("#" + id).fineUploader('uploadStoredFiles');
+                            }
+                            else {
+
+                                //var form = $("#qq-form");
+                                //var button = document.createElement('input');
+                                ////make sure it can't be seen/disrupts layout (even momentarily)
+                                //button.style.display = 'none';
+                                ////make it such that it will invoke submit if clicked
+                                //button.type = 'submit';
+                                ////append it and click it
+                                //form[0].appendChild(button).click();
+                                ////if it was prevented, make sure we don't get a build up of buttons
+                                //form[0].removeChild(button);
+                                ////var submitInput = $("<input type='submit' />");
+                                $("#qq-form")[0].submit();
+                                //submitInput.trigger("click");
+                                //    window.location = "/App/FormBuilders";
+
+                            }
+
+
                             _modalManager.close();
                             abp.event.trigger('app.createOrEditFormEntryModalSaved');
+
                         }).always(function () {
                             _modalManager.setBusy(false);
                         });
                     }
                 })
-           
+
         };
 
 
