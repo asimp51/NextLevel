@@ -12,9 +12,10 @@
 
     <script src="https://formbuilder.online/assets/js/form-render.min.js"></script>*@
 
-    <script src="~/lib/formBuilder/form-builder1.min.js" asp-append-version="true"></script>
+  	<script src="~/lib/formBuilder/form-builder1.min.js" asp-append-version="true"></script>
 	<script src="~/lib/formBuilder/form-render1.min.js" asp-append-version="true"></script>
 	<script src="~/lib/formBuilder/media.js" asp-append-version="true"></script>
+    	<script src="~/SmartAdmin1/js/miscellaneous/lightgallery/lightgallery.bundle.js" asp-append-version="true"></script>
 
     <script abp-src="/view-resources/Areas/App/Views/FormBuilders/Index.js" asp-append-version="true"></script>
 }
@@ -29,6 +30,11 @@
         background: url('https://raw.githubusercontent.com/DataTables/DataTables/1.10.7/examples/resources/details_close.png') no-repeat center center;
     }
 </style>
+@section Styles
+{
+    <link rel="stylesheet" href="~/SmartAdmin1/css/miscellaneous/lightgallery/lightgallery.bundle.css">
+
+}
 <div class="subheader">
     <h1 class="subheader-title">
         <i class="subheader-icon fas fa-window-frame"></i>@L("FormBuilders")
@@ -64,7 +70,7 @@
                                 <th>@L("Description")</th>
                                 <th>@L("Approved")</th>
                                 <th>@L("OrganizationUnitDisplayName")</th>
-                                <th>@L("RecordGroupType")</th>
+                                <th>@L("RecordGroup")</th>
 
                                 <th>@L("Actions")</th>
 

@@ -69,6 +69,7 @@
     var jsonData = Model.FormEntry.JsonData == null ? null : JsonConvert.DeserializeObject(Model.FormEntry.JsonData);
 
 }
+<input type="hidden" id="IsView" value="@(Model.IsView==true ? 1 : 0)"/>
 <div class="modal-body">
         <div id="FormEntryInformationsTab">
             <form name="FormEntryInformationsForm" role="form" novalidate class="form-validation">
@@ -85,47 +86,43 @@
 
             <div id="fb-editor" class="mt-4 mb-3"></div>
 
-				 <div class="row mt-4 mb-3">
+            <div class="row mt-4 mb-3" id="gallery">
                      <div class="col-md-12">
-                         @if(Model.FormFileList.Count>0)
-                         foreach(var itme in Model.FormFileList)
+                    @if (Model.FormFileList.Count > 0)
                     {
-                       
-                            @if(itme.FileExtension==".jpg" || itme.FileExtension==".gif" ||itme.FileExtension==".png")
+                        <div id="js-lightgallery">
+
+                            @foreach (var itme in Model.FormFileList)
+                            {
+
+                                @if (itme.FileExtension == ".jpg" || itme.FileExtension == ".gif" || itme.FileExtension == ".png")
                                 {
-                                     <div class="border border-dark width-20 height-20 d-inline-block bg-faded">
                                     <a href="/App/FormBuilders/DownloadFile/@itme.Id">
-                                      <img width="100" src="data:image;base64,@System.Convert.ToBase64String(itme.Bytes)" />  </a>
-                                      </div>
+                                        <img width="100" src="data:image;base64,@System.Convert.ToBase64String(itme.Bytes)" />  </a>
                                 }
-                                else if(itme.FileExtension==".docx")
+                                else if (itme.FileExtension == ".docx")
                                 {
-                                      <div class="border border-dark width-20 height-20 d-inline-block bg-faded">
-                                    <a href="/App/FormBuilders/DownloadFile/@itme.Id">
-                                      <img width="100" src="~/Images/word.png" />  </a>
-                                      </div>
+                                        <a href="/App/FormBuilders/DownloadFile/@itme.Id">
+                                            <img  src="~/Images/Wordicon.png" />  </a>
                                 }
-                                 else if(itme.FileExtension==".pdf")
+                                else if (itme.FileExtension == ".pdf")
                                 {
-                                     <div class="border border-dark width-20 height-20 d-inline-block bg-faded">
-                                    <a href="/App/FormBuilders/DownloadFile/@itme.Id">
-                                      <img width="100" src="~/Images/PDFicon.png" />  </a>
-                                      </div>
+                                        <a href="/App/FormBuilders/DownloadFile/@itme.Id">
+                                            <img  src="~/Images/PDFicon.png" />  </a>
                                 }
-                                 else if(itme.FileExtension==".xlsx")
+                                else if (itme.FileExtension == ".xlsx")
                                 {
-                                      <div class="border border-dark width-20 height-20 d-inline-block bg-faded">
-                                    <a href="/App/FormBuilders/DownloadFile/@itme.Id">
-                                      <img width="100" src="~/Images/excel.png" />  </a>
-                                      </div>
+                                        <a href="/App/FormBuilders/DownloadFile/@itme.Id">
+                                            <img  src="~/Images/Excelicon.png" />  </a>
                                 }
-                                 else if(itme.FileExtension==".pptx")
+                                else if (itme.FileExtension == ".pptx")
                                 {
-                                     <div class="border border-dark width-20 height-20 d-inline-block bg-faded">
-                                    <a href="/App/FormBuilders/DownloadFile/@itme.Id">
-                                      <img width="100" src="~/Images/powerpoint.png" />  </a>
-                                      </div>
+                                        <a href="/App/FormBuilders/DownloadFile/@itme.Id">
+                                            <img  src="~/Images/pptx.png" />  </a>
                                 }
+                            }
+
+                        </div>
                     }
                 </div>
                  </div>		
@@ -138,6 +135,7 @@
 @if (Model.IsView)
 {
     @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
+   
 }
 else
 {

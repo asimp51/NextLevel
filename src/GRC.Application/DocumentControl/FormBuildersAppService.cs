@@ -71,7 +71,6 @@ namespace GRC.DocumentControl
 
                                    o.FormName,
                                    o.FormDescription,
-                                   o.JsonData,
                                    o.IsApproved,
                                   Id = o.Id,
                                   OrganizationUnitDisplayName = s1 == null || s1.DisplayName == null ? "" : s1.DisplayName.ToString(),
@@ -93,7 +92,6 @@ namespace GRC.DocumentControl
 
 						FormName = o.FormName,
 						FormDescription = o.FormDescription,
-                        JsonData = o.JsonData,
                         IsApproved = o.IsApproved,
                         Id = o.Id,
                         Count=o.entryCount

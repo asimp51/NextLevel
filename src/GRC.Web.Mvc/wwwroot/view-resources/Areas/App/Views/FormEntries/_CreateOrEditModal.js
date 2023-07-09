@@ -11,7 +11,23 @@
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/FormEntries/_FormEntryFormBuilderLookupTableModal.js',
             modalClass: 'FormBuilderLookupTableModal'
         });
-
+        debugger
+        var $initScope = $('#js-lightgallery');
+        if ($initScope.length) {
+           
+                $initScope.lightGallery({
+                    thumbnail: true,
+                    animateThumb: true,
+                    showThumbByDefault: true,
+                });
+        };
+        $initScope.on('onAfterOpen.lg', function (event) {
+            $('body').addClass("overflow-hidden");
+        });
+        $initScope.on('onCloseAfter.lg', function (event) {
+            $('body').removeClass("overflow-hidden");
+        });
+       
 
         var formBuilder;
         this.init = function (modalManager) {
@@ -51,7 +67,7 @@
 
             // $('#fb-editor').formBuilder('setData', $('#fb-editor').formRender(formRenderOptions));
         };
-
+       
         $('#OpenFormBuilderLookupTableButton').click(function () {
 
             var formEntry = _$formEntryInformationForm.serializeFormToObject();
@@ -84,7 +100,8 @@
                         placeholder: "Save record as...",
                         type: "text",
                         id: "reason",
-                        required: "required"
+                        required: "required",
+                        value: $("#FormEntry_Name").val(),
                     }
                 }, button: {
                     text: "Submit",
@@ -156,7 +173,11 @@
                 })
 
         };
-
-
+        debugger
+        Promise.resolve(1).then(function resolve() {
+            if ($("#IsView").val() == "1")
+                $(".formbuilder-file").hide();
+        });
+       
     };
 })(jQuery);

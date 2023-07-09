@@ -1,6 +1,8 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
   <texts>    <text name="RecordGroupType">Record group type</text>
+    <text name="RecordGroup">Record Group</text>
+
     <text name="GRC.DocumentControl.RecordGroupType">RecordGroupType</text>
     <text name="RecordGroupTypesHeaderInfo">Record group types header info</text>
     <text name="CreateNewRecordGroupType">Create new record group type</text>

@@ -112,17 +112,25 @@
                                     return _permissions.edit;
                                 },
                                 action: function (data) {
-                                    abp.ui.setBusy();
-                                    _formBuildersService.createOrEdit({
-                                        id: data.record.formBuilder.id,
-                                        isClone: true
-                                    }).done(function () {
-                                        abp.event.trigger('app.createOrEditFormBuilderModalSaved');
+                                    abp.message.confirm(
+                                        '',
+                                        app.localize('AreYouSure'),
+                                        function (isConfirmed) {
+                                            if (isConfirmed) {
+                                                _formBuildersService.createOrEdit({
+                                                    id: data.record.formBuilder.id,
+                                                    isClone: true
+                                                }).done(function () {
+                                                    abp.event.trigger('app.createOrEditFormBuilderModalSaved');
 
 
-                                    }).always(function () {
-                                        abp.ui.clearBusy();
-                                    });
+                                                }).always(function () {
+                                                });
+                                            }
+                                        }
+                                    );
+
+
 
                                 }
                             },
