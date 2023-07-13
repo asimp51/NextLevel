@@ -80,17 +80,17 @@ namespace GRC.Web.Areas.App.Controllers
 
 		public async Task<PartialViewResult> GetKpi(int id)
 		{
-			//var getKPIForViewDto = await _kpIsAppService.GetKPIForView(id);
+			var getKPIForViewDto = await _kpIsAppService.GetKPIForView(id);
 
-			//var model = new KPIViewModel()
-			//{
-			//	KPI = getKPIForViewDto.KPI
-			//	,
-			//	OrganizationUnitDisplayName = getKPIForViewDto.OrganizationUnitDisplayName
+			var model = new KPIViewModel()
+			{
+                KPI = getKPIForViewDto.KPI,
+                OrganizationUnitDisplayName = getKPIForViewDto.OrganizationUnitDisplayName,
+                KPIEntry=getKPIForViewDto.KPIEntry
 
-			//};
+            };
 
-			return PartialView("_GetKpi");
+            return PartialView("_GetKpi", model);
 		}
 
 	}

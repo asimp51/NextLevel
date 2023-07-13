@@ -740,10 +740,14 @@ namespace GRC.EntityFrameworkCore
         {
             base.OnModelCreating(modelBuilder);
 
-            modelBuilder.Entity<RecordGroupType>(r =>
+            modelBuilder.Entity<KPIEntry>(k =>
             {
-                r.HasIndex(e => new { e.TenantId });
+                k.HasIndex(e => new { e.TenantId });
             });
+            modelBuilder.Entity<RecordGroupType>(r =>
+                       {
+                           r.HasIndex(e => new { e.TenantId });
+                       });
             modelBuilder.Entity<FormFile>(f =>
                        {
                            f.HasIndex(e => new { e.TenantId });

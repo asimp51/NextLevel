@@ -52,6 +52,7 @@ namespace GRC.KPIManagement
             var filteredKPIs = _kpiRepository.GetAll()
                         .Include(e => e.OrganizationUnitFk)
                         .Include(e=>e.AssignedToFk)
+                       // .Include(e=>e.KPIEntries)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.KPIName.Contains(input.Filter) || e.Description.Contains(input.Filter))
                         .WhereIf(!string.IsNullOrWhiteSpace(input.KPINameFilter), e => e.KPIName == input.KPINameFilter)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter)
@@ -148,8 +149,9 @@ namespace GRC.KPIManagement
         public async Task<GetKPIForViewDto> GetKPIForView(int id)
         {
             var kpi = await _kpiRepository.GetAsync(id);
+            var kpiEntry = await _kpiEntryRepository.GetAll().Where(c => c.KPIId == id).OrderByDescending(m => m.Id).FirstOrDefaultAsync();
 
-            var output = new GetKPIForViewDto { KPI = ObjectMapper.Map<KPIDto>(kpi) };
+            var output = new GetKPIForViewDto { KPI = ObjectMapper.Map<KPIDto>(kpi),KPIEntry = ObjectMapper.Map<KPIEntryDto>(kpiEntry) };
 
             if (output.KPI.OrganizationUnitId != null)
             {
@@ -206,7 +208,8 @@ namespace GRC.KPIManagement
                 DataValue = kpi.StartValue.Value,
                 EntryDate = DateTime.UtcNow,
                 Frequency = (kpi.Frequency == 1 ? (kpi.CreationTime.Day + "-" + kpi.CreationTime.Year) : kpi.Frequency == 2 ? (kpi.CreationTime.DayOfWeek + "-" + kpi.CreationTime.Year) : kpi.Frequency == 3 ? (kpi.CreationTime.DayOfWeek + "-" + kpi.CreationTime.Year) : (kpi.CreationTime.Month + "-" + kpi.CreationTime.Year)),
-                KPIId = Id
+                KPIId = Id,
+                TenantId = AbpSession.TenantId != null ? (int?)AbpSession.TenantId :null
             };
 
 			await _kpiEntryRepository.InsertAsync(KPIEntry);
@@ -222,31 +225,33 @@ namespace GRC.KPIManagement
         }
 
 		[AbpAuthorize(AppPermissions.Pages_Administration_KPIs_Edit)]
-		public virtual async Task UpdateKPIEntry(CreateOrEditKPIDto input)
+		public virtual async Task UpdateKPIEntry(CreateOrEditKPIEntryDto input)
 		{
-			var kpi = await _kpiRepository.FirstOrDefaultAsync((int)input.Id);
-			var kpiEntry =  _kpiEntryRepository.GetAll().Where(c=>c.KPIId== input.Id).ToList().LastOrDefault();
-			//DateTimeFormatInfo dfi = DateTimeFormatInfo.CurrentInfo;
-			//Calendar cal = dfi.Calendar;
+			var kpi = await _kpiRepository.FirstOrDefaultAsync((int)input.KPIId);
+			var kpiEntry = await  _kpiEntryRepository.GetAll().Where(c=>c.KPIId== input.KPIId).OrderByDescending(m => m.Id).FirstOrDefaultAsync(); 
+            //DateTimeFormatInfo dfi = DateTimeFormatInfo.CurrentInfo;
+            //Calendar cal = dfi.Calendar;
 
-			if (kpi.Frequency==1)
+            if (kpi.Frequency == 1)
             {
-                if(DateTime.UtcNow.Date!= kpiEntry.EntryDate.Date)
+                if (DateTime.UtcNow.Date != kpiEntry.EntryDate.Date || DateTime.UtcNow.ToDayEnd() == kpiEntry.EntryDate.ToDayEnd())
                 {
 					var KPIEntry = new KPIEntry
 					{
 
-						DataValue = input.DataValue.Value,
+						DataValue = input.DataValue,
 						EntryDate = DateTime.UtcNow,
-						Frequency = (kpi.Frequency == 1 ? (kpi.CreationTime.Day + "-" + kpi.CreationTime.Year) : kpi.Frequency == 2 ? (kpi.CreationTime.DayOfWeek + "-" + kpi.CreationTime.Year) : kpi.Frequency == 3 ? (kpi.CreationTime.DayOfWeek + "-" + kpi.CreationTime.Year) : (kpi.CreationTime.Month + "-" + kpi.CreationTime.Year)),
-						KPIId = input.Id
-					};
+						Frequency = (kpi.Frequency == 1 ? (DateTime.UtcNow.Day + "-" + DateTime.UtcNow.Year) : kpi.Frequency == 2 ? (DateTime.UtcNow.DayOfWeek + "-" + DateTime.UtcNow.Year) : kpi.Frequency == 3 ? (DateTime.UtcNow.DayOfWeek + "-" + DateTime.UtcNow.Year) : (DateTime.UtcNow.Month + "-" + DateTime.UtcNow.Year)),
+						KPIId = input.KPIId.Value,
+                        TenantId = AbpSession.TenantId != null ? (int?)AbpSession.TenantId : null
+
+                    };
 
 					await _kpiEntryRepository.InsertAsync(KPIEntry);
 				}
                 else
                 {
-                    kpiEntry.DataValue = input.DataValue.Value;
+                    kpiEntry.DataValue = input.DataValue;
 					await _kpiEntryRepository.UpdateAsync(kpiEntry);
 
 				}
@@ -258,17 +263,19 @@ namespace GRC.KPIManagement
 					var KPIEntry = new KPIEntry
 					{
 
-						DataValue = input.DataValue.Value,
+						DataValue = input.DataValue,
 						EntryDate = DateTime.UtcNow,
-						Frequency = (kpi.Frequency == 1 ? (kpi.CreationTime.Day + "-" + kpi.CreationTime.Year) : kpi.Frequency == 2 ? (kpi.CreationTime.DayOfWeek + "-" + kpi.CreationTime.Year) : kpi.Frequency == 3 ? (kpi.CreationTime.DayOfWeek + "-" + kpi.CreationTime.Year) : (kpi.CreationTime.Month + "-" + kpi.CreationTime.Year)),
-						KPIId = input.Id
-					};
+                        Frequency = (kpi.Frequency == 1 ? (DateTime.UtcNow.Day + "-" + DateTime.UtcNow.Year) : kpi.Frequency == 2 ? (DateTime.UtcNow.DayOfWeek + "-" + DateTime.UtcNow.Year) : kpi.Frequency == 3 ? (DateTime.UtcNow.DayOfWeek + "-" + DateTime.UtcNow.Year) : (DateTime.UtcNow.Month + "-" + DateTime.UtcNow.Year)),
+                        KPIId = input.KPIId.Value,
+                        TenantId = AbpSession.TenantId != null ? (int?)AbpSession.TenantId : null
+
+                    };
 
 					await _kpiEntryRepository.InsertAsync(KPIEntry);
 				}
 				else
 				{
-					kpiEntry.DataValue = input.DataValue.Value;
+					kpiEntry.DataValue = input.DataValue;
 					await _kpiEntryRepository.UpdateAsync(kpiEntry);
 
 				}
@@ -280,17 +287,19 @@ namespace GRC.KPIManagement
 					var KPIEntry = new KPIEntry
 					{
 
-						DataValue = input.DataValue.Value,
+						DataValue = input.DataValue,
 						EntryDate = DateTime.UtcNow,
-						Frequency = (kpi.Frequency == 1 ? (kpi.CreationTime.Day + "-" + kpi.CreationTime.Year) : kpi.Frequency == 2 ? (kpi.CreationTime.DayOfWeek + "-" + kpi.CreationTime.Year) : kpi.Frequency == 3 ? (kpi.CreationTime.DayOfWeek + "-" + kpi.CreationTime.Year) : (kpi.CreationTime.Month + "-" + kpi.CreationTime.Year)),
-						KPIId = input.Id
-					};
+                        Frequency = (kpi.Frequency == 1 ? (DateTime.UtcNow.Day + "-" + DateTime.UtcNow.Year) : kpi.Frequency == 2 ? (DateTime.UtcNow.DayOfWeek + "-" + DateTime.UtcNow.Year) : kpi.Frequency == 3 ? (DateTime.UtcNow.DayOfWeek + "-" + DateTime.UtcNow.Year) : (DateTime.UtcNow.Month + "-" + DateTime.UtcNow.Year)),
+                        KPIId = input.KPIId.Value,
+                        TenantId = AbpSession.TenantId != null ? (int?)AbpSession.TenantId : null
+
+                    };
 
 					await _kpiEntryRepository.InsertAsync(KPIEntry);
 				}
 				else
 				{
-					kpiEntry.DataValue = input.DataValue.Value;
+					kpiEntry.DataValue = input.DataValue;
 					await _kpiEntryRepository.UpdateAsync(kpiEntry);
 
 				}
@@ -302,17 +311,19 @@ namespace GRC.KPIManagement
 					var KPIEntry = new KPIEntry
 					{
 
-						DataValue = input.DataValue.Value,
+						DataValue = input.DataValue,
 						EntryDate = DateTime.UtcNow,
-						Frequency = (kpi.Frequency == 1 ? (kpi.CreationTime.Day + "-" + kpi.CreationTime.Year) : kpi.Frequency == 2 ? (kpi.CreationTime.DayOfWeek + "-" + kpi.CreationTime.Year) : kpi.Frequency == 3 ? (kpi.CreationTime.DayOfWeek + "-" + kpi.CreationTime.Year) : (kpi.CreationTime.Month + "-" + kpi.CreationTime.Year)),
-						KPIId = input.Id
-					};
+                        Frequency = (kpi.Frequency == 1 ? (DateTime.UtcNow.Day + "-" + DateTime.UtcNow.Year) : kpi.Frequency == 2 ? (DateTime.UtcNow.DayOfWeek + "-" + DateTime.UtcNow.Year) : kpi.Frequency == 3 ? (DateTime.UtcNow.DayOfWeek + "-" + DateTime.UtcNow.Year) : (DateTime.UtcNow.Month + "-" + DateTime.UtcNow.Year)),
+                        KPIId = input.KPIId.Value,
+                        TenantId = AbpSession.TenantId != null ? (int?)AbpSession.TenantId : null
+
+                    };
 
 					await _kpiEntryRepository.InsertAsync(KPIEntry);
 				}
 				else
 				{
-					kpiEntry.DataValue = input.DataValue.Value;
+					kpiEntry.DataValue = input.DataValue;
 					await _kpiEntryRepository.UpdateAsync(kpiEntry);
 
 				}

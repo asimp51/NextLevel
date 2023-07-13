@@ -6,6 +6,8 @@ using Abp.Domain.Entities.Auditing;
 using Abp.Domain.Entities;
 using Abp.Auditing;
 using GRC.Authorization.Users;
+using GRC.DocumentControl;
+using System.Collections.Generic;
 
 namespace GRC.KPIManagement
 {
@@ -44,5 +46,8 @@ namespace GRC.KPIManagement
 
 		[ForeignKey("AssignedTo")]
 		public User AssignedToFk { get; set; }
-	}
+
+    //    public virtual List<KPIEntry> KPIEntries { get; set; }
+
+    }
 }

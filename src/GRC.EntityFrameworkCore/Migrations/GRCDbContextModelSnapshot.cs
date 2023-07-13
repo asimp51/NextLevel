@@ -15715,7 +15715,7 @@ namespace GRC.Migrations
             modelBuilder.Entity("GRC.KPIManagement.KPIEntry", b =>
                 {
                     b.HasOne("GRC.KPIManagement.KPI", "KPIFk")
-                        .WithMany()
+                        .WithMany("KPIEntries")
                         .HasForeignKey("KPIId");
                 });
 

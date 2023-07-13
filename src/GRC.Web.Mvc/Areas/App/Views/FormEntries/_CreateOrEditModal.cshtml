@@ -31,10 +31,19 @@
         border-top-right-radius: 20px;
         text-align: center;
         align-items: center;
-        padding: 0.2rem 1.25rem;
-    }
+/*        padding: 0.2rem 1.25rem;
+*/    }
 
-        .modal-header1 .modal-title {
+   /* .modal-header1 img {
+        background-color: #fff;
+        border-top-left-radius: 20px;
+        border-top-right-radius: 20px;
+        text-align: center;
+        align-items: center;
+        padding: 0.2rem 1.25rem;
+    }*/
+
+         .modal-title {
             margin-top:25px;
             color: #000;
             width: 100%;
@@ -56,16 +65,17 @@
 
 
 <div class="modal-header modal-header1">
-                                <img id="barcode" alt="" class="position-absolute pos-top  height-3 mt-4 hidden-md-down" src="@Model.GetLogoUrl(ApplicationPath,"")">
+    <img id="barcode" alt="" class="position-absolute pos-top  height-3 mt-4 hidden-md-down" src="@Model.GetLogoUrl(ApplicationPath,"")">
 
-    <h3 class="modal-title">
-
-        <span><b>@Model.FormBuilderFormName -(@Model.FormEntry.FormName)</b></span>
-    </h3>
+   
     
     <button type="button" class="close" data-dismiss="modal" aria-hidden="true">x</button>
+</div>
+<h3 class="modal-title">
 
-</div>@{
+    <span><b>@Model.FormBuilderFormName -(@Model.FormEntry.FormName)</b></span>
+</h3>
+@{
     var jsonData = Model.FormEntry.JsonData == null ? null : JsonConvert.DeserializeObject(Model.FormEntry.JsonData);
 
 }

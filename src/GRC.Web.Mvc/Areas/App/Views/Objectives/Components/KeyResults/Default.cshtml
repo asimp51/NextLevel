@@ -178,12 +178,7 @@
                                                                 </thead>
                                                             </table>
                                                             <script>
-                                                                 $('.js-easy-pie-chart').easyPieChart({
-        animate: 2000,
-        lineWidth:3,
-        size:60,
-        barColor:"#1dc9b7"
-    });
+                                                            
                     var _todolistsService = abp.services.app.todolists;
                         var _$todolistsTable = $('#TodolistsTable' +@itm.KeyResult.Id);
                         var _permissions = {
@@ -451,6 +446,12 @@
                 </div>        
 
         <script>
+                 $('.js-easy-pie-chart').easyPieChart({
+        animate: 2000,
+        lineWidth:3,
+        size:60,
+        barColor:"#1dc9b7"
+    });
             document.querySelector(".B" +@itm.KeyResult.Id).addEventListener("click", function (e) {
     party.confetti(this);
 });
@@ -551,8 +552,8 @@
 
 
 
-            if (@UserId== abp.session.userId) {
-
+            if(@UserId== abp.session.userId) {
+                debugger;
                 $(".P" +@itm.KeyResult.Id).ionRangeSlider({
                     type: "single",
 
