@@ -130,12 +130,33 @@ namespace GRC.Web.Areas.App.Views.DocumentManagements.Components.DocumentManagem
 
 			IEnumerable<dynamic> DocImplementationProgress = await _documentManagementsAppService.DocImplementationProgress();
 
-            if (DocImplementationProgress.Count() != 0)
-            {
+			if (DocImplementationProgress.Count() != 0)
+			{
+				var series = new List<Serie>();
 
-                ViewBag.DocImplementationProgressField = JsonConvert.SerializeObject(DocImplementationProgress.Select(c => c.Document).ToArray());
-                ViewBag.DocImplementationProgress = JsonConvert.SerializeObject(DocImplementationProgress.Select(c => c.Progress).ToArray());
-            }
+				foreach (var itm in DocImplementationProgress)
+				{
+					foreach (var ser in itm)
+					{
+                        if (ser.Key != "Document")
+                        {
+                            var serie = new Serie();
+                            serie.Name = "";
+                            serie.Data = ApexData(DocImplementationProgress, ser.Key);
+                            // var  dat= AuditData.Where(c=> c.Key== ser.Key).Select(c=>c.Value).ToArray();
+
+                            series.Add(serie);
+                        }
+
+					}
+					break;
+				}
+				ViewBag.DocImplementationProgressField = JsonConvert.SerializeObject(DocImplementationProgress.Select(c => c.Document).ToArray());
+				ViewBag.DocImplementationProgress = JsonConvert.SerializeObject(series);
+
+			}
+
+			
 
 			return await Task.FromResult((IViewComponentResult)View());
         }
@@ -161,8 +182,29 @@ namespace GRC.Web.Areas.App.Views.DocumentManagements.Components.DocumentManagem
             return array;
         }
 
+		public static object[] ApexData(dynamic chartdata, string Key)
+		{
 
-        public static object[] ChartDataYTD(dynamic chartdata)
+			object[] array = new object[chartdata.Count];
+			int k = 0;
+			foreach (var item in chartdata)
+			{
+				foreach (var itm in item)
+				{
+					if (itm.Key == Key)
+					{
+						array[k] = itm.Value;
+						k++;
+					}
+
+				}
+			}
+
+			return array;
+		}
+
+
+		public static object[] ChartDataYTD(dynamic chartdata)
         {
 
             object[] array = new object[chartdata.Count+1];

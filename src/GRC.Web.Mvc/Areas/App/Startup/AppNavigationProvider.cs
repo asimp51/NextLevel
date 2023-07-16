@@ -1738,7 +1738,7 @@ namespace GRC.Web.Areas.App.Startup
                           .AddItem(new MenuItemDefinition(AppPageNames.Application.Documents, L("Dashboard"), url: "App/DocumentManagements", icon: "fas fa-books", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DocumentManagements)))
                           .AddItem(new MenuItemDefinition(AppPageNames.Common.DocumentManagementsSetup, L("Setup"), url: "App/DocumentManagements/Setup", icon: "fa fa-wrench")))
 
-                           .AddItem(new MenuItemDefinition(AppPageNames.Common.FormBuilders, L("FormBuilders"), icon: "fas fa-window-frame", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_FormBuilders))
+                           .AddItem(new MenuItemDefinition(AppPageNames.Common.FormBuilders, L("FormBuilders"), icon: "fas fa-cabinet-filing", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_FormBuilders))
                           //     .AddItem(new MenuItemDefinition(AppPageNames.Common.DocumentCategories, L("DocumentCategories"), url: "App/DocumentCategories", icon: "fas fa-wrench", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DocumentCategories)))
                           //    .AddItem(new MenuItemDefinition(AppPageNames.Common.MediaTypes, L("MediaTypes"), url: "App/MediaTypes", icon: "flaticon-more", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_MediaTypes)))
                           //    .AddItem(new MenuItemDefinition(AppPageNames.Common.DocumentTypes, L("DocumentTypes"), url: "App/DocumentTypes", icon: "fas fa-wrench", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DocumentTypes)))

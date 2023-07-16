@@ -212,7 +212,7 @@
           type: 'line',
           height: 350,
                 toolbar: {
-                    show: false
+                    show: true
                 },
                 zoom: {
                     enabled: true
@@ -270,8 +270,16 @@
         },
         xaxis: {
           categories: @Html.Raw(DocImplementationProgressField),
+           // max: 100,
+
         },
-        
+         yaxis: {
+    max: 100,
+    labels: {
+      show: true,
+      trim: true
+    }
+         }
         };
 
         var chart9 = new ApexCharts(document.querySelector("#chart9"), options9);
