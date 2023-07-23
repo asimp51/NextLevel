@@ -15,6 +15,14 @@ namespace GRC.Web.Areas.App.Startup
 
             menu
                 .AddItem(new MenuItemDefinition(AppPageNames.Host.Dashboard, L("Dashboard"), url: "App/HostDashboard", icon: "fas fa-chart-line", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_Host_Dashboard)))
+                //.AddItem(new MenuItemDefinition(
+                //        AppPageNames.Common.KPICategories,
+                //        L("KPICategories"),
+                //        url: "App/KPICategories",
+                //        icon: "flaticon-more",
+                //        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_KPICategories)
+                //    )
+                //)
                          //.AddItem(new MenuItemDefinition(
                          //        AppPageNames.Common.RecordGroupTypes,
                          //        L("RecordGroupTypes"),
@@ -1708,8 +1716,12 @@ namespace GRC.Web.Areas.App.Startup
                            //                       .AddItem(new MenuItemDefinition(AppPageNames.Common.ObjectiveHints, L("ObjectiveHints"), url: "App/ObjectiveHints", icon: "flaticon-more", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ObjectiveHints)))
                            .AddItem(new MenuItemDefinition(AppPageNames.Common.Objectives, L("Dashboard"), url: "App/Objectives", icon: "fas fa-bullseye-arrow", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Objectives)))
                             .AddItem(new MenuItemDefinition(AppPageNames.Common.ObjectiveSetup, L("Setup"), url: "App/Objectives/Setup", icon: "fa fa-wrench")))
-                         .AddItem(new MenuItemDefinition(AppPageNames.Common.KPIs, L("KPIManagement"), url: "App/KPIs", icon: "fas fa-tachometer-alt-fast", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_KPIs)))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Common.Projects, L("Projects"), icon: "fas fa-chart-network", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Projects))
+                         
+                          .AddItem(new MenuItemDefinition(AppPageNames.Common.KPIs, L("KPIManagement"), url: "App/KPIs", icon: "fas fa-tachometer-alt-fast", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_KPIs))
+	                     .AddItem(new MenuItemDefinition(AppPageNames.Common.KPIs, L("Dashboard"), url: "App/KPIs", icon: "fas fa-tachometer-alt-fast", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_KPIs)))
+						 .AddItem(new MenuItemDefinition(AppPageNames.Common.KPISetup, L("Setup"), url: "App/KPIs/Setup", icon: "fa fa-wrench")))
+
+						 .AddItem(new MenuItemDefinition(AppPageNames.Common.Projects, L("Projects"), icon: "fas fa-chart-network", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Projects))
 
                            .AddItem(new MenuItemDefinition(AppPageNames.Common.Projects, L("Dashboard"), url: "App/Projects", icon: "fas fa-chart-network", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Projects)))
                             .AddItem(new MenuItemDefinition(AppPageNames.Common.ProjectSetup, L("Setup"), url: "App/Projects/Setup", icon: "fa fa-wrench")))
@@ -1738,11 +1750,11 @@ namespace GRC.Web.Areas.App.Startup
                           .AddItem(new MenuItemDefinition(AppPageNames.Application.Documents, L("Dashboard"), url: "App/DocumentManagements", icon: "fas fa-books", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DocumentManagements)))
                           .AddItem(new MenuItemDefinition(AppPageNames.Common.DocumentManagementsSetup, L("Setup"), url: "App/DocumentManagements/Setup", icon: "fa fa-wrench")))
 
-                           .AddItem(new MenuItemDefinition(AppPageNames.Common.FormBuilders, L("FormBuilders"), icon: "fas fa-cabinet-filing", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_FormBuilders))
+                           .AddItem(new MenuItemDefinition(AppPageNames.Common.FormBuilders, L("FormBuilder"), icon: "fas fa-cabinet-filing", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_FormBuilders))
                           //     .AddItem(new MenuItemDefinition(AppPageNames.Common.DocumentCategories, L("DocumentCategories"), url: "App/DocumentCategories", icon: "fas fa-wrench", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DocumentCategories)))
                           //    .AddItem(new MenuItemDefinition(AppPageNames.Common.MediaTypes, L("MediaTypes"), url: "App/MediaTypes", icon: "flaticon-more", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_MediaTypes)))
                           //    .AddItem(new MenuItemDefinition(AppPageNames.Common.DocumentTypes, L("DocumentTypes"), url: "App/DocumentTypes", icon: "fas fa-wrench", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DocumentTypes)))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Common.FormBuilders, L("Dashboard"), url: "App/FormBuilders", icon: "fas fa-window-frame", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_FormBuilders)))
+                          .AddItem(new MenuItemDefinition(AppPageNames.Common.FormBuilders, L("Dashboard"), url: "App/FormBuilders", icon: "fas fa-cabinet-filing", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_FormBuilders)))
                           .AddItem(new MenuItemDefinition(AppPageNames.Common.FormBuildersSetup, L("Setup"), url: "App/FormBuilders/Setup", icon: "fa fa-wrench")))
 
                                    //   .AddItem(new MenuItemDefinition(AppPageNames.Application.ExternalDocuments, L("ExternalDocuments"), url: "App/DocumentManagements", icon: "fas fa-bomb", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DisposalMethods)))

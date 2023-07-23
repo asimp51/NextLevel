@@ -1,7 +1,15 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="RecordGroupType">Record group type</text>
+  <texts>    <text name="KPICategory">K p i category</text>
+    <text name="GRC.KPIManagement.KPICategory">KPICategory</text>
+    <text name="KPICategoriesHeaderInfo">K p i categories header info</text>
+    <text name="CreateNewKPICategory">Create new category</text>
+    <text name="EditKPICategory">Edit category</text>
+    <text name="DeleteKPICategory">Delete k p i category</text>
+    <text name="KPICategories">K p i categories</text>
+    <text name="RecordGroupType">Record group type</text>
     <text name="RecordGroup">Record Group</text>
+    <text name="KPIList">KPI List</text>
 
     <text name="GRC.DocumentControl.RecordGroupType">RecordGroupType</text>
     <text name="RecordGroupTypesHeaderInfo">Record group types header info</text>
@@ -17,6 +25,15 @@
     <text name="EditFormFile">Edit form file</text>
     <text name="DeleteFormFile">Delete form file</text>
     <text name="FormFiles">Form files</text>
+    <text name="Category">Category</text>
+    <text name="NoKpiSelected">No KPI selected</text>
+
+    <text name="Direction">Direction</text>
+    <text name="AdvanceOptions">Advance options</text>
+    <text name="HowistheKPIaggregated">How is the KPI aggregated?</text>
+    <text name="IsthisacalculatedKPI">Is this a calculated KPI?	</text>
+    <text name="Isthetargetcalculated">Is the target calculated?	</text>
+
     <text name="FormEntryFormName">Form entry form name</text>
     <text name="PickFormEntry">Pick form entry</text>
     <text name="SelectAFormEntry">Select a form entry</text>
@@ -3784,6 +3801,8 @@
     <text name="Daily">Daily</text>
     <text name="Weekly">Weekly</text>
     <text name="Monthly">Monthly</text>
+        <text name="Yearly">Yearly</text>
+
     <text name="DateFormatShort">MM.dd.yyyy</text>
     <text name="EditionStatistics">Edition statistics</text>
     <text name="SubscriptionExpiringTenants">Subscription expiring tenants</text>

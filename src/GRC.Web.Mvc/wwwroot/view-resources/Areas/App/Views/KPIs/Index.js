@@ -50,6 +50,8 @@
             return element.data("DateTimePicker").date().format("YYYY-MM-DDT23:59:59Z");
         }
 
+        var collapsedGroups = {};
+
         var dataTable = _$kpIsTable.DataTable({
             paging: true,
             serverSide: true,
@@ -84,6 +86,30 @@
             "fnCreatedRow": function (nRow, aData, iDataIndex) {
                 $(nRow).attr('id', "Kp" + aData.kpi.id);
             },
+            rowGroup: {
+                // Uses the 'row group' plugin
+                dataSrc: "categoryName",
+                startRender: function (rows, group) {
+                    debugger;
+                    var collapsed = !!collapsedGroups[group];
+                    debugger;
+                    rows.nodes().each(function (r) {
+                        r.style.display = collapsed ? 'none' : '';
+
+                        //r.style.display = 'none';
+                        //if (collapsed) {
+                        //    r.style.display = '';
+                        //}
+                    });
+
+                    // Add category name to the <tr>. NOTE: Hardcoded colspan
+                    return $('<tr/>')
+                        .append('<td colspan="13" style="font-weight:700;color:#000">' + (group == "" ? "No Category" : group) + ' (' + rows.count() + ')</td>')
+                        .attr('data-name', group)
+                        .toggleClass('collapsed', collapsed);
+                }
+            },
+
             dom:
                 /*	--- Layout Structure 
                     --- Options
@@ -184,74 +210,86 @@
                     orderable: false,
                     autoWidth: false,
                     defaultContent: '',
-                    rowAction: {
-                        cssClass: '',
-                        text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
-                        items: [
-                            //			{
-                            //                  text: app.localize('View'),
-                            //                iconStyle: 'far fa-eye mr-2',
-                            //              action: function (data) {
-                            //                _viewKPIModal.open({ id: data.record.kpi.id });
-                            //          }
-                            //  },
-                            {
-                                text: app.localize('Edit'),
-                                iconStyle: 'far fa-edit mr-2',
-                                visible: function () {
-                                    return _permissions.edit;
-                                },
-                                action: function (data) {
-                                    _createOrEditModal.open({ id: data.record.kpi.id });
-                                }
-                            },
-                            {
-                                text: app.localize('History'),
-                                iconStyle: 'fas fa-history mr-2',
-                                visible: function () {
-                                    return entityHistoryIsEnabled();
-                                },
-                                action: function (data) {
-                                    _entityTypeHistoryModal.open({
-                                        entityTypeFullName: _entityTypeFullName,
-                                        entityId: data.record.kpi.id
-                                    });
-                                }
-                            },
-                            {
-                                text: app.localize('Delete'),
-                                iconStyle: 'far fa-trash-alt mr-2',
-                                visible: function () {
-                                    return _permissions.delete;
-                                },
-                                action: function (data) {
-                                    deleteKPI(data.record.kpi);
-                                }
-                            }]
-                    }
+                    render: function (data, type, full, meta) {
+                        return '\
+                	<div class="input-group-append">\
+                                           <ul class="dropdown-menu">\
+                                       <li display="'+ _permissions.edit + '"><a id="' + full.kpi.id + '" class="EditKPIButton"><i class="fas fa-edit pr-2"></i>' + app.localize('Edit') + '</a></li>\
+                                         <li display="'+ _permissions.delete + '"><a  class="deleteKPI" id=' + full.kpi.id + '><i class="fas fa-trash-alt pr-2"></i>' + app.localize('Delete') + '</a></li>\
+                                        </ul >\
+                                    <button class="btn1 btn-xs dropdown-toggle dropdown-toggle-split waves-effect waves-themed" data-toggle="dropdown" aria-haspopup="false" aria-expanded="false">\
+                                    <i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>\
+                                       </button></div >\
+                ';
+                    },
+                    //                 rowAction: {
+                    //                    cssClass: '',
+                    //                     text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
+                    //                     items: [
+                    ////			{
+                    //           //                  text: app.localize('View'),
+                    //             //                iconStyle: 'far fa-eye mr-2',
+                    //               //              action: function (data) {
+                    //                 //                _viewKPIModal.open({ id: data.record.kpi.id });
+                    //                   //          }
+                    //                   //  },
+                    //			{
+                    //                         text: app.localize('Edit'),
+                    //                         iconStyle: 'far fa-edit mr-2',
+                    //                         visible: function () {
+                    //                             return _permissions.edit;
+                    //                         },
+                    //                         action: function (data) {
+                    //                         _createOrEditModal.open({ id: data.record.kpi.id });                                
+                    //                         }
+                    //                     },
+                    //   //                  {
+                    //   //                      text: app.localize('History'),
+                    //   //                      iconStyle: 'fas fa-history mr-2',
+                    //   //                      visible: function () {
+                    //   //                          return entityHistoryIsEnabled();
+                    //   //                      },
+                    //   //                      action: function (data) {
+                    //   //                          _entityTypeHistoryModal.open({
+                    //   //                              entityTypeFullName: _entityTypeFullName,
+                    //   //                              entityId: data.record.kpi.id
+                    //   //                          });
+                    //   //                      }
+                    //			//}, 
+                    //			{
+                    //                         text: app.localize('Delete'),
+                    //                         iconStyle: 'far fa-trash-alt mr-2',
+                    //                         visible: function () {
+                    //                             return _permissions.delete;
+                    //                         },
+                    //                         action: function (data) {
+                    //                             deleteKPI(data.record.kpi);
+                    //                         }
+                    //                     }]
+                    //                 }
                 },
+                //   {
+                //    'targets': 0,
+                //    "class": 'details-control',
+                //    "orderable": false,
+                //    "data": null,
+                //    "defaultContent": ''
+
+
+                //},
+
                 {
-                    'targets': 0,
-                    "class": 'details-control',
-                    "orderable": false,
-                    "data": null,
-                    "defaultContent": ''
-
-
-                },
-
-                {
-                    targets: 1,
+                    targets: 0,
                     data: "kpi.kpiName",
                     name: "kpiName"
                 },
                 {
-                    targets: 2,
+                    targets: 1,
                     data: "kpi.description",
                     name: "description"
                 },
                 {
-                    targets: 3,
+                    targets: 2,
                     data: "kpi.frequency",
                     name: "frequency",
                     render: (data, type, row, meta) => {
@@ -268,15 +306,19 @@
                             },
                             3:
                             {
-                                'title': 'Fortnightly',
+                                'title': 'Monthly',
                                 'class': 'label kt-badge kt-badge--danger kt-badge--inline'
                             },
                             4:
                             {
-                                'title': 'Monthly',
+                                'title': 'Quarterly',
                                 'class': 'label kt-badge kt-badge--info kt-badge--inline'
                             },
-
+                            5:
+                            {
+                                'title': 'Yearly',
+                                'class': 'label kt-badge kt-badge--dark kt-badge--inline'
+                            },
 
 
 
@@ -288,11 +330,10 @@
                     }
                 },
                 {
-                    targets: 4,
+                    targets: 3,
                     data: "kpi.metric",
                     name: "metric",
                     render: (data, type, row, meta) => {
-                        debugger;
                         var Metric = {
                             1:
                             {
@@ -421,14 +462,14 @@
                             },
 
                         }
-                        if (typeof Metric[data] === 'Other') {
+                        if (Metric[data].title == "Other") {
                             return row.kpi.metricName;
                         }
                         return '<span class="' + Metric[data].class + '">' + Metric[data].title + '</span>';
                     }
                 },
                 {
-                    targets: 5,
+                    targets: 4,
                     data: "kpi.visualization",
                     name: "visualization",
                     render: (data, type, row, meta) => {
@@ -453,23 +494,23 @@
                     }
                 },
                 {
-                    targets: 6,
+                    targets: 5,
                     data: "kpi.startValue",
                     name: "startValue"
                 },
                 {
-                    targets: 7,
+                    targets: 6,
                     data: "kpi.targetValue",
                     name: "targetValue"
                 },
 
                 {
-                    targets: 8,
+                    targets: 7,
                     data: "organizationUnitDisplayName",
                     name: "organizationUnitFk.displayName"
                 },
                 {
-                    targets: 9,
+                    targets: 8,
                     data: "userName3",
                     name: "userName3",
                     render: function (userName2, type, row, meta) {
@@ -491,7 +532,7 @@
                     }
                 },
                 {
-                    targets: 10,
+                    targets: 9,
                     data: "userName3",
                     name: "userName3",
                     render: function (userName2, type, row, meta) {
@@ -513,7 +554,7 @@
                     }
                 },
                 {
-                    targets: 11,
+                    targets: 10,
                     data: "kpi.creationTime",
                     render: function (creationTime) {
                         return moment.utc(creationTime).local().format('L');
@@ -521,9 +562,19 @@
                         //return moment(creationTime).format('L LT');
                     }
                 },
+                {
+                    targets: 11,
+                    data: "categoryName",
+                    name: "kPICategoryFk.name",
+                    visible: false
+                },
             ]
         });
-
+        $('#KPIsTable tbody').on('click', 'tr.dtrg-start', function () {
+            var name = $(this).data('name');
+            collapsedGroups[name] = !collapsedGroups[name];
+            dataTable.draw(false);
+        });
         $("#edit").click(function () {
             var text = $("label").text();
             $("label").replaceWith("<input value='" + text + "' />");
@@ -538,6 +589,10 @@
             dataTable.ajax.reload();
         }
 
+        $(document).on("click", '.deleteKPI', function () {
+            debugger
+            deleteKPI(this.id)
+        });
         function deleteKPI(kpi) {
             abp.message.confirm(
                 '',
@@ -545,7 +600,7 @@
                 function (isConfirmed) {
                     if (isConfirmed) {
                         _kpIsService.delete({
-                            id: kpi.id
+                            id: kpi
                         }).done(function () {
                             getKPIs(true);
                             abp.notify.success(app.localize('SuccessfullyDeleted'));
@@ -570,6 +625,114 @@
         $('#CreateNewKPIButton').click(function () {
             _createOrEditModal.open();
         });
+        $(document).on("click", '.EditKPIButton', function () {
+            debugger
+            _createOrEditModal.open({ id: this.id });
+        });
+
+        $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
+            var target = $(e.target).attr("href") // activated tab
+            debugger;
+
+            if (target == "#js_pill_border_icon-12") {
+                abp.ui.setBusy();
+
+                $.ajax({
+                    type: "POST",
+                    url: abp.appPath + 'App/KPIs/GetKPIData',
+                    dataType: "html",
+                    //  data: { RiskId: id },
+                    async: false,
+                    success: function (data) {
+                        //debugger
+                        abp.ui.clearBusy();
+
+                        $("#Board").html("");
+                        $("#Board").html(data);
+                        // record= data;
+
+
+                    },
+                    error: function (data) {
+
+                    },
+                });
+
+
+            }
+
+            if (target == "#js_pill_border_icon-13") {
+                abp.ui.setBusy();
+
+                $.ajax({
+                    type: "POST",
+                    url: abp.appPath + 'App/Objectives/GetTree',
+                    dataType: "html",
+                    //  data: { IsList: true },
+                    async: false,
+                    success: function (data) {
+                        //debugger
+                        abp.ui.clearBusy();
+
+                        $("#nestable").html("");
+                        $("#nestable").html(data);
+                        // activate Nestable for list 1
+                        $('#nestable').nestable();
+                        //$('.dd').on('change', function () {
+                        //    return false;
+                        //});
+
+
+                        $('#nestable-menu').on('click', function (e) {
+                            var target = $(e.target), action = target.data('action');
+                            if (action === 'expand-all') {
+                                $('.dd').nestable('expandAll');
+                            }
+                            if (action === 'collapse-all') {
+                                $('.dd').nestable('collapseAll');
+                            }
+                        });
+
+
+                    },
+                    error: function (data) {
+
+                    },
+                });
+
+
+            }
+
+            if (target == "#js_pill_border_icon-14") {
+                abp.ui.setBusy();
+
+                $.ajax({
+                    type: "POST",
+                    url: abp.appPath + 'App/Objectives/GetStatsVC',
+                    dataType: "html",
+                    //  data: { IsList: true },
+                    async: false,
+                    success: function (data) {
+                        //debugger
+                        abp.ui.clearBusy();
+
+                        $("#js_pill_border_icon-14").html("");
+                        $("#js_pill_border_icon-14").html(data);
+                        // activate Nestable for list 1
+
+
+
+                    },
+                    error: function (data) {
+
+                    },
+                });
+
+
+            }
+
+        });
+
 
         $('#ExportToExcelButton').click(function () {
             _kpIsService
@@ -685,7 +848,7 @@
             if (isNaN(String.fromCharCode(e.which))) e.preventDefault();
 
         });
-        $(document).on("onfocusout", "#currentValue", function (e) {
+        $(document).on("focusout", "#currentValue", function (e) {
             abp.event.trigger('app.UpdateKPIEntry');
 
         });

@@ -1,0 +1,68 @@
+﻿@using System.Globalization
+@using GRC.KPIManagement.Dtos;
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.KPIs
+@using GRC.Web.Areas.App.Views.Shared.Components.KPIData
+@model List<KPIDto>
+@{
+    int i = 1;
+}
+
+<ul class="nav nav-tabs" role="tablist">
+  
+    @foreach(var itm in Model)
+    {
+        var count = Model.Where(c => c.Frequency == itm.Frequency).Count();
+        if(i==1 && count > 0)
+        {
+            <li class="nav-item"><a class="nav-link active" data-Id="@itm.Frequency" data-toggle="tab" href="#tab_direction-@(itm.Frequency)" role="tab">@(itm.Frequency == 1 ? L("Daily") : itm.Frequency == 2 ? L("Weekly") : itm.Frequency == 3 ? L("Monthly") : itm.Frequency == 4 ? L("Quarterly") : L("Yearly"))<span class="badge1 border border-light bg-warning-700  pos-top pos-left DV ml-2">@count</span></a></li>
+            i++;
+
+        }
+        
+        else
+        {
+            <li class="nav-item"><a class="nav-link" data-Id="@itm.Frequency" data-toggle="tab" href="#tab_direction-@(itm.Frequency)" role="tab">@(itm.Frequency == 1 ? L("Daily") : itm.Frequency == 2 ? L("Weekly") : itm.Frequency == 3 ? L("Monthly") : itm.Frequency == 4 ? L("Quarterly") : L("Yearly"))<span class="badge1 border border-light bg-warning-700  pos-top pos-left DV ml-2">@count</span></a></li>
+
+        }
+       
+      @*  <li class="nav-item"><a href="#" class="view-by screen selected"></a></li>
+        <li class="nav-item">
+            <a href="#" class="view-by screen"></a> </li>
+        *@
+    }
+    <ul class="nav nav-tabs justify-content-end ml-auto border-0" role="tablist">
+        <li class="nav-item ml-auto">
+            <a class="nav-link" data-toggle="tab" href="#tab_direction-1" role="tab" aria-selected="false">
+                <i class="fas fa-grip-vertical"></i>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link active" data-toggle="tab" href="#tab_direction-1" role="tab">
+                <i class="fas fa-th"></i>
+
+        </a></li>
+
+    </ul>
+</ul>
+<div class="tab-content p-3">
+     @foreach(var itm in Model)
+    {
+        if (i == 2)
+        {
+            <div class="tab-pane fade show active" id="tab_direction-@(itm.Frequency)" role="tabpanel">
+                @await Component.InvokeAsync(typeof(KPIDataViewComponent), new { FreqId =itm.Frequency })
+            </div>
+            i++;
+        }
+        else
+        {
+            <div class="tab-pane fade" id="tab_direction-@(itm.Frequency)" role="tabpanel">
+                Food truck fixie locavore, accusamus mcsweeney's marfa nulla single-origin coffee squid. Exercitation +1 labore velit, blog sartorial PBR leggings next level wes anderson artisan four loko farm-to-table craft beer twee. Qui photo booth letterpress, commodo enim craft beer mlkshk aliquip jean shorts ullamco ad vinyl cillum PBR. Homo nostrud organic.
+            </div>
+        }
+    }
+       
+ 
+</div>
+

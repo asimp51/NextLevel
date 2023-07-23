@@ -34,11 +34,12 @@
                 locale: abp.localization.currentLanguage.name,
                 format: 'L'
             });
-             $(".select2-employee").select2({
-            templateResult: formatState,
-            templateSelection: formatState
+            $(".status-input").select2();
+            $(".select2-employee").select2({
+                templateResult: formatState,
+                templateSelection: formatState
 
-        });
+            });
             _$kpiInformationForm = _modalManager.getModal().find('form[name=KPIInformationsForm]');
             _$kpiInformationForm.validate();
 

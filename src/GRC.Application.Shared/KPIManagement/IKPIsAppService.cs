@@ -12,6 +12,7 @@ namespace GRC.KPIManagement
     {
         Task<PagedResultDto<GetKPIForViewDto>> GetAll(GetAllKPIsInput input);
 
+        Task<List<KPIDto>> GetAllKPI(int? categoryid);
         Task<GetKPIForViewDto> GetKPIForView(int id);
 
         Task<GetKPIForEditOutput> GetKPIForEdit(EntityDto input);
@@ -23,7 +24,10 @@ namespace GRC.KPIManagement
         Task<FileDto> GetKPIsToExcel(GetAllKPIsForExcelInput input);
 
         Task<List<KPIOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown();
-		Task<List<dynamic>> UserListWithDepartment();
+        Task<List<KPIOrganizationUnitLookupTableDto>> GetAllKPICategoryForTableDropdown();
+        Task<List<KPIOrganizationUnitLookupTableDto>> GetAllKPITableDropdown();
+
+        Task<List<dynamic>> UserListWithDepartment();
 
 	}
 }

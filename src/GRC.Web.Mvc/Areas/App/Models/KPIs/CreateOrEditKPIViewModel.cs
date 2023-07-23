@@ -14,7 +14,10 @@ namespace GRC.Web.Areas.App.Models.KPIs
 		public List<dynamic> KPIlistUserList { get; set; }
 
 		public List<KPIOrganizationUnitLookupTableDto> KPIOrganizationUnitList { get; set; }
-		private static SelectListGroup Percent { get; } = new SelectListGroup() { Name = "Percent" };
+        public List<KPIOrganizationUnitLookupTableDto> KPICategoryList { get; set; }
+        public List<KPIOrganizationUnitLookupTableDto> KPIList { get; set; }
+
+        private static SelectListGroup Percent { get; } = new SelectListGroup() { Name = "Percent" };
 		private static SelectListGroup Currency { get; } = new SelectListGroup() { Name = "Currency" };
 		private static SelectListGroup Units { get; } = new SelectListGroup() { Name = "Units" };
 
@@ -52,13 +55,40 @@ namespace GRC.Web.Areas.App.Models.KPIs
 	{
 		new SelectListItem { Value = "1", Text = "Daily" },
 		new SelectListItem { Value = "2", Text = "Weekly" },
-		new SelectListItem { Value = "3", Text = "Fortnightly" },
-		new SelectListItem { Value = "4", Text = "Monthly" },
+		new SelectListItem { Value = "3", Text = "Monthly" },
+		new SelectListItem { Value = "4", Text = "Quarterly" },
+        new SelectListItem { Value = "5", Text = "Yearly" },
 
 
-	};
+    };
+
+        public List<SelectListItem> DirectionList { get; private set; } = new List<SelectListItem>
+    {
+        new SelectListItem { Value = "1", Text = "Up" },
+        new SelectListItem { Value = "2", Text = "Down" },
+        new SelectListItem { Value = "3", Text = "None" },
+    
 
 
-		public bool IsEditMode => KPI.Id.HasValue;
+    };
+
+        public List<SelectListItem> AggregatedList { get; private set; } = new List<SelectListItem>
+    {
+        new SelectListItem { Value = "1", Text = "Sum Total" },
+        new SelectListItem { Value = "2", Text = "Average" },
+
+
+
+    };
+
+        public List<SelectListItem> IsCalculatedTargetList { get; private set; } = new List<SelectListItem>
+    {
+        new SelectListItem { Value = "1", Text = "No" },
+        new SelectListItem { Value = "2", Text = "Yes" },
+
+
+
+    };
+        public bool IsEditMode => KPI.Id.HasValue;
     }
 }

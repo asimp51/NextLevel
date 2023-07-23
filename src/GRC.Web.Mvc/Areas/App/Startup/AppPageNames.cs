@@ -4,6 +4,7 @@
     {
         public static class Common
         {
+            public const string KPICategories = "KPIManagement.KPICategories";
             public const string RecordGroupTypes = "DocumentControl.RecordGroupTypes";
             public const string FormFiles = "DocumentControl.FormFiles";
             public const string FormEntries = "DocumentControl.FormEntries";
@@ -242,8 +243,9 @@
             public const string ActionPlans = "ObjectiveManagement.ActionPlans";
             public const string Objectives = "ObjectiveManagement.Objectives";
             public const string ObjectiveSetup = "ObjectiveSetup";
+			public const string KPISetup = "KPISetup";
 
-            public const string LTMonitoringFrequencies = "LookUps.LTMonitoringFrequencies";
+			public const string LTMonitoringFrequencies = "LookUps.LTMonitoringFrequencies";
             public const string LTProcesses = "LookUps.LTProcesses";
             public const string ObjectiveLevels = "LookUps.ObjectiveLevels";
             public const string DocumentChangeRights = "DocumentControl.DocumentChangeRights";

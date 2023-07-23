@@ -9211,6 +9211,9 @@ namespace GRC.Migrations
                         .HasColumnType("int")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
+                    b.Property<int?>("Aggregated")
+                        .HasColumnType("int");
+
                     b.Property<long?>("AssignedTo")
                         .HasColumnType("bigint");
 
@@ -9229,11 +9232,23 @@ namespace GRC.Migrations
                     b.Property<string>("Description")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("Direction")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Formula")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int?>("Frequency")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("IsCalculatedTarget")
                         .HasColumnType("int");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
+
+                    b.Property<int?>("KPICategoryId")
+                        .HasColumnType("int");
 
                     b.Property<string>("KPIName")
                         .IsRequired()
@@ -9276,11 +9291,58 @@ namespace GRC.Migrations
 
                     b.HasIndex("AssignedTo");
 
+                    b.HasIndex("KPICategoryId");
+
                     b.HasIndex("OrganizationUnitId");
 
                     b.HasIndex("TenantId");
 
                     b.ToTable("KPIs");
+                });
+
+            modelBuilder.Entity("GRC.KPIManagement.KPICategory", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("DeleterUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DeletionTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("LastModifierUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("KPICategories");
                 });
 
             modelBuilder.Entity("GRC.KPIManagement.KPIEntry", b =>
@@ -15706,6 +15768,10 @@ namespace GRC.Migrations
                     b.HasOne("GRC.Authorization.Users.User", "AssignedToFk")
                         .WithMany()
                         .HasForeignKey("AssignedTo");
+
+                    b.HasOne("GRC.KPIManagement.KPICategory", "KPICategoryFk")
+                        .WithMany()
+                        .HasForeignKey("KPICategoryId");
 
                     b.HasOne("Abp.Organizations.OrganizationUnit", "OrganizationUnitFk")
                         .WithMany()

@@ -5,6 +5,7 @@
 @using Abp.Extensions
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditKPI")) : L("CreateNewKPI")))
 <style>
+
 	.irs-line-left {
   background: #FFBF00;
   width: 40%;
@@ -78,14 +79,14 @@
 				<div class="col-md-4">
 					<div class="form-group">
 						<label class="form-label" for="KPI_Frequency">@L("Frequency")</label>
-						@Html.DropDownList("frequency", new SelectList(Model.FrequencyList, "Value", "Text", (Model.IsEditMode ? Model.KPI.Frequency.ToString() : "")), @L("SelectAUser"), new { @class = "form-control" })
+						@Html.DropDownList("frequency", new SelectList(Model.FrequencyList, "Value", "Text", (Model.IsEditMode ? Model.KPI.Frequency.ToString() : "")), new { @class = "form-control" })
 
 					</div>
 				</div>
 				<div class="col-md-4">
 					<div class="form-group">
 						<label class="form-label" for="KPI_Metric">@L("Metric")</label>
-						@Html.DropDownList("metric", new SelectList(Model.MetricList, "Value", "Text", (Model.IsEditMode ? Model.KPI.Metric.ToString() : "")), @L("SelectAUser"), new { @class = "form-control" })
+						@Html.DropDownList("metric", new SelectList(Model.MetricList, "Value", "Text", (Model.IsEditMode ? Model.KPI.Metric.ToString() : "")), new { @class = "form-control" })
 
 					</div>
 				</div>
@@ -155,6 +156,78 @@
 
 				</div>
 			</div>
+
+			       <div class="accordion accordion-clean" id="js_demo_accordion-1">
+						<div class="card">
+							<div class="card-header">
+						<a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-1a" aria-expanded="false">
+									<span class="mr-2">
+										<span class="collapsed-reveal">
+											<i class="fal fa-minus fs-xl"></i>
+										</span>
+										<span class="collapsed-hidden">
+											<i class="fal fa-plus fs-xl"></i>
+										</span>
+									</span>
+									@L("AdvanceOptions")
+								</a>
+							</div>
+							<div id="js_demo_accordion-1a" class="collapse" data-parent="#js_demo_accordion-1" style="">
+								<div class="card-body">
+									           <div id="Pname">
+
+           
+                     <div class="row">
+            <div class="col-md-4 mb-3">
+                <label for="Project_Startdate">@L("Category")</label>
+                @Html.DropDownList("kPICategoryId", new SelectList(Model.KPICategoryList, "Id", "DisplayName", (Model.IsEditMode ? Model.KPI.KPICategoryId.ToString() : "")),@L("PleaseSelect"), new { @class = "form-control status-input" })
+            </div>
+            <div class="col-md-4 mb-3">
+                <label for="Project_Enddate">@L("Direction")</label>
+                @Html.DropDownList("direction", new SelectList(Model.DirectionList,"Value", "Text", (Model.IsEditMode ? Model.KPI.Direction.ToString() : "")), new { @class = "form-control status-input" })
+            </div>
+            <div class="col-md-4 mb-3">
+                <label for="Project_Color">@L("HowistheKPIaggregated")</label>
+										@Html.DropDownList("aggregated", new SelectList(Model.AggregatedList, "Value", "Text", (Model.IsEditMode ? Model.KPI.Aggregated.ToString() : "")), new { @class = "form-control status-input"})
+            </div>
+        </div>
+                      <div class="row mb-3">
+
+            <div class="col-md-4">
+                <label for="Project_Color">@L("IsthisacalculatedKPI")</label>
+                @Html.DropDownList("IsFormula", new SelectList(Model.KPIList, "Id", "DisplayName"),@L("NoKpiSelected"), new { @class = "form-control status-input" })
+            </div>
+            <div class="col-md-8">
+            </div>
+            
+        </div>
+                   <div class="row mb-3">
+
+            <div class="col-md-12" contenteditable="true" id="Formula">
+            </div>
+            
+            
+        </div> 
+
+		                      <div class="row mb-3">
+
+            <div class="col-md-4">
+                <label for="Project_Color">@L("Isthetargetcalculated")</label>
+                @Html.DropDownList("isCalculatedTarget", new SelectList(Model.IsCalculatedTargetList, "Value", "Text", (Model.IsEditMode ? Model.KPI.IsCalculatedTarget.ToString() : "")), new { @class = "form-control status-input" })
+            </div>
+            <div class="col-md-8">
+                
+            </div>
+            
+        </div>
+
+        </div>
+
+                                </div>
+							</div>
+						</div>
+                        
+                    </div>
 
 		</form>
 	</div>

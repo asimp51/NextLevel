@@ -22,6 +22,7 @@ using System.Globalization;
 using GRC.StoreProcedure;
 using Microsoft.Data.SqlClient;
 using GRC.Authorization.Users;
+using NPOI.SS.Formula.Functions;
 
 namespace GRC.KPIManagement
 {
@@ -32,11 +33,12 @@ namespace GRC.KPIManagement
 		private readonly IRepository<KPIEntry> _kpiEntryRepository;
 		private readonly IStoreProcedureRepository _storeProcedureRepository;
 		private readonly IRepository<User, long> _lookup_userRepository;
+        private readonly IRepository<KPICategory> _kpiCategoryRepository;
 
-		private readonly IKPIsExcelExporter _kpIsExcelExporter;
+        private readonly IKPIsExcelExporter _kpIsExcelExporter;
         private readonly IRepository<OrganizationUnit, long> _lookup_organizationUnitRepository;
 
-        public KPIsAppService(IRepository<User, long> lookup_userRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<KPIEntry> kpiEntryRepository,IRepository<KPI> kpiRepository, IKPIsExcelExporter kpIsExcelExporter, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository)
+        public KPIsAppService(IRepository<KPICategory> kpiCategoryRepository,IRepository<User, long> lookup_userRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<KPIEntry> kpiEntryRepository,IRepository<KPI> kpiRepository, IKPIsExcelExporter kpIsExcelExporter, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository)
         {
             _kpiRepository = kpiRepository;
             _kpIsExcelExporter = kpIsExcelExporter;
@@ -44,7 +46,9 @@ namespace GRC.KPIManagement
             _kpiEntryRepository = kpiEntryRepository;
             _storeProcedureRepository = storeProcedureRepository;
             _lookup_userRepository = lookup_userRepository;
-		}
+            _kpiCategoryRepository = kpiCategoryRepository;
+
+        }
 
         public async Task<PagedResultDto<GetKPIForViewDto>> GetAll(GetAllKPIsInput input)
         {
@@ -52,7 +56,8 @@ namespace GRC.KPIManagement
             var filteredKPIs = _kpiRepository.GetAll()
                         .Include(e => e.OrganizationUnitFk)
                         .Include(e=>e.AssignedToFk)
-                       // .Include(e=>e.KPIEntries)
+                        .Include(c=>c.KPICategoryFk)
+                        .Include(e=>e.KPIEntries)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.KPIName.Contains(input.Filter) || e.Description.Contains(input.Filter))
                         .WhereIf(!string.IsNullOrWhiteSpace(input.KPINameFilter), e => e.KPIName == input.KPINameFilter)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter)
@@ -83,7 +88,9 @@ namespace GRC.KPIManagement
 					   from s2 in j2.DefaultIfEmpty()
 					   join o3 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o3.Id into j3
 					   from s3 in j3.DefaultIfEmpty()
-					   select new
+                       join o4 in _kpiCategoryRepository.GetAll() on o.KPICategoryId equals o4.Id into j4
+                       from s4 in j4.DefaultIfEmpty()
+                       select new
                        {
 
                            o.KPIName,
@@ -97,6 +104,7 @@ namespace GRC.KPIManagement
                            o.ThresholdsStart,
                            o.ThresholdsEnd,
                            Id = o.Id,
+                           CategoryName = s4 == null || s4.Name == null ? "" : s4.Name.ToString(),
                            OrganizationUnitDisplayName = s1 == null || s1.DisplayName == null ? "" : s1.DisplayName.ToString(),
                            Fullname = s2 == null || s2.FullName == null ? "" : s2.FullName.ToString(),
                            o.CreationTime,
@@ -133,6 +141,7 @@ namespace GRC.KPIManagement
 						MetricName=o.MetricName
 					},
                     OrganizationUnitDisplayName = o.OrganizationUnitDisplayName,
+                    CategoryName=o.CategoryName,
                     FullName=o.Fullname
                 };
 
@@ -146,17 +155,41 @@ namespace GRC.KPIManagement
 
         }
 
+        public async Task<List<KPIDto>> GetAllKPI(int? categoryid)
+        {
+            if (categoryid == null)
+            {
+                var filteredKPIs = ObjectMapper.Map<List<KPIDto>>(_kpiRepository.GetAll().OrderBy(c=>c.Frequency));
+                return filteredKPIs;
+
+            }
+            else
+            {
+                var filteredKPIs = ObjectMapper.Map<List<KPIDto>>(_kpiRepository.GetAll().Where(c=>c.KPICategoryId==categoryid).OrderBy(c => c.Frequency));
+                return filteredKPIs;
+
+            }
+
+
+        }
+
         public async Task<GetKPIForViewDto> GetKPIForView(int id)
         {
-            var kpi = await _kpiRepository.GetAsync(id);
-            var kpiEntry = await _kpiEntryRepository.GetAll().Where(c => c.KPIId == id).OrderByDescending(m => m.Id).FirstOrDefaultAsync();
-
-            var output = new GetKPIForViewDto { KPI = ObjectMapper.Map<KPIDto>(kpi),KPIEntry = ObjectMapper.Map<KPIEntryDto>(kpiEntry) };
+            var kpi = await _kpiRepository.GetAll()
+                .Include(c => c.KPIEntries)
+                .Where(c=>c.Frequency==id).ToListAsync();
+         
+            var output = new GetKPIForViewDto { KPIList = ObjectMapper.Map<List<KPIDto>>(kpi) ,KPIEntry = ObjectMapper.Map<List<KPIEntryDto>>(kpiEntry) };
 
             if (output.KPI.OrganizationUnitId != null)
             {
                 var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.KPI.OrganizationUnitId);
                 output.OrganizationUnitDisplayName = _lookupOrganizationUnit?.DisplayName?.ToString();
+            }
+            if (output.KPI.KPICategoryId != null)
+            {
+                var _KpiCategory = await _kpiCategoryRepository.FirstOrDefaultAsync((int)output.KPI.KPICategoryId);
+                output.CategoryName = _KpiCategory?.Name?.ToString();
             }
 
             return output;
@@ -396,7 +429,6 @@ namespace GRC.KPIManagement
             return _kpIsExcelExporter.ExportToFile(kpiListDtos);
         }
 
-        [AbpAuthorize(AppPermissions.Pages_Administration_KPIs)]
         public async Task<List<KPIOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown()
         {
             return await _lookup_organizationUnitRepository.GetAll()
@@ -404,6 +436,26 @@ namespace GRC.KPIManagement
                 {
                     Id = organizationUnit.Id,
                     DisplayName = organizationUnit == null || organizationUnit.DisplayName == null ? "" : organizationUnit.DisplayName.ToString()
+                }).ToListAsync();
+        }
+
+        public async Task<List<KPIOrganizationUnitLookupTableDto>> GetAllKPICategoryForTableDropdown()
+        {
+            return await _kpiCategoryRepository.GetAll()
+                .Select(organizationUnit => new KPIOrganizationUnitLookupTableDto
+                {
+                    Id = organizationUnit.Id,
+                    DisplayName = organizationUnit == null || organizationUnit.Name == null ? "" : organizationUnit.Name.ToString()
+                }).ToListAsync();
+        }
+
+        public async Task<List<KPIOrganizationUnitLookupTableDto>> GetAllKPITableDropdown()
+        {
+            return await _kpiRepository.GetAll()
+                .Select(organizationUnit => new KPIOrganizationUnitLookupTableDto
+                {
+                    Id = organizationUnit.Id,
+                    DisplayName = organizationUnit == null || organizationUnit.KPIName == null ? "" : organizationUnit.KPIName.ToString()
                 }).ToListAsync();
         }
 

@@ -1,6 +1,8 @@
 ﻿using System;
 using Abp.Application.Services.Dto;
 using System.ComponentModel.DataAnnotations;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace GRC.KPIManagement.Dtos
 {
@@ -32,5 +34,12 @@ namespace GRC.KPIManagement.Dtos
 
         public long? OrganizationUnitId { get; set; }
 
-    }
+		public virtual int? KPICategoryId { get; set; }
+		public virtual int? Direction { get; set; }
+		public virtual int? Aggregated { get; set; }
+		public virtual int? IsCalculatedTarget { get; set; }
+
+		public virtual string Formula { get; set; }
+
+	}
 }

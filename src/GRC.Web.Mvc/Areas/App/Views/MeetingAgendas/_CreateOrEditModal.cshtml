@@ -16,7 +16,7 @@
         }
 
         <div class="form-row mb-3">
-            <div class="col-md-6">
+            <div class="col-md-12">
                 <div class="form-group">
                     <label for="CorrectiveAction_StaffSelection">@L("MeetingType")</label>
                     @Html.DropDownList("ltMeetingTypeId", new SelectList(Model.MeetingAgendaLTMeetingTypeList, "Id", "DisplayName", (Model.IsEditMode ? Model.MeetingAgenda.LTMeetingTypeId.ToString() : "")), @L("SelectALTMeetingType"), new { @class = "form-control form-control-sm", @required = "required" })

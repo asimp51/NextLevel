@@ -47,7 +47,20 @@ namespace GRC.KPIManagement
 		[ForeignKey("AssignedTo")]
 		public User AssignedToFk { get; set; }
 
-    //    public virtual List<KPIEntry> KPIEntries { get; set; }
+        public virtual int? KPICategoryId { get; set; }
+        public virtual int? Direction { get; set; }
+        public virtual int? Aggregated { get; set; }
+        public virtual int? IsCalculatedTarget { get; set; }
+
+        
+
+        [ForeignKey("KPICategoryId")]
+        public KPICategory KPICategoryFk { get; set; }
+
+         public virtual List<KPIEntry> KPIEntries { get; set; }
+
+        public virtual string Formula { get; set; }
+
 
     }
 }

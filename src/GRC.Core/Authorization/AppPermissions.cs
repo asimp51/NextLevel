@@ -6,6 +6,11 @@
     /// </summary>
     public static class AppPermissions
     {
+        public const string Pages_KPICategories = "Pages.KPICategories";
+        public const string Pages_KPICategories_Create = "Pages.KPICategories.Create";
+        public const string Pages_KPICategories_Edit = "Pages.KPICategories.Edit";
+        public const string Pages_KPICategories_Delete = "Pages.KPICategories.Delete";
+
         public const string Pages_RecordGroupTypes = "Pages.RecordGroupTypes";
         public const string Pages_RecordGroupTypes_Create = "Pages.RecordGroupTypes.Create";
         public const string Pages_RecordGroupTypes_Edit = "Pages.RecordGroupTypes.Edit";

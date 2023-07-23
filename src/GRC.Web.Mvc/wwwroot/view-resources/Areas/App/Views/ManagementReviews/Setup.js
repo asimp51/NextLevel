@@ -215,6 +215,7 @@
         }
 
 
+        var collapsedGroups = {};
 
 
         var dataTable = _$meetingAgendasTable.DataTable({
@@ -236,21 +237,44 @@
             responsive: true,
             pageLength: 25,
             order: [[1, 'asc']],
-            drawCallback: function (settings) {
-                var api = this.api();
-                var rows = api.rows({ page: 'current' }).nodes();
-                var last = null;
+            //drawCallback: function (settings) {
+            //    var api = this.api();
+            //    var rows = api.rows({ page: 'current' }).nodes();
+            //    var last = null;
 
-                api.column(1, { page: 'current' }).data().each(function (group, i) {
-                    if (last !== group) {
+            //    api.column(1, { page: 'current' }).data().each(function (group, i) {
+            //        if (last !== group) {
 
-                        $(rows).eq(i).before(
-                            '<tr class="group"><td colspan="5" style="font-weight:700;background-color:#1DD1A1;color:#fff">' + group + '</td></tr>'
-                        );
+            //            $(rows).eq(i).before(
+            //                '<tr class="group"><td colspan="5" style="font-weight:700;background-color:#1DD1A1;color:#fff">' + group + '</td></tr>'
+            //            );
 
-                        last = group;
-                    }
-                });
+            //            last = group;
+            //        }
+            //    });
+            //},
+            rowGroup: {
+                // Uses the 'row group' plugin
+                dataSrc: "ltMeetingTypeMeetingTypeName",
+                startRender: function (rows, group) {
+                    debugger;
+                    var collapsed = !!collapsedGroups[group];
+
+                    rows.nodes().each(function (r) {
+                        //r.style.display = 'none';
+                        //if (collapsed) {
+                        //    r.style.display = '';
+                        //}
+                        r.style.display = collapsed ? 'none' : '';
+
+                    });
+
+                    // Add category name to the <tr>. NOTE: Hardcoded colspan
+                    return $('<tr/>')
+                        .append('<td colspan="5" style="font-weight:700;background-color:#1DD1A1;color:#fff;text-align:center">' + (group == "" ? "No Meeting Type" : group) + ' (' + rows.count() + ')</td>')
+                        .attr('data-name', group)
+                        .toggleClass('collapsed', collapsed);
+                }
             },
             columnDefs: [
                 {
@@ -264,8 +288,8 @@
                         return '\
                 	<div class="input-group-append">\
                                            <ul class="dropdown-menu">\
-                                       <li display="'+ _permissions.edit + '"><a id="' + full.meetingAgenda.id + '" class="createag">' + app.localize('Edit') + '</a></li>\
-                                         <li display="'+ _permissions.delete + '"><a  class="delAgenda" id=' + full.meetingAgenda.id + '>' + app.localize('Delete') + '</a></li>\
+                                       <li display="'+ _permissions.edit + '"><a id="' + full.meetingAgenda.id + '" class="createag"><i class="fas fa-edit pr-2"></i>' + app.localize('Edit') + '</a></li>\
+                                         <li display="'+ _permissions.delete + '"><a  class="delAgenda" id=' + full.meetingAgenda.id + '><i class="fas fa-trash-alt pr-2"></i>' + app.localize('Delete') + '</a></li>\
                                         </ul >\
                                     <button class="btn1 btn-xs dropdown-toggle dropdown-toggle-split waves-effect waves-themed" data-toggle="dropdown" aria-haspopup="false" aria-expanded="false">\
                                     <i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>\
@@ -348,7 +372,12 @@
 
             ]
         });
-
+        $('#MeetingAgendasTable tbody').on('click', 'tr.dtrg-start', function () {
+            debugger
+            var name = $(this).data('name');
+            collapsedGroups[name] = !collapsedGroups[name];
+            dataTable.draw(false);
+        });
 
         //  var dataTable = _$meetingAgendasTable.DataTable({
         //      paging: true,
@@ -458,15 +487,15 @@
         //      ]
         //  });
 
-        $('#example tbody').on('click', 'tr.group', function () {
-            var currentOrder = table.order()[0];
-            if (currentOrder[0] === groupColumn && currentOrder[1] === 'asc') {
-                table.order([groupColumn, 'desc']).draw();
-            }
-            else {
-                table.order([groupColumn, 'asc']).draw();
-            }
-        });
+        //$('#MeetingAgendasTable tbody').on('click', 'tr.group', function () {
+        //    var currentOrder = table.order()[0];
+        //    if (currentOrder[0] === groupColumn && currentOrder[1] === 'asc') {
+        //        table.order([groupColumn, 'desc']).draw();
+        //    }
+        //    else {
+        //        table.order([groupColumn, 'asc']).draw();
+        //    }
+        //});
         function getMeetingAgendas() {
             dataTable.ajax.reload();
         }

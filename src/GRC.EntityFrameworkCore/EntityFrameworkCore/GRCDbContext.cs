@@ -63,6 +63,8 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<KPICategory> KPICategories { get; set; }
+
         public virtual DbSet<RecordGroupType> RecordGroupTypes { get; set; }
 
         public virtual DbSet<FormFile> FormFiles { get; set; }
@@ -740,10 +742,14 @@ namespace GRC.EntityFrameworkCore
         {
             base.OnModelCreating(modelBuilder);
 
-            modelBuilder.Entity<KPIEntry>(k =>
+            modelBuilder.Entity<KPICategory>(k =>
             {
                 k.HasIndex(e => new { e.TenantId });
             });
+            modelBuilder.Entity<KPIEntry>(k =>
+                       {
+                           k.HasIndex(e => new { e.TenantId });
+                       });
             modelBuilder.Entity<RecordGroupType>(r =>
                        {
                            r.HasIndex(e => new { e.TenantId });

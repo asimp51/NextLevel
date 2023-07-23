@@ -9,6 +9,7 @@ using GRC.KPIManagement;
 using GRC.KPIManagement.Dtos;
 using Abp.Application.Services.Dto;
 using Abp.Extensions;
+using GRC.Web.Areas.App.Models.FormBuilders;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -33,8 +34,16 @@ namespace GRC.Web.Areas.App.Controllers
 
             return View(model);
         }
+		public ActionResult Setup()
+		{
+			var model = new KPIsViewModel
+			{
+				FilterText = ""
+			};
 
-        [AbpMvcAuthorize(AppPermissions.Pages_Administration_KPIs_Create, AppPermissions.Pages_Administration_KPIs_Edit)]
+			return View(model);
+		}
+		[AbpMvcAuthorize(AppPermissions.Pages_Administration_KPIs_Create, AppPermissions.Pages_Administration_KPIs_Edit)]
         public async Task<PartialViewResult> CreateOrEditModal(int? id)
         {
             GetKPIForEditOutput getKPIForEditOutput;
@@ -57,8 +66,9 @@ namespace GRC.Web.Areas.App.Controllers
                 OrganizationUnitDisplayName = getKPIForEditOutput.OrganizationUnitDisplayName,
                 KPIOrganizationUnitList = await _kpIsAppService.GetAllOrganizationUnitForTableDropdown(),
 				KPIlistUserList = await _kpIsAppService.UserListWithDepartment(),
-
-			};
+                KPICategoryList = await _kpIsAppService.GetAllKPICategoryForTableDropdown(),
+                KPIList= await _kpIsAppService.GetAllKPITableDropdown(),
+            };
 
             return PartialView("_CreateOrEditModal", viewModel);
         }
@@ -86,12 +96,29 @@ namespace GRC.Web.Areas.App.Controllers
 			{
                 KPI = getKPIForViewDto.KPI,
                 OrganizationUnitDisplayName = getKPIForViewDto.OrganizationUnitDisplayName,
-                KPIEntry=getKPIForViewDto.KPIEntry
+               KPIEntry=getKPIForViewDto.KPIEntry
 
             };
 
             return PartialView("_GetKpi", model);
 		}
 
-	}
+        public async Task<PartialViewResult> GetKPIData(int? categoryId)
+        {
+            var getKPIForViewDto = await _kpIsAppService.GetAllKPI(categoryId);
+
+            //var model = new KPIViewModel()
+            //{
+            //    KPI = getKPIForViewDto.KPI,
+            //    OrganizationUnitDisplayName = getKPIForViewDto.OrganizationUnitDisplayName,
+            //    KPIEntry = getKPIForViewDto.KPIEntry
+
+            //};
+
+            return PartialView("_GetKPIData", getKPIForViewDto);
+        }
+
+
+
+    }
 }
