@@ -711,16 +711,16 @@
                                                                 <div class="col-md-4">
 
                                                                     <div class="form-group">
-                                                                        <label class="form-label" for="RiskHazard_IsBaseRiskAcceptable">@L("IsBaseRiskAcceptable")</label>
+                                                                        <label class="form-label" data-toggle="tooltip" data-placement="auto" title="" data-original-title="Select the strategy your organization will use to treat the identified risk" for="RiskHazard_IsBaseRiskAcceptable">@L("RiskTreatmentPlan")</label>
                                                                         @*<input class="form-control m-input" id="RiskHazard_IsBaseRiskAcceptable" value="@Model.RiskHazard.IsBaseRiskAcceptable?.ToString(CultureInfo.InvariantCulture)" type="number" name="isBaseRiskAcceptable" />*@
                                                                         <div class="frame-wrap">
                                                                             <div class="custom-control custom-radio custom-control-inline">
                                                                                 <input type="radio" class="custom-control-input" id="BR1@(itm.Id)" data-BId="@(itm.Id)" value="1" name="isBaseRiskAcceptable" @Html.Raw(itm.IsBaseRiskAcceptable == 1 ? "checked=\"checked\"" : "")>
-                                                                                <label class="custom-control-label" for="BR1@(itm.Id)">@L("Yes")</label>
+                                                                                <label class="custom-control-label" for="BR1@(itm.Id)">@L("Accept")</label>
                                                                             </div>
                                                                             <div class="custom-control custom-radio custom-control-inline">
                                                                                 <input type="radio" class="custom-control-input" id="BR2@(itm.Id)" data-BId="@(itm.Id)" value="2" name="isBaseRiskAcceptable" @Html.Raw(itm.IsBaseRiskAcceptable == 2 ? "checked=\"checked\"" : "")>
-                                                                                <label class="custom-control-label" for="BR2@(itm.Id)">@L("No")</label>
+                                                                            <label data-toggle="tooltip" data-placement="auto" title="" data-original-title="Transfer : Move risk outside of your organization's set of responsibilities e.g. get cyber liability insurance &#13 Mitigate : Identify controls to put in place or tasks to be done that will reduce the risk score &#13 Avoid : Fix the risk andunderlying vulnerabilities in order to remove it completely from your environment" class="custom-control-label" for="BR2@(itm.Id)">@L("TransferMitigateAvoid")</label>
                                                                             </div>
 
                                                                         </div>

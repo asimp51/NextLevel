@@ -25,6 +25,9 @@ namespace GRC.KPIManagement.Dtos
         public decimal? StartValue { get; set; }
 		public decimal? DataValue { get; set; }
 		public  long? AssignedTo { get; set; }
+		public string AssignedTos { get; set; }
+		public long[] AssignedTosList { get; set; }
+		public virtual int? Status { get; set; }
 
 		public decimal? TargetValue { get; set; }
 

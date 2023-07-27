@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using GRC.Editions.Dto;
 using GRC.Security;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GRC.Web.Areas.App.Models.Tenants
 {
@@ -14,5 +15,7 @@ namespace GRC.Web.Areas.App.Models.Tenants
         {
             EditionItems = editionItems;
         }
+
+        
     }
 }

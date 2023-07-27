@@ -111,6 +111,8 @@ namespace GRC.MultiTenancy
                     EditionId = editionId,
                     SubscriptionEndDateUtc = subscriptionEndDate?.ToUniversalTime(),
                     IsInTrialPeriod = isInTrialPeriod,
+                    FinancialYearMonth=1,
+                    StartDayOfWeek=1,
                     ConnectionString = connectionString.IsNullOrWhiteSpace() ? null : SimpleStringCipher.Instance.Encrypt(connectionString)
                 };
 

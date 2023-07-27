@@ -1,11 +1,10 @@
-﻿@using GRC.Web.Areas.App.Models.KeyResults
+﻿@using GRC.Web.Areas.App.Models.KPIs
 @using Abp.Timing
 @using Abp.Configuration
 @using Abp.Extensions
-@using GRC.Web.Areas.App.Views.Shared.Components.AppTodo
 @using CultureHelper = GRC.Localization.CultureHelper
-
-
+@*@model KPIViewModel
+*@
 <link rel="stylesheet" href="~/SmartAdmin1/SimpleKPI/SimpleKPI.css" asp-append-version="true" />
 
 
@@ -80,8 +79,8 @@
                     1
                 </td>
                 <td title="Drag the icon to change the order of your KPIs" class="icon">
-                    <img src="/Shared/_KPIIcon/Target" class="kpi-icon" style="cursor: move;">
-                </td>
+@*                    <img src="/Shared/_KPIIcon/Target" class="kpi-icon" style="cursor: move;">
+*@                </td>
                 <td class="kpi">
                     Goods damaged while handling
                     <!---->
@@ -408,3 +407,22 @@
         </tbody>
     </table>
 </div>
+
+@*<a id="aSaveEntries" class="button-green sprite screen" style="position: relative; top: 181px; left: 808.828px;">
+    <span>
+        Save
+    </span>
+</a>*@
+
+<script type="text/javascript">
+    $('#imgCalender').datepicker({
+        language: abp.localization.currentLanguage.name,
+        calendarWeeks: true,
+        autoclose: true
+    }).on('changeDate', function (e) {
+        debugger
+        var t = moment(e.date, 'YYYY-MM-DD')
+        console.log(t)
+
+    });
+</script>

@@ -9217,6 +9217,9 @@ namespace GRC.Migrations
                     b.Property<long?>("AssignedTo")
                         .HasColumnType("bigint");
 
+                    b.Property<string>("AssignedTos")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("datetime2");
 
@@ -9271,6 +9274,9 @@ namespace GRC.Migrations
 
                     b.Property<decimal?>("StartValue")
                         .HasColumnType("decimal(18,2)");
+
+                    b.Property<int?>("Status")
+                        .HasColumnType("int");
 
                     b.Property<decimal?>("TargetValue")
                         .HasColumnType("decimal(18,2)");
@@ -9384,6 +9390,9 @@ namespace GRC.Migrations
 
                     b.Property<long?>("LastModifierUserId")
                         .HasColumnType("bigint");
+
+                    b.Property<decimal?>("TargetValue")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
@@ -11332,6 +11341,9 @@ namespace GRC.Migrations
                     b.Property<int?>("EditionId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("FinancialYearMonth")
+                        .HasColumnType("int");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
@@ -11370,6 +11382,12 @@ namespace GRC.Migrations
                     b.Property<string>("Question")
                         .HasColumnType("nvarchar(max)")
                         .HasMaxLength(65536);
+
+                    b.Property<int?>("Sex")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("StartDayOfWeek")
+                        .HasColumnType("int");
 
                     b.Property<DateTime?>("SubscriptionEndDateUtc")
                         .HasColumnType("datetime2");

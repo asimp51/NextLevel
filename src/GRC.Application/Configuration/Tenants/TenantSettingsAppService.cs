@@ -316,6 +316,10 @@ namespace GRC.Configuration.Tenants
             await UpdateBillingSettingsAsync(input.Billing);
             await UpdateEmailSettingsAsync(input.Email);
             await UpdateExternalLoginSettingsAsync(input.ExternalLoginProviderSettings);
+            var tenant = await TenantManager.GetByIdAsync(AbpSession.GetTenantId());
+            tenant.FinancialYearMonth = input.Billing.FinancialYearMonth;
+            tenant.StartDayOfWeek = input.Billing.StartDayOfWeek;
+            await TenantManager.UpdateAsync(tenant);
 
             //Time Zone
             if (Clock.SupportsMultipleTimezone)

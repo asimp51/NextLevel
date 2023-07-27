@@ -20,6 +20,10 @@ namespace GRC.MultiTenancy
 
         //Can add application specific tenant properties here
 
+        public int? FinancialYearMonth { get; set; }
+        public int? StartDayOfWeek { get; set; }
+
+
         [MaxLength(MaxDescriptionLength)]
         public virtual string Vision { get; set; }
 

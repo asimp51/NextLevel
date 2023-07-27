@@ -26,6 +26,7 @@ namespace GRC.KPIManagement
 
         public virtual int? Metric { get; set; }
 		public virtual string MetricName { get; set; }
+		public string AssignedTos { get; set; }
 
 		public virtual int Visualization { get; set; }
 
@@ -36,8 +37,9 @@ namespace GRC.KPIManagement
         public virtual int? ThresholdsStart { get; set; }
 
         public virtual int? ThresholdsEnd { get; set; }
+		public virtual int? Status { get; set; }
 
-        public virtual long? OrganizationUnitId { get; set; }
+		public virtual long? OrganizationUnitId { get; set; }
 
         [ForeignKey("OrganizationUnitId")]
         public OrganizationUnit OrganizationUnitFk { get; set; }

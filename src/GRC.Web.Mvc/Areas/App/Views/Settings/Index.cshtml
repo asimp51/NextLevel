@@ -100,7 +100,7 @@
                         {
                             <li class="nav-item">
                                 <a href="#BillingTab" aria-expanded="true" class="nav-link" data-toggle="tab" role="tab">
-                                    @L("Invoice")
+                                    @L("CompanyDetails")
                                 </a>
                             </li>
                         }
@@ -519,8 +519,17 @@
                                         <label for="TaxVatNo">@L("Tax/VatNo")</label>
                                         <input id="TaxVatNo" type="text" class="form-control" name="TaxVatNo" value="@Model.Settings.Billing.TaxVatNo" maxlength="32">
                                     </div>
+                                    <div class="form-group">
+                                        <label for="TaxVatNo">@L("Startofyourfinancialyear")</label>
+                                            @Html.DropDownList("financialYearMonth", new SelectList(Model.Settings.Billing.Months,"Value", "Text", @ViewBag.FinancialYearMonth), new { @class = "form-control status-input" })
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="TaxVatNo">@L("Startdayofyourweek")</label>
+                                        @Html.DropDownList("startDayOfWeek", new SelectList(Model.Settings.Billing.WeekDays,"Value", "Text", @ViewBag.StartDayOfWeek), new { @class = "form-control status-input" })
+                                    </div>
                                 </form>
                             </div>
+
                         }
 
                         @if (!ViewBag.IsMultiTenancyEnabled)

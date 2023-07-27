@@ -15,6 +15,7 @@ using Nito.AsyncEx;
 using GRC.KPIManagement.Dtos;
 using GRC.Web.Areas.App.Models.KPIs;
 using GRC.KPIManagement;
+using Org.BouncyCastle.Ocsp;
 
 namespace GRC.Web.Areas.App.Views.Shared.Components.KPIData
 {
@@ -27,19 +28,18 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.KPIData
         {
             _kpIsAppService = kpIsAppService;
         }
-        public async Task<IViewComponentResult> InvokeAsync(int MasterRecordId)
+        public async Task<IViewComponentResult> InvokeAsync()
         {
 
+            //var getKPIForViewDto = await _kpIsAppService.GetAllKPIData(Freq);
 
-            var viewModel = new CreateOrEditKPIModalViewModel()
-            {
-                KPI = getKPIForEditOutput.KPI,
-                OrganizationUnitDisplayName = getKPIForEditOutput.OrganizationUnitDisplayName,
-                KPIOrganizationUnitList = await _kpIsAppService.GetAllOrganizationUnitForTableDropdown(),
-                KPIlistUserList = await _kpIsAppService.UserListWithDepartment(),
-                KPICategoryList = await _kpIsAppService.GetAllKPICategoryForTableDropdown(),
-            };
-            return View(viewModel);
+            //var model = new KPIViewModel()
+            //{
+            //    KPIList = getKPIForViewDto,
+            //    KPICategoryList = await _kpIsAppService.GetAllKPICategoryForTableDropdown(),
+
+            //};
+            return View();
         }
     }
 }

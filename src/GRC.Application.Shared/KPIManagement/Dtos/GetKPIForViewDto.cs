@@ -11,9 +11,13 @@ namespace GRC.KPIManagement.Dtos
 
 
         public string OrganizationUnitDisplayName { get; set; }
-        public string CategoryName { get; set; }
+        public int? FinancialYearMonth { get; set; }
+        public int? StartDayOfWeek { get; set; }
 
-        public string FullName { get; set; }
+        public string CategoryName { get; set; }
+		public List<KPIOrganizationUnitLookupTableDto> KPICategoryList { get; set; }
+
+		public string FullName { get; set; }
 
 	}
 }

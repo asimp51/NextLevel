@@ -45,11 +45,19 @@
     <text name="EditFormEntry">Edit form entry</text>
     <text name="DeleteFormEntry">Delete form entry</text>
     <text name="FormEntries">Form entries</text>
+    <text name="CompanyDetails">Company Details</text>
+    <text name="Startofyourfinancialyear">Start of your financial year</text>
+    <text name="Startdayofyourweek">Start day of your week</text>
+
     <text name="FormBuilderFormName">Form builder form name</text>
     <text name="PickFormBuilder">Pick form builder</text>
     <text name="SelectAFormBuilder">Select a form builder</text>
     <text name="GRC.DocumentControl.FormBuilder">FormBuilder</text>
     <text name="FormBuilder">Form Builder</text>
+    <text name="RiskTreatmentPlan">Risk Treatment Plan</text>
+    <text name="Accept">Accept</text>
+    <text name="TransferMitigateAvoid">Transfer/Mitigate/Avoid</text>
+
     <text name="GRC.DocumentManagement.FormBuilder">FormBuilder</text>
     <text name="JsonData">Json data</text>
     <text name="TemplateClone">Template Clone</text>

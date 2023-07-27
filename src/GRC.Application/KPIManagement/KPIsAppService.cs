@@ -23,6 +23,8 @@ using GRC.StoreProcedure;
 using Microsoft.Data.SqlClient;
 using GRC.Authorization.Users;
 using NPOI.SS.Formula.Functions;
+using Microsoft.EntityFrameworkCore.Internal;
+using Abp.Runtime.Session;
 
 namespace GRC.KPIManagement
 {
@@ -172,14 +174,31 @@ namespace GRC.KPIManagement
 
 
         }
+		public async Task<GetKPIForViewDto> GetAllKPIData(int? Freq, string[] entryDates)
+		{
+            List<DateTime> dates = entryDates.Select(date => DateTime.ParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture)).ToList();
 
-        public async Task<GetKPIForViewDto> GetKPIForView(int id)
+            var filteredKPIs = ObjectMapper.Map<List<KPIDto>>(await _kpiRepository.GetAll()
+                                                                   .Include(c => c.KPIEntries)
+                                                                   .Where(c => c.Frequency == Freq && c.KPIEntries.Any(k=>dates.Contains(k.EntryDate))).ToListAsync());
+            var tenant = await TenantManager.GetByIdAsync(AbpSession.GetTenantId());
+
+            var output = new GetKPIForViewDto { KPIList = ObjectMapper.Map<List<KPIDto>>(filteredKPIs),FinancialYearMonth=tenant.FinancialYearMonth,StartDayOfWeek=tenant.StartDayOfWeek };
+
+            // var ent =await _kpiEntryRepository.GetAll().Where(c => dates.Contains(c.EntryDate)).ToListAsync();
+
+            return output;
+
+
+
+		}
+		public async Task<GetKPIForViewDto> GetKPIForView(int id)
         {
             var kpi = await _kpiRepository.GetAll()
                 .Include(c => c.KPIEntries)
-                .Where(c=>c.Frequency==id).ToListAsync();
-         
-            var output = new GetKPIForViewDto { KPIList = ObjectMapper.Map<List<KPIDto>>(kpi) ,KPIEntry = ObjectMapper.Map<List<KPIEntryDto>>(kpiEntry) };
+                .Where(c => c.Frequency == id).ToListAsync();
+
+            var output = new GetKPIForViewDto { KPIList = ObjectMapper.Map<List<KPIDto>>(kpi) };
 
             if (output.KPI.OrganizationUnitId != null)
             {
@@ -234,20 +253,23 @@ namespace GRC.KPIManagement
             }
 
           var Id=  await _kpiRepository.InsertAndGetIdAsync(kpi);
-
-            var KPIEntry = new KPIEntry
+            if (input.StartValue != null || input.TargetValue != null)
             {
+                var KPIEntry = new KPIEntry
+                {
 
-                DataValue = kpi.StartValue.Value,
-                EntryDate = DateTime.UtcNow,
-                Frequency = (kpi.Frequency == 1 ? (kpi.CreationTime.Day + "-" + kpi.CreationTime.Year) : kpi.Frequency == 2 ? (kpi.CreationTime.DayOfWeek + "-" + kpi.CreationTime.Year) : kpi.Frequency == 3 ? (kpi.CreationTime.DayOfWeek + "-" + kpi.CreationTime.Year) : (kpi.CreationTime.Month + "-" + kpi.CreationTime.Year)),
-                KPIId = Id,
-                TenantId = AbpSession.TenantId != null ? (int?)AbpSession.TenantId :null
-            };
+                    DataValue = kpi.StartValue.Value,
+                    EntryDate = DateTime.UtcNow.Date,
+                    TargetValue = kpi.TargetValue.Value,
+                    Frequency = (kpi.Frequency == 1 ? "D" : kpi.Frequency == 2 ? "W" : kpi.Frequency == 3 ? "M" : kpi.Frequency == 4 ? "Q" : "Y"),
+                    KPIId = Id,
+                    TenantId = AbpSession.TenantId != null ? (int?)AbpSession.TenantId : null
+                };
+                await _kpiEntryRepository.InsertAsync(KPIEntry);
 
-			await _kpiEntryRepository.InsertAsync(KPIEntry);
+            }
 
-		}
+        }
 
 		[AbpAuthorize(AppPermissions.Pages_Administration_KPIs_Edit)]
         protected virtual async Task Update(CreateOrEditKPIDto input)

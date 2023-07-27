@@ -11,10 +11,12 @@ namespace GRC.KPIManagement.Dtos
 
         public string Description { get; set; }
 		public  long? AssignedTo { get; set; }
+		public string AssignedTos { get; set; }
 
 		public int? Frequency { get; set; }
+		public virtual int? Status { get; set; }
 
-        public int? Metric { get; set; }
+		public int? Metric { get; set; }
 
 		public string MetricName { get; set; }
 

@@ -5,6 +5,7 @@ using Abp.Application.Services.Dto;
 using GRC.KPIManagement.Dtos;
 using GRC.Dto;
 using System.Collections.Generic;
+using System.Web.Mvc;
 
 namespace GRC.KPIManagement
 {
@@ -16,8 +17,9 @@ namespace GRC.KPIManagement
         Task<GetKPIForViewDto> GetKPIForView(int id);
 
         Task<GetKPIForEditOutput> GetKPIForEdit(EntityDto input);
+        Task<GetKPIForViewDto> GetAllKPIData(int? Freq, string[] entryDates);
 
-        Task CreateOrEdit(CreateOrEditKPIDto input);
+		Task CreateOrEdit(CreateOrEditKPIDto input);
 
         Task Delete(EntityDto input);
 

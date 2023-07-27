@@ -63,6 +63,8 @@ namespace GRC.Web.Areas.App.Controllers
             ViewBag.TenantId = tenant.Id;
             ViewBag.TenantLogoId = tenant.LogoId;
             ViewBag.TenantCustomCssId = tenant.CustomCssId;
+            ViewBag.FinancialYearMonth = tenant.FinancialYearMonth;
+            ViewBag.StartDayOfWeek = tenant.StartDayOfWeek;
 
             var model = new SettingsViewModel
             {

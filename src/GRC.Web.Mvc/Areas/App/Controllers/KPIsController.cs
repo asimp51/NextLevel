@@ -103,7 +103,7 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("_GetKpi", model);
 		}
 
-        public async Task<PartialViewResult> GetKPIData(int? categoryId)
+        public async Task<PartialViewResult> GetAllKPI(int? categoryId)
         {
             var getKPIForViewDto = await _kpIsAppService.GetAllKPI(categoryId);
 
@@ -118,7 +118,21 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("_GetKPIData", getKPIForViewDto);
         }
 
+		public async Task<JsonResult> GetAllKPIData(int? Freq,string[] entryDates)
+		{
+			var getKPIForViewDto = await _kpIsAppService.GetAllKPIData(Freq, entryDates);
+
+            var model = new KPIViewModel()
+            {
+				KPIList = getKPIForViewDto.KPIList,
+				KPICategoryList = await _kpIsAppService.GetAllKPICategoryForTableDropdown(),
+                FinancialYearMonth= getKPIForViewDto.FinancialYearMonth,
+                StartDayOfWeek = getKPIForViewDto.StartDayOfWeek,
+            };
+
+            return Json(model);
+		}
 
 
-    }
+	}
 }

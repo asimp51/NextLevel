@@ -632,11 +632,9 @@
 
         $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
             var target = $(e.target).attr("href") // activated tab
-            debugger;
 
             if (target == "#js_pill_border_icon-12") {
                 abp.ui.setBusy();
-
                 $.ajax({
                     type: "POST",
                     url: abp.appPath + 'App/KPIs/GetKPIData',
@@ -868,6 +866,23 @@
         });
 
 
+        function days(current) {
+            var week = new Array();
+            // Starting Monday not Sunday 
+            var first = ((current.getDate() - current.getDay()) + 1);
+            for (var i = 0; i < 7; i++) {
+                week.push(
+                    new Date(current.setDate(first++))
+                );
+            }
+            return week;
+        }
+
+        var input = new Date(2023, 7, 24);
+        console.log('input: %s', input);
+
+        var result = days(input);
+        console.log(result.map(d => d.toString()));
 
     });
 })();
