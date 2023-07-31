@@ -180,7 +180,7 @@ namespace GRC.KPIManagement
 
             var filteredKPIs = ObjectMapper.Map<List<KPIDto>>(await _kpiRepository.GetAll()
                                                                    .Include(c => c.KPIEntries)
-                                                                   .Where(c => c.Frequency == Freq && c.KPIEntries.Any(k=>dates.Contains(k.EntryDate))).ToListAsync());
+                                                                   .Where(c => c.Frequency == Freq || c.KPIEntries.Any(k=>dates.Contains(k.EntryDate))).ToListAsync());
             var tenant = await TenantManager.GetByIdAsync(AbpSession.GetTenantId());
 
             var output = new GetKPIForViewDto { KPIList = ObjectMapper.Map<List<KPIDto>>(filteredKPIs),FinancialYearMonth=tenant.FinancialYearMonth,StartDayOfWeek=tenant.StartDayOfWeek };

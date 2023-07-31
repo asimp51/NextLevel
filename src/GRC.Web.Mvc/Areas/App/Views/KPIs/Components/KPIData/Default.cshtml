@@ -3,8 +3,8 @@
 @using Abp.Configuration
 @using Abp.Extensions
 @using CultureHelper = GRC.Localization.CultureHelper
-@*@model KPIViewModel
-*@
+@model KPIDataViewModel
+
 <link rel="stylesheet" href="~/SmartAdmin1/SimpleKPI/SimpleKPI.css" asp-append-version="true" />
 
 
@@ -419,10 +419,5 @@
         language: abp.localization.currentLanguage.name,
         calendarWeeks: true,
         autoclose: true
-    }).on('changeDate', function (e) {
-        debugger
-        var t = moment(e.date, 'YYYY-MM-DD')
-        console.log(t)
-
-    });
+    })
 </script>

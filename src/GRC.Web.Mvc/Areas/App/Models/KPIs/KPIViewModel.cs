@@ -1,9 +1,28 @@
 ﻿using GRC.KPIManagement.Dtos;
+using System;
+using System.Collections.Generic;
 
 namespace GRC.Web.Areas.App.Models.KPIs
 {
     public class KPIViewModel : GetKPIForViewDto
     {
 
+    }
+
+    public class KPIDataViewModel
+    {
+        public DateTime? entryDate { get; set; }
+        public string[] entryDates { get; set; }
+
+        public string[] dateClasess { get; set; }
+        public List<KPIDto> Entries { get; set; }
+
+
+        public string[] dateLabel { get; set; }
+        public int? financialYear { get; set; }
+        public int? startOfWeek { get; set; }
+
+        public string frequency { get; set; }
+        public List<KPIOrganizationUnitLookupTableDto> categories { get; set; }
     }
 }

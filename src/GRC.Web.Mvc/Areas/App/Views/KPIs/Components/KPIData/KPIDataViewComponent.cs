@@ -28,7 +28,7 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.KPIData
         {
             _kpIsAppService = kpIsAppService;
         }
-        public async Task<IViewComponentResult> InvokeAsync()
+        public async Task<IViewComponentResult> InvokeAsync(KPIDataViewModel data)
         {
 
             //var getKPIForViewDto = await _kpIsAppService.GetAllKPIData(Freq);
@@ -39,7 +39,7 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.KPIData
             //    KPICategoryList = await _kpIsAppService.GetAllKPICategoryForTableDropdown(),
 
             //};
-            return View();
+            return View(data);
         }
     }
 }

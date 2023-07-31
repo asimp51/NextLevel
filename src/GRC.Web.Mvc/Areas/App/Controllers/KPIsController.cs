@@ -133,6 +133,14 @@ namespace GRC.Web.Areas.App.Controllers
             return Json(model);
 		}
 
+        [HttpPost]
+        public async Task<ViewComponentResult> GetKPIDataView(KPIDataViewModel obj)
+        {
 
-	}
+            return ViewComponent("KPIData", new { data = obj });
+
+
+        }
+
+    }
 }

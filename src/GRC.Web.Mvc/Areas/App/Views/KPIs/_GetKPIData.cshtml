@@ -15,14 +15,14 @@
         var count = Model.Where(c => c.Frequency == itm.Frequency).Count();
         if(i==1 && count > 0)
         {
-            <li class="nav-item"><a class="nav-link active" id="@(itm.Frequency == 1 ? "D" : itm.Frequency == 2 ? "W" : itm.Frequency == 3 ? "M" : itm.Frequency == 4 ? "Q" : "Y")" data-toggle="tab" href="#tab_direction-@(itm.Frequency)" role="tab">@(itm.Frequency == 1 ? L("Daily") : itm.Frequency == 2 ? L("Weekly") : itm.Frequency == 3 ? L("Monthly") : itm.Frequency == 4 ? L("Quarterly") : L("Yearly"))<span class="badge1 border border-light bg-warning-700  pos-top pos-left DV ml-2">@count</span></a></li>
+            <li class="nav-item"><a class="nav-link active" data-itemid="@itm.Frequency"  id="@(itm.Frequency == 1 ? "D" : itm.Frequency == 2 ? "W" : itm.Frequency == 3 ? "M" : itm.Frequency == 4 ? "Q" : "Y")" data-toggle="tab" href="#tab_direction-@(itm.Frequency)" role="tab">@(itm.Frequency == 1 ? L("Daily") : itm.Frequency == 2 ? L("Weekly") : itm.Frequency == 3 ? L("Monthly") : itm.Frequency == 4 ? L("Quarterly") : L("Yearly"))<span class="badge1 border border-light bg-warning-700  pos-top pos-left DV ml-2">@count</span></a></li>
             i++;
     
         }
         
         else
         {
-            <li class="nav-item"><a class="nav-link" id="@(itm.Frequency == 1 ? "D" : itm.Frequency == 2 ? "W" : itm.Frequency == 3 ? "M" : itm.Frequency == 4 ? "Q" : "Y")" data-toggle="tab" href="#tab_direction-@(itm.Frequency)" role="tab">@(itm.Frequency == 1 ? L("Daily") : itm.Frequency == 2 ? L("Weekly") : itm.Frequency == 3 ? L("Monthly") : itm.Frequency == 4 ? L("Quarterly") : L("Yearly"))<span class="badge1 border border-light bg-warning-700  pos-top pos-left DV ml-2">@count</span></a></li>
+            <li class="nav-item"><a class="nav-link" data-itemid="@itm.Frequency" id="@(itm.Frequency == 1 ? "D" : itm.Frequency == 2 ? "W" : itm.Frequency == 3 ? "M" : itm.Frequency == 4 ? "Q" : "Y")" data-toggle="tab" href="#tab_direction-@(itm.Frequency)" role="tab">@(itm.Frequency == 1 ? L("Daily") : itm.Frequency == 2 ? L("Weekly") : itm.Frequency == 3 ? L("Monthly") : itm.Frequency == 4 ? L("Quarterly") : L("Yearly"))<span class="badge1 border border-light bg-warning-700  pos-top pos-left DV ml-2">@count</span></a></li>
 
         }
        
@@ -33,12 +33,12 @@
     }
     <ul class="nav nav-tabs justify-content-end ml-auto border-0" id="ListUi" role="tablist">
         <li class="nav-item ml-auto">
-            <a class="nav-link" data-toggle="tab" href="#tab_direction-1" role="tab" aria-selected="false">
+            <a class="nav-link" data-toggle="tab" id="S" href="#tab_direction-1" role="tab" aria-selected="false">
                 <i class="fas fa-grip-vertical"></i>
             </a>
         </li>
         <li class="nav-item">
-            <a class="nav-link active" data-toggle="tab" href="#tab_direction-1" role="tab">
+            <a class="nav-link active" data-toggle="tab" id="M" href="#tab_direction-1" role="tab">
                 <i class="fas fa-th"></i>
 
         </a></li>
@@ -53,7 +53,7 @@
         if (i == 2)
         {
             <div class="tab-pane fade show active" id="tab_direction-@(itm.Frequency)" role="tabpanel">
-                @await Component.InvokeAsync(typeof(KPIDataViewComponent), new { FreqId =itm.Frequency })
+
             </div>
             i++;
         }
@@ -69,97 +69,93 @@
 </div>
 
      <script type="text/javascript">
-          var getDate = function (n, t,d) {
+             function getDate(n, t, d) {
             var r = d
                 , i = moment(n, "YYYY-MM-DD");
             return i = r === "W" ? i.add(t * 7, "days") : r === "M" ? i.add(t, "months") : r === "Q" ? i.add(t * 3, "months") : r === "Y" ? i.add(t, "years") : i.add(t, "days"),
                 i.format("YYYY-MM-DD")
         };
-            
-        var getDatesArray = function (n, t,d) {
-            for (var r = d, u = [], i = moment(getDate(n, t - 6,d), "YYYY-MM-DD"), f = 0; f < 7; f++)
+
+        function getDatesArray(n, t, d) {
+            for (var r = d, u = [], i = moment(getDate(n, t - 6, d), "YYYY-MM-DD"), f = 0; f < 7; f++)
                 i = r === "W" ? i.add(7, "days") : r === "M" ? i.add(1, "months") : r === "Q" ? i.add(3, "months") : r === "Y" ? i.add(1, "years") : i.add(1, "days"),
                     u.push(i.format("YYYY-MM-DD"));
-                    debugger
             return u
         };
-        debugger;
-        var ref_this = document.getElementById("FreqUl").children[0].firstChild.id;
-      //  alert(ref_this);
-   // var val=.attr('data-id')
-   var r =  getDatesArray( new Date(),0,ref_this)
-   var n =moment(new Date(), "YYYY-MM-DD");
-    var  getEntries = function (n, r) {
-          abp.ui.setBusy();
-                 $.ajax({
-                     type: "POST",
-                     url: abp.appPath + 'App/KPIs/GetAllKPIData',
-                     dataType: "json",
-                      data: { Freq: 1 , entryDates : r },
-                     async: false,
-                     success: function (data) {
-                         debugger
-                         abp.ui.clearBusy();
-                         obj=
-                         {
-                             entryDate: n,
-                             entryDates:r,
-                             dateClasess :dateClasses(r,ref_this,"M"),
-                             Entries: data.result.kpiList,
-                             categories: kpiCategoryList,
-                             dateLabel : dateLabel
-                         }
-                        console.log(obj);
-            }
-                       console.log(data.result.kpiList)
+
+        function getEntries(n, r,f) {
+            abp.ui.setBusy();
+            $.ajax({
+                type: "POST",
+                url: abp.appPath + 'App/KPIs/GetAllKPIData',
+                dataType: "json",
+                data: { Freq:f , entryDates: r },
+                async: false,
+                success: function (data) {
+                    debugger
+                    abp.ui.clearBusy();
+                    obj =
+                    {
+                        entryDate: moment(n).format("YYYY-MM-DD"),
+                        entryDates: r,
+                        dateClasess: dateClasses(r, ref_this, "M"),
+                        Entries: data.result.kpiList,
+                        categories: data.result.kpiCategoryList,
+                        dateLabel: dateLabel(r, ref_this, data.result.financialYearMonth, data.result.startDayOfWeek),
+                        financialYear: data.result.financialYearMonth,
+                        startOfWeek: data.result.startDayOfWeek,
+                        frequency:f
+                    }
+                    console.log(obj);
+
+                   abp.event.trigger('app.GetKPIData', { mdl : obj});
+
+                },
+                error: function (data) {
+
+                },
+            });
 
 
-                     },
-                     error: function (data) {
+        }
 
-                     },
-                 });
+        abp.event.on('app.GetKPIData', function (mdl) {
+            getKPIData(mdl);
+        });
+        function getKPIData(obj) {
+                        debugger;
+                        //            let Form = new FormData();
+                        //Form.append("entryDate",obj.mdl.entryDate );
+                        //Form.append("entryDates",obj.mdl.entryDates );
+                        //Form.append("dateClasess",obj.mdl.dateClasess );
+                        //Form.append("Entries",obj.mdl.Entries );
+                        //Form.append("categories",obj.mdl.categories );
+                        //Form.append("dateLabel",obj.mdl.dateLabel );
+                        //Form.append("financialYear",obj.mdl.financialYear );
+                        //Form.append("startOfWeek", obj.mdl.startOfWeek);
+                        //Form.append("frequency",obj.mdl.frequency );
+                       
+             $.ajax({
+                type: "POST",
+                url: abp.appPath + 'App/KPIs/GetKPIDataView',
+                dataType: "html",
+                   data: {obj :obj.mdl}  ,
+                success: function (result) {
+                    debugger
+                    $("#tab_direction-" +obj.mdl.frequency).html(" ");
 
-
-   }
-
-                getEntries(n,r);
-
-              $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
-             var target = $(e.target).attr("id") // activated tab
-
-
-                     var r= getDatesArray( new Date(),0,target)
-
-                 //abp.ui.setBusy();
-                 //$.ajax({
-                 //    type: "POST",
-                 //    url: abp.appPath + 'App/KPIs/GetKPIData',
-                 //    dataType: "html",
-                 //    //  data: { RiskId: id },
-                 //    async: false,
-                 //    success: function (data) {
-                 //        //debugger
-                 //        abp.ui.clearBusy();
-
-                 //        $("#Board").html("");
-                 //        $("#Board").html(data);
-                 //        // record= data;
+                        $("#tab_direction-" +obj.mdl.frequency).html(result);
 
 
-                 //    },
-                 //    error: function (data) {
-
-                 //    },
-                 //});
-
-
-
-          
-         });
-       var  dateCssClass = function(n,p,v) {
-                var i, t = "day", r, u, f;
-                switch (p) {
+                },
+                error: function (data) {
+                    debugger;
+                },
+            });
+        }
+        function dateCssClass(n, p, v) {
+            var i, t = "day", r, u, f;
+            switch (p) {
                 case "W":
                     t = "week";
                     break;
@@ -171,73 +167,170 @@
                     break;
                 case "Y":
                     t = "year"
-                }
-                return v === "M" ? t === "week" ? (r = dateParseWeekDate(moment().format("YYYY-MM-DD")),
+            }
+            return v === "M" ? t === "week" ? (r = dateParseWeekDate(moment().format("YYYY-MM-DD")),
                 u = dateParseWeekDate(n),
                 i = r.isSame(u, "day") ? "today" : r.isBefore(u, "day") ? "future" : "past") : (f = moment(n, "YYYY-MM-DD"),
-                i = moment().isSame(f, t) ? "today" : moment().isBefore(f, t) ? "future" : "past") : i = "today",
+                    i = moment().isSame(f, t) ? "today" : moment().isBefore(f, t) ? "future" : "past") : i = "today",
                 i
-            }
-     var  dateParseWeekDate = function(n,startDayOfWeek) {
-                var t = moment(n, "YYYY-MM-DD");
-                 return startDayOfWeek === 1 ? t.day() === 0 ? t.add(-6, "days") : t.add(1 - t.day(), "days") : t.add(-t.day(), "days")
-            }
-            var dateClasses = function(t) {
-                for (var n = 0; n < t.length; n++)
-                 return   dateCssClass(t[n])
-            }
-            var getWeekNo = function(n, t,startDayOfWeek) {
-                var r = n.week(), i;
-                return $s.useIsoWeek && (r = n.isoWeek()),
+        }
+
+
+        function dateParseWeekDate(n, startDayOfWeek) {
+            var t = moment(n, "YYYY-MM-DD");
+            return startDayOfWeek === 1 ? t.day() === 0 ? t.add(-6, "days") : t.add(1 - t.day(), "days") : t.add(-t.day(), "days")
+        }
+
+
+        function dateClasses(t, r, v) {
+            for (var u = [], n = 0; n < t.length; n++)
+                u.push(dateCssClass(t[n], r, v))
+            return u
+        }
+
+
+        function getWeekNo(n, t, startDayOfWeek) {
+            var r = n.week(), i;
+            return !0 && (r = n.isoWeek()),
                 t > 1 && (i = moment().year(n.year()).month(t - 1).date(1),
-                n.month() < t - 1 && (i = moment().year(n.year() - 1).month(t - 1).date(1)),
-                i.isValid() && (i.isoWeekday() !== sd ? i.startOf("isoWeek").isoWeekday(startDayOfWeek) : i.isoWeekday(startDayOfWeek - 7),
-                i = i.subtract("days", 1),
-                r = Math.round(n.diff(i, "days") / 7),
-                sd === 7 && (r += 1),
-                r === 0 && (r = 1))),
+                    n.month() < t - 1 && (i = moment().year(n.year() - 1).month(t - 1).date(1)),
+                    i.isValid() && (i.isoWeekday() !== startDayOfWeek ? i.startOf("isoWeek").isoWeekday(startDayOfWeek) : i.isoWeekday(startDayOfWeek - 7),
+                        i = i.subtract("days", 1),
+                        r = Math.round(n.diff(i, "days") / 7),
+                        startDayOfWeek === 7 && (r += 1),
+                        r === 0 && (r = 1))),
                 r
-            }
-            var getQuarter = function(n, t, i, r) {
-                var u = n.year(), f = n.month() + 1 + (13 - t), e, o;
-                return (f > 12 && (f -= 12),
+        }
+
+
+        function getQuarter(n, t, i, r) {
+            var u = n.year(), f = n.month() + 1 + (13 - t), e, o;
+            return (f > 12 && (f -= 12),
                 f > n.month() + 1 && (u -= 1),
                 e = t > 1 && i ? u.toString() + "-" + (u - 1999).toString() : u.toString(),
                 o = Math.ceil(f / 3),
                 r) ? "Quarter" + " " + o + "<br/>(" + e + ")" : "Quarter" + " " + o + " (" + e + ")"
+        }
+
+        function dateLabel(t, f, fd, sw) {
+            for (var u = [], n = 0; n < t.length; n++)
+                u.push(getDateLabel(f, t[n], fd, !0, sw))
+            return u
+        }
+
+
+        function getDateLabel(n, t, i, r, startDayOfWeek, u) {
+            var e, f, o;
+            u === void 0 && (u = !1);
+            e = "";
+            f = moment();
+            t != null && t.length > 0 && (f = moment(t, "YYYY-MM-DD"),
+                f = moment().year(f.year()).month(f.month()).date(f.date()));
+            switch (n) {
+                case "Y":
+                    i > 1 && r ? (i > f.month() + 1 && f.subtract(1, "years"),
+                        e = f.format("YYYY") + "-" + f.add(1, "years").format("YY")) : e = f.format("YYYY");
+                    break;
+                case "Q":
+                    e = getQuarter(f, i, r, u);
+                    break;
+                case "M":
+                    e = f.format("MMMM YYYY");
+                    break;
+                case "W":
+                    while (f.isoWeekday() !== startDayOfWeek)
+                        f.subtract(1, "days");
+                     o = getWeekNo(f, i,startDayOfWeek);
+                    e = u ? "Week" + " " + o.toString() + "<br/>(" + f.format("DD MMM YYYY") + ")" : "Week" + " " + o.toString() + " (" + f.format("DD MMM YYYY") + ")";
+                    break;
+                case "D":
+                    e = f.format("YYYY-MM-DD") === moment().format("YYYY-MM-DD") ? "Today" : f.format("YYYY-MM-DD") === moment().subtract(1, "days").format("YYYY-MM-DD") ? "Yesterday" : f.format("DD MMM YYYY")
             }
-             var dateLabel = function(t,f,fd,sw) {
-                for (var n = 0; n < t.length; n++)
-                 return   getDateLabel(f,t[n],fd,!0,sw)
-            }
-             getDateLabel = function(n, t, i, r,startDayOfWeek, u) {
-                 var e, f, o;
-                 u === void 0 && (u = !1);
-                 e = "";
-                 f = moment();
-                 t != null && t.length > 0 && (f = moment(t, "YYYY-MM-DD"),
-                 f = moment().year(f.year()).month(f.month()).date(f.date()));
-                 switch (n) {
-                 case "Y":
-                     i > 1 && r ? (i > f.month() + 1 && f.subtract(1, "years"),
-                     e = f.format("YYYY") + "-" + f.add(1, "years").format("YY")) : e = f.format("YYYY");
-                     break;
-                 case "Q":
-                     e = getQuarter(f, i, r, u);
-                     break;
-                 case "M":
-                     e = f.format("MMMM YYYY");
-                     break;
-                 case "W":
-                     while (f.isoWeekday() !== startDayOfWeek)
-                         f.subtract(1, "days");
-                     o = getWeekNo(f, i);
-                     e = u ? "Week" + " " + o.toString() + "<br/>(" + f.format("DD MMM YYYY") + ")" : "Week" + " " + o.toString() + " (" + f.format("DD MMM YYYY") + ")";
-                     break;
-                 case "D":
-                     e = f.format("YYYY-MM-DD") === moment().format("YYYY-MM-DD") ? "Today" : f.format("YYYY-MM-DD") === moment().subtract(1, "days").format("YYYY-MM-DD") ? "Yesterday" : f.format("DD MMM YYYY")
-                 }
-                 return e
+            return e
+        }
+        debugger;
+        var ref_this = document.getElementById("FreqUl").children[0].firstChild.id;
+      //  alert(ref_this);
+   var val=document.getElementById("FreqUl").children[0].firstChild.dataset.itemid
+   var r =  getDatesArray( new Date(),0,ref_this)
+   var n =moment(new Date(), "YYYY-MM-DD");
+    
+
+                getEntries(n,r,val);
+
+              $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
+             var target ;
+             if($(e.target).attr("id")=="D")
+             {
+                 target=1;
+                  var r= getDatesArray( new Date(),0,target)
+                        var n =moment(new Date(), "YYYY-MM-DD");
+
+                                   getEntries(n,r,target);
+
+             }
+             else if($(e.target).attr("id")=="W")
+             {
+                                  target=2;
+ var r= getDatesArray( new Date(),0,target)
+                        var n =moment(new Date(), "YYYY-MM-DD");
+
+                                   getEntries(n,r,target);
+
+             }
+             else if($(e.target).attr("id")=="M")
+             {
+                                  target=3;
+ var r= getDatesArray( new Date(),0,target)
+                        var n =moment(new Date(), "YYYY-MM-DD");
+
+                                   getEntries(n,r,target);
+
+             }
+             else if($(e.target).attr("id")=="Q")
+             {
+                                  target=4;
+                                   var r= getDatesArray( new Date(),0,target)
+                        var n =moment(new Date(), "YYYY-MM-DD");
+
+                                   getEntries(n,r,target);
+
+             }
+             else if($(e.target).attr("id")=="Y")
+             {
+                                  target=5;
+                                   var r= getDatesArray( new Date(),0,target)
+                        var n =moment(new Date(), "YYYY-MM-DD");
+
+                                   getEntries(n,r,target);
+
+
              }
 
+                    
+                    
+         });
+        $(document).on("click", '#aPast', function () {
+            debugger
+             var r =  getDatesArray( new Date(),-1,ref_this)
+   var n =moment(new Date(), "YYYY-MM-DD");
+    
+
+                getEntries(n,r,f);
+        }); 
+
+          $(document).on("click", '#aFuture', function () {
+            var r =  getDatesArray( new Date(),1,ref_this)
+   var n =moment(new Date(), "YYYY-MM-DD");
+    
+
+                getEntries(n,r,f);
+        }); 
+
+         $('#imgCalender').on('changeDate', function (e) {
+        debugger
+        var t = moment(e.date, 'YYYY-MM-DD')
+        console.log(t)
+
+    });
      </script>
