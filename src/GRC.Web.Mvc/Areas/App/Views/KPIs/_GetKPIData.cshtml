@@ -8,6 +8,7 @@
     int i = 1;
 }
 
+
 <ul class="nav nav-tabs" id="FreqUl" role="tablist">
   
     @foreach(var itm in Model)
@@ -33,12 +34,12 @@
     }
     <ul class="nav nav-tabs justify-content-end ml-auto border-0" id="ListUi" role="tablist">
         <li class="nav-item ml-auto">
-            <a class="nav-link" data-toggle="tab" id="S" href="#tab_direction-1" role="tab" aria-selected="false">
+            <a class="nav-link" data-toggle="tab" id="S" href="#tab_direction-10" role="tab" aria-selected="false">
                 <i class="fas fa-grip-vertical"></i>
             </a>
         </li>
         <li class="nav-item">
-            <a class="nav-link active" data-toggle="tab" id="M" href="#tab_direction-1" role="tab">
+            <a class="nav-link active" data-toggle="tab" id="M" href="#tab_direction-20" role="tab">
                 <i class="fas fa-th"></i>
 
         </a></li>
@@ -47,7 +48,7 @@
 
 </ul>
 
-<div class="tab-content p-3">
+<div class="tab-content p-3" id="tabcon">
      @foreach(var itm in Model)
     {
         if (i == 2)
@@ -60,7 +61,6 @@
         else
         {
             <div class="tab-pane fade" id="tab_direction-@(itm.Frequency)" role="tabpanel">
-                Food truck fixie locavore, accusamus mcsweeney's marfa nulla single-origin coffee squid. Exercitation +1 labore velit, blog sartorial PBR leggings next level wes anderson artisan four loko farm-to-table craft beer twee. Qui photo booth letterpress, commodo enim craft beer mlkshk aliquip jean shorts ullamco ad vinyl cillum PBR. Homo nostrud organic.
             </div>
         }
     }
@@ -70,6 +70,7 @@
 
      <script type="text/javascript">
              function getDate(n, t, d) {
+                 debugger
             var r = d
                 , i = moment(n, "YYYY-MM-DD");
             return i = r === "W" ? i.add(t * 7, "days") : r === "M" ? i.add(t, "months") : r === "Q" ? i.add(t * 3, "months") : r === "Y" ? i.add(t, "years") : i.add(t, "days"),
@@ -77,13 +78,14 @@
         };
 
         function getDatesArray(n, t, d) {
+            debugger
             for (var r = d, u = [], i = moment(getDate(n, t - 6, d), "YYYY-MM-DD"), f = 0; f < 7; f++)
                 i = r === "W" ? i.add(7, "days") : r === "M" ? i.add(1, "months") : r === "Q" ? i.add(3, "months") : r === "Y" ? i.add(1, "years") : i.add(1, "days"),
                     u.push(i.format("YYYY-MM-DD"));
             return u
         };
 
-        function getEntries(n, r,f) {
+        function getEntries(n, r,f,fd) {
             abp.ui.setBusy();
             $.ajax({
                 type: "POST",
@@ -98,10 +100,11 @@
                     {
                         entryDate: moment(n).format("YYYY-MM-DD"),
                         entryDates: r,
-                        dateClasess: dateClasses(r, ref_this, "M"),
+                        dateClasess: dateClasses(r, fd, "M",data.result.startDayOfWeek),
                         Entries: data.result.kpiList,
+                        KPIEntries:data.result.kpiEntries,
                         categories: data.result.kpiCategoryList,
-                        dateLabel: dateLabel(r, ref_this, data.result.financialYearMonth, data.result.startDayOfWeek),
+                        dateLabel: dateLabel(r, fd, data.result.financialYearMonth, data.result.startDayOfWeek),
                         financialYear: data.result.financialYearMonth,
                         startOfWeek: data.result.startDayOfWeek,
                         frequency:f
@@ -136,14 +139,70 @@
 
                         $("#tab_direction-" +obj.mdl.frequency).html(result);
 
+                            $('#imgCalender').datepicker({
+           language: abp.localization.currentLanguage.name,
+           format:"yyyy-mm-dd",
+           calendarWeeks: false,
+           autoclose: true
+       }).on('changeDate', function (e) {
+          
+        var t = moment(e.format(),'YYYY-MM-DD')
+        console.log(t)
+            var n ;  var r ;
+                   if($("#freId").val()==1)
+                   {
+                     var entryDate =  t;
+                     n = moment(entryDate).format("YYYY-MM-DD");
 
+                   $("#dentryDate").val(moment(n).subtract(1, 'days'));
+                     r =  getDatesArray( n,0,$("#fre").val())
+
+                   }
+                   else if($("#freId").val()==2)
+                   {
+                     var entryDate =  t;
+                     n = moment(entryDate).format("YYYY-MM-DD");
+
+                   $("#wentryDate").val(moment(n).subtract(1, 'weeks'));
+                     r =  getDatesArray( n,0,$("#fre").val())
+
+                   }
+                    else if($("#freId").val()==3)
+                   {
+                    var entryDate =  t;
+                     n = moment(entryDate).format("YYYY-MM-DD");
+
+                   $("#mentryDate").val(moment(n).subtract(1, 'months'));
+                     r =  getDatesArray( n,0,$("#fre").val())
+                   }
+                    else if($("#freId").val()==4)
+                   {
+                    var entryDate =  t;
+                     n = moment(entryDate).format("YYYY-MM-DD");
+
+                   $("#qentryDate").val(moment(n).subtract(1, 'quarters'));
+                     r =  getDatesArray( n,0,$("#fre").val())
+                   }
+                    else if($("#freId").val()==5)
+                   {
+                       var entryDate =  t;
+                     n = moment(entryDate).format("YYYY-MM-DD");
+
+                   $("#yentryDate").val(moment(n).subtract(1, 'years'));
+                     r =  getDatesArray( n,0,$("#fre").val())
+                   }
+          
+                      getEntries(n,r,$("#freId").val(),$("#fre").val());
+
+
+    });
                 },
                 error: function (data) {
                     debugger;
                 },
             });
         }
-        function dateCssClass(n, p, v) {
+        function dateCssClass(n, p, v,startDayOfWeek) {
             var i, t = "day", r, u, f;
             switch (p) {
                 case "W":
@@ -158,8 +217,8 @@
                 case "Y":
                     t = "year"
             }
-            return v === "M" ? t === "week" ? (r = dateParseWeekDate(moment().format("YYYY-MM-DD")),
-                u = dateParseWeekDate(n),
+            return v === "M" ? t === "week" ? (r = dateParseWeekDate(moment().format("YYYY-MM-DD"),startDayOfWeek),
+                   u = dateParseWeekDate(n,startDayOfWeek),
                 i = r.isSame(u, "day") ? "today" : r.isBefore(u, "day") ? "future" : "past") : (f = moment(n, "YYYY-MM-DD"),
                     i = moment().isSame(f, t) ? "today" : moment().isBefore(f, t) ? "future" : "past") : i = "today",
                 i
@@ -172,9 +231,9 @@
         }
 
 
-        function dateClasses(t, r, v) {
+        function dateClasses(t, r, v,startDayOfWeek) {
             for (var u = [], n = 0; n < t.length; n++)
-                u.push(dateCssClass(t[n], r, v))
+                u.push(dateCssClass(t[n], r, v,startDayOfWeek))
             return u
         }
 
@@ -239,60 +298,78 @@
             return e
         }
         debugger;
-        var ref_this = document.getElementById("FreqUl").children[0].firstChild.id;
-      //  alert(ref_this);
+          var ref_this =$("ul#FreqUl").find('a:first.active').attr('id');
+
+   $("#fre").val(ref_this);
    var val=document.getElementById("FreqUl").children[0].firstChild.dataset.itemid
+   $("#freId").val(val);
    var r =  getDatesArray( new Date(),0,ref_this)
    var n =moment(new Date(), "YYYY-MM-DD");
-    
+          $("#entryDate").val(n);
 
-                getEntries(n,r,val);
+
+                getEntries(n,r,val,ref_this);
 
               $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
              var target ;
+             debugger;
+             $("#tabcon > .tab-pane").html("");
+             var f= $(e.target).attr("id");
+             $("#fre").val(f)
              if($(e.target).attr("id")=="D")
              {
                  target=1;
-                  var r= getDatesArray( new Date(),0,target)
+                    $("#freId").val(target);
+
+                  var r= getDatesArray( new Date(),0,f)
                         var n =moment(new Date(), "YYYY-MM-DD");
 
-                                   getEntries(n,r,target);
+                                   getEntries(n,r,target,f);
 
              }
              else if($(e.target).attr("id")=="W")
              {
+                 debugger;
                                   target=2;
- var r= getDatesArray( new Date(),0,target)
+                                                      $("#freId").val(target);
+
+ var r= getDatesArray( new Date(),0,f)
                         var n =moment(new Date(), "YYYY-MM-DD");
 
-                                   getEntries(n,r,target);
+                                   getEntries(n,r,target,f);
 
              }
              else if($(e.target).attr("id")=="M")
              {
                                   target=3;
- var r= getDatesArray( new Date(),0,target)
+                                                      $("#freId").val(target);
+
+ var r= getDatesArray( new Date(),0,f)
                         var n =moment(new Date(), "YYYY-MM-DD");
 
-                                   getEntries(n,r,target);
+                                   getEntries(n,r,target,f);
 
              }
              else if($(e.target).attr("id")=="Q")
              {
                                   target=4;
-                                   var r= getDatesArray( new Date(),0,target)
+                                                      $("#freId").val(target);
+
+                                   var r= getDatesArray( new Date(),0,f)
                         var n =moment(new Date(), "YYYY-MM-DD");
 
-                                   getEntries(n,r,target);
+                                   getEntries(n,r,target,f);
 
              }
              else if($(e.target).attr("id")=="Y")
              {
                                   target=5;
-                                   var r= getDatesArray( new Date(),0,target)
+                                                      $("#freId").val(target);
+
+                                   var r= getDatesArray( new Date(),0,f)
                         var n =moment(new Date(), "YYYY-MM-DD");
 
-                                   getEntries(n,r,target);
+                                      getEntries(n,r,target,f);
 
 
              }
@@ -300,27 +377,107 @@
                     
                     
          });
-        $(document).on("click", '#aPast', function () {
+        $(document).on("click", '#aPast', function (event) {
+                          event.stopPropagation()
+
             debugger
-             var r =  getDatesArray( new Date(),-1,ref_this)
-   var n =moment(new Date(), "YYYY-MM-DD");
-    
+                  var n ;  var r ;
+                   if($("#freId").val()==1)
+                   {
+                     var entryDate =  $("#dentryDate").val();
+                     n = moment(entryDate).format("YYYY-MM-DD");
 
-                getEntries(n,r,f);
+                   $("#dentryDate").val(moment(n).subtract(1, 'days'));
+                     r =  getDatesArray( n,-1,$("#fre").val())
+
+                   }
+                   else if($("#freId").val()==2)
+                   {
+                     var entryDate =  $("#wentryDate").val();
+                     n = moment(entryDate).format("YYYY-MM-DD");
+
+                   $("#wentryDate").val(moment(n).subtract(1, 'weeks'));
+                     r =  getDatesArray( n,-1,$("#fre").val())
+
+                   }
+                    else if($("#freId").val()==3)
+                   {
+                    var entryDate =  $("#mentryDate").val();
+                     n = moment(entryDate).format("YYYY-MM-DD");
+
+                   $("#mentryDate").val(moment(n).subtract(1, 'months'));
+                     r =  getDatesArray( n,-1,$("#fre").val())
+                   }
+                    else if($("#freId").val()==4)
+                   {
+                    var entryDate =  $("#qentryDate").val();
+                     n = moment(entryDate).format("YYYY-MM-DD");
+
+                   $("#qentryDate").val(moment(n).subtract(1, 'quarters'));
+                     r =  getDatesArray( n,-1,$("#fre").val())
+                   }
+                    else if($("#freId").val()==5)
+                   {
+                       var entryDate =  $("#yentryDate").val();
+                     n = moment(entryDate).format("YYYY-MM-DD");
+
+                   $("#yentryDate").val(moment(n).subtract(1, 'years'));
+                     r =  getDatesArray( n,-1,$("#fre").val())
+                   }
+                getEntries(n,r,$("#freId").val(), $("#fre").val());
         }); 
 
-          $(document).on("click", '#aFuture', function () {
-            var r =  getDatesArray( new Date(),1,ref_this)
-   var n =moment(new Date(), "YYYY-MM-DD");
-    
+          $(document).on("click", '#aFuture', function (event) {
+              event.stopPropagation()
 
-                getEntries(n,r,f);
+              debugger;
+                        var n ;  var r ;
+                   if($("#freId").val()==1)
+                   {
+                     var entryDate =  $("#dentryDate").val();
+                     n = moment(entryDate).format("YYYY-MM-DD");
+
+                   $("#dentryDate").val(moment(n).add(1, 'days'));
+                     r =  getDatesArray( n,1,$("#fre").val())
+
+                   }
+                   else if($("#freId").val()==2)
+                   {
+                     var entryDate =  $("#wentryDate").val();
+                     n = moment(entryDate).format("YYYY-MM-DD");
+
+                   $("#wentryDate").val(moment(n).add(1, 'weeks'));
+                     r =  getDatesArray( n,1,$("#fre").val())
+
+                   }
+                    else if($("#freId").val()==3)
+                   {
+                    var entryDate =  $("#mentryDate").val();
+                     n = moment(entryDate).format("YYYY-MM-DD");
+
+                   $("#mentryDate").val(moment(n).add(1, 'months'));
+                     r =  getDatesArray( n,1,$("#fre").val())
+                   }
+                    else if($("#freId").val()==4)
+                   {
+                    var entryDate =  $("#qentryDate").val();
+                     n = moment(entryDate).format("YYYY-MM-DD");
+
+                   $("#qentryDate").val(moment(n).subtract(1, 'quarters'));
+                     r =  getDatesArray( n,1,$("#fre").val())
+                   }
+                    else if($("#freId").val()==5)
+                   {
+                       var entryDate =  $("#yentryDate").val();
+                     n = moment(entryDate).format("YYYY-MM-DD");
+
+                   $("#yentryDate").val(moment(n).subtract(1, 'years'));
+                     r =  getDatesArray( n,1,$("#fre").val())
+                   }
+
+
+                      getEntries(n,r,$("#freId").val(),$("#fre").val());
         }); 
 
-         $('#imgCalender').on('changeDate', function (e) {
-        debugger
-        var t = moment(e.date, 'YYYY-MM-DD')
-        console.log(t)
-
-    });
+        
      </script>

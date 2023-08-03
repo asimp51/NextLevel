@@ -3,6 +3,7 @@
 @using Abp.Configuration
 @using Abp.Extensions
 @using CultureHelper = GRC.Localization.CultureHelper
+@using System.Globalization;
 @model KPIDataViewModel
 
 <link rel="stylesheet" href="~/SmartAdmin1/SimpleKPI/SimpleKPI.css" asp-append-version="true" />
@@ -20,13 +21,18 @@
                 <th class="left-arrow">
                     <a id="aPast" href="#" class="date-button screen" style="margin-right: 3px;"><svg viewBox="-8 -7 26 26" class="init"><path d="M1,4.9L1,4.9C1,4.9,1,4.9,1,4.9c0-0.3,0.2-0.6,0.4-0.8l3.8-3.8C5.4,0.1,5.7,0,6,0c0.3,0,0.6,0.1,0.8,0.3       c0.4,0.4,0.4,1.2,0,1.6L3.8,4.9l2.9,2.9c0.4,0.4,0.4,1.2,0,1.6c-0.4,0.4-1.2,0.4-1.6,0L1.4,5.7C1.2,5.5,1,5.2,1,4.9z" xmlns="http://www.w3.org/2000/svg"></path></svg></a>
                 </th>
-                <th title="The actual KPI value for the selected date" id="thEntry0" class="actual past">18 Jul 2023</th>
+                @for(int i= 0;i<=6; i++)
+                {
+                  <th title="The actual KPI value for the selected date" data-date="@(Model.entryDates[i])" id="thEntry@(i)" class="actual @(Model.dateClasess[i])">@Model.dateLabel[i]</th>
+
+                }
+               @* <th title="The actual KPI value for the selected date" id="thEntry0" class="actual past">18 Jul 2023</th>
                 <th title="The actual KPI value for the selected date" id="thEntry1" class="actual past">19 Jul 2023</th>
                 <th title="The actual KPI value for the selected date" id="thEntry2" class="actual past">20 Jul 2023</th>
                 <th title="The actual KPI value for the selected date" id="thEntry3" class="actual past">21 Jul 2023</th>
                 <th title="The actual KPI value for the selected date" id="thEntry4" class="actual past">Yesterday</th>
                 <th title="The actual KPI value for the selected date" id="thEntry5" class="actual today">Today</th>
-                <th title="The actual KPI value for the selected date" id="thEntry6" class="actual future">24 Jul 2023</th>
+                <th title="The actual KPI value for the selected date" id="thEntry6" class="actual future">24 Jul 2023</th>*@
                 <th class="right-arrow screen">
                     <a id="aFuture" href="#" class="date-button screen" style="margin-left: 3px;"><svg viewBox="-9 -7 26 26" class="init"><path d="M7,4.9L7,4.9C7,4.9,7,4.9,7,4.9c0,0.3-0.1,0.6-0.3,0.8L2.9,9.5C2.7,9.7,2.4,9.8,2.1,9.8S1.5,9.7,1.3,9.5       c-0.4-0.4-0.4-1.2,0-1.6l2.9-2.9L1.3,2c-0.4-0.4-0.4-1.2,0-1.6c0.4-0.4,1.2-0.4,1.6,0l3.7,3.8C6.9,4.3,7,4.6,7,4.9z" xmlns="http://www.w3.org/2000/svg"></path></svg></a>
                 </th>
@@ -39,28 +45,12 @@
                 <td class="icon">&nbsp;</td>
                 <td class="kpi">&nbsp;</td>
                 <td class="left-arrow">&nbsp;</td>
-
-                <td data-index="0" class="actual past">
-                    <svg><polygon points="0,0 63,12 125,0"></polygon></svg>
-                </td>
-                <td data-index="1" class="actual past">
-                    <svg><polygon points="0,0 63,12 125,0"></polygon></svg>
-                </td>
-                <td data-index="2" class="actual past">
-                    <svg><polygon points="0,0 63,12 125,0"></polygon></svg>
-                </td>
-                <td data-index="3" class="actual past">
-                    <svg><polygon points="0,0 63,12 125,0"></polygon></svg>
-                </td>
-                <td data-index="4" class="actual past">
-                    <svg><polygon points="0,0 63,12 125,0"></polygon></svg>
-                </td>
-                <td data-index="5" class="actual today">
-                    <svg><polygon points="0,0 63,12 125,0"></polygon></svg>
-                </td>
-                <td data-index="6" class="actual future">
-                    <svg><polygon points="0,0 63,12 125,0"></polygon></svg>
-                </td>
+                 @for(int i= 0;i<=6; i++)
+                {
+      <td data-index="@i" class="actual @(Model.dateClasess[i])"><svg><polygon points="0,0 63,12 125,0"></polygon></svg></td>
+                }
+               
+                
 
                 <td class="right-arrow screen">&nbsp;</td>
                 <td class="performance media-hide" style="display: none;">&nbsp;</td>
@@ -74,92 +64,74 @@
 <div class="kpi-entries-scroll" style="">
     <table class="kpi-entry">
         <tbody id="tbKPIEntries" class="ui-sortable" style="">
-            <tr data-kpi-id="1" class="">
+            @foreach(var itm in Model.Entries)
+            {
+               <tr data-kpi-id="@itm.Id" class="">
                 <td title="The id number is used for your excel imports and is unique to the KPI" class="kpi-id">
-                    1
+                    @itm.Id
                 </td>
                 <td title="Drag the icon to change the order of your KPIs" class="icon">
-@*                    <img src="/Shared/_KPIIcon/Target" class="kpi-icon" style="cursor: move;">
-*@                </td>
+                    <img src="~/Images/kpi.png" class="kpi-icon" style="cursor: move;">
+                </td>
                 <td class="kpi">
-                    Goods damaged while handling
+                    @itm.KPIName
                     <!---->
+                </td>  
+                 <td class="left-arrow">
+                    <span class="actual" @(itm.TargetValue==null ? "style=display:none;" :"")>Actual</span>
+                    <span class="target" @(itm.TargetValue==null ? "style=display:none;" :"")>Target</span>
                 </td>
-                <td class="left-arrow">
-                    <span class="actual">Actual</span>
-                    <span class="target">Target</span>
-                </td>
+@*                @foreach(var itm1 in itm.KPIEntries)
+*@                
+                             @for(int i= 0;i<=6; i++)
+                
+                
+                           {
+                        <td class="actual @(Model.dateClasess[i])">
+                            @{
+                                var date = DateTime.ParseExact(Model.entryDates[i], "yyyy-MM-dd", CultureInfo.InvariantCulture);
+                            }
+                            @if (itm.KPIEntries != null && itm.KPIEntries.Where(c => c.EntryDate == date).Count() > 0)
+                            {
+                                <input type="number" value="@itm.KPIEntries.Where(c => c.EntryDate ==date ).FirstOrDefault().DataValue" autocomplete="off" maxlength="15" class="actual">
 
-                <td class="actual past">
+                                <!---->
+                                if (itm.TargetValue != null && @itm.KPIEntries.Where(c => c.EntryDate == date).FirstOrDefault().TargetValue == null)
+                                {
+                                    <input type="number" value="@itm.TargetValue" maxlength="15" autocomplete="off" class="target" style="margin-top: 5px;">
 
-                    <input type="number" tabindex="7" autocomplete="off" maxlength="15" class="actual">
+                                }
+                                else if (itm.TargetValue != null && @itm.KPIEntries.Where(c => c.EntryDate == DateTime.ParseExact(Model.entryDates[i], " yyyy-MM-dd", CultureInfo.InvariantCulture)).FirstOrDefault().TargetValue != null)
 
-                    <!---->
+                                {
+                                    <input type="number" value="@itm.KPIEntries.Where(c => c.EntryDate == DateTime.ParseExact(Model.entryDates[i], " yyyy-MM-dd", CultureInfo.InvariantCulture)).FirstOrDefault().TargetValue" maxlength="15" autocomplete="off" class="target" style="margin-top: 5px;">
 
-                    <input type="tel" tabindex="14" maxlength="15" autocomplete="off" class="target" style="margin-top: 5px;">
+                                }
 
-                    <!---->
-                </td>
-                <td class="actual past">
+                                <!---->
+                            }
+                            else
+                            {
+                                <input type="number"  autocomplete="off" maxlength="15" class="actual">
 
-                    <input type="tel" tabindex="8" autocomplete="off" maxlength="15" class="actual">
+                                <!---->
+                                if (itm.TargetValue != null)
+                                {
+                                    <input type="number" value="@itm.TargetValue" maxlength="15" autocomplete="off" class="target" style="margin-top: 5px;">
 
-                    <!---->
+                                }
+                                @*else if (itm.TargetValue != null && itm.KPIEntries[i].TargetValue != null)
 
-                    <input type="tel" tabindex="15" maxlength="15" autocomplete="off" class="target" style="margin-top: 5px;">
+                                {
+                                    <input type="number" value="@itm.KPIEntries[i].TargetValue" maxlength="15" autocomplete="off" class="target" style="margin-top: 5px;">
 
-                    <!---->
-                </td>
-                <td class="actual past">
+                                }*@
+                            }
+                        </td>
 
-                    <input type="tel" tabindex="9" autocomplete="off" maxlength="15" class="actual">
+                        
+                    }
 
-                    <!---->
-
-                    <input type="tel" tabindex="16" maxlength="15" autocomplete="off" class="target" style="margin-top: 5px;">
-
-                    <!---->
-                </td>
-                <td class="actual past">
-
-                    <input type="tel" tabindex="10" autocomplete="off" maxlength="15" class="actual">
-
-                    <!---->
-
-                    <input type="tel" tabindex="17" maxlength="15" autocomplete="off" class="target" style="margin-top: 5px;">
-
-                    <!---->
-                </td>
-                <td class="actual past">
-
-                    <input type="tel" tabindex="11" autocomplete="off" maxlength="15" class="actual">
-
-                    <!---->
-
-                    <input type="tel" tabindex="18" maxlength="15" autocomplete="off" class="target" style="margin-top: 5px;">
-
-                    <!---->
-                </td>
-                <td class="actual today">
-
-                    <input type="tel" tabindex="12" autocomplete="off" maxlength="15" class="actual">
-
-                    <!---->
-
-                    <input type="tel" tabindex="19" maxlength="15" autocomplete="off" class="target" style="margin-top: 5px;">
-
-                    <!---->
-                </td>
-                <td class="actual future">
-
-                    <input type="tel" tabindex="13" autocomplete="off" maxlength="15" class="actual">
-
-                    <!---->
-
-                    <input type="tel" tabindex="20" maxlength="15" autocomplete="off" class="target" style="margin-top: 5px;">
-
-                    <!---->
-                </td>
                 <td class="right-arrow screen">&nbsp;</td>
                 <td class="performance media-hide" style="display: none;"><i></i></td>
                 <td class="trend media-hide" style="display: none;"></td>
@@ -167,243 +139,8 @@
                     <a href="#" class="notes no-notes-icon"></a>
                 </td>
             </tr>
-            <tr data-kpi-id="2" class="">
-                <td title="The id number is used for your excel imports and is unique to the KPI" class="kpi-id">
-                    2
-                </td>
-                <td title="Drag the icon to change the order of your KPIs" class="icon">
-                    <img src="/Shared/_KPIIcon/Target" class="kpi-icon" style="cursor: move;">
-                </td>
-                <td class="kpi">
-                    Goods handled
-                    <!---->
-                </td>
-                <td class="left-arrow">
-                    <span class="actual" style="display: none;">Actual</span>
-                    <span class="target" style="display: none;">Target</span>
-                </td>
-
-                <td class="actual past">
-
-                    <input type="tel" tabindex="20" autocomplete="off" maxlength="15" class="actual">
-
-                    <!---->
-                    <!---->
-                    <!---->
-                </td>
-                <td class="actual past">
-
-                    <input type="tel" tabindex="21" autocomplete="off" maxlength="15" class="actual">
-
-                    <!---->
-                    <!---->
-                    <!---->
-                </td>
-                <td class="actual past">
-
-                    <input type="tel" tabindex="22" autocomplete="off" maxlength="15" class="actual">
-
-                    <!---->
-                    <!---->
-                    <!---->
-                </td>
-                <td class="actual past">
-
-                    <input type="tel" tabindex="23" autocomplete="off" maxlength="15" class="actual">
-
-                    <!---->
-                    <!---->
-                    <!---->
-                </td>
-                <td class="actual past">
-
-                    <input type="tel" tabindex="24" autocomplete="off" maxlength="15" class="actual">
-
-                    <!---->
-                    <!---->
-                    <!---->
-                </td>
-                <td class="actual today">
-
-                    <input type="tel" tabindex="25" autocomplete="off" maxlength="15" class="actual">
-
-                    <!---->
-                    <!---->
-                    <!---->
-                </td>
-                <td class="actual future">
-
-                    <input type="tel" tabindex="26" autocomplete="off" maxlength="15" class="actual">
-
-                    <!---->
-                    <!---->
-                    <!---->
-                </td>
-                <td class="right-arrow screen">&nbsp;</td>
-                <td class="performance media-hide" style="display: none;"><i></i></td>
-                <td class="trend media-hide" style="display: none;"></td>
-                <td class="note" style="display: none;">
-                    <a href="#" class="notes no-notes-icon"></a>
-                </td>
-            </tr>
-            <tr data-kpi-id="4" class="">
-                <td title="The id number is used for your excel imports and is unique to the KPI" class="kpi-id">
-                    4
-                </td>
-                <td title="Drag the icon to change the order of your KPIs" class="icon">
-                    <img src="/Shared/_KPIIcon/Target" class="kpi-icon" style="cursor: move;">
-                </td>
-                <td class="kpi">
-                    # Complaints not resolved in first call
-                    <!---->
-                </td>
-                <td class="left-arrow">
-                    <span class="actual" style="display: none;">Actual</span>
-                    <span class="target" style="display: none;">Target</span>
-                </td>
-
-                <td class="actual past">
-
-                    <input type="tel" tabindex="33" autocomplete="off" maxlength="15" class="actual">
-
-                    <!---->
-                    <!---->
-                    <!---->
-                </td>
-                <td class="actual past">
-
-                    <input type="tel" tabindex="34" autocomplete="off" maxlength="15" class="actual">
-
-                    <!---->
-                    <!---->
-                    <!---->
-                </td>
-                <td class="actual past">
-
-                    <input type="tel" tabindex="35" autocomplete="off" maxlength="15" class="actual">
-
-                    <!---->
-                    <!---->
-                    <!---->
-                </td>
-                <td class="actual past">
-
-                    <input type="tel" tabindex="36" autocomplete="off" maxlength="15" class="actual">
-
-                    <!---->
-                    <!---->
-                    <!---->
-                </td>
-                <td class="actual past">
-
-                    <input type="tel" tabindex="37" autocomplete="off" maxlength="15" class="actual">
-
-                    <!---->
-                    <!---->
-                    <!---->
-                </td>
-                <td class="actual today">
-
-                    <input type="tel" tabindex="38" autocomplete="off" maxlength="15" class="actual">
-
-                    <!---->
-                    <!---->
-                    <!---->
-                </td>
-                <td class="actual future">
-
-                    <input type="tel" tabindex="39" autocomplete="off" maxlength="15" class="actual">
-
-                    <!---->
-                    <!---->
-                    <!---->
-                </td>
-                <td class="right-arrow screen">&nbsp;</td>
-                <td class="performance media-hide" style="display: none;"><i></i></td>
-                <td class="trend media-hide" style="display: none;"></td>
-                <td class="note" style="display: none;">
-                    <a href="#" class="notes no-notes-icon"></a>
-                </td>
-            </tr>
-            <tr data-kpi-id="5" class="">
-                <td title="The id number is used for your excel imports and is unique to the KPI" class="kpi-id">
-                    5
-                </td>
-                <td title="Drag the icon to change the order of your KPIs" class="icon">
-                    <img src="/Shared/_KPIIcon/Target" class="kpi-icon" style="cursor: move;">
-                </td>
-                <td class="kpi">
-                    # Complaints
-                    <!---->
-                </td>
-                <td class="left-arrow">
-                    <span class="actual" style="display: none;">Actual</span>
-                    <span class="target" style="display: none;">Target</span>
-                </td>
-
-                <td class="actual past">
-
-                    <input type="tel" tabindex="46" autocomplete="off" maxlength="15" class="actual">
-
-                    <!---->
-                    <!---->
-                    <!---->
-                </td>
-                <td class="actual past">
-
-                    <input type="tel" tabindex="47" autocomplete="off" maxlength="15" class="actual">
-
-                    <!---->
-                    <!---->
-                    <!---->
-                </td>
-                <td class="actual past">
-
-                    <input type="tel" tabindex="48" autocomplete="off" maxlength="15" class="actual">
-
-                    <!---->
-                    <!---->
-                    <!---->
-                </td>
-                <td class="actual past">
-
-                    <input type="tel" tabindex="49" autocomplete="off" maxlength="15" class="actual">
-
-                    <!---->
-                    <!---->
-                    <!---->
-                </td>
-                <td class="actual past">
-
-                    <input type="tel" tabindex="50" autocomplete="off" maxlength="15" class="actual">
-
-                    <!---->
-                    <!---->
-                    <!---->
-                </td>
-                <td class="actual today">
-
-                    <input type="tel" tabindex="51" autocomplete="off" maxlength="15" class="actual">
-
-                    <!---->
-                    <!---->
-                    <!---->
-                </td>
-                <td class="actual future">
-
-                    <input type="tel" tabindex="52" autocomplete="off" maxlength="15" class="actual">
-
-                    <!---->
-                    <!---->
-                    <!---->
-                </td>
-                <td class="right-arrow screen">&nbsp;</td>
-                <td class="performance media-hide" style="display: none;"><i></i></td>
-                <td class="trend media-hide" style="display: none;"></td>
-                <td class="note" style="display: none;">
-                    <a href="#" class="notes no-notes-icon"></a>
-                </td>
-            </tr>
+            }
+            
         </tbody>
     </table>
 </div>
@@ -413,11 +150,3 @@
         Save
     </span>
 </a>*@
-
-<script type="text/javascript">
-    $('#imgCalender').datepicker({
-        language: abp.localization.currentLanguage.name,
-        calendarWeeks: true,
-        autoclose: true
-    })
-</script>

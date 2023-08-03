@@ -10489,7 +10489,7 @@ a.data-connector:hover {
 }
 
 .kpi-entry td.icon > img {
-    padding: 6px 0px;
+    /* padding: 6px 0px; */
 }
 
 .kpi-entry td.kpi > span {

@@ -7,7 +7,7 @@ namespace GRC.KPIManagement.Dtos
         public KPIDto KPI { get; set; }
         public List<KPIDto> KPIList { get; set; }
 
-        public List<KPIEntryDto> KPIEntry { get; set; }
+        public List<KPIEntryDto> KPIEntries { get; set; }
 
 
         public string OrganizationUnitDisplayName { get; set; }

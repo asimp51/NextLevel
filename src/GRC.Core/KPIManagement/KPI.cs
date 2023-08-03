@@ -34,10 +34,14 @@ namespace GRC.KPIManagement
 
         public virtual decimal? TargetValue { get; set; }
 
-        public virtual int? ThresholdsStart { get; set; }
+        public virtual decimal? RAG01 { get; set; }
 
-        public virtual int? ThresholdsEnd { get; set; }
-		public virtual int? Status { get; set; }
+        public virtual decimal? RAG02 { get; set; }
+        public virtual decimal? RAG03 { get; set; }
+		public virtual string WorkingDays { get; set; }
+
+		public virtual decimal? RAG04 { get; set; }
+        public virtual int? Status { get; set; }
 
 		public virtual long? OrganizationUnitId { get; set; }
 

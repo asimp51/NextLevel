@@ -10,6 +10,8 @@ using GRC.KPIManagement.Dtos;
 using Abp.Application.Services.Dto;
 using Abp.Extensions;
 using GRC.Web.Areas.App.Models.FormBuilders;
+using GRC.MOC.Dtos;
+using System.Linq;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -51,11 +53,15 @@ namespace GRC.Web.Areas.App.Controllers
             if (id.HasValue)
             {
                 getKPIForEditOutput = await _kpIsAppService.GetKPIForEdit(new EntityDto { Id = (int)id });
-            }
-            else
-            {
-                getKPIForEditOutput = new GetKPIForEditOutput
-                {
+				if (getKPIForEditOutput.KPI.WorkingDays != null)
+				{
+					getKPIForEditOutput.KPI.WorkingDaysList = getKPIForEditOutput.KPI.WorkingDays.Split(',').Select(int.Parse).ToArray();
+				}
+			}
+			else
+			{
+				getKPIForEditOutput = new GetKPIForEditOutput
+				{
                     KPI = new CreateOrEditKPIDto()
                 };
             }
@@ -96,7 +102,6 @@ namespace GRC.Web.Areas.App.Controllers
 			{
                 KPI = getKPIForViewDto.KPI,
                 OrganizationUnitDisplayName = getKPIForViewDto.OrganizationUnitDisplayName,
-               KPIEntry=getKPIForViewDto.KPIEntry
 
             };
 

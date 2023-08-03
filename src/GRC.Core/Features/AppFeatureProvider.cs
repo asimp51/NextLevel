@@ -70,6 +70,181 @@ namespace GRC.Features
                 displayName: L("TenantToHostChatFeature"),
                 inputType: new CheckboxInputType()
             );
+
+            ///  Module
+
+
+            var moduleFeature = context.Create(
+               AppFeatures.ModuleFeature,
+               defaultValue: "false",
+               displayName: L("Modules"),
+               inputType: new CheckboxInputType()
+           );
+
+            moduleFeature.CreateChildFeature(
+                AppFeatures.AuditManagement,
+                defaultValue: "false",
+                displayName: L("AuditManagement"),
+                inputType: new CheckboxInputType()
+            )[FeatureMetadata.CustomFeatureKey] = new FeatureMetadata
+            {
+                IsVisibleOnPricingTable = true,
+                TextHtmlColor = value => value == "true" ? "#5cb85c" : "#d9534f"
+            };
+
+            moduleFeature.CreateChildFeature(
+                AppFeatures.CorrectiveActions,
+                defaultValue: "false",
+                displayName: L("CorrectiveActionsManagement"),
+                inputType: new CheckboxInputType()
+            )[FeatureMetadata.CustomFeatureKey] = new FeatureMetadata
+            {
+                IsVisibleOnPricingTable = true,
+                TextHtmlColor = value => value == "true" ? "#5cb85c" : "#d9534f"
+            };
+
+            moduleFeature.CreateChildFeature(
+                AppFeatures.MOC,
+                defaultValue: "false",
+                displayName: L("ManagementOfChanges"),
+                inputType: new CheckboxInputType()
+            )[FeatureMetadata.CustomFeatureKey] = new FeatureMetadata
+            {
+                IsVisibleOnPricingTable = true,
+                TextHtmlColor = value => value == "true" ? "#5cb85c" : "#d9534f"
+            };
+
+            moduleFeature.CreateChildFeature(
+                AppFeatures.KPIs,
+                defaultValue: "false",
+                displayName: L("KPIManagement"),
+                inputType: new CheckboxInputType()
+            )[FeatureMetadata.CustomFeatureKey] = new FeatureMetadata
+            {
+                IsVisibleOnPricingTable = true,
+                TextHtmlColor = value => value == "true" ? "#5cb85c" : "#d9534f"
+            };
+
+            moduleFeature.CreateChildFeature(
+                AppFeatures.MeetingManagement,
+                defaultValue: "false",
+                displayName: L("Meetings"),
+                inputType: new CheckboxInputType()
+            )[FeatureMetadata.CustomFeatureKey] = new FeatureMetadata
+            {
+                IsVisibleOnPricingTable = true,
+                TextHtmlColor = value => value == "true" ? "#5cb85c" : "#d9534f"
+            };
+
+            moduleFeature.CreateChildFeature(
+                AppFeatures.OrganizationalContext,
+                defaultValue: "false",
+                displayName: L("ContextOfOrganization"),
+                inputType: new CheckboxInputType()
+            )[FeatureMetadata.CustomFeatureKey] = new FeatureMetadata
+            {
+                IsVisibleOnPricingTable = true,
+                TextHtmlColor = value => value == "true" ? "#5cb85c" : "#d9534f"
+            };
+
+            moduleFeature.CreateChildFeature(
+                AppFeatures.FormBuilder,
+                defaultValue: "false",
+                displayName: L("FormBuilder"),
+                inputType: new CheckboxInputType()
+            )[FeatureMetadata.CustomFeatureKey] = new FeatureMetadata
+            {
+                IsVisibleOnPricingTable = true,
+                TextHtmlColor = value => value == "true" ? "#5cb85c" : "#d9534f"
+            };
+
+            moduleFeature.CreateChildFeature(
+                AppFeatures.WorkManagement,
+                defaultValue: "false",
+                displayName: L("Projects"),
+                inputType: new CheckboxInputType()
+            )[FeatureMetadata.CustomFeatureKey] = new FeatureMetadata
+            {
+                IsVisibleOnPricingTable = true,
+                TextHtmlColor = value => value == "true" ? "#5cb85c" : "#d9534f"
+            };
+
+            moduleFeature.CreateChildFeature(
+                AppFeatures.DocumentsManagement,
+                defaultValue: "false",
+                displayName: L("DocumentedInformation"),
+                inputType: new CheckboxInputType()
+            )[FeatureMetadata.CustomFeatureKey] = new FeatureMetadata
+            {
+                IsVisibleOnPricingTable = true,
+                TextHtmlColor = value => value == "true" ? "#5cb85c" : "#d9534f"
+            };
+
+            moduleFeature.CreateChildFeature(
+                AppFeatures.DataVisualization,
+                defaultValue: "false",
+                displayName: L("AnalyticsTwelves"),
+                inputType: new CheckboxInputType()
+            )[FeatureMetadata.CustomFeatureKey] = new FeatureMetadata
+            {
+                IsVisibleOnPricingTable = true,
+                TextHtmlColor = value => value == "true" ? "#5cb85c" : "#d9534f"
+            };
+
+            moduleFeature.CreateChildFeature(
+                AppFeatures.OrganizationChart,
+                defaultValue: "false",
+                displayName: L("OrganizationalCharts"),
+                inputType: new CheckboxInputType()
+            )[FeatureMetadata.CustomFeatureKey] = new FeatureMetadata
+            {
+                IsVisibleOnPricingTable = true,
+                TextHtmlColor = value => value == "true" ? "#5cb85c" : "#d9534f"
+            };
+
+            moduleFeature.CreateChildFeature(
+                AppFeatures.TaskManagement,
+                defaultValue: "false",
+                displayName: L("TaskManagement"),
+                inputType: new CheckboxInputType()
+            )[FeatureMetadata.CustomFeatureKey] = new FeatureMetadata
+            {
+                IsVisibleOnPricingTable = true,
+                TextHtmlColor = value => value == "true" ? "#5cb85c" : "#d9534f"
+            };
+
+            moduleFeature.CreateChildFeature(
+                AppFeatures.IncidentsManagement,
+                defaultValue: "false",
+                displayName: L("IncidentManagement"),
+                inputType: new CheckboxInputType()
+            )[FeatureMetadata.CustomFeatureKey] = new FeatureMetadata
+            {
+                IsVisibleOnPricingTable = true,
+                TextHtmlColor = value => value == "true" ? "#5cb85c" : "#d9534f"
+            };
+
+            moduleFeature.CreateChildFeature(
+                AppFeatures.OKR,
+                defaultValue: "false",
+                displayName: L("ObjectiveAndKeyResults"),
+                inputType: new CheckboxInputType()
+            )[FeatureMetadata.CustomFeatureKey] = new FeatureMetadata
+            {
+                IsVisibleOnPricingTable = true,
+                TextHtmlColor = value => value == "true" ? "#5cb85c" : "#d9534f"
+            };
+
+            moduleFeature.CreateChildFeature(
+                AppFeatures.Risk,
+                defaultValue: "false",
+                displayName: L("RiskManagement"),
+                inputType: new CheckboxInputType()
+            )[FeatureMetadata.CustomFeatureKey] = new FeatureMetadata
+            {
+                IsVisibleOnPricingTable = true,
+                TextHtmlColor = value => value == "true" ? "#5cb85c" : "#d9534f"
+            };
         }
 
         private static ILocalizableString L(string name)

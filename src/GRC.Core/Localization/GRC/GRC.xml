@@ -33,6 +33,8 @@
     <text name="HowistheKPIaggregated">How is the KPI aggregated?</text>
     <text name="IsthisacalculatedKPI">Is this a calculated KPI?	</text>
     <text name="Isthetargetcalculated">Is the target calculated?	</text>
+    <text name="Target">Target</text>
+    <text name="Whatisyourworkingweek">What is your working week?</text>
 
     <text name="FormEntryFormName">Form entry form name</text>
     <text name="PickFormEntry">Pick form entry</text>
@@ -3833,6 +3835,7 @@
     <text name="StartUsingFree">Start using free</text>
     <text name="TryIt">Try it</text>
     <text name="Days">Days</text>
+    <text name="Modules">Modules</text>
     <text name="PerMonth">Per month</text>
     <text name="PerYear">Per year</text>
     <text name="TestCheckFeature">Test check feature</text>

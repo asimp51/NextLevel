@@ -45,7 +45,13 @@
    
 </div>
 
-
+<input type="hidden" id="freId" />
+<input type="hidden" id="fre" />
+<input type="hidden" id="dentryDate" value="@DateTime.Now"/>
+<input type="hidden" id="wentryDate" value="@DateTime.Now"/>
+<input type="hidden" id="mentryDate" value="@DateTime.Now" />
+<input type="hidden" id="qentryDate" value="@DateTime.Now"/>
+<input type="hidden" id="yentryDate" value="@DateTime.Now"/>
 
 <div class="row border">
     <div class="col-lg-12">
@@ -103,27 +109,10 @@
 									</div>
                                 </div>
                             </div>
+                          
                             <div class="col-md-3">
                                  <div class="form-group">
-									<label  for="MinVisualizationFilterId">@L("MinMax") @L("Visualization")</label>
-									<div class="input-group">
-										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minVisualizationFilter" id="MinVisualizationFilterId"/>
-                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxVisualizationFilter"  id="MaxVisualizationFilterId"/>
-									</div>
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                 <div class="form-group">
-									<label  for="MinStartValueFilterId">@L("MinMax") @L("StartValue")</label>
-									<div class="input-group">
-										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minStartValueFilter" id="MinStartValueFilterId"/>
-                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxStartValueFilter"  id="MaxStartValueFilterId"/>
-									</div>
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                 <div class="form-group">
-									<label  for="MinTargetValueFilterId">@L("MinMax") @L("TargetValue")</label>
+									<label  for="MinTargetValueFilterId">@L("MinMax") @L("Target")</label>
 									<div class="input-group">
 										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minTargetValueFilter" id="MinTargetValueFilterId"/>
                                         <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxTargetValueFilter"  id="MaxTargetValueFilterId"/>
@@ -165,8 +154,8 @@
 								<th>@L("Description")</th>
 								<th>@L("Frequency")</th>
 								<th>@L("Metric")</th>
-								<th>@L("Visualization")</th>
-								<th>@L("StartValue")</th>
+								@*<th>@L("Visualization")</th>
+								<th>@L("StartValue")</th>*@
 								<th>@L("TargetValue")</th>
                                <th>@L("OrganizationUnitDisplayName")</th>   
                                 <th>@L("Responsibility")</th>

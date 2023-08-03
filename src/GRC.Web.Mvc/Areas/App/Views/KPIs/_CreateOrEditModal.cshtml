@@ -5,7 +5,26 @@
 @using Abp.Extensions
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditKPI")) : L("CreateNewKPI")))
 <style>
+	.weekDays-selector input {
+		display: none !important;
+	}
 
+		.weekDays-selector input[type=checkbox] + label {
+			display: inline-block;
+			border-radius: 6px;
+			background: #dddddd;
+			height: 40px;
+			width: 40px;
+			margin-right: 3px;
+			line-height: 40px;
+			text-align: center;
+			cursor: pointer;
+		}
+
+		.weekDays-selector input[type=checkbox]:checked + label {
+			background: #2AD705;
+			color: #ffffff;
+		}
 	.irs-line-left {
   background: #FFBF00;
   width: 40%;
@@ -250,10 +269,10 @@
 										<label for="Project_Color" class="form-label">@L("Thresholds")</label>
 										<div class="blue">
 											<img src="/Images/rag_values.png" style="clear: both; display: block; margin: 0px 0px 3px 34px;">
-											<input data-type="RAG" id="RagValues0" name="RagValues0" tabindex="20" type="text" style="width: 70px; margin-right: 33px; text-align: right;">
-											<input data-type="RAG" id="RagValues1" name="RagValues1" tabindex="21" type="text" style="width: 70px; margin-right: 36px; text-align: right;">
-											<input data-type="RAG" id="RagValues2" name="RagValues2" tabindex="22" type="text" style="width: 70px; margin-right: 33px; text-align: right;">
-											<input data-type="Rag" id="RagValues3" name="RagValues3" tabindex="23" type="text" style="width: 70px; text-align: right;">
+											<input data-type="RAG" id="RAG01" name="RAG01" tabindex="20" type="text" style="width: 70px; margin-right: 33px; text-align: right;">
+											<input data-type="RAG" id="RAG02" name="RAG02" tabindex="21" type="text" style="width: 70px; margin-right: 36px; text-align: right;">
+											<input data-type="RAG" id="RAG03" name="RAG03" tabindex="22" type="text" style="width: 70px; margin-right: 33px; text-align: right;">
+											<input data-type="Rag" id="RAG04" name="RAG04" tabindex="23" type="text" style="width: 70px; text-align: right;">
 											<i title="Enter the Red, Amber and Green thresholds to highlight actual values across the application." class="ui-tooltip-icon">
 												<svg viewBox="0 0 18 18" class="init">
 													<path d="M14,1c0.6,0,1,0.4,1,1v12c0,0.6-0.4,1-1,1H2c-0.6,0-1-0.4-1-1V2c0-0.6,0.4-1,1-1H14 M14,0H2C0.9,0,0,0.9,0,2v12c0,1.1,0.9,2,2,2h12c1.1,0,2-0.9,2-2V2C16,0.9,15.1,0,14,0L14,0z" xmlns="http://www.w3.org/2000/svg"></path>
@@ -275,8 +294,41 @@
 									</div>
 
 								</div>
+								<div class="row mb-3">
+									<div class="col-md-12">
+										<label class="form-label" id="KPI_StartValuelbl" for="KPI_StartValue">@L("Whatisyourworkingweek")</label>
+										<div class="weekDays-selector">
 
+										@if (!Model.IsEditMode)
+										{
+											@foreach (var itm in Model.Days)
+											{
+													<input type="checkbox" value="@itm.id" class="weekday" id="@itm.name" name="WorkingDays">
+													<label  for="@itm.name">@itm.name.Substring(0, 3)</label>
+										
+											}
+										}
+										else
+										{
+											@foreach (var itm in Model.Days)
+											{
+													if (Model.KPI.WorkingDaysList != null && Model.KPI.WorkingDaysList.Contains(itm.id))
+												{
+														<input type="checkbox" value="@itm.id" checked class="weekday" id="@itm.name" name="WorkingDays">
+														<label  for="@itm.name">@itm.name.Substring(0, 3)</label>
+												}
+												else
+												{
+														<input type="checkbox" value="@itm.id" class="weekday" id="@itm.name" name="WorkingDays">
+														<label  for="@itm.name">@itm.name.Substring(0, 3)</label>
+												}
 
+											}
+										}
+										</div>
+
+									</div>
+								</div>
         </div>
 
                                 </div>
@@ -288,7 +340,7 @@
 		</form>
 	</div>
 </div>
-<script>
+@*<script>
 	var _$thresholds = $("#KPI_Thresholds");
 
 	if ($("#id").val()!=undefined)
@@ -412,4 +464,4 @@
         return Math.floor(Math.random() * (max - min + 1)) + min;
     }
 </script>
-@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")
+*@@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

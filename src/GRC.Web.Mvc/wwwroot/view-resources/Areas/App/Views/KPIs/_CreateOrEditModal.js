@@ -89,10 +89,17 @@
             }
 
             
+            var WorkingDays = [];
 
             var kpi = _$kpiInformationForm.serializeFormToObject();
-            
-            
+            $('input:checkbox[name="WorkingDays"]:checked').each(function () {
+
+                WorkingDays.push(this.value);
+
+            });
+            debugger
+            kpi.WorkingDaysList = WorkingDays;
+
             
 			
 			 _modalManager.setBusy(true);

@@ -9272,6 +9272,18 @@ namespace GRC.Migrations
                     b.Property<long?>("OrganizationUnitId")
                         .HasColumnType("bigint");
 
+                    b.Property<decimal?>("RAG01")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("RAG02")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("RAG03")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("RAG04")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<decimal?>("StartValue")
                         .HasColumnType("decimal(18,2)");
 
@@ -9284,14 +9296,11 @@ namespace GRC.Migrations
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("ThresholdsEnd")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("ThresholdsStart")
-                        .HasColumnType("int");
-
                     b.Property<int>("Visualization")
                         .HasColumnType("int");
+
+                    b.Property<string>("WorkingDays")
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 
@@ -11382,9 +11391,6 @@ namespace GRC.Migrations
                     b.Property<string>("Question")
                         .HasColumnType("nvarchar(max)")
                         .HasMaxLength(65536);
-
-                    b.Property<int?>("Sex")
-                        .HasColumnType("int");
 
                     b.Property<int?>("StartDayOfWeek")
                         .HasColumnType("int");

@@ -25,6 +25,7 @@ using GRC.Authorization.Users;
 using NPOI.SS.Formula.Functions;
 using Microsoft.EntityFrameworkCore.Internal;
 using Abp.Runtime.Session;
+using GRC.MOC;
 
 namespace GRC.KPIManagement
 {
@@ -73,10 +74,6 @@ namespace GRC.KPIManagement
                         .WhereIf(input.MaxStartValueFilter != null, e => e.StartValue <= input.MaxStartValueFilter)
                         .WhereIf(input.MinTargetValueFilter != null, e => e.TargetValue >= input.MinTargetValueFilter)
                         .WhereIf(input.MaxTargetValueFilter != null, e => e.TargetValue <= input.MaxTargetValueFilter)
-                        .WhereIf(input.MinThresholdsStartFilter != null, e => e.ThresholdsStart >= input.MinThresholdsStartFilter)
-                        .WhereIf(input.MaxThresholdsStartFilter != null, e => e.ThresholdsStart <= input.MaxThresholdsStartFilter)
-                        .WhereIf(input.MinThresholdsEndFilter != null, e => e.ThresholdsEnd >= input.MinThresholdsEndFilter)
-                        .WhereIf(input.MaxThresholdsEndFilter != null, e => e.ThresholdsEnd <= input.MaxThresholdsEndFilter)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter);
 
             var pagedAndFilteredKPIs = filteredKPIs
@@ -103,8 +100,6 @@ namespace GRC.KPIManagement
                            o.Visualization,
                            o.StartValue,
                            o.TargetValue,
-                           o.ThresholdsStart,
-                           o.ThresholdsEnd,
                            Id = o.Id,
                            CategoryName = s4 == null || s4.Name == null ? "" : s4.Name.ToString(),
                            OrganizationUnitDisplayName = s1 == null || s1.DisplayName == null ? "" : s1.DisplayName.ToString(),
@@ -134,8 +129,6 @@ namespace GRC.KPIManagement
                         Visualization = o.Visualization,
                         StartValue = o.StartValue,
                         TargetValue = o.TargetValue,
-                        ThresholdsStart = o.ThresholdsStart,
-                        ThresholdsEnd = o.ThresholdsEnd,
                         Id = o.Id,
                         CreationTime = o.CreationTime,
                         CreatorUserId = o.CreatorUserId,
@@ -179,11 +172,13 @@ namespace GRC.KPIManagement
             List<DateTime> dates = entryDates.Select(date => DateTime.ParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture)).ToList();
 
             var filteredKPIs = ObjectMapper.Map<List<KPIDto>>(await _kpiRepository.GetAll()
-                                                                   .Include(c => c.KPIEntries)
-                                                                   .Where(c => c.Frequency == Freq || c.KPIEntries.Any(k=>dates.Contains(k.EntryDate))).ToListAsync());
+                                                               .Include(c=>c.KPIEntries)
+                                                               .Where(c => c.Frequency == Freq).ToListAsync());
+          //  var filteredKPIEntries = ObjectMapper.Map<List<KPIEntryDto>>(await _kpiEntryRepository.GetAll().Where(c => dates.Contains(c.EntryDate)).ToListAsync());
+
             var tenant = await TenantManager.GetByIdAsync(AbpSession.GetTenantId());
 
-            var output = new GetKPIForViewDto { KPIList = ObjectMapper.Map<List<KPIDto>>(filteredKPIs),FinancialYearMonth=tenant.FinancialYearMonth,StartDayOfWeek=tenant.StartDayOfWeek };
+            var output = new GetKPIForViewDto { KPIList = ObjectMapper.Map<List<KPIDto>>(filteredKPIs), FinancialYearMonth=tenant.FinancialYearMonth,StartDayOfWeek=tenant.StartDayOfWeek };
 
             // var ent =await _kpiEntryRepository.GetAll().Where(c => dates.Contains(c.EntryDate)).ToListAsync();
 
@@ -251,23 +246,9 @@ namespace GRC.KPIManagement
             {
                 kpi.TenantId = (int?)AbpSession.TenantId;
             }
-
-          var Id=  await _kpiRepository.InsertAndGetIdAsync(kpi);
-            if (input.StartValue != null || input.TargetValue != null)
-            {
-                var KPIEntry = new KPIEntry
-                {
-
-                    DataValue = kpi.StartValue.Value,
-                    EntryDate = DateTime.UtcNow.Date,
-                    TargetValue = kpi.TargetValue.Value,
-                    Frequency = (kpi.Frequency == 1 ? "D" : kpi.Frequency == 2 ? "W" : kpi.Frequency == 3 ? "M" : kpi.Frequency == 4 ? "Q" : "Y"),
-                    KPIId = Id,
-                    TenantId = AbpSession.TenantId != null ? (int?)AbpSession.TenantId : null
-                };
-                await _kpiEntryRepository.InsertAsync(KPIEntry);
-
-            }
+			if (input.WorkingDaysList.Count() != 0)
+				kpi.WorkingDays = string.Join(",", input.WorkingDaysList);
+			await _kpiRepository.InsertAndGetIdAsync(kpi);
 
         }
 
@@ -275,7 +256,9 @@ namespace GRC.KPIManagement
         protected virtual async Task Update(CreateOrEditKPIDto input)
         {
             var kpi = await _kpiRepository.FirstOrDefaultAsync((int)input.Id);
-            ObjectMapper.Map(input, kpi);
+			if (input.WorkingDaysList.Count() != 0)
+		    input.WorkingDays = string.Join(",", input.WorkingDaysList);
+			ObjectMapper.Map(input, kpi);
 
         }
 
@@ -418,10 +401,6 @@ namespace GRC.KPIManagement
                         .WhereIf(input.MaxStartValueFilter != null, e => e.StartValue <= input.MaxStartValueFilter)
                         .WhereIf(input.MinTargetValueFilter != null, e => e.TargetValue >= input.MinTargetValueFilter)
                         .WhereIf(input.MaxTargetValueFilter != null, e => e.TargetValue <= input.MaxTargetValueFilter)
-                        .WhereIf(input.MinThresholdsStartFilter != null, e => e.ThresholdsStart >= input.MinThresholdsStartFilter)
-                        .WhereIf(input.MaxThresholdsStartFilter != null, e => e.ThresholdsStart <= input.MaxThresholdsStartFilter)
-                        .WhereIf(input.MinThresholdsEndFilter != null, e => e.ThresholdsEnd >= input.MinThresholdsEndFilter)
-                        .WhereIf(input.MaxThresholdsEndFilter != null, e => e.ThresholdsEnd <= input.MaxThresholdsEndFilter)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter);
 
             var query = (from o in filteredKPIs
@@ -439,8 +418,6 @@ namespace GRC.KPIManagement
                                  Visualization = o.Visualization,
                                  StartValue = o.StartValue,
                                  TargetValue = o.TargetValue,
-                                 ThresholdsStart = o.ThresholdsStart,
-                                 ThresholdsEnd = o.ThresholdsEnd,
                                  Id = o.Id
                              },
                              OrganizationUnitDisplayName = s1 == null || s1.DisplayName == null ? "" : s1.DisplayName.ToString()

@@ -338,7 +338,7 @@ namespace GRC.MOC
         {
             var managementOfChange = ObjectMapper.Map<ManagementOfChange>(input);
             if(input.Communicated!=null)
-            managementOfChange.CommunicatedTo = string.Join(",", input.Communicated);
+				managementOfChange.CommunicatedTo = string.Join(",", input.Communicated);
             if (AbpSession.TenantId != null)
             {
                 managementOfChange.TenantId = (int?)AbpSession.TenantId;
@@ -352,9 +352,9 @@ namespace GRC.MOC
         protected virtual async Task<int> Update(CreateOrEditManagementOfChangeDto input)
         {
             var managementOfChange = await _managementOfChangeRepository.FirstOrDefaultAsync((int)input.Id);
-            input.CommunicatedTo = string.Join(",", input.CommunicatedTo);
-
-            ObjectMapper.Map(input, managementOfChange);
+			if (input.Communicated != null)
+				input.CommunicatedTo = string.Join(",", input.Communicated);
+			ObjectMapper.Map(input, managementOfChange);
             return (int)input.Id;
         }
 

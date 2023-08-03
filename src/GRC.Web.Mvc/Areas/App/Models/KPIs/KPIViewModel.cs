@@ -16,6 +16,7 @@ namespace GRC.Web.Areas.App.Models.KPIs
 
         public string[] dateClasess { get; set; }
         public List<KPIDto> Entries { get; set; }
+        public List<KPIEntryDto> KPIEntries { get; set; }
 
 
         public string[] dateLabel { get; set; }

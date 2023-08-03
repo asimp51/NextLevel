@@ -31,9 +31,12 @@ namespace GRC.KPIManagement.Dtos
 
 		public decimal? TargetValue { get; set; }
 
-        public int? ThresholdsStart { get; set; }
+        public virtual decimal? RAG01 { get; set; }
 
-        public int? ThresholdsEnd { get; set; }
+        public virtual decimal? RAG02 { get; set; }
+        public virtual decimal? RAG03 { get; set; }
+
+        public virtual decimal? RAG04 { get; set; }
 
         public long? OrganizationUnitId { get; set; }
 
@@ -43,6 +46,8 @@ namespace GRC.KPIManagement.Dtos
 		public virtual int? IsCalculatedTarget { get; set; }
 
 		public virtual string Formula { get; set; }
+		public int[] WorkingDaysList { get; set; }
+		public string WorkingDays { get; set; }
 
 	}
 }

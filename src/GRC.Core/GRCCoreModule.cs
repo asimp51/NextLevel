@@ -74,7 +74,7 @@ namespace GRC
             //Adding webhook definition providers
             Configuration.Webhooks.Providers.Add<AppWebhookDefinitionProvider>();
             Configuration.Webhooks.TimeoutDuration = TimeSpan.FromMinutes(1);
-            Configuration.Webhooks.IsAutomaticSubscriptionDeactivationEnabled = false;
+            Configuration.Webhooks.IsAutomaticSubscriptionDeactivationEnabled = true;
 
             //Enable this line to create a multi-tenant application.
             Configuration.MultiTenancy.IsEnabled = GRCConsts.MultiTenancyEnabled;

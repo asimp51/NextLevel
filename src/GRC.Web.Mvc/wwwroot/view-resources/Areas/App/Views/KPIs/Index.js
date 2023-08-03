@@ -90,9 +90,7 @@
                 // Uses the 'row group' plugin
                 dataSrc: "categoryName",
                 startRender: function (rows, group) {
-                    debugger;
                     var collapsed = !!collapsedGroups[group];
-                    debugger;
                     rows.nodes().each(function (r) {
                         r.style.display = collapsed ? 'none' : '';
 
@@ -205,7 +203,7 @@
 
                 {
                     //   width: 120,
-                    targets: 12,
+                    targets: 10,
                     data: null,
                     orderable: false,
                     autoWidth: false,
@@ -468,49 +466,49 @@
                         return '<span class="' + Metric[data].class + '">' + Metric[data].title + '</span>';
                     }
                 },
+                //{
+                //	targets: 4,
+                //	 data: "kpi.visualization",
+                //	 name: "visualization"   ,
+                //                    	render: (data, type, row, meta) => {
+                //		var Type = {
+                //			1:
+                //			{
+                //				'title': 'Growing',
+                //			//	'class': 'label kt-badge kt-badge--warning kt-badge--inline'
+                //			},
+                //			2:
+                //			{
+                //				'title': 'Horizontal',
+                //			//	'class': 'label kt-badge kt-badge--success kt-badge--inline'
+                //			},
+
+
+                //		};
+
+                //		return '<span class="' + Type[data].class + '">' + Type[data].title + '</span>';
+
+
+                //	}
+                //},
+                //{
+                //	targets: 5,
+                //	 data: "kpi.startValue",
+                //	 name: "startValue"   
+                //},
                 {
                     targets: 4,
-                    data: "kpi.visualization",
-                    name: "visualization",
-                    render: (data, type, row, meta) => {
-                        var Type = {
-                            1:
-                            {
-                                'title': 'Growing',
-                                //	'class': 'label kt-badge kt-badge--warning kt-badge--inline'
-                            },
-                            2:
-                            {
-                                'title': 'Horizontal',
-                                //	'class': 'label kt-badge kt-badge--success kt-badge--inline'
-                            },
-
-
-                        };
-
-                        return '<span class="' + Type[data].class + '">' + Type[data].title + '</span>';
-
-
-                    }
-                },
-                {
-                    targets: 5,
-                    data: "kpi.startValue",
-                    name: "startValue"
-                },
-                {
-                    targets: 6,
                     data: "kpi.targetValue",
                     name: "targetValue"
                 },
 
                 {
-                    targets: 7,
+                    targets: 5,
                     data: "organizationUnitDisplayName",
                     name: "organizationUnitFk.displayName"
                 },
                 {
-                    targets: 8,
+                    targets: 6,
                     data: "userName3",
                     name: "userName3",
                     render: function (userName2, type, row, meta) {
@@ -532,7 +530,7 @@
                     }
                 },
                 {
-                    targets: 9,
+                    targets: 7,
                     data: "userName3",
                     name: "userName3",
                     render: function (userName2, type, row, meta) {
@@ -554,7 +552,7 @@
                     }
                 },
                 {
-                    targets: 10,
+                    targets: 8,
                     data: "kpi.creationTime",
                     render: function (creationTime) {
                         return moment.utc(creationTime).local().format('L');
@@ -563,7 +561,7 @@
                     }
                 },
                 {
-                    targets: 11,
+                    targets: 9,
                     data: "categoryName",
                     name: "kPICategoryFk.name",
                     visible: false
@@ -637,7 +635,7 @@
                 abp.ui.setBusy();
                 $.ajax({
                     type: "POST",
-                    url: abp.appPath + 'App/KPIs/GetKPIData',
+                    url: abp.appPath + 'App/KPIs/GetAllKPI',
                     dataType: "html",
                     //  data: { RiskId: id },
                     async: false,
@@ -866,23 +864,24 @@
         });
 
 
-        function days(current) {
-            var week = new Array();
-            // Starting Monday not Sunday 
-            var first = ((current.getDate() - current.getDay()) + 1);
-            for (var i = 0; i < 7; i++) {
-                week.push(
-                    new Date(current.setDate(first++))
-                );
-            }
-            return week;
-        }
+        //function days(current) {
+        //    var week = new Array();
+        //    // Starting Monday not Sunday 
+        //    var first = ((current.getDate() - current.getDay()) + 1);
+        //    for (var i = 0; i < 7; i++) {
+        //        week.push(
+        //            new Date(current.setDate(first++))
+        //        );
+        //    }
+        //    return week;
+        //}
 
-        var input = new Date(2023, 7, 24);
-        console.log('input: %s', input);
+        //var input = new Date(2023, 7, 24);
+        //console.log('input: %s', input);
 
-        var result = days(input);
-        console.log(result.map(d => d.toString()));
+        //var result = days(input);
+        //console.log(result.map(d => d.toString()));
+
 
     });
 })();

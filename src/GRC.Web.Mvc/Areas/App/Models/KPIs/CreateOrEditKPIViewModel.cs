@@ -3,6 +3,7 @@ using System.Collections.Generic;
 
 using Abp.Extensions;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using GRC.LookUps.Dtos;
 
 namespace GRC.Web.Areas.App.Models.KPIs
 {
@@ -16,8 +17,9 @@ namespace GRC.Web.Areas.App.Models.KPIs
 		public List<KPIOrganizationUnitLookupTableDto> KPIOrganizationUnitList { get; set; }
         public List<KPIOrganizationUnitLookupTableDto> KPICategoryList { get; set; }
         public List<KPIOrganizationUnitLookupTableDto> KPIList { get; set; }
+		public int[] WorkingDays { get; set; }
 
-        private static SelectListGroup Percent { get; } = new SelectListGroup() { Name = "Percent" };
+		private static SelectListGroup Percent { get; } = new SelectListGroup() { Name = "Percent" };
 		private static SelectListGroup Currency { get; } = new SelectListGroup() { Name = "Currency" };
 		private static SelectListGroup Units { get; } = new SelectListGroup() { Name = "Units" };
 
@@ -61,8 +63,20 @@ namespace GRC.Web.Areas.App.Models.KPIs
 
 
     };
+		public List<Days> Days { get; private set; } = new List<Days>
+	{
+		new Days { id =1 , name = "Monday" },
+		new Days { id =2 , name = "Tuesday" },
+		new Days { id =3 , name = "Wednesday" },
+		new Days { id =4 , name = "Thursday" },
+		new Days { id =5 , name = "Friday" },
+		new Days { id = 6, name = "Saturday" },
+		new Days { id = 0, name = "Sunday" },
 
-        public List<SelectListItem> DirectionList { get; private set; } = new List<SelectListItem>
+
+	};
+
+		public List<SelectListItem> DirectionList { get; private set; } = new List<SelectListItem>
     {
         new SelectListItem { Value = "1", Text = "Up" },
         new SelectListItem { Value = "2", Text = "Down" },
@@ -90,5 +104,18 @@ namespace GRC.Web.Areas.App.Models.KPIs
 
     };
         public bool IsEditMode => KPI.Id.HasValue;
-    }
+	}
+	public class Days
+	{
+
+		public string name { get; set; }
+
+
+		public int id { get; set; }
+
+
+
+
+	}
+
 }
