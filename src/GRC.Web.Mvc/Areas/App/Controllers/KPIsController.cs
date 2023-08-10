@@ -12,20 +12,23 @@ using Abp.Extensions;
 using GRC.Web.Areas.App.Models.FormBuilders;
 using GRC.MOC.Dtos;
 using System.Linq;
+using GRC.DashboardCustomization;
+using GRC.Web.DashboardCustomization;
 
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
     [AbpMvcAuthorize(AppPermissions.Pages_Administration_KPIs)]
-    public class KPIsController : GRCControllerBase
+    public class KPIsController : CustomizableDashboardControllerBase
     {
         private readonly IKPIsAppService _kpIsAppService;
-
-        public KPIsController(IKPIsAppService kpIsAppService)
+        public KPIsController(IKPIsAppService kpIsAppService,DashboardViewConfiguration dashboardViewConfiguration, IDashboardCustomizationAppService dashboardCustomizationAppService)
+            : base(dashboardViewConfiguration, dashboardCustomizationAppService)
         {
             _kpIsAppService = kpIsAppService;
 
         }
+       
 
         public ActionResult Index()
         {
@@ -144,6 +147,13 @@ namespace GRC.Web.Areas.App.Controllers
 
             return ViewComponent("KPIData", new { data = obj });
 
+
+        }
+
+        public async Task<PartialViewResult> GetDashboard()
+        {
+            
+            return await GetPartialView(GRCDashboardCustomizationConsts.DashboardNames.DefaultKPIDashboard);
 
         }
 

@@ -3835,6 +3835,8 @@
     <text name="StartUsingFree">Start using free</text>
     <text name="TryIt">Try it</text>
     <text name="Days">Days</text>
+    <text name="AddChart">Add Chart</text>
+
     <text name="Modules">Modules</text>
     <text name="PerMonth">Per month</text>
     <text name="PerYear">Per year</text>

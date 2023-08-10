@@ -58,6 +58,29 @@
                 public const string SubscriptionExpiringTenants = "Widgets_Host_SubscriptionExpiringTenants";
                 public const string RecentTenants = "Widgets_Host_RecentTenants";
             }
+
+            public class KPI
+            {
+                public const string ColumnStats = "Widgets_KPI_ColumnStats";
+                public const string LineStats = "Widgets_KPI_LineStats";
+                public const string SingleKPIStats = "Widgets_KPI_SingleKPIStats";
+                public const string StackedKPIStats = "Widgets_KPI_StackedKPIStats";
+                public const string MultipleKPIStats = "Widgets_KPI_MultipleKPIStats";
+                public const string SingleColumnKPIStats = "Widgets_KPI_SingleColumnKPIStats";
+                public const string TrendStats = "Widgets_KPI_TrendStats";
+                public const string RAGColumnStats = "Widgets_KPI_RAGColumnStats";
+                public const string PieSingleKPIStats = "Widgets_KPI_PieSingleKPIStats";
+                public const string PieMultipleKPIStats = "Widgets_KPI_PieMultipleKPIStats";
+                public const string GaugeWithTargetStats = "Widgets_KPI_GaugeWithTargetStats";
+                public const string GaugeWithGoalStats = "Widgets_KPI_GaugeWithGoalStats";
+                public const string RAGGaugeStats = "Widgets_KPI_RAGGaugeStats";
+                public const string KPIPerformanceStats = "Widgets_KPI_KPIPerformanceStats";
+                public const string MultipleKPITableStats = "Widgets_KPI_MultipleKPITableStats";
+                public const string KPIPivotStats = "Widgets_KPI_KPIPivotStats";
+                public const string KPIEntryStats = "Widgets_KPI_KPIEntryStats";
+                
+
+            }
         }
 
         public class Filters
@@ -70,6 +93,7 @@
         public class DashboardNames
         {
             public const string DefaultTenantDashboard = "TenantDashboard";
+            public const string DefaultKPIDashboard = "KPIDashboard";
 
             public const string DefaultHostDashboard = "HostDashboard";
         }

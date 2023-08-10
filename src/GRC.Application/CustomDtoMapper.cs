@@ -134,6 +134,9 @@ namespace GRC
             configuration.CreateMap<CreateOrEditFormBuilderDto, FormBuilder>().ReverseMap();
             configuration.CreateMap<FormBuilderDto, FormBuilder>().ReverseMap();
             configuration.CreateMap<CreateOrEditKPIEntryDto, KPIEntry>().ReverseMap();
+            configuration.CreateMap<ActualKPIEntryDto, KPIEntry>().ReverseMap();
+            configuration.CreateMap<TargetKPIEntryDto, KPIEntry>().ReverseMap();
+
             configuration.CreateMap<KPIEntryDto, KPIEntry>().ReverseMap();
             configuration.CreateMap<CreateOrEditKPIDto, KPI>().ReverseMap();
             configuration.CreateMap<KPIDto, KPI>().ReverseMap();

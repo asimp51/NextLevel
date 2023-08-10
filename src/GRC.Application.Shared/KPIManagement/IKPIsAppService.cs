@@ -20,6 +20,9 @@ namespace GRC.KPIManagement
         Task<GetKPIForViewDto> GetAllKPIData(int? Freq, string[] entryDates);
 
 		Task CreateOrEdit(CreateOrEditKPIDto input);
+        Task UpdateActual(ActualKPIEntryDto input);
+        Task UpdateTarget(TargetKPIEntryDto input);
+
 
         Task Delete(EntityDto input);
 

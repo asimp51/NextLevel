@@ -106,7 +106,7 @@
 			 _kpIsService.createOrEdit(
 				kpi
 			 ).done(function () {
-               abp.notify.info(app.localize('SavedSuccessfully'));
+               abp.notify.success(app.localize('SavedSuccessfully'));
                _modalManager.close();
                abp.event.trigger('app.createOrEditKPIModalSaved');
 			 }).always(function () {

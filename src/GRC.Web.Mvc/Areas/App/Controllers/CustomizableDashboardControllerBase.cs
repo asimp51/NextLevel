@@ -80,5 +80,40 @@ namespace GRC.Web.Areas.App.Controllers
                     userDashboard)
                 );
         }
+
+
+        protected async Task<PartialViewResult> GetPartialView(string dashboardName)
+        {
+            var dashboardDefinition = DashboardCustomizationAppService.GetDashboardDefinition(
+                new GetDashboardInput
+                {
+                    DashboardName = dashboardName,
+                    Application = GRCDashboardCustomizationConsts.Applications.Mvc
+                }
+            );
+
+            var userDashboard = await DashboardCustomizationAppService.GetUserDashboard(new GetDashboardInput
+            {
+                DashboardName = dashboardName,
+                Application = GRCDashboardCustomizationConsts.Applications.Mvc
+            }
+            );
+
+            // Show only view defined widgets
+            foreach (var userDashboardPage in userDashboard.Pages)
+            {
+                userDashboardPage.Widgets = userDashboardPage.Widgets
+                    .Where(w => DashboardViewConfiguration.WidgetViewDefinitions.ContainsKey(w.WidgetId)).ToList();
+            }
+
+            dashboardDefinition.Widgets = dashboardDefinition.Widgets.Where(dw => userDashboard.Pages.Any(p => p.Widgets.Select(w => w.WidgetId).Contains(dw.Id))).ToList();
+
+            return PartialView("_GetDashboard",
+                new CustomizableDashboardViewModel(
+                    dashboardDefinition,
+                    userDashboard)
+                );
+        }
+
     }
 }

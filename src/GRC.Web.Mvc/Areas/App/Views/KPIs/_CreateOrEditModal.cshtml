@@ -200,7 +200,7 @@
                      <div class="row">
             <div class="col-md-4 mb-3">
 										<label for="Project_Startdate" class="form-label">@L("Category")</label>
-                @Html.DropDownList("kPICategoryId", new SelectList(Model.KPICategoryList, "Id", "DisplayName", (Model.IsEditMode ? Model.KPI.KPICategoryId.ToString() : "")),@L("PleaseSelect"), new { @class = "form-control status-input" })
+                @Html.DropDownList("kPICategoryId", new SelectList(Model.KPICategoryList, "Id", "DisplayName", (Model.IsEditMode ? Model.KPI.KPICategoryId.ToString() : "")), new { @class = "form-control status-input" })
             </div>
             <div class="col-md-4 mb-3">
 										<label for="Project_Enddate" class="form-label">@L("Direction")</label>

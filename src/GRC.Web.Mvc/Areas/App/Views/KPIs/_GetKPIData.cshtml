@@ -69,8 +69,10 @@
 </div>
 
      <script type="text/javascript">
+
+                 var _kpIsService = abp.services.app.kPIs;
+
              function getDate(n, t, d) {
-                 debugger
             var r = d
                 , i = moment(n, "YYYY-MM-DD");
             return i = r === "W" ? i.add(t * 7, "days") : r === "M" ? i.add(t, "months") : r === "Q" ? i.add(t * 3, "months") : r === "Y" ? i.add(t, "years") : i.add(t, "days"),
@@ -78,7 +80,6 @@
         };
 
         function getDatesArray(n, t, d) {
-            debugger
             for (var r = d, u = [], i = moment(getDate(n, t - 6, d), "YYYY-MM-DD"), f = 0; f < 7; f++)
                 i = r === "W" ? i.add(7, "days") : r === "M" ? i.add(1, "months") : r === "Q" ? i.add(3, "months") : r === "Y" ? i.add(1, "years") : i.add(1, "days"),
                     u.push(i.format("YYYY-MM-DD"));
@@ -94,7 +95,6 @@
                 data: { Freq:f , entryDates: r },
                 async: false,
                 success: function (data) {
-                    debugger
                     abp.ui.clearBusy();
                     obj =
                     {
@@ -310,7 +310,7 @@
 
                 getEntries(n,r,val,ref_this);
 
-              $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
+              $('#FreqUl > li > a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
              var target ;
              debugger;
              $("#tabcon > .tab-pane").html("");
@@ -378,7 +378,7 @@
                     
          });
         $(document).on("click", '#aPast', function (event) {
-                          event.stopPropagation()
+                          event.stopImmediatePropagation()
 
             debugger
                   var n ;  var r ;
@@ -428,7 +428,7 @@
         }); 
 
           $(document).on("click", '#aFuture', function (event) {
-              event.stopPropagation()
+              event.stopImmediatePropagation()
 
               debugger;
                         var n ;  var r ;
@@ -479,5 +479,44 @@
                       getEntries(n,r,$("#freId").val(),$("#fre").val());
         }); 
 
-        
+         $(document).on("focusout", '.actual', function (event) {
+                          event.stopImmediatePropagation()
+                          debugger
+                    var date= $(this).data("date");
+                    var kpiId=$(this).data("kpiid");
+                       var freq=$("#fre").val();
+                    var actualentry =this.value;
+                    var target =$("#targetValue").val();
+                    debugger;
+                    if(actualentry!="")
+                    {
+                     _kpIsService.updateActual({
+                            kpiid: kpiId,
+                            entrydate:date,
+                            dataValue:actualentry,
+                            frequency:freq,
+                            targetValue:target
+                        }).done(function () {
+                  abp.notify.success(app.localize('SavedSuccessfully'));
+                           });
+                    }
+           }); 
+
+         $(document).on("focusout", '.target', function (event) {
+                          event.stopImmediatePropagation()
+
+                    var date= $(this).data("date");
+                    var kpiId=$(this).data("kpiid");
+                       var freq=$("#fre").val();
+                    var targetentry =this.value
+
+                     _kpIsService.updateTarget({
+                            kpiid: kpiId,
+                            entrydate:date,
+                            targetValue:targetentry,
+                            frequency:freq
+                        }).done(function () {
+               abp.notify.success(app.localize('SavedSuccessfully'));
+                        });     
+        }); 
      </script>

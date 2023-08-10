@@ -16,4 +16,31 @@ namespace GRC.KPIManagement.Dtos
         public int? KPIId { get; set; }
 
     }
+
+    public class ActualKPIEntryDto 
+    {
+
+        public decimal DataValue { get; set; }
+        public decimal? TargetValue { get; set; }
+
+        public virtual string Frequency { get; set; }
+
+        public string EntryDate { get; set; }
+
+        public int? KPIId { get; set; }
+
+    }
+
+    public class TargetKPIEntryDto 
+    {
+
+        public decimal TargetValue { get; set; }
+        public virtual string Frequency { get; set; }
+
+        public string EntryDate { get; set; }
+
+        public int? KPIId { get; set; }
+
+    }
+
 }

@@ -237,6 +237,54 @@ namespace GRC.KPIManagement
             }
         }
 
+
+        public async Task UpdateActual(ActualKPIEntryDto input)
+        {
+            DateTime date = DateTime.ParseExact(input.EntryDate, "yyyy-MM-dd", CultureInfo.InvariantCulture);
+
+            var kpientry = await _kpiEntryRepository.FirstOrDefaultAsync(c=>c.EntryDate== date && c.Frequency==input.Frequency);
+            if (kpientry != null)
+            {
+
+                ObjectMapper.Map(input, kpientry);
+            }
+            else
+            {
+                var entry = ObjectMapper.Map<KPIEntry>(input);
+
+                if (AbpSession.TenantId != null)
+                {
+                    entry.TenantId = (int?)AbpSession.TenantId;
+                }
+                
+                await _kpiEntryRepository.InsertAsync(entry);
+            }
+
+        }
+
+        public async Task UpdateTarget(TargetKPIEntryDto input)
+        {
+            DateTime date = DateTime.ParseExact(input.EntryDate, "yyyy-MM-dd", CultureInfo.InvariantCulture);
+
+            var kpientry = await _kpiEntryRepository.FirstOrDefaultAsync(c => c.EntryDate == date && c.Frequency == input.Frequency);
+            if (kpientry != null)
+            {
+                ObjectMapper.Map(input, kpientry);
+            }
+            else
+            {
+                var entry = ObjectMapper.Map<KPIEntry>(input);
+
+                if (AbpSession.TenantId != null)
+                {
+                    entry.TenantId = (int?)AbpSession.TenantId;
+                }
+
+                await _kpiEntryRepository.InsertAsync(entry);
+            }
+        }
+
+
         [AbpAuthorize(AppPermissions.Pages_Administration_KPIs_Create)]
         protected virtual async Task Create(CreateOrEditKPIDto input)
         {

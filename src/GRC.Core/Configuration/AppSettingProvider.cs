@@ -683,7 +683,86 @@ namespace GRC.Configuration
                             }
                         }
                     }
+                },
+                new Dashboard
+                {
+                    DashboardName = GRCDashboardCustomizationConsts.DashboardNames.DefaultKPIDashboard,
+                    Pages = new List<Page>
+                    {
+                        new Page
+                        {
+                            Name = GRCDashboardCustomizationConsts.DefaultPageName,
+                            Widgets = new List<Widget>
+                            {
+                                new Widget
+                                {
+                                    WidgetId = GRCDashboardCustomizationConsts.Widgets.Tenant
+                                        .GeneralStats, // General Stats
+                                    Height = 9,
+                                    Width = 6,
+                                    PositionX = 0,
+                                    PositionY = 19
+                                },
+                                new Widget
+                                {
+                                    WidgetId = GRCDashboardCustomizationConsts.Widgets.Tenant
+                                        .ProfitShare, // Profit Share
+                                    Height = 13,
+                                    Width = 6,
+                                    PositionX = 0,
+                                    PositionY = 28
+                                },
+                                new Widget
+                                {
+                                    WidgetId =
+                                        GRCDashboardCustomizationConsts.Widgets.Tenant
+                                            .MemberActivity, // Memeber Activity
+                                    Height = 13,
+                                    Width = 6,
+                                    PositionX = 6,
+                                    PositionY = 28
+                                },
+                                new Widget
+                                {
+                                    WidgetId = GRCDashboardCustomizationConsts.Widgets.Tenant
+                                        .RegionalStats, // Regional Stats
+                                    Height = 14,
+                                    Width = 6,
+                                    PositionX = 6,
+                                    PositionY = 5
+                                },
+                                new Widget
+                                {
+                                    WidgetId = GRCDashboardCustomizationConsts.Widgets.Tenant
+                                        .DailySales, // Daily Sales
+                                    Height = 9,
+                                    Width = 6,
+                                    PositionX = 6,
+                                    PositionY = 19
+                                },
+                                new Widget
+                                {
+                                    WidgetId = GRCDashboardCustomizationConsts.Widgets.Tenant
+                                        .TopStats, // Top Stats
+                                    Height = 5,
+                                    Width = 12,
+                                    PositionX = 0,
+                                    PositionY = 0
+                                },
+                                new Widget
+                                {
+                                    WidgetId = GRCDashboardCustomizationConsts.Widgets.Tenant
+                                        .SalesSummary, // Sales Summary
+                                    Height = 14,
+                                    Width = 6,
+                                    PositionX = 0,
+                                    PositionY = 5
+                                }
+                            }
+                        }
+                    }
                 }
+
             };
         }
 

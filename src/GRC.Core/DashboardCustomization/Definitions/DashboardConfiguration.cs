@@ -1,7 +1,10 @@
-﻿using System.Collections.Generic;
+﻿using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
+using System.Net.NetworkInformation;
 using Abp.MultiTenancy;
 using GRC.Authorization;
+using GRC.Tenants.Dashboard.Dto;
 
 namespace GRC.DashboardCustomization.Definitions
 {
@@ -249,7 +252,7 @@ namespace GRC.DashboardCustomization.Definitions
 
             var DMCategoryByDepartmentChart = new WidgetDefinition(
                              id: GRCDashboardCustomizationConsts.Widgets.Tenant.DMCategoryByDepartmentChart,
-                             name: "DMCategoryByDepartmentChart",//localized string key
+                             name: "DMCategoryByDepartmentChart",//locatenantWidgetsDefaultPermissionlized string key
                              side: MultiTenancySides.Tenant,
                              usedWidgetFilters: new List<string>() { helloWorldFilter.Id },// you can use any filter you need
                              permissions: tenantWidgetsDefaultPermission);
@@ -374,7 +377,145 @@ namespace GRC.DashboardCustomization.Definitions
 
             #endregion
 
+            #region KPIWidgets
+
+            var kpiWidgetsDefaultPermission = new List<string>
+            {
+               AppPermissions.Pages_Administration_KPIs
+            };
+
+
+            var columnStats = new WidgetDefinition(
+                GRCDashboardCustomizationConsts.Widgets.KPI.ColumnStats,
+                "WidgetColumnStats",
+                side: MultiTenancySides.Tenant,
+                permissions: kpiWidgetsDefaultPermission
+            );
+
+            var lineStats = new WidgetDefinition(
+                GRCDashboardCustomizationConsts.Widgets.KPI.LineStats,
+                "WidgetLineStats",
+                side: MultiTenancySides.Tenant,
+                permissions: kpiWidgetsDefaultPermission);
+
+            var singleKPIStats = new WidgetDefinition(
+                GRCDashboardCustomizationConsts.Widgets.KPI.SingleKPIStats,
+                "WidgetSingleKPIStats",
+                side: MultiTenancySides.Tenant,
+                permissions: kpiWidgetsDefaultPermission);
+
+            var stackedKPIStats = new WidgetDefinition(
+                GRCDashboardCustomizationConsts.Widgets.KPI.StackedKPIStats,
+                "WidgetStackedKPIStats",
+                side: MultiTenancySides.Tenant,
+                permissions: kpiWidgetsDefaultPermission);
+
+            var multipleKPIStats = new WidgetDefinition(
+                GRCDashboardCustomizationConsts.Widgets.KPI.MultipleKPIStats,
+                "WidgetMultipleKPIStats",
+                side: MultiTenancySides.Tenant,
+                permissions: kpiWidgetsDefaultPermission);
+
+            var singleColumnKPIStats = new WidgetDefinition(
+                GRCDashboardCustomizationConsts.Widgets.KPI.SingleColumnKPIStats,
+                "WidgetSingleColumnKPIStats",
+                side: MultiTenancySides.Tenant,
+                permissions: kpiWidgetsDefaultPermission);
+
+            var trendStats = new WidgetDefinition(
+                GRCDashboardCustomizationConsts.Widgets.KPI.TrendStats,
+                "WidgetTrendStats",
+                side: MultiTenancySides.Tenant,
+                permissions: kpiWidgetsDefaultPermission);
+
+            var rAGColumnStats = new WidgetDefinition(
+                GRCDashboardCustomizationConsts.Widgets.KPI.RAGColumnStats,
+                "WidgetRAGColumnStats",
+                side: MultiTenancySides.Tenant,
+                permissions: kpiWidgetsDefaultPermission);
+
+            var pieSingleKPIStats = new WidgetDefinition(
+                GRCDashboardCustomizationConsts.Widgets.KPI.PieSingleKPIStats,
+                "WidgetPieSingleKPIStats",
+                side: MultiTenancySides.Tenant,
+                permissions: kpiWidgetsDefaultPermission);
+
+            var pieMultipleKPIStats = new WidgetDefinition(
+                GRCDashboardCustomizationConsts.Widgets.KPI.PieMultipleKPIStats,
+                "WidgetPieMultipleKPIStats",
+                side: MultiTenancySides.Tenant,
+                permissions: kpiWidgetsDefaultPermission);
+
+            var gaugeWithTargetStats = new WidgetDefinition(
+                GRCDashboardCustomizationConsts.Widgets.KPI.GaugeWithTargetStats,
+                "WidgetGaugeWithTargetStats",
+                side: MultiTenancySides.Tenant,
+                permissions: kpiWidgetsDefaultPermission);
+
+            var gaugeWithGoalStats = new WidgetDefinition(
+                GRCDashboardCustomizationConsts.Widgets.KPI.GaugeWithGoalStats,
+                "WidgetGaugeWithGoalStats",
+                side: MultiTenancySides.Tenant,
+                permissions: kpiWidgetsDefaultPermission);
+
+            var rAGGaugeStats = new WidgetDefinition(
+                GRCDashboardCustomizationConsts.Widgets.KPI.RAGGaugeStats,
+                "WidgetRAGGaugeStats",
+                side: MultiTenancySides.Tenant,
+                permissions: kpiWidgetsDefaultPermission);
+
+            var kPIPerformanceStats = new WidgetDefinition(
+                GRCDashboardCustomizationConsts.Widgets.KPI.KPIPerformanceStats,
+                "WidgetKPIPerformanceStats",
+                side: MultiTenancySides.Tenant,
+                permissions: kpiWidgetsDefaultPermission);
+
+            var multipleKPITableStats = new WidgetDefinition(
+                GRCDashboardCustomizationConsts.Widgets.KPI.MultipleKPITableStats,
+                "WidgetMultipleKPITableStats",
+                side: MultiTenancySides.Tenant,
+                permissions: kpiWidgetsDefaultPermission);
+
+            var kPIPivotStats = new WidgetDefinition(
+                GRCDashboardCustomizationConsts.Widgets.KPI.KPIPivotStats,
+                "WidgetKPIPivotStats",
+                side: MultiTenancySides.Tenant,
+                permissions: kpiWidgetsDefaultPermission);
+
+
+            var kPIEntryStats = new WidgetDefinition(
+             GRCDashboardCustomizationConsts.Widgets.KPI.KPIEntryStats,
+             "WidgetKPIEntryStats",
+             side: MultiTenancySides.Tenant,
+             permissions: kpiWidgetsDefaultPermission);
+
+            WidgetDefinitions.Add(columnStats);
+            WidgetDefinitions.Add(lineStats);
+            WidgetDefinitions.Add(singleKPIStats);
+            WidgetDefinitions.Add(stackedKPIStats);
+            WidgetDefinitions.Add(multipleKPIStats);
+            WidgetDefinitions.Add(singleColumnKPIStats);
+            WidgetDefinitions.Add(trendStats);
+            WidgetDefinitions.Add(rAGColumnStats);
+            WidgetDefinitions.Add(pieSingleKPIStats);
+            WidgetDefinitions.Add(pieMultipleKPIStats);
+            WidgetDefinitions.Add(gaugeWithTargetStats);
+            WidgetDefinitions.Add(gaugeWithGoalStats);
+            WidgetDefinitions.Add(rAGGaugeStats);
+            WidgetDefinitions.Add(kPIPerformanceStats);
+            WidgetDefinitions.Add(multipleKPITableStats);
+            WidgetDefinitions.Add(kPIPivotStats);
+            WidgetDefinitions.Add(kPIEntryStats);
+          
+
+            // Add your host side widgets here
+
             #endregion
+
+
+            #endregion
+
+
 
             #region DashboardDefinitions
 
@@ -383,7 +524,7 @@ namespace GRC.DashboardCustomization.Definitions
                 GRCDashboardCustomizationConsts.DashboardNames.DefaultTenantDashboard,
                 new List<string>
                 {
-                    //generalStats.Id, 
+                    //generalStats.Id,1 
                     //dailySales.Id, 
                     //profitShare.Id, 
                     //memberActivity.Id, 
@@ -428,6 +569,34 @@ namespace GRC.DashboardCustomization.Definitions
 
             // Add your dashboard definiton here
 
+            var defaultKPIDashboard = new DashboardDefinition(
+               GRCDashboardCustomizationConsts.DashboardNames.DefaultKPIDashboard,
+               new List<string>
+               {
+                   columnStats.Id,
+                   lineStats.Id,
+                   singleKPIStats.Id,
+                   stackedKPIStats.Id,
+                   multipleKPIStats.Id,
+                   singleColumnKPIStats.Id,
+                   trendStats.Id,
+
+                   rAGColumnStats.Id,
+                   pieSingleKPIStats.Id,
+                   pieMultipleKPIStats.Id,
+                   gaugeWithGoalStats.Id,
+                   gaugeWithTargetStats.Id,
+                   rAGGaugeStats.Id,
+                   kPIPerformanceStats.Id,
+
+                   multipleKPITableStats.Id,
+                   kPIPivotStats.Id,
+                   kPIEntryStats.Id,
+                  
+
+               });
+
+            DashboardDefinitions.Add(defaultKPIDashboard);
             #endregion
 
 
