@@ -351,6 +351,183 @@ namespace GRC.Web.DashboardCustomization
             //add your host side widgets definitions here
             #endregion
 
+
+            #region KPIWidgets
+        
+
+            WidgetViewDefinitions.Add(GRCDashboardCustomizationConsts.Widgets.KPI.ColumnStats,
+                new WidgetViewDefinition(
+                    GRCDashboardCustomizationConsts.Widgets.KPI.ColumnStats,
+                    null,
+                    null,
+                    null,
+                    6,
+                    10
+                    ));
+
+            WidgetViewDefinitions.Add(GRCDashboardCustomizationConsts.Widgets.KPI.LineStats,
+                new WidgetViewDefinition(
+                    GRCDashboardCustomizationConsts.Widgets.KPI.LineStats,
+                    null,
+                    null,
+                    null,
+                      6,
+                    10
+                    ));
+
+            WidgetViewDefinitions.Add(GRCDashboardCustomizationConsts.Widgets.KPI.SingleKPIStats,
+                new WidgetViewDefinition(
+                    GRCDashboardCustomizationConsts.Widgets.KPI.SingleKPIStats,
+                    null,
+                    null,
+                    null,
+                      6,
+                    10
+                    ));
+
+            WidgetViewDefinitions.Add(GRCDashboardCustomizationConsts.Widgets.KPI.StackedKPIStats,
+                new WidgetViewDefinition(
+                    GRCDashboardCustomizationConsts.Widgets.KPI.StackedKPIStats,
+                    null,
+                    null,
+                    null,
+                      6,
+                    10
+                    ));
+
+            WidgetViewDefinitions.Add(GRCDashboardCustomizationConsts.Widgets.KPI.MultipleKPIStats,
+                new WidgetViewDefinition(
+                    GRCDashboardCustomizationConsts.Widgets.KPI.MultipleKPIStats,
+                    null,
+                    null,
+                    null,
+                      6,
+                    10
+                    ));
+
+            WidgetViewDefinitions.Add(GRCDashboardCustomizationConsts.Widgets.KPI.SingleColumnKPIStats,
+                new WidgetViewDefinition(
+                    GRCDashboardCustomizationConsts.Widgets.KPI.SingleColumnKPIStats,
+                    null,
+                    null,
+                    null,
+                      6,
+                    10
+                    ));
+
+            WidgetViewDefinitions.Add(GRCDashboardCustomizationConsts.Widgets.KPI.TrendStats,
+                new WidgetViewDefinition(
+                    GRCDashboardCustomizationConsts.Widgets.KPI.TrendStats,
+                    null,
+                    null,
+                    null,
+                      6,
+                    10
+                    ));
+
+            WidgetViewDefinitions.Add(GRCDashboardCustomizationConsts.Widgets.KPI.RAGColumnStats,
+                new WidgetViewDefinition(
+                    GRCDashboardCustomizationConsts.Widgets.KPI.RAGColumnStats,
+                    null,
+                    null,
+                    null,
+                      6,
+                    10
+                    ));
+
+            WidgetViewDefinitions.Add(GRCDashboardCustomizationConsts.Widgets.KPI.PieSingleKPIStats,
+                new WidgetViewDefinition(
+                    GRCDashboardCustomizationConsts.Widgets.KPI.PieSingleKPIStats,
+                    null,
+                    null,
+                    null,
+                      6,
+                    10
+                    ));
+
+            WidgetViewDefinitions.Add(GRCDashboardCustomizationConsts.Widgets.KPI.PieMultipleKPIStats,
+                new WidgetViewDefinition(
+                    GRCDashboardCustomizationConsts.Widgets.KPI.PieMultipleKPIStats,
+                    null,
+                    null,
+                    null,
+                      6,
+                    10
+                    ));
+
+            WidgetViewDefinitions.Add(GRCDashboardCustomizationConsts.Widgets.KPI.GaugeWithTargetStats,
+                new WidgetViewDefinition(
+                    GRCDashboardCustomizationConsts.Widgets.KPI.GaugeWithTargetStats,
+                    null,
+                    null,
+                    null,
+                      6,
+                    10
+                    ));
+
+            WidgetViewDefinitions.Add(GRCDashboardCustomizationConsts.Widgets.KPI.GaugeWithGoalStats,
+                new WidgetViewDefinition(
+                    GRCDashboardCustomizationConsts.Widgets.KPI.GaugeWithGoalStats,
+                    null,
+                    null,
+                    null,
+                      6,
+                    10
+                    ));
+
+            WidgetViewDefinitions.Add(GRCDashboardCustomizationConsts.Widgets.KPI.RAGGaugeStats,
+                new WidgetViewDefinition(
+                    GRCDashboardCustomizationConsts.Widgets.KPI.RAGGaugeStats,
+                    null,
+                    null,
+                    null,
+                      6,
+                    10
+                    ));
+
+            WidgetViewDefinitions.Add(GRCDashboardCustomizationConsts.Widgets.KPI.KPIPerformanceStats,
+                new WidgetViewDefinition(
+                    GRCDashboardCustomizationConsts.Widgets.KPI.KPIPerformanceStats,
+                    null,
+                    null,
+                    null,
+                      6,
+                    10
+                    ));
+
+            WidgetViewDefinitions.Add(GRCDashboardCustomizationConsts.Widgets.KPI.MultipleKPITableStats,
+                new WidgetViewDefinition(
+                    GRCDashboardCustomizationConsts.Widgets.KPI.MultipleKPITableStats,
+                    null,
+                    null,
+                    null,
+                      6,
+                    10
+                    ));
+
+            WidgetViewDefinitions.Add(GRCDashboardCustomizationConsts.Widgets.KPI.KPIPivotStats,
+                new WidgetViewDefinition(
+                    GRCDashboardCustomizationConsts.Widgets.KPI.KPIPivotStats,
+                    null,
+                    null,
+                    null,
+                      6,
+                    10
+                    ));
+
+            WidgetViewDefinitions.Add(GRCDashboardCustomizationConsts.Widgets.KPI.KPIEntryStats,
+                new WidgetViewDefinition(
+                    GRCDashboardCustomizationConsts.Widgets.KPI.KPIEntryStats,
+                    null,
+                    null,
+                    null,
+                      6,
+                    10
+                    ));
+
+           
+            #endregion
+
             #endregion
         }
     }

@@ -20,7 +20,7 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.KPIDashboardFilter
             _kpIsAppService = kpIsAppService;
         }
 
-        public async Task<IViewComponentResult> InvokeAsync(int? StatType)
+        public async Task<IViewComponentResult> InvokeAsync(int? FilterType)
         {
             var viewModel = new CreateOrEditKPIModalViewModel()
             {

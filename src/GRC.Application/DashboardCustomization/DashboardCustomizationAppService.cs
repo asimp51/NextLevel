@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Abp.Authorization;
@@ -109,6 +110,7 @@ namespace GRC.DashboardCustomization
 
             var widget = new Widget
             {
+                Id= Guid.NewGuid(),
                 WidgetId = input.WidgetId,
                 Height = input.Height,
                 Width = input.Width,

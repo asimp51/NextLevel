@@ -3827,6 +3827,8 @@
     <text name="IncomeWithAmount">Income: {0}</text>
     <text name="Subscription">Subscription</text>
     <text name="Extend">Extend</text>
+    <text name="Optional">Optional</text>
+
     <text name="Upgrade">Upgrade</text>
     <text name="PaymentPeriodType">Payment period type</text>
     <text name="PaymentInfo">Payment info</text>

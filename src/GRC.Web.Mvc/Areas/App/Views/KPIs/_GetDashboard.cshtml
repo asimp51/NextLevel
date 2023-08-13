@@ -4,99 +4,277 @@
 @using GRC.Web.Areas.App.Models.CustomizableDashboard
 @using GRC.Web.DashboardCustomization
 @using GRC.Web.Resources
+@using GRC;
+@using GRC.Web.Areas.App.Views.Shared.Components.KPIDashboardFilter
+
 @inject IWebResourceManager WebResourceManager
 @inject DashboardViewConfiguration DashboardViewConfiguration
 @model CustomizableDashboardViewModel
-@{
-    //var allModelWidgetFilterOutputs = Model.DashboardOutput.Widgets.SelectMany(widgets => widgets.Filters).GroupBy(filter => filter.Id).Select(filters => filters.First()).ToList();
-}
+
     <link abp-href="/assets/jquery-ui-1.12.1/jquery-ui.css" rel="stylesheet" asp-append-version="true" />
     <link rel="stylesheet" abp-href="/view-resources/Areas/App/Views/_Bundles/customizable-dashboard-libs.css" asp-append-version="true" />
-
-  @*  @foreach (var widget in Model.DashboardOutput.Widgets)
-    {
-        var widgetViewDefinition = DashboardViewConfiguration.WidgetViewDefinitions[widget.Id];
-        if (!string.IsNullOrEmpty(widgetViewDefinition.CssFile) && Model.UserDashboard.Pages != null && Model.UserDashboard.Pages.Any(p => p.Widgets != null && p.Widgets.Any(w => widgetViewDefinition.Id == w.WidgetId)))
-        {
-            <link rel="stylesheet" abp-href="/view-resources@(widgetViewDefinition.CssFile)" asp-append-version="true" />
-        }
-    }
-
-    @if (allModelWidgetFilterOutputs.Any())
-    {
-        foreach (var widgetFilter in allModelWidgetFilterOutputs)
-        {
-            var widgetFilterViewDefinition = DashboardViewConfiguration.WidgetFilterViewDefinitions[widgetFilter.Id];
-            if (!string.IsNullOrEmpty(widgetFilterViewDefinition.CssFile))
-            {
-                <link rel="stylesheet" abp-href="/view-resources@(widgetFilterViewDefinition.CssFile)" asp-append-version="true" />
-            }
-        }
-    }*@
-
 
     <script abp-src="/assets/jquery-ui-1.12.1/jquery-ui.js" asp-append-version="true"></script>
     <script abp-src="/view-resources/Areas/App/Views/_Bundles/customizable-dashboard-libs.js" asp-append-version="true"></script>
     @WebResourceManager.RenderScripts()
 
-  @*  @foreach (var widget in Model.DashboardOutput.Widgets)
-    {
-        var widgetViewDefinition = DashboardViewConfiguration.WidgetViewDefinitions[widget.Id];
-        if (!string.IsNullOrEmpty(widgetViewDefinition.JavascriptFile) && Model.UserDashboard.Pages != null && Model.UserDashboard.Pages.Any(p => p.Widgets != null && p.Widgets.Any(w => widgetViewDefinition.Id == w.WidgetId)))
-        {
-            <script src="/view-resources@(widgetViewDefinition.JavascriptFile)"></script>
-        }
-    }
 
-    @foreach (var widgetFilter in allModelWidgetFilterOutputs)
-    {
-        var widgetFilterViewDefinition = DashboardViewConfiguration.WidgetFilterViewDefinitions[widgetFilter.Id];
-        if (!string.IsNullOrEmpty(widgetFilterViewDefinition.JavascriptFile))
-        {
-            <script src="/view-resources@(widgetFilterViewDefinition.JavascriptFile)"></script>
-        }
-    }
-*@
 
 <input hidden id="DashboardName" value="@Model.DashboardOutput.Name" />
-
-<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
-    <div class="kt-subheader kt-grid__item">
-        <div class="@(await GetContainerClass()) mb-4">
-            <div class="kt-subheader__main">
-                <h3 class="kt-subheader__title">
-                    <span>@L("Dashboard")</span>
-                </h3>
-                <span class="kt-subheader__separator kt-subheader__separator--v"></span>
-                <span class="kt-subheader__desc">
-                    @L("DashboardHeaderInfo")
-                </span>
-                <div class="kt-pagination kt-pagination--brand d-none">
-                    <ul class="kt-pagination__links">
-                        <li class="kt-pagination__link--next">
-                            <a href="#"><i class="fa fa-angle-left kt-font-brand"></i></a>
-                        </li>
-                        <li class="kt-pagination__link--prev">
-                            <a href="#"><i class="fa fa-angle-right kt-font-brand"></i></a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-            <div class="kt-subheader__toolbar">
-                @if (allModelWidgetFilterOutputs.Any())
-                {
-                    <button type="button" class="btn btn-brand btn-icon" id="btn-modal-filter-open" data-toggle="modal" data-target="#filterModal"><i class="fa fa-filter"></i></button>
-                }
-                <label class="switch">
+<div id="panel-15" class="panel">
+                                    <div class="panel-hdr text-primary">
+                                        <h2>
+                                         
+                                         <span>@L("Dashboard")</span>
+                                        
+                                        </h2>
+                                        <div class="panel-toolbar">
+                                             <label class="switch">
                     <input type="checkbox" id="EditableCheckbox">
                     <span class="slider round"></span>
                 </label>
                 <strong class="p-1 d-inline-block dashboard-header-text-edit-mode">
                     @L("EditMode")
                 </strong>
+               
+                                            <button data-toggle="collapse" href="#chartCollapseExample1" role="button" aria-expanded="false" aria-controls="chartCollapseExample1" class="btn btn-icon btn-sm btn-primary shadow-0  waves-effect waves-themed">
+                                                <i class="fal fa-chart-bar"></i>
+                                            </button>
+                                            <button class="btn btn-panel bg-transparent fs-xl w-auto h-auto rounded-0 waves-effect waves-themed" data-action="panel-fullscreen" data-toggle="tooltip" data-offset="0,10" data-original-title="Fullscreen"><i class="fal fa-expand"></i></button>
+                                        </div>
+                                    </div>
+                                    <div class="panel-container collapse show" style="">
+                                        <div class="panel-content">
+
+                                                    <div class="multi-collapse collapse" id="chartCollapseExample1"  style="">
+                                                        <div class="card-body">
+<div id="dvCharts" style="display: block;">
+        <div class="kpi-view-holder">
+                                        @for (int i = 0; i < Model.Widgets.Count; i++)
+                                        {
+                                            var widget = Model.Widgets[i];
+                                            var widgetViewDefinition = DashboardViewConfiguration.WidgetViewDefinitions[widget.Id];
+                                            <input hidden id="@(widget.Id + "Height")" value="@widgetViewDefinition.DefaultHeight" />
+                                            <input hidden id="@(widget.Id + "Width")" value="@widgetViewDefinition.DefaultWidth" />
+                                            if(i==0)
+                                            {
+                                                 <a href="#" id="@widget.Id" data-link="Bar_Graph_Single" class="kpi-view">
+                    <svg viewBox="0 0 50 50" class="chart-image"><polygon fill="#bdc5cb" points="16,34.9 16,12 14.4,12 14.4,34.9 14.4,36.5 14.4,36.5 38.8,36.5 38.8,34.9   " xmlns="http://www.w3.org/2000/svg"></polygon><rect x="17.6" y="28.3" fill="#5AB1E5" width="4.9" height="6.5" xmlns="http://www.w3.org/2000/svg"></rect><rect x="24.1" y="16.9" fill="#5AB1E5" width="4.9" height="18" xmlns="http://www.w3.org/2000/svg"></rect><rect x="30.7" y="22.6" fill="#5AB1E5" width="4.9" height="12.2" xmlns="http://www.w3.org/2000/svg"></rect></svg>
+                </a>
+                <div data-link="Bar_Graph_Single" class="kpi-view-desc" style="display: none; top: 47px; left: 165px; opacity: 0.992102;">
+                    <h2>Column Graph</h2>
+                    <p>Display your data using bars of different heights, great for viewing actual data between date periods.</p>
+                </div>
+                                            }
+                                            if(i==1)
+                                            {
+                                                <a href="#" id="@widget.Id" data-link="Line_Graph_Single" class="kpi-view">
+                    <svg viewBox="0 0 50 50" class="chart-image"><polygon fill="#bdc5cb" points="15.5,34.9 15.5,12 13.9,12 13.9,34.9 13.9,36.5 13.9,36.5 38.4,36.5 38.4,34.9                 " xmlns="http://www.w3.org/2000/svg"></polygon><circle fill="#90DA25" cx="18.8" cy="24.7" r="1.6" xmlns="http://www.w3.org/2000/svg"></circle><circle fill="#90DA25" cx="27.8" cy="20.6" r="1.6" xmlns="http://www.w3.org/2000/svg"></circle><circle fill="#90DA25" cx="37.6" cy="25.5" r="1.6" xmlns="http://www.w3.org/2000/svg"></circle><rect x="22.9" y="17.7" transform="matrix(-0.4141 -0.9102 0.9102 -0.4141 12.3103 53.1681)" fill="#90DA25" width="0.8" height="9.9" xmlns="http://www.w3.org/2000/svg"></rect><rect x="27.2" y="22.6" transform="matrix(-0.8944 -0.4472 0.4472 -0.8944 51.5849 58.2328)" fill="#90DA25" width="10.9" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect></svg>
+                </a>
+                <div data-link="Line_Graph_Single" class="kpi-view-desc" style="display: none; top: 240px; left: 414px; opacity: 0.00199966;">
+                    <h2>Line Graph</h2>
+                    <p>See your data plotted as points, a good way to visualise trend or compare date periods.</p>
+                </div> 
+                                            }
+                                            if(i==2)
+                                            {
+                                              <a href="#" id="@widget.Id" data-link="Single_KPI" class="kpi-view">
+                    <svg viewBox="0 0 50 50" class="chart-image"><polygon fill="#5AB1E5" points="16.5,23.5 21.4,23.5 21.4,17.8 24.7,17.8 19,11.3 13.2,17.8 16.5,17.8            " xmlns="http://www.w3.org/2000/svg"></polygon><path fill="#90DA25" d="M30.4,20.5c0-1.4,0.8-2.4,2.1-2.9v-0.1c-1.2-0.6-1.7-1.6-1.7-2.4c0-1.7,1.5-2.9,3.3-2.9                                         c2.1,0,3.2,1.3,3.2,2.7c0,0.9-0.5,2-1.8,2.6v0.1c1.4,0.6,2.2,1.6,2.2,2.9c0,2-1.6,3.2-3.7,3.2C31.8,23.5,30.4,22.1,30.4,20.5z                                         M36.3,20.5c0-1.3-0.9-2-2.4-2.4c-1.3,0.4-2,1.2-2,2.3c-0.1,1.1,0.8,2.1,2.2,2.1C35.4,22.5,36.3,21.6,36.3,20.5z M32.2,15                                         c0,1.1,0.8,1.7,2,2c0.9-0.3,1.6-1,1.6-2c0-0.9-0.5-1.8-1.9-1.8C32.8,13.2,32.2,14,32.2,15z" xmlns="http://www.w3.org/2000/svg"></path><circle fill="#5AB1E5" cx="11.6" cy="35.8" r="1.6" xmlns="http://www.w3.org/2000/svg"></circle><circle fill="#5AB1E5" cx="40.2" cy="32.5" r="1.6" xmlns="http://www.w3.org/2000/svg"></circle><circle fill="#5AB1E5" cx="20.6" cy="31.7" r="1.6" xmlns="http://www.w3.org/2000/svg"></circle><circle fill="#5AB1E5" cx="30.4" cy="36.6" r="1.6" xmlns="http://www.w3.org/2000/svg"></circle><line fill="none" stroke="#5AB1E5" stroke-miterlimit="10" x1="11.6" y1="35.8" x2="20.6" y2="31.7" xmlns="http://www.w3.org/2000/svg"></line><line fill="none" stroke="#5AB1E5" stroke-miterlimit="10" x1="20.6" y1="31.7" x2="30.4" y2="36.6" xmlns="http://www.w3.org/2000/svg"></line><line fill="none" stroke="#5AB1E5" stroke-miterlimit="10" x1="30.4" y1="36.6" x2="40.2" y2="32.5" xmlns="http://www.w3.org/2000/svg"></line></svg>
+                </a>
+                <div data-link="Single_KPI" class="kpi-view-desc" style="display: none; top: 240px; left: 494px; opacity: 2.74153e-05;">
+                    <h2>Single KPI</h2>
+                    <p>Use this chart to emphasise the actual value of a single KPI and trend over a date period.</p>
+                </div>  
+                                            }
+                                            if(i==3)
+                                            {
+                                                 <a href="#" id="@widget.Id" data-link="Stacked_KPI_Graph" class="kpi-view">
+                    <svg viewBox="0 0 50 50" class="chart-image"><polygon fill="#bdc5cb" points="15.8,34.8 15.8,11.9 14.1,11.9 14.1,34.8 14.1,36.4 14.1,36.4 38.6,36.4 38.6,34.8                 " xmlns="http://www.w3.org/2000/svg"></polygon><rect x="17.4" y="28.2" fill="#5AB1E5" width="4.9" height="6.5" xmlns="http://www.w3.org/2000/svg"></rect><rect x="23.9" y="30.7" fill="#5AB1E5" width="4.9" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="30.5" y="28.2" fill="#5AB1E5" width="4.9" height="6.5" xmlns="http://www.w3.org/2000/svg"></rect><rect x="17.4" y="22.5" fill="#bdc5cb" width="4.9" height="4.9" xmlns="http://www.w3.org/2000/svg"></rect><rect x="23.9" y="17.6" fill="#bdc5cb" width="4.9" height="12.2" xmlns="http://www.w3.org/2000/svg"></rect><rect x="30.5" y="22.5" fill="#bdc5cb" width="4.9" height="4.9" xmlns="http://www.w3.org/2000/svg"></rect><rect x="17.4" y="16" fill="#90DA25" width="4.9" height="5.7" xmlns="http://www.w3.org/2000/svg"></rect><rect x="23.9" y="11.9" fill="#90DA25" width="4.9" height="4.9" xmlns="http://www.w3.org/2000/svg"></rect><rect x="30.5" y="17.6" fill="#90DA25" width="4.9" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect></svg>
+                </a>
+                <div data-link="Stacked_KPI_Graph" class="kpi-view-desc" style="display: none;">
+                    <h2>Stacked KPI Graph</h2>
+                    <p>See how multiple KPIs when stacked by date or group make up a total or percentage.</p>
+                </div>
+                                            }
+                                            if(i==4)
+                                            {
+                                                 <a href="#" id="@widget.Id" data-link="Multiple_KPI_Series" class="kpi-view">
+                    <svg viewBox="0 0 50 50" class="chart-image"><circle fill="#bdc5cb" cx="12.1" cy="36.1" r="1.6" xmlns="http://www.w3.org/2000/svg"></circle><circle fill="#90DA25" cx="40.7" cy="32.9" r="1.6" xmlns="http://www.w3.org/2000/svg"></circle><circle fill="#90DA25" cx="21.1" cy="19" r="1.6" xmlns="http://www.w3.org/2000/svg"></circle><circle fill="#bdc5cb" cx="30.9" cy="23.1" r="1.6" xmlns="http://www.w3.org/2000/svg"></circle><line fill="none" stroke="#bdc5cb" stroke-miterlimit="10" x1="12.1" y1="36.1" x2="21.1" y2="32.1" xmlns="http://www.w3.org/2000/svg"></line><line fill="none" stroke="#bdc5cb" stroke-miterlimit="10" x1="21.1" y1="32.1" x2="30.9" y2="23.1" xmlns="http://www.w3.org/2000/svg"></line><line fill="none" stroke="#bdc5cb" stroke-miterlimit="10" x1="30.9" y1="23.2" x2="40.7" y2="22.3" xmlns="http://www.w3.org/2000/svg"></line><circle fill="#5AB1E5" cx="12.1" cy="25.5" r="1.6" xmlns="http://www.w3.org/2000/svg"></circle><circle fill="#bdc5cb" cx="40.7" cy="22.3" r="1.6" xmlns="http://www.w3.org/2000/svg"></circle><circle fill="#5AB1E5" cx="21.1" cy="25.5" r="1.6" xmlns="http://www.w3.org/2000/svg"></circle><circle fill="#90DA25" cx="30.9" cy="29.6" r="1.6" xmlns="http://www.w3.org/2000/svg"></circle><line fill="none" stroke="#5AB1E5" stroke-miterlimit="10" x1="12.1" y1="25.5" x2="21.1" y2="25.5" xmlns="http://www.w3.org/2000/svg"></line><line fill="none" stroke="#5AB1E5" stroke-miterlimit="10" x1="21.1" y1="25.5" x2="30.9" y2="16.5" xmlns="http://www.w3.org/2000/svg"></line><line fill="none" stroke="#5AB1E5" stroke-miterlimit="10" x1="30.9" y1="16.5" x2="40.7" y2="12.5" xmlns="http://www.w3.org/2000/svg"></line><circle fill="#90DA25" cx="12.1" cy="15.7" r="1.6" xmlns="http://www.w3.org/2000/svg"></circle><circle fill="#5AB1E5" cx="40.7" cy="12.5" r="1.6" xmlns="http://www.w3.org/2000/svg"></circle><circle fill="#bdc5cb" cx="21.1" cy="32.1" r="1.6" xmlns="http://www.w3.org/2000/svg"></circle><circle fill="#5AB1E5" cx="30.9" cy="16.5" r="1.6" xmlns="http://www.w3.org/2000/svg"></circle><line fill="none" stroke="#90DA25" stroke-miterlimit="10" x1="12.1" y1="15.7" x2="21.1" y2="19" xmlns="http://www.w3.org/2000/svg"></line><line fill="none" stroke="#90DA25" stroke-miterlimit="10" x1="21.1" y1="18.9" x2="30.9" y2="29.5" xmlns="http://www.w3.org/2000/svg"></line><line fill="none" stroke="#90DA25" stroke-miterlimit="10" x1="30.9" y1="29.6" x2="40.7" y2="32.9" xmlns="http://www.w3.org/2000/svg"></line></svg>
+                </a>
+                <div data-link="Multiple_KPI_Series" class="kpi-view-desc" style="display: none; top: 70px; left: 654px; opacity: 0.000986636;">
+                    <h2>Multiple KPI Series</h2>
+                    <p>See how KPIs affect one another by visualising the trend of multiple KPIs at the same time.</p>
+                </div>
+                                                
+                                            }
+                                            if(i==5)
+                                            {
+                                                 <a href="#" id="@widget.Id" data-link="Single_KPI_Series" class="kpi-view">
+                    <svg viewBox="0 0 50 50" class="chart-image"><polygon fill="#bdc5cb" points="16,34.9 16,12 14.4,12 14.4,34.9 14.4,36.5 14.4,36.5 38.8,36.5 38.8,34.9 " xmlns="http://www.w3.org/2000/svg"></polygon><rect x="18.8" y="17.7" fill="#5AB1E5" width="2.1" height="17.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="22" y="21.8" fill="#5AB1E5" width="2.1" height="13" xmlns="http://www.w3.org/2000/svg"></rect><rect x="29.5" y="20" fill="#90DA25" width="2.1" height="14.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="32.7" y="17.7" fill="#90DA25" width="2.1" height="17.1" xmlns="http://www.w3.org/2000/svg"></rect></svg>
+                </a>
+                <div data-link="Single_KPI_Series" class="kpi-view-desc" style="display: none; top: 85px; left: 734px; opacity: 0.136251;">
+                    <h2>Single Column KPI</h2>
+                    <p>See a single KPI broken down by users or groups over time.</p>
+                </div>
+                                            }
+                                            if(i==6)
+                                            {
+                                            <a href="#" id="@widget.Id" data-link="Graph_Trend" class="kpi-view">
+                    <svg viewBox="0 0 50 50" class="chart-image"><polygon fill="#bdc5cb" points="16,34.9 16,12 14.4,12 14.4,34.9 14.4,36.5 14.4,36.5 38.8,36.5 38.8,34.9" xmlns="http://www.w3.org/2000/svg"></polygon><rect x="17.6" y="25.8" fill="#FF271F" width="2.4" height="9" xmlns="http://www.w3.org/2000/svg"></rect><rect x="21.7" y="20.3" fill="#5AB1E5" width="2.4" height="14.5" xmlns="http://www.w3.org/2000/svg"></rect><rect x="25.9" y="22" fill="#5AB1E5" width="2.4" height="12.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="30" y="25.8" fill="#FF271F" width="2.4" height="9" xmlns="http://www.w3.org/2000/svg"></rect><rect x="34.1" y="22" fill="#5AB1E5" width="2.4" height="12.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="16" y="24.3" fill="#90DA25" width="22.8" height="0.3" xmlns="http://www.w3.org/2000/svg"></rect></svg>
+                </a>
+                <div data-link="Graph_Trend" class="kpi-view-desc" style="display: none; top: 70px; left: 814px; opacity: 0.00230061;">
+                    <h2>Trend Graph</h2>
+                    <p>Visualise the trend of a KPI over time with customisable colours for above and below target.</p>
+                </div>    
+                                            }
+                                            if(i==7)
+                                            {
+                                             <a href="#" id="@widget.Id" data-link="Graph_RAG" class="kpi-view">
+                    <svg viewBox="0 0 50 50" class="chart-image"><polygon fill="#bdc5cb" points="16,34.9 16,12 14.4,12 14.4,34.9 14.4,36.5 14.4,36.5 38.8,36.5 38.8,34.9" xmlns="http://www.w3.org/2000/svg"></polygon><rect x="17.6" y="28.3" fill="#FF271F" width="4.9" height="6.5" xmlns="http://www.w3.org/2000/svg"></rect><rect x="24.1" y="16.9" fill="#FFBE00" width="4.9" height="18" xmlns="http://www.w3.org/2000/svg"></rect><rect x="30.7" y="22.6" fill="#90DA25" width="4.9" height="12.2" xmlns="http://www.w3.org/2000/svg"></rect></svg>
+                </a>
+                <div data-link="Graph_RAG" class="kpi-view-desc" style="display: none; top: 70px; left: 894px; opacity: 5.48299e-05;">
+                    <h2>RAG Column Graph</h2>
+                    <p>Use Red, Amber and Green colours in a column or bar graph to alert on different values.</p>
+                </div>    
+                                            }
+                                            if(i==8)
+                                            {
+                                           <a href="#" id="@widget.Id" data-link="Pie_Chart" class="kpi-view">
+                    <svg viewBox="0 0 50 50" class="chart-image"><path fill="#bdc5cb" d="M26.5,14.3c-0.2,0-0.4,0-0.7,0c-6.3,0-11.4,5.1-11.4,11.4s4.8,11.1,11.4,11.4c6.3,0.3,16.6-7.4,8.7-19.3                                         l-8.2,7.8L26.5,14.3L26.5,14.3z" xmlns="http://www.w3.org/2000/svg"></path><path fill="#5AB1E5" d="M34.8,13.5c-2-2-4.7-3.1-7.3-3.3v12.1l0.2,0.2l8-8C35.4,14.1,35.1,13.8,34.8,13.5z" xmlns="http://www.w3.org/2000/svg"></path></svg>
+                </a>
+                <div data-link="Pie_Chart" class="kpi-view-desc" style="display: none; top: 40px; left: 974px; opacity: 1;">
+                    <h2>Pie chart with a single KPI</h2>
+                    <p>Represent a Single KPI across multiple groups or users as a percentage.</p>
+                </div>      
+                                            }
+                                            if(i==9)
+                                            {
+                                                <a href="#" id="@widget.Id" data-link="Pie_Multi" class="kpi-view">
+                    <svg viewBox="0 0 50 50" class="chart-image"><path fill="#5AB1E5" d="M25.4,14.8c-0.2,0-0.4,0-0.7,0c-6.3,0-11.4,5.1-11.4,11.4s5.1,11.4,11.4,11.4s11.4-5.1,11.4-11.4H25.3                                         L25.4,14.8L25.4,14.8z" xmlns="http://www.w3.org/2000/svg"></path><path fill="#90DA25" d="M33.7,14.1c-2-2-4.7-3.1-7.3-3.3v12.1l0.2,0.2l8-8C34.3,14.7,34.1,14.3,33.7,14.1z" xmlns="http://www.w3.org/2000/svg"></path><path fill="#bdc5cb" d="M38.6,24.6c0.2-3.2-0.8-6.5-3.3-9l-9,8.9l0.1,0.1H38.6z" xmlns="http://www.w3.org/2000/svg"></path></svg>
+                </a>
+                <div data-link="Pie_Multi" class="kpi-view-desc" style="display: none; top: 40px; left: 1054px; opacity: 0.000137071;">
+                    <h2>Pie chart with multiple KPIs</h2>
+                    <p>Select multiple KPIs to be seen on a single Pie chart, a good way to show how a total is broken down.</p>
+                </div> 
+                                            }
+                                            if(i==10)
+                                            {
+                                             <a href="#" id="@widget.Id" data-link="Gauge_Target" class="kpi-view">
+                    <svg viewBox="0 0 50 50" class="chart-image"><path fill="#5AB1E5" d="M15.1,28H9.3c0-4,1.5-7.9,4.2-10.9l4.2,3.8C16,22.8,15.1,25.4,15.1,28z" xmlns="http://www.w3.org/2000/svg"></path><path fill="#bdc5cb" d="M41.7,27.6h-5.7c0-3.4-1.7-6.7-4.5-8.7c-1.8-1.2-3.9-1.9-6.1-1.9s-4.3,0.7-6.1,2L16,14.3c2.8-2,6-3,9.5-3                                         c3.3,0,6.6,1.1,9.4,2.9C39,17.4,41.7,22.3,41.7,27.6z" xmlns="http://www.w3.org/2000/svg"></path><path fill="#bdc5cb" d="M25.7,23.6c-2.4,0-4.2,1.9-4.2,4.2h8.6C30,25.4,28.1,23.6,25.7,23.6z" xmlns="http://www.w3.org/2000/svg"></path><path fill="#90DA25" d="M19.6,31.8L19.6,31.8l-1.1,0.6l-0.2-0.7l1.4-0.7h0.7v6.4h-0.8L19.6,31.8L19.6,31.8z" xmlns="http://www.w3.org/2000/svg"></path><path fill="#90DA25" d="M27,34.1c0,2.1-0.8,3.3-2.2,3.3c-1.2,0-2.1-1.1-2.1-3.3c0-2.1,0.9-3.3,2.2-3.3C26.2,30.9,27,32.1,27,34.1z                                         M23.5,34.3c0,1.6,0.5,2.6,1.3,2.6c0.9,0,1.3-1.1,1.3-2.7c0-1.6-0.4-2.6-1.3-2.6C24.1,31.6,23.5,32.5,23.5,34.3z" xmlns="http://www.w3.org/2000/svg"></path><path fill="#90DA25" d="M32,34.1c0,2.1-0.8,3.3-2.2,3.3c-1.2,0-2.1-1.1-2.1-3.3c0-2.1,0.9-3.3,2.2-3.3C31.2,30.9,32,32.1,32,34.1z                                         M28.6,34.3c0,1.6,0.5,2.6,1.3,2.6c0.9,0,1.3-1.1,1.3-2.7c0-1.6-0.4-2.6-1.3-2.6C29.1,31.6,28.6,32.5,28.6,34.3z" xmlns="http://www.w3.org/2000/svg"></path></svg>
+                </a>
+                <div data-link="Gauge_Target" class="kpi-view-desc" style="display: none; top: 85px; left: 1134px; opacity: 0.00860485;">
+                    <h2>Gauge with a target</h2>
+                    <p>Visualise a single KPIs performance against target.</p>
+                </div>    
+                                            }
+                                            if(i==11)
+                                            {
+                                             <a href="#" id="@widget.Id" data-link="Gauge_Goal" class="kpi-view">
+                    <svg viewBox="0 0 50 50" class="chart-image"><path fill="#5AB1E5" d="M15.5,28H9.8c0-4,1.5-7.9,4.2-10.9l4.2,3.8C16.5,22.9,15.5,25.3,15.5,28z" xmlns="http://www.w3.org/2000/svg"></path><path fill="#bdc5cb" d="M42.5,27.7h-5.7c0-2.5-0.9-5-2.5-6.9l4.3-3.8C41.1,20,42.5,23.8,42.5,27.7z" xmlns="http://www.w3.org/2000/svg"></path><path fill="#bdc5cb" d="M27.1,23.6c-2.4,0-4.2,1.9-4.2,4.2h8.6C31.4,25.5,29.5,23.6,27.1,23.6z" xmlns="http://www.w3.org/2000/svg"></path><path fill="#ADADAD" d="M21.7,31.9L21.7,31.9l-1.1,0.6l-0.2-0.7l1.4-0.7h0.7v6.4h-0.8L21.7,31.9L21.7,31.9z" xmlns="http://www.w3.org/2000/svg"></path><path fill="#ADADAD" d="M29.1,34.1c0,2.2-0.8,3.3-2.2,3.3c-1.2,0-2.1-1.1-2.1-3.3c0-2.1,0.9-3.3,2.2-3.3                                         C28.3,31,29.1,32.2,29.1,34.1z M25.6,34.3c0,1.6,0.5,2.6,1.3,2.6c0.9,0,1.3-1.1,1.3-2.7c0-1.6-0.4-2.6-1.3-2.6                                         C26.2,31.6,25.6,32.5,25.6,34.3z" xmlns="http://www.w3.org/2000/svg"></path><path fill="#ADADAD" d="M34.1,34.1c0,2.2-0.8,3.3-2.2,3.3c-1.2,0-2.1-1.1-2.1-3.3c0-2.1,0.9-3.3,2.2-3.3                                         C33.3,31,34.1,32.2,34.1,34.1z M30.7,34.3c0,1.6,0.5,2.6,1.3,2.6c0.9,0,1.3-1.1,1.3-2.7c0-1.6-0.4-2.6-1.3-2.6                                         C31.2,31.6,30.7,32.5,30.7,34.3z" xmlns="http://www.w3.org/2000/svg"></path><polygon fill="#90DA25" points="20.4,12.2 33.5,12.2 26.9,17.9    " xmlns="http://www.w3.org/2000/svg"></polygon><rect x="26.1" y="18.7" fill="#90DA25" width="1.6" height="1.6" xmlns="http://www.w3.org/2000/svg"></rect><rect x="26.1" y="21.2" fill="#90DA25" width="1.6" height="1.6" xmlns="http://www.w3.org/2000/svg"></rect></svg>
+                </a>
+                <div data-link="Gauge_Goal" class="kpi-view-desc" style="display: none; top: 70px; left: 1214px; opacity: 0.0070292;">
+                    <h2>Gauge with a Goal</h2>
+                    <p>Setup independent goals over any date period for your KPI and track progress to date.</p>
+                </div>    
+                                            }
+                                            if(i==12)
+                                            {
+                                                <a href="#" id="@widget.Id" data-link="Gauge_RAG" class="kpi-view">
+                    <svg viewBox="0 0 50 50" class="chart-image"><path fill="#90DA25" d="M14.7,27.7H9c0-4,1.5-7.9,4.2-10.9l4.2,3.8C15.7,22.6,14.7,25,14.7,27.7z" xmlns="http://www.w3.org/2000/svg"></path><path fill="#FFBE00" d="M19.7,18.7l-3.3-4.7c2.8-2,6-3,9.5-3c3.3,0,6.6,1.1,9.4,2.9L32,18.7c-1.8-1.2-3.9-1.9-6.1-1.9                                         C23.6,16.8,21.5,17.4,19.7,18.7z" xmlns="http://www.w3.org/2000/svg"></path><path fill="#FF271F" d="M41.8,27.4H36c0-2.5-0.9-5-2.5-6.9l4.3-3.8C40.4,19.7,41.8,23.5,41.8,27.4z" xmlns="http://www.w3.org/2000/svg"></path><path fill="#bdc5cb" d="M26.3,23.3c-2.4,0-4.2,1.9-4.2,4.2h8.6C30.7,25.2,28.7,23.3,26.3,23.3z" xmlns="http://www.w3.org/2000/svg"></path><path fill="#ADADAD" d="M20.9,31.5L20.9,31.5l-1.1,0.6l-0.2-0.7l1.4-0.7h0.7v6.4h-0.8L20.9,31.5L20.9,31.5z" xmlns="http://www.w3.org/2000/svg"></path><path fill="#ADADAD" d="M28.3,33.8c0,2.1-0.8,3.3-2.2,3.3c-1.2,0-2.1-1.1-2.1-3.3s0.9-3.3,2.2-3.3C27.6,30.6,28.3,31.9,28.3,33.8z                                         M24.9,34c0,1.6,0.5,2.6,1.3,2.6c0.9,0,1.3-1.1,1.3-2.7c0-1.6-0.4-2.6-1.3-2.6C25.4,31.3,24.9,32.2,24.9,34z" xmlns="http://www.w3.org/2000/svg"></path><path fill="#ADADAD" d="M33.3,33.8c0,2.1-0.8,3.3-2.2,3.3c-1.2,0-2.1-1.1-2.1-3.3s0.9-3.3,2.2-3.3C32.5,30.6,33.3,31.9,33.3,33.8z                                         M29.9,34c0,1.6,0.5,2.6,1.3,2.6c0.9,0,1.3-1.1,1.3-2.7c0-1.6-0.4-2.6-1.3-2.6C30.4,31.3,29.9,32.2,29.9,34z" xmlns="http://www.w3.org/2000/svg"></path></svg>
+                </a>
+                <div data-link="Gauge_RAG" class="kpi-view-desc" style="display: none; top: 240px; left: 1294px; opacity: 0.00167119;">
+                    <h2>RAG Gauge</h2>
+                    <p>Use Red, Amber and Green color indicators to alert on different values of your KPI.</p>
+                </div>    
+                                            }
+                                            if(i==13)
+                                            {
+                                                
+                                            }
+                                            if(i==14)
+                                            {
+                                                
+                                            }
+                                            if(i==15)
+                                            {
+                                                
+                                            }
+                                            if(i==16)
+                                            {
+                                                
+                                            }
+                                        }
+
+               
+               
+                
+               
+               
+               
+                
+               
+               
+               
+               
+               
+               
+                
+            <a id="aChartReports" href="#" class="kpi-view" style="width: 95px;">
+                <svg viewBox="0 0 50 50" class="chart-image"><path fill="#bdc5cb" d="M26.7,16.2h-1.8L10.8,8.8V31l14.1,7.4h1.8L40.8,31V8.8L26.7,16.2z M24.9,35.6l-12.6-6.7V12.4l12.6,6.2V35.6z                                 M39,28.9l-12.3,6.7v-17L39,12.4V28.9z" xmlns="http://www.w3.org/2000/svg"></path><polygon fill="#5AB1E5" points="16.8,20.2 13.3,18.2 13.3,14.7 16.8,16.7       " xmlns="http://www.w3.org/2000/svg"></polygon><polygon fill="#90DA25" points="16.8,25.2 13.3,23.2 13.3,19.7 16.8,21.7       " xmlns="http://www.w3.org/2000/svg"></polygon><polygon fill="#bdc5cb" points="16.8,29.9 13.3,27.9 13.3,24.4 16.8,26.4       " xmlns="http://www.w3.org/2000/svg"></polygon><polygon fill="#bdc5cb" points="23.8,23.1 17.8,19.9 17.8,18.4 23.8,21.6       " xmlns="http://www.w3.org/2000/svg"></polygon><polygon fill="#bdc5cb" points="23.8,27.9 17.8,24.6 17.8,23.1 23.8,26.4       " xmlns="http://www.w3.org/2000/svg"></polygon><polygon fill="#bdc5cb" points="23.8,32.6 17.8,29.4 17.8,27.9 23.8,31.1       " xmlns="http://www.w3.org/2000/svg"></polygon><polygon fill="#bdc5cb" points="28.3,22.8 37.2,18.4 37.2,16.9 28.3,21.3       " xmlns="http://www.w3.org/2000/svg"></polygon><polygon fill="#bdc5cb" points="28.3,27.5 37.2,23.2 37.2,21.7 28.3,26          " xmlns="http://www.w3.org/2000/svg"></polygon><polygon fill="#bdc5cb" points="28.3,32.3 37.2,27.9 37.2,26.4 28.3,30.8       " xmlns="http://www.w3.org/2000/svg"></polygon></svg>
+                <svg viewBox="-2 -10 24 24" class="init"><path d="M1.8,0c0.2,0,0.4,0.1,0.6,0.2L7.2,5l4.7-4.7c0.3-0.3,0.9-0.3,1.2,0c0.2,0.2,0.2,0.4,0.2,0.6s-0.1,0.4-0.2,0.6L7.8,6.8       c-0.3,0.3-0.9,0.3-1.2,0L1.2,1.5c-0.3-0.3-0.3-0.9,0-1.2C1.4,0.1,1.6,0,1.8,0z" xmlns="http://www.w3.org/2000/svg"></path></svg>
+            </a>
+
+            <div id="dvChartReportsList" class="kpi-view-list" style="display: none; top: 240px; left: 1255.27px; opacity: 1;">
+                 
+                <a href="#" data-link="Top_Performing_KPIs">
+                        <svg viewBox="0 0 50 50" class="chart-image"><rect x="13.4" y="11.9" fill="#5AB1E5" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="13.5" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="13.4" y="19.3" fill="#90DA25" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="20.9" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="13.4" y="26.6" fill="#5AB1E5" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="28.2" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="13.4" y="33.1" fill="#5AB1E5" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="34.8" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect></svg>
+                        <span>Top Performing KPIs</span>
+                    </a>
+                    <a href="#" data-link="Worst_Performing_KPIs">
+                        <svg viewBox="0 0 50 50" class="chart-image"><rect x="13.4" y="11.9" fill="#5AB1E5" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="13.5" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="13.4" y="19.3" fill="#90DA25" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="20.9" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="13.4" y="26.6" fill="#5AB1E5" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="28.2" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="13.4" y="33.1" fill="#5AB1E5" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="34.8" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect></svg>
+                        <span>Worst Performing KPIs</span>
+                    </a>
+                    <a href="#" data-link="KPI_List">
+                        <svg viewBox="0 0 50 50" class="chart-image"><rect x="13.4" y="11.9" fill="#5AB1E5" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="13.5" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="13.4" y="19.3" fill="#90DA25" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="20.9" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="13.4" y="26.6" fill="#5AB1E5" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="28.2" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="13.4" y="33.1" fill="#5AB1E5" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="34.8" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect></svg>
+                        <span>Multiple KPIs</span>
+                    </a>
+                    <a href="#" data-link="Multiple_KPIs_Breakdown">
+                        <svg viewBox="0 0 50 50" class="chart-image"><rect x="13.4" y="11.9" fill="#5AB1E5" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="13.5" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="13.4" y="19.3" fill="#90DA25" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="20.9" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="13.4" y="26.6" fill="#5AB1E5" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="28.2" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="13.4" y="33.1" fill="#5AB1E5" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="34.8" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect></svg>
+                        <span>Multiple KPIs Breakdown</span>
+                    </a>
+                    <a href="#" data-link="Multiple_KPIs_Pivot">
+                        <svg viewBox="0 0 50 50" class="chart-image"><rect x="13.4" y="11.9" fill="#5AB1E5" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="13.5" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="13.4" y="19.3" fill="#90DA25" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="20.9" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="13.4" y="26.6" fill="#5AB1E5" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="28.2" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="13.4" y="33.1" fill="#5AB1E5" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="34.8" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect></svg>
+                        <span>Multiple KPIs Pivot</span>
+                    </a>
+                    <a href="#" data-link="KPI_Performance">
+                        <svg viewBox="0 0 50 50" class="chart-image"><rect x="13.4" y="11.9" fill="#5AB1E5" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="13.5" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="13.4" y="19.3" fill="#90DA25" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="20.9" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="13.4" y="26.6" fill="#5AB1E5" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="28.2" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="13.4" y="33.1" fill="#5AB1E5" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="34.8" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect></svg>
+                        <span>KPI Performance</span>
+                    </a>
+                    <a href="#" data-link="User_KPIs">
+                        <svg viewBox="0 0 50 50" class="chart-image"><rect x="13.4" y="11.9" fill="#5AB1E5" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="13.5" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="13.4" y="19.3" fill="#90DA25" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="20.9" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="13.4" y="26.6" fill="#5AB1E5" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="28.2" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="13.4" y="33.1" fill="#5AB1E5" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="34.8" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect></svg>
+                        <span>User KPIs</span>
+                    </a>
+                    <a href="#" data-link="Data_Entries_By_KPI">
+                        <svg viewBox="0 0 50 50" class="chart-image"><rect x="13.4" y="11.9" fill="#5AB1E5" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="13.5" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="13.4" y="19.3" fill="#90DA25" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="20.9" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="13.4" y="26.6" fill="#5AB1E5" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="28.2" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="13.4" y="33.1" fill="#5AB1E5" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="34.8" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect></svg>
+                        <span>Data Entries By KPI</span>
+                    </a>
+                    <a href="#" data-link="Data_Entries_By_User">
+                        <svg viewBox="0 0 50 50" class="chart-image"><rect x="13.4" y="11.9" fill="#5AB1E5" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="13.5" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="13.4" y="19.3" fill="#90DA25" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="20.9" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="13.4" y="26.6" fill="#5AB1E5" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="28.2" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="13.4" y="33.1" fill="#5AB1E5" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="34.8" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect></svg>
+                        <span>Data Entries By User</span>
+                    </a>
+                    <a href="#" data-link="All_Data_Entries">
+                        <svg viewBox="0 0 50 50" class="chart-image"><rect x="13.4" y="11.9" fill="#5AB1E5" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="13.5" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="13.4" y="19.3" fill="#90DA25" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="20.9" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="13.4" y="26.6" fill="#5AB1E5" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="28.2" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="13.4" y="33.1" fill="#5AB1E5" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="34.8" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect></svg>
+                        <span>All Data Entries</span>
+                    </a>
             </div>
         </div>
-    </div>
+        
+    </div>                                                        </div>
+                                                    </div>
+                                            </div>
+
+
+<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
     <div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">
         <div class="row">
             <div class="col-md-12">
@@ -154,164 +332,7 @@
                         <i class="fas fa-save pr-1"></i>@L("Save")
                     </button>
                 </div>
-                <div class="accordion mb-4" id="js_demo_accordion-2">
-                                                <div class="card">
-                                                    <div class="card-header">
-                                                        <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-2a" aria-expanded="false">
-                                                            <span class="fas fa-plus">@L("AddChart")</span>
-                                                        </a>
-                                                    </div>
-                                                    <div id="js_demo_accordion-2a" class="collapse" data-parent="#js_demo_accordion-2" style="">
-                                                        <div class="card-body">
-<div id="dvCharts" style="display: block;">
-        <div class="kpi-view-holder">
-                <a href="#" data-link="Bar_Graph_Single" class="kpi-view">
-                    <svg viewBox="0 0 50 50" class="chart-image"><polygon fill="#bdc5cb" points="16,34.9 16,12 14.4,12 14.4,34.9 14.4,36.5 14.4,36.5 38.8,36.5 38.8,34.9   " xmlns="http://www.w3.org/2000/svg"></polygon><rect x="17.6" y="28.3" fill="#5AB1E5" width="4.9" height="6.5" xmlns="http://www.w3.org/2000/svg"></rect><rect x="24.1" y="16.9" fill="#5AB1E5" width="4.9" height="18" xmlns="http://www.w3.org/2000/svg"></rect><rect x="30.7" y="22.6" fill="#5AB1E5" width="4.9" height="12.2" xmlns="http://www.w3.org/2000/svg"></rect></svg>
-                </a>
-                <div data-link="Bar_Graph_Single" class="kpi-view-desc" style="display: none; top: 70px; left: 334px; opacity: 0.992102;">
-                    <h2>Column Graph</h2>
-                    <p>Display your data using bars of different heights, great for viewing actual data between date periods.</p>
-                </div>
-                <a href="#" data-link="Line_Graph_Single" class="kpi-view">
-                    <svg viewBox="0 0 50 50" class="chart-image"><polygon fill="#bdc5cb" points="15.5,34.9 15.5,12 13.9,12 13.9,34.9 13.9,36.5 13.9,36.5 38.4,36.5 38.4,34.9                 " xmlns="http://www.w3.org/2000/svg"></polygon><circle fill="#90DA25" cx="18.8" cy="24.7" r="1.6" xmlns="http://www.w3.org/2000/svg"></circle><circle fill="#90DA25" cx="27.8" cy="20.6" r="1.6" xmlns="http://www.w3.org/2000/svg"></circle><circle fill="#90DA25" cx="37.6" cy="25.5" r="1.6" xmlns="http://www.w3.org/2000/svg"></circle><rect x="22.9" y="17.7" transform="matrix(-0.4141 -0.9102 0.9102 -0.4141 12.3103 53.1681)" fill="#90DA25" width="0.8" height="9.9" xmlns="http://www.w3.org/2000/svg"></rect><rect x="27.2" y="22.6" transform="matrix(-0.8944 -0.4472 0.4472 -0.8944 51.5849 58.2328)" fill="#90DA25" width="10.9" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect></svg>
-                </a>
-                <div data-link="Line_Graph_Single" class="kpi-view-desc" style="display: none; top: 240px; left: 414px; opacity: 0.00199966;">
-                    <h2>Line Graph</h2>
-                    <p>See your data plotted as points, a good way to visualise trend or compare date periods.</p>
-                </div>
-                <a href="#" data-link="Single_KPI" class="kpi-view">
-                    <svg viewBox="0 0 50 50" class="chart-image"><polygon fill="#5AB1E5" points="16.5,23.5 21.4,23.5 21.4,17.8 24.7,17.8 19,11.3 13.2,17.8 16.5,17.8            " xmlns="http://www.w3.org/2000/svg"></polygon><path fill="#90DA25" d="M30.4,20.5c0-1.4,0.8-2.4,2.1-2.9v-0.1c-1.2-0.6-1.7-1.6-1.7-2.4c0-1.7,1.5-2.9,3.3-2.9                                         c2.1,0,3.2,1.3,3.2,2.7c0,0.9-0.5,2-1.8,2.6v0.1c1.4,0.6,2.2,1.6,2.2,2.9c0,2-1.6,3.2-3.7,3.2C31.8,23.5,30.4,22.1,30.4,20.5z                                         M36.3,20.5c0-1.3-0.9-2-2.4-2.4c-1.3,0.4-2,1.2-2,2.3c-0.1,1.1,0.8,2.1,2.2,2.1C35.4,22.5,36.3,21.6,36.3,20.5z M32.2,15                                         c0,1.1,0.8,1.7,2,2c0.9-0.3,1.6-1,1.6-2c0-0.9-0.5-1.8-1.9-1.8C32.8,13.2,32.2,14,32.2,15z" xmlns="http://www.w3.org/2000/svg"></path><circle fill="#5AB1E5" cx="11.6" cy="35.8" r="1.6" xmlns="http://www.w3.org/2000/svg"></circle><circle fill="#5AB1E5" cx="40.2" cy="32.5" r="1.6" xmlns="http://www.w3.org/2000/svg"></circle><circle fill="#5AB1E5" cx="20.6" cy="31.7" r="1.6" xmlns="http://www.w3.org/2000/svg"></circle><circle fill="#5AB1E5" cx="30.4" cy="36.6" r="1.6" xmlns="http://www.w3.org/2000/svg"></circle><line fill="none" stroke="#5AB1E5" stroke-miterlimit="10" x1="11.6" y1="35.8" x2="20.6" y2="31.7" xmlns="http://www.w3.org/2000/svg"></line><line fill="none" stroke="#5AB1E5" stroke-miterlimit="10" x1="20.6" y1="31.7" x2="30.4" y2="36.6" xmlns="http://www.w3.org/2000/svg"></line><line fill="none" stroke="#5AB1E5" stroke-miterlimit="10" x1="30.4" y1="36.6" x2="40.2" y2="32.5" xmlns="http://www.w3.org/2000/svg"></line></svg>
-                </a>
-                <div data-link="Single_KPI" class="kpi-view-desc" style="display: none; top: 240px; left: 494px; opacity: 2.74153e-05;">
-                    <h2>Single KPI</h2>
-                    <p>Use this chart to emphasise the actual value of a single KPI and trend over a date period.</p>
-                </div>
-                <a href="#" data-link="Stacked_KPI_Graph" class="kpi-view">
-                    <svg viewBox="0 0 50 50" class="chart-image"><polygon fill="#bdc5cb" points="15.8,34.8 15.8,11.9 14.1,11.9 14.1,34.8 14.1,36.4 14.1,36.4 38.6,36.4 38.6,34.8                 " xmlns="http://www.w3.org/2000/svg"></polygon><rect x="17.4" y="28.2" fill="#5AB1E5" width="4.9" height="6.5" xmlns="http://www.w3.org/2000/svg"></rect><rect x="23.9" y="30.7" fill="#5AB1E5" width="4.9" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="30.5" y="28.2" fill="#5AB1E5" width="4.9" height="6.5" xmlns="http://www.w3.org/2000/svg"></rect><rect x="17.4" y="22.5" fill="#bdc5cb" width="4.9" height="4.9" xmlns="http://www.w3.org/2000/svg"></rect><rect x="23.9" y="17.6" fill="#bdc5cb" width="4.9" height="12.2" xmlns="http://www.w3.org/2000/svg"></rect><rect x="30.5" y="22.5" fill="#bdc5cb" width="4.9" height="4.9" xmlns="http://www.w3.org/2000/svg"></rect><rect x="17.4" y="16" fill="#90DA25" width="4.9" height="5.7" xmlns="http://www.w3.org/2000/svg"></rect><rect x="23.9" y="11.9" fill="#90DA25" width="4.9" height="4.9" xmlns="http://www.w3.org/2000/svg"></rect><rect x="30.5" y="17.6" fill="#90DA25" width="4.9" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect></svg>
-                </a>
-                <div data-link="Stacked_KPI_Graph" class="kpi-view-desc" style="display: none;">
-                    <h2>Stacked KPI Graph</h2>
-                    <p>See how multiple KPIs when stacked by date or group make up a total or percentage.</p>
-                </div>
-                <a href="#" data-link="Multiple_KPI_Series" class="kpi-view">
-                    <svg viewBox="0 0 50 50" class="chart-image"><circle fill="#bdc5cb" cx="12.1" cy="36.1" r="1.6" xmlns="http://www.w3.org/2000/svg"></circle><circle fill="#90DA25" cx="40.7" cy="32.9" r="1.6" xmlns="http://www.w3.org/2000/svg"></circle><circle fill="#90DA25" cx="21.1" cy="19" r="1.6" xmlns="http://www.w3.org/2000/svg"></circle><circle fill="#bdc5cb" cx="30.9" cy="23.1" r="1.6" xmlns="http://www.w3.org/2000/svg"></circle><line fill="none" stroke="#bdc5cb" stroke-miterlimit="10" x1="12.1" y1="36.1" x2="21.1" y2="32.1" xmlns="http://www.w3.org/2000/svg"></line><line fill="none" stroke="#bdc5cb" stroke-miterlimit="10" x1="21.1" y1="32.1" x2="30.9" y2="23.1" xmlns="http://www.w3.org/2000/svg"></line><line fill="none" stroke="#bdc5cb" stroke-miterlimit="10" x1="30.9" y1="23.2" x2="40.7" y2="22.3" xmlns="http://www.w3.org/2000/svg"></line><circle fill="#5AB1E5" cx="12.1" cy="25.5" r="1.6" xmlns="http://www.w3.org/2000/svg"></circle><circle fill="#bdc5cb" cx="40.7" cy="22.3" r="1.6" xmlns="http://www.w3.org/2000/svg"></circle><circle fill="#5AB1E5" cx="21.1" cy="25.5" r="1.6" xmlns="http://www.w3.org/2000/svg"></circle><circle fill="#90DA25" cx="30.9" cy="29.6" r="1.6" xmlns="http://www.w3.org/2000/svg"></circle><line fill="none" stroke="#5AB1E5" stroke-miterlimit="10" x1="12.1" y1="25.5" x2="21.1" y2="25.5" xmlns="http://www.w3.org/2000/svg"></line><line fill="none" stroke="#5AB1E5" stroke-miterlimit="10" x1="21.1" y1="25.5" x2="30.9" y2="16.5" xmlns="http://www.w3.org/2000/svg"></line><line fill="none" stroke="#5AB1E5" stroke-miterlimit="10" x1="30.9" y1="16.5" x2="40.7" y2="12.5" xmlns="http://www.w3.org/2000/svg"></line><circle fill="#90DA25" cx="12.1" cy="15.7" r="1.6" xmlns="http://www.w3.org/2000/svg"></circle><circle fill="#5AB1E5" cx="40.7" cy="12.5" r="1.6" xmlns="http://www.w3.org/2000/svg"></circle><circle fill="#bdc5cb" cx="21.1" cy="32.1" r="1.6" xmlns="http://www.w3.org/2000/svg"></circle><circle fill="#5AB1E5" cx="30.9" cy="16.5" r="1.6" xmlns="http://www.w3.org/2000/svg"></circle><line fill="none" stroke="#90DA25" stroke-miterlimit="10" x1="12.1" y1="15.7" x2="21.1" y2="19" xmlns="http://www.w3.org/2000/svg"></line><line fill="none" stroke="#90DA25" stroke-miterlimit="10" x1="21.1" y1="18.9" x2="30.9" y2="29.5" xmlns="http://www.w3.org/2000/svg"></line><line fill="none" stroke="#90DA25" stroke-miterlimit="10" x1="30.9" y1="29.6" x2="40.7" y2="32.9" xmlns="http://www.w3.org/2000/svg"></line></svg>
-                </a>
-                <div data-link="Multiple_KPI_Series" class="kpi-view-desc" style="display: none; top: 70px; left: 654px; opacity: 0.000986636;">
-                    <h2>Multiple KPI Series</h2>
-                    <p>See how KPIs affect one another by visualising the trend of multiple KPIs at the same time.</p>
-                </div>
-                <a href="#" data-link="Single_KPI_Series" class="kpi-view">
-                    <svg viewBox="0 0 50 50" class="chart-image"><polygon fill="#bdc5cb" points="16,34.9 16,12 14.4,12 14.4,34.9 14.4,36.5 14.4,36.5 38.8,36.5 38.8,34.9 " xmlns="http://www.w3.org/2000/svg"></polygon><rect x="18.8" y="17.7" fill="#5AB1E5" width="2.1" height="17.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="22" y="21.8" fill="#5AB1E5" width="2.1" height="13" xmlns="http://www.w3.org/2000/svg"></rect><rect x="29.5" y="20" fill="#90DA25" width="2.1" height="14.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="32.7" y="17.7" fill="#90DA25" width="2.1" height="17.1" xmlns="http://www.w3.org/2000/svg"></rect></svg>
-                </a>
-                <div data-link="Single_KPI_Series" class="kpi-view-desc" style="display: none; top: 85px; left: 734px; opacity: 0.136251;">
-                    <h2>Single Column KPI</h2>
-                    <p>See a single KPI broken down by users or groups over time.</p>
-                </div>
-                <a href="#" data-link="Graph_Trend" class="kpi-view">
-                    <svg viewBox="0 0 50 50" class="chart-image"><polygon fill="#bdc5cb" points="16,34.9 16,12 14.4,12 14.4,34.9 14.4,36.5 14.4,36.5 38.8,36.5 38.8,34.9" xmlns="http://www.w3.org/2000/svg"></polygon><rect x="17.6" y="25.8" fill="#FF271F" width="2.4" height="9" xmlns="http://www.w3.org/2000/svg"></rect><rect x="21.7" y="20.3" fill="#5AB1E5" width="2.4" height="14.5" xmlns="http://www.w3.org/2000/svg"></rect><rect x="25.9" y="22" fill="#5AB1E5" width="2.4" height="12.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="30" y="25.8" fill="#FF271F" width="2.4" height="9" xmlns="http://www.w3.org/2000/svg"></rect><rect x="34.1" y="22" fill="#5AB1E5" width="2.4" height="12.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="16" y="24.3" fill="#90DA25" width="22.8" height="0.3" xmlns="http://www.w3.org/2000/svg"></rect></svg>
-                </a>
-                <div data-link="Graph_Trend" class="kpi-view-desc" style="display: none; top: 70px; left: 814px; opacity: 0.00230061;">
-                    <h2>Trend Graph</h2>
-                    <p>Visualise the trend of a KPI over time with customisable colours for above and below target.</p>
-                </div>
-                <a href="#" data-link="Graph_RAG" class="kpi-view">
-                    <svg viewBox="0 0 50 50" class="chart-image"><polygon fill="#bdc5cb" points="16,34.9 16,12 14.4,12 14.4,34.9 14.4,36.5 14.4,36.5 38.8,36.5 38.8,34.9" xmlns="http://www.w3.org/2000/svg"></polygon><rect x="17.6" y="28.3" fill="#FF271F" width="4.9" height="6.5" xmlns="http://www.w3.org/2000/svg"></rect><rect x="24.1" y="16.9" fill="#FFBE00" width="4.9" height="18" xmlns="http://www.w3.org/2000/svg"></rect><rect x="30.7" y="22.6" fill="#90DA25" width="4.9" height="12.2" xmlns="http://www.w3.org/2000/svg"></rect></svg>
-                </a>
-                <div data-link="Graph_RAG" class="kpi-view-desc" style="display: none; top: 70px; left: 894px; opacity: 5.48299e-05;">
-                    <h2>RAG Column Graph</h2>
-                    <p>Use Red, Amber and Green colours in a column or bar graph to alert on different values.</p>
-                </div>
-                <a href="#" data-link="Pie_Chart" class="kpi-view">
-                    <svg viewBox="0 0 50 50" class="chart-image"><path fill="#bdc5cb" d="M26.5,14.3c-0.2,0-0.4,0-0.7,0c-6.3,0-11.4,5.1-11.4,11.4s4.8,11.1,11.4,11.4c6.3,0.3,16.6-7.4,8.7-19.3                                         l-8.2,7.8L26.5,14.3L26.5,14.3z" xmlns="http://www.w3.org/2000/svg"></path><path fill="#5AB1E5" d="M34.8,13.5c-2-2-4.7-3.1-7.3-3.3v12.1l0.2,0.2l8-8C35.4,14.1,35.1,13.8,34.8,13.5z" xmlns="http://www.w3.org/2000/svg"></path></svg>
-                </a>
-                <div data-link="Pie_Chart" class="kpi-view-desc" style="display: none; top: 40px; left: 974px; opacity: 1;">
-                    <h2>Pie chart with a single KPI</h2>
-                    <p>Represent a Single KPI across multiple groups or users as a percentage.</p>
-                </div>
-                <a href="#" data-link="Pie_Multi" class="kpi-view">
-                    <svg viewBox="0 0 50 50" class="chart-image"><path fill="#5AB1E5" d="M25.4,14.8c-0.2,0-0.4,0-0.7,0c-6.3,0-11.4,5.1-11.4,11.4s5.1,11.4,11.4,11.4s11.4-5.1,11.4-11.4H25.3                                         L25.4,14.8L25.4,14.8z" xmlns="http://www.w3.org/2000/svg"></path><path fill="#90DA25" d="M33.7,14.1c-2-2-4.7-3.1-7.3-3.3v12.1l0.2,0.2l8-8C34.3,14.7,34.1,14.3,33.7,14.1z" xmlns="http://www.w3.org/2000/svg"></path><path fill="#bdc5cb" d="M38.6,24.6c0.2-3.2-0.8-6.5-3.3-9l-9,8.9l0.1,0.1H38.6z" xmlns="http://www.w3.org/2000/svg"></path></svg>
-                </a>
-                <div data-link="Pie_Multi" class="kpi-view-desc" style="display: none; top: 40px; left: 1054px; opacity: 0.000137071;">
-                    <h2>Pie chart with multiple KPIs</h2>
-                    <p>Select multiple KPIs to be seen on a single Pie chart, a good way to show how a total is broken down.</p>
-                </div>
-                <a href="#" data-link="Gauge_Target" class="kpi-view">
-                    <svg viewBox="0 0 50 50" class="chart-image"><path fill="#5AB1E5" d="M15.1,28H9.3c0-4,1.5-7.9,4.2-10.9l4.2,3.8C16,22.8,15.1,25.4,15.1,28z" xmlns="http://www.w3.org/2000/svg"></path><path fill="#bdc5cb" d="M41.7,27.6h-5.7c0-3.4-1.7-6.7-4.5-8.7c-1.8-1.2-3.9-1.9-6.1-1.9s-4.3,0.7-6.1,2L16,14.3c2.8-2,6-3,9.5-3                                         c3.3,0,6.6,1.1,9.4,2.9C39,17.4,41.7,22.3,41.7,27.6z" xmlns="http://www.w3.org/2000/svg"></path><path fill="#bdc5cb" d="M25.7,23.6c-2.4,0-4.2,1.9-4.2,4.2h8.6C30,25.4,28.1,23.6,25.7,23.6z" xmlns="http://www.w3.org/2000/svg"></path><path fill="#90DA25" d="M19.6,31.8L19.6,31.8l-1.1,0.6l-0.2-0.7l1.4-0.7h0.7v6.4h-0.8L19.6,31.8L19.6,31.8z" xmlns="http://www.w3.org/2000/svg"></path><path fill="#90DA25" d="M27,34.1c0,2.1-0.8,3.3-2.2,3.3c-1.2,0-2.1-1.1-2.1-3.3c0-2.1,0.9-3.3,2.2-3.3C26.2,30.9,27,32.1,27,34.1z                                         M23.5,34.3c0,1.6,0.5,2.6,1.3,2.6c0.9,0,1.3-1.1,1.3-2.7c0-1.6-0.4-2.6-1.3-2.6C24.1,31.6,23.5,32.5,23.5,34.3z" xmlns="http://www.w3.org/2000/svg"></path><path fill="#90DA25" d="M32,34.1c0,2.1-0.8,3.3-2.2,3.3c-1.2,0-2.1-1.1-2.1-3.3c0-2.1,0.9-3.3,2.2-3.3C31.2,30.9,32,32.1,32,34.1z                                         M28.6,34.3c0,1.6,0.5,2.6,1.3,2.6c0.9,0,1.3-1.1,1.3-2.7c0-1.6-0.4-2.6-1.3-2.6C29.1,31.6,28.6,32.5,28.6,34.3z" xmlns="http://www.w3.org/2000/svg"></path></svg>
-                </a>
-                <div data-link="Gauge_Target" class="kpi-view-desc" style="display: none; top: 85px; left: 1134px; opacity: 0.00860485;">
-                    <h2>Gauge with a target</h2>
-                    <p>Visualise a single KPIs performance against target.</p>
-                </div>
-                <a href="#" data-link="Gauge_Goal" class="kpi-view">
-                    <svg viewBox="0 0 50 50" class="chart-image"><path fill="#5AB1E5" d="M15.5,28H9.8c0-4,1.5-7.9,4.2-10.9l4.2,3.8C16.5,22.9,15.5,25.3,15.5,28z" xmlns="http://www.w3.org/2000/svg"></path><path fill="#bdc5cb" d="M42.5,27.7h-5.7c0-2.5-0.9-5-2.5-6.9l4.3-3.8C41.1,20,42.5,23.8,42.5,27.7z" xmlns="http://www.w3.org/2000/svg"></path><path fill="#bdc5cb" d="M27.1,23.6c-2.4,0-4.2,1.9-4.2,4.2h8.6C31.4,25.5,29.5,23.6,27.1,23.6z" xmlns="http://www.w3.org/2000/svg"></path><path fill="#ADADAD" d="M21.7,31.9L21.7,31.9l-1.1,0.6l-0.2-0.7l1.4-0.7h0.7v6.4h-0.8L21.7,31.9L21.7,31.9z" xmlns="http://www.w3.org/2000/svg"></path><path fill="#ADADAD" d="M29.1,34.1c0,2.2-0.8,3.3-2.2,3.3c-1.2,0-2.1-1.1-2.1-3.3c0-2.1,0.9-3.3,2.2-3.3                                         C28.3,31,29.1,32.2,29.1,34.1z M25.6,34.3c0,1.6,0.5,2.6,1.3,2.6c0.9,0,1.3-1.1,1.3-2.7c0-1.6-0.4-2.6-1.3-2.6                                         C26.2,31.6,25.6,32.5,25.6,34.3z" xmlns="http://www.w3.org/2000/svg"></path><path fill="#ADADAD" d="M34.1,34.1c0,2.2-0.8,3.3-2.2,3.3c-1.2,0-2.1-1.1-2.1-3.3c0-2.1,0.9-3.3,2.2-3.3                                         C33.3,31,34.1,32.2,34.1,34.1z M30.7,34.3c0,1.6,0.5,2.6,1.3,2.6c0.9,0,1.3-1.1,1.3-2.7c0-1.6-0.4-2.6-1.3-2.6                                         C31.2,31.6,30.7,32.5,30.7,34.3z" xmlns="http://www.w3.org/2000/svg"></path><polygon fill="#90DA25" points="20.4,12.2 33.5,12.2 26.9,17.9    " xmlns="http://www.w3.org/2000/svg"></polygon><rect x="26.1" y="18.7" fill="#90DA25" width="1.6" height="1.6" xmlns="http://www.w3.org/2000/svg"></rect><rect x="26.1" y="21.2" fill="#90DA25" width="1.6" height="1.6" xmlns="http://www.w3.org/2000/svg"></rect></svg>
-                </a>
-                <div data-link="Gauge_Goal" class="kpi-view-desc" style="display: none; top: 70px; left: 1214px; opacity: 0.0070292;">
-                    <h2>Gauge with a Goal</h2>
-                    <p>Setup independent goals over any date period for your KPI and track progress to date.</p>
-                </div>
-                <a href="#" data-link="Gauge_RAG" class="kpi-view">
-                    <svg viewBox="0 0 50 50" class="chart-image"><path fill="#90DA25" d="M14.7,27.7H9c0-4,1.5-7.9,4.2-10.9l4.2,3.8C15.7,22.6,14.7,25,14.7,27.7z" xmlns="http://www.w3.org/2000/svg"></path><path fill="#FFBE00" d="M19.7,18.7l-3.3-4.7c2.8-2,6-3,9.5-3c3.3,0,6.6,1.1,9.4,2.9L32,18.7c-1.8-1.2-3.9-1.9-6.1-1.9                                         C23.6,16.8,21.5,17.4,19.7,18.7z" xmlns="http://www.w3.org/2000/svg"></path><path fill="#FF271F" d="M41.8,27.4H36c0-2.5-0.9-5-2.5-6.9l4.3-3.8C40.4,19.7,41.8,23.5,41.8,27.4z" xmlns="http://www.w3.org/2000/svg"></path><path fill="#bdc5cb" d="M26.3,23.3c-2.4,0-4.2,1.9-4.2,4.2h8.6C30.7,25.2,28.7,23.3,26.3,23.3z" xmlns="http://www.w3.org/2000/svg"></path><path fill="#ADADAD" d="M20.9,31.5L20.9,31.5l-1.1,0.6l-0.2-0.7l1.4-0.7h0.7v6.4h-0.8L20.9,31.5L20.9,31.5z" xmlns="http://www.w3.org/2000/svg"></path><path fill="#ADADAD" d="M28.3,33.8c0,2.1-0.8,3.3-2.2,3.3c-1.2,0-2.1-1.1-2.1-3.3s0.9-3.3,2.2-3.3C27.6,30.6,28.3,31.9,28.3,33.8z                                         M24.9,34c0,1.6,0.5,2.6,1.3,2.6c0.9,0,1.3-1.1,1.3-2.7c0-1.6-0.4-2.6-1.3-2.6C25.4,31.3,24.9,32.2,24.9,34z" xmlns="http://www.w3.org/2000/svg"></path><path fill="#ADADAD" d="M33.3,33.8c0,2.1-0.8,3.3-2.2,3.3c-1.2,0-2.1-1.1-2.1-3.3s0.9-3.3,2.2-3.3C32.5,30.6,33.3,31.9,33.3,33.8z                                         M29.9,34c0,1.6,0.5,2.6,1.3,2.6c0.9,0,1.3-1.1,1.3-2.7c0-1.6-0.4-2.6-1.3-2.6C30.4,31.3,29.9,32.2,29.9,34z" xmlns="http://www.w3.org/2000/svg"></path></svg>
-                </a>
-                <div data-link="Gauge_RAG" class="kpi-view-desc" style="display: none; top: 240px; left: 1294px; opacity: 0.00167119;">
-                    <h2>RAG Gauge</h2>
-                    <p>Use Red, Amber and Green color indicators to alert on different values of your KPI.</p>
-                </div>
-                
-            <a id="aChartReports" href="#" class="kpi-view" style="width: 95px;">
-                <svg viewBox="0 0 50 50" class="chart-image"><path fill="#bdc5cb" d="M26.7,16.2h-1.8L10.8,8.8V31l14.1,7.4h1.8L40.8,31V8.8L26.7,16.2z M24.9,35.6l-12.6-6.7V12.4l12.6,6.2V35.6z                                 M39,28.9l-12.3,6.7v-17L39,12.4V28.9z" xmlns="http://www.w3.org/2000/svg"></path><polygon fill="#5AB1E5" points="16.8,20.2 13.3,18.2 13.3,14.7 16.8,16.7       " xmlns="http://www.w3.org/2000/svg"></polygon><polygon fill="#90DA25" points="16.8,25.2 13.3,23.2 13.3,19.7 16.8,21.7       " xmlns="http://www.w3.org/2000/svg"></polygon><polygon fill="#bdc5cb" points="16.8,29.9 13.3,27.9 13.3,24.4 16.8,26.4       " xmlns="http://www.w3.org/2000/svg"></polygon><polygon fill="#bdc5cb" points="23.8,23.1 17.8,19.9 17.8,18.4 23.8,21.6       " xmlns="http://www.w3.org/2000/svg"></polygon><polygon fill="#bdc5cb" points="23.8,27.9 17.8,24.6 17.8,23.1 23.8,26.4       " xmlns="http://www.w3.org/2000/svg"></polygon><polygon fill="#bdc5cb" points="23.8,32.6 17.8,29.4 17.8,27.9 23.8,31.1       " xmlns="http://www.w3.org/2000/svg"></polygon><polygon fill="#bdc5cb" points="28.3,22.8 37.2,18.4 37.2,16.9 28.3,21.3       " xmlns="http://www.w3.org/2000/svg"></polygon><polygon fill="#bdc5cb" points="28.3,27.5 37.2,23.2 37.2,21.7 28.3,26          " xmlns="http://www.w3.org/2000/svg"></polygon><polygon fill="#bdc5cb" points="28.3,32.3 37.2,27.9 37.2,26.4 28.3,30.8       " xmlns="http://www.w3.org/2000/svg"></polygon></svg>
-                <svg viewBox="-2 -10 24 24" class="init"><path d="M1.8,0c0.2,0,0.4,0.1,0.6,0.2L7.2,5l4.7-4.7c0.3-0.3,0.9-0.3,1.2,0c0.2,0.2,0.2,0.4,0.2,0.6s-0.1,0.4-0.2,0.6L7.8,6.8       c-0.3,0.3-0.9,0.3-1.2,0L1.2,1.5c-0.3-0.3-0.3-0.9,0-1.2C1.4,0.1,1.6,0,1.8,0z" xmlns="http://www.w3.org/2000/svg"></path></svg>
-            </a>
-
-            <div id="dvChartReportsList" class="kpi-view-list" style="display: none; top: 240px; left: 1255.27px; opacity: 1;">
-                 
-                <a href="#" data-link="Top_Performing_KPIs">
-                        <svg viewBox="0 0 50 50" class="chart-image"><rect x="13.4" y="11.9" fill="#5AB1E5" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="13.5" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="13.4" y="19.3" fill="#90DA25" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="20.9" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="13.4" y="26.6" fill="#5AB1E5" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="28.2" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="13.4" y="33.1" fill="#5AB1E5" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="34.8" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect></svg>
-                        <span>Top Performing KPIs</span>
-                    </a>
-                    <a href="#" data-link="Worst_Performing_KPIs">
-                        <svg viewBox="0 0 50 50" class="chart-image"><rect x="13.4" y="11.9" fill="#5AB1E5" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="13.5" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="13.4" y="19.3" fill="#90DA25" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="20.9" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="13.4" y="26.6" fill="#5AB1E5" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="28.2" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="13.4" y="33.1" fill="#5AB1E5" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="34.8" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect></svg>
-                        <span>Worst Performing KPIs</span>
-                    </a>
-                    <a href="#" data-link="KPI_List">
-                        <svg viewBox="0 0 50 50" class="chart-image"><rect x="13.4" y="11.9" fill="#5AB1E5" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="13.5" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="13.4" y="19.3" fill="#90DA25" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="20.9" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="13.4" y="26.6" fill="#5AB1E5" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="28.2" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="13.4" y="33.1" fill="#5AB1E5" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="34.8" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect></svg>
-                        <span>Multiple KPIs</span>
-                    </a>
-                    <a href="#" data-link="Multiple_KPIs_Breakdown">
-                        <svg viewBox="0 0 50 50" class="chart-image"><rect x="13.4" y="11.9" fill="#5AB1E5" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="13.5" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="13.4" y="19.3" fill="#90DA25" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="20.9" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="13.4" y="26.6" fill="#5AB1E5" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="28.2" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="13.4" y="33.1" fill="#5AB1E5" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="34.8" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect></svg>
-                        <span>Multiple KPIs Breakdown</span>
-                    </a>
-                    <a href="#" data-link="Multiple_KPIs_Pivot">
-                        <svg viewBox="0 0 50 50" class="chart-image"><rect x="13.4" y="11.9" fill="#5AB1E5" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="13.5" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="13.4" y="19.3" fill="#90DA25" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="20.9" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="13.4" y="26.6" fill="#5AB1E5" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="28.2" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="13.4" y="33.1" fill="#5AB1E5" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="34.8" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect></svg>
-                        <span>Multiple KPIs Pivot</span>
-                    </a>
-                    <a href="#" data-link="KPI_Performance">
-                        <svg viewBox="0 0 50 50" class="chart-image"><rect x="13.4" y="11.9" fill="#5AB1E5" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="13.5" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="13.4" y="19.3" fill="#90DA25" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="20.9" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="13.4" y="26.6" fill="#5AB1E5" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="28.2" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="13.4" y="33.1" fill="#5AB1E5" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="34.8" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect></svg>
-                        <span>KPI Performance</span>
-                    </a>
-                    <a href="#" data-link="User_KPIs">
-                        <svg viewBox="0 0 50 50" class="chart-image"><rect x="13.4" y="11.9" fill="#5AB1E5" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="13.5" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="13.4" y="19.3" fill="#90DA25" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="20.9" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="13.4" y="26.6" fill="#5AB1E5" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="28.2" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="13.4" y="33.1" fill="#5AB1E5" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="34.8" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect></svg>
-                        <span>User KPIs</span>
-                    </a>
-                    <a href="#" data-link="Data_Entries_By_KPI">
-                        <svg viewBox="0 0 50 50" class="chart-image"><rect x="13.4" y="11.9" fill="#5AB1E5" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="13.5" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="13.4" y="19.3" fill="#90DA25" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="20.9" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="13.4" y="26.6" fill="#5AB1E5" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="28.2" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="13.4" y="33.1" fill="#5AB1E5" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="34.8" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect></svg>
-                        <span>Data Entries By KPI</span>
-                    </a>
-                    <a href="#" data-link="Data_Entries_By_User">
-                        <svg viewBox="0 0 50 50" class="chart-image"><rect x="13.4" y="11.9" fill="#5AB1E5" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="13.5" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="13.4" y="19.3" fill="#90DA25" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="20.9" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="13.4" y="26.6" fill="#5AB1E5" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="28.2" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="13.4" y="33.1" fill="#5AB1E5" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="34.8" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect></svg>
-                        <span>Data Entries By User</span>
-                    </a>
-                    <a href="#" data-link="All_Data_Entries">
-                        <svg viewBox="0 0 50 50" class="chart-image"><rect x="13.4" y="11.9" fill="#5AB1E5" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="13.5" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="13.4" y="19.3" fill="#90DA25" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="20.9" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="13.4" y="26.6" fill="#5AB1E5" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="28.2" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect><rect x="13.4" y="33.1" fill="#5AB1E5" width="4.1" height="4.1" xmlns="http://www.w3.org/2000/svg"></rect><rect x="19.9" y="34.8" fill="#bdc5cb" width="19.6" height="0.8" xmlns="http://www.w3.org/2000/svg"></rect></svg>
-                        <span>All Data Entries</span>
-                    </a>
-            </div>
-        </div>
-        
-    </div>                                                        </div>
-                                                    </div>
-                                                </div>
-                                                
-                                            </div>
+               
                 @if (Model.UserDashboard.Pages.Count > 1)
                 {
                     <div class="kt-portlet kt-portlet--tabs">
@@ -357,8 +378,35 @@
                                                         <i class="fa fa-times"></i>
                                                     </button>
                                                 </div>
-                                                @await Html.PartialAsync(widgetViewDefinition.ViewFile)
-                                           </div>
+                                                @if(widgetDefinition.Id==GRCDashboardCustomizationConsts.Widgets.KPI.ColumnStats)
+                                                {
+                                                    <div id="panel-15" class="panel">
+                                    <div class="panel-hdr text-primary">
+                                        <h2 contenteditable="true">
+                                       
+                                            Column chart 
+                                        </h2>
+                                       <div class="panel-toolbar">
+                                            <button class="btn btn-icon btn-sm btn-success mr-1 shadow-0 waves-effect waves-themed">
+                                                <i class="fas fa-save"></i>
+                                            </button>
+                                            <button data-toggle="collapse" href="#multiCollapseExample1" role="button" aria-expanded="false" aria-controls="multiCollapseExample1" class="btn btn-icon btn-sm btn-primary shadow-0  waves-effect waves-themed">
+                                                <i class="fas fa-filter"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="panel-container collapse show" style="">
+                                        <div class="panel-content">
+                            @await Component.InvokeAsync(typeof(KPIDashboardFilterViewComponent), new { FilterType = 1  })
+                                                                <div id="chart">
+                                                                </div>
+
+
+                                        </div>
+                                    </div>
+                                </div>
+                                                }
+                                            </div>
                                         </div>
                                     }
                                 }
@@ -374,579 +422,6 @@
     </div>
 </div>
 
-@if (allModelWidgetFilterOutputs.Any())
-{
-    <div class="modal fade" id="filterModal" tabindex="-1" role="dialog" aria-hidden="true">
-        <div class="modal-dialog modal-md" role="document">
-            <div class="modal-content">
-                @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("DashboardFilters")))
-                <div class="modal-body">
-                    @for (int i = 0; i < allModelWidgetFilterOutputs.Count; i++)
-                    {
-                        <div class="row">
-                            @{
-                                var widgetFilterOutput = allModelWidgetFilterOutputs[i];
-
-                                var filterViewDefinition = DashboardViewConfiguration.WidgetFilterViewDefinitions[widgetFilterOutput.Id];
-
-                                <h6 style="margin-left: 10px;">@L(widgetFilterOutput.Name)</h6>
-
-                                <div class="col-md-12">
-                                    @await Html.PartialAsync(filterViewDefinition.ViewFile)
+                                    </div>
                                 </div>
-                            }
-                        </div>
 
-                        @if (i != allModelWidgetFilterOutputs.Count - 1)
-                        {
-                            <hr />
-                        }
-                    }
-                </div>
-                @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
-            </div>
-        </div>
-    </div>
-}
-
-@*<script>
-    $(".js-status-update a").click(function () {
-        var selText = $(this).text();
-        var $this = $(this);
-        $this.parents('.btn-group').find('.dropdown-toggle').html(selText + ' <span class="caret"></span>');
-        $this.parents('.dropdown-menu').find('li').removeClass('active');
-        $this.parent().addClass('active');
-    });
-
-    /*
-    * TODO: add a way to add more todo's to list
-    */
-
-    // initialize sortable
-    $(function () {
-        $("#sortable1, #sortable2").sortable({
-            handle: '.handle',
-            connectWith: ".todo",
-            update: countTasks
-        }).disableSelection();
-    });
-
-    // check and uncheck
-    $('.todo .checkbox > input[type="checkbox"]').click(function () {
-        var $this = $(this).parent().parent().parent();
-
-        if ($(this).prop('checked')) {
-            $this.addClass("complete");
-
-            // remove this if you want to undo a check list once checked
-            //$(this).attr("disabled", true);
-            $(this).parent().hide();
-
-            // once clicked - add class, copy to memory then remove and add to sortable3
-            $this.slideUp(500, function () {
-                $this.clone().prependTo("#sortable3").effect("highlight", {}, 800);
-                $this.remove();
-                countTasks();
-            });
-        } else {
-            // insert undo code here...
-        }
-
-    })
-    // count tasks
-    function countTasks() {
-
-        $('.todo-group-title').each(function () {
-            var $this = $(this);
-            $this.find(".num-of-tasks").text($this.next().find("li").size());
-        });
-
-    }
-
-    /*
-    * RUN PAGE GRAPHS
-    */
-
-    /* TAB 1: UPDATING CHART */
-    // For the demo we use generated data, but normally it would be coming from the server
-
-    var data = [], totalPoints = 200, $UpdatingChartColors = $("#updating-chart").css('color');
-
-    function getRandomData() {
-        if (data.length > 0)
-            data = data.slice(1);
-
-        // do a random walk
-        while (data.length < totalPoints) {
-            var prev = data.length > 0 ? data[data.length - 1] : 50;
-            var y = prev + Math.random() * 10 - 5;
-            if (y < 0)
-                y = 0;
-            if (y > 100)
-                y = 100;
-            data.push(y);
-        }
-
-        // zip the generated y values with the x values
-        var res = [];
-        for (var i = 0; i < data.length; ++i)
-            res.push([i, data[i]])
-        return res;
-    }
-
-    // setup control widget
-    var updateInterval = 1500;
-    $("#updating-chart").val(updateInterval).change(function () {
-
-        var v = $(this).val();
-        if (v && !isNaN(+v)) {
-            updateInterval = +v;
-            $(this).val("" + updateInterval);
-        }
-
-    });
-
-    // setup plot
-    var options = {
-        yaxis: {
-            min: 0,
-            max: 100
-        },
-        xaxis: {
-            min: 0,
-            max: 100
-        },
-        colors: [$UpdatingChartColors],
-        series: {
-            lines: {
-                lineWidth: 1,
-                fill: true,
-                fillColor: {
-                    colors: [{
-                        opacity: 0.4
-                    }, {
-                        opacity: 0
-                    }]
-                },
-                steps: false
-
-            }
-        }
-    };
-
-    var plot = $.plot($("#updating-chart"), [getRandomData()], options);
-
-    /* live switch */
-    $('input[type="checkbox"]#start_interval').click(function () {
-        if ($(this).prop('checked')) {
-            $on = true;
-            updateInterval = 1500;
-            update();
-        } else {
-            clearInterval(updateInterval);
-            $on = false;
-        }
-    });
-
-    function update() {
-        if ($on == true) {
-            plot.setData([getRandomData()]);
-            plot.draw();
-            setTimeout(update, updateInterval);
-
-        } else {
-            clearInterval(updateInterval)
-        }
-
-    }
-
-    var $on = false;
-
-    /*end updating chart*/
-
-    /* TAB 2: Social Network  */
-
-    $(function () {
-        // jQuery Flot Chart
-        var twitter = [[1, 27], [2, 34], [3, 51], [4, 48], [5, 55], [6, 65], [7, 61], [8, 70], [9, 65], [10, 75], [11, 57], [12, 59], [13, 62]], facebook = [[1, 25], [2, 31], [3, 45], [4, 37], [5, 38], [6, 40], [7, 47], [8, 55], [9, 43], [10, 50], [11, 47], [12, 39], [13, 47]], data = [{
-            label: "Twitter",
-            data: twitter,
-            lines: {
-                show: true,
-                lineWidth: 1,
-                fill: true,
-                fillColor: {
-                    colors: [{
-                        opacity: 0.1
-                    }, {
-                        opacity: 0.13
-                    }]
-                }
-            },
-            points: {
-                show: true
-            }
-        }, {
-            label: "Facebook",
-            data: facebook,
-            lines: {
-                show: true,
-                lineWidth: 1,
-                fill: true,
-                fillColor: {
-                    colors: [{
-                        opacity: 0.1
-                    }, {
-                        opacity: 0.13
-                    }]
-                }
-            },
-            points: {
-                show: true
-            }
-        }];
-
-        var options = {
-            grid: {
-                hoverable: true
-            },
-            colors: ["#568A89", "#3276B1"],
-            tooltip: true,
-            tooltipOpts: {
-                //content : "Value <b>$x</b> Value <span>$y</span>",
-                defaultTheme: false
-            },
-            xaxis: {
-                ticks: [[1, "JAN"], [2, "FEB"], [3, "MAR"], [4, "APR"], [5, "MAY"], [6, "JUN"], [7, "JUL"], [8, "AUG"], [9, "SEP"], [10, "OCT"], [11, "NOV"], [12, "DEC"], [13, "JAN+1"]]
-            },
-            yaxes: {
-
-            }
-        };
-
-        var plot3 = $.plot($("#statsChart"), data, options);
-    });
-
-    // END TAB 2
-
-    // TAB THREE GRAPH //
-    /* TAB 3: Revenew  */
-
-    $(function () {
-
-        var trgt = [[1354586000000, 153], [1364587000000, 658], [1374588000000, 198], [1384589000000, 663], [1394590000000, 801], [1404591000000, 1080], [1414592000000, 353], [1424593000000, 749], [1434594000000, 523], [1444595000000, 258], [1454596000000, 688], [1464597000000, 364]], prft = [[1354586000000, 53], [1364587000000, 65], [1374588000000, 98], [1384589000000, 83], [1394590000000, 980], [1404591000000, 808], [1414592000000, 720], [1424593000000, 674], [1434594000000, 23], [1444595000000, 79], [1454596000000, 88], [1464597000000, 36]], sgnups = [[1354586000000, 647], [1364587000000, 435], [1374588000000, 784], [1384589000000, 346], [1394590000000, 487], [1404591000000, 463], [1414592000000, 479], [1424593000000, 236], [1434594000000, 843], [1444595000000, 657], [1454596000000, 241], [1464597000000, 341]], toggles = $("#rev-toggles"), target = $("#flotcontainer");
-
-        var data = [{
-            label: "Target Profit",
-            data: trgt,
-            bars: {
-                show: true,
-                align: "center",
-                barWidth: 30 * 30 * 60 * 1000 * 80
-            }
-        }, {
-            label: "Actual Profit",
-            data: prft,
-            color: '#3276B1',
-            lines: {
-                show: true,
-                lineWidth: 3
-            },
-            points: {
-                show: true
-            }
-        }, {
-            label: "Actual Signups",
-            data: sgnups,
-            color: '#71843F',
-            lines: {
-                show: true,
-                lineWidth: 1
-            },
-            points: {
-                show: true
-            }
-        }]
-
-        var options = {
-            grid: {
-                hoverable: true
-            },
-            tooltip: true,
-            tooltipOpts: {
-                //content: '%x - %y',
-                //dateFormat: '%b %y',
-                defaultTheme: false
-            },
-            xaxis: {
-                mode: "time"
-            },
-            yaxes: {
-                tickFormatter: function (val, axis) {
-                    return "$" + val;
-                },
-                max: 1200
-            }
-
-        };
-
-        plot2 = null;
-
-        function plotNow() {
-            var d = [];
-            toggles.find(':checkbox').each(function () {
-                if ($(this).is(':checked')) {
-                    d.push(data[$(this).attr("name").substr(4, 1)]);
-                }
-            });
-            if (d.length > 0) {
-                if (plot2) {
-                    plot2.setData(d);
-                    plot2.draw();
-                } else {
-                    plot2 = $.plot(target, d, options);
-                }
-            }
-
-        };
-
-        toggles.find(':checkbox').on('change', function () {
-            plotNow();
-        });
-        plotNow()
-
-    });
-
-    /*
-     * VECTOR MAP
-     */
-
-    data_array = {
-        "US": 4977,
-        "AU": 4873,
-        "IN": 3671,
-        "BR": 2476,
-        "TR": 1476,
-        "CN": 146,
-        "CA": 134,
-        "BD": 100
-    };
-
-    $('#vector-map').vectorMap({
-        map: 'world_mill_en',
-        backgroundColor: '#fff',
-        regionStyle: {
-            initial: {
-                fill: '#c4c4c4'
-            },
-            hover: {
-                "fill-opacity": 1
-            }
-        },
-        series: {
-            regions: [{
-                values: data_array,
-                scale: ['#85a8b6', '#4d7686'],
-                normalizeFunction: 'polynomial'
-            }]
-        },
-        onRegionLabelShow: function (e, el, code) {
-            if (typeof data_array[code] == 'undefined') {
-                e.preventDefault();
-            } else {
-                var countrylbl = data_array[code];
-                el.html(el.html() + ': ' + countrylbl + ' visits');
-            }
-        }
-    });
-
-    /*
-     * FULL CALENDAR JS
-     */
-
-    if ($("#calendar").length) {
-        var date = new Date();
-        var d = date.getDate();
-        var m = date.getMonth();
-        var y = date.getFullYear();
-
-        var calendar = $('#calendar').fullCalendar({
-
-            editable: true,
-            draggable: true,
-            selectable: false,
-            selectHelper: true,
-            unselectAuto: false,
-            disableResizing: false,
-            height: "auto",
-
-            header: {
-                left: 'title', //,today
-                center: 'prev, next, today',
-                right: 'month, agendaWeek, agenDay' //month, agendaDay,
-            },
-
-            select: function (start, end, allDay) {
-                var title = prompt('Event Title:');
-                if (title) {
-                    calendar.fullCalendar('renderEvent', {
-                        title: title,
-                        start: start,
-                        end: end,
-                        allDay: allDay
-                    }, true // make the event "stick"
-                    );
-                }
-                calendar.fullCalendar('unselect');
-            },
-
-            events: [{
-                title: 'All Day Event',
-                start: new Date(y, m, 1),
-                description: 'long description',
-                className: ["event", "bg-color-greenLight"],
-                icon: 'fa-check'
-            }, {
-                title: 'Long Event',
-                start: new Date(y, m, d - 5),
-                end: new Date(y, m, d - 2),
-                className: ["event", "bg-color-red"],
-                icon: 'fa-lock'
-            }, {
-                id: 999,
-                title: 'Repeating Event',
-                start: new Date(y, m, d - 3, 16, 0),
-                allDay: false,
-                className: ["event", "bg-color-blue"],
-                icon: 'fa-clock-o'
-            }, {
-                id: 999,
-                title: 'Repeating Event',
-                start: new Date(y, m, d + 4, 16, 0),
-                allDay: false,
-                className: ["event", "bg-color-blue"],
-                icon: 'fa-clock-o'
-            }, {
-                title: 'Meeting',
-                start: new Date(y, m, d, 10, 30),
-                allDay: false,
-                className: ["event", "bg-color-darken"]
-            }, {
-                title: 'Lunch',
-                start: new Date(y, m, d, 12, 0),
-                end: new Date(y, m, d, 14, 0),
-                allDay: false,
-                className: ["event", "bg-color-darken"]
-            }, {
-                title: 'Birthday Party',
-                start: new Date(y, m, d + 1, 19, 0),
-                end: new Date(y, m, d + 1, 22, 30),
-                allDay: false,
-                className: ["event", "bg-color-darken"]
-            }, {
-                title: 'Smartadmin Open Day',
-                start: new Date(y, m, 28),
-                end: new Date(y, m, 29),
-                className: ["event", "bg-color-darken"]
-            }],
-
-
-            eventRender: function (event, element, icon) {
-                if (!event.description == "") {
-                    element.find('.fc-title').append("<br/><span class='ultra-light'>" + event.description + "</span>");
-                }
-                if (!event.icon == "") {
-                    element.find('.fc-title').append("<i class='air air-top-right fa " + event.icon + " '></i>");
-                }
-            }
-        });
-
-    };
-
-    /* hide default buttons */
-    $('.fc-toolbar .fc-right, .fc-toolbar .fc-center').hide();
-
-    // calendar prev
-    $('#calendar-buttons #btn-prev').click(function () {
-        $('.fc-prev-button').click();
-        return false;
-    });
-
-    // calendar next
-    $('#calendar-buttons #btn-next').click(function () {
-        $('.fc-next-button').click();
-        return false;
-    });
-
-    // calendar today
-    $('#calendar-buttons #btn-today').click(function () {
-        $('.fc-button-today').click();
-        return false;
-    });
-
-    // calendar month
-    $('#mt').click(function () {
-        $('#calendar').fullCalendar('changeView', 'month');
-    });
-
-    // calendar agenda week
-    $('#ag').click(function () {
-        $('#calendar').fullCalendar('changeView', 'agendaWeek');
-    });
-
-    // calendar agenda day
-    $('#td').click(function () {
-        $('#calendar').fullCalendar('changeView', 'agendaDay');
-    });
-
-    /*
-     * CHAT
-     */
-
-    $.filter_input = $('#filter-chat-list');
-    $.chat_users_container = $('#chat-container > .chat-list-body')
-    $.chat_users = $('#chat-users')
-    $.chat_list_btn = $('#chat-container > .chat-list-open-close');
-    $.chat_body = $('#chat-body');
-
-    /*
-    * LIST FILTER (CHAT)
-    */
-
-    // custom css expression for a case-insensitive contains()
-    jQuery.expr[':'].Contains = function (a, i, m) {
-        return (a.textContent || a.innerText || "").toUpperCase().indexOf(m[3].toUpperCase()) >= 0;
-    };
-
-    function listFilter(list) {// header is any element, list is an unordered list
-        // create and add the filter form to the header
-
-        $.filter_input.change(function () {
-            var filter = $(this).val();
-            if (filter) {
-                // this finds all links in a list that contain the input,
-                // and hide the ones not containing the input while showing the ones that do
-                $.chat_users.find("a:not(:Contains(" + filter + "))").parent().slideUp();
-                $.chat_users.find("a:Contains(" + filter + ")").parent().slideDown();
-            } else {
-                $.chat_users.find("li").slideDown();
-            }
-            return false;
-        }).keyup(function () {
-            // fire the above change event after every letter
-            $(this).change();
-
-        });
-
-    }
-
-    // on dom ready
-    listFilter($.chat_users);
-
-    // open chat list
-    $.chat_list_btn.click(function () {
-        $(this).parent('#chat-container').toggleClass('open');
-    })
-
-    $.chat_body.animate
-</script>*@

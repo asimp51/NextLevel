@@ -1,5 +1,6 @@
 ﻿using GRC.DashboardCustomization;
 using GRC.DashboardCustomization.Dto;
+using System.Collections.Generic;
 
 namespace GRC.Web.Areas.App.Models.CustomizableDashboard
 {
@@ -9,12 +10,16 @@ namespace GRC.Web.Areas.App.Models.CustomizableDashboard
 
         public Dashboard UserDashboard { get; }
 
+        public List<WidgetOutput> Widgets { get; set; }
+
+
         public CustomizableDashboardViewModel(
             DashboardOutput dashboardOutput,
-            Dashboard userDashboard)
+            Dashboard userDashboard, List<WidgetOutput> widgets)
         {
             DashboardOutput = dashboardOutput;
             UserDashboard = userDashboard;
+            Widgets = widgets;
         }
     }
 }

@@ -77,7 +77,7 @@ namespace GRC.Web.Areas.App.Controllers
             return View("~/Areas/App/Views/Shared/Components/CustomizableDashboard/Index.cshtml",
                 new CustomizableDashboardViewModel(
                     dashboardDefinition,
-                    userDashboard)
+                    userDashboard, null)
                 );
         }
 
@@ -107,11 +107,12 @@ namespace GRC.Web.Areas.App.Controllers
             }
 
             dashboardDefinition.Widgets = dashboardDefinition.Widgets.Where(dw => userDashboard.Pages.Any(p => p.Widgets.Select(w => w.WidgetId).Contains(dw.Id))).ToList();
+            var filteredWidgetsByPermission = DashboardCustomizationAppService.GetAllWidgetDefinitions(new GetDashboardInput() { DashboardName = dashboardName }).ToList();
 
             return PartialView("_GetDashboard",
                 new CustomizableDashboardViewModel(
                     dashboardDefinition,
-                    userDashboard)
+                    userDashboard, filteredWidgetsByPermission)
                 );
         }
 
