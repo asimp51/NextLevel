@@ -110,7 +110,7 @@ namespace GRC.DashboardCustomization
 
             var widget = new Widget
             {
-                Id= Guid.NewGuid(),
+                Guid = Guid.NewGuid().ToString().Replace("-", ""),
                 WidgetId = input.WidgetId,
                 Height = input.Height,
                 Width = input.Width,
@@ -139,6 +139,7 @@ namespace GRC.DashboardCustomization
                 dashboardDefinition.Name,
                 usedWidgetDefinitions
                     .Select(widget => new WidgetOutput(
+                    widget.Guid,                   
                     widget.Id,
                     widget.Name,
                     widget.Description,
@@ -156,7 +157,7 @@ namespace GRC.DashboardCustomization
             }
 
             return GetFilteredWidgets(dashboardDefinition)
-                .Select(widget => new WidgetOutput(widget.Id, widget.Name, widget.Description)).ToList();
+                .Select(widget => new WidgetOutput(widget.Guid,widget.Id, widget.Name, widget.Description)).ToList();
         }
 
         public string GetSettingName(string application)

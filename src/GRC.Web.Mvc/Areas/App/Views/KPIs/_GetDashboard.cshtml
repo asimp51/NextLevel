@@ -271,157 +271,216 @@
         
     </div>                                                        </div>
                                                     </div>
+
+            <div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
+                <div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="div-dashboard-customization d-none">
+                                @*<div class="vr">
+                                <button type="button" id="AddWidgetButton" class="btn btn-sm btn-warning btn-elevate-hover btn-pill"><i class="fa fa-plus"></i>@L("AddWidget")</button>
+                                &nbsp;
+                                </div>*@
+                                <div class="vr">
+                                    <div class="btn-group">
+                                        <button class="btn btn-sm btn-primary dropdown-toggle btn-elevate-hover btn-pill" type="button" id="AddPageButtonDropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                            <i class="fa fa-plus"></i>@L("AddPage")
+                                        </button>
+                                        <div class="dropdown-menu dropdown-menu-right" aria-labelledby="AddPageDropdownMenuButton" style="width: 220px;">
+                                            <div class="px-4 py-3">
+                                                <div class="form-group">
+                                                    <label for="PageNameInput">@L("NewPageName")</label>
+                                                    <input type="text" class="form-control" id="PageNameInput">
+                                                </div>
+                                                <button id="AddPageSaveButton" class="btn btn-block btn-sm btn-primary">@L("Save")</button>
                                             </div>
-
-
-<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
-    <div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">
-        <div class="row">
-            <div class="col-md-12">
-                <div class="div-dashboard-customization d-none">
-                    @*<div class="vr">
-                        <button type="button" id="AddWidgetButton" class="btn btn-sm btn-warning btn-elevate-hover btn-pill"><i class="fa fa-plus"></i>@L("AddWidget")</button>
-                        &nbsp;
-                    </div>*@
-                    <div class="vr">
-                        <div class="btn-group">
-                            <button class="btn btn-sm btn-primary dropdown-toggle btn-elevate-hover btn-pill" type="button" id="AddPageButtonDropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                <i class="fa fa-plus"></i>@L("AddPage")
-                            </button>
-                            <div class="dropdown-menu dropdown-menu-right" aria-labelledby="AddPageDropdownMenuButton" style="width: 220px;">
-                                <div class="px-4 py-3">
-                                    <div class="form-group">
-                                        <label for="PageNameInput">@L("NewPageName")</label>
-                                        <input type="text" class="form-control" id="PageNameInput">
+                                        </div>
                                     </div>
-                                    <button id="AddPageSaveButton" class="btn btn-block btn-sm btn-primary">@L("Save")</button>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="btn-group">
-                            <button class="btn btn-sm btn-secondary dropdown-toggle btn-elevate-hover btn-pill" type="button" id="RenamePageDropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                <i class="fa fa-edit"></i>@L("RenamePage")
-                            </button>
+                                    <div class="btn-group">
+                                        <button class="btn btn-sm btn-secondary dropdown-toggle btn-elevate-hover btn-pill" type="button" id="RenamePageDropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                            <i class="fa fa-edit"></i>@L("RenamePage")
+                                        </button>
 
-                            <div class="dropdown-menu dropdown-menu-right" aria-labelledby="RenamePageDropdownMenuButton" style="width: 220px;">
-                                <div class="px-4 py-3">
-                                    <div class="form-group">
-                                        <label for="PageNameInput">@L("PageNewName")</label>
-                                        <input type="text" class="form-control" id="RenamePageNameInput" placeholder="">
+                                        <div class="dropdown-menu dropdown-menu-right" aria-labelledby="RenamePageDropdownMenuButton" style="width: 220px;">
+                                            <div class="px-4 py-3">
+                                                <div class="form-group">
+                                                    <label for="PageNameInput">@L("PageNewName")</label>
+                                                    <input type="text" class="form-control" id="RenamePageNameInput" placeholder="">
+                                                </div>
+                                                <button id="RenamePageSaveButton" class="btn btn-sm btn-block btn-default">@L("Save")</button>
+                                            </div>
+                                        </div>
                                     </div>
-                                    <button id="RenamePageSaveButton" class="btn btn-sm btn-block btn-default">@L("Save")</button>
+                                    <input type="hidden" id="dashboardPageCount" value="@Model.UserDashboard.Pages.Count" />
+                                    <button id="DeletePageButton" class="btn btn-sm btn-danger btn-elevate-hover btn-pill">
+                                        <i class="fa fa-trash"></i>
+                                        @if (Model.UserDashboard.Pages.Count > 1)
+                                        {
+                                            <span>@L("DeletePage")</span>
+                                        }
+                                        else
+                                        {
+                                            <span>@L("BackToDefaultPage")</span>
+                                        }
+                                    </button>
+                                    &nbsp;
                                 </div>
+
+                                <button type="button" class="btn btn-sm btn-success btn-elevate-hover btn-pill ml-1" id="savePageButton">
+                                    <i class="fas fa-save pr-1"></i>@L("Save")
+                                </button>
                             </div>
-                        </div>
-                        <input type="hidden" id="dashboardPageCount" value="@Model.UserDashboard.Pages.Count" />
-                        <button id="DeletePageButton" class="btn btn-sm btn-danger btn-elevate-hover btn-pill">
-                            <i class="fa fa-trash"></i>
+
                             @if (Model.UserDashboard.Pages.Count > 1)
                             {
-                                <span>@L("DeletePage")</span>
-                            }
-                            else
-                            {
-                                <span>@L("BackToDefaultPage")</span>
-                            }
-                        </button>
-                        &nbsp;
-                    </div>
-
-                    <button type="button" class="btn btn-sm btn-success btn-elevate-hover btn-pill ml-1" id="savePageButton">
-                        <i class="fas fa-save pr-1"></i>@L("Save")
-                    </button>
-                </div>
-               
-                @if (Model.UserDashboard.Pages.Count > 1)
-                {
-                    <div class="kt-portlet kt-portlet--tabs">
-                        <div class="kt-portlet__head">
-                            <div class="kt-portlet__head-toolbar">
-                                <ul class="nav nav-tabs nav-tabs-line nav-tabs-line-danger nav-tabs-line-2x nav-tabs-line-right" role="tablist">
-                                    @for (int i = 0; i < Model.UserDashboard.Pages.Count; i++)
-                                    {
-                                        var pageDto = Model.UserDashboard.Pages[i];
-                                        <li class="nav-item">
-                                            <a class="nav-link @Html.Raw(i == 0 ? " active" : "")" data-toggle="tab" href="#@pageDto.Id" role="tab" aria-selected="false">
-                                                @pageDto.Name
-                                            </a>
-                                        </li>
-                                    }
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                }
-                <div class="pt-4 px-2 pb-4 row tab-content" id="PagesDiv">
-                    @for (int i = 0; i < Model.UserDashboard.Pages.Count; i++)
-                    {
-                        var pageDto = Model.UserDashboard.Pages[i];
-                        <div id="@pageDto.Id" class="tab-pane fade @Html.Raw(i == 0 ? " show active" : "") page" role="tabpanel" style="width: 100%"
-                             aria-labelledby="@(pageDto.Id + " -tab")">
-                            <div class="grid-stack">
-
-                                @foreach (var userWidget in pageDto.Widgets)
-                                {
-                                    var widgetDefinition = Model.DashboardOutput.Widgets.FirstOrDefault(x => x.Id == userWidget.WidgetId);
-                                    var widgetViewDefinition = DashboardViewConfiguration.WidgetViewDefinitions[userWidget.WidgetId];
-
-                                    if (widgetDefinition != null)
-                                    {
-                                        <div class="grid-stack-item" data-type="widget"
-                                             data-widget-id="@userWidget.WidgetId" data-widget-name="@widgetDefinition.Name"
-                                             data-gs-x="@userWidget.PositionX" data-gs-y="@userWidget.PositionY"
-                                             data-gs-width="@userWidget.Width" data-gs-height="@userWidget.Height">
-                                            <div class="grid-stack-item-content ">
-                                                <div class="float-right text-center">
-                                                    <button class="btn btn-sm text-danger bg-white deleteWidgetButton d-none" data-widget-id="@userWidget.WidgetId">
-                                                        <i class="fa fa-times"></i>
-                                                    </button>
-                                                </div>
-                                                @if(widgetDefinition.Id==GRCDashboardCustomizationConsts.Widgets.KPI.ColumnStats)
+                                <div class="kt-portlet kt-portlet--tabs">
+                                    <div class="kt-portlet__head">
+                                        <div class="kt-portlet__head-toolbar">
+                                            <ul class="nav nav-tabs nav-tabs-line nav-tabs-line-danger nav-tabs-line-2x nav-tabs-line-right" role="tablist">
+                                                @for (int i = 0; i < Model.UserDashboard.Pages.Count; i++)
                                                 {
-                                                    <div id="panel-15" class="panel">
-                                    <div class="panel-hdr text-primary">
-                                        <h2 contenteditable="true">
-                                       
-                                            Column chart 
-                                        </h2>
-                                       <div class="panel-toolbar">
-                                            <button class="btn btn-icon btn-sm btn-success mr-1 shadow-0 waves-effect waves-themed">
-                                                <i class="fas fa-save"></i>
-                                            </button>
-                                            <button data-toggle="collapse" href="#multiCollapseExample1" role="button" aria-expanded="false" aria-controls="multiCollapseExample1" class="btn btn-icon btn-sm btn-primary shadow-0  waves-effect waves-themed">
-                                                <i class="fas fa-filter"></i>
-                                            </button>
-                                        </div>
-                                    </div>
-                                    <div class="panel-container collapse show" style="">
-                                        <div class="panel-content">
-                            @await Component.InvokeAsync(typeof(KPIDashboardFilterViewComponent), new { FilterType = 1  })
-                                                                <div id="chart">
-                                                                </div>
-
-
+                                                    var pageDto = Model.UserDashboard.Pages[i];
+                                                    <li class="nav-item">
+                                                        <a class="nav-link @Html.Raw(i == 0 ? " active" : "")" data-toggle="tab" href="#@pageDto.Id" role="tab" aria-selected="false">
+                                                            @pageDto.Name
+                                                        </a>
+                                                    </li>
+                                                }
+                                            </ul>
                                         </div>
                                     </div>
                                 </div>
+                            }
+                            <div class="pt-4 px-2 pb-4 row tab-content" id="PagesDiv">
+                                @for (int i = 0; i < Model.UserDashboard.Pages.Count; i++)
+                                {
+                                    var pageDto = Model.UserDashboard.Pages[i];
+                                    <div id="@pageDto.Id" class="tab-pane fade @Html.Raw(i == 0 ? " show active" : "") page" role="tabpanel" style="width: 100%"
+                                         aria-labelledby="@(pageDto.Id + " -tab")">
+                                        <div class="grid-stack">
+
+                                            @foreach (var userWidget in pageDto.Widgets)
+                                            {
+                                                var widgetDefinition = Model.DashboardOutput.Widgets.FirstOrDefault(x => x.Id == userWidget.WidgetId && x.Guid == userWidget.Guid);
+                                                var widgetViewDefinition = DashboardViewConfiguration.WidgetViewDefinitions[userWidget.WidgetId];
+
+                                                if (widgetDefinition != null)
+                                                {
+                                                    <div class="grid-stack-item" data-type="widget"
+                                                         data-widget-id="@userWidget.WidgetId" data-widget-name="@widgetDefinition.Name"
+                                                         data-gs-x="@userWidget.PositionX" data-gs-y="@userWidget.PositionY" data-widget-guid="@userWidget.Guid"
+                                                         data-gs-width="@userWidget.Width" data-gs-height="@userWidget.Height">
+                                                        <div class="grid-stack-item-content ">
+                                                            <div class="float-right text-center">
+                                                                <button class="btn btn-sm text-danger bg-white deleteWidgetButton d-none" data-widget-id="@userWidget.WidgetId">
+                                                                    <i class="fa fa-times"></i>
+                                                                </button>
+                                                            </div>
+                                                            @if (widgetDefinition.Id == GRCDashboardCustomizationConsts.Widgets.KPI.ColumnStats)
+                                                            {
+                                                                <div id="panel-15" class="panel">
+                                                                    <div class="panel-hdr text-primary">
+                                                                        <h2 contenteditable="true" id="Name@(widgetDefinition.Guid)">
+
+                                                                            Column chart
+                                                                        </h2>
+                                                                        <div class="panel-toolbar">
+                                                                            <button data-Id="save@(widgetDefinition.Guid)" class="btn btn-icon btn-sm btn-success mr-1 shadow-0 waves-effect waves-themed">
+                                                                                <i class="fas fa-save"></i>
+                                                                            </button>
+                                                                            <button data-toggle="collapse" href="#multiCollapseExample@(widgetDefinition.Guid)" role="button" aria-expanded="false" aria-controls="multiCollapseExample@(widgetDefinition.Guid)" class="btn btn-icon btn-sm btn-primary shadow-0  waves-effect waves-themed">
+                                                                                <i class="fas fa-filter"></i>
+                                                                            </button>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="panel-container collapse show" style="">
+                                                                        <div class="panel-content">
+                                                                            @await Component.InvokeAsync(typeof(KPIDashboardFilterViewComponent), new { widgetId=@widgetDefinition.Guid, filterType = 1, chartType= GRCDashboardCustomizationConsts.Widgets.KPI.ColumnStats })
+                                                                            <div id="chart@(widgetDefinition.Guid)">
+                                                                            </div>
+
+
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            }
+                                                            else if (widgetDefinition.Id == GRCDashboardCustomizationConsts.Widgets.KPI.LineStats)
+                                                                {
+                                                                    <div id="panel-15" class="panel">
+                                                                        <div class="panel-hdr text-primary">
+                                                                            <h2 contenteditable="true" id="Name@(widgetDefinition.Guid)">
+
+                                                                                Line chart
+                                                                            </h2>
+                                                                            <div class="panel-toolbar">
+                                                                                <button data-Id="save@(widgetDefinition.Guid)" class="btn btn-icon btn-sm btn-success mr-1 shadow-0 waves-effect waves-themed">
+                                                                                    <i class="fas fa-save"></i>
+                                                                                </button>
+                                                                                <button data-toggle="collapse" href="#multiCollapseExample@(widgetDefinition.Guid)" role="button" aria-expanded="false" aria-controls="multiCollapseExample@(widgetDefinition.Guid)" class="btn btn-icon btn-sm btn-primary shadow-0  waves-effect waves-themed">
+                                                                                    <i class="fas fa-filter"></i>
+                                                                                </button>
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="panel-container collapse show" style="">
+                                                                            <div class="panel-content">
+                                                                            @await Component.InvokeAsync(typeof(KPIDashboardFilterViewComponent), new { widgetId=@widgetDefinition.Guid, filterType = 1, chartType= GRCDashboardCustomizationConsts.Widgets.KPI.LineStats })
+                                                                                <div id="chart@(widgetDefinition.Guid)">
+                                                                                </div>
+
+
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                }
+
+                                                        </div>
+                                                    </div>
                                                 }
-                                            </div>
+                                            }
                                         </div>
-                                    }
+                                        <input hidden name="PageIndex" value="@i" />
+                                        <input hidden name="PageName" value="@pageDto.Name" />
+                                        <input hidden name="PageId" value="@pageDto.Id" />
+                                    </div>
                                 }
                             </div>
-                            <input hidden name="PageIndex" value="@i" />
-                            <input hidden name="PageName" value="@pageDto.Name" />
-                            <input hidden name="PageId" value="@pageDto.Id" />
                         </div>
-                    }
+                    </div>
                 </div>
             </div>
+
         </div>
     </div>
-</div>
 
-                                    </div>
-                                </div>
+                                            </div>
+
+<script type="text/javascript">
+    var _dashboardCustomizationService = abp.services.app.dashboardCustomization;
+
+    var getCurrentPageId = function () {
+        return $('#PagesDiv').find('.active')
+            .find('input[name="PageId"]').val();
+    };
+    $(document).on("click", '.kpi-view', function (event) {
+        debugger;
+        event.stopImmediatePropagation()
+        var widgetId = this.id;
+
+        _dashboardCustomizationService.addWidget({
+            widgetId: widgetId,
+            dashboardName: $('#DashboardName').val(),
+            pageId: getCurrentPageId(),
+            height: $('#' + widgetId + 'Height').val(),
+            width: $('#' + widgetId + 'Width').val(),
+            application: "Mvc"
+        }).done(function () {
+            abp.notify.info(app.localize('AddedSuccessfully'));
+
+            abp.event.trigger('app.addWidgetModalSaved');
+        }).always(function () {
+
+        });
+
+    });
+</script>
 

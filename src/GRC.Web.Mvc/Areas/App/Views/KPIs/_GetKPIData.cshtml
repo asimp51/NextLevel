@@ -71,7 +71,6 @@
      <script type="text/javascript">
 
                  var _kpIsService = abp.services.app.kPIs;
-                 var _dashboardCustomizationService = abp.services.app.dashboardCustomization;
 
              function getDate(n, t, d) {
             var r = d
@@ -378,32 +377,7 @@
                     
                     
          });
-          var getCurrentPageId = function () {
-        return $('#PagesDiv').find('.active')
-            .find('input[name="PageId"]').val();
-    };
-          $(document).on("click", '.kpi-view', function (event) {
-              debugger;
-                          event.stopImmediatePropagation()
-                         var widgetId =this.id;
-
-                          _dashboardCustomizationService.addWidget({
-                widgetId: widgetId,
-                dashboardName: $('#DashboardName').val(),
-                pageId: getCurrentPageId(),
-                height: $('#' + widgetId + 'Height').val(),
-                width: $('#' + widgetId + 'Width').val(),
-                   application: "Mvc"
-            }).done(function () {
-                abp.notify.info(app.localize('AddedSuccessfully'));
-
-                abp.event.trigger('app.addWidgetModalSaved');
-            }).always(function () {
-
-            });
-          
-         });
-
+       
 
         $(document).on("click", '#aPast', function (event) {
                           event.stopImmediatePropagation()

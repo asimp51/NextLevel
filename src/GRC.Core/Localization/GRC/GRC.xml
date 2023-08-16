@@ -3827,6 +3827,10 @@
     <text name="IncomeWithAmount">Income: {0}</text>
     <text name="Subscription">Subscription</text>
     <text name="Extend">Extend</text>
+    <text name="DataFilters">Data filters</text>
+    <text name="ViewBy">View by</text>
+    <text name="DisplayOptions">Display options</text>
+
     <text name="Optional">Optional</text>
 
     <text name="Upgrade">Upgrade</text>

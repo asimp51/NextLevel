@@ -11,6 +11,10 @@ namespace GRC.Web.Areas.App.Models.KPIs
     {
         public CreateOrEditKPIDto KPI { get; set; }
 
+        public string WidgetId { get; set; }
+        public int? FilterType { get; set; }
+        public string ChartTypes { get; set; }
+
         public string OrganizationUnitDisplayName { get; set; }
 		public List<dynamic> KPIlistUserList { get; set; }
 
@@ -63,7 +67,16 @@ namespace GRC.Web.Areas.App.Models.KPIs
 
 
     };
-		public List<Days> Days { get; private set; } = new List<Days>
+        public List<SelectListItem> ChartType { get; private set; } = new List<SelectListItem>
+    {
+        new SelectListItem { Value = "1", Text = "Column graph" },
+        new SelectListItem { Value = "2", Text = "Line graph" },
+        new SelectListItem { Value = "3", Text = "Area graph" },
+        new SelectListItem { Value = "4", Text = "Bar graph" },
+
+
+    };
+        public List<Days> Days { get; private set; } = new List<Days>
 	{
 		new Days { id =1 , name = "Monday" },
 		new Days { id =2 , name = "Tuesday" },

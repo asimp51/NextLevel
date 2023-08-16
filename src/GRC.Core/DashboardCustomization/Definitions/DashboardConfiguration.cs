@@ -100,6 +100,7 @@ namespace GRC.DashboardCustomization.Definitions
             //                 permissions: tenantWidgetsDefaultPermission);
 
             var AuditByDepartmentChart = new WidgetDefinition(
+                             guid:"",
                              id: GRCDashboardCustomizationConsts.Widgets.Tenant.AuditByDepartmentChart,
                              name: "AuditByDepartmentChart",//localized string key
                              side: MultiTenancySides.Tenant,
@@ -109,6 +110,7 @@ namespace GRC.DashboardCustomization.Definitions
 
 
             var DataVisualization = new WidgetDefinition(
+                           guid:"",
                            id: GRCDashboardCustomizationConsts.Widgets.Tenant.DataVisualization,
                            name: "DataVisualization",//localized string key
                            side: MultiTenancySides.Tenant,
@@ -118,6 +120,8 @@ namespace GRC.DashboardCustomization.Definitions
 
 
             var AuditChartYTD = new WidgetDefinition(
+                             guid: "",
+
                              id: GRCDashboardCustomizationConsts.Widgets.Tenant.AuditChartYTD,
                              name: "AuditChartYTD",//localized string key
                              side: MultiTenancySides.Tenant,
@@ -153,6 +157,7 @@ namespace GRC.DashboardCustomization.Definitions
             //ByCARCategoryChart.Permissions.Add(AppPermissions.Pages_CorrectiveActions);
 
             var ByCARCountBySource = new WidgetDefinition(
+                             guid: "",
                              id: GRCDashboardCustomizationConsts.Widgets.Tenant.ByCARCountBySource,
                              name: "ByCARCountBySource",//localized string key
                              side: MultiTenancySides.Tenant,
@@ -161,7 +166,7 @@ namespace GRC.DashboardCustomization.Definitions
 
             ByCARCountBySource.Permissions.Add(AppPermissions.Pages_CorrectiveActions);
 
-            var ByCARCountByStatus = new WidgetDefinition(
+            var ByCARCountByStatus = new WidgetDefinition(guid: "",
                              id: GRCDashboardCustomizationConsts.Widgets.Tenant.ByCARCountByStatus,
                              name: "ByCARCountByStatus",//localized string key
                              side: MultiTenancySides.Tenant,
@@ -180,7 +185,7 @@ namespace GRC.DashboardCustomization.Definitions
           //  ByCARSourceChart.Permissions.Add(AppPermissions.Pages_CorrectiveActions);
 
 
-            var CARByDepartmentChart = new WidgetDefinition(
+            var CARByDepartmentChart = new WidgetDefinition(guid: "",
                              id: GRCDashboardCustomizationConsts.Widgets.Tenant.CARByDepartmentChart,
                              name: "CARByDepartmentChart",//localized string key
                              side: MultiTenancySides.Tenant,
@@ -189,7 +194,7 @@ namespace GRC.DashboardCustomization.Definitions
 
             CARByDepartmentChart.Permissions.Add(AppPermissions.Pages_CorrectiveActions);
 
-            var CARIssuanceByMonth = new WidgetDefinition(
+            var CARIssuanceByMonth = new WidgetDefinition(guid: "",
                              id: GRCDashboardCustomizationConsts.Widgets.Tenant.CARByDepartmentChart,
                              name: "CARIssuanceByMonth",//localized string key
                              side: MultiTenancySides.Tenant,
@@ -199,7 +204,7 @@ namespace GRC.DashboardCustomization.Definitions
             CARIssuanceByMonth.Permissions.Add(AppPermissions.Pages_CorrectiveActions);
 
 
-            var CARIssuanceByMonthByDepartment = new WidgetDefinition(
+            var CARIssuanceByMonthByDepartment = new WidgetDefinition(guid: "",
                              id: GRCDashboardCustomizationConsts.Widgets.Tenant.CARByDepartmentChart,
                              name: "CARIssuanceByMonthByDepartment",//localized string key
                              side: MultiTenancySides.Tenant,
@@ -209,7 +214,7 @@ namespace GRC.DashboardCustomization.Definitions
             CARIssuanceByMonthByDepartment.Permissions.Add(AppPermissions.Pages_CorrectiveActions);
 
 
-            var CARStatusByDepartmentChart = new WidgetDefinition(
+            var CARStatusByDepartmentChart = new WidgetDefinition(guid: "",
                              id: GRCDashboardCustomizationConsts.Widgets.Tenant.CARByDepartmentChart,
                              name: "CARStatusByDepartmentChart",//localized string key
                              side: MultiTenancySides.Tenant,
@@ -219,7 +224,7 @@ namespace GRC.DashboardCustomization.Definitions
             CARStatusByDepartmentChart.Permissions.Add(AppPermissions.Pages_CorrectiveActions);
 
 
-            var CARCategoryByDepartmentChart = new WidgetDefinition(
+            var CARCategoryByDepartmentChart = new WidgetDefinition(guid: "",
                              id: GRCDashboardCustomizationConsts.Widgets.Tenant.CARCategoryByDepartmentChart,
                              name: "CARCategoryByDepartmentChart",//localized string key
                              side: MultiTenancySides.Tenant,
@@ -229,7 +234,7 @@ namespace GRC.DashboardCustomization.Definitions
             CARCategoryByDepartmentChart.Permissions.Add(AppPermissions.Pages_CorrectiveActions);
 
 
-            var ByDocCategoryCount = new WidgetDefinition(
+            var ByDocCategoryCount = new WidgetDefinition(guid: "",
                              id: GRCDashboardCustomizationConsts.Widgets.Tenant.ByDocCategoryCount,
                              name: "ByDocCategoryCount",//localized string key
                              side: MultiTenancySides.Tenant,
@@ -239,7 +244,7 @@ namespace GRC.DashboardCustomization.Definitions
 
 
 
-            var ByDocTypeCount = new WidgetDefinition(
+            var ByDocTypeCount = new WidgetDefinition(guid: "",
                              id: GRCDashboardCustomizationConsts.Widgets.Tenant.ByDocTypeCount,
                              name: "ByDocTypeCount",//localized string key
                              side: MultiTenancySides.Tenant,
@@ -250,7 +255,7 @@ namespace GRC.DashboardCustomization.Definitions
 
 
 
-            var DMCategoryByDepartmentChart = new WidgetDefinition(
+            var DMCategoryByDepartmentChart = new WidgetDefinition(guid: "",
                              id: GRCDashboardCustomizationConsts.Widgets.Tenant.DMCategoryByDepartmentChart,
                              name: "DMCategoryByDepartmentChart",//locatenantWidgetsDefaultPermissionlized string key
                              side: MultiTenancySides.Tenant,
@@ -260,7 +265,7 @@ namespace GRC.DashboardCustomization.Definitions
 
             DMCategoryByDepartmentChart.Permissions.Add(AppPermissions.Pages_DocumentManagements);
 
-            var DMTypeByDepartmentChart = new WidgetDefinition(
+            var DMTypeByDepartmentChart = new WidgetDefinition(guid: "",
                              id: GRCDashboardCustomizationConsts.Widgets.Tenant.DMTypeByDepartmentChart,
                              name: "DMTypeByDepartmentChart",//localized string key
                              side: MultiTenancySides.Tenant,
@@ -270,7 +275,7 @@ namespace GRC.DashboardCustomization.Definitions
             DMTypeByDepartmentChart.Permissions.Add(AppPermissions.Pages_DocumentManagements);
 
 
-            var MRMByDepartmentChart = new WidgetDefinition(
+            var MRMByDepartmentChart = new WidgetDefinition(guid: "",
                              id: GRCDashboardCustomizationConsts.Widgets.Tenant.MRMByDepartmentChart,
                              name: "MRMByDepartmentChart",//localized string key
                              side: MultiTenancySides.Tenant,
@@ -280,7 +285,7 @@ namespace GRC.DashboardCustomization.Definitions
             MRMByDepartmentChart.Permissions.Add(AppPermissions.Pages_ManagementReviews);
 
 
-            var MRMByMeetingTypeChart = new WidgetDefinition(
+            var MRMByMeetingTypeChart = new WidgetDefinition(guid: "",
                              id: GRCDashboardCustomizationConsts.Widgets.Tenant.MRMByMeetingTypeChart,
                              name: "MRMByMeetingTypeChart",//localized string key
                              side: MultiTenancySides.Tenant,
@@ -336,31 +341,31 @@ namespace GRC.DashboardCustomization.Definitions
                 AppPermissions.Pages_Administration_Host_Dashboard
             };
 
-            var incomeStatistics = new WidgetDefinition(
+            var incomeStatistics = new WidgetDefinition(guid: "",
                 GRCDashboardCustomizationConsts.Widgets.Host.IncomeStatistics,
                 "WidgetIncomeStatistics",
                 side: MultiTenancySides.Host,
                 permissions: hostWidgetsDefaultPermission);
 
-            var hostTopStats = new WidgetDefinition(
+            var hostTopStats = new WidgetDefinition(guid: "",
                 GRCDashboardCustomizationConsts.Widgets.Host.TopStats,
                 "WidgetTopStats",
                 side: MultiTenancySides.Host,
                 permissions: hostWidgetsDefaultPermission);
 
-            var editionStatistics = new WidgetDefinition(
+            var editionStatistics = new WidgetDefinition(guid: "",
                 GRCDashboardCustomizationConsts.Widgets.Host.EditionStatistics,
                 "WidgetEditionStatistics",
                 side: MultiTenancySides.Host,
                 permissions: hostWidgetsDefaultPermission);
 
-            var subscriptionExpiringTenants = new WidgetDefinition(
+            var subscriptionExpiringTenants = new WidgetDefinition(guid: "",
                 GRCDashboardCustomizationConsts.Widgets.Host.SubscriptionExpiringTenants,
                 "WidgetSubscriptionExpiringTenants",
                 side: MultiTenancySides.Host,
                 permissions: hostWidgetsDefaultPermission);
 
-            var recentTenants = new WidgetDefinition(
+            var recentTenants = new WidgetDefinition(guid: "",
                 GRCDashboardCustomizationConsts.Widgets.Host.RecentTenants,
                 "WidgetRecentTenants",
                 side: MultiTenancySides.Host,
@@ -385,105 +390,105 @@ namespace GRC.DashboardCustomization.Definitions
             };
 
 
-            var columnStats = new WidgetDefinition(
+            var columnStats = new WidgetDefinition(guid: "",
                 GRCDashboardCustomizationConsts.Widgets.KPI.ColumnStats,
                 "WidgetColumnStats",
                 side: MultiTenancySides.Tenant,
                 permissions: kpiWidgetsDefaultPermission
             );
 
-            var lineStats = new WidgetDefinition(
+            var lineStats = new WidgetDefinition(guid: "",
                 GRCDashboardCustomizationConsts.Widgets.KPI.LineStats,
                 "WidgetLineStats",
                 side: MultiTenancySides.Tenant,
                 permissions: kpiWidgetsDefaultPermission);
 
-            var singleKPIStats = new WidgetDefinition(
+            var singleKPIStats = new WidgetDefinition(guid: "",
                 GRCDashboardCustomizationConsts.Widgets.KPI.SingleKPIStats,
                 "WidgetSingleKPIStats",
                 side: MultiTenancySides.Tenant,
                 permissions: kpiWidgetsDefaultPermission);
 
-            var stackedKPIStats = new WidgetDefinition(
+            var stackedKPIStats = new WidgetDefinition(guid: "",
                 GRCDashboardCustomizationConsts.Widgets.KPI.StackedKPIStats,
                 "WidgetStackedKPIStats",
                 side: MultiTenancySides.Tenant,
                 permissions: kpiWidgetsDefaultPermission);
 
-            var multipleKPIStats = new WidgetDefinition(
+            var multipleKPIStats = new WidgetDefinition(guid: "",
                 GRCDashboardCustomizationConsts.Widgets.KPI.MultipleKPIStats,
                 "WidgetMultipleKPIStats",
                 side: MultiTenancySides.Tenant,
                 permissions: kpiWidgetsDefaultPermission);
 
-            var singleColumnKPIStats = new WidgetDefinition(
+            var singleColumnKPIStats = new WidgetDefinition(guid: "",
                 GRCDashboardCustomizationConsts.Widgets.KPI.SingleColumnKPIStats,
                 "WidgetSingleColumnKPIStats",
                 side: MultiTenancySides.Tenant,
                 permissions: kpiWidgetsDefaultPermission);
 
-            var trendStats = new WidgetDefinition(
+            var trendStats = new WidgetDefinition(guid: "",
                 GRCDashboardCustomizationConsts.Widgets.KPI.TrendStats,
                 "WidgetTrendStats",
                 side: MultiTenancySides.Tenant,
                 permissions: kpiWidgetsDefaultPermission);
 
-            var rAGColumnStats = new WidgetDefinition(
+            var rAGColumnStats = new WidgetDefinition(guid: "",
                 GRCDashboardCustomizationConsts.Widgets.KPI.RAGColumnStats,
                 "WidgetRAGColumnStats",
                 side: MultiTenancySides.Tenant,
                 permissions: kpiWidgetsDefaultPermission);
 
-            var pieSingleKPIStats = new WidgetDefinition(
+            var pieSingleKPIStats = new WidgetDefinition(guid: "",
                 GRCDashboardCustomizationConsts.Widgets.KPI.PieSingleKPIStats,
                 "WidgetPieSingleKPIStats",
                 side: MultiTenancySides.Tenant,
                 permissions: kpiWidgetsDefaultPermission);
 
-            var pieMultipleKPIStats = new WidgetDefinition(
+            var pieMultipleKPIStats = new WidgetDefinition(guid: "",
                 GRCDashboardCustomizationConsts.Widgets.KPI.PieMultipleKPIStats,
                 "WidgetPieMultipleKPIStats",
                 side: MultiTenancySides.Tenant,
                 permissions: kpiWidgetsDefaultPermission);
 
-            var gaugeWithTargetStats = new WidgetDefinition(
+            var gaugeWithTargetStats = new WidgetDefinition(guid: "",
                 GRCDashboardCustomizationConsts.Widgets.KPI.GaugeWithTargetStats,
                 "WidgetGaugeWithTargetStats",
                 side: MultiTenancySides.Tenant,
                 permissions: kpiWidgetsDefaultPermission);
 
-            var gaugeWithGoalStats = new WidgetDefinition(
+            var gaugeWithGoalStats = new WidgetDefinition(guid: "",
                 GRCDashboardCustomizationConsts.Widgets.KPI.GaugeWithGoalStats,
                 "WidgetGaugeWithGoalStats",
                 side: MultiTenancySides.Tenant,
                 permissions: kpiWidgetsDefaultPermission);
 
-            var rAGGaugeStats = new WidgetDefinition(
+            var rAGGaugeStats = new WidgetDefinition(guid: "",
                 GRCDashboardCustomizationConsts.Widgets.KPI.RAGGaugeStats,
                 "WidgetRAGGaugeStats",
                 side: MultiTenancySides.Tenant,
                 permissions: kpiWidgetsDefaultPermission);
 
-            var kPIPerformanceStats = new WidgetDefinition(
+            var kPIPerformanceStats = new WidgetDefinition(guid: "",
                 GRCDashboardCustomizationConsts.Widgets.KPI.KPIPerformanceStats,
                 "WidgetKPIPerformanceStats",
                 side: MultiTenancySides.Tenant,
                 permissions: kpiWidgetsDefaultPermission);
 
-            var multipleKPITableStats = new WidgetDefinition(
+            var multipleKPITableStats = new WidgetDefinition(guid: "",
                 GRCDashboardCustomizationConsts.Widgets.KPI.MultipleKPITableStats,
                 "WidgetMultipleKPITableStats",
                 side: MultiTenancySides.Tenant,
                 permissions: kpiWidgetsDefaultPermission);
 
-            var kPIPivotStats = new WidgetDefinition(
+            var kPIPivotStats = new WidgetDefinition(guid: "",
                 GRCDashboardCustomizationConsts.Widgets.KPI.KPIPivotStats,
                 "WidgetKPIPivotStats",
                 side: MultiTenancySides.Tenant,
                 permissions: kpiWidgetsDefaultPermission);
 
 
-            var kPIEntryStats = new WidgetDefinition(
+            var kPIEntryStats = new WidgetDefinition(guid: "",
              GRCDashboardCustomizationConsts.Widgets.KPI.KPIEntryStats,
              "WidgetKPIEntryStats",
              side: MultiTenancySides.Tenant,

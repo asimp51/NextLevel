@@ -6,6 +6,7 @@ namespace GRC.DashboardCustomization.Definitions
     public class WidgetDefinition
     {
         public string Id { get; }
+        public string Guid { get; }
 
         public string Name { get; }
 
@@ -18,6 +19,7 @@ namespace GRC.DashboardCustomization.Definitions
         public string Description { get; }
 
         public WidgetDefinition(
+            string guid,
             string id,
             string name,
             MultiTenancySides side = MultiTenancySides.Tenant | MultiTenancySides.Host,
@@ -25,6 +27,7 @@ namespace GRC.DashboardCustomization.Definitions
             List<string> permissions = null,
             string description = null)
         {
+            Guid = guid;
             Id = id;
             Name = name;
             Side = side;

@@ -4,7 +4,7 @@ namespace GRC.DashboardCustomization
 {
     public class Widget
     {
-        public  Guid? Id { get; set; }
+        public  string Guid { get; set; }
 
         public string WidgetId { get; set; }
 

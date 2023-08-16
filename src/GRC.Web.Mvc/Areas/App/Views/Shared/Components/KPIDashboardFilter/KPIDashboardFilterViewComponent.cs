@@ -20,12 +20,15 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.KPIDashboardFilter
             _kpIsAppService = kpIsAppService;
         }
 
-        public async Task<IViewComponentResult> InvokeAsync(int? FilterType)
+        public async Task<IViewComponentResult> InvokeAsync(string widgetId,int? filterType, string chartType)
         {
             var viewModel = new CreateOrEditKPIModalViewModel()
             {
                 KPIlistUserList = await _kpIsAppService.UserListWithDepartment(),
                 KPIList = await _kpIsAppService.GetAllKPITableDropdown(),
+                WidgetId= widgetId,
+                ChartTypes=chartType,
+                FilterType=filterType,
             };
             return View(viewModel);
         }
