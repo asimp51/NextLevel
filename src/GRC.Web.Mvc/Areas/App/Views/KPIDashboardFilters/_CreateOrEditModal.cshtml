@@ -1,0 +1,109 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.KPIDashboardFilters
+@model CreateOrEditKPIDashboardFilterModalViewModel
+@using Abp.Extensions
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditKPIDashboardFilter")) : L("CreateNewKPIDashboardFilter")))
+
+<div class="modal-body">
+        <div id="KPIDashboardFilterInformationsTab">
+            <form name="KPIDashboardFilterInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.KPIDashboardFilter.Id" />
+                }
+
+				
+                
+				
+								<div class="form-group">
+									<label for="KPIDashboardFilter_FirstStartDate">@L("FirstStartDate")</label>
+									<input class="form-control m-input date-picker" id="KPIDashboardFilter_FirstStartDate" type="text" name="firstStartDate" value="@Model.KPIDashboardFilter.FirstStartDate"/>
+								</div>
+					
+								<div class="form-group">
+									<label for="KPIDashboardFilter_SecondStartDate">@L("SecondStartDate")</label>
+									<input class="form-control m-input date-picker" id="KPIDashboardFilter_SecondStartDate" type="text" name="secondStartDate" value="@Model.KPIDashboardFilter.SecondStartDate"/>
+								</div>
+					
+								<div class="form-group">
+									<label for="KPIDashboardFilter_FirstEndDate">@L("FirstEndDate")</label>
+									<input class="form-control m-input date-picker" id="KPIDashboardFilter_FirstEndDate" type="text" name="firstEndDate" value="@Model.KPIDashboardFilter.FirstEndDate"/>
+								</div>
+					
+								<div class="form-group">
+									<label for="KPIDashboardFilter_SecondEndDate">@L("SecondEndDate")</label>
+									<input class="form-control m-input date-picker" id="KPIDashboardFilter_SecondEndDate" type="text" name="secondEndDate" value="@Model.KPIDashboardFilter.SecondEndDate"/>
+								</div>
+					
+								<div class="form-group">
+									<label for="KPIDashboardFilter_UserList">@L("UserList")</label>
+									<input class="form-control" id="KPIDashboardFilter_UserList" value="@Model.KPIDashboardFilter.UserList" type="text" name="userList"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="KPIDashboardFilter_ChartType">@L("ChartType")</label>
+									<input class="form-control m-input" id="KPIDashboardFilter_ChartType" value="@Model.KPIDashboardFilter.ChartType?.ToString(CultureInfo.InvariantCulture)" type="number" name="chartType"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="KPIDashboardFilter_Frequency">@L("Frequency")</label>
+									<input class="form-control m-input" id="KPIDashboardFilter_Frequency" value="@Model.KPIDashboardFilter.Frequency?.ToString(CultureInfo.InvariantCulture)" type="number" name="frequency"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="KPIDashboardFilter_FirstKPIId">@L("FirstKPIId")</label>
+									<input class="form-control m-input" id="KPIDashboardFilter_FirstKPIId" value="@Model.KPIDashboardFilter.FirstKPIId?.ToString(CultureInfo.InvariantCulture)" type="number" name="firstKPIId"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="KPIDashboardFilter_SecondKPIId">@L("SecondKPIId")</label>
+									<input class="form-control m-input" id="KPIDashboardFilter_SecondKPIId" value="@Model.KPIDashboardFilter.SecondKPIId?.ToString(CultureInfo.InvariantCulture)" type="number" name="secondKPIId"  />
+								</div>
+					
+								<div class="m-checkbox-list">
+									<label for="KPIDashboardFilter_ShowTarget" class="kt-checkbox">
+										<input id="KPIDashboardFilter_ShowTarget" type="checkbox" name="showTarget" value="true" @Html.Raw(Model.KPIDashboardFilter.ShowTarget ?"checked=\"checked\"":"") />
+										@L("ShowTarget")
+										<span></span>
+									</label>
+								</div>
+					
+								<div class="m-checkbox-list">
+									<label for="KPIDashboardFilter_ShowAverage" class="kt-checkbox">
+										<input id="KPIDashboardFilter_ShowAverage" type="checkbox" name="showAverage" value="true" @Html.Raw(Model.KPIDashboardFilter.ShowAverage ?"checked=\"checked\"":"") />
+										@L("ShowAverage")
+										<span></span>
+									</label>
+								</div>
+					
+								<div class="m-checkbox-list">
+									<label for="KPIDashboardFilter_ShowValue" class="kt-checkbox">
+										<input id="KPIDashboardFilter_ShowValue" type="checkbox" name="showValue" value="true" @Html.Raw(Model.KPIDashboardFilter.ShowValue ?"checked=\"checked\"":"") />
+										@L("ShowValue")
+										<span></span>
+									</label>
+								</div>
+					
+								<div class="form-group">
+									<label for="KPIDashboardFilter_ShowComulative">@L("ShowComulative")</label>
+									<input class="form-control" id="KPIDashboardFilter_ShowComulative" value="@Model.KPIDashboardFilter.ShowComulative" type="text" name="showComulative"     />
+								</div>
+					
+								<div class="m-checkbox-list">
+									<label for="KPIDashboardFilter_Invert" class="kt-checkbox">
+										<input id="KPIDashboardFilter_Invert" type="checkbox" name="invert" value="true" @Html.Raw(Model.KPIDashboardFilter.Invert ?"checked=\"checked\"":"") />
+										@L("Invert")
+										<span></span>
+									</label>
+								</div>
+					
+                
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

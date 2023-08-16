@@ -1,6 +1,34 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="KPICategory">K p i category</text>
+  <texts>    <text name="KPIDashboardFilter">K p i dashboard filter</text>
+    <text name="GRC.KPIManagement.KPIDashboardFilter">KPIDashboardFilter</text>
+    <text name="FirstStartDate">First start date</text>
+    <text name="SecondStartDate">Second start date</text>
+    <text name="FirstEndDate">First end date</text>
+    <text name="SecondEndDate">Second end date</text>
+    <text name="UserList">User list</text>
+    <text name="ChartType">Chart type</text>
+    <text name="FirstKPIId">First k p i id</text>
+    <text name="SecondKPIId">Second k p i id</text>
+    <text name="ShowTarget">Show target</text>
+    <text name="NotShowTarget">Not show target</text>
+    <text name="ShowAverage">Show average</text>
+    <text name="NotShowAverage">Not show average</text>
+    <text name="ShowValue">Show value</text>
+    <text name="NotShowValue">Not show value</text>
+    <text name="ShowComulative">Show comulative</text>
+    <text name="Invert">Invert</text>
+    <text name="NotInvert">Not invert</text>
+    <text name="KPIDashboardFiltersHeaderInfo">K p i dashboard filters header info</text>
+    <text name="CreateNewKPIDashboardFilter">Create new k p i dashboard filter</text>
+    <text name="EditKPIDashboardFilter">Edit k p i dashboard filter</text>
+    <text name="DeleteKPIDashboardFilter">Delete k p i dashboard filter</text>
+    <text name="KPIDashboardFilters">K p i dashboard filters</text>
+    <text name="FirstStartDateRange">First start date range</text>
+    <text name="SecondStartDateRange">Second start date range</text>
+    <text name="FirstEndDateRange">First end date range</text>
+    <text name="SecondEndDateRange">Second end date range</text>
+    <text name="KPICategory">K p i category</text>
     <text name="GRC.KPIManagement.KPICategory">KPICategory</text>
     <text name="KPICategoriesHeaderInfo">K p i categories header info</text>
     <text name="CreateNewKPICategory">Create new category</text>

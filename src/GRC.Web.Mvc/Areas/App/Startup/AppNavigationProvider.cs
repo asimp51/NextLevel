@@ -17,8 +17,15 @@ namespace GRC.Web.Areas.App.Startup
 
             menu
                 .AddItem(new MenuItemDefinition(AppPageNames.Host.Dashboard, L("Dashboard"), url: "App/HostDashboard", icon: "fas fa-chart-line", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_Host_Dashboard)))
-               
-                   
+                .AddItem(new MenuItemDefinition(
+                        AppPageNames.Common.KPIDashboardFilters,
+                        L("KPIDashboardFilters"),
+                        url: "App/KPIDashboardFilters",
+                        icon: "flaticon-more",
+                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_KPIDashboardFilters)
+                    )
+                )
+
                          .AddItem(new MenuItemDefinition(AppPageNames.Host.Tenants, L("Tenants"), url: "App/Tenants", icon: "fas fa-user-cog", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Tenants)))
                          .AddItem(new MenuItemDefinition(AppPageNames.Host.Editions, L("Editions"), url: "App/Editions", icon: "fas fa-window-frame", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Editions)))
                          .AddItem(new MenuItemDefinition(AppPageNames.Tenant.Dashboard, L("Dashboard"), url: "App/TenantDashboard", icon: "fas fa-chart-line", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Tenant_Dashboard)))
@@ -28,16 +35,15 @@ namespace GRC.Web.Areas.App.Startup
                          .AddItem(new MenuItemDefinition(AppPageNames.Common.OrganizationUnits, L("OrganizationUnits"), url: "App/OrganizationUnits", icon: "fas fa-folder-tree", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_OrganizationUnits)))
                          .AddItem(new MenuItemDefinition(AppPageNames.Common.Roles, L("Roles"), url: "App/Roles", icon: "fas fa-suitcase", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_Roles)))
                           .AddItem(new MenuItemDefinition(AppPageNames.Common.Users, L("Users"), url: "App/Users", icon: "fas fa-users", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_Users)))
-                       
 
                          .AddItem(new MenuItemDefinition(AppPageNames.Common.Languages, L("Languages"), url: "App/Languages", icon: "fas fa-language", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_Languages)))
                          .AddItem(new MenuItemDefinition(AppPageNames.Common.AuditLogs, L("AuditLogs"), url: "App/AuditLogs", icon: "fas fa-folder-open", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_AuditLogs)))
-                         .AddItem(new MenuItemDefinition(AppPageNames.Host.Maintenance,L("Maintenance"),url: "App/Maintenance",icon: "fas fa-lock-alt", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_Host_Maintenance)))
+                         .AddItem(new MenuItemDefinition(AppPageNames.Host.Maintenance, L("Maintenance"), url: "App/Maintenance", icon: "fas fa-lock-alt", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_Host_Maintenance)))
                          .AddItem(new MenuItemDefinition(AppPageNames.Tenant.SubscriptionManagement, L("Subscription"), url: "App/SubscriptionManagement", icon: "fas fa-repeat", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_Tenant_SubscriptionManagement)))
                           .AddItem(new MenuItemDefinition(AppPageNames.Tenant.Settings, L("Settings"), url: "App/Settings", icon: "fas fa-cog", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_Tenant_Settings)))
-                           // .AddItem(new MenuItemDefinition(AppPageNames.Common.Elsa,L("Workflows"), url: "/Workflows",icon: "flaticon-map",permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Workflows))))
+                          // .AddItem(new MenuItemDefinition(AppPageNames.Common.Elsa,L("Workflows"), url: "/Workflows",icon: "flaticon-map",permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Workflows))))
 
-                           //.AddItem(new MenuItemDefinition(AppPageNames.Common.UiCustomization,L("VisualSettings"), url: "App/UiCustomization",icon: "flaticon-medical",permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_UiCustomization)))
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Common.UiCustomization,L("VisualSettings"), url: "App/UiCustomization",icon: "flaticon-medical",permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_UiCustomization)))
                           // .AddItem(new MenuItemDefinition(AppPageNames.Common.WebhookSubscriptions, L("WebhookSubscriptions"), url: "App/WebhookSubscription", icon: "fas fa-globe", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_WebhookSubscription))))
 
                           // .AddItem(new MenuItemDefinition(AppPageNames.Common.DynamicEntityParameters,L("DynamicParameters"), icon: "flaticon-interface-8"))
@@ -46,7 +52,7 @@ namespace GRC.Web.Areas.App.Startup
 
                           .AddItem(new MenuItemDefinition(AppPageNames.Host.Settings, L("Settings"), url: "App/HostSettings", icon: "fas fa-cog", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_Host_Settings))))
 
-                          .AddItem(new MenuItemDefinition(AppPageNames.Common.OrganizationalCharts, L("OrganizationalCharts"), url: "App/OrganizationalCharts", icon: "fas fa-sitemap", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_OrganizationalCharts),featureDependency :new SimpleFeatureDependency(AppFeatures.OrganizationalContext)))
+                          .AddItem(new MenuItemDefinition(AppPageNames.Common.OrganizationalCharts, L("OrganizationalCharts"), url: "App/OrganizationalCharts", icon: "fas fa-sitemap", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_OrganizationalCharts), featureDependency: new SimpleFeatureDependency(AppFeatures.OrganizationalContext)))
 
                           .AddItem(new MenuItemDefinition(AppPageNames.Common.AnalyticsTwelves, L("AnalyticsTwelves"), url: "App/AnalyticsTwelves", icon: "fas fa-analytics", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_AnalyticsTwelves), featureDependency: new SimpleFeatureDependency(AppFeatures.DataVisualization)))
                                        //    .AddItem(new MenuItemDefinition(AppPageNames.Common.AnalyticsTwelves, L("Dashboard"), url: "App/AnalyticsTwelves", icon: "fas fa-analytics", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_AnalyticsTwelves))))
@@ -144,12 +150,12 @@ namespace GRC.Web.Areas.App.Startup
                            //                       .AddItem(new MenuItemDefinition(AppPageNames.Common.ObjectiveHints, L("ObjectiveHints"), url: "App/ObjectiveHints", icon: "flaticon-more", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ObjectiveHints)))
                            .AddItem(new MenuItemDefinition(AppPageNames.Common.Objectives, L("Dashboard"), url: "App/Objectives", icon: "fas fa-bullseye-arrow", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Objectives)))
                             .AddItem(new MenuItemDefinition(AppPageNames.Common.ObjectiveSetup, L("Setup"), url: "App/Objectives/Setup", icon: "fa fa-wrench")))
-                         
-                          .AddItem(new MenuItemDefinition(AppPageNames.Common.KPIs, L("KPIManagement"), url: "App/KPIs", icon: "fas fa-tachometer-alt-fast", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_KPIs), featureDependency: new SimpleFeatureDependency(AppFeatures.KPIs))
-	                     .AddItem(new MenuItemDefinition(AppPageNames.Common.KPIs, L("Dashboard"), url: "App/KPIs", icon: "fas fa-tachometer-alt-fast", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_KPIs)))
-						 .AddItem(new MenuItemDefinition(AppPageNames.Common.KPISetup, L("Setup"), url: "App/KPIs/Setup", icon: "fa fa-wrench")))
 
-						 .AddItem(new MenuItemDefinition(AppPageNames.Common.Projects, L("Projects"), icon: "fas fa-chart-network", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Projects))
+                          .AddItem(new MenuItemDefinition(AppPageNames.Common.KPIs, L("KPIManagement"), url: "App/KPIs", icon: "fas fa-tachometer-alt-fast", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_KPIs), featureDependency: new SimpleFeatureDependency(AppFeatures.KPIs))
+                         .AddItem(new MenuItemDefinition(AppPageNames.Common.KPIs, L("Dashboard"), url: "App/KPIs", icon: "fas fa-tachometer-alt-fast", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_KPIs)))
+                         .AddItem(new MenuItemDefinition(AppPageNames.Common.KPISetup, L("Setup"), url: "App/KPIs/Setup", icon: "fa fa-wrench")))
+
+                         .AddItem(new MenuItemDefinition(AppPageNames.Common.Projects, L("Projects"), icon: "fas fa-chart-network", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Projects))
 
                            .AddItem(new MenuItemDefinition(AppPageNames.Common.Projects, L("Dashboard"), url: "App/Projects", icon: "fas fa-chart-network", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Projects), featureDependency: new SimpleFeatureDependency(AppFeatures.WorkManagement)))
                             .AddItem(new MenuItemDefinition(AppPageNames.Common.ProjectSetup, L("Setup"), url: "App/Projects/Setup", icon: "fa fa-wrench")))

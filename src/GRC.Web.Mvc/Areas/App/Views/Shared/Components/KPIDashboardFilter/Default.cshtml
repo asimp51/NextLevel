@@ -116,13 +116,13 @@
 				<label class="form-label" for="name-f">Select a KPI</label>
 				<div class="input-group">
 					
-					@Html.DropDownList("Fdl", new SelectList(Model.KPIList, "Id", "DisplayName"), new { @class = "form-control " ,@name="Fdl"+Model.WidgetId })
+					@Html.DropDownList("Fdl", new SelectList(Model.KPIList, "Id", "DisplayName"), new { @class = "form-control " ,@Id="Fdl-"+Model.WidgetId })
 					<div class="input-group-append input-group-prepend">
 						<span class="input-group-text">
 							<i>Compare to :</i>
 						</span>
 					</div>
-					@Html.DropDownList("Sdl", new SelectList(Model.KPIList, "Id", "DisplayName"),@L("Optional"), new { @class = "form-control",@name="Sdl"+Model.WidgetId })
+					@Html.DropDownList("Sdl", new SelectList(Model.KPIList, "Id", "DisplayName"),@L("Optional"), new { @class = "form-control",@Id="Sdl-"+Model.WidgetId })
 
 				</div>
 			</div>
@@ -134,12 +134,12 @@
 				<label class="form-label" for="name-f">Select a Date range</label>
 				<div class="input-group">
 
-					<input type="text"  class="form-control date-picker" placeholder="Select date" id="Fdp@(Model.WidgetId)">					<div class="input-group-append input-group-prepend">
+					<input type="text"  class="form-control date-picker" placeholder="Select date" id="Fdp-@(Model.WidgetId)">					<div class="input-group-append input-group-prepend">
 						<span class="input-group-text">
 							<i>Compare to :</i>
 						</span>
 					</div>
-					<input type="text" class="form-control date-picker1 " placeholder="@L("Optional")" id="Sdp@(Model.WidgetId)">
+					<input type="text" class="form-control date-picker1 " placeholder="@L("Optional")" id="Sdp-@(Model.WidgetId)">
 				</div>
 			</div>
 			@*							<div class="kpiview-right" style="">
@@ -193,7 +193,7 @@
                             <div class="card-body  p-3">
                                 <div class="row">
                                     <div class="col-md-11">
-                                        @Html.DropDownList("ByUsers", new MultiSelectList(Model.KPIlistUserList, "Id", "FullName", "" , "Department"), @L("SelectAUser"), new { @class = "form-control select2-employee",@multiple="multiple" ,@id="Bu"+Model.WidgetId })
+                                        @Html.DropDownList("ByUsers", new MultiSelectList(Model.KPIlistUserList, "Id", "FullName", "" , "Department"), @L("SelectAUser"), new { @class = "form-control select2-employee",@multiple="multiple" ,@id="Bu-"+Model.WidgetId })
 
                                     </div>
                                 </div>
@@ -218,7 +218,7 @@
                             <div class="card-body  p-3">
                                 <div class="row">
                                     <div class="col-md-11">
-						@Html.DropDownList("ByView", new SelectList(Model.FrequencyList, "Value", "Text", ""), new { @class = "form-control select2-employee" ,@id="Bv"+Model.WidgetId })
+						@Html.DropDownList("ByView", new SelectList(Model.FrequencyList, "Value", "Text", ""), new { @class = "form-control select2-employee" ,@id="Bv-"+Model.WidgetId })
 
                                     </div>
                                 </div>
@@ -243,7 +243,7 @@
                             <div class="card-body  p-3">
                                  <div class="row">
                                     <div class="col-md-11">
-                                        @Html.DropDownList("chartType", new SelectList(Model.ChartType, "Value", "Text", ""), new { @class = "form-control select2-employee" ,@id="Ct"+Model.WidgetId})
+                                        @Html.DropDownList("chartType", new SelectList(Model.ChartType, "Value", "Text", ""), new { @class = "form-control select2-employee" ,@id="Ct-"+Model.WidgetId})
 
                                     </div>
                                 </div>
@@ -361,7 +361,7 @@
       }
     };
 
-    var chart = new ApexCharts(document.querySelector("#chart@(Model.WidgetId)"), options);
+    var chart = new ApexCharts(document.querySelector("#chart-@(Model.WidgetId)"), options);
 
     chart.render();
 
@@ -447,7 +447,7 @@
         }
         };
 
-    var chart = new ApexCharts(document.querySelector("#chart@(Model.WidgetId)"), options);
+    var chart = new ApexCharts(document.querySelector("#chart-@(Model.WidgetId)"), options);
         chart.render();
     }
 

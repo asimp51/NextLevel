@@ -9360,6 +9360,86 @@ namespace GRC.Migrations
                     b.ToTable("KPICategories");
                 });
 
+            modelBuilder.Entity("GRC.KPIManagement.KPIDashboardFilter", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<int?>("ChartType")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("DeleterUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DeletionTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("FirstEndDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("FirstKPIId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("FirstStartDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("Frequency")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Invert")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("LastModifierUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("SecondEndDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("SecondKPIId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("SecondStartDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("ShowAverage")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ShowComulative")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("ShowTarget")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("ShowValue")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UserList")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("KPIDashboardFilters");
+                });
+
             modelBuilder.Entity("GRC.KPIManagement.KPIEntry", b =>
                 {
                     b.Property<int>("Id")

@@ -1,0 +1,76 @@
+﻿
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.KPIDashboardFilters
+@model KPIDashboardFilterViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("Details")))
+
+<div class="modal-body">
+    <div id="KPIDashboardFilterInformationsTab">
+        
+        <div class="row">
+            <div class="col-6 mb-3">
+                <h6>@L("FirstStartDate") :</h6>
+                @Model.KPIDashboardFilter.FirstStartDate
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("SecondStartDate") :</h6>
+                @Model.KPIDashboardFilter.SecondStartDate
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("FirstEndDate") :</h6>
+                @Model.KPIDashboardFilter.FirstEndDate
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("SecondEndDate") :</h6>
+                @Model.KPIDashboardFilter.SecondEndDate
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("UserList") :</h6>
+                @Model.KPIDashboardFilter.UserList
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("ChartType") :</h6>
+                @Model.KPIDashboardFilter.ChartType
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("Frequency") :</h6>
+                @Model.KPIDashboardFilter.Frequency
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("FirstKPIId") :</h6>
+                @Model.KPIDashboardFilter.FirstKPIId
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("SecondKPIId") :</h6>
+                @Model.KPIDashboardFilter.SecondKPIId
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("ShowTarget") :</h6>
+                @Model.KPIDashboardFilter.ShowTarget
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("ShowAverage") :</h6>
+                @Model.KPIDashboardFilter.ShowAverage
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("ShowValue") :</h6>
+                @Model.KPIDashboardFilter.ShowValue
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("ShowComulative") :</h6>
+                @Model.KPIDashboardFilter.ShowComulative
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("Invert") :</h6>
+                @Model.KPIDashboardFilter.Invert
+            </div>
+
+
+        </div>
+
+    </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
+

@@ -1,0 +1,221 @@
+﻿@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.KPIDashboardFilters
+@using GRC.Web.Areas.App.Startup
+@model KPIDashboardFiltersViewModel
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.KPIDashboardFilters;
+}
+@section Scripts
+{
+    <script abp-src="/view-resources/Areas/App/Views/KPIDashboardFilters/Index.js" asp-append-version="true"></script>
+}
+<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
+
+
+                <div class="kt-subheader kt-grid__item">
+                  <div class="@(await GetContainerClass())">
+                    <div class="kt-subheader__main">
+                        <h3 class="kt-subheader__title">
+                            <span>@L("KPIDashboardFilters")</span>
+                        </h3>
+                        <span class="kt-subheader__separator kt-subheader__separator--v"></span>
+                        <span class="kt-subheader__desc">
+                            @L("KPIDashboardFiltersHeaderInfo")
+                        </span>
+                    </div>
+                    <div class="kt-subheader__toolbar">
+                        <div class="kt-subheader__wrapper">
+                            <button id="ExportToExcelButton" class="btn btn-outline btn-outline-success btn-active-light-success me-1"><i class="fa fa-file-excel"></i> @L("ExportToExcel")</button>
+            @if (IsGranted(AppPermissions.Pages_KPIDashboardFilters_Create))
+                            {
+                                <button id="CreateNewKPIDashboardFilterButton" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewKPIDashboardFilter")</button>                
+                            }
+                        </div>
+                    </div>
+                  </div>
+                </div>
+            
+<div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">   
+    <div class="kt-portlet kt-portlet--mobile">
+        <div class="kt-portlet__body">
+            <div class="kt-form">
+                <div class="row align-items-center mb-4">
+                    <div class="col-xl-12">                        
+                        
+                <div class="form-group align-items-center">
+                    <div class="input-group">
+                        <input type="text" id="KPIDashboardFiltersTableFilter" class="form-control m-input" placeholder='@L("SearchWithThreeDot")' value="@Model.FilterText">
+                        <span class="input-group-btn">
+                            <button id="GetKPIDashboardFiltersButton" class="btn btn-primary" type="submit"><i class="flaticon-search-1"></i></button>
+                        </span>
+                    </div>
+                </div>
+            
+                        
+                    </div>
+                </div>
+			</div>
+                <div id="AdvacedAuditFiltersArea" style="display: none" class="row mb-4">
+                    <div class="col-md-12">
+						<div class="kt-separator kt-separator--border-dashed"></div>
+					</div>
+
+                            <div class="col-md-3">
+                                    <div class="form-group">
+										<label for="MinFirstStartDateFilterId">@L("FirstStartDateRange")</label>
+										<div class="input-group">
+											<input class="form-control m-input date-picker" type="text" placeholder="@L("MinValue")"  id="MinFirstStartDateFilterId">
+											<span style="line-height: 40px;padding: 0 15px 0 15px;"> &mdash; </span>
+											<input class="form-control m-input date-picker" type="text" placeholder="@L("MaxValue")"  id="MaxFirstStartDateFilterId">
+										</div>
+									</div>
+                            </div>
+                            <div class="col-md-3">
+                                    <div class="form-group">
+										<label for="MinSecondStartDateFilterId">@L("SecondStartDateRange")</label>
+										<div class="input-group">
+											<input class="form-control m-input date-picker" type="text" placeholder="@L("MinValue")"  id="MinSecondStartDateFilterId">
+											<span style="line-height: 40px;padding: 0 15px 0 15px;"> &mdash; </span>
+											<input class="form-control m-input date-picker" type="text" placeholder="@L("MaxValue")"  id="MaxSecondStartDateFilterId">
+										</div>
+									</div>
+                            </div>
+                            <div class="col-md-3">
+                                    <div class="form-group">
+										<label for="MinFirstEndDateFilterId">@L("FirstEndDateRange")</label>
+										<div class="input-group">
+											<input class="form-control m-input date-picker" type="text" placeholder="@L("MinValue")"  id="MinFirstEndDateFilterId">
+											<span style="line-height: 40px;padding: 0 15px 0 15px;"> &mdash; </span>
+											<input class="form-control m-input date-picker" type="text" placeholder="@L("MaxValue")"  id="MaxFirstEndDateFilterId">
+										</div>
+									</div>
+                            </div>
+                            <div class="col-md-3">
+                                    <div class="form-group">
+										<label for="MinSecondEndDateFilterId">@L("SecondEndDateRange")</label>
+										<div class="input-group">
+											<input class="form-control m-input date-picker" type="text" placeholder="@L("MinValue")"  id="MinSecondEndDateFilterId">
+											<span style="line-height: 40px;padding: 0 15px 0 15px;"> &mdash; </span>
+											<input class="form-control m-input date-picker" type="text" placeholder="@L("MaxValue")"  id="MaxSecondEndDateFilterId">
+										</div>
+									</div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="UserListFilterId">@L("UserList")</label>
+									<input type="text" class="form-control" name="userListFilter" id="UserListFilterId">
+								</div>
+                            </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinChartTypeFilterId">@L("MinMax") @L("ChartType")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minChartTypeFilter" id="MinChartTypeFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxChartTypeFilter"  id="MaxChartTypeFilterId"/>
+									</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinFrequencyFilterId">@L("MinMax") @L("Frequency")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minFrequencyFilter" id="MinFrequencyFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxFrequencyFilter"  id="MaxFrequencyFilterId"/>
+									</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinFirstKPIIdFilterId">@L("MinMax") @L("FirstKPIId")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minFirstKPIIdFilter" id="MinFirstKPIIdFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxFirstKPIIdFilter"  id="MaxFirstKPIIdFilterId"/>
+									</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinSecondKPIIdFilterId">@L("MinMax") @L("SecondKPIId")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minSecondKPIIdFilter" id="MinSecondKPIIdFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxSecondKPIIdFilter"  id="MaxSecondKPIIdFilterId"/>
+									</div>
+                                </div>
+                            </div>
+							<div class="col-md-3">
+								<label for="ShowTargetFilterId">@L("ShowTarget")</label>
+								<select class="form-select" name="ShowTargetFilter" id="ShowTargetFilterId">
+									<option value="-1">@L("All")</option>
+									<option value="0">@L("False")</option>
+									<option value="1">@L("True")</option>
+								</select>
+                            </div>
+							<div class="col-md-3">
+								<label for="ShowAverageFilterId">@L("ShowAverage")</label>
+								<select class="form-select" name="ShowAverageFilter" id="ShowAverageFilterId">
+									<option value="-1">@L("All")</option>
+									<option value="0">@L("False")</option>
+									<option value="1">@L("True")</option>
+								</select>
+                            </div>
+							<div class="col-md-3">
+								<label for="ShowValueFilterId">@L("ShowValue")</label>
+								<select class="form-select" name="ShowValueFilter" id="ShowValueFilterId">
+									<option value="-1">@L("All")</option>
+									<option value="0">@L("False")</option>
+									<option value="1">@L("True")</option>
+								</select>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="ShowComulativeFilterId">@L("ShowComulative")</label>
+									<input type="text" class="form-control" name="showComulativeFilter" id="ShowComulativeFilterId">
+								</div>
+                            </div>
+							<div class="col-md-3">
+								<label for="InvertFilterId">@L("Invert")</label>
+								<select class="form-select" name="InvertFilter" id="InvertFilterId">
+									<option value="-1">@L("All")</option>
+									<option value="0">@L("False")</option>
+									<option value="1">@L("True")</option>
+								</select>
+                            </div>
+
+
+
+                </div>
+                <div class="row my-4">
+                    <div class="col-xl-12">
+                        <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+                        <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+                    </div>
+                </div>
+            <div class="row align-items-center">
+                <table id="KPIDashboardFiltersTable" class="display table table-striped table-bordered table-hover dt-responsive nowrap">
+                    <thead>
+                        <tr>
+                            <th></th>
+                            
+                            <th>@L("Actions")</th>
+								<th>@L("FirstStartDate")</th>
+								<th>@L("SecondStartDate")</th>
+								<th>@L("FirstEndDate")</th>
+								<th>@L("SecondEndDate")</th>
+								<th>@L("UserList")</th>
+								<th>@L("ChartType")</th>
+								<th>@L("Frequency")</th>
+								<th>@L("FirstKPIId")</th>
+								<th>@L("SecondKPIId")</th>
+								<th>@L("ShowTarget")</th>
+								<th>@L("ShowAverage")</th>
+								<th>@L("ShowValue")</th>
+								<th>@L("ShowComulative")</th>
+								<th>@L("Invert")</th>                            
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+        </div>
+    </div>
+  </div>
+</div>

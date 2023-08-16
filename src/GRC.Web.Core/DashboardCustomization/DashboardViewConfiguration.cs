@@ -362,7 +362,7 @@ namespace GRC.Web.DashboardCustomization
                     null,
                     null,
                     6,
-                    10
+                    14
                     ));
 
             WidgetViewDefinitions.Add(GRCDashboardCustomizationConsts.Widgets.KPI.LineStats,
@@ -372,7 +372,7 @@ namespace GRC.Web.DashboardCustomization
                     null,
                     null,
                       6,
-                    10
+                    14
                     ));
 
             WidgetViewDefinitions.Add(GRCDashboardCustomizationConsts.Widgets.KPI.SingleKPIStats,
@@ -382,7 +382,7 @@ namespace GRC.Web.DashboardCustomization
                     null,
                     null,
                       6,
-                    10
+                    14
                     ));
 
             WidgetViewDefinitions.Add(GRCDashboardCustomizationConsts.Widgets.KPI.StackedKPIStats,
@@ -392,7 +392,7 @@ namespace GRC.Web.DashboardCustomization
                     null,
                     null,
                       6,
-                    10
+                    14
                     ));
 
             WidgetViewDefinitions.Add(GRCDashboardCustomizationConsts.Widgets.KPI.MultipleKPIStats,
@@ -402,7 +402,7 @@ namespace GRC.Web.DashboardCustomization
                     null,
                     null,
                       6,
-                    10
+                    14
                     ));
 
             WidgetViewDefinitions.Add(GRCDashboardCustomizationConsts.Widgets.KPI.SingleColumnKPIStats,
@@ -412,7 +412,7 @@ namespace GRC.Web.DashboardCustomization
                     null,
                     null,
                       6,
-                    10
+                    14
                     ));
 
             WidgetViewDefinitions.Add(GRCDashboardCustomizationConsts.Widgets.KPI.TrendStats,
@@ -422,7 +422,7 @@ namespace GRC.Web.DashboardCustomization
                     null,
                     null,
                       6,
-                    10
+                    14
                     ));
 
             WidgetViewDefinitions.Add(GRCDashboardCustomizationConsts.Widgets.KPI.RAGColumnStats,
@@ -432,7 +432,7 @@ namespace GRC.Web.DashboardCustomization
                     null,
                     null,
                       6,
-                    10
+                    14
                     ));
 
             WidgetViewDefinitions.Add(GRCDashboardCustomizationConsts.Widgets.KPI.PieSingleKPIStats,
@@ -442,7 +442,7 @@ namespace GRC.Web.DashboardCustomization
                     null,
                     null,
                       6,
-                    10
+                    14
                     ));
 
             WidgetViewDefinitions.Add(GRCDashboardCustomizationConsts.Widgets.KPI.PieMultipleKPIStats,
@@ -452,7 +452,7 @@ namespace GRC.Web.DashboardCustomization
                     null,
                     null,
                       6,
-                    10
+                    14
                     ));
 
             WidgetViewDefinitions.Add(GRCDashboardCustomizationConsts.Widgets.KPI.GaugeWithTargetStats,
@@ -462,7 +462,7 @@ namespace GRC.Web.DashboardCustomization
                     null,
                     null,
                       6,
-                    10
+                    14
                     ));
 
             WidgetViewDefinitions.Add(GRCDashboardCustomizationConsts.Widgets.KPI.GaugeWithGoalStats,
@@ -472,7 +472,7 @@ namespace GRC.Web.DashboardCustomization
                     null,
                     null,
                       6,
-                    10
+                    14
                     ));
 
             WidgetViewDefinitions.Add(GRCDashboardCustomizationConsts.Widgets.KPI.RAGGaugeStats,
@@ -482,7 +482,7 @@ namespace GRC.Web.DashboardCustomization
                     null,
                     null,
                       6,
-                    10
+                    14
                     ));
 
             WidgetViewDefinitions.Add(GRCDashboardCustomizationConsts.Widgets.KPI.KPIPerformanceStats,
@@ -492,7 +492,7 @@ namespace GRC.Web.DashboardCustomization
                     null,
                     null,
                       6,
-                    10
+                    14
                     ));
 
             WidgetViewDefinitions.Add(GRCDashboardCustomizationConsts.Widgets.KPI.MultipleKPITableStats,
@@ -502,7 +502,7 @@ namespace GRC.Web.DashboardCustomization
                     null,
                     null,
                       6,
-                    10
+                    14
                     ));
 
             WidgetViewDefinitions.Add(GRCDashboardCustomizationConsts.Widgets.KPI.KPIPivotStats,
@@ -512,7 +512,7 @@ namespace GRC.Web.DashboardCustomization
                     null,
                     null,
                       6,
-                    10
+                    14
                     ));
 
             WidgetViewDefinitions.Add(GRCDashboardCustomizationConsts.Widgets.KPI.KPIEntryStats,
@@ -522,7 +522,7 @@ namespace GRC.Web.DashboardCustomization
                     null,
                     null,
                       6,
-                    10
+                    14
                     ));
 
            

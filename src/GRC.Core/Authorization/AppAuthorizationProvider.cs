@@ -30,6 +30,11 @@ namespace GRC.Authorization
 
             var pages = context.GetPermissionOrNull(AppPermissions.Pages) ?? context.CreatePermission(AppPermissions.Pages, L("Pages"));
 
+            var kpiDashboardFilters = pages.CreateChildPermission(AppPermissions.Pages_KPIDashboardFilters, L("KPIDashboardFilters"));
+            kpiDashboardFilters.CreateChildPermission(AppPermissions.Pages_KPIDashboardFilters_Create, L("CreateNewKPIDashboardFilter"));
+            kpiDashboardFilters.CreateChildPermission(AppPermissions.Pages_KPIDashboardFilters_Edit, L("EditKPIDashboardFilter"));
+            kpiDashboardFilters.CreateChildPermission(AppPermissions.Pages_KPIDashboardFilters_Delete, L("DeleteKPIDashboardFilter"));
+
             var kpiCategories = pages.CreateChildPermission(AppPermissions.Pages_KPICategories, L("KPICategories"));
             kpiCategories.CreateChildPermission(AppPermissions.Pages_KPICategories_Create, L("CreateNewKPICategory"));
             kpiCategories.CreateChildPermission(AppPermissions.Pages_KPICategories_Edit, L("EditKPICategory"));

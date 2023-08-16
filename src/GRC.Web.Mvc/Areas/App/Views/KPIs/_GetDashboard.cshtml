@@ -376,16 +376,19 @@
                                                                     <i class="fa fa-times"></i>
                                                                 </button>
                                                             </div>
+
                                                             @if (widgetDefinition.Id == GRCDashboardCustomizationConsts.Widgets.KPI.ColumnStats)
                                                             {
+                                                                <div class="kt-portlet kt-portlet--height-fluid">
+
                                                                 <div id="panel-15" class="panel">
                                                                     <div class="panel-hdr text-primary">
-                                                                        <h2 contenteditable="true" id="Name@(widgetDefinition.Guid)">
+                                                                        <h2 contenteditable="true" id="Name-@(widgetDefinition.Guid)">
 
                                                                             Column chart
                                                                         </h2>
                                                                         <div class="panel-toolbar">
-                                                                            <button data-Id="save@(widgetDefinition.Guid)" class="btn btn-icon btn-sm btn-success mr-1 shadow-0 waves-effect waves-themed">
+                                                                            <button id="save-@(widgetDefinition.Guid)" class="btn btn-icon btn-sm btn-success mr-1 shadow-0 waves-effect waves-themed savefilter">
                                                                                 <i class="fas fa-save"></i>
                                                                             </button>
                                                                             <button data-toggle="collapse" href="#multiCollapseExample@(widgetDefinition.Guid)" role="button" aria-expanded="false" aria-controls="multiCollapseExample@(widgetDefinition.Guid)" class="btn btn-icon btn-sm btn-primary shadow-0  waves-effect waves-themed">
@@ -396,24 +399,27 @@
                                                                     <div class="panel-container collapse show" style="">
                                                                         <div class="panel-content">
                                                                             @await Component.InvokeAsync(typeof(KPIDashboardFilterViewComponent), new { widgetId=@widgetDefinition.Guid, filterType = 1, chartType= GRCDashboardCustomizationConsts.Widgets.KPI.ColumnStats })
-                                                                            <div id="chart@(widgetDefinition.Guid)">
+                                                                            <div id="chart-@(widgetDefinition.Guid)">
                                                                             </div>
 
 
                                                                         </div>
                                                                     </div>
                                                                 </div>
+                                                                </div>
                                                             }
                                                             else if (widgetDefinition.Id == GRCDashboardCustomizationConsts.Widgets.KPI.LineStats)
                                                                 {
+                                                                   <div class="kt-portlet kt-portlet--height-fluid">
+
                                                                     <div id="panel-15" class="panel">
                                                                         <div class="panel-hdr text-primary">
-                                                                            <h2 contenteditable="true" id="Name@(widgetDefinition.Guid)">
+                                                                            <h2 contenteditable="true" id="name-@(widgetDefinition.Guid)">
 
                                                                                 Line chart
                                                                             </h2>
                                                                             <div class="panel-toolbar">
-                                                                                <button data-Id="save@(widgetDefinition.Guid)" class="btn btn-icon btn-sm btn-success mr-1 shadow-0 waves-effect waves-themed">
+                                                                                <button id="save-@(widgetDefinition.Guid)" class="btn btn-icon btn-sm btn-success mr-1 shadow-0 waves-effect waves-themed savefilter">
                                                                                     <i class="fas fa-save"></i>
                                                                                 </button>
                                                                                 <button data-toggle="collapse" href="#multiCollapseExample@(widgetDefinition.Guid)" role="button" aria-expanded="false" aria-controls="multiCollapseExample@(widgetDefinition.Guid)" class="btn btn-icon btn-sm btn-primary shadow-0  waves-effect waves-themed">
@@ -424,12 +430,13 @@
                                                                         <div class="panel-container collapse show" style="">
                                                                             <div class="panel-content">
                                                                             @await Component.InvokeAsync(typeof(KPIDashboardFilterViewComponent), new { widgetId=@widgetDefinition.Guid, filterType = 1, chartType= GRCDashboardCustomizationConsts.Widgets.KPI.LineStats })
-                                                                                <div id="chart@(widgetDefinition.Guid)">
+                                                                                <div id="chart-@(widgetDefinition.Guid)">
                                                                                 </div>
 
 
                                                                             </div>
                                                                         </div>
+                                                                    </div>
                                                                     </div>
                                                                 }
 
