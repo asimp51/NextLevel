@@ -29,7 +29,7 @@ namespace GRC.KPIManagement.Dtos
 
         public bool ShowValue { get; set; }
 
-        public string ShowComulative { get; set; }
+        public bool ShowCumulative { get; set; }
 
         public bool Invert { get; set; }
 

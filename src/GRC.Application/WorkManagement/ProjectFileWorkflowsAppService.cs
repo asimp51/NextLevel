@@ -187,7 +187,7 @@ namespace GRC.WorkManagement
             if ((projectFile.FlowType == 2 && input.Status == 2) || (projectFile.FlowType == 1 && input.Status == 2) || (projectFile.FlowType == 1 && projectFile.ProjectFileWorkflows.All(c => c.Status != null) && projectFile.ProjectFileWorkflows.Any(c => c.Status == 2)))
             {
                 projectFile.ResolutionStatus = 3;
-                projectFile.ApprovalDate = DateTime.UtcNow;
+                projectFile.ApprovalDate = DateTime.Now;
 
                 await _lookup_projectFileRepository.UpdateAsync(projectFile);
                 if (projectFile.ProjectId == null || projectFile.ModuleId == (int?)GRC.Status.ModuleStatusNames.ChatModuleName.MOC)
@@ -319,7 +319,7 @@ new ApprovalDetails { Message = projectFile.FileName + " need your approval", Us
                         projectFile.CurrentFile = true;
                         projectFile.ActiveFile = true;
                     }
-                    projectFile.ApprovalDate = DateTime.UtcNow;
+                    projectFile.ApprovalDate = DateTime.Now;
 
                     if (projectFile.MoveAfterId != null)
                     {
@@ -370,7 +370,7 @@ new ApprovalDetails { Message = projectFile.FileName + " need your approval", Us
                         projectFile.CurrentFile = true;
                         projectFile.ActiveFile = true;
                     }
-                    projectFile.ApprovalDate = DateTime.UtcNow;
+                    projectFile.ApprovalDate = DateTime.Now;
                     if (projectFile.MoveAfterId!=null)
                     {
 						projectFile.ProjectId = projectFile.MoveAfterId;

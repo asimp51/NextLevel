@@ -13,7 +13,7 @@ namespace GRC.KPIManagement
 
         Task<GetKPIDashboardFilterForViewDto> GetKPIDashboardFilterForView(int id);
 
-        Task<GetKPIDashboardFilterForEditOutput> GetKPIDashboardFilterForEdit(EntityDto input);
+        Task<GetKPIDashboardFilterForEditOutput> GetKPIDashboardFilterForEdit(string WidgetGuid);
 
         Task CreateOrEdit(CreateOrEditKPIDashboardFilterDto input);
 

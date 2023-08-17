@@ -15,10 +15,10 @@ using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Abp.UI;
 using GRC.Storage;
+using System.Globalization;
 
 namespace GRC.KPIManagement
 {
-    [AbpAuthorize(AppPermissions.Pages_KPIDashboardFilters)]
     public class KPIDashboardFiltersAppService : GRCAppServiceBase, IKPIDashboardFiltersAppService
     {
         private readonly IRepository<KPIDashboardFilter> _kpiDashboardFilterRepository;
@@ -35,7 +35,7 @@ namespace GRC.KPIManagement
         {
 
             var filteredKPIDashboardFilters = _kpiDashboardFilterRepository.GetAll()
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.UserList.Contains(input.Filter) || e.ShowComulative.Contains(input.Filter))
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.UserList.Contains(input.Filter))
                         .WhereIf(input.MinFirstStartDateFilter != null, e => e.FirstStartDate >= input.MinFirstStartDateFilter)
                         .WhereIf(input.MaxFirstStartDateFilter != null, e => e.FirstStartDate <= input.MaxFirstStartDateFilter)
                         .WhereIf(input.MinSecondStartDateFilter != null, e => e.SecondStartDate >= input.MinSecondStartDateFilter)
@@ -56,7 +56,6 @@ namespace GRC.KPIManagement
                         .WhereIf(input.ShowTargetFilter.HasValue && input.ShowTargetFilter > -1, e => (input.ShowTargetFilter == 1 && e.ShowTarget) || (input.ShowTargetFilter == 0 && !e.ShowTarget))
                         .WhereIf(input.ShowAverageFilter.HasValue && input.ShowAverageFilter > -1, e => (input.ShowAverageFilter == 1 && e.ShowAverage) || (input.ShowAverageFilter == 0 && !e.ShowAverage))
                         .WhereIf(input.ShowValueFilter.HasValue && input.ShowValueFilter > -1, e => (input.ShowValueFilter == 1 && e.ShowValue) || (input.ShowValueFilter == 0 && !e.ShowValue))
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.ShowComulativeFilter), e => e.ShowComulative == input.ShowComulativeFilter)
                         .WhereIf(input.InvertFilter.HasValue && input.InvertFilter > -1, e => (input.InvertFilter == 1 && e.Invert) || (input.InvertFilter == 0 && !e.Invert));
 
             var pagedAndFilteredKPIDashboardFilters = filteredKPIDashboardFilters
@@ -79,7 +78,7 @@ namespace GRC.KPIManagement
                                           o.ShowTarget,
                                           o.ShowAverage,
                                           o.ShowValue,
-                                          o.ShowComulative,
+                                          o.ShowCumulative,
                                           o.Invert,
                                           Id = o.Id
                                       };
@@ -108,7 +107,7 @@ namespace GRC.KPIManagement
                         ShowTarget = o.ShowTarget,
                         ShowAverage = o.ShowAverage,
                         ShowValue = o.ShowValue,
-                        ShowComulative = o.ShowComulative,
+                        ShowCumulative = o.ShowCumulative,
                         Invert = o.Invert,
                         Id = o.Id,
                     }
@@ -133,10 +132,9 @@ namespace GRC.KPIManagement
             return output;
         }
 
-        [AbpAuthorize(AppPermissions.Pages_KPIDashboardFilters_Edit)]
-        public async Task<GetKPIDashboardFilterForEditOutput> GetKPIDashboardFilterForEdit(EntityDto input)
+        public async Task<GetKPIDashboardFilterForEditOutput> GetKPIDashboardFilterForEdit(string WidgetGuid)
         {
-            var kpiDashboardFilter = await _kpiDashboardFilterRepository.FirstOrDefaultAsync(input.Id);
+            var kpiDashboardFilter = await _kpiDashboardFilterRepository.FirstOrDefaultAsync(c=>c.DashboardGuid== WidgetGuid);
 
             var output = new GetKPIDashboardFilterForEditOutput { KPIDashboardFilter = ObjectMapper.Map<CreateOrEditKPIDashboardFilterDto>(kpiDashboardFilter) };
 
@@ -145,7 +143,15 @@ namespace GRC.KPIManagement
 
         public async Task CreateOrEdit(CreateOrEditKPIDashboardFilterDto input)
         {
-            if (input.Id == null)
+            input.FirstStartDate = DateTime.ParseExact(input.FirstStartDateS, "dd/MM/yyyy", CultureInfo.InvariantCulture);
+            input.FirstEndDate = DateTime.ParseExact(input.FirstEndDateS, "dd/MM/yyyy", CultureInfo.InvariantCulture);
+            if (input.SecondStartDateS!=null && input.SecondEndDateS!=null)
+            {
+                input.SecondStartDate = DateTime.ParseExact(input.SecondStartDateS, "dd/MM/yyyy", CultureInfo.InvariantCulture);
+                input.SecondEndDate = DateTime.ParseExact(input.SecondEndDateS, "dd/MM/yyyy", CultureInfo.InvariantCulture);
+            }
+
+                if (input.Id == null)
             {
                 await Create(input);
             }
@@ -155,7 +161,6 @@ namespace GRC.KPIManagement
             }
         }
 
-        [AbpAuthorize(AppPermissions.Pages_KPIDashboardFilters_Create)]
         protected virtual async Task Create(CreateOrEditKPIDashboardFilterDto input)
         {
             var kpiDashboardFilter = ObjectMapper.Map<KPIDashboardFilter>(input);
@@ -187,7 +192,7 @@ namespace GRC.KPIManagement
         {
 
             var filteredKPIDashboardFilters = _kpiDashboardFilterRepository.GetAll()
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.UserList.Contains(input.Filter) || e.ShowComulative.Contains(input.Filter))
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.UserList.Contains(input.Filter))
                         .WhereIf(input.MinFirstStartDateFilter != null, e => e.FirstStartDate >= input.MinFirstStartDateFilter)
                         .WhereIf(input.MaxFirstStartDateFilter != null, e => e.FirstStartDate <= input.MaxFirstStartDateFilter)
                         .WhereIf(input.MinSecondStartDateFilter != null, e => e.SecondStartDate >= input.MinSecondStartDateFilter)
@@ -208,7 +213,6 @@ namespace GRC.KPIManagement
                         .WhereIf(input.ShowTargetFilter.HasValue && input.ShowTargetFilter > -1, e => (input.ShowTargetFilter == 1 && e.ShowTarget) || (input.ShowTargetFilter == 0 && !e.ShowTarget))
                         .WhereIf(input.ShowAverageFilter.HasValue && input.ShowAverageFilter > -1, e => (input.ShowAverageFilter == 1 && e.ShowAverage) || (input.ShowAverageFilter == 0 && !e.ShowAverage))
                         .WhereIf(input.ShowValueFilter.HasValue && input.ShowValueFilter > -1, e => (input.ShowValueFilter == 1 && e.ShowValue) || (input.ShowValueFilter == 0 && !e.ShowValue))
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.ShowComulativeFilter), e => e.ShowComulative == input.ShowComulativeFilter)
                         .WhereIf(input.InvertFilter.HasValue && input.InvertFilter > -1, e => (input.InvertFilter == 1 && e.Invert) || (input.InvertFilter == 0 && !e.Invert));
 
             var query = (from o in filteredKPIDashboardFilters
@@ -228,7 +232,7 @@ namespace GRC.KPIManagement
                                  ShowTarget = o.ShowTarget,
                                  ShowAverage = o.ShowAverage,
                                  ShowValue = o.ShowValue,
-                                 ShowComulative = o.ShowComulative,
+                                 ShowCumulative = o.ShowCumulative,
                                  Invert = o.Invert,
                                  Id = o.Id
                              }

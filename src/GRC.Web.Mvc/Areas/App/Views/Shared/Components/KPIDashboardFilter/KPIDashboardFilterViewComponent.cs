@@ -7,21 +7,28 @@ using GRC.Web.Views;
 using GRC.KPIManagement;
 using GRC.KPIManagement.Dtos;
 using GRC.Web.Areas.App.Models.KPIs;
+using Abp.Application.Services.Dto;
+using DocumentFormat.OpenXml.Office2010.Excel;
 
 namespace GRC.Web.Areas.App.Views.Shared.Components.KPIDashboardFilter
 {
     public class KPIDashboardFilterViewComponent : GRCViewComponent
     {
         private readonly IKPIsAppService _kpIsAppService;
+        private readonly IKPIDashboardFiltersAppService _kpiDashboardFiltersAppService;
 
         public KPIDashboardFilterViewComponent(
-            IKPIsAppService kpIsAppService)
+            IKPIsAppService kpIsAppService, IKPIDashboardFiltersAppService kpiDashboardFiltersAppService)
         {
             _kpIsAppService = kpIsAppService;
+            _kpiDashboardFiltersAppService = kpiDashboardFiltersAppService;
         }
 
         public async Task<IViewComponentResult> InvokeAsync(string widgetId,int? filterType, string chartType)
         {
+            GetKPIDashboardFilterForEditOutput getKPIDashboardFilterForEditOutput;
+            getKPIDashboardFilterForEditOutput = await _kpiDashboardFiltersAppService.GetKPIDashboardFilterForEdit(widgetId);
+
             var viewModel = new CreateOrEditKPIModalViewModel()
             {
                 KPIlistUserList = await _kpIsAppService.UserListWithDepartment(),
@@ -29,6 +36,7 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.KPIDashboardFilter
                 WidgetId= widgetId,
                 ChartTypes=chartType,
                 FilterType=filterType,
+                KPIDashboardFilter= getKPIDashboardFilterForEditOutput.KPIDashboardFilter
             };
             return View(viewModel);
         }

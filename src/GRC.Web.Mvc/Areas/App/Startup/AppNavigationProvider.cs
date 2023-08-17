@@ -17,14 +17,7 @@ namespace GRC.Web.Areas.App.Startup
 
             menu
                 .AddItem(new MenuItemDefinition(AppPageNames.Host.Dashboard, L("Dashboard"), url: "App/HostDashboard", icon: "fas fa-chart-line", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_Host_Dashboard)))
-                .AddItem(new MenuItemDefinition(
-                        AppPageNames.Common.KPIDashboardFilters,
-                        L("KPIDashboardFilters"),
-                        url: "App/KPIDashboardFilters",
-                        icon: "flaticon-more",
-                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_KPIDashboardFilters)
-                    )
-                )
+                
 
                          .AddItem(new MenuItemDefinition(AppPageNames.Host.Tenants, L("Tenants"), url: "App/Tenants", icon: "fas fa-user-cog", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Tenants)))
                          .AddItem(new MenuItemDefinition(AppPageNames.Host.Editions, L("Editions"), url: "App/Editions", icon: "fas fa-window-frame", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Editions)))

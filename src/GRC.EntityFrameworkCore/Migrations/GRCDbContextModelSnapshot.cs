@@ -9296,6 +9296,9 @@ namespace GRC.Migrations
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
 
+                    b.Property<string>("UserList")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("Visualization")
                         .HasColumnType("int");
 
@@ -9376,6 +9379,9 @@ namespace GRC.Migrations
                     b.Property<long?>("CreatorUserId")
                         .HasColumnType("bigint");
 
+                    b.Property<string>("DashboardGuid")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<long?>("DeleterUserId")
                         .HasColumnType("bigint");
 
@@ -9406,6 +9412,9 @@ namespace GRC.Migrations
                     b.Property<long?>("LastModifierUserId")
                         .HasColumnType("bigint");
 
+                    b.Property<string>("Name")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime?>("SecondEndDate")
                         .HasColumnType("datetime2");
 
@@ -9418,8 +9427,8 @@ namespace GRC.Migrations
                     b.Property<bool>("ShowAverage")
                         .HasColumnType("bit");
 
-                    b.Property<string>("ShowComulative")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<bool>("ShowCumulative")
+                        .HasColumnType("bit");
 
                     b.Property<bool>("ShowTarget")
                         .HasColumnType("bit");

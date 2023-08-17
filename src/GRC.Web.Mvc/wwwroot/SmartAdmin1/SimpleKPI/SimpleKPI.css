@@ -10390,7 +10390,7 @@ a.data-connector:hover {
 }
 
 .kpi-entry th.actual {
-    background-color: rgb(111, 192, 255);
+    background-color: #1dd1a1;
     color: rgb(255, 255, 255);
     border-left: 1px solid rgb(255, 255, 255);
     border-right: 1px solid rgb(255, 255, 255);
@@ -10436,12 +10436,12 @@ a.data-connector:hover {
 }
 
 .kpi-entry th .date-button:hover {
-    border: 1px solid rgb(148, 218, 44);
+    border: 1px solid #341F97;
     transition: border 0.3s ease-in-out 0s;
 }
 
 .kpi-entry th .date-button:hover > svg {
-    fill: rgb(148, 218, 44);
+    fill: #341F97;
     transition: fill 0.3s ease-in-out 0s;
 }
 
@@ -10522,8 +10522,8 @@ a.data-connector:hover {
 }
 
 .kpi-entry td.today {
-    background-color: rgb(207, 234, 255) !important;
-    border-color: rgb(207, 234, 255) !important;
+    background-color: #d4e7e2 !important;
+    border-color: #d4e7e2 !important;
 }
 
 .kpi-entry td.right-arrow {
@@ -10577,12 +10577,12 @@ a.data-connector:hover {
     font-size: 12px;
     line-height: 20px;
     text-align: right;
-    color: rgb(111, 192, 255);
+    color: #1dd1a1;
     border-radius: 2px;
 }
 
 .kpi-entry td > span.target {
-    color: rgb(143, 210, 42);
+    color: #F64E60;
 }
 
 .kpi-entry .calculated > td {
@@ -10617,7 +10617,7 @@ a.data-connector:hover {
 }
 
 .kpi-entry tr.arrows td.today > svg {
-    fill: rgb(111, 192, 255);
+    fill: #1dd1a1;
     display: block;
 }
 
@@ -10634,7 +10634,7 @@ a.data-connector:hover {
 
 .kpi-entry input.target, .kpi-entry input.actual {
     background-image: none;
-    border: 1px solid rgb(111, 192, 255);
+    border: 1px solid #1dd1a1;
     border-radius: 2px;
     padding: 0px 5px;
     margin: 0px;
@@ -10646,7 +10646,7 @@ a.data-connector:hover {
 }
 
 .kpi-entry input.target {
-    border: 1px solid rgb(143, 210, 42);
+    border: 1px solid #F64E60;
 }
 
 .kpi-entry .changed {

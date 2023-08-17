@@ -10,6 +10,7 @@ namespace GRC.Web.Areas.App.Models.KPIs
     public class CreateOrEditKPIModalViewModel
     {
         public CreateOrEditKPIDto KPI { get; set; }
+        public CreateOrEditKPIDashboardFilterDto KPIDashboardFilter { get; set; }
 
         public string WidgetId { get; set; }
         public int? FilterType { get; set; }

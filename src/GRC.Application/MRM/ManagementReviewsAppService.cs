@@ -410,7 +410,7 @@ namespace GRC.MRM
 			input.StartTime = DateTime.ParseExact(input.StartTimeS, "dd/MM/yyyy hh:mm tt", CultureInfo.InvariantCulture);
 			input.EndTime = DateTime.ParseExact(input.EndTimeS, "dd/MM/yyyy hh:mm tt", CultureInfo.InvariantCulture);
 			input.IsNotify = true;
-			input.NotificationDate = DateTime.UtcNow;
+			input.NotificationDate = DateTime.Now;
 			var managementReview = ObjectMapper.Map<ManagementReview>(input);
 
 
@@ -579,8 +579,8 @@ namespace GRC.MRM
             input.EndTime = DateTime.ParseExact(input.EndTimeS, "dd/MM/yyyy hh:mm tt", CultureInfo.InvariantCulture);
             if (input.IsCompleted)
 			{
-				input.NotificationDate = DateTime.UtcNow;
-				input.CompletedDate = DateTime.UtcNow;
+				input.NotificationDate = DateTime.Now;
+				input.CompletedDate = DateTime.Now;
 			}
 			ObjectMapper.Map(input, managementReview);
 
@@ -649,7 +649,7 @@ namespace GRC.MRM
 
 
 
-			managementReview.NotificationDate = DateTime.UtcNow;
+			managementReview.NotificationDate = DateTime.Now;
             await _managementReviewRepository.UpdateAsync(managementReview);
 
         }

@@ -35,34 +35,34 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
         [AbpMvcAuthorize(AppPermissions.Pages_KPIDashboardFilters_Create, AppPermissions.Pages_KPIDashboardFilters_Edit)]
-        public async Task<PartialViewResult> CreateOrEditModal(int? id)
-        {
-            GetKPIDashboardFilterForEditOutput getKPIDashboardFilterForEditOutput;
+        //public async Task<PartialViewResult> CreateOrEditModal(int? id)
+        //{
+        //    GetKPIDashboardFilterForEditOutput getKPIDashboardFilterForEditOutput;
 
-            if (id.HasValue)
-            {
-                getKPIDashboardFilterForEditOutput = await _kpiDashboardFiltersAppService.GetKPIDashboardFilterForEdit(new EntityDto { Id = (int)id });
-            }
-            else
-            {
-                getKPIDashboardFilterForEditOutput = new GetKPIDashboardFilterForEditOutput
-                {
-                    KPIDashboardFilter = new CreateOrEditKPIDashboardFilterDto()
-                };
-                getKPIDashboardFilterForEditOutput.KPIDashboardFilter.FirstStartDate = DateTime.Now;
-                getKPIDashboardFilterForEditOutput.KPIDashboardFilter.SecondStartDate = DateTime.Now;
-                getKPIDashboardFilterForEditOutput.KPIDashboardFilter.FirstEndDate = DateTime.Now;
-                getKPIDashboardFilterForEditOutput.KPIDashboardFilter.SecondEndDate = DateTime.Now;
-            }
+        //    if (id.HasValue)
+        //    {
+        //        getKPIDashboardFilterForEditOutput = await _kpiDashboardFiltersAppService.GetKPIDashboardFilterForEdit(new EntityDto { Id = (int)id });
+        //    }
+        //    else
+        //    {
+        //        getKPIDashboardFilterForEditOutput = new GetKPIDashboardFilterForEditOutput
+        //        {
+        //            KPIDashboardFilter = new CreateOrEditKPIDashboardFilterDto()
+        //        };
+        //        getKPIDashboardFilterForEditOutput.KPIDashboardFilter.FirstStartDate = DateTime.Now;
+        //        getKPIDashboardFilterForEditOutput.KPIDashboardFilter.SecondStartDate = DateTime.Now;
+        //        getKPIDashboardFilterForEditOutput.KPIDashboardFilter.FirstEndDate = DateTime.Now;
+        //        getKPIDashboardFilterForEditOutput.KPIDashboardFilter.SecondEndDate = DateTime.Now;
+        //    }
 
-            var viewModel = new CreateOrEditKPIDashboardFilterModalViewModel()
-            {
-                KPIDashboardFilter = getKPIDashboardFilterForEditOutput.KPIDashboardFilter,
+        //    var viewModel = new CreateOrEditKPIDashboardFilterModalViewModel()
+        //    {
+        //        KPIDashboardFilter = getKPIDashboardFilterForEditOutput.KPIDashboardFilter,
 
-            };
+        //    };
 
-            return PartialView("_CreateOrEditModal", viewModel);
-        }
+        //    return PartialView("_CreateOrEditModal", viewModel);
+        //}
 
         public async Task<PartialViewResult> ViewKPIDashboardFilterModal(int id)
         {

@@ -1108,8 +1108,8 @@ namespace GRC.WorkManagement
         {
 			if (input.StartdateS == null && input.EnddateS == null && input.Type!= (int)GRC.Status.ModuleStatusNames.ProjectType.Folder)
 			{
-				input.Startdate = DateTime.UtcNow;
-				input.Enddate = DateTime.UtcNow;
+				input.Startdate = DateTime.Now;
+				input.Enddate = DateTime.Now;
 				input.Duration = 1; //input.Enddate.Value.Subtract(input.Startdate.Value).Days;
 
 

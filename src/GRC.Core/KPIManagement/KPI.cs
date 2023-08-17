@@ -19,6 +19,7 @@ namespace GRC.KPIManagement
 
         [Required]
         public virtual string KPIName { get; set; }
+        public virtual string UserList { get; set; }
 
         public virtual string Description { get; set; }
 

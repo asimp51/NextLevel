@@ -6,6 +6,8 @@ namespace GRC.KPIManagement.Dtos
 {
     public class CreateOrEditKPIDashboardFilterDto : EntityDto<int?>
     {
+        public virtual string DashboardGuid { get; set; }
+        public virtual string Name { get; set; }
 
         public DateTime? FirstStartDate { get; set; }
 
@@ -14,6 +16,14 @@ namespace GRC.KPIManagement.Dtos
         public DateTime? FirstEndDate { get; set; }
 
         public DateTime? SecondEndDate { get; set; }
+
+        public string FirstStartDateS { get; set; }
+
+        public string SecondStartDateS { get; set; }
+
+        public string FirstEndDateS { get; set; }
+
+        public string SecondEndDateS { get; set; }
 
         public string UserList { get; set; }
 
@@ -31,7 +41,7 @@ namespace GRC.KPIManagement.Dtos
 
         public bool ShowValue { get; set; }
 
-        public string ShowComulative { get; set; }
+        public bool ShowCumulative { get; set; }
 
         public bool Invert { get; set; }
 

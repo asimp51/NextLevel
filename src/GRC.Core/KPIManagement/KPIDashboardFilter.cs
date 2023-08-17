@@ -12,8 +12,10 @@ namespace GRC.KPIManagement
         public int? TenantId { get; set; }
 
         public virtual DateTime? FirstStartDate { get; set; }
+        public virtual string Name { get; set; }
 
         public virtual DateTime? SecondStartDate { get; set; }
+        public virtual string DashboardGuid { get; set; }
 
         public virtual DateTime? FirstEndDate { get; set; }
 
@@ -35,7 +37,7 @@ namespace GRC.KPIManagement
 
         public virtual bool ShowValue { get; set; }
 
-        public virtual string ShowComulative { get; set; }
+        public virtual bool ShowCumulative { get; set; }
 
         public virtual bool Invert { get; set; }
 

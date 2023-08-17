@@ -52,7 +52,7 @@
             paging: true,
             serverSide: true,
             processing: true,
-            // order: [[6, "asc"]],
+           // order: [[6, "asc"]],
             //ajax: function (data, callback, settings) {
             //    debugger
 
@@ -166,10 +166,10 @@
             ],
 
             columnDefs: [
-
+             
                 {
-                    //  width: 120,
-                    targets: 8,
+                  //  width: 120,
+                    targets: 9,
                     data: null,
                     orderable: false,
                     autoWidth: false,
@@ -201,11 +201,11 @@
                                 text: app.localize('ViewMinutes'),
                                 visible: function (data) {
                                     if (data.record.managementReview.isCompleted)
-                                        return true;
+                                    return true;
                                 },
                                 action: function (data) {
                                     var Id = data.record.managementReview.id;
-                                    // var IsCompleted = data.record.managementReview.isCompleted;
+                                   // var IsCompleted = data.record.managementReview.isCompleted;
                                     if (data.record.managementReview.isCompleted)
                                         _reportModal.open({ id: Id });
                                     else
@@ -220,7 +220,7 @@
                                 action: function (data) {
                                     var Id = data.record.managementReview.id;
 
-                                    _reportModal.open({ id: Id, isCreate: true, NoFooter: false });
+                                    _reportModal.open({ id: Id, isCreate: true, NoFooter:false});
                                     //else
                                     //    _reportModal.open({ id: Id });
                                 }
@@ -249,7 +249,7 @@
                                         }
                                     );
 
-
+                                   
 
                                 }
 
@@ -274,8 +274,8 @@
                 },
                 {
                     targets: 1,
-                    data: "managementReview.objective",
-                    name: "objective"
+                    data: "ltMeetingTypeMeetingTypeName",
+                    name: "meetingTypeFk.meetingTypeName"
                 },
                 {
                     targets: 2,
@@ -284,16 +284,41 @@
                 },
                 {
                     targets: 3,
-                    data: "ltMeetingTypeMeetingTypeName",
-                    name: "meetingTypeFk.meetingTypeName"
+                    data: "userName",
+                    name: "userName",
+                    render: function (userName, type, row, meta) {
+                        var $container = $("<span/>");
+                        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.managementReview.creatorUserId;
+
+                        if (profilePicture) {
+                            var $link = $("<a/>").attr("href", profilePicture).attr("target", "_blank");
+                            var $img = $("<img/>")
+                                .addClass("profile-image-sm rounded-circle mr-2")
+                                .attr("src", profilePicture);
+
+                            $link.append($img);
+                            $container.append($link);
+                        }
+
+                        $container.append(userName);
+                        return $container[0].outerHTML;
+                    }
                 },
+
                 {
                     targets: 4,
+                    data: "managementReview.objective",
+                    name: "objective"
+                },
+               
+               
+                {
+                    targets: 5,
                     data: "managementReview.meetingLocation",
                     name: "meetingLocation"
                 },
                 {
-                    targets: 5,
+                    targets: 6,
                     data: "managementReview.startTime",
                     name: "startTime",
                     render: function (startTime) {
@@ -325,24 +350,26 @@
                 //    name: "monitoringFrequencyFk.frequencyName"
                 //},
                 {
-                    targets: 6,
+                    targets: 7,
                     data: "managementReview.notificationDate",
                     name: "notificationDate",
                     render: function (notificationDate) {
                         if (notificationDate) {
-                            return moment.utc(notificationDate).local().format('DD/MM/YYYY hh:mm');
+                          //  return moment.utc(notificationDate).local().format('DD/MM/YYYY hh:mm');
+                           return moment(notificationDate).format('DD/MM/YYYY hh:mm');
+
                         }
                         return "";
                     }
 
                 },
                 {
-                    targets: 7,
+                    targets: 8,
                     data: "managementReview.completedDate",
                     name: "completedDate",
                     render: function (completedDate) {
                         if (completedDate) {
-                            return moment.utc(completedDate).local().format('DD/MM/YYYY hh:mm');
+                            return moment(completedDate).format('DD/MM/YYYY hh:mm');
                         }
                         return "";
                     }
@@ -572,10 +599,10 @@
             debugger;
             var Id = $(this).attr("data-id");
             var IsCompleted = $(this).attr("data-type");
-            if (IsCompleted == "false")
+            if (IsCompleted=="false")
                 _reportModal1.open({ id: Id });
             else
-                _reportModal.open({ id: Id });
+            _reportModal.open({ id: Id });
         });
         $(document).on('click', '.renotify', function (e) {
             e.preventDefault()
@@ -583,7 +610,7 @@
             var Id = $(this).attr("data-id");
             abp.notify.success(app.localize('NotificationHasBeenSent'));
 
-            //  _reportModal.open({ id: Id });
+          //  _reportModal.open({ id: Id });
         });
         abp.event.on('app.createOrEditManagementReviewModalSaved', function () {
             getManagementReviews();
@@ -604,7 +631,7 @@
             var target = $(e.target).attr("href") // activated tab
             debugger;
 
-
+           
 
             if (target == "#js_pill_border_icon-2") {
                 abp.ui.setBusy();

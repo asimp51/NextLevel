@@ -388,7 +388,7 @@
                                                                             Column chart
                                                                         </h2>
                                                                         <div class="panel-toolbar">
-                                                                            <button id="save-@(widgetDefinition.Guid)" class="btn btn-icon btn-sm btn-success mr-1 shadow-0 waves-effect waves-themed savefilter">
+                                                                            <button id="@widgetDefinition.Guid" class="btn btn-icon btn-sm btn-success mr-1 shadow-0 waves-effect waves-themed savefilter">
                                                                                 <i class="fas fa-save"></i>
                                                                             </button>
                                                                             <button data-toggle="collapse" href="#multiCollapseExample@(widgetDefinition.Guid)" role="button" aria-expanded="false" aria-controls="multiCollapseExample@(widgetDefinition.Guid)" class="btn btn-icon btn-sm btn-primary shadow-0  waves-effect waves-themed">
@@ -419,7 +419,7 @@
                                                                                 Line chart
                                                                             </h2>
                                                                             <div class="panel-toolbar">
-                                                                                <button id="save-@(widgetDefinition.Guid)" class="btn btn-icon btn-sm btn-success mr-1 shadow-0 waves-effect waves-themed savefilter">
+                                                                                <button id="@widgetDefinition.Guid" class="btn btn-icon btn-sm btn-success mr-1 shadow-0 waves-effect waves-themed savefilter">
                                                                                     <i class="fas fa-save"></i>
                                                                                 </button>
                                                                                 <button data-toggle="collapse" href="#multiCollapseExample@(widgetDefinition.Guid)" role="button" aria-expanded="false" aria-controls="multiCollapseExample@(widgetDefinition.Guid)" class="btn btn-icon btn-sm btn-primary shadow-0  waves-effect waves-themed">
@@ -463,11 +463,13 @@
 
 <script type="text/javascript">
     var _dashboardCustomizationService = abp.services.app.dashboardCustomization;
+            var _kpiDashboardFiltersService = abp.services.app.kPIDashboardFilters;
 
     var getCurrentPageId = function () {
         return $('#PagesDiv').find('.active')
             .find('input[name="PageId"]').val();
     };
+    
     $(document).on("click", '.kpi-view', function (event) {
         debugger;
         event.stopImmediatePropagation()
@@ -484,6 +486,42 @@
             abp.notify.info(app.localize('AddedSuccessfully'));
 
             abp.event.trigger('app.addWidgetModalSaved');
+        }).always(function () {
+
+        });
+
+    });
+
+    $(document).on("click", '.savefilter', function (event) {
+        debugger;
+        event.stopImmediatePropagation()
+        var widgetguid = this.id;
+        var fd=$("#Fdp-"+widgetguid).val();
+         var fda=fd.split("-");
+          var sd=$("#Sdp-"+widgetguid).val();
+         var sda=sd.split("-");
+         _kpiDashboardFiltersService.createOrEdit({
+            dashboardGuid: widgetguid,
+            id: $("#Id-"+widgetguid).val(),
+            name: $("#Name-"+widgetguid).text(),
+            firstStartDateS: fda[0],
+            firstEndDateS: fda[1],
+            secondStartDateS: (sda=="" ? "": sda[0]),
+            secondEndDateS: (sda=="" ? "": sda[1]),
+            chartType: $('#Ct-'+widgetguid).val(),
+            userList: $('#Bu-'+widgetguid).find('option').map(function () { return (this.selected && this.value != "") ? this.value : null }).get().join(", "),
+            frequency: $('#Bv-'+widgetguid).val(),
+            firstKPIId: $('#Fdl-'+widgetguid).val(),
+            secondKPIId: $('#Sdl-'+widgetguid).val(),
+            //showTarget: $('#Fdl'+widgetguid).val(),
+            //showAverage: $('#Fdl'+widgetguid).val(),
+            //showValue: $('#Fdl'+widgetguid).val(),
+            //showCumulative: $('#Fdl'+widgetguid).val(),
+            // invert: $('#Fdl'+widgetguid).val(),
+
+        }).done(function () {
+            abp.notify.info(app.localize('AddedSuccessfully'));
+
         }).always(function () {
 
         });

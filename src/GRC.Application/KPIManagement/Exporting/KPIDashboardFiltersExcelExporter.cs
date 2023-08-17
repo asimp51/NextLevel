@@ -65,7 +65,7 @@ namespace GRC.KPIManagement.Exporting
                         _ => _.KPIDashboardFilter.ShowTarget,
                         _ => _.KPIDashboardFilter.ShowAverage,
                         _ => _.KPIDashboardFilter.ShowValue,
-                        _ => _.KPIDashboardFilter.ShowComulative,
+                        _ => _.KPIDashboardFilter.ShowCumulative,
                         _ => _.KPIDashboardFilter.Invert
                         );
 
