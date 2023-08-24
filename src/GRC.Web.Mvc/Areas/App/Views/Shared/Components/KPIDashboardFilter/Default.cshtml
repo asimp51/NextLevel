@@ -113,7 +113,7 @@
 				<div class="multi-collapse collapse" id="multiCollapseExample@(Model.WidgetId)" style="">
 						<div class="col-md-12">
 			<div class="form-group">
-                <input type="hidden" id="Id-@(Model.KPIDashboardFilter==null ? "" : Model.KPIDashboardFilter.Id.ToString())" />
+                <input type="hidden" id="Id-@(Model.WidgetId)" value="@(Model.KPIDashboardFilter==null ? "" : Model.KPIDashboardFilter.Id.ToString())" />
 				<label class="form-label" for="name-f">Select a KPI</label>
 				<div class="input-group">
 					
@@ -135,7 +135,7 @@
 				<label class="form-label" for="name-f">Select a Date range</label>
 				<div class="input-group">
 
-                    <input type="text" class="form-control date-picker" value="@((Model.KPIDashboardFilter==null || (Model.KPIDashboardFilter.FirstStartDate == null && Model.KPIDashboardFilter.FirstEndDate ==null )) ? "": @Model.KPIDashboardFilter.SecondStartDate.Value.ToString("dd'/'MM'/'yyyy") +" - "+@Model.KPIDashboardFilter.SecondEndDate.Value.ToString("dd'/'MM'/'yyyy"))" placeholder="Select date" id="Fdp-@(Model.WidgetId)">					<div class="input-group-append input-group-prepend">
+                    <input type="text" class="form-control date-picker" value="@((Model.KPIDashboardFilter==null || (Model.KPIDashboardFilter.FirstStartDate == null && Model.KPIDashboardFilter.FirstEndDate ==null )) ? "": @Model.KPIDashboardFilter.FirstStartDate.Value.ToString("dd'/'MM'/'yyyy") +" - "+@Model.KPIDashboardFilter.FirstEndDate.Value.ToString("dd'/'MM'/'yyyy"))" placeholder="Select date" id="Fdp-@(Model.WidgetId)">					<div class="input-group-append input-group-prepend">
 						<span class="input-group-text">
 							<i>Compare to :</i>
 						</span>
@@ -281,218 +281,204 @@
             //    start:'bottom'
         });
 		})
-        if(@Model.ChartTypes==@GRC.GRCDashboardCustomizationConsts.Widgets.KPI.ColumnStats)
-        {
-            var options = {
-      chart: {
-        height: 350,
-        type: "line",
-        stacked: false
-      },
-      dataLabels: {
-        enabled: false
-      },
-      colors: ['#99C2A2', '#C5EDAC', '#66C7F4'],
-      series: [
+        //if(@Model.ChartTypes==@GRC.GRCDashboardCustomizationConsts.Widgets.KPI.ColumnStats)
+        //{
+            debugger;
+            // $.ajax({
+            //    method: 'POST',
+            //    url: abp.appPath + "App/KPIs/GetChartData",
+            //    datatype: 'Json',
+            //    async:false,
+            //    data: {FKid: $("#Fdl-@(Model.WidgetId)").val(),SKid: $("#Sdl-@(Model.WidgetId)").val(),FDate:$("#Fdp@(Model.WidgetId)").val(),SDate:$("#Sdp@(Model.WidgetId)").val(),ChartType: $("#Sdp@(Model.WidgetId)").val(),Frequency: $("#Sdp@(Model.WidgetId)").val(),ByUsers: $("#Sdp@(Model.WidgetId)").val()},
 
-        {
-          name: 'Column A',
-          type: 'column',
-          data: [21.1, 23, 33.1, 34, 44.1, 44.9, 56.5, 58.5]
-        },
-        {
-          name: "Column B",
-          type: 'column',
-          data: [10, 19, 27, 26, 34, 35, 40, 38]
-        },
-        {
-          name: "Line C",
-          type: 'line',
-          data: [1.4, 2, 2.5, 1.5, 2.5, 2.8, 3.8, 4.6]
-        },
-      ],
-      stroke: {
-        width: [4, 4, 4]
-      },
-      plotOptions: {
-        bar: {
-          columnWidth: "20%"
-        }
-      },
-      xaxis: {
-        categories: [2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016]
-      },
-      yaxis: [
-        {
-          seriesName: 'Column A',
-          axisTicks: {
-            show: true
-          },
-          axisBorder: {
-            show: true,
-          },
-          title: {
-            text: "Columns"
-          }
-        },
-        {
-          seriesName: 'Column A',
-          show: false
-        }, {
-          opposite: true,
-          seriesName: 'Line C',
-          axisTicks: {
-            show: true
-          },
-          axisBorder: {
-            show: true,
-          },
-          title: {
-            text: "Line"
-          }
-        }
-      ],
-      tooltip: {
-        shared: false,
-        intersect: true,
-        x: {
-          show: false
-        }
-      },
-      legend: {
-        horizontalAlign: "left",
-        offsetX: 40
-      }
-    };
+            //}).done(function () {
+            //    debugger;
+            
+            
+            //}).always(function () {
+            //    abp.ui.clearBusy();
+            //});
+     
+    //        var options = {
+    //  chart: {
+    //    height: 350,
+    //    type: "line",
+    //    stacked: false
+    //  },
+    //  dataLabels: {
+    //    enabled: false
+    //  },
+    //  colors: ['#99C2A2', '#C5EDAC', '#66C7F4'],
+    //  series: [
 
-    var chart = new ApexCharts(document.querySelector("#chart-@(Model.WidgetId)"), options);
+    //    {
+    //      name: 'Column A',
+    //      type: 'column',
+    //      data: [21.1, 23, 33.1, 34, 44.1, 44.9, 56.5, 58.5]
+    //    },
+    //    {
+    //      name: "Column B",
+    //      type: 'column',
+    //      data: [10, 19, 27, 26, 34, 35, 40, 38]
+    //    },
+    //    {
+    //      name: "Line C",
+    //      type: 'line',
+    //      data: [1.4, 2, 2.5, 1.5, 2.5, 2.8, 3.8, 4.6]
+    //    },
+    //  ],
+    //  stroke: {
+    //    width: [4, 4, 4]
+    //  },
+    //  plotOptions: {
+    //    bar: {
+    //      columnWidth: "20%"
+    //    }
+    //  },
+    //  xaxis: {
+    //    categories: [2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016]
+    //  },
+    //  yaxis: [
+    //    {
+    //      seriesName: 'Column A',
+    //      axisTicks: {
+    //        show: true
+    //      },
+    //      axisBorder: {
+    //        show: true,
+    //      },
+    //      title: {
+    //        text: "Columns"
+    //      }
+    //    },
+    //    {
+    //      seriesName: 'Column A',
+    //      show: false
+    //    }, {
+    //      opposite: true,
+    //      seriesName: 'Line C',
+    //      axisTicks: {
+    //        show: true
+    //      },
+    //      axisBorder: {
+    //        show: true,
+    //      },
+    //      title: {
+    //        text: "Line"
+    //      }
+    //    }
+    //  ],
+    //  tooltip: {
+    //    shared: false,
+    //    intersect: true,
+    //    x: {
+    //      show: false
+    //    }
+    //  },
+    //  legend: {
+    //    horizontalAlign: "left",
+    //    offsetX: 40
+    //  }
+    //};
 
-    chart.render();
+    //var chart@(Model.WidgetId) = new ApexCharts(document.querySelector("#chart-@(Model.WidgetId)"), options);
 
-
-
-    }
-    else if(@Model.ChartTypes ==@GRC.GRCDashboardCustomizationConsts.Widgets.KPI.LineStats)
-    {
-          var options = {
-          series: [{
-            name: "Customer Satisfaction",
-            data: [45, 52, 38, 24, 33, 26, 21, 20, 6, 8, 15, 10]
-          },
-          {
-            name: "Target",
-            data: [35, 41, 62, 42, 13, 18, 29, 37, 36, 51, 32, 35]
-          },
-          {
-            name: 'Average',
-            data: [87, 57, 74, 99, 75, 38, 62, 47, 82, 56, 45, 47]
-          }
-        ],
-          chart: {
-          height: 350,
-          type: 'line',
-          zoom: {
-            enabled: false
-          },
-        },
-        dataLabels: {
-          enabled: false
-        },
-        stroke: {
-          width: [5, 7, 5],
-          curve: 'straight',
-          dashArray: [0, 8, 5]
-        },
-        //title: {
-        //  text: 'Customer Satisfaction',
-        //  align: 'left'
-        //},
-        legend: {
-          tooltipHoverFormatter: function(val, opts) {
-            return val + ' - ' + opts.w.globals.series[opts.seriesIndex][opts.dataPointIndex] + ''
-          }
-        },
-        markers: {
-          size: 0,
-          hover: {
-            sizeOffset: 6
-          }
-        },
-        xaxis: {
-          categories: ['01 Jan', '02 Jan', '03 Jan', '04 Jan', '05 Jan', '06 Jan', '07 Jan', '08 Jan', '09 Jan',
-            '10 Jan', '11 Jan', '12 Jan'
-          ],
-        },
-        tooltip: {
-          y: [
-            {
-              title: {
-                formatter: function (val) {
-                  return val + " (mins)"
-                }
-              }
-            },
-            {
-              title: {
-                formatter: function (val) {
-                  return val + " per session"
-                }
-              }
-            },
-            {
-              title: {
-                formatter: function (val) {
-                  return val;
-                }
-              }
-            }
-          ]
-        },
-        grid: {
-          borderColor: '#f1f1f1',
-        }
-        };
-
-    var chart = new ApexCharts(document.querySelector("#chart-@(Model.WidgetId)"), options);
-        chart.render();
+    //chart@(Model.WidgetId).render();
 
 
-    }
+       
 
 
-        $("#Fdp-@(Model.WidgetId)").daterangepicker(
-                {
-                    "showDropdowns": true,
-                    "showWeekNumbers": true,
-                    "showISOWeekNumbers": true,
-                    "timePicker": false,
-                    "timePicker24Hour": false,
-                    "timePickerSeconds": false,
-                    "autoApply": true,
-                    //"maxSpan":
-                    //{
-                    //    "days": 7
-                    //},
-                    ranges:
-                    {
-                        'Today': [moment(), moment()],
-                        'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
-                        'Last 7 Days': [moment().subtract(6, 'days'), moment()],
-                        'Last 30 Days': [moment().subtract(29, 'days'), moment()],
-                        'This Month': [moment().startOf('month'), moment().endOf('month')],
-                        'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
-                    },
-                    "alwaysShowCalendars": true,
-                    "startDate": moment().subtract(6, 'days'),
-                    "endDate": moment(),
-                    "applyButtonClasses": "btn-default shadow-0",
-                    "cancelClass": "btn-success shadow-0"
-                }, function(start, end, label)
-                {
-                                        $("#Fdp-@(Model.WidgetId)").val(start.format('DD/MM/YYYY') + ' - ' + end.format('DD/MM/YYYY'))
+    //}
+    //else if(@Model.ChartTypes ==@GRC.GRCDashboardCustomizationConsts.Widgets.KPI.LineStats)
+    //{
+    //      var options = {
+    //      series: [{
+    //        name: "Customer Satisfaction",
+    //        data: [45, 52, 38, 24, 33, 26, 21, 20, 6, 8, 15, 10]
+    //      },
+    //      {
+    //        name: "Target",
+    //        data: [35, 41, 62, 42, 13, 18, 29, 37, 36, 51, 32, 35]
+    //      },
+    //      {
+    //        name: 'Average',
+    //        data: [87, 57, 74, 99, 75, 38, 62, 47, 82, 56, 45, 47]
+    //      }
+    //    ],
+    //      chart: {
+    //      height: 350,
+    //      type: 'line',
+    //      zoom: {
+    //        enabled: false
+    //      },
+    //    },
+    //    dataLabels: {
+    //      enabled: false
+    //    },
+    //    stroke: {
+    //      width: [5, 7, 5],
+    //      curve: 'straight',
+    //      dashArray: [0, 8, 5]
+    //    },
+    //    //title: {
+    //    //  text: 'Customer Satisfaction',
+    //    //  align: 'left'
+    //    //},
+    //    legend: {
+    //      tooltipHoverFormatter: function(val, opts) {
+    //        return val + ' - ' + opts.w.globals.series[opts.seriesIndex][opts.dataPointIndex] + ''
+    //      }
+    //    },
+    //    markers: {
+    //      size: 0,
+    //      hover: {
+    //        sizeOffset: 6
+    //      }
+    //    },
+    //    xaxis: {
+    //      categories: ['01 Jan', '02 Jan', '03 Jan', '04 Jan', '05 Jan', '06 Jan', '07 Jan', '08 Jan', '09 Jan',
+    //        '10 Jan', '11 Jan', '12 Jan'
+    //      ],
+    //    },
+    //    tooltip: {
+    //      y: [
+    //        {
+    //          title: {
+    //            formatter: function (val) {
+    //              return val + " (mins)"
+    //            }
+    //          }
+    //        },
+    //        {
+    //          title: {
+    //            formatter: function (val) {
+    //              return val + " per session"
+    //            }
+    //          }
+    //        },
+    //        {
+    //          title: {
+    //            formatter: function (val) {
+    //              return val;
+    //            }
+    //          }
+    //        }
+    //      ]
+    //    },
+    //    grid: {
+    //      borderColor: '#f1f1f1',
+    //    }
+    //    };
 
-                    console.log('New date range selected: ' + start.format('YYYY-MM-DD') + ' to ' + end.format('YYYY-MM-DD') + ' (predefined range: ' + label + ')');
-                });
+    //var chart = new ApexCharts(document.querySelector("#chart-@(Model.WidgetId)"), options);
+    //    chart.render();
+
+
+    //}
+
+
+      
 
                 $("#Sdp-@(Model.WidgetId)").daterangepicker(
                 {
@@ -524,14 +510,110 @@
                 }, function(start, end, label)
                 {
                     debugger
+                  
                   $("#Sdp-@(Model.WidgetId)").val(start.format('DD/MM/YYYY') + ' - ' + end.format('DD/MM/YYYY'))
+                 
+                    
                     console.log('New date range selected: ' + start.format('YYYY-MM-DD') + ' to ' + end.format('YYYY-MM-DD') + ' (predefined range: ' + label + ')');
                 });
-		
+
+
+  
 	</script>
     @if(Model.KPIDashboardFilter != null)
         {
              <script>
-            $("#Name-@Model.WidgetId").text(@Model.KPIDashboardFilter.Name.Trim())
+            $("#Name-@Model.WidgetId").text('@Model.KPIDashboardFilter.Name.Trim()')
+              $("#Fdp-@(Model.WidgetId)").daterangepicker(
+                {
+                    "showDropdowns": true,
+                    "showWeekNumbers": true,
+                    "showISOWeekNumbers": true,
+                    "timePicker": false,
+                    "timePicker24Hour": false,
+                    "timePickerSeconds": false,
+                    "autoApply": true,
+
+                    //"maxSpan":
+                    //{
+                    //    "days": 7
+                    //},
+                    ranges:
+                    {
+                        'Today': [moment(), moment()],
+                        'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+                        'Last 7 Days': [moment().subtract(6, 'days'), moment()],
+                        'Last 30 Days': [moment().subtract(29, 'days'), moment()],
+                        'This Month': [moment().startOf('month'), moment().endOf('month')],
+                        'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
+                    },
+                    "alwaysShowCalendars": true,
+                   @* "startDate": moment().subtract(6, 'days'),
+                    "endDate": moment(),*@
+                    "applyButtonClasses": "btn-default shadow-0",
+                    "cancelClass": "btn-success shadow-0"
+                }, function(start, end, label)
+                {
+                    debugger
+                  
+                                        $("#Fdp-@(Model.WidgetId)").val(start.format('DD/MM/YYYY') + ' - ' + end.format('DD/MM/YYYY'))
+                    
+                    console.log('New date range selected: ' + start.format('YYYY-MM-DD') + ' to ' + end.format('YYYY-MM-DD') + ' (predefined range: ' + label + ')');
+                });
     </script>
-        }
+}
+else
+{
+    <script>
+          $("#Fdp-@(Model.WidgetId)").daterangepicker(
+                {
+                    "showDropdowns": true,
+                    "showWeekNumbers": true,
+                    "showISOWeekNumbers": true,
+                    "timePicker": false,
+                    "timePicker24Hour": false,
+                    "timePickerSeconds": false,
+                    "autoApply": true,
+                    "autoUpdateInput": true ,
+
+                    //"maxSpan":
+                    //{
+                    //    "days": 7
+                    //},
+                    ranges:
+                    {
+                        'Today': [moment(), moment()],
+                        'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+                        'Last 7 Days': [moment().subtract(6, 'days'), moment()],
+                        'Last 30 Days': [moment().subtract(29, 'days'), moment()],
+                        'This Month': [moment().startOf('month'), moment().endOf('month')],
+                        'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
+                    },
+                    "alwaysShowCalendars": true,
+                    "startDate": moment().subtract(6, 'days'),
+                    "endDate": moment(),
+                    "applyButtonClasses": "btn-default shadow-0",
+                    "cancelClass": "btn-success shadow-0"
+                }, function(start, end, label)
+                {
+                    debugger
+                  
+                                        $("#Fdp-@(Model.WidgetId)").val(start.format('DD/MM/YYYY') + ' - ' + end.format('DD/MM/YYYY'))
+                    
+                    console.log('New date range selected: ' + start.format('YYYY-MM-DD') + ' to ' + end.format('YYYY-MM-DD') + ' (predefined range: ' + label + ')');
+                });
+      //  $("#Fdp-@(Model.WidgetId)").data('daterangepicker').setStartDate('03/01/2014');
+
+        $("#Fdp-@(Model.WidgetId)").attr('value', moment().subtract(6, 'days').format('DD/MM/YYYY') + ' - ' + moment().format('DD/MM/YYYY'));
+
+           
+    </script>
+}
+<script>
+    $.getJSON(abp.appPath + "App/KPIs/GetChartData/?FKid=" + $("#Fdl-@(Model.WidgetId)").val() + "&SKid=" + $("#Sdl-@(Model.WidgetId)").val() + "&FDate=" + $("#Fdp-@(Model.WidgetId)").val() + "&SDate=" + $("#Sdp-@(Model.WidgetId)").val() + "&ChartType=" + $("#Ct-@(Model.WidgetId)").val() + "&Frequency=" + $("#Bv-@(Model.WidgetId)").val() + "&ByUsers=" + $("#Bu-@(Model.WidgetId)").val()).done(function (data) {
+        chart.updateSeries([{
+            name: 'Sales',
+            data: response
+        }])
+    });
+</script>

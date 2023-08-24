@@ -21,6 +21,18 @@ namespace GRC.Features
                 IsVisibleOnPricingTable = true
             };
 
+            context.Create(
+                AppFeatures.MaxNonUserCount,
+                defaultValue: "0", //0 = unlimited
+                displayName: L("MaximumNonUserCount"),
+                description: L("MaximumNonUserCount_Description"),
+                inputType: new SingleLineStringInputType(new NumericValueValidator(0, int.MaxValue))
+            )[FeatureMetadata.CustomFeatureKey] = new FeatureMetadata
+            {
+                ValueTextNormalizer = value => value == "0" ? L("Unlimited") : new FixedLocalizableString(value),
+                IsVisibleOnPricingTable = true
+            };
+
             //#region ######## Example Features - You can delete them #########
 
             //context.Create("TestTenantScopeFeature", "false", L("TestTenantScopeFeature"), scope: FeatureScopes.Tenant);

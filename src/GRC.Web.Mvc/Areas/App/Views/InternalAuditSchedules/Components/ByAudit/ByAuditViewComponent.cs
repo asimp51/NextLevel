@@ -1,6 +1,4 @@
 ﻿using Abp.Domain.Repositories;
-using ChartJSCore.Helpers;
-using ChartJSCore.Models;
 using GRC.Authorization.Users;
 using GRC.InternalAudit;
 using GRC.QMS.App.InternalAudit;

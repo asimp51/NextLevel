@@ -344,12 +344,12 @@ namespace GRC.Web.Areas.App.Views.Incidents.Components.IncidentStats
                 }
             }
 
-            var options = new Options
-            {
-                Scales = new Scales(),
+        //    var options = new Options
+        //    {
+        //        Scales = new Scales(),
 
-               // PluginDynamic = new Dictionary<string, object>()
-        };
+        //       // PluginDynamic = new Dictionary<string, object>()
+        //};
             chart1.Options.PluginDynamic = new Dictionary<string, object>();
             // plugins:[ChartDataLabels]
             chart1.PluginDynamic = new Dictionary<string, object>();
@@ -361,57 +361,57 @@ namespace GRC.Web.Areas.App.Views.Incidents.Components.IncidentStats
 
             //  chart1.Options.PluginDynamic = new Dictionary<string, object>() { { "plugins",new { dataLabels=new { align= "start"} } } };
             // options.PluginDynamic.Add("plugins", new { scheme = "brewer.YlOrRd3" });
-            var scales = new Scales
-            {
+            //var scales = new Scales
+            //{
 
-                YAxes = new List<Scale>
-                {
-                    new CartesianScale
-                    {
-                        Ticks = new CartesianLinearTick
-                        {
-                            BeginAtZero = true
-                        },
+            //    YAxes = new List<Scale>
+            //    {
+            //        new CartesianScale
+            //        {
+            //            Ticks = new CartesianLinearTick
+            //            {
+            //                BeginAtZero = true
+            //            },
 
-                        GridLines=new GridLine
-                        {
-                            Display=false
-                        }
-                    },
+            //            GridLines=new GridLine
+            //            {
+            //                Display=false
+            //            }
+            //        },
                     
-                },
-                XAxes = new List<Scale>
-                {
+            //    },
+            //    XAxes = new List<Scale>
+            //    {
 
-                    //new BarScale
-                    // {
-                    //     BarPercentage = 0.5,
-                    //     BarThickness = 6,
-                    //     MaxBarThickness = 8,
-                    //     MinBarLength = 2,
-                    //     GridLines = new GridLine()
-                    //     {
-                    //         OffsetGridLines = true
-                    //     }
-                    // },
-                    new CartesianScale
-                    {
-                        Ticks = new CartesianLinearTick
-                        {
-                            BeginAtZero = true
-                        },
-                          GridLines=new GridLine
-                        {
-                            Display=true
-                        }
-                    }
+            //        //new BarScale
+            //        // {
+            //        //     BarPercentage = 0.5,
+            //        //     BarThickness = 6,
+            //        //     MaxBarThickness = 8,
+            //        //     MinBarLength = 2,
+            //        //     GridLines = new GridLine()
+            //        //     {
+            //        //         OffsetGridLines = true
+            //        //     }
+            //        // },
+            //        new CartesianScale
+            //        {
+            //            Ticks = new CartesianLinearTick
+            //            {
+            //                BeginAtZero = true
+            //            },
+            //              GridLines=new GridLine
+            //            {
+            //                Display=true
+            //            }
+            //        }
                 
-                }
-            };
+            //    }
+            //};
 
-            options.Scales = scales;
+         //   options.Scales = scales;
 
-            chart.Options = options;
+          //  chart.Options = options;
             //chart1.Options = options;
 
             chart.Data = datalist;

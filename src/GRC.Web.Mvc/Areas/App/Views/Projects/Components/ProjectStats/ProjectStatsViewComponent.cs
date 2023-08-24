@@ -1,5 +1,4 @@
 ﻿using Abp.Domain.Repositories;
-using ChartJSCore.Helpers;
 using GRC.Web.Views;
 using Microsoft.AspNetCore.Mvc;
 using System;

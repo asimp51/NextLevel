@@ -164,8 +164,8 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.BySubClause
                 RadarDataset dataset1 = new RadarDataset()
                 {
                     Label = "Compliant",
-                    BackgroundColor = ChartColor.FromRgba(29, 209, 161, 0.2),
-                    BorderColor = ChartColor.FromRgba(179, 181, 198, 1),
+                    BackgroundColor = new List<ChartColor>() { ChartColor.FromRgba(29, 209, 161, 0.2) },
+                    BorderColor = new List<ChartColor>() { ChartColor.FromRgba(179, 181, 198, 1) },
                     PointBackgroundColor = new List<ChartColor>() { ChartColor.FromRgba(179, 181, 198, 1) },
                     PointBorderColor = new List<ChartColor>() { ChartColor.FromHexString("#fff") },
                     PointHoverBackgroundColor = new List<ChartColor>() { ChartColor.FromHexString("#fff") },
@@ -176,8 +176,8 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.BySubClause
                 RadarDataset dataset2 = new RadarDataset()
                 {
                     Label = "Non Compliant",
-                    BackgroundColor = ChartColor.FromRgba(211, 105, 105, 0.2),
-                    BorderColor = ChartColor.FromRgba(255, 99, 132, 1),
+                    BackgroundColor = new List<ChartColor>() { ChartColor.FromRgba(211, 105, 105, 0.2) },
+                    BorderColor = new List<ChartColor>() { ChartColor.FromRgba(255, 99, 132, 1) },
                     PointBackgroundColor = new List<ChartColor>() { ChartColor.FromRgba(255, 99, 132, 1) },
                     PointBorderColor = new List<ChartColor>() { ChartColor.FromHexString("#fff") },
                     PointHoverBackgroundColor = new List<ChartColor>() { ChartColor.FromHexString("#fff") },

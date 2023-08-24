@@ -1784,7 +1784,7 @@ namespace GRC.Migrations
                     b.Property<int>("AccessFailedCount")
                         .HasColumnType("int");
 
-                    b.Property<bool?>("ActivateLogin")
+                    b.Property<bool>("ActivateLogin")
                         .HasColumnType("bit");
 
                     b.Property<int?>("Age")

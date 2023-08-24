@@ -31,11 +31,7 @@ namespace GRC.Configuration.Tenants.Dto
         public List<SelectListItem> WeekDays { get; private set; } = new List<SelectListItem>
     {
         new SelectListItem { Value = "1", Text = "Monday" },
-        new SelectListItem { Value = "2", Text = "Tuesday" },
-        new SelectListItem { Value = "3", Text = "Wednesday" },
-        new SelectListItem { Value = "4", Text = "Thursday" },
-        new SelectListItem { Value = "5", Text = "Friday" },
-         new SelectListItem { Value = "6", Text = "Saturday" },
+        new SelectListItem { Value = "6", Text = "Saturday" },
         new SelectListItem { Value = "7", Text = "Sunday" },
 
     };

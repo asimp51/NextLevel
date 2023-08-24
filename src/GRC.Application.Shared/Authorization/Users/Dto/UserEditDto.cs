@@ -57,6 +57,8 @@ namespace GRC.Authorization.Users.Dto
         public virtual bool IsTwoFactorEnabled { get; set; }
 
         public virtual bool IsLockoutEnabled { get; set; }
+        public virtual bool ActivateLogin { get; set; }
+
 
     }
 }

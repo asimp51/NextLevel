@@ -293,7 +293,20 @@ namespace GRC.Authorization.Users
             Debug.Assert(input.User.Id != null, "input.User.Id should be set.");
 
             var user = await UserManager.FindByIdAsync(input.User.Id.Value.ToString());
-            
+            if(user.ActivateLogin!= input.User.ActivateLogin)
+            {
+                if (AbpSession.TenantId.HasValue && input.User.ActivateLogin)
+                {
+                    await _userPolicy.CheckMaxUserCountAsync(AbpSession.GetTenantId());
+                }
+                else if (AbpSession.TenantId.HasValue && !input.User.ActivateLogin)
+
+                {
+                    await _userPolicy.CheckMaxNonUserCountAsync(AbpSession.GetTenantId());
+
+                }
+
+            }
             //Update user properties
             ObjectMapper.Map(input.User, user); //Passwords is not mapped (see mapping configuration)
 
@@ -331,9 +344,15 @@ namespace GRC.Authorization.Users
         [AbpAuthorize(AppPermissions.Pages_Administration_Users_Create)]
         protected virtual async Task CreateUserAsync(CreateOrUpdateUserInput input)
         {
-            if (AbpSession.TenantId.HasValue)
+            if (AbpSession.TenantId.HasValue && input.User.ActivateLogin)
             {
                 await _userPolicy.CheckMaxUserCountAsync(AbpSession.GetTenantId());
+            }
+            else if (AbpSession.TenantId.HasValue && !input.User.ActivateLogin)
+
+            {
+                await _userPolicy.CheckMaxNonUserCountAsync(AbpSession.GetTenantId());
+
             }
 
             var user = ObjectMapper.Map<User>(input.User); //Passwords is not mapped (see mapping configuration)

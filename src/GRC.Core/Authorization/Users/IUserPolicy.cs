@@ -6,5 +6,7 @@ namespace GRC.Authorization.Users
     public interface IUserPolicy : IPolicy
     {
         Task CheckMaxUserCountAsync(int tenantId);
+        Task CheckMaxNonUserCountAsync(int tenantId);
+
     }
 }

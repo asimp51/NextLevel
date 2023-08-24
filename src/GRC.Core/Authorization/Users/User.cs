@@ -47,7 +47,7 @@ namespace GRC.Authorization.Users
         public DateTime? DOJ { get; set; }
         public  int? Age { get; set; }
 
-        public virtual bool? ActivateLogin { get; set; }
+        public virtual bool ActivateLogin { get; set; }
 
         public override string FullName => Name + " " + Surname;
 

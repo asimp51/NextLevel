@@ -32,5 +32,21 @@ namespace GRC.Authorization.Users
                 throw new UserFriendlyException(L("MaximumUserCount_Error_Message"), L("MaximumUserCount_Error_Detail", maxUserCount));
             }
         }
+
+        public async Task CheckMaxNonUserCountAsync(int tenantId)
+        {
+            var maxNonUserCount = (await _featureChecker.GetValueAsync(tenantId, AppFeatures.MaxNonUserCount)).To<int>();
+            if (maxNonUserCount <= 0)
+            {
+                return;
+            }
+
+            var currentUserCount = await _userRepository.CountAsync();
+            if (currentUserCount >= maxNonUserCount)
+            {
+                throw new UserFriendlyException(L("MaximumNonUserCount_Error_Message"), L("MaximumNonUserCount_Error_Detail", maxNonUserCount));
+            }
+        }
+
     }
 }

@@ -269,10 +269,10 @@
 										<label for="Project_Color" class="form-label">@L("Thresholds")</label>
 										<div class="blue">
 											<img src="/Images/rag_values.png" style="clear: both; display: block; margin: 0px 0px 3px 34px;">
-											<input data-type="RAG" id="RAG01" name="RAG01" tabindex="20" type="text" style="width: 70px; margin-right: 33px; text-align: right;">
-											<input data-type="RAG" id="RAG02" name="RAG02" tabindex="21" type="text" style="width: 70px; margin-right: 36px; text-align: right;">
-											<input data-type="RAG" id="RAG03" name="RAG03" tabindex="22" type="text" style="width: 70px; margin-right: 33px; text-align: right;">
-											<input data-type="Rag" id="RAG04" name="RAG04" tabindex="23" type="text" style="width: 70px; text-align: right;">
+											<input data-type="RAG" id="RAG01" name="RAG01" value="@(Model.KPI.RAG01==null ? 0 : Model.KPI.RAG01)" tabindex="20" type="text" style="width: 70px; margin-right: 33px; text-align: right;">
+											<input data-type="RAG" id="RAG02" name="RAG02" value="@(Model.KPI.RAG02==null ? 75 : Model.KPI.RAG02)" tabindex="21" type="text" style="width: 70px; margin-right: 36px; text-align: right;">
+											<input data-type="RAG" id="RAG03" name="RAG03" value="@(Model.KPI.RAG03==null ? 90 : Model.KPI.RAG03)"  tabindex="22" type="text" style="width: 70px; margin-right: 33px; text-align: right;">
+											<input data-type="Rag" id="RAG04" name="RAG04" value="@(Model.KPI.RAG04==null ? 100 : Model.KPI.RAG04)" tabindex="23" type="text" style="width: 70px; text-align: right;">
 											<i title="Enter the Red, Amber and Green thresholds to highlight actual values across the application." class="ui-tooltip-icon">
 												<svg viewBox="0 0 18 18" class="init">
 													<path d="M14,1c0.6,0,1,0.4,1,1v12c0,0.6-0.4,1-1,1H2c-0.6,0-1-0.4-1-1V2c0-0.6,0.4-1,1-1H14 M14,0H2C0.9,0,0,0.9,0,2v12c0,1.1,0.9,2,2,2h12c1.1,0,2-0.9,2-2V2C16,0.9,15.1,0,14,0L14,0z" xmlns="http://www.w3.org/2000/svg"></path>

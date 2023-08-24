@@ -145,7 +145,7 @@ namespace GRC.KPIManagement
         {
             input.FirstStartDate = DateTime.ParseExact(input.FirstStartDateS, "dd/MM/yyyy", CultureInfo.InvariantCulture);
             input.FirstEndDate = DateTime.ParseExact(input.FirstEndDateS, "dd/MM/yyyy", CultureInfo.InvariantCulture);
-            if (input.SecondStartDateS!=null && input.SecondEndDateS!=null)
+            if (input.SecondStartDateS!="" && input.SecondEndDateS!="")
             {
                 input.SecondStartDate = DateTime.ParseExact(input.SecondStartDateS, "dd/MM/yyyy", CultureInfo.InvariantCulture);
                 input.SecondEndDate = DateTime.ParseExact(input.SecondEndDateS, "dd/MM/yyyy", CultureInfo.InvariantCulture);

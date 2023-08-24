@@ -1,6 +1,4 @@
 ﻿using Abp.Domain.Repositories;
-using ChartJSCore.Helpers;
-using ChartJSCore.Models;
 using GRC.InternalAudit;
 using GRC.QMS.App.InternalAudit;
 using GRC.QMS.InternalAudit.Question;
@@ -105,12 +103,7 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditStats
             ViewBag.Classification = null;
             ViewBag.AuditData = null;
 
-           Chart chart = new Chart();
-            Data datalist = new Data();
-            Chart chart1 = new Chart();
-            Data datalist1 = new Data();
-            Chart chart2 = new Chart();
-            Data datalist2 = new Data();
+        
             Random r = new Random();
             List<string> dpt = new List<string>();
             string[] Type = { "Internal Audit", "Operational Audit", "Financial Audit", "Supply Chain Audit", "Customer Audit", "External Audit" };

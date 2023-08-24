@@ -234,6 +234,11 @@
                             <label class="custom-control-label" for="EditUser_IsLockoutEnabled" data-toggle="tooltip" title="@L("IsLockoutEnabled_Hint")"> @L("IsLockoutEnabled")</label>
                         </div>
                     }
+
+                     <div class="custom-control custom-checkbox custom-control-inline">
+                            <input class="custom-control-input" id="EditUser_IsSubscriber" type="checkbox" name="ActivateLogin" value="true" @Html.Raw(Model.User.ActivateLogin ? "checked=\"checked\"" : "")>
+                            <label class="custom-control-label" for="EditUser_IsSubscriber" data-toggle="tooltip" title="@L("EnableSubscriber-Hint")"> @L("EnableSubscriber")</label>
+                        </div>
                 </div>
 
              

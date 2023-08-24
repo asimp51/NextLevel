@@ -9,6 +9,7 @@ using GRC.KPIManagement.Dtos;
 using GRC.Web.Areas.App.Models.KPIs;
 using Abp.Application.Services.Dto;
 using DocumentFormat.OpenXml.Office2010.Excel;
+using System;
 
 namespace GRC.Web.Areas.App.Views.Shared.Components.KPIDashboardFilter
 {
@@ -28,7 +29,11 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.KPIDashboardFilter
         {
             GetKPIDashboardFilterForEditOutput getKPIDashboardFilterForEditOutput;
             getKPIDashboardFilterForEditOutput = await _kpiDashboardFiltersAppService.GetKPIDashboardFilterForEdit(widgetId);
-
+            //if (getKPIDashboardFilterForEditOutput.KPIDashboardFilter == null)
+            //{
+            //    getKPIDashboardFilterForEditOutput.KPIDashboardFilter.FirstStartDate = DateTime.Now.AddDays(-6);
+            //    getKPIDashboardFilterForEditOutput.KPIDashboardFilter.FirstEndDate = DateTime.Now;
+            //}
             var viewModel = new CreateOrEditKPIModalViewModel()
             {
                 KPIlistUserList = await _kpIsAppService.UserListWithDepartment(),

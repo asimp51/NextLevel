@@ -3812,6 +3812,10 @@
     <text name="MaximumUserCount_Description">0 = unlimited</text>
     <text name="MaximumUserCount_Error_Message">Reached maximum allowed user count!</text>
     <text name="MaximumUserCount_Error_Detail">This tenant is allowed to have a maximum of {0} users.</text>
+    <text name="MaximumNonUserCount">Maximum non user count</text>
+    <text name="MaximumNonUserCount_Description">0 = unlimited</text>
+    <text name="MaximumNonUserCount_Error_Message">Reached maximum allowed non user count!</text>
+    <text name="MaximumNonUserCount_Error_Detail">This tenant is allowed to have a maximum of {0} non users.</text>
     <text name="UnlockedTenandAdmin">Unlocked admin user for {0}</text>
     <text name="Email">Email</text>
     <text name="EmailSecurityCodeSubject">Security Code</text>
