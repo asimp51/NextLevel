@@ -1781,6 +1781,7 @@
     <text name="Notify">Notify</text>
 
     <text name="ClicktoSign">Click to Sign</text>
+    <text name="EnableSubscriber">Enable Subscriber</text>
 
     <text name="NotIsNotify">Not is notify</text>
     <text name="IsCompleted">Is completed</text>

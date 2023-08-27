@@ -23,7 +23,9 @@
     @*<link rel="stylesheet" abp-href="/Common/Styles/Themes/default/datatables@(CultureHelper.IsRtl ? "-rtl":"").css" asp-append-version="true" />*@
     @await RenderSectionAsync("Styles", false)
 }
-
+@section HeaderScripts{
+    @await RenderSectionAsync("HeaderScripts", false)
+}
 @section Scripts{
     <script src="~/SmartAdmin1/js/datagrid/datatables/datatables.bundle.js" asp-append-version="true"></script>
     <script src="~/SmartAdmin1/js/datagrid/datatables/datatables.ajax.js" asp-append-version="true"></script>
@@ -33,6 +35,7 @@
 
     @*<script abp-src="/metronic/themes/default/js/layout.js" asp-append-version="true"></script>*@
     @await RenderSectionAsync("Scripts", false)
+
 }
 
 <div class="page-wrapper">

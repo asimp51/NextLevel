@@ -23,6 +23,7 @@ using GRC.MultiTenancy;
 using NPOI.SS.Formula.Functions;
 using Twilio.TwiML.Voice;
 using System.Web.WebPages;
+using static GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditStats.AuditStatsViewComponent;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -163,6 +164,18 @@ namespace GRC.Web.Areas.App.Controllers
         //    return dates;
         //}
 
+        //private static List<Tuple<DateTime, DateTime>> GetQuarterDates(DateTime startDate, DateTime endDate)
+        //{
+        //    List<Tuple<DateTime, DateTime>> quarterDates = new List<Tuple<DateTime, DateTime>>();
+
+        //    quarterDates = Enumerable.Range(0, (endDate - startDate).Days)
+        //        .Where(x => startDate.AddMonths(x).Date == new DateTime(startDate.AddMonths(x).Year, (((startDate.AddMonths(x).Month - 1) / 3 + 1) - 1) * 3 + 1, 1))
+        //        .Select(x => new Tuple<DateTime, DateTime>(startDate.AddMonths(x), startDate.AddMonths(x + 3).AddDays(-1)))
+        //        .Where(x => x.Item2 <= endDate).ToList();
+
+        //    return quarterDates;
+        //}
+
         public static List<DateTime> GetWeekdayInRange( DateTime from, DateTime to, DayOfWeek day)
         {
             const int daysInWeek = 7;
@@ -212,16 +225,41 @@ namespace GRC.Web.Areas.App.Controllers
             } while (lastQEndDate > past);
         }
 
-        public IEnumerable<int> GetAllYears(DateTime current, DateTime past)
+
+        public DateTime GetStartOfFinancialQtr(DateTime dtGiven, int startMonth)
+        {
+            DateTime dtQuarter = new DateTime(dtGiven.Year, startMonth, 1);
+
+            // Start Q is less than the given date
+            if (startMonth > dtGiven.Month)
+            {
+                while (dtQuarter > dtGiven)
+                {
+                    dtQuarter = dtQuarter.AddMonths(-3);
+                }
+            }
+            // Start Q is larger than the given date
+            else
+            {
+                while (dtQuarter.Month + 3 <= dtGiven.Month)
+                {
+                    dtQuarter = dtQuarter.AddMonths(3);
+                }
+            }
+
+            return dtQuarter;
+        }
+
+        public List<DateTime> GetAllYears(DateTime current, DateTime past)
         {
             DateTime tmp = current;
-            List<int> results = new List<int>();
-            results.Add(tmp.Year);
+            List<DateTime> results = new List<DateTime>();
+            results.Add(tmp);
 
             while (tmp.Year < past.Year)
             {
               //  years++;
-                results.Add(tmp.AddYears(1).Year);
+                results.Add(tmp.AddYears(1));
             }
 
             return results;
@@ -233,31 +271,184 @@ namespace GRC.Web.Areas.App.Controllers
             GetKPIForViewDto getKPIForEditOutput1;
             var dateA= FDate.Split('-').Select(c=>c.Trim());
             List<DateTime> date = dateA.Select(date => DateTime.ParseExact(date, "dd/MM/yyyy", CultureInfo.InvariantCulture)).ToList();
+            List<DateTime> Wdates = null;
+            List<DateTime> Mdates = null;
+            IEnumerable<DateTime> Qdates = null;
+            List<DateTime> Ydates = null;
+            bool IsTarget = false;
+            bool IsAverage = false;
+             var tenant = await _tenantManager.FindByIdAsync(AbpSession.GetTenantId());
+            var series = new List<Serie1>();
 
-            DateTime[] dates = Enumerable.Range(0, 1 + date[1].Subtract(date[0]).Days)
-          .Select(i => date[0].AddDays(i))
-          .ToArray();
-            var tenant = await _tenantManager.FindByIdAsync(AbpSession.GetTenantId());
+            getKPIForEditOutput = await _kpIsAppService.GetKPIForChart(FKid.Value);
+            if(getKPIForEditOutput.KPI.Frequency == 1 || ChartType==1 || ChartType == 2 || ChartType == 3 || ChartType == 4)
+            {
+                var dates = Enumerable.Range(0, 1 + date[1].Subtract(date[0]).Days)
+                 .Select(i => date[0].AddDays(i))
+                 .ToList();
 
-            var Wdates =  GetWeekdayInRange(date[0], date[1], (tenant.StartDayOfWeek==1 ?DayOfWeek.Monday : tenant.StartDayOfWeek == 6 ? DayOfWeek.Saturday :DayOfWeek.Sunday));
-            var Mdates = GetMonthsBetween(date[0], date[1]);
-            var Qdates = GetAllQuarters(date[0], date[1]);
-            var Ydates = GetAllYears(date[0], date[1]);
+                var data = getKPIForEditOutput.KPI.KPIEntries.Where(c => dates.Contains(c.EntryDate));
 
-            //getKPIForEditOutput = await _kpIsAppService.GetKPIForView(FKid.Value);
+                var serie = new Serie1();
+                serie.Name = getKPIForEditOutput.KPI.KPIName;
+                serie.Data = data.Select(c => (object)c.DataValue).ToList();
+                serie.Type = (ChartType == 1 ? "column" : ChartType == 2 ? "line" : ChartType == 3 ? "area" : "bar");
+
+                series.Add(serie);
+                if (getKPIForEditOutput.KPI.TargetValue != null)
+                {
+                    var serie1 = new Serie1();
+                    serie1.Name = "Target";
+                    serie1.Data = data.Select(c => (object)c.TargetValue).ToList();
+                    serie1.Type = "line";
+                    series.Add(serie1);
+                    IsTarget = true;
+                }
+
+                var model = new KPIChartViewModel()
+                {
+                    Series = series,
+                    IsTarget = IsTarget,
+                    ChartType= ChartType,
+                    Categories = data.OrderBy(c=>c.EntryDate).Select(c => c.EntryDate.ToString("dd MMM yyyy")).ToList()
+                };
+                return Json(model);
+            }
+            else if(getKPIForEditOutput.KPI.Frequency == 2 || ChartType == 1 || ChartType == 2 || ChartType == 3 || ChartType == 4)
+            {
+                Wdates =  GetWeekdayInRange(date[0], date[1], (tenant.StartDayOfWeek==1 ?DayOfWeek.Monday : tenant.StartDayOfWeek == 6 ? DayOfWeek.Saturday :DayOfWeek.Sunday));
+                var data = getKPIForEditOutput.KPI.KPIEntries.Where(c => Wdates.Contains(c.EntryDate));
+                var serie = new Serie1();
+                serie.Name = getKPIForEditOutput.KPI.KPIName;
+                serie.Data = data.Select(c=>(object)c.DataValue).ToList();
+                serie.Type = (ChartType==1 ? "column" : ChartType == 2 ? "line" : ChartType == 3 ? "area" : "bar");
+
+                series.Add(serie);
+                if(getKPIForEditOutput.KPI.TargetValue!=null)
+                {
+                    var serie1 = new Serie1();
+                    serie1.Name = "Target";
+                    serie1.Data = data.Select(c => (object)c.TargetValue).ToList();
+                    serie1.Type = "line";
+                    series.Add(serie1);
+                    IsTarget = true;
+                }
+
+                var model = new KPIChartViewModel()
+                {
+                    Series = series,
+                    IsTarget= IsTarget,
+                    ChartType = ChartType,
+                    Categories = data.OrderBy(c => c.EntryDate).Select(c => c.EntryDate.ToString("dd MMM yyyy")).ToList()
+
+                };
+
+                return Json(model);
+            }
+            else if (getKPIForEditOutput.KPI.Frequency == 3 || ChartType == 1 || ChartType == 2 || ChartType == 3 || ChartType == 4)
+            {
+                 Mdates = GetMonthsBetween(date[0], date[1]);
+                var data = getKPIForEditOutput.KPI.KPIEntries.Where(c => Mdates.Contains(c.EntryDate));
+
+                var serie = new Serie1();
+                serie.Name = getKPIForEditOutput.KPI.KPIName;
+                serie.Data = data.Select(c => (object)c.DataValue).ToList();
+                serie.Type = (ChartType == 1 ? "column" : ChartType == 2 ? "line" : ChartType == 3 ? "area" : "bar");
+
+                series.Add(serie);
+                if (getKPIForEditOutput.KPI.TargetValue != null)
+                {
+                    var serie1 = new Serie1();
+                    serie1.Name = "Target";
+                    serie1.Data = data.Select(c => (object)c.TargetValue).ToList();
+                    serie1.Type = "line";
+                    series.Add(serie1);
+                    IsTarget = true;
+                }
+                var model = new KPIChartViewModel()
+                {
+                    Series = series,
+                    IsTarget= IsTarget,
+                    ChartType = ChartType,
+                    Categories = data.OrderBy(c => c.EntryDate).Select(c => c.EntryDate.ToString("MMM yyyy")).ToList()
+
+                };
+
+                return Json(model);
+
+            }
+            else if (getKPIForEditOutput.KPI.Frequency == 4 || ChartType == 1 || ChartType == 2 || ChartType == 3 || ChartType == 4)
+            {
+               Qdates = GetAllQuarters(date[0], date[1]);
+                var data = getKPIForEditOutput.KPI.KPIEntries.Where(c => Qdates.Contains(c.EntryDate));
+
+                var serie = new Serie1();
+                serie.Name = getKPIForEditOutput.KPI.KPIName;
+                serie.Data = data.Select(c => (object)c.DataValue).ToList();
+                serie.Type = (ChartType == 1 ? "column" : ChartType == 2 ? "line" : ChartType == 3 ? "area" : "bar");
+
+                series.Add(serie);
+                if (getKPIForEditOutput.KPI.TargetValue != null)
+                {
+                    var serie1 = new Serie1();
+                    serie1.Name = "Target";
+                    serie1.Data = data.Select(c => (object)c.TargetValue).ToList();
+                    serie1.Type = "line";
+                    series.Add(serie1);
+                    IsTarget = true;
+                }
+                var model = new KPIChartViewModel()
+                {
+                    Series = series,
+                    IsTarget = IsTarget,
+                    ChartType = ChartType,
+                    Categories = data.OrderBy(c => c.EntryDate).Select(c => c.EntryDate.ToString("MMM yyyy")).ToList()
+
+                };
+
+                return Json(model);
+
+            }
+            else if (getKPIForEditOutput.KPI.Frequency == 5 || ChartType == 1 || ChartType == 2 || ChartType == 3 || ChartType == 4)
+            {
+                Ydates = GetAllYears(date[0], date[1]);
+                var data = getKPIForEditOutput.KPI.KPIEntries.Where(c => Qdates.Contains(c.EntryDate));
+
+                var serie = new Serie1();
+                serie.Name = getKPIForEditOutput.KPI.KPIName;
+                serie.Data = data.Select(c => (object)c.DataValue).ToList();
+                serie.Type = (ChartType == 1 ? "column" : ChartType == 2 ? "line" : ChartType == 3 ? "area" : "bar");
+
+                series.Add(serie);
+                if (getKPIForEditOutput.KPI.TargetValue != null)
+                {
+                    var serie1 = new Serie1();
+                    serie1.Name = "Target";
+                    serie1.Data = data.Select(c => (object)c.TargetValue).ToList();
+                    serie1.Type = "line";
+                    series.Add(serie1);
+                    IsTarget = true;
+                }
+                var model = new KPIChartViewModel()
+                {
+                    Series = series,
+                    IsTarget = IsTarget,
+                    ChartType = ChartType,
+                    Categories = data.OrderBy(c=>c.EntryDate).Select(c => c.EntryDate.ToString("yyyy")).ToList()
+                };
+
+                return Json(model);
+
+            }
+            else
+            {
+                return Json(null);
+            }
             //if (SKid != null)
             //{
             //    getKPIForEditOutput1 = await _kpIsAppService.GetKPIForView(SKid.Value);
             //}
-            var model = new KPIViewModel()
-            {
-              //  KPIList = getKPIForViewDto.KPIList,
-             //   KPICategoryList = await _kpIsAppService.GetAllKPICategoryForTableDropdown(),
-             //   FinancialYearMonth = getKPIForViewDto.FinancialYearMonth,
-             //   StartDayOfWeek = getKPIForViewDto.StartDayOfWeek,
-            };
-
-            return Json(model);
+            
         }
 
         [HttpPost]

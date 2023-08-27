@@ -209,6 +209,29 @@ namespace GRC.KPIManagement
             return output;
         }
 
+        public async Task<GetKPIForViewDto> GetKPIForChart(int id)
+        {
+            var kpi = await _kpiRepository.GetAll()
+                .Include(c => c.KPIEntries)
+                .Where(c => c.Id == id).FirstOrDefaultAsync();
+
+            var output = new GetKPIForViewDto { KPI = ObjectMapper.Map<KPIDto>(kpi) };
+
+            if (output.KPI.OrganizationUnitId != null)
+            {
+                var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.KPI.OrganizationUnitId);
+                output.OrganizationUnitDisplayName = _lookupOrganizationUnit?.DisplayName?.ToString();
+            }
+            if (output.KPI.KPICategoryId != null)
+            {
+                var _KpiCategory = await _kpiCategoryRepository.FirstOrDefaultAsync((int)output.KPI.KPICategoryId);
+                output.CategoryName = _KpiCategory?.Name?.ToString();
+            }
+
+            return output;
+        }
+
+
         [AbpAuthorize(AppPermissions.Pages_Administration_KPIs_Edit)]
         public async Task<GetKPIForEditOutput> GetKPIForEdit(EntityDto input)
         {

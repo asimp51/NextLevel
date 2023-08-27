@@ -1807,15 +1807,15 @@
                                             var rVal = ($("input[type=radio][data-id=" + dataId + "]").length / 3)
                                             for (i = 0; i < rVal; i++) {
 
-                                                 if($(":checked[data-id=" + dataId + "]")[i]!=undefined)
+                                                 if($("input[type=radio]:checked[data-id=" + dataId + "]")[i]!=undefined)
                                                   {
-                                                    if ($(":checked[data-id=" + dataId + "]")[i].value == 1) {
+                                                    if ($("input[type=radio]:checked[data-id=" + dataId + "]")[i].value == 1) {
                                                         ctlrscore += 100
                                                     }
-                                                    else if ($(":checked[data-id=" + dataId + "]")[i].value == 2) {
+                                                    else if ($("input[type=radio]:checked[data-id=" + dataId + "]")[i].value == 2) {
                                                         ctlrscore += 66
                                                     }
-                                                    else if ($(":checked[data-id=" + dataId + "]")[i].value == 3) {
+                                                                            else if ($("input[type=radio]:checked[data-id=" + dataId + "]")[i].value == 3) {
                                                         ctlrscore += 33
                                                     }
                                                   }

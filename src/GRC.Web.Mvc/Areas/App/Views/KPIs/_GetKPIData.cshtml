@@ -465,7 +465,7 @@
                     var entryDate =  $("#qentryDate").val();
                      n = moment(entryDate).format("YYYY-MM-DD");
 
-                   $("#qentryDate").val(moment(n).subtract(1, 'quarters'));
+                   $("#qentryDate").val(moment(n).add(1, 'quarters'));
                      r =  getDatesArray( n,1,$("#fre").val())
                    }
                     else if($("#freId").val()==5)
@@ -473,7 +473,7 @@
                        var entryDate =  $("#yentryDate").val();
                      n = moment(entryDate).format("YYYY-MM-DD");
 
-                   $("#yentryDate").val(moment(n).subtract(1, 'years'));
+                   $("#yentryDate").val(moment(n).add(1, 'years'));
                      r =  getDatesArray( n,1,$("#fre").val())
                    }
 

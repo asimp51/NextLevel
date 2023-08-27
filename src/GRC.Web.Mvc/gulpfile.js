@@ -191,7 +191,7 @@ function createStyleBundle(style) {
             var fileName = path.basename(asset.absolutePath);
             var outputPath = path.join(__dirname, '/wwwroot/' + outputFolder + '/');
 
-            gulp.src(asset.absolutePath).pipe(gulp.dest(outputPath));
+            gulp.src(asset.absolutePath, { allowEmpty: true }).pipe(gulp.dest(outputPath));
 
             return '/' + outputFolder + '/' + fileName;
         }

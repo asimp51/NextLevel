@@ -15,7 +15,7 @@ namespace GRC.KPIManagement
 
         Task<List<KPIDto>> GetAllKPI(int? categoryid);
         Task<GetKPIForViewDto> GetKPIForView(int id);
-
+        Task<GetKPIForViewDto> GetKPIForChart(int id);
         Task<GetKPIForEditOutput> GetKPIForEdit(EntityDto input);
         Task<GetKPIForViewDto> GetAllKPIData(int? Freq, string[] entryDates);
 

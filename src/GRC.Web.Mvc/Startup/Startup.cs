@@ -63,6 +63,7 @@ using Abp.AspNetCore.Mvc.Results.Wrapping;
 using DinkToPdf.Contracts;
 using DinkToPdf;
 using GRC.Web.Utility;
+using DevExpress.AspNetCore;
 
 namespace GRC.Web.Startup
 {
@@ -98,7 +99,7 @@ namespace GRC.Web.Startup
             context.LoadUnmanagedLibrary(Path.Combine(Directory.GetCurrentDirectory(), "libwkhtmltox.dll"));
 
             services.AddSingleton(typeof(IConverter), new SynchronizedConverter(new PdfTools()));
-
+            services.AddDevExpressControls();
 
 
             //services.Configure<CookiePolicyOptions>(options =>
@@ -351,6 +352,7 @@ namespace GRC.Web.Startup
             // ELSA
             //app.UseHttpActivities();
 
+            app.UseDevExpressControls();
             app.UseRouting();
 
             app.UseAuthentication();

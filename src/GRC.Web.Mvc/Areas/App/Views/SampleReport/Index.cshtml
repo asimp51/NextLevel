@@ -1,0 +1,28 @@
+﻿@using DevExpress.AspNetCore
+@using GRC.Web.Reports;
+
+@section Styles
+{
+    <link rel="stylesheet" abp-href="/view-resources/Areas/App/Views/_Bundles/sample-report.css" asp-append-version="true" />
+}
+
+@section HeaderScripts
+{
+    <script src="~/SmartAdmin1/js/vendors.bundle.js" asp-append-version="true"></script>
+    <script abp-src="/view-resources/Areas/App/Views/_Bundles/sample-report.js" asp-append-version="true"></script>
+}
+
+<div class="content d-flex flex-column flex-column-fluid">
+   
+
+    <div class="@(await GetContainerClass())">
+        <div class="card card-custom gutter-b">
+            <div class="card-body">
+                @(Html.DevExpress().WebDocumentViewer("DocumentViewer")
+                    .Height("1000px")
+                    .Bind(new SampleReport())
+                    )
+            </div>
+        </div>
+    </div>
+</div>

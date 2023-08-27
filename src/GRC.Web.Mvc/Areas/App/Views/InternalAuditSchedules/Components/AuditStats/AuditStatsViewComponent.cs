@@ -315,10 +315,24 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditStats
 			[JsonProperty("name")]
 			public string Name { get; set; }
 
-			[JsonProperty("data")]
+
+            [JsonProperty("data")]
 			public IList<object> Data { get; set; }
 		}
-		public static object[] ChartDataYTD(dynamic chartdata)
+
+        public class Serie1
+        {
+            [JsonProperty("name")]
+            public string Name { get; set; }
+
+            [JsonProperty("type")]
+            public string Type { get; set; }
+
+            [JsonProperty("data")]
+            public IList<object> Data { get; set; }
+        }
+
+        public static object[] ChartDataYTD(dynamic chartdata)
         {
 
             object[] array = new object[chartdata.Count+1];

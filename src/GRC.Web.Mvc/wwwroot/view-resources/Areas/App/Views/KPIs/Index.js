@@ -57,7 +57,8 @@
             serverSide: true,
             processing: false,
             bFilter: false,
-
+            pageLength: 20,
+            order: [[9, 'asc']],
             listAction: {
                 ajaxFunction: _kpIsService.getAll,
                 inputFilter: function () {

@@ -1,6 +1,7 @@
 ﻿using GRC.KPIManagement.Dtos;
 using System;
 using System.Collections.Generic;
+using static GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditStats.AuditStatsViewComponent;
 
 namespace GRC.Web.Areas.App.Models.KPIs
 {
@@ -26,4 +27,17 @@ namespace GRC.Web.Areas.App.Models.KPIs
         public string frequency { get; set; }
         public List<KPIOrganizationUnitLookupTableDto> categories { get; set; }
     }
+
+
+    public class KPIChartViewModel
+    {
+        public List<string> Categories { get; set; }
+        public int? ChartType { get; set; }
+        public bool IsTarget { get; set; }
+        public bool IsAverage { get; set; }
+
+        public List<Serie1> Series{ get; set; }
+
+}
+
 }

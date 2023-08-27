@@ -18,6 +18,11 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 
 using Abp.AutoMapper;
 using DinkToPdf.Contracts;
+using GRC.Web.Areas.App.Controllers;
+using DevExpress.AspNetCore.Reporting.QueryBuilder;
+using DevExpress.AspNetCore.Reporting.ReportDesigner;
+using DevExpress.AspNetCore.Reporting.WebDocumentViewer;
+using GRC.Web.Areas.App;
 
 namespace GRC.Web.Startup
 {
@@ -39,6 +44,11 @@ namespace GRC.Web.Startup
             Configuration.Modules.AspNetZero().LicenseCode = _appConfiguration["AbpZeroLicenseCode"];
          //   Configuration.Modules.AbpWebCommon().SendAllExceptionsToClients = true;
             Configuration.Navigation.Providers.Add<AppNavigationProvider>();
+            //IocManager.Register(typeof(WebDocumentViewerController), DependencyLifeStyle.Transient);
+            //IocManager.Register(typeof(QueryBuilderController), DependencyLifeStyle.Transient);
+            //IocManager.Register(typeof(ReportDesignerController), DependencyLifeStyle.Transient);
+            IocManager.Register(typeof(CustomWebDocumentViewerController), DependencyLifeStyle.Transient);
+
             // ELSA AutoMapper
             //Configuration.Modules.AbpAutoMapper().Configurators.Add(config =>
             //{

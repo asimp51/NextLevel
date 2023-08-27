@@ -391,7 +391,7 @@
                                                                             <button id="@widgetDefinition.Guid" class="btn btn-icon btn-sm btn-success mr-1 shadow-0 waves-effect waves-themed savefilter">
                                                                                 <i class="fas fa-save"></i>
                                                                             </button>
-                                                                            <button data-toggle="collapse" href="#multiCollapseExample@(widgetDefinition.Guid)" role="button" aria-expanded="false" aria-controls="multiCollapseExample@(widgetDefinition.Guid)" class="btn btn-icon btn-sm btn-primary shadow-0  waves-effect waves-themed">
+                                                                            <button data-toggle="collapse" href="#multiCollapseExample@(widgetDefinition.Guid)" role="button" aria-expanded="false" aria-controls="multiCollapseExample@(widgetDefinition.Guid)" class="btn btn-icon btn-sm btn-default shadow-0  waves-effect waves-themed">
                                                                                 <i class="fas fa-filter"></i>
                                                                             </button>
                                                                         </div>
@@ -430,6 +430,68 @@
                                                                         <div class="panel-container collapse show" style="">
                                                                             <div class="panel-content">
                                                                             @await Component.InvokeAsync(typeof(KPIDashboardFilterViewComponent), new { widgetId=@widgetDefinition.Guid, filterType = 1, chartType= GRCDashboardCustomizationConsts.Widgets.KPI.LineStats })
+                                                                                <div id="chart-@(widgetDefinition.Guid)">
+                                                                                </div>
+
+
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                    </div>
+                                                                }
+                                                            else if (widgetDefinition.Id == GRCDashboardCustomizationConsts.Widgets.KPI.PieSingleKPIStats)
+                                                                {
+                                                                   <div class="kt-portlet kt-portlet--height-fluid">
+
+                                                                    <div id="panel-15" class="panel">
+                                                                        <div class="panel-hdr text-primary">
+                                                                            <h2 contenteditable="true" id="name-@(widgetDefinition.Guid)">
+
+                                                                               Single Pie Chart
+                                                                            </h2>
+                                                                            <div class="panel-toolbar">
+                                                                                <button id="@widgetDefinition.Guid" class="btn btn-icon btn-sm btn-success mr-1 shadow-0 waves-effect waves-themed savefilter">
+                                                                                    <i class="fas fa-save"></i>
+                                                                                </button>
+                                                                                <button data-toggle="collapse" href="#multiCollapseExample@(widgetDefinition.Guid)" role="button" aria-expanded="false" aria-controls="multiCollapseExample@(widgetDefinition.Guid)" class="btn btn-icon btn-sm btn-primary shadow-0  waves-effect waves-themed">
+                                                                                    <i class="fas fa-filter"></i>
+                                                                                </button>
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="panel-container collapse show" style="">
+                                                                            <div class="panel-content">
+                                                                            @await Component.InvokeAsync(typeof(KPIDashboardFilterViewComponent), new { widgetId=@widgetDefinition.Guid, filterType = 1, chartType= GRCDashboardCustomizationConsts.Widgets.KPI.PieSingleKPIStats })
+                                                                                <div id="chart-@(widgetDefinition.Guid)">
+                                                                                </div>
+
+
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                    </div>
+                                                                }
+                                                                else if (widgetDefinition.Id == GRCDashboardCustomizationConsts.Widgets.KPI.PieMultipleKPIStats)
+                                                                {
+                                                                   <div class="kt-portlet kt-portlet--height-fluid">
+
+                                                                    <div id="panel-15" class="panel">
+                                                                        <div class="panel-hdr text-primary">
+                                                                            <h2 contenteditable="true" id="name-@(widgetDefinition.Guid)">
+
+                                                                                Multiple Pie chart
+                                                                            </h2>
+                                                                            <div class="panel-toolbar">
+                                                                                <button id="@widgetDefinition.Guid" class="btn btn-icon btn-sm btn-success mr-1 shadow-0 waves-effect waves-themed savefilter">
+                                                                                    <i class="fas fa-save"></i>
+                                                                                </button>
+                                                                                <button data-toggle="collapse" href="#multiCollapseExample@(widgetDefinition.Guid)" role="button" aria-expanded="false" aria-controls="multiCollapseExample@(widgetDefinition.Guid)" class="btn btn-icon btn-sm btn-primary shadow-0  waves-effect waves-themed">
+                                                                                    <i class="fas fa-filter"></i>
+                                                                                </button>
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="panel-container collapse show" style="">
+                                                                            <div class="panel-content">
+                                                                            @await Component.InvokeAsync(typeof(KPIDashboardFilterViewComponent), new { widgetId=@widgetDefinition.Guid, filterType = 1, chartType= GRCDashboardCustomizationConsts.Widgets.KPI.PieMultipleKPIStats })
                                                                                 <div id="chart-@(widgetDefinition.Guid)">
                                                                                 </div>
 
