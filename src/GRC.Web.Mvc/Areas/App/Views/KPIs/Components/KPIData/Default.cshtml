@@ -8,6 +8,8 @@
 
 <link rel="stylesheet" href="~/SmartAdmin1/SimpleKPI/SimpleKPI.css" asp-append-version="true" />
 
+<input type="hidden" id="SW" value="@Model.startOfWeek"/>
+<input type="hidden" id="FY" value="@Model.financialYear" />
 
 <div class="kpi-entries-header" style="">
     <table class="kpi-entry">
@@ -238,20 +240,20 @@
                             else if (Model.frequency == "4")
                             {
 
-                                @if (itm.KPIEntries != null && itm.KPIEntries.Where(c => c.EntryDate.Month == date.Month).Count() > 0)
+                                @if (itm.KPIEntries != null && itm.KPIEntries.Where(c => c.EntryDate.Month == date.Month && c.EntryDate.Year == date.Year).Count() > 0)
                                 {
-                                    <input type="number" data-freq="@itm.Frequency" data-kpiId="@itm.Id" data-date="@Model.entryDates[i]" value="@itm.KPIEntries.Where(c => c.EntryDate.Month == date.Month).FirstOrDefault().DataValue" autocomplete="off" maxlength="15" class="actual">
+                                    <input type="number" data-freq="@itm.Frequency" data-kpiId="@itm.Id" data-date="@Model.entryDates[i]" value="@itm.KPIEntries.Where(c => c.EntryDate.Month == date.Month && c.EntryDate.Year == date.Year).FirstOrDefault().DataValue" autocomplete="off" maxlength="15" class="actual">
 
                                     <!---->
-                                    if (itm.TargetValue != null && @itm.KPIEntries.Where(c => c.EntryDate.Month == date.Month).FirstOrDefault().TargetValue == null)
+                                    if (itm.TargetValue != null && @itm.KPIEntries.Where(c => c.EntryDate.Month == date.Month && c.EntryDate.Year == date.Year).FirstOrDefault().TargetValue == null)
                                     {
                                         <input type="number" data-freq="@itm.Frequency" data-kpiId="@itm.Id" data-date="@Model.entryDates[i]" value="@itm.TargetValue" maxlength="15" autocomplete="off" class="target" style="margin-top: 5px;">
 
                                     }
-                                    else if (itm.TargetValue != null && @itm.KPIEntries.Where(c => c.EntryDate.Month == date.Month).FirstOrDefault().TargetValue != null)
+                                    else if (itm.TargetValue != null && @itm.KPIEntries.Where(c => c.EntryDate.Month == date.Month && c.EntryDate.Year == date.Year).FirstOrDefault().TargetValue != null)
 
                                     {
-                                        <input type="number" data-freq="@itm.Frequency" data-kpiId="@itm.Id" data-date="@Model.entryDates[i]" value="@itm.KPIEntries.Where(c => c.EntryDate.Month == date.Month).FirstOrDefault().TargetValue" maxlength="15" autocomplete="off" class="target" style="margin-top: 5px;">
+                                        <input type="number" data-freq="@itm.Frequency" data-kpiId="@itm.Id" data-date="@Model.entryDates[i]" value="@itm.KPIEntries.Where(c => c.EntryDate.Month == date.Month && c.EntryDate.Year == date.Year).FirstOrDefault().TargetValue" maxlength="15" autocomplete="off" class="target" style="margin-top: 5px;">
 
                                     }
 

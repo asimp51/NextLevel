@@ -82,7 +82,6 @@ namespace GRC.RiskManagement.Dtos
 
     public class EditRiskHazardDto : EntityDto<int?>
     {
-        public List<CreateOrEditRiskHazardDto> Hazards { get; set; }
         public List<CreateOrEditRiskMitigationDto> Mitigation { get; set; }
         public List<CreateOrEditRiskControlDto> Control { get; set; }
 

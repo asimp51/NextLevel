@@ -263,9 +263,48 @@ namespace GRC.KPIManagement
 
         public async Task UpdateActual(ActualKPIEntryDto input)
         {
+            KPIEntry kpientry = null;
             DateTime date = DateTime.ParseExact(input.EntryDate, "yyyy-MM-dd", CultureInfo.InvariantCulture);
+            if(input.Frequency=="W")
+            {
+                int days = 0;
+                if (input.StartDayOfWeek == 7)
+                {
+                    days = date.DayOfWeek - DayOfWeek.Sunday;
+                }
+                else if (input.StartDayOfWeek == 1)
+                {
+                    days = date.DayOfWeek - DayOfWeek.Monday;
+                }
+                else
+                {
+                    days = date.DayOfWeek - DayOfWeek.Saturday;
 
-            var kpientry = await _kpiEntryRepository.FirstOrDefaultAsync(c=>c.EntryDate== date && c.Frequency==input.Frequency);
+                }
+
+                kpientry = await _kpiEntryRepository.FirstOrDefaultAsync(c => c.EntryDate >= date.AddDays(-days) && c.EntryDate <= date && c.Frequency == input.Frequency);
+
+            }
+            else if(input.Frequency == "M")
+            {
+                kpientry = await _kpiEntryRepository.FirstOrDefaultAsync(c => c.EntryDate.Month == date.Month && c.EntryDate.Year == date.Year && c.Frequency == input.Frequency);
+
+            }
+            else if (input.Frequency == "Q")
+            {
+                kpientry = await _kpiEntryRepository.FirstOrDefaultAsync(c => c.EntryDate.Month == date.Month && c.EntryDate.Year == date.Year && c.Frequency == input.Frequency);
+
+            }
+            else if(input.Frequency == "Y")
+                {
+                kpientry = await _kpiEntryRepository.FirstOrDefaultAsync(c => c.EntryDate.Year == date.Year && c.Frequency == input.Frequency);
+
+            }
+            else
+            {
+                kpientry = await _kpiEntryRepository.FirstOrDefaultAsync(c => c.EntryDate == date && c.Frequency == input.Frequency);
+
+            }
             if (kpientry != null)
             {
 
@@ -287,9 +326,48 @@ namespace GRC.KPIManagement
 
         public async Task UpdateTarget(TargetKPIEntryDto input)
         {
+            KPIEntry kpientry = null;
             DateTime date = DateTime.ParseExact(input.EntryDate, "yyyy-MM-dd", CultureInfo.InvariantCulture);
+            if (input.Frequency == "W")
+            {
+                int days = 0;
+                if (input.StartDayOfWeek == 7)
+                {
+                    days = date.DayOfWeek - DayOfWeek.Sunday;
+                }
+                else if (input.StartDayOfWeek == 1)
+                {
+                    days = date.DayOfWeek - DayOfWeek.Monday;
+                }
+                else
+                {
+                    days = date.DayOfWeek - DayOfWeek.Saturday;
 
-            var kpientry = await _kpiEntryRepository.FirstOrDefaultAsync(c => c.EntryDate == date && c.Frequency == input.Frequency);
+                }
+
+                kpientry = await _kpiEntryRepository.FirstOrDefaultAsync(c => c.EntryDate >= date.AddDays(-days) && c.EntryDate <= date && c.Frequency == input.Frequency);
+
+            }
+            else if (input.Frequency == "M")
+            {
+                kpientry = await _kpiEntryRepository.FirstOrDefaultAsync(c => c.EntryDate.Month == date.Month && c.EntryDate.Year == date.Year && c.Frequency == input.Frequency);
+
+            }
+            else if (input.Frequency == "Q")
+            {
+                kpientry = await _kpiEntryRepository.FirstOrDefaultAsync(c => c.EntryDate.Month == date.Month && c.EntryDate.Year == date.Year && c.Frequency == input.Frequency);
+
+            }
+            else if (input.Frequency == "Y")
+            {
+                kpientry = await _kpiEntryRepository.FirstOrDefaultAsync(c => c.EntryDate.Year == date.Year && c.Frequency == input.Frequency);
+
+            }
+            else
+            {
+                kpientry = await _kpiEntryRepository.FirstOrDefaultAsync(c => c.EntryDate == date && c.Frequency == input.Frequency);
+
+            }
             if (kpientry != null)
             {
                 ObjectMapper.Map(input, kpientry);

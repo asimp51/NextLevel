@@ -16,6 +16,7 @@ using GRC.Authorization.Users;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using OpenAI;
 using DocumentFormat.OpenXml.Office2010.Excel;
+using System.Text.RegularExpressions;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -170,6 +171,128 @@ namespace GRC.Web.Areas.App.Controllers
 
 			return PartialView("_GetSuggestions", viewModel);
 		}
+
+
+        [HttpPost]
+        public async Task<PartialViewResult> GetControlSuggestions(int? id, string riskName,string riskDescription)
+        {
+
+            List<string> apiresult = new List<string>();
+            List<string> data = new List<string>();
+            string td = string.Empty;
+
+            var api = new OpenAIClient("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", null);
+            //  var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-davinci-003");
+            // Console.WriteLine(result.ToString().Split('.').Skip(1));
+            try
+            {
+                var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-davinci-003");
+                var result = await api.CompletionEndpoint.CreateCompletionAsync("You are an expert on all subject matters. A Risk Expert has asked you to list up to 10 critical controls that must be in place to minimize the risk of " + riskDescription + " in "+ riskName+ ".Please answer in a two-column table titled 'S/No' and 'Control Description with Title'. In each row make the control title bold and after that write a brief Control Description in the present tense (as if the control is already in place) with a space. Do not disclose that you are an AI. Start your answer with the HTML table. No need to write any paragraphs before or after the table.", engine: model, temperature: 0.7, max_tokens: 1875, frequencyPenalty: 0, presencePenalty: 0);
+                if (result != null)
+                {
+                    try
+                    {
+                        var matches = Regex.Matches(result.ToString(), @"<td>.*<\/td>");
+						int i = 1;
+						int j = 1;
+
+                        foreach (var itm in matches)
+						{
+							 
+							if (i == 1)
+							{
+								td += "<tr>";
+
+                                td += "<td><div class='form-check form-check-sm form-check-custom form-check-solid me-3'>" +
+										   "<input class='form-check-input' type='checkbox' data-kt-check='true'data-kt-check-target='#kt_file_manager_list .form-check-input' value='" + j + "'>" +
+										   "</div>" +
+										"</td>";
+							}
+						
+							td += itm;
+							if (i == 2)
+							{
+								i = 0;
+                                j++;
+                                td += "</tr>";
+
+                            }
+                            i++;
+
+                        }
+
+                    }
+                    catch (Exception ex)
+                    {
+
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+
+                var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-curie-001");
+
+                var result = await api.CompletionEndpoint.CreateCompletionAsync("You are an expert on all subject matters. A Risk Expert has asked you to list up to 10 critical controls that must be in place to minimize the risk of " + riskDescription + " in " + riskName + ".Please answer in a two-column table titled 'S/No' and 'Control Description with Title'. In each row make the control title bold and after that write a brief Control Description in the present tense (as if the control is already in place) with a space. Do not disclose that you are an AI. Start your answer with the HTML table. No need to write any paragraphs before or after the table.", engine: model, temperature: 0.7, max_tokens: 1875, frequencyPenalty: 0, presencePenalty: 0);
+                var matches = Regex.Matches(result.ToString(), @"<td>.*<\/td>");
+                int i = 1;
+                int j = 1;
+
+                foreach (var itm in matches)
+                {
+
+                    if (i == 1)
+                    {
+                        td += "<tr>";
+
+                        td += "<td><div class='form-check form-check-sm form-check-custom form-check-solid me-3'>" +
+                                   "<input class='form-check-input' type='checkbox' data-kt-check='true'data-kt-check-target='#kt_file_manager_list .form-check-input' value='" + j + "'>" +
+                                   "</div>" +
+                                "</td>";
+                    }
+
+                    td += itm;
+                    if (i == 2)
+                    {
+                        i = 0;
+                        j++;
+                        td += "</tr>";
+
+                    }
+                    i++;
+
+                }
+            }
+
+
+            return PartialView("GetControlSuggestions", td);
+        }
+
+        [HttpPost]
+        public async Task<PartialViewResult> GetExistingControl(int Id,List<string> ids)
+        {
+			ViewBag.Id = Id;
+           return PartialView("GetExistingControl", ids);
+        }
+
+
+        [HttpPost]
+        public async Task<PartialViewResult> GetMitigationControl(int Id, List<string> ids)
+        {
+            ViewBag.Id = Id;
+
+         ViewBag.MitigationControl= new List<SelectListItem>
+    {
+        new SelectListItem { Value = "1", Text = "Elimination" },
+        new SelectListItem { Value = "2", Text = "Substitution" },
+         new SelectListItem { Value = "3", Text = "Engineering/ Maint. Controls" },
+        new SelectListItem { Value = "4", Text = "Administrative Controls" },
+         new SelectListItem { Value = "5", Text = "PPE's" },
+                  new SelectListItem { Value = "6", Text = "Risk Sharing" }
+
+    };
+            return PartialView("GetMitigationControl", ids);
+        }
 
         [HttpPost]
         public async Task<JsonResult> GetPlan(string Hazard,string Activity)

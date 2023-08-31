@@ -253,6 +253,7 @@
 
 
         function getQuarter(n, t, i, r) {
+            debugger;
             var u = n.year(), f = n.month() + 1 + (13 - t), e, o;
             return (f > 12 && (f -= 12),
                 f > n.month() + 1 && (u -= 1),
@@ -269,6 +270,7 @@
 
 
         function getDateLabel(n, t, i, r, startDayOfWeek, u) {
+            debugger
             var e, f, o;
             u === void 0 && (u = !1);
             e = "";
@@ -497,7 +499,10 @@
                             entrydate:date,
                             dataValue:actualentry,
                             frequency:freq,
-                            targetValue:target
+                            targetValue:target,
+                            financialYearMonth: $("#FY").val(),
+                            startDayOfWeek: $("#SW").val()
+
                         }).done(function () {
                   abp.notify.success(app.localize('SavedSuccessfully'));
                            });
@@ -516,7 +521,9 @@
                             kpiid: kpiId,
                             entrydate:date,
                             targetValue:targetentry,
-                            frequency:freq
+                            frequency:freq,
+                            financialYearMonth: $("#FY").val(),
+                            startDayOfWeek: $("#SW").val()
                         }).done(function () {
                abp.notify.success(app.localize('SavedSuccessfully'));
                         });     

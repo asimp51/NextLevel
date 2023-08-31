@@ -279,6 +279,7 @@ namespace GRC.Web.Areas.App.Controllers
             bool IsAverage = false;
              var tenant = await _tenantManager.FindByIdAsync(AbpSession.GetTenantId());
             var series = new List<Serie1>();
+            var Qudates = GetAllQuarters(date[0], date[1]);
 
             getKPIForEditOutput = await _kpIsAppService.GetKPIForChart(FKid.Value);
             if(getKPIForEditOutput.KPI.Frequency == 1 || ChartType==1 || ChartType == 2 || ChartType == 3 || ChartType == 4)
@@ -292,7 +293,7 @@ namespace GRC.Web.Areas.App.Controllers
                 var serie = new Serie1();
                 serie.Name = getKPIForEditOutput.KPI.KPIName;
                 serie.Data = data.Select(c => (object)c.DataValue).ToList();
-                serie.Type = (ChartType == 1 ? "column" : ChartType == 2 ? "line" : ChartType == 3 ? "area" : "bar");
+                serie.Type = (ChartType==1 ? "column" : ChartType == 2 ? "line" : ChartType == 3 ? "area" : "bar");
 
                 series.Add(serie);
                 if (getKPIForEditOutput.KPI.TargetValue != null)

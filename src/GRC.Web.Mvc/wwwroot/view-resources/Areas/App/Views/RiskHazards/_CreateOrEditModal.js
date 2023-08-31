@@ -254,7 +254,7 @@
                     }
                 }).always(function () {
                     abp.ui.clearBusy("#" + modalId);
-                });;
+                });
             });
 
 
@@ -350,9 +350,9 @@
             ).done(function () {
                 abp.notify.info(app.localize('SavedSuccessfully'));
                 _modalManager.close();
-              //  abp.event.trigger('app.createOrEditRiskHazardModalSaved');
+                //  abp.event.trigger('app.createOrEditRiskHazardModalSaved');
                 abp.event.trigger('app.UpdateActivity', { id: $("#id").val() });
-              //  abp.event.trigger('app.UpdateActivity', { id: $("#riskId").val() });
+                //  abp.event.trigger('app.UpdateActivity', { id: $("#riskId").val() });
 
             }).always(function () {
                 _modalManager.setBusy(false);

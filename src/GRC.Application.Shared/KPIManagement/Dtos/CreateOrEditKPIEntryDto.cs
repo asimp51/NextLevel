@@ -22,7 +22,8 @@ namespace GRC.KPIManagement.Dtos
 
         public decimal DataValue { get; set; }
         public decimal? TargetValue { get; set; }
-
+        public int? FinancialYearMonth { get; set; }
+        public int? StartDayOfWeek { get; set; }
         public virtual string Frequency { get; set; }
 
         public string EntryDate { get; set; }
@@ -36,7 +37,8 @@ namespace GRC.KPIManagement.Dtos
 
         public decimal TargetValue { get; set; }
         public virtual string Frequency { get; set; }
-
+        public int? FinancialYearMonth { get; set; }
+        public int? StartDayOfWeek { get; set; }
         public string EntryDate { get; set; }
 
         public int? KPIId { get; set; }

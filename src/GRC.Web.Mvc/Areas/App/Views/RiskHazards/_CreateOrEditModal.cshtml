@@ -12,6 +12,8 @@
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.RiskActivityActivity.ToString()))
 
 <input type="hidden" id="hazardId" />
+<input type="hidden" id="controlhazardId" />
+
 <input type="hidden" id="PId" value="@Model.RiskActivityActivity" />
 
 <style>
@@ -184,13 +186,15 @@
                                                         <div class="tab-pane fade" id="js_pill_border_icon-2@(itm.Id)" role="tabpanel">
                                                             <div class="row py-2">
                                                                 <div class="col-md-12">
-                                                                    <div class="form-group">
+                                                                    <div class="form-group" id="ExistingControl@(itm.Id)">
                                                                         <div id="kt_repeater_4@(itm.Id)">
 
-                                                                            <div data-repeater-list="Repeated1">
+                                                                            <div data-repeater-list="Repeated1" class="repeat">
 
                                                                                 <label class="form-label" for="RiskHazard_ExistingControls">@L("ExistingControls")</label>
-
+                                                                            <div class="AIbutton btn btn-sm  btn-pills waves-effect waves-themed" id="@itm.Id">
+                                                                                <span><img height="50px" src="/Images/robot2.gif"></span> <b><u> Ask 'Zaki'</u></b>
+                                                                            </div>
                                                                                 @if (itm.Control.Count() > 0)
 
                                                                                 {
@@ -360,17 +364,17 @@
 
                                                                     for (let i = 0; i < repeaterItems; i++) {
                                                                         if ((parseInt(this.innerText) - 1) == i) {
-                                                                            //   $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
+                                                                            //   $(".repeat").find("span[name='Repeated1[" + i + "][increment]'").text(i);
 
                                                                         }
                                                                         else if ((parseInt(this.innerText) - 1) < i) {
-                                                                            $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
-                                                                            $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i);
+                                                                            $(".repeat").find("span[name='Repeated1[" + i + "][incrementH]'").text("");
+                                                                            $(".repeat").find("span[name='Repeated1[" + i + "][incrementH]'").text(i);
 
                                                                         }
                                                                         else {
-                                                                            $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
-                                                                            $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i + 1);
+                                                                            $(".repeat").find("span[name='Repeated1[" + i + "][incrementH]'").text("");
+                                                                            $(".repeat").find("span[name='Repeated1[" + i + "][incrementH]'").text(i + 1);
 
                                                                         }
                                                                         // $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
@@ -391,13 +395,13 @@
 
                                                         }
                                                         else if ((parseInt(this.innerText) - 1) < i) {
-                                                            $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
-                                                            $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i);
+                                                            $(".repeat").find("span[name='Repeated1[" + i + "][incrementH]'").text("");
+                                                            $(".repeat").find("span[name='Repeated1[" + i + "][incrementH]'").text(i);
 
                                                         }
                                                         else {
-                                                            $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
-                                                            $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i + 1);
+                                                            $(".repeat").find("span[name='Repeated1[" + i + "][incrementH]'").text("");
+                                                            $(".repeat").find("span[name='Repeated1[" + i + "][incrementH]'").text(i + 1);
 
                                                         }
                                                     }
@@ -439,7 +443,7 @@
                                                                                 }
                                                                                 else
                                                                                 {
-                                                                                    <div data-repeater-item="">
+                                                                                <div data-repeater-item="" >
                                                                                         <input type="hidden" id="ControldId" name="ControlId" value="" />
                                                                                         <div class="form-row ctr@(itm.Id)">
 
@@ -585,13 +589,13 @@
 
                                                                         }
                                                                         else if ((parseInt(this.innerText) - 1) < i) {
-                                                                            $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
-                                                                            $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i);
+                                                                            $(".repeat").find("span[name='Repeated1[" + i + "][incrementH]'").text("");
+                                                                            $(".repeat").find("span[name='Repeated1[" + i + "][incrementH]'").text(i);
 
                                                                         }
                                                                         else {
-                                                                            $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
-                                                                            $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i + 1);
+                                                                            $(".repeat").find("span[name='Repeated1[" + i + "][incrementH]'").text("");
+                                                                            $(".repeat").find("span[name='Repeated1[" + i + "][incrementH]'").text(i + 1);
 
                                                                         }
                                                                         // $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
@@ -612,13 +616,13 @@
 
                                                         }
                                                         else if ((parseInt(this.innerText) - 1) < i) {
-                                                            $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
-                                                            $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i);
+                                                            $(".repeat").find("span[name='Repeated1[" + i + "][incrementH]'").text("");
+                                                            $(".repeat").find("span[name='Repeated1[" + i + "][incrementH]'").text(i);
 
                                                         }
                                                         else {
-                                                            $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
-                                                            $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i + 1);
+                                                            $(".repeat").find("span[name='Repeated1[" + i + "][incrementH]'").text("");
+                                                            $(".repeat").find("span[name='Repeated1[" + i + "][incrementH]'").text(i + 1);
 
                                                         }
                                                     }
@@ -752,6 +756,7 @@
                                                         </div>
 
                                                         <div class="tab-pane fade" id="js_pill_border_icon-3@(itm.Id)" role="tabpanel">
+                                                            <div id="Mitigation@(itm.Id)">
                                                             <div class="py-2" id="kt_repeater_3@(itm.Id)">
 
                                                                 <div data-repeater-list="Repeated">
@@ -941,13 +946,13 @@
 
                                                                         }
                                                                         else if ((parseInt(this.innerText) - 1) < i) {
-                                                                            $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
-                                                                            $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i);
+                                                                            $(".repeat").find("span[name='Repeated1[" + i + "][incrementH]'").text("");
+                                                                            $(".repeat").find("span[name='Repeated1[" + i + "][incrementH]'").text(i);
 
                                                                         }
                                                                         else {
-                                                                            $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
-                                                                            $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i + 1);
+                                                                            $(".repeat").find("span[name='Repeated1[" + i + "][incrementH]'").text("");
+                                                                            $(".repeat").find("span[name='Repeated1[" + i + "][incrementH]'").text(i + 1);
 
                                                                         }
                                                                         // $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
@@ -967,13 +972,13 @@
 
                                                         }
                                                         else if ((parseInt(this.innerText) - 1) < i) {
-                                                            $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
-                                                            $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i);
+                                                            $(".repeat").find("span[name='Repeated1[" + i + "][incrementH]'").text("");
+                                                            $(".repeat").find("span[name='Repeated1[" + i + "][incrementH]'").text(i);
 
                                                         }
                                                         else {
-                                                            $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
-                                                            $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i + 1);
+                                                            $(".repeat").find("span[name='Repeated1[" + i + "][incrementH]'").text("");
+                                                            $(".repeat").find("span[name='Repeated1[" + i + "][incrementH]'").text(i + 1);
 
                                                         }
                                                     }
@@ -1172,13 +1177,13 @@
 
                                                                         }
                                                                         else if ((parseInt(this.innerText) - 1) < i) {
-                                                                            $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
-                                                                            $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i);
+                                                                            $(".repeat").find("span[name='Repeated1[" + i + "][incrementH]'").text("");
+                                                                            $(".repeat").find("span[name='Repeated1[" + i + "][incrementH]'").text(i);
 
                                                                         }
                                                                         else {
-                                                                            $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
-                                                                            $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i + 1);
+                                                                            $(".repeat").find("span[name='Repeated1[" + i + "][incrementH]'").text("");
+                                                                            $(".repeat").find("span[name='Repeated1[" + i + "][incrementH]'").text(i + 1);
 
                                                                         }
                                                                         // $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
@@ -1198,13 +1203,13 @@
 
                                                         }
                                                         else if ((parseInt(this.innerText) - 1) < i) {
-                                                            $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
-                                                            $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i);
+                                                            $(".repeat").find("span[name='Repeated1[" + i + "][incrementH]'").text("");
+                                                            $(".repeat").find("span[name='Repeated1[" + i + "][incrementH]'").text(i);
 
                                                         }
                                                         else {
-                                                            $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
-                                                            $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i + 1);
+                                                            $(".repeat").find("span[name='Repeated1[" + i + "][incrementH]'").text("");
+                                                            $(".repeat").find("span[name='Repeated1[" + i + "][incrementH]'").text(i + 1);
 
                                                         }
                                                     }
@@ -1258,6 +1263,7 @@
                                                                     </div>
                                                                 </div>
 
+                                                            </div>
                                                             </div>
                                                             <div class="row mt-3">
                                                                 <div class="col-md-3">
@@ -1759,7 +1765,7 @@
 
                                     $(document).on("click", ".custom-control-input", function (e) {
                                         debugger;
-                                        if (this.checked && this.name != "isBaseRiskAcceptable" && this.name != "isResidualRiskAcceptable" && this.name != "isContigencyPlan" && this.name != "isLegelConcern" && this.name.indexOf("controlLimit") == -1 ) {
+                                        if (this.checked && this.name != "clType"  &&  this.name != "isBaseRiskAcceptable" && this.name != "isResidualRiskAcceptable" && this.name != "isContigencyPlan" && this.name != "isLegelConcern" && this.name.indexOf("controlLimit") == -1 ) {
                                             e.stopImmediatePropagation();
                                             $("#hazardId").val($(this).attr("data-id"))
                                             var id=this.id;
@@ -2295,6 +2301,8 @@
     </div>
 </div>
 <script>
+                var data = [];
+
     $('[data-toggle="tooltip"]').tooltip()
 
       $('a[data-toggle="pill"]').on('shown.bs.tab', function (e) {
@@ -2306,6 +2314,87 @@
 
             });
 
+               var _OpenAIModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/RiskHazards/GetControlSuggestions',
+            modalClass: 'OpenAIModal'
+        });
+        $(document).on("click", ".AIbutton", function (e) {
+            abp.ui.setBusy();
+            debugger
+            var Id=this.id
+             data=[];
+            $("#controlhazardId").val(Id);
+            e.stopImmediatePropagation();
+
+            _OpenAIModal.open({ id: Id, riskName: $("#PId").val()  , riskDescription: $("#Hdesc" + Id).val().trim() });
+                        @*if (localStorage.getItem("ControlsData") === null) {
+                        }*@
+            });
+
+        $(document).on('change', ".form-check-input", function (e) {
+       debugger
+                       e.stopImmediatePropagation();
+
+            if(this.checked)
+            {
+                    var currentRow=$(this).closest("tr"); 
+                    var col3=currentRow.find("td:eq(2)").text(); // get current row 3rd TD
+
+                    data.push(col3)
+
+            }
+            else
+            {
+                 var currentRow=$(this).closest("tr"); 
+                    var col3=currentRow.find("td:eq(2)").text(); // get current row 3rd TD
+
+                    data.pop(col3)
+            }
+          
+        });
+           $(document).on('click', ".save-control", function (e) {
+           
+              //  abp.ui.setBusy("#" + modalId);
+                              e.stopImmediatePropagation();
+
+              var Id=$("#controlhazardId").val();
+              var radioValue = $("input[name='clType']:checked").val();
+              if(radioValue=="1")
+              {
+                debugger
+                $.ajax({
+                    method: 'POST',
+                    url: abp.appPath + "App/RiskHazards/GetExistingControl",
+                    datatype: 'html',
+                    async: true,
+                    data: {Id:Id, ids: data},
+                    success: function (response) {
+                        abp.ui.clearBusy();
+
+                        $("#ExistingControl"+Id).html("")
+                        $("#ExistingControl"+Id).html(response)
+                     
+                }
+                });
+                }
+                else
+                {
+                $.ajax({
+                    method: 'POST',
+                    url: abp.appPath + "App/RiskHazards/GetMitigationControl",
+                    datatype: 'html',
+                    async: true,
+                    data: {Id:Id, ids: data},
+                    success: function (response) {
+                        abp.ui.clearBusy();
+
+                        $("#Mitigation"+Id).html("")
+                        $("#Mitigation"+Id).html(response)
+                     
+                }
+                });
+                }
+        });
 
 </script>
 @*@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")*@

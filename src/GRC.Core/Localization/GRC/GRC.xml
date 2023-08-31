@@ -1782,6 +1782,8 @@
 
     <text name="ClicktoSign">Click to Sign</text>
     <text name="EnableSubscriber">Enable Subscriber</text>
+    <text name="AddToExsitingControl">Add to exsiting control</text>
+    <text name="AddToMitigationControl">Add to mitigation control</text>
 
     <text name="NotIsNotify">Not is notify</text>
     <text name="IsCompleted">Is completed</text>

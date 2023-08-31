@@ -1299,6 +1299,9 @@
     <None Include="Areas\App\Views\RiskHazardResponsibilties\ViewRiskHazardResponsibilty.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\AddOrEdit.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\CreateOrEdit.cshtml" />
+    <None Include="Areas\App\Views\RiskHazards\GetControlSuggestions.cshtml" />
+    <None Include="Areas\App\Views\RiskHazards\GetExistingControl.cshtml" />
+    <None Include="Areas\App\Views\RiskHazards\GetMitigationControl.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\Index.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\RiskMatrix.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\RiskMatrixTool.cshtml" />

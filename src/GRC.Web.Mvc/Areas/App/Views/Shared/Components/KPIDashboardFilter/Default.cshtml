@@ -493,7 +493,99 @@
     }
 </div>
 
-	
+	   @if(Model.KPIDashboardFilter != null)
+        {
+             <script>
+            $("#Name-@Model.WidgetId").text('@Model.KPIDashboardFilter.Name.Trim()')
+              $("#Fdp-@(Model.WidgetId)").daterangepicker(
+                {
+                    "showDropdowns": true,
+                    "showWeekNumbers": true,
+                    "showISOWeekNumbers": true,
+                    "timePicker": false,
+                    "timePicker24Hour": false,
+                    "timePickerSeconds": false,
+                    "autoApply": true,
+                    locale: {
+                format: 'DD/MM/YYYY'
+            },
+                    //"maxSpan":
+                    //{
+                    //    "days": 7
+                    //},
+                    ranges:
+                    {
+                        'Today': [moment(), moment()],
+                        'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+                        'Last 7 Days': [moment().subtract(6, 'days'), moment()],
+                        'Last 30 Days': [moment().subtract(29, 'days'), moment()],
+                        'This Month': [moment().startOf('month'), moment().endOf('month')],
+                        'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
+                    },
+                    "alwaysShowCalendars": true,
+                   @* "startDate": moment().subtract(6, 'days'),
+                    "endDate": moment(),*@
+                    "applyButtonClasses": "btn-default shadow-0",
+                    "cancelClass": "btn-success shadow-0"
+                }, function(start, end, label)
+                {
+                    debugger
+                  
+                                        $("#Fdp-@(Model.WidgetId)").val(start.format('DD/MM/YYYY') + ' - ' + end.format('DD/MM/YYYY'))
+                    
+                    console.log('New date range selected: ' + start.format('YYYY-MM-DD') + ' to ' + end.format('YYYY-MM-DD') + ' (predefined range: ' + label + ')');
+                });
+    </script>
+}
+else
+{
+    <script>
+          $("#Fdp-@(Model.WidgetId)").daterangepicker(
+                {
+                    "showDropdowns": true,
+                    "showWeekNumbers": true,
+                    "showISOWeekNumbers": true,
+                    "timePicker": false,
+                    "timePicker24Hour": false,
+                    "timePickerSeconds": false,
+                    "autoApply": true,
+                    "autoUpdateInput": true ,
+                    locale: {
+                format: 'DD/MM/YYYY'
+            },
+                    //"maxSpan":
+                    //{
+                    //    "days": 7
+                    //},
+                    ranges:
+                    {
+                        'Today': [moment(), moment()],
+                        'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+                        'Last 7 Days': [moment().subtract(6, 'days'), moment()],
+                        'Last 30 Days': [moment().subtract(29, 'days'), moment()],
+                        'This Month': [moment().startOf('month'), moment().endOf('month')],
+                        'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
+                    },
+                    "alwaysShowCalendars": true,
+                    "startDate": moment().subtract(6, 'days'),
+                    "endDate": moment(),
+                    "applyButtonClasses": "btn-default shadow-0",
+                    "cancelClass": "btn-success shadow-0"
+                }, function(start, end, label)
+                {
+                    debugger
+                  
+                                        $("#Fdp-@(Model.WidgetId)").val(start.format('DD/MM/YYYY') + ' - ' + end.format('DD/MM/YYYY'))
+                    
+                    console.log('New date range selected: ' + start.format('YYYY-MM-DD') + ' to ' + end.format('YYYY-MM-DD') + ' (predefined range: ' + label + ')');
+                });
+      //  $("#Fdp-@(Model.WidgetId)").data('daterangepicker').setStartDate('03/01/2014');
+
+        $("#Fdp-@(Model.WidgetId)").attr('value', moment().subtract(6, 'days').format('DD/MM/YYYY') + ' - ' + moment().format('DD/MM/YYYY'));
+
+           
+    </script>
+}
 	
 	<script type="text/javascript">
         			chat_list_btn = $('#chat@(Model.WidgetId) > .chat-list-open-close'),
@@ -951,92 +1043,4 @@ series: [{
 
   
 	</script>
-    @if(Model.KPIDashboardFilter != null)
-        {
-             <script>
-            $("#Name-@Model.WidgetId").text('@Model.KPIDashboardFilter.Name.Trim()')
-              $("#Fdp-@(Model.WidgetId)").daterangepicker(
-                {
-                    "showDropdowns": true,
-                    "showWeekNumbers": true,
-                    "showISOWeekNumbers": true,
-                    "timePicker": false,
-                    "timePicker24Hour": false,
-                    "timePickerSeconds": false,
-                    "autoApply": true,
-
-                    //"maxSpan":
-                    //{
-                    //    "days": 7
-                    //},
-                    ranges:
-                    {
-                        'Today': [moment(), moment()],
-                        'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
-                        'Last 7 Days': [moment().subtract(6, 'days'), moment()],
-                        'Last 30 Days': [moment().subtract(29, 'days'), moment()],
-                        'This Month': [moment().startOf('month'), moment().endOf('month')],
-                        'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
-                    },
-                    "alwaysShowCalendars": true,
-                   @* "startDate": moment().subtract(6, 'days'),
-                    "endDate": moment(),*@
-                    "applyButtonClasses": "btn-default shadow-0",
-                    "cancelClass": "btn-success shadow-0"
-                }, function(start, end, label)
-                {
-                    debugger
-                  
-                                        $("#Fdp-@(Model.WidgetId)").val(start.format('DD/MM/YYYY') + ' - ' + end.format('DD/MM/YYYY'))
-                    
-                    console.log('New date range selected: ' + start.format('YYYY-MM-DD') + ' to ' + end.format('YYYY-MM-DD') + ' (predefined range: ' + label + ')');
-                });
-    </script>
-}
-else
-{
-    <script>
-          $("#Fdp-@(Model.WidgetId)").daterangepicker(
-                {
-                    "showDropdowns": true,
-                    "showWeekNumbers": true,
-                    "showISOWeekNumbers": true,
-                    "timePicker": false,
-                    "timePicker24Hour": false,
-                    "timePickerSeconds": false,
-                    "autoApply": true,
-                    "autoUpdateInput": true ,
-
-                    //"maxSpan":
-                    //{
-                    //    "days": 7
-                    //},
-                    ranges:
-                    {
-                        'Today': [moment(), moment()],
-                        'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
-                        'Last 7 Days': [moment().subtract(6, 'days'), moment()],
-                        'Last 30 Days': [moment().subtract(29, 'days'), moment()],
-                        'This Month': [moment().startOf('month'), moment().endOf('month')],
-                        'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
-                    },
-                    "alwaysShowCalendars": true,
-                    "startDate": moment().subtract(6, 'days'),
-                    "endDate": moment(),
-                    "applyButtonClasses": "btn-default shadow-0",
-                    "cancelClass": "btn-success shadow-0"
-                }, function(start, end, label)
-                {
-                    debugger
-                  
-                                        $("#Fdp-@(Model.WidgetId)").val(start.format('DD/MM/YYYY') + ' - ' + end.format('DD/MM/YYYY'))
-                    
-                    console.log('New date range selected: ' + start.format('YYYY-MM-DD') + ' to ' + end.format('YYYY-MM-DD') + ' (predefined range: ' + label + ')');
-                });
-      //  $("#Fdp-@(Model.WidgetId)").data('daterangepicker').setStartDate('03/01/2014');
-
-        $("#Fdp-@(Model.WidgetId)").attr('value', moment().subtract(6, 'days').format('DD/MM/YYYY') + ' - ' + moment().format('DD/MM/YYYY'));
-
-           
-    </script>
-}
+ 

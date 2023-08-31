@@ -23,12 +23,27 @@
 <input hidden id="DashboardName" value="@Model.DashboardOutput.Name" />
 <div id="panel-15" class="panel">
                                     <div class="panel-hdr text-primary">
-                                        <h2>
-                                         
-                                         <span>@L("Dashboard")</span>
-                                        
-                                        </h2>
-                                        <div class="panel-toolbar">
+                                       @if (Model.UserDashboard.Pages.Count > 1)
+                            {
+                                <div class="kt-portlet kt-portlet--tabs">
+                                    <div class="kt-portlet__head">
+                                        <div class="kt-portlet__head-toolbar">
+                                            <ul class="nav nav-tabs nav-tabs-line nav-tabs-line-danger nav-tabs-line-2x nav-tabs-line-right border-bottom-0" role="tablist">
+                                                @for (int i = 0; i < Model.UserDashboard.Pages.Count; i++)
+                                                {
+                                                    var pageDto = Model.UserDashboard.Pages[i];
+                                                    <li class="nav-item">
+                                                        <a class="nav-link @Html.Raw(i == 0 ? " active" : "")" data-toggle="tab" href="#@pageDto.Id" role="tab" aria-selected="false">
+                                                            @pageDto.Name
+                                                        </a>
+                                                    </li>
+                                                }
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                                        <div class="panel-toolbar ml-auto p-2">
                                              <label class="switch">
                     <input type="checkbox" id="EditableCheckbox">
                     <span class="slider round"></span>
@@ -43,8 +58,6 @@
                                             <button class="btn btn-panel bg-transparent fs-xl w-auto h-auto rounded-0 waves-effect waves-themed" data-action="panel-fullscreen" data-toggle="tooltip" data-offset="0,10" data-original-title="Fullscreen"><i class="fal fa-expand"></i></button>
                                         </div>
                                     </div>
-                                    <div class="panel-container collapse show" style="">
-                                        <div class="panel-content">
 
                                                     <div class="multi-collapse collapse" id="chartCollapseExample1"  style="">
                                                         <div class="card-body">
@@ -331,26 +344,7 @@
                                 </button>
                             </div>
 
-                            @if (Model.UserDashboard.Pages.Count > 1)
-                            {
-                                <div class="kt-portlet kt-portlet--tabs">
-                                    <div class="kt-portlet__head">
-                                        <div class="kt-portlet__head-toolbar">
-                                            <ul class="nav nav-tabs nav-tabs-line nav-tabs-line-danger nav-tabs-line-2x nav-tabs-line-right" role="tablist">
-                                                @for (int i = 0; i < Model.UserDashboard.Pages.Count; i++)
-                                                {
-                                                    var pageDto = Model.UserDashboard.Pages[i];
-                                                    <li class="nav-item">
-                                                        <a class="nav-link @Html.Raw(i == 0 ? " active" : "")" data-toggle="tab" href="#@pageDto.Id" role="tab" aria-selected="false">
-                                                            @pageDto.Name
-                                                        </a>
-                                                    </li>
-                                                }
-                                            </ul>
-                                        </div>
-                                    </div>
-                                </div>
-                            }
+                           
                             <div class="pt-4 px-2 pb-4 row tab-content" id="PagesDiv">
                                 @for (int i = 0; i < Model.UserDashboard.Pages.Count; i++)
                                 {
@@ -518,8 +512,6 @@
                 </div>
             </div>
 
-        </div>
-    </div>
 
                                             </div>
 
