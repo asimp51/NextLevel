@@ -2236,6 +2236,12 @@ namespace GRC.Migrations
                     b.Property<string>("MRSignature")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("MasterRecordId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ModuleId")
+                        .HasColumnType("int");
+
                     b.Property<int?>("NCCategoryId")
                         .HasColumnType("int");
 
@@ -2301,6 +2307,9 @@ namespace GRC.Migrations
 
                     b.Property<long?>("ReassignUserId")
                         .HasColumnType("bigint");
+
+                    b.Property<string>("ReferenceCode")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime?>("ReviewAndApproveDate")
                         .HasColumnType("datetime2");

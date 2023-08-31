@@ -22,6 +22,7 @@ using GRC.Authorization.Users;
 using GRC.Notifications;
 using Microsoft.Data.SqlClient;
 using GRC.StoreProcedure;
+using AutoMapper;
 
 namespace GRC.RiskManagement
 {
@@ -327,9 +328,13 @@ namespace GRC.RiskManagement
 		public async Task Update(EditRiskHazardDto input)
          {
             var riskHazard = await _riskHazardRepository.FirstOrDefaultAsync((int)input.Id);
+            Random rnd = new Random();
+            input.IsLegelConcern = rnd.Next();
              ObjectMapper.Map(input, riskHazard);
+            await CurrentUnitOfWork.SaveChangesAsync();
 
-			var memberparticipent = (from mp in _riskHazardResponsibiltyRepository.GetAll()
+            // await _riskHazardRepository.UpdateAsync(ObjectMapper.Map<RiskHazard>(input));
+            var memberparticipent = (from mp in _riskHazardResponsibiltyRepository.GetAll()
 									 where mp.RiskHazardId == (int)input.Id
 									 select mp).ToList();
 			if (memberparticipent != null)

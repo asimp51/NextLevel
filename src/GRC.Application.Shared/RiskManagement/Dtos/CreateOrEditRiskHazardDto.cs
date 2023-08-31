@@ -82,9 +82,16 @@ namespace GRC.RiskManagement.Dtos
 
     public class EditRiskHazardDto : EntityDto<int?>
     {
+        public List<CreateOrEditRiskHazardDto> Hazards { get; set; }
+
         public List<CreateOrEditRiskMitigationDto> Mitigation { get; set; }
         public List<CreateOrEditRiskControlDto> Control { get; set; }
+        //public DateTime? LastModificationTime { get; set; }
 
+        ////
+        //// Summary:
+        ////     Last modifier user of this entity.
+        //public long? LastModifierUserId { get; set; }
         public List<long?> MemberedParticipant { get; set; }
         public long? RiskOwner { get; set; }
         public virtual int? BaseRiskChangeReasonId { get; set; }

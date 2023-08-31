@@ -209,9 +209,12 @@ namespace GRC.CAR
 		
 
 		public virtual int? NCSourceId { get; set; }
-		
-       
-		public virtual int? InternalAuditScheduleId { get; set; }
+        public virtual int? MasterRecordId { get; set; }
+        public virtual int? ModuleId { get; set; }
+
+        public virtual string ReferenceCode { get; set; }
+
+        public virtual int? InternalAuditScheduleId { get; set; }
 		
         [ForeignKey("InternalAuditScheduleId")]
 		public InternalAuditSchedule InternalAuditScheduleFk { get; set; }

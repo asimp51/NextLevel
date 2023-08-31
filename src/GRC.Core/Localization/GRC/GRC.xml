@@ -1786,6 +1786,10 @@
     <text name="AddToMitigationControl">Add to mitigation control</text>
 
     <text name="NotIsNotify">Not is notify</text>
+    <text name="ControlsAreAdded">Controls are added</text>
+
+    <text name="ReportIncident">Report incident</text>
+
     <text name="IsCompleted">Is completed</text>
     <text name="NotIsCompleted">Not is completed</text>
     <text name="OrganizationUnitDisplayName">Department</text>

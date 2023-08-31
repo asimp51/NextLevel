@@ -1423,7 +1423,9 @@
 
                                                                 @await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = @itm.Id, ModuleId = GRC.Status.ModuleStatusNames.ChatModuleName.Risk })
 
-
+                                                                <div class="modal-footer">
+                                           <button type="button" id="@itm.Id" class="btn btn-sm btn-danger report-incident"> <span>@L("ReportIncident")</span></button>
+</div>
                                                             </div>
                                                         </div>
                                                     </div>
@@ -2313,6 +2315,32 @@
                
 
             });
+            
+               var _OpenIncidentModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/CorrectiveActions/CreateOrEditModal',
+             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/CorrectiveActions/_CreateOrEditModal.js',
+            modalClass: 'OpenIncidentModal'
+        });
+        $(document).on("click", ".report-incident", function (e) {
+            abp.ui.setBusy();
+            debugger
+            var Id=this.id
+            e.stopImmediatePropagation();
+
+            _OpenIncidentModal.open({ id: Id });
+                        @*if (localStorage.getItem("ControlsData") === null) {
+                        }*@
+            });
+
+
+
+
+
+
+
+
+
+
 
                var _OpenAIModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/RiskHazards/GetControlSuggestions',
@@ -2354,7 +2382,7 @@
         });
            $(document).on('click', ".save-control", function (e) {
            
-              //  abp.ui.setBusy("#" + modalId);
+                abp.ui.setBusy();
                               e.stopImmediatePropagation();
 
               var Id=$("#controlhazardId").val();
@@ -2373,7 +2401,8 @@
 
                         $("#ExistingControl"+Id).html("")
                         $("#ExistingControl"+Id).html(response)
-                     
+                                         abp.notify.info(app.localize('ControlsAreAdded'));
+
                 }
                 });
                 }
@@ -2390,7 +2419,8 @@
 
                         $("#Mitigation"+Id).html("")
                         $("#Mitigation"+Id).html(response)
-                     
+                    abp.notify.info(app.localize('ControlsAreAdded'));
+
                 }
                 });
                 }

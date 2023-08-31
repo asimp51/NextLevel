@@ -709,7 +709,7 @@ namespace GRC.Web.Areas.App.Controllers
             List<string> data = new List<string>();
 
             //Create an instance of the OpenAIClient
-            var api = new OpenAIClient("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", null);
+            var api = new OpenAIClient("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", null);
 
             //Check the value of the id parameter
             if (id == 1)

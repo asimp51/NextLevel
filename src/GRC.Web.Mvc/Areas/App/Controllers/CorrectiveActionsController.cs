@@ -25,6 +25,8 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using OpenAI;
 using GRC.MOC.Dtos;
 using static GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditStats.AuditStatsViewComponent;
+using GRC.RiskManagement.Dtos;
+using GRC.Web.Areas.App.Models.RiskHazards;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -166,7 +168,56 @@ namespace GRC.Web.Areas.App.Controllers
 
             return View(viewModel);
 			}
-			
+
+
+        public async Task<PartialViewResult> CreateOrEditModal(int? id)
+        {
+            GetCorrectiveActionForEditOutput getCorrectiveActionForEditOutput;
+
+                getCorrectiveActionForEditOutput = new GetCorrectiveActionForEditOutput
+                {
+                    CorrectiveAction = new CreateOrEditCorrectiveActionDto
+                    {
+                        Status = (int?)Status.ModuleStatusNames.CAR.WaitingForApproval
+                    }
+                };
+         
+            
+
+            var viewModel = new CreateOrEditCorrectiveActionViewModel()
+            {
+                CorrectiveAction = getCorrectiveActionForEditOutput.CorrectiveAction,
+                NCSourceName = getCorrectiveActionForEditOutput.NCSourceName,
+                InternalAuditScheduleAuditPurpose = getCorrectiveActionForEditOutput.InternalAuditScheduleAuditPurpose,
+                OrganizationUnitDisplayName = getCorrectiveActionForEditOutput.OrganizationUnitDisplayName,
+                DocumentManagementDocumentName = getCorrectiveActionForEditOutput.DocumentManagementDocumentName,
+                OrganizationUnitDisplayName2 = getCorrectiveActionForEditOutput.OrganizationUnitDisplayName2,
+                UserName = getCorrectiveActionForEditOutput.UserName,
+                OrganizationUnitDisplayName3 = getCorrectiveActionForEditOutput.OrganizationUnitDisplayName3,
+                UserName2 = getCorrectiveActionForEditOutput.UserName2,
+                UserName3 = getCorrectiveActionForEditOutput.UserName3,
+                UserName4 = getCorrectiveActionForEditOutput.UserName4,
+                UserName5 = getCorrectiveActionForEditOutput.UserName5,
+                UserName6 = getCorrectiveActionForEditOutput.UserName6,
+                UserName7 = getCorrectiveActionForEditOutput.UserName7,
+                UserName8 = getCorrectiveActionForEditOutput.UserName8,
+                UserName9 = getCorrectiveActionForEditOutput.UserName9,
+                UserName10 = getCorrectiveActionForEditOutput.UserName10,
+                UserName11 = getCorrectiveActionForEditOutput.UserName11,
+                UserName12 = getCorrectiveActionForEditOutput.UserName12,
+                UserName13 = getCorrectiveActionForEditOutput.UserName13,
+                UserName14 = getCorrectiveActionForEditOutput.UserName14,
+                OrganizationUnitDisplayName4 = getCorrectiveActionForEditOutput.OrganizationUnitDisplayName4,
+                CorrectiveActionNCSourceList = await _correctiveActionsAppService.GetAllNCSourceForTableDropdown(),
+                CorrectiveActionInternalAuditScheduleList = await _correctiveActionsAppService.GetAllInternalAuditScheduleForTableDropdown(),
+                CorrectiveActionOrganizationUnitList = await _correctiveActionsAppService.GetAllOrganizationUnitForTableDropdown(),
+                CorrectiveActionDocumentManagementList = await _correctiveActionsAppService.GetAllDocumentManagementForTableDropdown(),
+                CorrectiveActionUserWithoutDepartmentList = await _correctiveActionsAppService.GetAllUserWithoutForTableDropdown(),
+                CorrectiveActionUserList = await _correctiveActionsAppService.GetAllUserForTableDropdown(),
+            };
+            return PartialView("_CreateOrEditModal", viewModel);
+        }
+
 
         public async Task<ActionResult> ViewCorrectiveAction(int id)
         {
@@ -244,7 +295,7 @@ namespace GRC.Web.Areas.App.Controllers
             List<string> apiresult = new List<string>();
             List<string> data = new List<string>();
 
-            var api = new OpenAIClient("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", null);
+            var api = new OpenAIClient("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", null);
             //  var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-davinci-003");
             // Console.WriteLine(result.ToString().Split('.').Skip(1));
             try
