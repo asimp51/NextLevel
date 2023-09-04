@@ -666,6 +666,7 @@
     <None Include="Areas\App\Views\CorrectiveActions\_CARIssuanceByMonthByDepartment.cshtml" />
     <None Include="Areas\App\Views\CorrectiveActions\_CARStatusByDepartmentChart.cshtml" />
     <None Include="Areas\App\Views\CorrectiveActions\_CorrectiveActionOrganizationUnitLookupTableModal.cshtml" />
+    <None Include="Areas\App\Views\CorrectiveActions\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\CorrectiveActions\_GetSuggestions.cshtml" />
     <None Include="Areas\App\Views\Countries\Index.cshtml" />
     <None Include="Areas\App\Views\Countries\_CreateOrEditModal.cshtml" />

@@ -12,8 +12,12 @@ namespace GRC.Web.Areas.App.Models.CorrectiveActions
        public CreateOrEditCorrectiveActionDto CorrectiveAction { get; set; }
 
 	   		public string NCSourceName { get; set;}
+        public virtual int? MasterRecordId { get; set; }
+        public virtual int? ModuleId { get; set; }
 
-		public string InternalAuditScheduleAuditPurpose { get; set;}
+        public virtual string ReferenceCode { get; set; }
+
+        public string InternalAuditScheduleAuditPurpose { get; set;}
 
 		public string OrganizationUnitDisplayName { get; set;}
 
@@ -80,10 +84,11 @@ public List<CorrectiveActionDocumentManagementLookupTableDto> CorrectiveActionDo
 		new SelectListItem { Value = "10", Text = "Equipment Issue/ Failure "},
 		new SelectListItem { Value = "11", Text = "HSE - Health, Safety and Environmental Issue "},
 		new SelectListItem { Value = "12", Text = "HR Related (Workplace Issue) "},
+        new SelectListItem { Value = "13", Text = "Risk "},
 
 
 
-	};
+    };
 
 		public List<SelectListItem> Status { get; private set; } = new List<SelectListItem>
 	{

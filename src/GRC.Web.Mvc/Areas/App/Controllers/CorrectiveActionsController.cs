@@ -170,19 +170,24 @@ namespace GRC.Web.Areas.App.Controllers
 			}
 
 
-        public async Task<PartialViewResult> CreateOrEditModal(int? id)
+        public async Task<PartialViewResult> CreateOrEditModal(int? id,string subject)
         {
             GetCorrectiveActionForEditOutput getCorrectiveActionForEditOutput;
-
+          
+                getCorrectiveActionForEditOutput = await _correctiveActionsAppService.GetCorrectiveActionForEditRisk(new EntityDto { Id = (int)id });
+              if(getCorrectiveActionForEditOutput.CorrectiveAction == null)
+            { 
                 getCorrectiveActionForEditOutput = new GetCorrectiveActionForEditOutput
                 {
                     CorrectiveAction = new CreateOrEditCorrectiveActionDto
                     {
-                        Status = (int?)Status.ModuleStatusNames.CAR.WaitingForApproval
+                        Status = (int?)Status.ModuleStatusNames.CAR.WaitingForApproval,
+                        NCSubject = subject,
+                        NCCategoryId = 13
                     }
                 };
-         
-            
+
+            }
 
             var viewModel = new CreateOrEditCorrectiveActionViewModel()
             {
@@ -214,6 +219,8 @@ namespace GRC.Web.Areas.App.Controllers
                 CorrectiveActionDocumentManagementList = await _correctiveActionsAppService.GetAllDocumentManagementForTableDropdown(),
                 CorrectiveActionUserWithoutDepartmentList = await _correctiveActionsAppService.GetAllUserWithoutForTableDropdown(),
                 CorrectiveActionUserList = await _correctiveActionsAppService.GetAllUserForTableDropdown(),
+                MasterRecordId=id,
+                ModuleId=(int)GRC.Status.ModuleStatusNames.ChatModuleName.Risk
             };
             return PartialView("_CreateOrEditModal", viewModel);
         }

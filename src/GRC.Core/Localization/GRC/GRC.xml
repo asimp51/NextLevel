@@ -1110,7 +1110,9 @@
     <text name="SendAndNotify">Send and Notify</text>
 
     <text name="N">N</text>
-    <text name="NoOfControls">No Of Existing controls</text>
+    <text name="ExistingControlsCount">Existing Controls Count</text>
+  
+    <text name="NoOfControls">No Of Existing Controls</text>
     <text name="FishboneDiagram">Fishbone Diagram</text>
     <text name="RiskReviewAndApproval">Review And Approvals</text>
     <text name="LegalConcern">Legal Concern</text>
@@ -1394,13 +1396,13 @@
     <text name="GRC.RiskManagement.RiskHazard">RiskHazard</text>
     <text name="IsLegelConcern">Is there a legel concern</text>
     <text name="ExistingControls">Existing Controls</text>
-    <text name="BaseRiskRatingName">Base risk rating</text>
+    <text name="BaseRiskRatingName">Base Risk Rating</text>
     <text name="BaseRiskRatingColor">Base risk rating color</text>
     <text name="BaseRiskMatrixToolId">Base risk matrix tool id</text>
     <text name="IsRiskAcceptable">Is risk acceptable</text>
     <text name="IsContingencyPlan">Is contingency plan required</text>
     <text name="ContingencyPlan">Contingency plan</text>
-    <text name="ResidualRiskRatingName">Residual risk rating</text>
+    <text name="ResidualRiskRatingName">Residual Risk Rating</text>
     <text name="ResidualRiskRatingColor">Residual risk rating color</text>
     <text name="ResidualRiskMatrixToolId">Residual risk matrix tool id</text>
     <text name="RiskHazardsHeaderInfo">Risk hazards header info</text>
@@ -2792,7 +2794,7 @@
     <text name="WhyThisHappend">Why This Happend</text>
 
     <text name="SelectACategory">Select a Category</text>
-    <text name="ProblemIdentification">Problem Identification - Please thoroughly describe the problem and include all relevant objective evidence(s)</text>
+    <text name="ProblemIdentification">Problem Identification - Please describe the problem / Incident and include the objective evidence</text>
    
     <text name="NonConformityProblem">Non Conformity / Problem Description</text>
     <text name="WorkflowAndAssignement">Workflow And Assignement</text>

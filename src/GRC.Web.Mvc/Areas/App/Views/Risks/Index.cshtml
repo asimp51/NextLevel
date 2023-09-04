@@ -342,7 +342,6 @@
                 @*<li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-12"><i class="fal fa fa-sitemap mr-1"></i>@L("Hierarchy")</a></li>*@
                 <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-13"><i class="fal fa fa-indent mr-1"></i>@L("Tree")</a></li>
                 <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-14"><i class="fal fa fa-indent mr-1"></i>@L("Analytics")</a></li>
-                @*<li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-15"><i class="fal fa fa-indent mr-1"></i>@L("HeatMap")</a></li>*@
 
                 <li class="nav-item dropdown">
                     <a class="nav-link dropdown-toggle" data-toggle="dropdown" href="#" role="button" aria-haspopup="true" aria-expanded="false">@L("RiskRegister")</a>
@@ -351,6 +350,7 @@
                         <a class="dropdown-item" data-toggle="tab" href="#tab_default-3" role="tab">@L("SelectedRiskRegister")</a>
                     </div>
                 </li>
+                                <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-15"><i class="fal fa fa-indent mr-1"></i>@L("Incidents")</a></li>
 
             </ul>
             <div class="tab-content py-3">
@@ -414,9 +414,34 @@
 
                 <div class="tab-pane fade" id="js_pill_border_icon-14" role="tabpanel">
 
+
                 </div>
 
-                <div class="tab-pane fade active show" id="js_pill_border_icon-15" role="tabpanel">
+                <div class="tab-pane fade " id="js_pill_border_icon-15" role="tabpanel">
+
+                     <table id="CorrectiveActionsTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100">
+                                                <thead>
+                                                    <tr>
+                                                        <th>@L("CARCode")</th>
+
+                                                        <th>@L("NCCategoryId")</th>
+    
+                                                        <th>@L("NCSubject")</th>
+                                                        <th>@L("NCDescription")</th>
+ 
+                                                        <th>@L("Department")</th>
+
+                                                        <th>@L("Status")</th>
+                                                        <th>@L("CreationTime")</th>
+
+  
+                                                        <th>@L("Actions")</th>
+
+                                                    </tr>
+                                                </thead>
+                                            </table>
+
+
                 </div>
 
                 <div class="tab-pane fade" id="tab_default-2" role="tabpanel">

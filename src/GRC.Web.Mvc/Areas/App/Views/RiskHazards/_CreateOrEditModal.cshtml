@@ -192,7 +192,7 @@
                                                                             <div data-repeater-list="Repeated1" class="repeat">
 
                                                                                 <label class="form-label" for="RiskHazard_ExistingControls">@L("ExistingControls")</label>
-                                                                            <div class="AIbutton btn btn-sm  btn-pills waves-effect waves-themed" id="@itm.Id">
+                                                                            <div class="AIbutton2 btn btn-sm  btn-pills waves-effect waves-themed" id="@itm.Id">
                                                                                 <span><img height="50px" src="/Images/robot2.gif"></span> <b><u> Ask 'Zaki'</u></b>
                                                                             </div>
                                                                                 @if (itm.Control.Count() > 0)
@@ -2304,6 +2304,7 @@
 </div>
 <script>
                 var data = [];
+                                var data1 = [];
 
     $('[data-toggle="tooltip"]').tooltip()
 
@@ -2316,10 +2317,10 @@
 
             });
             
-               var _OpenIncidentModal = new app.ModalManager({
+               var _OpenCorrectiveActionModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/CorrectiveActions/CreateOrEditModal',
              scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/CorrectiveActions/_CreateOrEditModal.js',
-            modalClass: 'OpenIncidentModal'
+            modalClass: 'OpenCorrectiveActionModal'
         });
         $(document).on("click", ".report-incident", function (e) {
             abp.ui.setBusy();
@@ -2327,17 +2328,10 @@
             var Id=this.id
             e.stopImmediatePropagation();
 
-            _OpenIncidentModal.open({ id: Id });
+        _OpenCorrectiveActionModal.open({ id: Id, subject: $("#Hdesc" + Id).val() });
                         @*if (localStorage.getItem("ControlsData") === null) {
                         }*@
             });
-
-
-
-
-
-
-
 
 
 
@@ -2346,11 +2340,13 @@
             viewUrl: abp.appPath + 'App/RiskHazards/GetControlSuggestions',
             modalClass: 'OpenAIModal'
         });
-        $(document).on("click", ".AIbutton", function (e) {
+        $(document).on("click", ".AIbutton2", function (e) {
             abp.ui.setBusy();
             debugger
             var Id=this.id
              data=[];
+              data1=[];
+
             $("#controlhazardId").val(Id);
             e.stopImmediatePropagation();
 
@@ -2362,21 +2358,44 @@
         $(document).on('change', ".form-check-input", function (e) {
        debugger
                        e.stopImmediatePropagation();
+        var radioValue = $("input[name='clType']:checked").val();
 
             if(this.checked)
             {
+                if (radioValue == 1) { 
                     var currentRow=$(this).closest("tr"); 
                     var col3=currentRow.find("td:eq(2)").text(); // get current row 3rd TD
 
                     data.push(col3)
+            $(this).closest('tr').css('background-color', 'lightgrey');
+                }
+                else
+                {
+                var currentRow = $(this).closest("tr");
+                var col3 = currentRow.find("td:eq(2)").text(); // get current row 3rd TD
+
+                data1.push(col3)
+                $(this).closest('tr').css('background-color', '#E1F0DE');
+                }
 
             }
             else
             {
+                 if (radioValue == 1) { 
                  var currentRow=$(this).closest("tr"); 
                     var col3=currentRow.find("td:eq(2)").text(); // get current row 3rd TD
+                    $(this).closest('tr').css('background-color', '');
 
                     data.pop(col3)
+                 }
+                 else
+                 {
+                var currentRow = $(this).closest("tr");
+                var col3 = currentRow.find("td:eq(2)").text(); // get current row 3rd TD
+                $(this).closest('tr').css('background-color', '');
+
+                data1.pop(col3)
+                 }
             }
           
         });
@@ -2413,7 +2432,7 @@
                     url: abp.appPath + "App/RiskHazards/GetMitigationControl",
                     datatype: 'html',
                     async: true,
-                    data: {Id:Id, ids: data},
+                    data: {Id:Id, ids: data1},
                     success: function (response) {
                         abp.ui.clearBusy();
 

@@ -13,12 +13,13 @@ namespace GRC.CAR
     public interface ICorrectiveActionsAppService : IApplicationService 
     {
         Task<PagedResultDto<GetCorrectiveActionForViewDto>> GetAll(GetAllCorrectiveActionsInput input);
+        Task<PagedResultDto<GetCorrectiveActionForViewDto>> GetAllIncident(GetAllCorrectiveActionsInput input);
 
         Task<GetCorrectiveActionForViewDto> GetCorrectiveActionForView(int id);
-
 		Task<GetCorrectiveActionForEditOutput> GetCorrectiveActionForEdit(EntityDto input);
+        Task<GetCorrectiveActionForEditOutput> GetCorrectiveActionForEditRisk(EntityDto input);
 
-		Task<object> CreateOrEdit(CreateOrEditCorrectiveActionDto input);
+        Task<object> CreateOrEdit(CreateOrEditCorrectiveActionDto input);
 		Task UpdateFive(CreateOrEditCorrectiveActionDto input);
 
 		Task Delete(EntityDto input);

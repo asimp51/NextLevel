@@ -904,6 +904,200 @@
 
             }
 
+            if (target == "#js_pill_border_icon-15") {
+
+                var _$correctiveActionsTable = $('#CorrectiveActionsTable');
+                var _correctiveActionsService = abp.services.app.correctiveActions;
+                if (_$correctiveActionsTable)
+                    _$correctiveActionsTable.DataTable().destroy()
+                var dataTable = _$correctiveActionsTable.DataTable({
+                    paging: true,
+                    serverSide: true,
+                    processing: true,
+                    bFilter: false,
+                    listAction: {
+                        ajaxFunction: _correctiveActionsService.getAllIncident,
+                        inputFilter: function () {
+                            return {
+                                filter: $('#CorrectiveActionsTableFilter').val()
+
+                            };
+                        }
+                    },
+                    columnDefs: [
+                        {
+                            //width: 20,
+                            targets: 7,
+                            data: null,
+                            orderable: false,
+                            autoWidth: false,
+                            defaultContent: '',
+                            rowAction: {
+                                cssClass: '',
+                                text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
+                                items: [
+
+                                    {
+                                        text: app.localize('Edit'),
+                                        visible: function () {
+                                            return _permissions.edit;
+                                        },
+                                        action: function (data) {
+                                            window.location = "/App/CorrectiveActions/CreateOrEdit/" + data.record.correctiveAction.id;
+                                        }
+                                    },
+                                    {
+                                        text: app.localize('Delete'),
+                                        visible: function () {
+                                            return _permissions.delete;
+                                        },
+                                        action: function (data) {
+                                            deleteCorrectiveAction(data.record.correctiveAction);
+                                        }
+                                    }]
+                            }
+                        },
+                        {
+                            targets: 0,
+                            data: "correctiveAction.carCode",
+                            name: "carCode"
+                        },
+                        {
+                            targets: 1,
+                            data: "correctiveAction.ncCategoryId",
+                            name: "ncCategoryId",
+                            render: (data, type, row, meta) => {
+                                var Category = {
+                                    1:
+                                    {
+                                        'title': 'Audit Finding',
+                                        'class': 'badge-warning'
+                                    },
+                                    2:
+                                    {
+                                        'title': 'Customer Complaint',
+                                        'class': 'badge-success'
+                                    },
+                                    3:
+                                    {
+                                        'title': 'Process Issue/ Failure',
+                                        'class': 'badge-warning'
+                                    },
+                                    4:
+                                    {
+                                        'title': 'Product Quality Issue/ Failure',
+                                        'class': 'badge-success'
+                                    },
+                                    5:
+                                    {
+                                        'title': 'Design Issue',
+                                        'class': 'badge-warning'
+                                    },
+                                    6:
+                                    {
+                                        'title': 'Service/ Delivery Issue/ failure',
+                                        'class': 'badge-success'
+                                    },
+                                    7:
+                                    {
+                                        'title': 'Legal/ Compliance Issue',
+                                        'class': 'badge-warning'
+                                    },
+                                    8:
+                                    {
+                                        'title': 'Supply Chain Issue',
+                                        'class': 'badge-success'
+                                    },
+                                    9:
+                                    {
+                                        'title': 'Documentation Issue',
+                                        'class': 'badge-warning'
+                                    },
+                                    10:
+                                    {
+                                        'title': 'Equipment Issue/ Failure',
+                                        'class': 'badge-success'
+                                    },
+                                    11:
+                                    {
+                                        'title': 'HSE - Health, Safety and Environmental Issue',
+                                        'class': 'badge-warning'
+                                    },
+                                    12:
+                                    {
+                                        'title': 'HR Related (Workplace Issue)',
+                                        'class': 'badge-success'
+                                    },
+
+                                };
+                                if (typeof Category[data] === 'undefined') {
+                                    return data;
+                                }
+                                return '<span>' + Category[data].title + '</span>';
+
+
+                            }
+
+                        },
+
+                        {
+                            targets: 2,
+                            data: "correctiveAction.ncSubject",
+                            name: "ncSubject"
+                        },
+                        {
+                            targets: 3,
+                            data: "correctiveAction.ncDescription",
+                            name: "ncDescription"
+                        },
+                        {
+                            targets: 4,
+                            data: "organizationUnitDisplayName3",
+                            name: "ncOrganizationUnitFk.displayName"
+                        },
+                        {
+                            targets: 5,
+                            data: "correctiveAction.status",
+                            name: "status",
+                            render: (data, type, row, meta) => {
+                                var status = {
+                                    1:
+                                    {
+                                        'title': 'Open',
+                                        'class': 'badge-warning'
+                                    },
+                                    12:
+                                    {
+                                        'title': 'Closed',
+                                        'class': 'badge-success'
+                                    },
+
+
+                                };
+                                if (typeof status[data] === 'undefined') {
+                                    return '<span>In Process</span>';
+                                }
+                                return '<span>' + status[data].title + '</span>';
+
+
+                            }
+
+                        },
+                        {
+                            targets: 6,
+                            data: "correctiveAction.creationTime",
+                            render: function (creationTime) {
+                                return moment.utc(creationTime).local().format('L');
+                                //	return moment(creationTime).format('L');
+                            }
+                        },
+
+                    ]
+                });
+
+
+            }
+
             if (target == "#js_pill_border_icon-11") {
                 $("#FullRegister").html("");
                 $("#SelectedRegister").html("");
