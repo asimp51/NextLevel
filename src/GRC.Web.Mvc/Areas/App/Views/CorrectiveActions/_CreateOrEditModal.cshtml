@@ -43,6 +43,9 @@
         <form id="CorrectiveActionInformationsForm" name="CorrectiveActionInformationsForm" method="post" role="form" novalidate class="form-validation" enctype="multipart/form-data" action="~/App/CorrectiveActions/AddFile">
         
                 <input type="hidden" id="id" name="id" value="" />
+                 <input type="hidden" id="ModuleId" name="moduleId" value="@Model.CorrectiveAction.ModuleId" />
+        <input type="hidden" id="MasterRecordId" name="masterRecordId" value="@Model.CorrectiveAction.MasterRecordId" />
+
                 <input class="form-control" id="CorrectiveAction_NCSignature" value="@AbpSession.UserId" type="hidden" name="ncSignature" />
 
             

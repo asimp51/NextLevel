@@ -309,6 +309,10 @@ namespace GRC.CAR.Dtos
 		 		 public long? ActionVerfiedUserId { get; set; }
 		 
 		 		 public long? OrganizationUnitId { get; set; }
+        public virtual int? MasterRecordId { get; set; }
+        public virtual int? ModuleId { get; set; }
+
+        public virtual string ReferenceCode { get; set; }
 
         public virtual DateTime? ReviewAndVerficationLastModifiedDate { get; set; }
 

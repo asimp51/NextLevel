@@ -292,7 +292,9 @@ namespace GRC.KPIManagement
             }
             else if (input.Frequency == "Q")
             {
-                kpientry = await _kpiEntryRepository.FirstOrDefaultAsync(c => c.EntryDate.Month == date.Month && c.EntryDate.Year == date.Year && c.Frequency == input.Frequency);
+                var start = getStartOfFinancialQtr(date, (int)input.FinancialYearMonth);
+                var end = start.AddMonths(3).AddDays(-1);
+                kpientry = await _kpiEntryRepository.FirstOrDefaultAsync(c => (c.EntryDate >= start && c.EntryDate <= end) && c.EntryDate.Year == date.Year && c.Frequency == input.Frequency);
 
             }
             else if(input.Frequency == "Y")
@@ -355,7 +357,10 @@ namespace GRC.KPIManagement
             }
             else if (input.Frequency == "Q")
             {
-                kpientry = await _kpiEntryRepository.FirstOrDefaultAsync(c => c.EntryDate.Month == date.Month && c.EntryDate.Year == date.Year && c.Frequency == input.Frequency);
+                var start = getStartOfFinancialQtr(date, (int)input.FinancialYearMonth);
+                var end = start.AddMonths(3).AddDays(-1);
+
+                kpientry = await _kpiEntryRepository.FirstOrDefaultAsync(c => (c.EntryDate >= start && c.EntryDate <= end) && c.EntryDate.Year == date.Year && c.Frequency == input.Frequency);
 
             }
             else if (input.Frequency == "Y")
@@ -383,6 +388,21 @@ namespace GRC.KPIManagement
 
                 await _kpiEntryRepository.InsertAsync(entry);
             }
+        }
+
+        static DateTime getStartOfFinancialQtr(DateTime date, int monthFinancialYearStartsOn)
+        {
+            var actualMonth = date.Month;
+            var financialYear = date.Year;
+            var difference = actualMonth - monthFinancialYearStartsOn;
+            if (difference < 0)
+            {
+                --financialYear;
+                difference += 12;
+            }
+            var quarter = difference / 3;
+
+            return new DateTime(financialYear, monthFinancialYearStartsOn, 1).AddMonths(quarter * 3);
         }
 
 

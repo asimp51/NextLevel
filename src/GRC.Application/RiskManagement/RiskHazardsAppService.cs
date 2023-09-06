@@ -187,7 +187,7 @@ namespace GRC.RiskManagement
 		public async Task<RiskHazardDto> GetRiskHazardReport(int Id)
 		{
 			var riskHazard = await _riskHazardRepository.GetAll()
-				.Include(e=>e.RiskImpactFk).Include(c=>c.RiskTypeFk).Include(c=>c.RiskMitigations)
+				.Include(e=>e.RiskImpactFk).Include(c=>c.RiskTypeFk).Include(c=>c.RiskControls).Include(c=>c.RiskMitigations)
 				.Where(c=>c.Id== Id).FirstOrDefaultAsync();
 
 			RiskHazardDto RiskHazardReport = ObjectMapper.Map<RiskHazardDto>(riskHazard);

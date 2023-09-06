@@ -250,9 +250,21 @@ namespace GRC.Web.Areas.App.Controllers
             return dtQuarter;
         }
 
+        public static List<Tuple<DateTime, DateTime>> GetQuarterDates(DateTime startDate, DateTime endDate)
+        {
+            List<Tuple<DateTime, DateTime>> quarterDates = new List<Tuple<DateTime, DateTime>>();
+
+            quarterDates = Enumerable.Range(0, (endDate - startDate).Days)
+                .Where(x => startDate.AddMonths(x).Date == new DateTime(startDate.AddMonths(x).Year, (((4 - 1) / 3 + 1) - 1) * 3 + 1, 1))
+                .Select(x => new Tuple<DateTime, DateTime>(startDate.AddMonths(x), startDate.AddMonths(x + 3).AddDays(-1)))
+                .Where(x => x.Item2 <= endDate).ToList();
+
+            return quarterDates;
+        }
+
         public List<DateTime> GetAllYears(DateTime current, DateTime past)
         {
-            DateTime tmp = current;
+            DateTime tmp = past;
             List<DateTime> results = new List<DateTime>();
             results.Add(tmp);
 
@@ -279,10 +291,13 @@ namespace GRC.Web.Areas.App.Controllers
             bool IsAverage = false;
              var tenant = await _tenantManager.FindByIdAsync(AbpSession.GetTenantId());
             var series = new List<Serie1>();
-            var Qudates = GetAllQuarters(date[0], date[1]);
+            var Qudates = GetQuarterDates(date[0], date[1]);
+            //   var quarter = decimal.ToInt16(Math.Ceiling((decimal)tenant.FinancialYearMonth / 3.0m));
+          //  var lastQEndDate = new DateTime(DateTime.Now.Year, (int)tenant.FinancialYearMonth * 3, 1).AddMonths(-2).AddDays(-1);
 
+           // var Qdate = new DateTime(DateTime.Now.Year,(int)tenant.FinancialYearMonth, 1);
             getKPIForEditOutput = await _kpIsAppService.GetKPIForChart(FKid.Value);
-            if(getKPIForEditOutput.KPI.Frequency == 1 || ChartType==1 || ChartType == 2 || ChartType == 3 || ChartType == 4)
+            if(getKPIForEditOutput.KPI.Frequency == 1 && (getKPIForEditOutput.KPI.Frequency ==Frequency) && (ChartType==1 || ChartType == 2 || ChartType == 3 || ChartType == 4))
             {
                 var dates = Enumerable.Range(0, 1 + date[1].Subtract(date[0]).Days)
                  .Select(i => date[0].AddDays(i))
@@ -315,7 +330,7 @@ namespace GRC.Web.Areas.App.Controllers
                 };
                 return Json(model);
             }
-            else if(getKPIForEditOutput.KPI.Frequency == 2 || ChartType == 1 || ChartType == 2 || ChartType == 3 || ChartType == 4)
+            else if(getKPIForEditOutput.KPI.Frequency <= 2 && Frequency <= 2 && (ChartType == 1 || ChartType == 2 || ChartType == 3 || ChartType == 4))
             {
                 Wdates =  GetWeekdayInRange(date[0], date[1], (tenant.StartDayOfWeek==1 ?DayOfWeek.Monday : tenant.StartDayOfWeek == 6 ? DayOfWeek.Saturday :DayOfWeek.Sunday));
                 var data = getKPIForEditOutput.KPI.KPIEntries.Where(c => Wdates.Contains(c.EntryDate));
@@ -346,7 +361,7 @@ namespace GRC.Web.Areas.App.Controllers
 
                 return Json(model);
             }
-            else if (getKPIForEditOutput.KPI.Frequency == 3 || ChartType == 1 || ChartType == 2 || ChartType == 3 || ChartType == 4)
+            else if (getKPIForEditOutput.KPI.Frequency <= 3 && Frequency<= 3 && (getKPIForEditOutput.KPI.Frequency <= Frequency) && (ChartType == 1 || ChartType == 2 || ChartType == 3 || ChartType == 4))
             {
                  Mdates = GetMonthsBetween(date[0], date[1]);
                 var data = getKPIForEditOutput.KPI.KPIEntries.Where(c => Mdates.Contains(c.EntryDate));
@@ -378,7 +393,7 @@ namespace GRC.Web.Areas.App.Controllers
                 return Json(model);
 
             }
-            else if (getKPIForEditOutput.KPI.Frequency == 4 || ChartType == 1 || ChartType == 2 || ChartType == 3 || ChartType == 4)
+            else if (getKPIForEditOutput.KPI.Frequency <= 4 && Frequency<= 4 && (ChartType == 1 || ChartType == 2 || ChartType == 3 || ChartType == 4))
             {
                Qdates = GetAllQuarters(date[0], date[1]);
                 var data = getKPIForEditOutput.KPI.KPIEntries.Where(c => Qdates.Contains(c.EntryDate));
@@ -410,10 +425,10 @@ namespace GRC.Web.Areas.App.Controllers
                 return Json(model);
 
             }
-            else if (getKPIForEditOutput.KPI.Frequency == 5 || ChartType == 1 || ChartType == 2 || ChartType == 3 || ChartType == 4)
+            else if (getKPIForEditOutput.KPI.Frequency <= 5 && Frequency<= 5 && (ChartType == 1 || ChartType == 2 || ChartType == 3 || ChartType == 4))
             {
                 Ydates = GetAllYears(date[0], date[1]);
-                var data = getKPIForEditOutput.KPI.KPIEntries.Where(c => Qdates.Contains(c.EntryDate));
+                var data = getKPIForEditOutput.KPI.KPIEntries.Where(c => Ydates.Contains(c.EntryDate));
 
                 var serie = new Serie1();
                 serie.Name = getKPIForEditOutput.KPI.KPIName;

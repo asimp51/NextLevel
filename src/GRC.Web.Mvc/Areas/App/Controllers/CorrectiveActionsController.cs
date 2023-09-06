@@ -183,6 +183,8 @@ namespace GRC.Web.Areas.App.Controllers
                     {
                         Status = (int?)Status.ModuleStatusNames.CAR.WaitingForApproval,
                         NCSubject = subject,
+                        ModuleId= (int?)Status.ModuleStatusNames.ChatModuleName.Risk,
+                        MasterRecordId=id,
                         NCCategoryId = 13
                     }
                 };

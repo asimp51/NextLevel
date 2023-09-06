@@ -239,21 +239,55 @@
 
                             else if (Model.frequency == "4")
                             {
+                                @* var year = date.Year;
+                                var quarter = (int)Math.Ceiling((int)Model.financialYear / 3d);
+ *@
+                                var start = getStartOfFinancialQtr(date, (int)Model.financialYear);
+                                var end = start.AddMonths(3).AddDays(-1); //GetEndDateOfQuarter(year, quarter);
 
-                                @if (itm.KPIEntries != null && itm.KPIEntries.Where(c => c.EntryDate.Month == date.Month && c.EntryDate.Year == date.Year).Count() > 0)
+                                static DateTime getStartOfFinancialQtr(DateTime date, int monthFinancialYearStartsOn)
                                 {
-                                    <input type="number" data-freq="@itm.Frequency" data-kpiId="@itm.Id" data-date="@Model.entryDates[i]" value="@itm.KPIEntries.Where(c => c.EntryDate.Month == date.Month && c.EntryDate.Year == date.Year).FirstOrDefault().DataValue" autocomplete="off" maxlength="15" class="actual">
+                                    var actualMonth = date.Month;
+                                    var financialYear = date.Year;
+                                    var difference = actualMonth - monthFinancialYearStartsOn;
+                                    if (difference < 0)
+                                    {
+                                        --financialYear;
+                                        difference += 12;
+                                    }
+                                    var quarter = difference / 3;
+
+                                    return new DateTime(financialYear, monthFinancialYearStartsOn, 1).AddMonths(quarter * 3);
+                                }
+
+                                @* static DateTime GetStartDateOfQuarter(int year, int quarter)
+                                {
+                                    var month = quarter * 3 - 2;
+                                    return new DateTime(year, month, 1);
+                                }
+
+                                static DateTime GetEndDateOfQuarter(int year, int quarter)
+                                {
+                                    var month = quarter * 3;
+                                    var daysInMonth = DateTime.DaysInMonth(year, month);
+                                    return new DateTime(year, month, daysInMonth);
+                                } *@
+                                //  var lastQEndDate = new DateTime(date.Year, (int)Model.financialYear * 3, 1).AddMonths(-2).AddDays(-1);                                
+
+                                @if (itm.KPIEntries != null && itm.KPIEntries.Where(c => (c.EntryDate >= start && c.EntryDate <= end) && c.EntryDate.Year == date.Year).Count() > 0)
+                                {
+                                    <input type="number" data-freq="@itm.Frequency" data-kpiId="@itm.Id" data-date="@Model.entryDates[i]" value="@itm.KPIEntries.Where(c => (c.EntryDate >= start && c.EntryDate <= end) && c.EntryDate.Year == date.Year).FirstOrDefault().DataValue" autocomplete="off" maxlength="15" class="actual">
 
                                     <!---->
-                                    if (itm.TargetValue != null && @itm.KPIEntries.Where(c => c.EntryDate.Month == date.Month && c.EntryDate.Year == date.Year).FirstOrDefault().TargetValue == null)
+                                    if (itm.TargetValue != null && @itm.KPIEntries.Where(c => (c.EntryDate >= start && c.EntryDate <= end) && c.EntryDate.Year == date.Year).FirstOrDefault().TargetValue == null)
                                     {
                                         <input type="number" data-freq="@itm.Frequency" data-kpiId="@itm.Id" data-date="@Model.entryDates[i]" value="@itm.TargetValue" maxlength="15" autocomplete="off" class="target" style="margin-top: 5px;">
 
                                     }
-                                    else if (itm.TargetValue != null && @itm.KPIEntries.Where(c => c.EntryDate.Month == date.Month && c.EntryDate.Year == date.Year).FirstOrDefault().TargetValue != null)
+                                    else if (itm.TargetValue != null && @itm.KPIEntries.Where(c => (c.EntryDate >= start && c.EntryDate <= end) && c.EntryDate.Year == date.Year).FirstOrDefault().TargetValue != null)
 
                                     {
-                                        <input type="number" data-freq="@itm.Frequency" data-kpiId="@itm.Id" data-date="@Model.entryDates[i]" value="@itm.KPIEntries.Where(c => c.EntryDate.Month == date.Month && c.EntryDate.Year == date.Year).FirstOrDefault().TargetValue" maxlength="15" autocomplete="off" class="target" style="margin-top: 5px;">
+                                        <input type="number" data-freq="@itm.Frequency" data-kpiId="@itm.Id" data-date="@Model.entryDates[i]" value="@itm.KPIEntries.Where(c => (c.EntryDate >= start && c.EntryDate <= end) && c.EntryDate.Year == date.Year).FirstOrDefault().TargetValue" maxlength="15" autocomplete="off" class="target" style="margin-top: 5px;">
 
                                     }
 
