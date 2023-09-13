@@ -13659,6 +13659,67 @@ namespace GRC.Migrations
                     b.ToTable("RiskActivities");
                 });
 
+            modelBuilder.Entity("GRC.RiskManagement.RiskAppetite", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<int?>("AppetiteId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Custom")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long?>("DeleterUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DeletionTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("LastModifierUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Qualitative")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Quantitative")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("RiskTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SelectedId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("SliderValue")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RiskTypeId");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("RiskAppetites");
+                });
+
             modelBuilder.Entity("GRC.RiskManagement.RiskChangeReason", b =>
                 {
                     b.Property<int>("Id")
@@ -14127,7 +14188,19 @@ namespace GRC.Migrations
                     b.Property<string>("Description")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("HighAppetiteDescription")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("HighAppetiteExample")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("HighAppetiteTitle")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsStatic")
                         .HasColumnType("bit");
 
                     b.Property<DateTime?>("LastModificationTime")
@@ -14135,6 +14208,24 @@ namespace GRC.Migrations
 
                     b.Property<long?>("LastModifierUserId")
                         .HasColumnType("bigint");
+
+                    b.Property<string>("LowAppetiteDescription")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("LowAppetiteExample")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("LowAppetiteTitle")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ModerateAppetiteDescription")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ModerateAppetiteExample")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ModerateAppetiteTitle")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
@@ -16249,6 +16340,13 @@ namespace GRC.Migrations
                     b.HasOne("GRC.RiskManagement.Risk", "RiskFk")
                         .WithMany("RiskActivities")
                         .HasForeignKey("RiskId");
+                });
+
+            modelBuilder.Entity("GRC.RiskManagement.RiskAppetite", b =>
+                {
+                    b.HasOne("GRC.RiskManagement.RiskType", "RiskTypeFk")
+                        .WithMany()
+                        .HasForeignKey("RiskTypeId");
                 });
 
             modelBuilder.Entity("GRC.RiskManagement.RiskControl", b =>

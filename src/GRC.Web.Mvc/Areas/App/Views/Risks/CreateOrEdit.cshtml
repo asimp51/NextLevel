@@ -30,7 +30,7 @@
 
 <div class="subheader">
     <h1 class="subheader-title">
-        <i class="subheader-icon fas fa-bomb"></i> @(Model.IsEditMode ? (Model.Risk.RiskType == 1 ? @L("OperationalRisk") : Model.Risk.RiskType == 2 ? @L("DepartmentalRisk")  : @L("EnterpriseRisk"))  : L("Risks"))
+        <i class="subheader-icon fas fa-bomb"></i> @(Model.IsEditMode ? (Model.Risk.RiskType == 1 ? @L("ProjectRisk") : Model.Risk.RiskType == 2 ? @L("DepartmentalRisk") : @L("EnterpriseRisk")) : L("Risks"))
 
         <small>
             @(Model.IsEditMode ? (Model.Risk.RiskType == 1 ? @L("OperationalRiskDescription"): Model.Risk.RiskType == 2 ?  @L("DepartmentalRiskDescription"):   @L("EnterpriseRiskDescription")) : L("CreateNewRisk"))
@@ -113,7 +113,7 @@
                                     <div class="col">
                                         <div class=" flex-1 p-4 h-100">
                                             <h6 class="text-success fw-500">
-                                                @L("OperationalRisk")
+                                                    @L("ProjectRisk")
                                             </h6>
                                             <p class="m-0">
                                                 @L("OperationalRiskDescription")

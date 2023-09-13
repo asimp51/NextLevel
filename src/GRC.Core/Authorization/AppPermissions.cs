@@ -6,6 +6,11 @@
     /// </summary>
     public static class AppPermissions
     {
+        public const string Pages_RiskAppetites = "Pages.RiskAppetites";
+        public const string Pages_RiskAppetites_Create = "Pages.RiskAppetites.Create";
+        public const string Pages_RiskAppetites_Edit = "Pages.RiskAppetites.Edit";
+        public const string Pages_RiskAppetites_Delete = "Pages.RiskAppetites.Delete";
+
         public const string Pages_KPIDashboardFilters = "Pages.KPIDashboardFilters";
         public const string Pages_KPIDashboardFilters_Create = "Pages.KPIDashboardFilters.Create";
         public const string Pages_KPIDashboardFilters_Edit = "Pages.KPIDashboardFilters.Edit";

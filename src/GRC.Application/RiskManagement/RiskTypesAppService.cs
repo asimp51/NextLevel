@@ -61,8 +61,36 @@ namespace GRC.RiskManagement
                 await riskTypes.ToListAsync()
             );
          }
-		 
-		 public async Task<GetRiskTypeForViewDto> GetRiskTypeForView(int id)
+
+		public async Task<List<RiskTypeDto>> GetAllType()
+		{
+
+			var filteredRiskTypes = _riskTypeRepository.GetAll();
+
+		
+
+			var riskTypes = from o in filteredRiskTypes
+							select new RiskTypeDto()
+							{
+									Title = o.Title,
+									Description = o.Description,
+									Id = o.Id,
+									HighAppetiteDescription=o.HighAppetiteDescription,
+									HighAppetiteExample=o.HighAppetiteExample,
+									HighAppetiteTitle=o.HighAppetiteTitle,
+									ModerateAppetiteDescription=o.ModerateAppetiteDescription,
+									ModerateAppetiteExample=o.ModerateAppetiteExample,
+									ModerateAppetiteTitle=o.ModerateAppetiteTitle,
+									LowAppetiteDescription=o.LowAppetiteDescription,
+									LowAppetiteExample = o.LowAppetiteExample,
+									LowAppetiteTitle=o.LowAppetiteTitle
+							};
+
+
+			return await riskTypes.ToListAsync();
+		}
+
+		public async Task<GetRiskTypeForViewDto> GetRiskTypeForView(int id)
          {
             var riskType = await _riskTypeRepository.GetAsync(id);
 

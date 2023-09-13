@@ -17,7 +17,14 @@ namespace GRC.Web.Areas.App.Startup
 
             menu
                 .AddItem(new MenuItemDefinition(AppPageNames.Host.Dashboard, L("Dashboard"), url: "App/HostDashboard", icon: "fas fa-chart-line", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_Host_Dashboard)))
-                
+                //.AddItem(new MenuItemDefinition(
+                //        AppPageNames.Common.RiskAppetites,
+                //        L("RiskAppetites"),
+                //        url: "App/RiskAppetites",
+                //        icon: "flaticon-more",
+                //        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_RiskAppetites)
+                //    )
+                //)
 
                          .AddItem(new MenuItemDefinition(AppPageNames.Host.Tenants, L("Tenants"), url: "App/Tenants", icon: "fas fa-user-cog", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Tenants)))
                          .AddItem(new MenuItemDefinition(AppPageNames.Host.Editions, L("Editions"), url: "App/Editions", icon: "fas fa-window-frame", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Editions)))
@@ -98,7 +105,7 @@ namespace GRC.Web.Areas.App.Startup
                           //  .AddItem(new MenuItemDefinition(AppPageNames.Common.RiskTypes,L("RiskTypes"),url: "App/RiskTypes",icon: "fas fa-wrench"))
                           //  .AddItem(new MenuItemDefinition(AppPageNames.Common.RiskImpacts,L("RiskImpacts"),url: "App/RiskImpacts",icon: "fas fa-wrench"))
                           .AddItem(new MenuItemDefinition(AppPageNames.Common.Risks, L("Dashboard"), url: "App/Risks", icon: "fas fa-bomb", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Risks)))
-                          // .AddItem(new MenuItemDefinition(AppPageNames.Common.RiskMatrixes, L("RiskMatrix"), url: "App/RiskMatrixes", icon: "fas fa-grip-horizontal"))
+                          .AddItem(new MenuItemDefinition(AppPageNames.Common.RiskAppetites, L("RiskAppetite"), url: "App/RiskAppetites", icon: "fas fa-table", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_RiskAppetites)))
 
                           .AddItem(new MenuItemDefinition(AppPageNames.Common.RisksSetup, L("Setup"), url: "App/Risks/Setup", icon: "fa fa-wrench")))
 

@@ -100,7 +100,9 @@ namespace GRC.Web.Startup
 
             services.AddSingleton(typeof(IConverter), new SynchronizedConverter(new PdfTools()));
             services.AddDevExpressControls();
-
+            //services.AddForgeOpenAI(options => {
+            //    options.AuthenticationInfo = _appConfiguration["OpenAI:ApiKey"]!;
+            //});
 
             //services.Configure<CookiePolicyOptions>(options =>
             //{

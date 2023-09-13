@@ -1,0 +1,82 @@
+﻿using System;
+using System.Threading.Tasks;
+using Abp.AspNetCore.Mvc.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using GRC.Web.Areas.App.Models.RiskAppetites;
+using GRC.Web.Controllers;
+using GRC.Authorization;
+using GRC.RiskManagement;
+using GRC.RiskManagement.Dtos;
+using Abp.Application.Services.Dto;
+using Abp.Extensions;
+
+namespace GRC.Web.Areas.App.Controllers
+{
+    [Area("App")]
+    [AbpMvcAuthorize(AppPermissions.Pages_RiskAppetites)]
+    public class RiskAppetitesController : GRCControllerBase
+    {
+        private readonly IRiskAppetitesAppService _riskAppetitesAppService;
+		private readonly IRiskTypesAppService _riskTypesAppService;
+
+		public RiskAppetitesController(IRiskTypesAppService riskTypesAppService,IRiskAppetitesAppService riskAppetitesAppService)
+        {
+            _riskAppetitesAppService = riskAppetitesAppService;
+			_riskTypesAppService = riskTypesAppService;
+        }
+
+        public async Task<ActionResult> Index()
+        {
+            var model = new RiskAppetitesViewModel
+            {
+               RiskTypeList = await _riskTypesAppService.GetAllType(),
+            };
+
+            return View(model);
+        }
+
+        [AbpMvcAuthorize(AppPermissions.Pages_RiskAppetites_Create, AppPermissions.Pages_RiskAppetites_Edit)]
+        public async Task<PartialViewResult> CreateOrEditModal(int? id)
+        {
+            GetRiskAppetiteForEditOutput getRiskAppetiteForEditOutput;
+
+            if (id.HasValue)
+            {
+                getRiskAppetiteForEditOutput = await _riskAppetitesAppService.GetRiskAppetiteForEdit(new EntityDto { Id = (int)id });
+            }
+            else
+            {
+                getRiskAppetiteForEditOutput = new GetRiskAppetiteForEditOutput
+                {
+                    RiskAppetite = new CreateOrEditRiskAppetiteDto()
+                };
+            }
+
+            var viewModel = new CreateOrEditRiskAppetiteModalViewModel()
+            {
+                RiskAppetite = getRiskAppetiteForEditOutput.RiskAppetite,
+                RiskTypeTitle = getRiskAppetiteForEditOutput.RiskTypeTitle,
+                RiskAppetiteRiskTypeList = await _riskAppetitesAppService.GetAllRiskTypeForTableDropdown(),
+
+            };
+
+            return PartialView("_CreateOrEditModal", viewModel);
+        }
+
+        public async Task<PartialViewResult> ViewRiskAppetiteModal(int Typeid,int AppetiteId)
+        {
+            var getRiskAppetiteForViewDto = await _riskAppetitesAppService.GetRiskAppetiteForView(Typeid, AppetiteId);
+
+            var model = new RiskAppetiteViewModel()
+            {
+                RiskAppetite = getRiskAppetiteForViewDto.RiskAppetite
+                ,
+                RiskTypeTitle = getRiskAppetiteForViewDto.RiskTypeTitle
+
+            };
+
+            return PartialView("_ViewRiskAppetiteModal", model);
+        }
+
+    }
+}

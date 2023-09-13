@@ -4,6 +4,7 @@
     {
         public static class Common
         {
+            public const string RiskAppetites = "RiskManagement.RiskAppetites";
             public const string KPIDashboardFilters = "KPIManagement.KPIDashboardFilters";
             public const string KPICategories = "KPIManagement.KPICategories";
             public const string RecordGroupTypes = "DocumentControl.RecordGroupTypes";
@@ -30,6 +31,8 @@
             public const string RiskControls = "RiskManagement.RiskControls";
             public const string IncidentFiles = "Inspection.IncidentFiles";
             public const string RiskMatrixes = "RiskManagement.RiskMatrixes";
+            public const string RiskAppetite = "RiskManagement.RiskAppetite";
+
             public const string AnalyticsTwelveDetails = "Analytics.AnalyticsTwelveDetails";
             public const string AnalyticsTwelves = "Analytics.AnalyticsTwelves";
             public const string AnalyticReportDetails = "Analytics.AnalyticReportDetails";

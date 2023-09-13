@@ -1,0 +1,222 @@
+﻿
+@using System.Globalization
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.Risks
+@using GRC.Web.Areas.App.Startup
+@model RiskAppetiteViewModel
+
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.RiskAppetite;
+        int i = 1;
+        int j = 1;
+
+}
+@section Scripts
+{
+    <script abp-src="/view-resources/Areas/App/Views/Risks/RiskAppetite.js" asp-append-version="true"></script>
+
+}
+
+@section Styles
+{
+   
+        <link href="~/SmartAdmin1/css/custom.css" />
+
+}
+
+<div class="subheader">
+    <h1 class="subheader-title">
+        <i class="subheader-icon fas fa-table"></i> @L("RiskAppetite"))
+
+       
+    </h1>
+    <a href="\App\Risks\Index" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed"><i class="fal fa-arrow-left"></i> @L("Dashboard")</a>
+
+</div>
+<div class="row border">
+    <div class="col-lg-12 mt-4 mb-4">
+        <div id="panel-1" class="">
+
+            <div class="row">
+                <div class="col-auto">
+                    <div class="nav flex-column nav-pills" id="v-pills-tab" role="tablist" aria-orientation="vertical">
+
+                        @foreach (var itm in Model.RiskHazardRiskTypeList)
+                        {
+                            if (i == 1)
+                            {
+                                <a class="nav-link active" id="@itm.Id" data-toggle="pill" href="#v-pills-home@(itm.Id)" role="tab" aria-controls="v-pills-home" aria-selected="true">
+                                    @*<i class="fal fa-home"></i>*@
+                                    <span class="hidden-sm-down ml-1" > @itm.DisplayName</span>
+                                </a>
+                            }
+                            else
+                            {
+                                <a class="nav-link" id="@itm.Id" data-toggle="pill" href="#v-pills-home@(itm.Id)" role="tab" aria-controls="v-pills-home" aria-selected="true">
+                                    @*<i class="fal fa-home"></i>*@
+                                    <span class="hidden-sm-down ml-1"> @itm.DisplayName</span>
+                                </a>
+                            }
+                            i++;
+                        }
+
+
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="tab-content" id="v-pills-tabContent">
+                        @foreach (var itm in Model.RiskHazardRiskTypeList)
+                        {
+                            if (j == 1)
+                            {
+                                <div class="tab-pane fade show active" id="v-pills-home@(itm.Id)" role="tabpanel" aria-labelledby="v-pills-home-tab">
+                                    <table class="table m-0 table-sm table-striped  table-bordered table-hover w-100 table-responsive-sm">
+                                        <tr>
+                                            <th><b>High Risk Appetite</b><br/>
+Definition: High risk appetite signifies an organization's willingness and readiness to accept a significant level of risk in pursuit of its strategic objectives. It indicates a proactive approach to risk-taking and a tolerance for higher levels of uncertainty.
+</th>
+ <th><b>Moderate Risk Appetite</b><br/>
+     Definition: Moderate risk appetite reflects a balanced approach to risk management. Organizations at this level are willing to accept a certain degree of risk but exercise prudence and caution in their decision-making processes. They aim to strike a balance between risk and reward.
+</th>
+                                            <th>
+                                                <b>Low Risk Appetite</b><br />
+Definition: Low risk appetite indicates an organization's preference for minimizing risk exposure and prioritizing stability and security. It signifies a conservative approach to decision-making, where risk avoidance and protection of assets take precedence.</th>
+                                        </tr>
+                                                                                <tr>
+                                            <td>
+                                                Characteristics: Organizations with high risk appetite are more inclined to pursue aggressive growth strategies, invest in innovative but high-risk ventures, and prioritize potential high returns over risk mitigation.
+
+</td>
+ <td>
+     Characteristics: Entities with moderate risk appetite are typically risk-aware and conduct thorough risk assessments. They are open to calculated risks that align with their strategic goals while avoiding unnecessary exposure to excessive risk.
+
+</td>
+                                            <td>
+                                                Characteristics: Organizations with low risk appetite tend to be risk-averse and prioritize capital preservation. They avoid speculative ventures and focus on maintaining stability, often emphasizing compliance with regulations and minimizing potential losses.
+
+                                               </td>
+                                        </tr>
+
+                                    </table>
+
+                                    <div class="grid mt-4">
+                                        <label class="card">
+                                            <input name="plan" class="radio" type="radio" checked>
+
+                                            <span class="plan-details">
+                                                <span class="plan-type">High</span>
+@*                                                 <span class="plan-cost">$0<span class="slash">/</span><abbr class="plan-cycle" title="month">mo</abbr></span>
+ *@                                                <span>Pursue aggressive expansion into emerging markets.</span>
+                                            </span>
+                                        </label>
+                                        <label class="card">
+                                            <input name="plan" class="radio" type="radio">
+@*                                             <span class="hidden-visually">Pro - $50 per month, 5 team members, 500 GB per month, 5 concurrent builds</span>
+ *@                                            <span class="plan-details" aria-hidden="true">
+                                                <span class="plan-type">Moderate</span>
+@*                                                 <span class="plan-cost">$50<span class="slash">/</span><span class="plan-cycle">mo</span></span>
+ *@                                                <span>Carefully assess risks before expanding into new markets.</span>
+                                               
+                                            </span>
+                                        </label>
+                                        <label class="card">
+                                            <input name="plan" class="radio" type="radio">
+@*                                             <span class="hidden-visually">Business - $200 per month, 5+ team members, 1000 GB per month, Unlimited builds</span>
+ *@                                            <span class="plan-details" aria-hidden="true">
+                                                <span class="plan-type">Low</span>
+@*                                                 <span class="plan-cost">$200<span class="slash">/</span><span class="plan-cycle">mo</span></span>
+ *@                                                <span>Focus on existing markets and avoid international expansion.</span>
+                                               @*  <span>1000 GB/mo</span>
+                                                <span>Unlimited builds</span> *@
+                                            </span>
+                                        </label>
+                                    </div>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="tab-pane fade" id="v-pills-home@(itm.Id)" role="tabpanel" aria-labelledby="v-pills-home-tab">
+
+                                    <table class="table m-0 table-sm table-striped  table-bordered table-hover w-100 table-responsive-sm">
+                                        <tr>
+                                            <th>
+                                                <b>High Risk Appetite</b><br />
+                                                Definition: High risk appetite signifies an organization's willingness and readiness to accept a significant level of risk in pursuit of its strategic objectives. It indicates a proactive approach to risk-taking and a tolerance for higher levels of uncertainty.
+                                            </th>
+                                            <th>
+                                                <b>Moderate Risk Appetite</b><br />
+                                                Definition: Moderate risk appetite reflects a balanced approach to risk management. Organizations at this level are willing to accept a certain degree of risk but exercise prudence and caution in their decision-making processes. They aim to strike a balance between risk and reward.
+                                            </th>
+                                            <th>
+                                                <b>Low Risk Appetite</b><br />
+                                                Definition: Low risk appetite indicates an organization's preference for minimizing risk exposure and prioritizing stability and security. It signifies a conservative approach to decision-making, where risk avoidance and protection of assets take precedence.
+                                            </th>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                Characteristics: Organizations with high risk appetite are more inclined to pursue aggressive growth strategies, invest in innovative but high-risk ventures, and prioritize potential high returns over risk mitigation.
+
+                                            </td>
+                                            <td>
+                                                Characteristics: Entities with moderate risk appetite are typically risk-aware and conduct thorough risk assessments. They are open to calculated risks that align with their strategic goals while avoiding unnecessary exposure to excessive risk.
+
+                                            </td>
+                                            <td>
+                                                Characteristics: Organizations with low risk appetite tend to be risk-averse and prioritize capital preservation. They avoid speculative ventures and focus on maintaining stability, often emphasizing compliance with regulations and minimizing potential losses.
+
+                                            </td>
+                                        </tr>
+
+                                    </table>
+
+                                    <div class="grid mt-4">
+                                        <label class="card">
+                                            <input name="plan" class="radio" type="radio" checked>
+
+                                            <span class="plan-details">
+                                                <span class="plan-type">High</span>
+                                                @*                                                 <span class="plan-cost">$0<span class="slash">/</span><abbr class="plan-cycle" title="month">mo</abbr></span>
+                                        *@                                                <span>Pursue aggressive expansion into emerging markets.</span>
+                                            </span>
+                                        </label>
+                                        <label class="card">
+                                            <input name="plan" class="radio" type="radio">
+                                            @*                                             <span class="hidden-visually">Pro - $50 per month, 5 team members, 500 GB per month, 5 concurrent builds</span>
+                                    *@                                            <span class="plan-details" aria-hidden="true">
+                                                <span class="plan-type">Moderate</span>
+                                                @*                                                 <span class="plan-cost">$50<span class="slash">/</span><span class="plan-cycle">mo</span></span>
+                                        *@                                                <span>Carefully assess risks before expanding into new markets.</span>
+
+                                            </span>
+                                        </label>
+                                        <label class="card">
+                                            <input name="plan" class="radio" type="radio">
+                                            @*                                             <span class="hidden-visually">Business - $200 per month, 5+ team members, 1000 GB per month, Unlimited builds</span>
+                                    *@                                            <span class="plan-details" aria-hidden="true">
+                                                <span class="plan-type">Low</span>
+                                                @*                                                 <span class="plan-cost">$200<span class="slash">/</span><span class="plan-cycle">mo</span></span>
+                                        *@                                                <span>Focus on existing markets and avoid international expansion.</span>
+                                                @*  <span>1000 GB/mo</span>
+                                        <span>Unlimited builds</span> *@
+                                            </span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                            }
+                            j++;
+                        }
+
+
+
+                    </div>
+                </div>
+        
+
+
+            </div>
+
+        </div>
+    </div>
+
+</div>

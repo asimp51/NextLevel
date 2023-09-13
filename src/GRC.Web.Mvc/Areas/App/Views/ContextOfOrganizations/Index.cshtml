@@ -8,6 +8,7 @@
 @{
     ViewBag.CurrentPageName = AppPageNames.Common.ContextOfOrganizations;
     int i = 1;
+    int j = 1;
 }
 @section Scripts
 {
@@ -37,7 +38,6 @@
 <div class="row border">
     <div class="col-lg-12 mt-4 mb-4">
         <div id="panel-1" class="">
-
 
             <div class="row">
                 <div class="col-auto">
@@ -69,7 +69,7 @@
                     <div class="tab-content" id="v-pills-tabContent">
                         @foreach (var itm in Model.ContextOrganizationUnitList)
                         {
-                            if (i == 1)
+                            if (j == 1)
                             {
                                 <div class="tab-pane fade show active" id="v-pills-home@(itm.Id)" role="tabpanel" aria-labelledby="v-pills-home-tab">
 
@@ -82,7 +82,7 @@
                                 </div>
 
                             }
-                            i++;
+                            j++;
                         }
 
 

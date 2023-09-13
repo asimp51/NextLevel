@@ -23,12 +23,14 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IRisksAppService _risksAppService;
         private readonly IRiskHazardsAppService _riskHazardsAppService;
         private readonly IPerRequestSessionCache _sessionCache;
+        private readonly IRiskTypesAppService _riskTypesAppService;
 
-        public RisksController(IPerRequestSessionCache sessionCache,IRisksAppService risksAppService, IRiskHazardsAppService riskHazardsAppService)
+        public RisksController(IRiskTypesAppService riskTypesAppService,IPerRequestSessionCache sessionCache,IRisksAppService risksAppService, IRiskHazardsAppService riskHazardsAppService)
         {
             _risksAppService = risksAppService;
             _riskHazardsAppService = riskHazardsAppService;
             _sessionCache = sessionCache;
+            _riskTypesAppService = riskTypesAppService;
         }
 
         public ActionResult Index()
@@ -89,6 +91,20 @@ namespace GRC.Web.Areas.App.Controllers
             {
                 Risk = getRiskForViewDto.Risk
                 , OrganizationUnitDisplayName = getRiskForViewDto.OrganizationUnitDisplayName 
+
+            };
+
+            return View(model);
+        }
+
+
+        public async Task<ActionResult> RiskAppetite()
+        {
+
+            var model = new RiskAppetiteViewModel()
+            {
+                RiskHazardRiskTypeList = await _riskHazardsAppService.GetAllRiskTypeForTableDropdown(),
+                
 
             };
 

@@ -16,10 +16,7 @@ namespace GRC.RiskManagement
 		
 		public virtual string Description { get; set; }
 
-        public virtual int? RiskHazardId { get; set; }
-
-        [ForeignKey("RiskHazardId")]
-        public RiskHazard RiskHazardFk { get; set; }
+       
 
 
     }

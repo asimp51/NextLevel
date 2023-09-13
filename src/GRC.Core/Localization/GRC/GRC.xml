@@ -1,6 +1,19 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="KPIDashboardFilter">K p i dashboard filter</text>
+  <texts>    <text name="GRC.RiskManagement.RiskAppetite">RiskAppetite</text>
+    <text name="AppetiteId">Appetite id</text>
+    <text name="Qualitative">Qualitative</text>
+    <text name="Quantitative">Quantitative</text>
+    <text name="Custom">Custom</text>
+    <text name="SelectedId">Selected id</text>
+    <text name="SliderValue">Slider value</text>
+    <text name="RiskAppetitesHeaderInfo">Risk appetites header info</text>
+    <text name="CreateNewRiskAppetite">Create new risk appetite</text>
+    <text name="EditRiskAppetite">Edit risk appetite</text>
+    <text name="DeleteRiskAppetite">Delete risk appetite</text>
+    <text name="RiskAppetites">Risk appetites</text>
+    <text name="SelectARiskType">Select a risk type</text>
+    <text name="KPIDashboardFilter">K p i dashboard filter</text>
     <text name="GRC.KPIManagement.KPIDashboardFilter">KPIDashboardFilter</text>
     <text name="FirstStartDate">First start date</text>
     <text name="SecondStartDate">Second start date</text>
@@ -158,7 +171,9 @@
     <text name="RiskCategoryTitle">Risk category title</text>
     <text name="PickRiskCategory">Pick risk category</text>
     <text name="SelectARiskCategory">Select a risk category</text>
-    <text name="RiskCategory">RiskCategory</text>
+    <text name="RiskCategory">Risk Category</text>
+    <text name="RiskCategories">Risk Categories</text>
+
     <text name="RiskCategoriesHeaderInfo">Risk categories header info</text>
     <text name="CreateNewRiskCategory">Create new risk category</text>
     <text name="EditRiskCategory">Edit risk category</text>
@@ -1413,6 +1428,7 @@
     <text name="PickRiskImpact">Pick risk impact</text>
     <text name="RiskTypeTitle">Risk type title</text>
     <text name="PickRiskType">Pick risk type</text>
+
     <text name="GRC.RiskManagement.RiskType">RiskType</text>
     <text name="RiskTypesHeaderInfo">Risk types header info</text>
     <text name="CreateNewRiskType">Create new risk type</text>
@@ -1479,6 +1495,8 @@
 
     <text name="GRC.RiskManagement.Risk">Risk</text>
     <text name="RiskType">Risk Type</text>
+    <text name="RiskAssessmentType">Risk Assessment Type</text>
+
     <text name="RiskScope">Risk scope</text>
     <text name="RisksHeaderInfo">Risks header info</text>
     <text name="CreateNewRisk">Create new risk assessment</text>
@@ -2817,7 +2835,10 @@
     <text name="MeetingNotification">Meeting Notification</text>
     <text name="Starttime">Start time</text>
     <text name="Endtime">End time</text>
+    <text name="RiskAppetite">Risk Appetite</text>
     <text name="OperationalRisk">Operational Risk</text>
+    <text name="ProjectRisk">Project Risk</text>
+
     <text name="DepartmentalRisk">Departmental Risk</text>
     <text name="EnterpriseRisk">Enterprise Risk</text>
 
@@ -4652,7 +4673,6 @@
     <text name="AssetType">Asset Type</text>
     <text name="ManagementSystemType">Management System Type</text>
 
-    <text name="RiskCategory">Risk Category</text>
     <text name="RiskandOpportunityType">Risk and Opportunity Type</text>
     <text name="CompetenceType">Competence Type</text>
     <text name="ReevaluationParameters">Reevaluation Parameters</text>

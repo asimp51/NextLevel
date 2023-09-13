@@ -54,6 +54,13 @@ using Abp.Organizations;
 using static SkiaSharp.HarfBuzz.SKShaper;
 using DocumentFormat.OpenXml.Drawing.Diagrams;
 using static GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditStats.AuditStatsViewComponent;
+using static DevExpress.Xpo.Helpers.AssociatedCollectionCriteriaHelper;
+using OpenAI_API;
+using static IdentityServer4.Models.IdentityResources;
+using System.Threading;
+using static DevExpress.Xpo.Helpers.CannotLoadObjectsHelper;
+using OpenAI_API.Chat;
+using OpenAI_API.Models;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -707,154 +714,61 @@ namespace GRC.Web.Areas.App.Controllers
             //Declare two lists to store the API result and the data
             List<string> apiresult = new List<string>();
             List<string> data = new List<string>();
+            string testresult = string.Empty;
 
             //Create an instance of the OpenAIClient
-            var api = new OpenAIClient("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", null);
+           var api = new OpenAIClient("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", null);
+            OpenAIAPI apiai = new OpenAIAPI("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"); // shorthand
 
             //Check the value of the id parameter
             if (id == 1)
             {
-                //Try to get the engine details from the API
-                try
+              
+           
+
+                var result = await apiai.Chat.CreateChatCompletionAsync(new ChatRequest()
                 {
-                    var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-davinci-003");
+                    Model = Model.ChatGPTTurbo,
+                    Temperature = 0.7,
+                    MaxTokens = 1875,
+                    Messages = new ChatMessage[] {
+            new ChatMessage(ChatMessageRole.User, "You are a Process Safety Specialist knowing everything about safety in every industry. You have been tasked to write Safety instructions for '" + Activityname + "'. Provide your answer in a HTML list format. Do not add any additional comments or notes at the end of the answer. Start your answer with a related title in Bold.")
+        }
+                });
 
-                    //Create a completion using the API
-                    var result = await api.CompletionEndpoint.CreateCompletionAsync("Write 10 point safety instructions for: " + Activityname, engine: model, temperature: 0.7, max_tokens: 1875, frequencyPenalty: 0, presencePenalty: 0);
-
-                    //Check if the result is not null
-                    if (result != null)
-                    {
-                        //Try to split the result and get the list of strings
-                        try
-                        {
-                            apiresult = result.ToString().Split('.').Skip(1).Where(c => char.IsDigit(c, c.Length - 1)).Select(s => s.Substring(0, s.IndexOf("\n"))).ToList();
-                        }
-                        //Catch any exceptions
-                        catch (Exception ex)
-                        {
-                            apiresult = result.ToString().Split('.').Skip(1).ToList();
-
-                        }
-                    }
-
-                }
-                //Catch any exceptions
-                catch (Exception ex)
-                {
-
-                    //Get the engine details from the API
-                    var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-curie-001");
-
-                    //Create a completion using the API
-                    var result = await api.CompletionEndpoint.CreateCompletionAsync("Write 10 point safety instructions for  : " + Activityname, engine: model, temperature: 0.7, max_tokens: 1875, frequencyPenalty: 0, presencePenalty: 0);
-                    apiresult = result.ToString().Split('.').Skip(1).Where(c => char.IsDigit(c, c.Length - 1)).Select(s => s.Substring(0, s.IndexOf("\n"))).ToList();
-
-                }
-
-                //Loop through the list of strings
-                int i = 1;
-                foreach (var itm in apiresult)
-                {
-                    //Check if the string does not contain a new line character and is not empty
-                    if (!itm.Contains("\n") && itm != "")
-                    {
-                        //Add the string to the data list
-                        data.Add(i + "-" + itm);
-                        i++;
-
-                    }
-
-                }
-
-                //Return the data list as a JSON string
-                return Json(string.Join("\n", data.ToArray()));
+                return Json(result.Choices[0].Message);
             }
             //Check if the id parameter is equal to 5
             else if (id == 5)
             {
-                //Try to get the engine details from the API
-                try
-                {
-                    var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-davinci-003");
+                
+var result = await apiai.Chat.CreateChatCompletionAsync(new ChatRequest()
+{
+    Model = Model.ChatGPTTurbo,
+    Temperature = 0.7,
+    MaxTokens = 1875,
+    Messages = new ChatMessage[] {
+            new ChatMessage(ChatMessageRole.User, "You are a documentation specialist who specializes in writing concise and comprehensive Standard Operating Procedures (SOP's). You have been tasked to write a standard operating procedure for '" + Activityname + "'. Provide your answer in a HTML with the SOP title and following sections (1) Purpose and Scope (2) responsibility (3) Procedure (4) Related Records. Do not add any additional comments or notes at the end of the answer. Start your answer with a related title in Bold.")
+        }
+});
 
-                    //Create a completion using the API
-                    var result = await api.CompletionEndpoint.CreateCompletionAsync("Write  a procedure for: " + Activityname + ".The procedure should include the following sections:<br/>Purpose $ Scope<br/>Responsibility<br/>Procedure details<br/>Related Record<br/>", engine: model, temperature: 0.7, max_tokens: 2875, frequencyPenalty: 0, presencePenalty: 0);
-                    //Return the result as a JSON string
-                    return Json(result.Completions[0].Text);
-
-                }
-                //Catch any exceptions
-                catch (Exception ex)
-                {
-
-                    //Get the engine details from the API
-                    var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-curie-001");
-
-                    //Create a completion using the API
-                    var result = await api.CompletionEndpoint.CreateCompletionAsync("Write  a procedure for: " + Activityname + ".The procedure should include the following sections:<br/>Purpose $ Scope<br/>Responsibility<br/>Procedure details<br/>Related Record<br/>", engine: model, temperature: 0.7, max_tokens: 4875, frequencyPenalty: 0, presencePenalty: 0);
-                    //Return the result as a JSON string
-                    return Json(result.Completions[0].Text);
-
-                }
+                return Json(result.Choices[0].Message);
 
             }
             //If the id parameter is not equal to 1 or 5
             else
             {
-                //Try to get the engine details from the API
-                try
+                var result = await apiai.Chat.CreateChatCompletionAsync(new ChatRequest()
                 {
-                    var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-davinci-003");
+                    Model = Model.ChatGPTTurbo,
+                    Temperature = 0.7,
+                    MaxTokens = 1875,
+                    Messages = new ChatMessage[] {
+            new ChatMessage(ChatMessageRole.User, "You are an operations consultant who knows everything about every industry in the world. You have been tasked to write Operational instructions for '" + Activityname + "'. Provide your answer in a HTML list format. Do not add any additional comments or notes at the end of the answer. Start your answer with a related title in Bold.")
+        }
+                });
 
-                    //Create a completion using the API
-                    var result = await api.CompletionEndpoint.CreateCompletionAsync("Write 10 point operational instructions for : " + Activityname, engine: model, temperature: 0.7, max_tokens: 1875, frequencyPenalty: 0, presencePenalty: 0);
-                    //Check if the result is not null
-                    if (result != null)
-                    {
-                        //Try to split the result and get the list of strings
-                        try
-                        {
-                            apiresult = result.ToString().Split('.').Skip(1).Where(c => char.IsDigit(c, c.Length - 1)).Select(s => s.Substring(0, s.IndexOf("\n"))).ToList();
-                        }
-                        //Catch any exceptions
-                        catch (Exception ex)
-                        {
-                            apiresult = result.ToString().Split('.').Skip(1).ToList();
-
-                        }
-                    }
-
-                }
-                //Catch any exceptions
-                catch (Exception ex)
-                {
-
-                    //Get the engine details from the API
-                    var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-curie-001");
-
-                    //Create a completion using the API
-                    var result = await api.CompletionEndpoint.CreateCompletionAsync("Write 10 point operational instructions for  : " + Activityname, engine: model, temperature: 0.7, max_tokens: 1875, frequencyPenalty: 0, presencePenalty: 0);
-                    apiresult = result.ToString().Split('.').Skip(1).Where(c => char.IsDigit(c, c.Length - 1)).Select(s => s.Substring(0, s.IndexOf("\n"))).ToList();
-
-                }
-                //Loop through the list of strings
-                int i = 1;
-                foreach (var itm in apiresult)
-                {
-                    //Check if the string does not contain a new line character and is not empty
-                    if (!itm.Contains("\n") && itm != "")
-                    {
-                        //Add the string to the data list
-                        data.Add(i + "-" + itm);
-                        i++;
-
-                    }
-
-                }
-
-                //Return the data list as a JSON string
-                return Json(string.Join("\n", data.ToArray()));
+                return Json(result.Choices[0].Message);
             }
 
         }

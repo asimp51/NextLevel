@@ -2247,8 +2247,14 @@
                                            if(riskHazard.Repeated1[i].description!="")
                                             Control.push(json);
                                         }
+                                        Control = Control.filter(function (elem, index, self) {
+                                                           return index === self.indexOf(elem);
+                                                             });
                                         riskHazard.Control = Control;
 
+                                        Mitigation = Mitigation.filter(function (elem, index, self) {
+                                            return index === self.indexOf(elem);
+                                        });
                                         riskHazard.Mitigation = Mitigation;
 
                                         abp.ui.setBusy();

@@ -32,4 +32,13 @@ namespace GRC.Web.Areas.App.Models.Risks
         public bool IsTool { get; set; }
 
     }
+
+
+    public class RiskAppetiteViewModel 
+    {
+        public List<RiskHazardRiskTypeLookupTableDto> RiskHazardRiskTypeList { get; set; }
+
+
+    }
+
 }

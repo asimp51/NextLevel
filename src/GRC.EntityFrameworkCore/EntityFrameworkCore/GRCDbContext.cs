@@ -63,6 +63,8 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<RiskAppetite> RiskAppetites { get; set; }
+
         public virtual DbSet<KPIDashboardFilter> KPIDashboardFilters { get; set; }
 
         public virtual DbSet<KPICategory> KPICategories { get; set; }
@@ -744,10 +746,14 @@ namespace GRC.EntityFrameworkCore
         {
             base.OnModelCreating(modelBuilder);
 
-            modelBuilder.Entity<KPIDashboardFilter>(k =>
+            modelBuilder.Entity<RiskAppetite>(r =>
             {
-                k.HasIndex(e => new { e.TenantId });
+                r.HasIndex(e => new { e.TenantId });
             });
+            modelBuilder.Entity<KPIDashboardFilter>(k =>
+                       {
+                           k.HasIndex(e => new { e.TenantId });
+                       });
             modelBuilder.Entity<KPICategory>(k =>
                        {
                            k.HasIndex(e => new { e.TenantId });

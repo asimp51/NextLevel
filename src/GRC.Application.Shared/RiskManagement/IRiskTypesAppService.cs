@@ -4,7 +4,7 @@ using Abp.Application.Services;
 using Abp.Application.Services.Dto;
 using GRC.RiskManagement.Dtos;
 using GRC.Dto;
-
+using System.Collections.Generic;
 
 namespace GRC.RiskManagement
 {
@@ -12,7 +12,10 @@ namespace GRC.RiskManagement
     {
         Task<PagedResultDto<GetRiskTypeForViewDto>> GetAll(GetAllRiskTypesInput input);
 
-        Task<GetRiskTypeForViewDto> GetRiskTypeForView(int id);
+		Task<List<RiskTypeDto>> GetAllType();
+
+
+		Task<GetRiskTypeForViewDto> GetRiskTypeForView(int id);
 
 		Task<GetRiskTypeForEditOutput> GetRiskTypeForEdit(EntityDto input);
 

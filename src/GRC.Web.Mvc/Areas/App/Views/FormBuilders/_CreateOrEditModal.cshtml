@@ -2,7 +2,7 @@
 @using System.Globalization
 @using GRC.Web.Areas.App.Models.Common.Modals
 @using GRC.Web.Areas.App.Models.FormBuilders
-@model CreateOrEditFormBuilderModalViewModel
+@model CreateOrEditFormBuilderViewModel
 @using Abp.Extensions
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditFormBuilder")) : L("CreateNewFormBuilder")))
 
