@@ -20,7 +20,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.Inspection
 {
-	[AbpAuthorize(AppPermissions.Pages_IncidentSubCategories)]
     public class IncidentSubCategoriesAppService : GRCAppServiceBase, IIncidentSubCategoriesAppService
     {
 		 private readonly IRepository<IncidentSubCategory> _incidentSubCategoryRepository;
@@ -87,7 +86,6 @@ namespace GRC.Inspection
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentSubCategories_Edit)]
 		 public async Task<GetIncidentSubCategoryForEditOutput> GetIncidentSubCategoryForEdit(EntityDto input)
          {
             var incidentSubCategory = await _incidentSubCategoryRepository.FirstOrDefaultAsync(input.Id);
@@ -113,7 +111,6 @@ namespace GRC.Inspection
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentSubCategories_Create)]
 		 protected virtual async Task Create(CreateOrEditIncidentSubCategoryDto input)
          {
             var incidentSubCategory = ObjectMapper.Map<IncidentSubCategory>(input);
@@ -128,14 +125,12 @@ namespace GRC.Inspection
             await _incidentSubCategoryRepository.InsertAsync(incidentSubCategory);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentSubCategories_Edit)]
 		 protected virtual async Task Update(CreateOrEditIncidentSubCategoryDto input)
          {
             var incidentSubCategory = await _incidentSubCategoryRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, incidentSubCategory);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentSubCategories_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _incidentSubCategoryRepository.DeleteAsync(input.Id);
@@ -172,7 +167,6 @@ namespace GRC.Inspection
          }
 
 
-			[AbpAuthorize(AppPermissions.Pages_IncidentSubCategories)]
 			public async Task<List<IncidentSubCategoryIncidentCategoryLookupTableDto>> GetAllIncidentCategoryForTableDropdown()
 			{
 				return await _lookup_incidentCategoryRepository.GetAll()

@@ -16,7 +16,6 @@ using System.Linq.Dynamic.Core;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_ContextIssues)]
     public class ContextIssuesController : GRCControllerBase
     {
         private readonly IContextIssuesAppService _contextIssuesAppService;
@@ -38,7 +37,6 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         }
 
-        [AbpMvcAuthorize(AppPermissions.Pages_ContextIssues_Create, AppPermissions.Pages_ContextIssues_Edit)]
         public async Task<ActionResult> CreateOrEdit(int? id)
         {
             GetContextIssueForEditOutput getContextIssueForEditOutput;

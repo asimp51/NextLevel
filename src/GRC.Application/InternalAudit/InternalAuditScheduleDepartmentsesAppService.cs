@@ -18,7 +18,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.InternalAudit
 {
-	[AbpAuthorize(AppPermissions.Pages_InternalAuditScheduleDepartmentses)]
     public class InternalAuditScheduleDepartmentsesAppService : GRCAppServiceBase, IInternalAuditScheduleDepartmentsesAppService
     {
 		 private readonly IRepository<InternalAuditScheduleDepartments> _internalAuditScheduleDepartmentsRepository;
@@ -73,7 +72,6 @@ namespace GRC.InternalAudit
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_InternalAuditScheduleDepartmentses_Edit)]
 		 public async Task<GetInternalAuditScheduleDepartmentsForEditOutput> GetInternalAuditScheduleDepartmentsForEdit(EntityDto input)
          {
             var internalAuditScheduleDepartments = await _internalAuditScheduleDepartmentsRepository.FirstOrDefaultAsync(input.Id);
@@ -93,7 +91,6 @@ namespace GRC.InternalAudit
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_InternalAuditScheduleDepartmentses_Create)]
 		 protected virtual async Task Create(CreateOrEditInternalAuditScheduleDepartmentsDto input)
          {
             var internalAuditScheduleDepartments = ObjectMapper.Map<InternalAuditScheduleDepartments>(input);
@@ -105,14 +102,12 @@ namespace GRC.InternalAudit
             await _internalAuditScheduleDepartmentsRepository.InsertAsync(internalAuditScheduleDepartments);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_InternalAuditScheduleDepartmentses_Edit)]
 		 protected virtual async Task Update(CreateOrEditInternalAuditScheduleDepartmentsDto input)
          {
             var internalAuditScheduleDepartments = await _internalAuditScheduleDepartmentsRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, internalAuditScheduleDepartments);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_InternalAuditScheduleDepartmentses_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _internalAuditScheduleDepartmentsRepository.DeleteAsync(input.Id);

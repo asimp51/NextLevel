@@ -18,7 +18,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.MRM
 {
-	[AbpAuthorize(AppPermissions.Pages_Administration_TodoStatuses)]
     public class TodoStatusesAppService : GRCAppServiceBase, ITodoStatusesAppService
     {
 		 private readonly IRepository<TodoStatus> _todoStatusRepository;
@@ -73,7 +72,6 @@ namespace GRC.MRM
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_Administration_TodoStatuses_Edit)]
 		 public async Task<GetTodoStatusForEditOutput> GetTodoStatusForEdit(EntityDto input)
          {
             var todoStatus = await _todoStatusRepository.FirstOrDefaultAsync(input.Id);
@@ -93,7 +91,6 @@ namespace GRC.MRM
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_Administration_TodoStatuses_Create)]
 		 protected virtual async Task Create(CreateOrEditTodoStatusDto input)
          {
             var todoStatus = ObjectMapper.Map<TodoStatus>(input);
@@ -108,14 +105,12 @@ namespace GRC.MRM
             await _todoStatusRepository.InsertAsync(todoStatus);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_Administration_TodoStatuses_Edit)]
 		 protected virtual async Task Update(CreateOrEditTodoStatusDto input)
          {
             var todoStatus = await _todoStatusRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, todoStatus);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_Administration_TodoStatuses_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _todoStatusRepository.DeleteAsync(input.Id);

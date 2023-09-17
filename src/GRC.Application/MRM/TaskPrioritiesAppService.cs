@@ -18,7 +18,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.MRM
 {
-	[AbpAuthorize(AppPermissions.Pages_TaskPriorities)]
     public class TaskPrioritiesAppService : GRCAppServiceBase, ITaskPrioritiesAppService
     {
 		 private readonly IRepository<TaskPriority> _taskPriorityRepository;
@@ -71,7 +70,6 @@ namespace GRC.MRM
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_TaskPriorities_Edit)]
 		 public async Task<GetTaskPriorityForEditOutput> GetTaskPriorityForEdit(EntityDto input)
          {
             var taskPriority = await _taskPriorityRepository.FirstOrDefaultAsync(input.Id);
@@ -91,7 +89,6 @@ namespace GRC.MRM
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_TaskPriorities_Create)]
 		 protected virtual async Task Create(CreateOrEditTaskPriorityDto input)
          {
             var taskPriority = ObjectMapper.Map<TaskPriority>(input);
@@ -106,14 +103,12 @@ namespace GRC.MRM
             await _taskPriorityRepository.InsertAsync(taskPriority);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_TaskPriorities_Edit)]
 		 protected virtual async Task Update(CreateOrEditTaskPriorityDto input)
          {
             var taskPriority = await _taskPriorityRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, taskPriority);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_TaskPriorities_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _taskPriorityRepository.DeleteAsync(input.Id);

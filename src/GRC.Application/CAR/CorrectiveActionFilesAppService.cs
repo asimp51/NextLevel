@@ -169,7 +169,6 @@ namespace GRC.CAR
          }
 
 
-			[AbpAuthorize(AppPermissions.Pages_CorrectiveActionFiles)]
 			public async Task<List<CorrectiveActionFileCorrectiveActionLookupTableDto>> GetAllCorrectiveActionForTableDropdown()
 			{
 				return await _lookup_correctiveActionRepository.GetAll()

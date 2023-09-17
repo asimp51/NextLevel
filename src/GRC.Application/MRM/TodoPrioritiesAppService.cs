@@ -18,7 +18,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.MRM
 {
-	[AbpAuthorize(AppPermissions.Pages_Administration_TodoPriorities)]
     public class TodoPrioritiesAppService : GRCAppServiceBase, ITodoPrioritiesAppService
     {
 		 private readonly IRepository<TodoPriority> _todoPriorityRepository;
@@ -73,7 +72,6 @@ namespace GRC.MRM
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_Administration_TodoPriorities_Edit)]
 		 public async Task<GetTodoPriorityForEditOutput> GetTodoPriorityForEdit(EntityDto input)
          {
             var todoPriority = await _todoPriorityRepository.FirstOrDefaultAsync(input.Id);
@@ -93,7 +91,6 @@ namespace GRC.MRM
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_Administration_TodoPriorities_Create)]
 		 protected virtual async Task Create(CreateOrEditTodoPriorityDto input)
          {
             var todoPriority = ObjectMapper.Map<TodoPriority>(input);
@@ -108,14 +105,12 @@ namespace GRC.MRM
             await _todoPriorityRepository.InsertAsync(todoPriority);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_Administration_TodoPriorities_Edit)]
 		 protected virtual async Task Update(CreateOrEditTodoPriorityDto input)
          {
             var todoPriority = await _todoPriorityRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, todoPriority);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_Administration_TodoPriorities_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _todoPriorityRepository.DeleteAsync(input.Id);

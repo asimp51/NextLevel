@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_CorrectiveActionCommunicates)]
     public class CorrectiveActionCommunicatesController : GRCControllerBase
     {
         private readonly ICorrectiveActionCommunicatesAppService _correctiveActionCommunicatesAppService;
@@ -33,7 +32,6 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         } 
        
-[AbpMvcAuthorize(AppPermissions.Pages_CorrectiveActionCommunicates_Create, AppPermissions.Pages_CorrectiveActionCommunicates_Edit)]
 			public async Task<ActionResult> CreateOrEdit(int? id)
 			{
 				GetCorrectiveActionCommunicateForEditOutput getCorrectiveActionCommunicateForEditOutput;

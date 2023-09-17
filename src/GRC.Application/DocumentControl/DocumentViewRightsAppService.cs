@@ -18,7 +18,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.DocumentControl
 {
-	[AbpAuthorize(AppPermissions.Pages_DocumentViewRights)]
     public class DocumentViewRightsAppService : GRCAppServiceBase, IDocumentViewRightsAppService
     {
 		 private readonly IRepository<DocumentViewRight> _documentViewRightRepository;
@@ -67,7 +66,6 @@ namespace GRC.DocumentControl
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_DocumentViewRights_Edit)]
 		 public async Task<GetDocumentViewRightForEditOutput> GetDocumentViewRightForEdit(EntityDto input)
          {
             var documentViewRight = await _documentViewRightRepository.FirstOrDefaultAsync(input.Id);
@@ -87,7 +85,6 @@ namespace GRC.DocumentControl
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_DocumentViewRights_Create)]
 		 protected virtual async Task Create(CreateOrEditDocumentViewRightDto input)
          {
             var documentViewRight = ObjectMapper.Map<DocumentViewRight>(input);
@@ -102,14 +99,12 @@ namespace GRC.DocumentControl
             await _documentViewRightRepository.InsertAsync(documentViewRight);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_DocumentViewRights_Edit)]
 		 protected virtual async Task Update(CreateOrEditDocumentViewRightDto input)
          {
             var documentViewRight = await _documentViewRightRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, documentViewRight);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_DocumentViewRights_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _documentViewRightRepository.DeleteAsync(input.Id);

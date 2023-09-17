@@ -188,7 +188,6 @@ namespace GRC.RiskManagement
          }
 
 
-			[AbpAuthorize(AppPermissions.Pages_RiskActivities)]
 			public async Task<List<RiskActivityRiskLookupTableDto>> GetAllRiskForTableDropdown()
 			{
 				return await _lookup_riskRepository.GetAll()

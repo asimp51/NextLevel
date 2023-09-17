@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_RecordGroupTypes)]
     public class RecordGroupTypesController : GRCControllerBase
     {
         private readonly IRecordGroupTypesAppService _recordGroupTypesAppService;
@@ -34,7 +33,6 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         }
 
-        [AbpMvcAuthorize(AppPermissions.Pages_RecordGroupTypes_Create, AppPermissions.Pages_RecordGroupTypes_Edit)]
         public async Task<PartialViewResult> CreateOrEditModal(int? id)
         {
             GetRecordGroupTypeForEditOutput getRecordGroupTypeForEditOutput;

@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_ProjectDependencies)]
     public class ProjectDependenciesController : GRCControllerBase
     {
         private readonly IProjectDependenciesAppService _projectDependenciesAppService;
@@ -34,7 +33,6 @@ namespace GRC.Web.Areas.App.Controllers
         } 
        
 
-			 [AbpMvcAuthorize(AppPermissions.Pages_ProjectDependencies_Create, AppPermissions.Pages_ProjectDependencies_Edit)]
 			public async Task<PartialViewResult> CreateOrEditModal(int? id)
 			{
 				GetProjectDependencyForEditOutput getProjectDependencyForEditOutput;
@@ -72,7 +70,6 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("_ViewProjectDependencyModal", model);
         }
 
-        [AbpMvcAuthorize(AppPermissions.Pages_ProjectDependencies_Create, AppPermissions.Pages_ProjectDependencies_Edit)]
         public PartialViewResult ProjectLookupTableModal(int? id, string displayName)
         {
             var viewModel = new ProjectDependencyProjectLookupTableViewModel()

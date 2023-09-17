@@ -20,7 +20,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.RiskManagement
 {
-	[AbpAuthorize(AppPermissions.Pages_RiskControls)]
     public class RiskControlsAppService : GRCAppServiceBase, IRiskControlsAppService
     {
 		 private readonly IRepository<RiskControl> _riskControlRepository;
@@ -90,7 +89,6 @@ namespace GRC.RiskManagement
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_RiskControls_Edit)]
 		 public async Task<GetRiskControlForEditOutput> GetRiskControlForEdit(EntityDto input)
          {
             var riskControl = await _riskControlRepository.FirstOrDefaultAsync(input.Id);
@@ -116,7 +114,6 @@ namespace GRC.RiskManagement
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_RiskControls_Create)]
 		 protected virtual async Task Create(CreateOrEditRiskControlDto input)
          {
             var riskControl = ObjectMapper.Map<RiskControl>(input);
@@ -131,14 +128,12 @@ namespace GRC.RiskManagement
             await _riskControlRepository.InsertAsync(riskControl);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_RiskControls_Edit)]
 		 protected virtual async Task Update(CreateOrEditRiskControlDto input)
          {
             var riskControl = await _riskControlRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, riskControl);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_RiskControls_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _riskControlRepository.DeleteAsync(input.Id);
@@ -178,7 +173,6 @@ namespace GRC.RiskManagement
          }
 
 
-			[AbpAuthorize(AppPermissions.Pages_RiskControls)]
 			public async Task<List<RiskControlRiskHazardLookupTableDto>> GetAllRiskHazardForTableDropdown()
 			{
 				return await _lookup_riskHazardRepository.GetAll()

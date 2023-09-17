@@ -18,7 +18,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.DocumentControl
 {
-	[AbpAuthorize(AppPermissions.Pages_DocumentChangeRights)]
     public class DocumentChangeRightsAppService : GRCAppServiceBase, IDocumentChangeRightsAppService
     {
 		 private readonly IRepository<DocumentChangeRight> _documentChangeRightRepository;
@@ -67,7 +66,6 @@ namespace GRC.DocumentControl
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_DocumentChangeRights_Edit)]
 		 public async Task<GetDocumentChangeRightForEditOutput> GetDocumentChangeRightForEdit(EntityDto input)
          {
             var documentChangeRight = await _documentChangeRightRepository.FirstOrDefaultAsync(input.Id);
@@ -87,7 +85,6 @@ namespace GRC.DocumentControl
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_DocumentChangeRights_Create)]
 		 protected virtual async Task Create(CreateOrEditDocumentChangeRightDto input)
          {
             var documentChangeRight = ObjectMapper.Map<DocumentChangeRight>(input);
@@ -102,14 +99,12 @@ namespace GRC.DocumentControl
             await _documentChangeRightRepository.InsertAsync(documentChangeRight);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_DocumentChangeRights_Edit)]
 		 protected virtual async Task Update(CreateOrEditDocumentChangeRightDto input)
          {
             var documentChangeRight = await _documentChangeRightRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, documentChangeRight);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_DocumentChangeRights_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _documentChangeRightRepository.DeleteAsync(input.Id);

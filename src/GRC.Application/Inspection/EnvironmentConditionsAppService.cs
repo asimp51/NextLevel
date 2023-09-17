@@ -18,7 +18,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.Inspection
 {
-	[AbpAuthorize(AppPermissions.Pages_EnvironmentConditions)]
 	public class EnvironmentConditionsAppService : GRCAppServiceBase, IEnvironmentConditionsAppService
 	{
 		private readonly IRepository<EnvironmentCondition> _environmentConditionRepository;
@@ -72,7 +71,6 @@ namespace GRC.Inspection
 			return output;
 		}
 
-		[AbpAuthorize(AppPermissions.Pages_EnvironmentConditions_Edit)]
 		public async Task<GetEnvironmentConditionForEditOutput> GetEnvironmentConditionForEdit(EntityDto input)
 		{
 			var environmentCondition = await _environmentConditionRepository.FirstOrDefaultAsync(input.Id);
@@ -94,7 +92,6 @@ namespace GRC.Inspection
 			}
 		}
 
-		[AbpAuthorize(AppPermissions.Pages_EnvironmentConditions_Create)]
 		protected virtual async Task Create(CreateOrEditEnvironmentConditionDto input)
 		{
 			var environmentCondition = ObjectMapper.Map<EnvironmentCondition>(input);
@@ -109,14 +106,12 @@ namespace GRC.Inspection
 			await _environmentConditionRepository.InsertAsync(environmentCondition);
 		}
 
-		[AbpAuthorize(AppPermissions.Pages_EnvironmentConditions_Edit)]
 		protected virtual async Task Update(CreateOrEditEnvironmentConditionDto input)
 		{
 			var environmentCondition = await _environmentConditionRepository.FirstOrDefaultAsync((int)input.Id);
 			ObjectMapper.Map(input, environmentCondition);
 		}
 
-		[AbpAuthorize(AppPermissions.Pages_EnvironmentConditions_Delete)]
 		public async Task Delete(EntityDto input)
 		{
 			await _environmentConditionRepository.DeleteAsync(input.Id);

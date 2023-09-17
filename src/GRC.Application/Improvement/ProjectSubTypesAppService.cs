@@ -20,7 +20,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.Improvement
 {
-	[AbpAuthorize(AppPermissions.Pages_ProjectSubTypes)]
     public class ProjectSubTypesAppService : GRCAppServiceBase, IProjectSubTypesAppService
     {
 		 private readonly IRepository<ProjectSubType> _projectSubTypeRepository;
@@ -85,7 +84,6 @@ namespace GRC.Improvement
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_ProjectSubTypes_Edit)]
 		 public async Task<GetProjectSubTypeForEditOutput> GetProjectSubTypeForEdit(EntityDto input)
          {
             var projectSubType = await _projectSubTypeRepository.FirstOrDefaultAsync(input.Id);
@@ -111,7 +109,6 @@ namespace GRC.Improvement
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_ProjectSubTypes_Create)]
 		 protected virtual async Task Create(CreateOrEditProjectSubTypeDto input)
          {
             var projectSubType = ObjectMapper.Map<ProjectSubType>(input);
@@ -126,14 +123,12 @@ namespace GRC.Improvement
             await _projectSubTypeRepository.InsertAsync(projectSubType);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_ProjectSubTypes_Edit)]
 		 protected virtual async Task Update(CreateOrEditProjectSubTypeDto input)
          {
             var projectSubType = await _projectSubTypeRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, projectSubType);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_ProjectSubTypes_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _projectSubTypeRepository.DeleteAsync(input.Id);
@@ -168,7 +163,6 @@ namespace GRC.Improvement
          }
 
 
-			[AbpAuthorize(AppPermissions.Pages_ProjectSubTypes)]
 			public async Task<List<ProjectSubTypeProjectTypeLookupTableDto>> GetAllProjectTypeForTableDropdown()
 			{
 				return await _lookup_projectTypeRepository.GetAll()

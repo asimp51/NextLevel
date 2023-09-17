@@ -18,7 +18,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.CAR
 {
-	[AbpAuthorize(AppPermissions.Pages_NCSources)]
     public class NCSourcesAppService : GRCAppServiceBase, INCSourcesAppService
     {
 		 private readonly IRepository<NCSource> _ncSourceRepository;
@@ -71,7 +70,6 @@ namespace GRC.CAR
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_NCSources_Edit)]
 		 public async Task<GetNCSourceForEditOutput> GetNCSourceForEdit(EntityDto input)
          {
             var ncSource = await _ncSourceRepository.FirstOrDefaultAsync(input.Id);
@@ -91,7 +89,6 @@ namespace GRC.CAR
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_NCSources_Create)]
 		 protected virtual async Task Create(CreateOrEditNCSourceDto input)
          {
             var ncSource = ObjectMapper.Map<NCSource>(input);
@@ -106,14 +103,12 @@ namespace GRC.CAR
             await _ncSourceRepository.InsertAsync(ncSource);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_NCSources_Edit)]
 		 protected virtual async Task Update(CreateOrEditNCSourceDto input)
          {
             var ncSource = await _ncSourceRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, ncSource);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_NCSources_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _ncSourceRepository.DeleteAsync(input.Id);

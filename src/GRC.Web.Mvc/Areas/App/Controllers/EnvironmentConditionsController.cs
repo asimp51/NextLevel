@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_EnvironmentConditions)]
     public class EnvironmentConditionsController : GRCControllerBase
     {
         private readonly IEnvironmentConditionsAppService _environmentConditionsAppService;
@@ -34,7 +33,6 @@ namespace GRC.Web.Areas.App.Controllers
         } 
        
 
-			 [AbpMvcAuthorize(AppPermissions.Pages_EnvironmentConditions_Create, AppPermissions.Pages_EnvironmentConditions_Edit)]
 			public async Task<PartialViewResult> CreateOrEditModal(int? id)
 			{
 				GetEnvironmentConditionForEditOutput getEnvironmentConditionForEditOutput;

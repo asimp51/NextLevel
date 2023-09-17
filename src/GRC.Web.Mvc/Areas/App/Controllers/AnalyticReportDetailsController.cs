@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_AnalyticReportDetails)]
     public class AnalyticReportDetailsController : GRCControllerBase
     {
         private readonly IAnalyticReportDetailsAppService _analyticReportDetailsAppService;
@@ -34,7 +33,6 @@ namespace GRC.Web.Areas.App.Controllers
         } 
        
 
-			 [AbpMvcAuthorize(AppPermissions.Pages_AnalyticReportDetails_Create, AppPermissions.Pages_AnalyticReportDetails_Edit)]
 			public async Task<PartialViewResult> CreateOrEditModal(int? id)
 			{
 				GetAnalyticReportDetailForEditOutput getAnalyticReportDetailForEditOutput;
@@ -76,7 +74,6 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("_ViewAnalyticReportDetailModal", model);
         }
 
-        [AbpMvcAuthorize(AppPermissions.Pages_AnalyticReportDetails_Create, AppPermissions.Pages_AnalyticReportDetails_Edit)]
         public PartialViewResult AnayticsCategoryLookupTableModal(int? id, string displayName)
         {
             var viewModel = new AnalyticReportDetailAnayticsCategoryLookupTableViewModel()

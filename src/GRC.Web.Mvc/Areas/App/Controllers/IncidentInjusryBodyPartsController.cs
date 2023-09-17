@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_IncidentInjusryBodyParts)]
     public class IncidentInjusryBodyPartsController : GRCControllerBase
     {
         private readonly IIncidentInjusryBodyPartsAppService _incidentInjusryBodyPartsAppService;
@@ -33,7 +32,6 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         } 
        
-[AbpMvcAuthorize(AppPermissions.Pages_IncidentInjusryBodyParts_Create, AppPermissions.Pages_IncidentInjusryBodyParts_Edit)]
 			public async Task<ActionResult> CreateOrEdit(int? id)
 			{
 				GetIncidentInjusryBodyPartForEditOutput getIncidentInjusryBodyPartForEditOutput;

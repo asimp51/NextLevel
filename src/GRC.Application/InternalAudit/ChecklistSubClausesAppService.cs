@@ -18,7 +18,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.InternalAudit
 {
-	[AbpAuthorize(AppPermissions.Pages_ChecklistSubClauses)]
     public class ChecklistSubClausesAppService : GRCAppServiceBase, IChecklistSubClausesAppService
     {
 		 private readonly IRepository<ChecklistSubClause> _checklistSubClauseRepository;
@@ -72,7 +71,6 @@ namespace GRC.InternalAudit
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_ChecklistSubClauses_Edit)]
 		 public async Task<GetChecklistSubClauseForEditOutput> GetChecklistSubClauseForEdit(EntityDto input)
          {
             var checklistSubClause = await _checklistSubClauseRepository.FirstOrDefaultAsync(input.Id);
@@ -92,7 +90,6 @@ namespace GRC.InternalAudit
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_ChecklistSubClauses_Create)]
 		 protected virtual async Task Create(CreateOrEditChecklistSubClauseDto input)
          {
             var checklistSubClause = ObjectMapper.Map<ChecklistSubClause>(input);
@@ -107,14 +104,12 @@ namespace GRC.InternalAudit
             await _checklistSubClauseRepository.InsertAsync(checklistSubClause);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_ChecklistSubClauses_Edit)]
 		 protected virtual async Task Update(CreateOrEditChecklistSubClauseDto input)
          {
             var checklistSubClause = await _checklistSubClauseRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, checklistSubClause);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_ChecklistSubClauses_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _checklistSubClauseRepository.DeleteAsync(input.Id);

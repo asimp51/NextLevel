@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_LinkedObjectives)]
     public class LinkedObjectivesController : GRCControllerBase
     {
         private readonly ILinkedObjectivesAppService _linkedObjectivesAppService;
@@ -33,7 +32,6 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         } 
        
-[AbpMvcAuthorize(AppPermissions.Pages_LinkedObjectives_Create, AppPermissions.Pages_LinkedObjectives_Edit)]
 			public async Task<ActionResult> CreateOrEdit(int? id)
 			{
 				GetLinkedObjectiveForEditOutput getLinkedObjectiveForEditOutput;

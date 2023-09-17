@@ -20,7 +20,6 @@ using System.Linq;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_HSESites)]
     public class HSESitesController : GRCControllerBase
     {
         private readonly IHSESitesAppService _hseSitesAppService;
@@ -47,7 +46,6 @@ namespace GRC.Web.Areas.App.Controllers
         } 
        
 
-			 [AbpMvcAuthorize(AppPermissions.Pages_HSESites_Create, AppPermissions.Pages_HSESites_Edit)]
 			public async Task<PartialViewResult> CreateOrEditModal(int? id)
 			{
 				GetHSESiteForEditOutput getHSESiteForEditOutput;

@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_RCAProposedPersons)]
     public class RCAProposedPersonsController : GRCControllerBase
     {
         private readonly IRCAProposedPersonsAppService _rcaProposedPersonsAppService;
@@ -33,7 +32,6 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         } 
        
-[AbpMvcAuthorize(AppPermissions.Pages_RCAProposedPersons_Create, AppPermissions.Pages_RCAProposedPersons_Edit)]
 			public async Task<ActionResult> CreateOrEdit(int? id)
 			{
 				GetRCAProposedPersonForEditOutput getRCAProposedPersonForEditOutput;

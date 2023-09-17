@@ -424,7 +424,6 @@ namespace GRC.RiskManagement
 
 
 		
-		[AbpAuthorize(AppPermissions.Pages_ContextIssues)]
 		public async Task<List<ContextIssueIssueCategoryLookupTableDto>> GetAllIssueCategoryForTableDropdown()
 		{
 			return await _lookup_issueCategoryRepository.GetAll()

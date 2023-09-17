@@ -18,7 +18,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.Inspection
 {
-	[AbpAuthorize(AppPermissions.Pages_IncidentUnsafePeoples)]
     public class IncidentUnsafePeoplesAppService : GRCAppServiceBase, IIncidentUnsafePeoplesAppService
     {
 		 private readonly IRepository<IncidentUnsafePeople> _incidentUnsafePeopleRepository;
@@ -69,7 +68,6 @@ namespace GRC.Inspection
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentUnsafePeoples_Edit)]
 		 public async Task<GetIncidentUnsafePeopleForEditOutput> GetIncidentUnsafePeopleForEdit(EntityDto input)
          {
             var incidentUnsafePeople = await _incidentUnsafePeopleRepository.FirstOrDefaultAsync(input.Id);
@@ -89,7 +87,6 @@ namespace GRC.Inspection
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentUnsafePeoples_Create)]
 		 protected virtual async Task Create(CreateOrEditIncidentUnsafePeopleDto input)
          {
             var incidentUnsafePeople = ObjectMapper.Map<IncidentUnsafePeople>(input);
@@ -104,14 +101,12 @@ namespace GRC.Inspection
             await _incidentUnsafePeopleRepository.InsertAsync(incidentUnsafePeople);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentUnsafePeoples_Edit)]
 		 protected virtual async Task Update(CreateOrEditIncidentUnsafePeopleDto input)
          {
             var incidentUnsafePeople = await _incidentUnsafePeopleRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, incidentUnsafePeople);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentUnsafePeoples_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _incidentUnsafePeopleRepository.DeleteAsync(input.Id);

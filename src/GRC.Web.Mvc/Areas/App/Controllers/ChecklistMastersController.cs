@@ -26,7 +26,6 @@ using GRC.QMS.App.InternalAudit.Dtos;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_ChecklistMasters)]
     public class ChecklistMastersController : GRCControllerBase
     {
         private readonly IChecklistMastersAppService _checklistMastersAppService;
@@ -121,7 +120,6 @@ namespace GRC.Web.Areas.App.Controllers
             return View(getChecklistMasterForEditOutput);
         }
 
-        [AbpMvcAuthorize(AppPermissions.Pages_ChecklistMasters_Create, AppPermissions.Pages_ChecklistMasters_Edit)]
         [DontWrapResult]
         public async Task<ActionResult> CreateOrEdit(int? id)
         {

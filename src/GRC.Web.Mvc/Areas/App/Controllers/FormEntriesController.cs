@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_FormEntries)]
     public class FormEntriesController : GRCControllerBase
     {
         private readonly IFormEntriesAppService _formEntriesAppService;
@@ -34,7 +33,6 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         }
 
-        [AbpMvcAuthorize(AppPermissions.Pages_FormEntries_Create, AppPermissions.Pages_FormEntries_Edit)]
         public async Task<PartialViewResult> CreateOrEditModal(int? id,bool isView=false)
         {
             GetFormEntryForEditOutput getFormEntryForEditOutput;

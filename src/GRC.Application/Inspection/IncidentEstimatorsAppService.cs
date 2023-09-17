@@ -18,7 +18,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.Inspection
 {
-	[AbpAuthorize(AppPermissions.Pages_IncidentEstimators)]
     public class IncidentEstimatorsAppService : GRCAppServiceBase, IIncidentEstimatorsAppService
     {
 		 private readonly IRepository<IncidentEstimator> _incidentEstimatorRepository;
@@ -69,7 +68,6 @@ namespace GRC.Inspection
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentEstimators_Edit)]
 		 public async Task<GetIncidentEstimatorForEditOutput> GetIncidentEstimatorForEdit(EntityDto input)
          {
             var incidentEstimator = await _incidentEstimatorRepository.FirstOrDefaultAsync(input.Id);
@@ -89,7 +87,6 @@ namespace GRC.Inspection
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentEstimators_Create)]
 		 protected virtual async Task Create(CreateOrEditIncidentEstimatorDto input)
          {
             var incidentEstimator = ObjectMapper.Map<IncidentEstimator>(input);
@@ -104,14 +101,12 @@ namespace GRC.Inspection
             await _incidentEstimatorRepository.InsertAsync(incidentEstimator);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentEstimators_Edit)]
 		 protected virtual async Task Update(CreateOrEditIncidentEstimatorDto input)
          {
             var incidentEstimator = await _incidentEstimatorRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, incidentEstimator);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentEstimators_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _incidentEstimatorRepository.DeleteAsync(input.Id);

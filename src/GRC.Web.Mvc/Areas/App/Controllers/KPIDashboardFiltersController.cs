@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_KPIDashboardFilters)]
     public class KPIDashboardFiltersController : GRCControllerBase
     {
         private readonly IKPIDashboardFiltersAppService _kpiDashboardFiltersAppService;
@@ -34,7 +33,6 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         }
 
-        [AbpMvcAuthorize(AppPermissions.Pages_KPIDashboardFilters_Create, AppPermissions.Pages_KPIDashboardFilters_Edit)]
         //public async Task<PartialViewResult> CreateOrEditModal(int? id)
         //{
         //    GetKPIDashboardFilterForEditOutput getKPIDashboardFilterForEditOutput;

@@ -18,7 +18,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.OrganizationContext
 {
-    [AbpAuthorize(AppPermissions.Pages_IssueCategories)]
     public class IssueCategoriesAppService : GRCAppServiceBase, IIssueCategoriesAppService
     {
         private readonly IRepository<IssueCategory> _issueCategoryRepository;
@@ -70,7 +69,6 @@ namespace GRC.OrganizationContext
             return output;
         }
 
-        [AbpAuthorize(AppPermissions.Pages_IssueCategories_Edit)]
         public async Task<GetIssueCategoryForEditOutput> GetIssueCategoryForEdit(EntityDto input)
         {
             var issueCategory = await _issueCategoryRepository.FirstOrDefaultAsync(input.Id);
@@ -92,7 +90,7 @@ namespace GRC.OrganizationContext
             }
         }
 
-        [AbpAuthorize(AppPermissions.Pages_IssueCategories_Create)]
+
         protected virtual async Task Create(CreateOrEditIssueCategoryDto input)
         {
             var issueCategory = ObjectMapper.Map<IssueCategory>(input);
@@ -107,14 +105,12 @@ namespace GRC.OrganizationContext
             await _issueCategoryRepository.InsertAsync(issueCategory);
         }
 
-        [AbpAuthorize(AppPermissions.Pages_IssueCategories_Edit)]
         protected virtual async Task Update(CreateOrEditIssueCategoryDto input)
         {
             var issueCategory = await _issueCategoryRepository.FirstOrDefaultAsync((int)input.Id);
             ObjectMapper.Map(input, issueCategory);
         }
 
-        [AbpAuthorize(AppPermissions.Pages_IssueCategories_Delete)]
         public async Task Delete(EntityDto input)
         {
             await _issueCategoryRepository.DeleteAsync(input.Id);

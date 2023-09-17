@@ -906,7 +906,6 @@ var chat = {
             //if (user.messages && user.messages.length) {
             //    minMessageId = _.min(user.messages, function (message) { return message.id; }).id;
             //}
-            debugger;
             _applicationCommentsesService.getAllComments({
                 masterRecordId: parseInt(RecordId),
                 moduleId: parseInt($("#MId").val())

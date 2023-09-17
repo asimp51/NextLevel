@@ -18,7 +18,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.LookUps
 {
-	[AbpAuthorize(AppPermissions.Pages_Countries)]
     public class CountriesAppService : GRCAppServiceBase, ICountriesAppService
     {
 		 private readonly IRepository<Country> _countryRepository;
@@ -79,7 +78,6 @@ namespace GRC.LookUps
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_Countries_Edit)]
 		 public async Task<GetCountryForEditOutput> GetCountryForEdit(EntityDto input)
          {
             var country = await _countryRepository.FirstOrDefaultAsync(input.Id);
@@ -99,7 +97,6 @@ namespace GRC.LookUps
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_Countries_Create)]
 		 protected virtual async Task Create(CreateOrEditCountryDto input)
          {
             var country = ObjectMapper.Map<Country>(input);
@@ -114,14 +111,12 @@ namespace GRC.LookUps
             await _countryRepository.InsertAsync(country);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_Countries_Edit)]
 		 protected virtual async Task Update(CreateOrEditCountryDto input)
          {
             var country = await _countryRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, country);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_Countries_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _countryRepository.DeleteAsync(input.Id);

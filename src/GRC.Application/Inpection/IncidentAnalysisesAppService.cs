@@ -18,7 +18,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.Inpection
 {
-	[AbpAuthorize(AppPermissions.Pages_IncidentAnalysises)]
     public class IncidentAnalysisesAppService : GRCAppServiceBase, IIncidentAnalysisesAppService
     {
 		 private readonly IRepository<IncidentAnalysis> _incidentAnalysisRepository;
@@ -73,7 +72,6 @@ namespace GRC.Inpection
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentAnalysises_Edit)]
 		 public async Task<GetIncidentAnalysisForEditOutput> GetIncidentAnalysisForEdit(EntityDto input)
          {
             var incidentAnalysis = await _incidentAnalysisRepository.FirstOrDefaultAsync(input.Id);
@@ -93,7 +91,6 @@ namespace GRC.Inpection
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentAnalysises_Create)]
 		 protected virtual async Task Create(CreateOrEditIncidentAnalysisDto input)
          {
             var incidentAnalysis = ObjectMapper.Map<IncidentAnalysis>(input);
@@ -108,14 +105,12 @@ namespace GRC.Inpection
             await _incidentAnalysisRepository.InsertAsync(incidentAnalysis);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentAnalysises_Edit)]
 		 protected virtual async Task Update(CreateOrEditIncidentAnalysisDto input)
          {
             var incidentAnalysis = await _incidentAnalysisRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, incidentAnalysis);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentAnalysises_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _incidentAnalysisRepository.DeleteAsync(input.Id);

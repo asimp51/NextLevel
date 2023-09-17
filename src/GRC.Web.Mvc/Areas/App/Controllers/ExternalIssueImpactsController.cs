@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_ExternalIssueImpacts)]
     public class ExternalIssueImpactsController : GRCControllerBase
     {
         private readonly IExternalIssueImpactsAppService _externalIssueImpactsAppService;
@@ -33,7 +32,6 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         }
 
-        [AbpMvcAuthorize(AppPermissions.Pages_ExternalIssueImpacts_Create, AppPermissions.Pages_ExternalIssueImpacts_Edit)]
         public async Task<ActionResult> CreateOrEdit(int? id)
         {
             GetExternalIssueImpactForEditOutput getExternalIssueImpactForEditOutput;

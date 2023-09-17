@@ -20,7 +20,6 @@ using GRC.Storage;
 
 namespace GRC.KPIManagement
 {
-    [AbpAuthorize(AppPermissions.Pages_Administration_KPIEntries)]
     public class KPIEntriesAppService : GRCAppServiceBase, IKPIEntriesAppService
     {
         private readonly IRepository<KPIEntry> _kpiEntryRepository;
@@ -111,7 +110,6 @@ namespace GRC.KPIManagement
             return output;
         }
 
-        [AbpAuthorize(AppPermissions.Pages_Administration_KPIEntries_Edit)]
         public async Task<GetKPIEntryForEditOutput> GetKPIEntryForEdit(EntityDto input)
         {
             var kpiEntry = await _kpiEntryRepository.FirstOrDefaultAsync(input.Id);
@@ -139,7 +137,6 @@ namespace GRC.KPIManagement
             }
         }
 
-        [AbpAuthorize(AppPermissions.Pages_Administration_KPIEntries_Create)]
         protected virtual async Task Create(CreateOrEditKPIEntryDto input)
         {
             var kpiEntry = ObjectMapper.Map<KPIEntry>(input);
@@ -153,7 +150,6 @@ namespace GRC.KPIManagement
 
         }
 
-        [AbpAuthorize(AppPermissions.Pages_Administration_KPIEntries_Edit)]
         protected virtual async Task Update(CreateOrEditKPIEntryDto input)
         {
             var kpiEntry = await _kpiEntryRepository.FirstOrDefaultAsync((int)input.Id);
@@ -161,7 +157,6 @@ namespace GRC.KPIManagement
 
         }
 
-        [AbpAuthorize(AppPermissions.Pages_Administration_KPIEntries_Delete)]
         public async Task Delete(EntityDto input)
         {
             await _kpiEntryRepository.DeleteAsync(input.Id);
@@ -201,7 +196,6 @@ namespace GRC.KPIManagement
             return _kpiEntriesExcelExporter.ExportToFile(kpiEntryListDtos);
         }
 
-        [AbpAuthorize(AppPermissions.Pages_Administration_KPIEntries)]
         public async Task<List<KPIEntryKPILookupTableDto>> GetAllKPIForTableDropdown()
         {
             return await _lookup_kpiRepository.GetAll()

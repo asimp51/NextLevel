@@ -20,7 +20,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.Analytics
 {
-	[AbpAuthorize(AppPermissions.Pages_AnalyticsTwelveDetails)]
     public class AnalyticsTwelveDetailsAppService : GRCAppServiceBase, IAnalyticsTwelveDetailsAppService
     {
 		 private readonly IRepository<AnalyticsTwelveDetail> _analyticsTwelveDetailRepository;
@@ -102,7 +101,6 @@ namespace GRC.Analytics
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_AnalyticsTwelveDetails_Edit)]
 		 public async Task<GetAnalyticsTwelveDetailForEditOutput> GetAnalyticsTwelveDetailForEdit(EntityDto input)
          {
             var analyticsTwelveDetail = await _analyticsTwelveDetailRepository.FirstOrDefaultAsync(input.Id);
@@ -134,7 +132,6 @@ namespace GRC.Analytics
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_AnalyticsTwelveDetails_Create)]
 		 protected virtual async Task Create(CreateOrEditAnalyticsTwelveDetailDto input)
          {
             var analyticsTwelveDetail = ObjectMapper.Map<AnalyticsTwelveDetail>(input);
@@ -149,14 +146,12 @@ namespace GRC.Analytics
             await _analyticsTwelveDetailRepository.InsertAsync(analyticsTwelveDetail);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_AnalyticsTwelveDetails_Edit)]
 		 protected virtual async Task Update(CreateOrEditAnalyticsTwelveDetailDto input)
          {
             var analyticsTwelveDetail = await _analyticsTwelveDetailRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, analyticsTwelveDetail);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_AnalyticsTwelveDetails_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _analyticsTwelveDetailRepository.DeleteAsync(input.Id);
@@ -200,7 +195,6 @@ namespace GRC.Analytics
          }
 
 
-			[AbpAuthorize(AppPermissions.Pages_AnalyticsTwelveDetails)]
 			public async Task<List<AnalyticsTwelveDetailAnalyticsTwelveLookupTableDto>> GetAllAnalyticsTwelveForTableDropdown()
 			{
 				return await _lookup_analyticsTwelveRepository.GetAll()
@@ -211,7 +205,6 @@ namespace GRC.Analytics
 					}).ToListAsync();
 			}
 							
-			[AbpAuthorize(AppPermissions.Pages_AnalyticsTwelveDetails)]
 			public async Task<List<AnalyticsTwelveDetailAnayticsCategoryLookupTableDto>> GetAllAnayticsCategoryForTableDropdown()
 			{
 				return await _lookup_anayticsCategoryRepository.GetAll()

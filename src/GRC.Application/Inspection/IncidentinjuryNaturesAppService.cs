@@ -20,7 +20,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.Inspection
 {
-	[AbpAuthorize(AppPermissions.Pages_IncidentinjuryNatures)]
     public class IncidentinjuryNaturesAppService : GRCAppServiceBase, IIncidentinjuryNaturesAppService
     {
 		 private readonly IRepository<IncidentinjuryNature> _incidentinjuryNatureRepository;
@@ -97,7 +96,6 @@ namespace GRC.Inspection
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentinjuryNatures_Edit)]
 		 public async Task<GetIncidentinjuryNatureForEditOutput> GetIncidentinjuryNatureForEdit(EntityDto input)
          {
             var incidentinjuryNature = await _incidentinjuryNatureRepository.FirstOrDefaultAsync(input.Id);
@@ -129,7 +127,6 @@ namespace GRC.Inspection
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentinjuryNatures_Create)]
 		 protected virtual async Task Create(CreateOrEditIncidentinjuryNatureDto input)
          {
             var incidentinjuryNature = ObjectMapper.Map<IncidentinjuryNature>(input);
@@ -144,14 +141,12 @@ namespace GRC.Inspection
             await _incidentinjuryNatureRepository.InsertAsync(incidentinjuryNature);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentinjuryNatures_Edit)]
 		 protected virtual async Task Update(CreateOrEditIncidentinjuryNatureDto input)
          {
             var incidentinjuryNature = await _incidentinjuryNatureRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, incidentinjuryNature);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentinjuryNatures_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _incidentinjuryNatureRepository.DeleteAsync(input.Id);
@@ -190,7 +185,6 @@ namespace GRC.Inspection
          }
 
 
-			[AbpAuthorize(AppPermissions.Pages_IncidentinjuryNatures)]
 			public async Task<List<IncidentinjuryNatureInjuryNatureLookupTableDto>> GetAllInjuryNatureForTableDropdown()
 			{
 				return await _lookup_injuryNatureRepository.GetAll()
@@ -201,7 +195,6 @@ namespace GRC.Inspection
 					}).ToListAsync();
 			}
 							
-			[AbpAuthorize(AppPermissions.Pages_IncidentinjuryNatures)]
 			public async Task<List<IncidentinjuryNatureIncidentInjuryLookupTableDto>> GetAllIncidentInjuryForTableDropdown()
 			{
 				return await _lookup_incidentInjuryRepository.GetAll()

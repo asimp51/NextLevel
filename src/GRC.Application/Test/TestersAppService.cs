@@ -18,7 +18,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.Test
 {
-	[AbpAuthorize(AppPermissions.Pages_Testers)]
     public class TestersAppService : GRCAppServiceBase, ITestersAppService
     {
 		 private readonly IRepository<Tester> _testerRepository;
@@ -76,7 +75,6 @@ namespace GRC.Test
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_Testers_Edit)]
 		 public async Task<GetTesterForEditOutput> GetTesterForEdit(EntityDto input)
          {
             var tester = await _testerRepository.FirstOrDefaultAsync(input.Id);
@@ -96,7 +94,6 @@ namespace GRC.Test
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_Testers_Create)]
 		 protected virtual async Task Create(CreateOrEditTesterDto input)
          {
             var tester = ObjectMapper.Map<Tester>(input);
@@ -111,14 +108,12 @@ namespace GRC.Test
             await _testerRepository.InsertAsync(tester);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_Testers_Edit)]
 		 protected virtual async Task Update(CreateOrEditTesterDto input)
          {
             var tester = await _testerRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, tester);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_Testers_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _testerRepository.DeleteAsync(input.Id);

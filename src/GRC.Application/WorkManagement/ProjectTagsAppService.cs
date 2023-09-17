@@ -20,7 +20,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.WorkManagement
 {
-	[AbpAuthorize(AppPermissions.Pages_ProjectTags)]
     public class ProjectTagsAppService : GRCAppServiceBase, IProjectTagsAppService
     {
 		 private readonly IRepository<ProjectTag> _projectTagRepository;
@@ -85,7 +84,6 @@ namespace GRC.WorkManagement
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_ProjectTags_Edit)]
 		 public async Task<GetProjectTagForEditOutput> GetProjectTagForEdit(EntityDto input)
          {
             var projectTag = await _projectTagRepository.FirstOrDefaultAsync(input.Id);
@@ -111,7 +109,6 @@ namespace GRC.WorkManagement
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_ProjectTags_Create)]
 		 protected virtual async Task Create(CreateOrEditProjectTagDto input)
          {
             var projectTag = ObjectMapper.Map<ProjectTag>(input);
@@ -126,14 +123,12 @@ namespace GRC.WorkManagement
             await _projectTagRepository.InsertAsync(projectTag);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_ProjectTags_Edit)]
 		 protected virtual async Task Update(CreateOrEditProjectTagDto input)
          {
             var projectTag = await _projectTagRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, projectTag);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_ProjectTags_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _projectTagRepository.DeleteAsync(input.Id);
@@ -168,7 +163,6 @@ namespace GRC.WorkManagement
          }
 
 
-			[AbpAuthorize(AppPermissions.Pages_ProjectTags)]
 			public async Task<List<ProjectTagProjectLookupTableDto>> GetAllProjectForTableDropdown()
 			{
 				return await _lookup_projectRepository.GetAll()

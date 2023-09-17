@@ -39182,7 +39182,7 @@ img {
 
 }
 
-.radio {
+.radio1 {
     font-size: inherit;
     margin: 0;
     position: absolute;
@@ -39191,7 +39191,7 @@ img {
 }
 
 @supports(-webkit-appearance: none) or (-moz-appearance: none) {
-    .radio {
+    .radio1 {
         -webkit-appearance: none;
         -moz-appearance: none;
         background: #fff;
@@ -39219,13 +39219,13 @@ img {
 }
 
 &:checked {
-    background: var(--color-green);
-    border-color: var(--color-green);
+    background: #1DD1A1;
+    border-color: #1DD1A1;
 }
 
 }
 
-.card:hover .radio {
+.card:hover .radio1 {
     border-color: var(--color-dark-gray);
     &:checked
 
@@ -39252,29 +39252,29 @@ img {
     border-color: var(--color-dark-gray);
 }
 
-.radio:checked ~ .plan-details {
-    border-color: var(--color-green);
+.radio1:checked ~ .plan-details {
+    border-color: #1DD1A1;
 }
 
-.radio:focus ~ .plan-details {
+.radio1:focus ~ .plan-details {
     box-shadow: 0 0 0 2px var(--color-dark-gray);
 }
 
-.radio:disabled ~ .plan-details {
+.radio1:disabled ~ .plan-details {
     color: var(--color-dark-gray);
     cursor: default;
 }
 
-    .radio:disabled ~ .plan-details .plan-type {
+    .radio1:disabled ~ .plan-details .plan-type {
         color: var(--color-dark-gray);
     }
 
-.card:hover .radio:disabled ~ .plan-details {
+.card:hover .radio1:disabled ~ .plan-details {
     border-color: var(--color-gray);
     box-shadow: none;
 }
 
-.card:hover .radio:disabled {
+.card:hover .radio1:disabled {
     border-color: var(--color-gray);
 }
 

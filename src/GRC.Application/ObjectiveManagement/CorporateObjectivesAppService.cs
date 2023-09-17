@@ -18,7 +18,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.ObjectiveManagement
 {
-	[AbpAuthorize(AppPermissions.Pages_CorporateObjectives)]
     public class CorporateObjectivesAppService : GRCAppServiceBase, ICorporateObjectivesAppService
     {
 		 private readonly IRepository<CorporateObjective> _corporateObjectiveRepository;
@@ -69,7 +68,6 @@ namespace GRC.ObjectiveManagement
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_CorporateObjectives_Edit)]
 		 public async Task<GetCorporateObjectiveForEditOutput> GetCorporateObjectiveForEdit(EntityDto input)
          {
             var corporateObjective = await _corporateObjectiveRepository.FirstOrDefaultAsync(input.Id);
@@ -101,7 +99,6 @@ namespace GRC.ObjectiveManagement
 			}
 		}
 
-		 [AbpAuthorize(AppPermissions.Pages_CorporateObjectives_Create)]
 		 protected virtual async Task Create(CreateOrEditCorporateObjectiveDto input)
          {
             var corporateObjective = ObjectMapper.Map<CorporateObjective>(input);
@@ -116,14 +113,12 @@ namespace GRC.ObjectiveManagement
             await _corporateObjectiveRepository.InsertAsync(corporateObjective);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_CorporateObjectives_Edit)]
 		 protected virtual async Task Update(CreateOrEditCorporateObjectiveDto input)
          {
             var corporateObjective = await _corporateObjectiveRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, corporateObjective);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_CorporateObjectives_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _corporateObjectiveRepository.DeleteAsync(input.Id);

@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_ChecklistSubClauses)]
     public class ChecklistSubClausesController : GRCControllerBase
     {
         private readonly IChecklistSubClausesAppService _checklistSubClausesAppService;
@@ -33,7 +32,6 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         } 
        
-[AbpMvcAuthorize(AppPermissions.Pages_ChecklistSubClauses_Create, AppPermissions.Pages_ChecklistSubClauses_Edit)]
 			public async Task<ActionResult> CreateOrEdit(int? id)
 			{
 				GetChecklistSubClauseForEditOutput getChecklistSubClauseForEditOutput;

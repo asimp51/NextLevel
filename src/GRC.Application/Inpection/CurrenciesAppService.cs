@@ -18,7 +18,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.Inpection
 {
-	[AbpAuthorize(AppPermissions.Pages_Currencies)]
     public class CurrenciesAppService : GRCAppServiceBase, ICurrenciesAppService
     {
 		 private readonly IRepository<Currency> _currencyRepository;
@@ -75,7 +74,6 @@ namespace GRC.Inpection
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_Currencies_Edit)]
 		 public async Task<GetCurrencyForEditOutput> GetCurrencyForEdit(EntityDto input)
          {
             var currency = await _currencyRepository.FirstOrDefaultAsync(input.Id);
@@ -95,7 +93,6 @@ namespace GRC.Inpection
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_Currencies_Create)]
 		 protected virtual async Task Create(CreateOrEditCurrencyDto input)
          {
             var currency = ObjectMapper.Map<Currency>(input);
@@ -110,14 +107,12 @@ namespace GRC.Inpection
             await _currencyRepository.InsertAsync(currency);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_Currencies_Edit)]
 		 protected virtual async Task Update(CreateOrEditCurrencyDto input)
          {
             var currency = await _currencyRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, currency);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_Currencies_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _currencyRepository.DeleteAsync(input.Id);

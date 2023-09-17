@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_OrganizationProcesses)]
     public class OrganizationProcessesController : GRCControllerBase
     {
         private readonly IOrganizationProcessesAppService _organizationProcessesAppService;
@@ -34,7 +33,6 @@ namespace GRC.Web.Areas.App.Controllers
         } 
        
 
-			 [AbpMvcAuthorize(AppPermissions.Pages_OrganizationProcesses_Create, AppPermissions.Pages_OrganizationProcesses_Edit)]
 			public async Task<PartialViewResult> CreateOrEditModal(int? id)
 			{
 				GetOrganizationProcessForEditOutput getOrganizationProcessForEditOutput;

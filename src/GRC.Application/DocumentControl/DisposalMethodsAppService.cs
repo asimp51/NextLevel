@@ -18,7 +18,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.DocumentControl
 {
-	[AbpAuthorize(AppPermissions.Pages_DisposalMethods)]
     public class DisposalMethodsAppService : GRCAppServiceBase, IDisposalMethodsAppService
     {
 		 private readonly IRepository<DisposalMethod> _disposalMethodRepository;
@@ -69,7 +68,6 @@ namespace GRC.DocumentControl
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_DisposalMethods_Edit)]
 		 public async Task<GetDisposalMethodForEditOutput> GetDisposalMethodForEdit(EntityDto input)
          {
             var disposalMethod = await _disposalMethodRepository.FirstOrDefaultAsync(input.Id);
@@ -89,7 +87,6 @@ namespace GRC.DocumentControl
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_DisposalMethods_Create)]
 		 protected virtual async Task Create(CreateOrEditDisposalMethodDto input)
          {
             var disposalMethod = ObjectMapper.Map<DisposalMethod>(input);
@@ -104,14 +101,12 @@ namespace GRC.DocumentControl
             await _disposalMethodRepository.InsertAsync(disposalMethod);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_DisposalMethods_Edit)]
 		 protected virtual async Task Update(CreateOrEditDisposalMethodDto input)
          {
             var disposalMethod = await _disposalMethodRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, disposalMethod);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_DisposalMethods_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _disposalMethodRepository.DeleteAsync(input.Id);

@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_BodyParts)]
     public class BodyPartsController : GRCControllerBase
     {
         private readonly IBodyPartsAppService _bodyPartsAppService;
@@ -34,7 +33,6 @@ namespace GRC.Web.Areas.App.Controllers
         } 
        
 
-			 [AbpMvcAuthorize(AppPermissions.Pages_BodyParts_Create, AppPermissions.Pages_BodyParts_Edit)]
 			public async Task<PartialViewResult> CreateOrEditModal(int? id)
 			{
 				GetBodyPartForEditOutput getBodyPartForEditOutput;

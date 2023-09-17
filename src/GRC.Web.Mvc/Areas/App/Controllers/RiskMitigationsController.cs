@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_RiskMitigations)]
     public class RiskMitigationsController : GRCControllerBase
     {
         private readonly IRiskMitigationsAppService _riskMitigationsAppService;
@@ -33,7 +32,6 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         } 
        
-[AbpMvcAuthorize(AppPermissions.Pages_RiskMitigations_Create, AppPermissions.Pages_RiskMitigations_Edit)]
 			public async Task<ActionResult> CreateOrEdit(int? id)
 			{
 				GetRiskMitigationForEditOutput getRiskMitigationForEditOutput;

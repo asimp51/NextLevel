@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_AnalyticsTwelveDetails)]
     public class AnalyticsTwelveDetailsController : GRCControllerBase
     {
         private readonly IAnalyticsTwelveDetailsAppService _analyticsTwelveDetailsAppService;
@@ -33,7 +32,6 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         } 
        
-[AbpMvcAuthorize(AppPermissions.Pages_AnalyticsTwelveDetails_Create, AppPermissions.Pages_AnalyticsTwelveDetails_Edit)]
 			public async Task<ActionResult> CreateOrEdit(int? id)
 			{
 				GetAnalyticsTwelveDetailForEditOutput getAnalyticsTwelveDetailForEditOutput;

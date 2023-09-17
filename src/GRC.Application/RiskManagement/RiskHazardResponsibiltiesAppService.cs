@@ -22,7 +22,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.RiskManagement
 {
-	[AbpAuthorize(AppPermissions.Pages_RiskHazardResponsibilties)]
     public class RiskHazardResponsibiltiesAppService : GRCAppServiceBase, IRiskHazardResponsibiltiesAppService
     {
 		 private readonly IRepository<RiskHazardResponsibilty> _riskHazardResponsibiltyRepository;
@@ -99,7 +98,6 @@ namespace GRC.RiskManagement
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_RiskHazardResponsibilties_Edit)]
 		 public async Task<GetRiskHazardResponsibiltyForEditOutput> GetRiskHazardResponsibiltyForEdit(EntityDto input)
          {
             var riskHazardResponsibilty = await _riskHazardResponsibiltyRepository.FirstOrDefaultAsync(input.Id);
@@ -131,7 +129,6 @@ namespace GRC.RiskManagement
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_RiskHazardResponsibilties_Create)]
 		 protected virtual async Task Create(CreateOrEditRiskHazardResponsibiltyDto input)
          {
             var riskHazardResponsibilty = ObjectMapper.Map<RiskHazardResponsibilty>(input);
@@ -146,14 +143,12 @@ namespace GRC.RiskManagement
             await _riskHazardResponsibiltyRepository.InsertAsync(riskHazardResponsibilty);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_RiskHazardResponsibilties_Edit)]
 		 protected virtual async Task Update(CreateOrEditRiskHazardResponsibiltyDto input)
          {
             var riskHazardResponsibilty = await _riskHazardResponsibiltyRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, riskHazardResponsibilty);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_RiskHazardResponsibilties_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _riskHazardResponsibiltyRepository.DeleteAsync(input.Id);
@@ -192,7 +187,6 @@ namespace GRC.RiskManagement
          }
 
 
-			[AbpAuthorize(AppPermissions.Pages_RiskHazardResponsibilties)]
 			public async Task<List<RiskHazardResponsibiltyRiskHazardLookupTableDto>> GetAllRiskHazardForTableDropdown()
 			{
 				return await _lookup_riskHazardRepository.GetAll()
@@ -203,7 +197,6 @@ namespace GRC.RiskManagement
 					}).ToListAsync();
 			}
 							
-			[AbpAuthorize(AppPermissions.Pages_RiskHazardResponsibilties)]
 			public async Task<List<RiskHazardResponsibiltyUserLookupTableDto>> GetAllUserForTableDropdown()
 			{
 				return await _lookup_userRepository.GetAll()

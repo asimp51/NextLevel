@@ -20,7 +20,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.Inspection
 {
-	[AbpAuthorize(AppPermissions.Pages_IncidentVehicleDamages)]
     public class IncidentVehicleDamagesAppService : GRCAppServiceBase, IIncidentVehicleDamagesAppService
     {
 		 private readonly IRepository<IncidentVehicleDamage> _incidentVehicleDamageRepository;
@@ -88,7 +87,6 @@ namespace GRC.Inspection
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentVehicleDamages_Edit)]
 		 public async Task<GetIncidentVehicleDamageForEditOutput> GetIncidentVehicleDamageForEdit(EntityDto input)
          {
             var incidentVehicleDamage = await _incidentVehicleDamageRepository.FirstOrDefaultAsync(input.Id);
@@ -114,7 +112,6 @@ namespace GRC.Inspection
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentVehicleDamages_Create)]
 		 protected virtual async Task Create(CreateOrEditIncidentVehicleDamageDto input)
          {
             var incidentVehicleDamage = ObjectMapper.Map<IncidentVehicleDamage>(input);
@@ -129,14 +126,12 @@ namespace GRC.Inspection
             await _incidentVehicleDamageRepository.InsertAsync(incidentVehicleDamage);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentVehicleDamages_Edit)]
 		 protected virtual async Task Update(CreateOrEditIncidentVehicleDamageDto input)
          {
             var incidentVehicleDamage = await _incidentVehicleDamageRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, incidentVehicleDamage);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentVehicleDamages_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _incidentVehicleDamageRepository.DeleteAsync(input.Id);
@@ -174,7 +169,6 @@ namespace GRC.Inspection
          }
 
 
-			[AbpAuthorize(AppPermissions.Pages_IncidentVehicleDamages)]
 			public async Task<List<IncidentVehicleDamageIncidentVehicleLookupTableDto>> GetAllIncidentVehicleForTableDropdown()
 			{
 				return await _lookup_incidentVehicleRepository.GetAll()

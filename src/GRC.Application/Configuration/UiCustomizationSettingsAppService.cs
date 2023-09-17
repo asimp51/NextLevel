@@ -43,21 +43,21 @@ namespace GRC.Configuration
             return settings;
         }
 
-        public async Task ChangeThemeWithDefaultValues(string themeName)
-        {
-            var settings = (await GetUiManagementSettings()).FirstOrDefault(s => s.Theme == themeName);
+        //public async Task ChangeThemeWithDefaultValues(string themeName)
+        //{
+        //    var settings = (await GetUiManagementSettings()).FirstOrDefault(s => s.Theme == themeName);
 
-            var hasUiCustomizationPagePermission = await PermissionChecker.IsGrantedAsync(AppPermissions.Pages_Administration_UiCustomization);
+        //    var hasUiCustomizationPagePermission = await PermissionChecker.IsGrantedAsync(AppPermissions.Pages_Administration_UiCustomization);
 
-            if (hasUiCustomizationPagePermission)
-            {
-                await UpdateDefaultUiManagementSettings(settings);
-            }
-            else
-            {
-                await UpdateUiManagementSettings(settings);
-            }
-        }
+        //    if (hasUiCustomizationPagePermission)
+        //    {
+        //        await UpdateDefaultUiManagementSettings(settings);
+        //    }
+        //    else
+        //    {
+        //        await UpdateUiManagementSettings(settings);
+        //    }
+        //}
 
         public async Task UpdateUiManagementSettings(ThemeSettingsDto settings)
         {

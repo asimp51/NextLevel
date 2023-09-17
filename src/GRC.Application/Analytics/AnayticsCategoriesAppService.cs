@@ -19,7 +19,6 @@ using Abp.Linq;
 
 namespace GRC.Analytics
 {
-	[AbpAuthorize(AppPermissions.Pages_AnayticsCategories)]
     public class AnayticsCategoriesAppService : GRCAppServiceBase, IAnayticsCategoriesAppService
     {
 		 private readonly IRepository<AnayticsCategory> _anayticsCategoryRepository;
@@ -78,7 +77,6 @@ namespace GRC.Analytics
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_AnayticsCategories_Edit)]
 		 public async Task<GetAnayticsCategoryForEditOutput> GetAnayticsCategoryForEdit(EntityDto input)
          {
             var anayticsCategory = await _anayticsCategoryRepository.FirstOrDefaultAsync(input.Id);
@@ -117,7 +115,6 @@ namespace GRC.Analytics
 
         }
 
-        [AbpAuthorize(AppPermissions.Pages_AnayticsCategories_Create)]
 		 protected virtual async Task<AnayticsCategoryDto> Create(CreateOrEditAnayticsCategoryDto input)
          {
             var anayticsCategory = ObjectMapper.Map<AnayticsCategory>(input);
@@ -136,7 +133,6 @@ namespace GRC.Analytics
             return ObjectMapper.Map<AnayticsCategoryDto>(anayticsCategory);
         }
 
-		 [AbpAuthorize(AppPermissions.Pages_AnayticsCategories_Edit)]
 		 protected virtual async Task<AnayticsCategoryDto> Update(CreateOrEditAnayticsCategoryDto input)
          {
             var anayticsCategory = await _anayticsCategoryRepository.FirstOrDefaultAsync((int)input.Id);
@@ -194,7 +190,6 @@ namespace GRC.Analytics
 		{
 			return _anayticsCategoryRepository.Get(id).Code;
 		}
-		[AbpAuthorize(AppPermissions.Pages_AnayticsCategories_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _anayticsCategoryRepository.DeleteAsync(input.Id);

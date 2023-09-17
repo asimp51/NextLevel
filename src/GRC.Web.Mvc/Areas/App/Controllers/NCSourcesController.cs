@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_NCSources)]
     public class NCSourcesController : GRCControllerBase
     {
         private readonly INCSourcesAppService _ncSourcesAppService;
@@ -34,7 +33,6 @@ namespace GRC.Web.Areas.App.Controllers
         } 
        
 
-			 [AbpMvcAuthorize(AppPermissions.Pages_NCSources_Create, AppPermissions.Pages_NCSources_Edit)]
 			public async Task<PartialViewResult> CreateOrEditModal(int? id)
 			{
 				GetNCSourceForEditOutput getNCSourceForEditOutput;

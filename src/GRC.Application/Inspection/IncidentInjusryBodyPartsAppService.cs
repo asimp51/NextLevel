@@ -20,7 +20,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.Inspection
 {
-	[AbpAuthorize(AppPermissions.Pages_IncidentInjusryBodyParts)]
     public class IncidentInjusryBodyPartsAppService : GRCAppServiceBase, IIncidentInjusryBodyPartsAppService
     {
 		 private readonly IRepository<IncidentInjusryBodyPart> _incidentInjusryBodyPartRepository;
@@ -97,7 +96,6 @@ namespace GRC.Inspection
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentInjusryBodyParts_Edit)]
 		 public async Task<GetIncidentInjusryBodyPartForEditOutput> GetIncidentInjusryBodyPartForEdit(EntityDto input)
          {
             var incidentInjusryBodyPart = await _incidentInjusryBodyPartRepository.FirstOrDefaultAsync(input.Id);
@@ -129,7 +127,6 @@ namespace GRC.Inspection
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentInjusryBodyParts_Create)]
 		 protected virtual async Task Create(CreateOrEditIncidentInjusryBodyPartDto input)
          {
             var incidentInjusryBodyPart = ObjectMapper.Map<IncidentInjusryBodyPart>(input);
@@ -144,14 +141,12 @@ namespace GRC.Inspection
             await _incidentInjusryBodyPartRepository.InsertAsync(incidentInjusryBodyPart);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentInjusryBodyParts_Edit)]
 		 protected virtual async Task Update(CreateOrEditIncidentInjusryBodyPartDto input)
          {
             var incidentInjusryBodyPart = await _incidentInjusryBodyPartRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, incidentInjusryBodyPart);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentInjusryBodyParts_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _incidentInjusryBodyPartRepository.DeleteAsync(input.Id);
@@ -190,7 +185,6 @@ namespace GRC.Inspection
          }
 
 
-			[AbpAuthorize(AppPermissions.Pages_IncidentInjusryBodyParts)]
 			public async Task<List<IncidentInjusryBodyPartIncidentInjuryLookupTableDto>> GetAllIncidentInjuryForTableDropdown()
 			{
 				return await _lookup_incidentInjuryRepository.GetAll()
@@ -201,7 +195,6 @@ namespace GRC.Inspection
 					}).ToListAsync();
 			}
 							
-			[AbpAuthorize(AppPermissions.Pages_IncidentInjusryBodyParts)]
 			public async Task<List<IncidentInjusryBodyPartBodyPartLookupTableDto>> GetAllBodyPartForTableDropdown()
 			{
 				return await _lookup_bodyPartRepository.GetAll()

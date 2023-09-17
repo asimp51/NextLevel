@@ -18,7 +18,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.OrganizationContext
 {
-    [AbpAuthorize(AppPermissions.Pages_InternalIssueImpacts)]
     public class InternalIssueImpactsAppService : GRCAppServiceBase, IInternalIssueImpactsAppService
     {
         private readonly IRepository<InternalIssueImpact> _internalIssueImpactRepository;
@@ -75,7 +74,6 @@ namespace GRC.OrganizationContext
             return output;
         }
 
-        [AbpAuthorize(AppPermissions.Pages_InternalIssueImpacts_Edit)]
         public async Task<GetInternalIssueImpactForEditOutput> GetInternalIssueImpactForEdit(EntityDto input)
         {
             var internalIssueImpact = await _internalIssueImpactRepository.FirstOrDefaultAsync(input.Id);
@@ -97,7 +95,6 @@ namespace GRC.OrganizationContext
             }
         }
 
-        [AbpAuthorize(AppPermissions.Pages_InternalIssueImpacts_Create)]
         protected virtual async Task Create(CreateOrEditInternalIssueImpactDto input)
         {
             var internalIssueImpact = ObjectMapper.Map<InternalIssueImpact>(input);
@@ -112,14 +109,12 @@ namespace GRC.OrganizationContext
             await _internalIssueImpactRepository.InsertAsync(internalIssueImpact);
         }
 
-        [AbpAuthorize(AppPermissions.Pages_InternalIssueImpacts_Edit)]
         protected virtual async Task Update(CreateOrEditInternalIssueImpactDto input)
         {
             var internalIssueImpact = await _internalIssueImpactRepository.FirstOrDefaultAsync((int)input.Id);
             ObjectMapper.Map(input, internalIssueImpact);
         }
 
-        [AbpAuthorize(AppPermissions.Pages_InternalIssueImpacts_Delete)]
         public async Task Delete(EntityDto input)
         {
             await _internalIssueImpactRepository.DeleteAsync(input.Id);

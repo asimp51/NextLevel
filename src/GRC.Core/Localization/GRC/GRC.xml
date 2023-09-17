@@ -11,7 +11,7 @@
     <text name="CreateNewRiskAppetite">Create new risk appetite</text>
     <text name="EditRiskAppetite">Edit risk appetite</text>
     <text name="DeleteRiskAppetite">Delete risk appetite</text>
-    <text name="RiskAppetites">Risk appetites</text>
+    <text name="RiskAppetites">Risk Appetites</text>
     <text name="SelectARiskType">Select a risk type</text>
     <text name="KPIDashboardFilter">K p i dashboard filter</text>
     <text name="GRC.KPIManagement.KPIDashboardFilter">KPIDashboardFilter</text>
@@ -46,8 +46,8 @@
     <text name="KPICategoriesHeaderInfo">K p i categories header info</text>
     <text name="CreateNewKPICategory">Create new category</text>
     <text name="EditKPICategory">Edit category</text>
-    <text name="DeleteKPICategory">Delete k p i category</text>
-    <text name="KPICategories">K p i categories</text>
+    <text name="DeleteKPICategory">Delete category</text>
+    <text name="KPICategories">KPI Categories</text>
     <text name="RecordGroupType">Record group type</text>
     <text name="RecordGroup">Record Group</text>
     <text name="KPIList">KPI List</text>
@@ -106,9 +106,9 @@
     <text name="TemplateClone">Template Clone</text>
     <text name="FormBuildersHeaderInfo">Form builders header info</text>
     <text name="CreateNewFormBuilder">Create new template</text>
-    <text name="EditFormBuilder">Edit form builder</text>
-    <text name="DeleteFormBuilder">Delete form builder</text>
-    <text name="FormBuilders">Form builder</text>
+    <text name="EditFormBuilder">Edit template</text>
+    <text name="DeleteFormBuilder">Delete template</text>
+    <text name="FormBuilders">Form Builders</text>
      <text name="FillTheForm">Fill the form</text>
     <text name="FilledBy">Filled by</text>
     <text name="KPIEntry">K p i entry</text>
@@ -184,8 +184,8 @@
     <text name="CreateNewTypeOfChange">Create new type of change</text>
     <text name="EditTypeOfChange">Edit type of change</text>
     <text name="DeleteTypeOfChange">Delete type of change</text>
-    <text name="TypeOfChanges">Type of changes</text>
-    <text name="ApplicationReminder">Application reminder</text>
+    <text name="TypeOfChanges">Type of Changes</text>
+    <text name="ApplicationReminder">Application Reminder</text>
     <text name="GRC.Common.ApplicationReminder">ApplicationReminder</text>
     <text name="ReminderDate">Reminder date</text>
     <text name="IsSingle">Is single</text>
@@ -193,7 +193,7 @@
     <text name="CreateNewApplicationReminder">Create new application reminder</text>
     <text name="EditApplicationReminder">Edit application reminder</text>
     <text name="DeleteApplicationReminder">Delete application reminder</text>
-    <text name="ApplicationReminders">Application reminders</text>
+    <text name="ApplicationReminders">Application Reminders</text>
     <text name="ReminderDateRange">Reminder date range</text>
     <text name="ProjectFileFileName">Project file file name</text>
     <text name="PickProjectFile">Pick project file</text>
@@ -220,7 +220,7 @@
     <text name="CreateNewCalenderEvent">Create new calender event</text>
     <text name="EditCalenderEvent">Edit calender event</text>
     <text name="DeleteCalenderEvent">Delete calender event</text>
-    <text name="CalenderEvents">Calender events</text>
+    <text name="CalenderEvents">Calender Events</text>
     <text name="event_startRange">event _start range</text>
     <text name="event_endRange">event _end range</text>
     <text name="ProjectFile">Project file</text>
@@ -357,7 +357,7 @@
     <text name="CreateNewRiskMatrix">Create new risk matrix</text>
     <text name="EditRiskMatrix">Edit risk matrics</text>
     <text name="DeleteRiskMatrix">Delete risk matrics</text>
-    <text name="RiskMatrixes">Risk matrices</text>
+    <text name="RiskMatrixes">Risk Matrices</text>
     <text name="StartPeriod">Start period</text>
     <text name="FromRange">From range</text>
     <text name="ToRange">To range</text>
@@ -378,9 +378,9 @@
 
     <text name="GRC.Analytics.AnalyticsTwelve">AnalyticsTwelve</text>
     <text name="AnalyticsTwelvesHeaderInfo">Analytics twelves header info</text>
-    <text name="CreateNewAnalyticsTwelve">Create new analytics twelve</text>
-    <text name="EditAnalyticsTwelve">Edit analytics twelve</text>
-    <text name="DeleteAnalyticsTwelve">Delete analytics twelve</text>
+    <text name="CreateNewAnalyticsTwelve">Create new data visualization</text>
+    <text name="EditAnalyticsTwelve">Edit data visualization</text>
+    <text name="DeleteAnalyticsTwelve">Delete data visualization</text>
     <text name="AnalyticsTwelves">Data Visualization</text>
     <text name="AnalyticReportDetail">Analytic report detail</text>
     <text name="GRC.Analytics.AnalyticReportDetail">AnalyticReportDetail</text>
@@ -1277,7 +1277,7 @@
     <text name="NotIsEffective">Not is effective</text>
     <text name="ActionSignature">Action signature</text>
     <text name="CorrectiveActionsHeaderInfo">Corrective actions header info</text>
-    <text name="CreateNewCorrectiveAction">Create New Corrective Action</text>
+    <text name="CreateNewCorrectiveAction">Create new corrective action</text>
     <text name="EditCorrectiveAction">Edit corrective action</text>
     <text name="DeleteCorrectiveAction">Delete corrective action</text>
     <text name="CorrectiveActions">Corrective Actions</text>
@@ -1779,10 +1779,10 @@
     <text name="Title">Title</text>
     <text name="TaskId">Task id</text>
     <text name="TodolistsHeaderInfo">Todolists header info</text>
-    <text name="CreateNewTodolist">Create new todolist</text>
-    <text name="EditTodolist">Edit todolist</text>
-    <text name="DeleteTodolist">Delete todolist</text>
-    <text name="Todolists">Todolists</text>
+    <text name="CreateNewTodolist">Create new task</text>
+    <text name="EditTodolist">Edit task</text>
+    <text name="DeleteTodolist">Delete task</text>
+    <text name="Todolists">Task Managements</text>
     <text name="MeetingAttendee">Meeting attendee</text>
     <text name="Meetingiscancelled">Meeting is cancelled</text>
 
@@ -1944,7 +1944,7 @@
     <text name="CreateNewContextOfOrganization">Create new context of organization</text>
     <text name="EditContextOfOrganization">Edit context of organization</text>
     <text name="DeleteContextOfOrganization">Delete context of organization</text>
-    <text name="ContextOfOrganizations">Context of organizations</text>
+    <text name="ContextOfOrganizations">Context Of Organizations</text>
     <text name="ObjectiveResponsibility">Primary Responsibility</text>
     <text name="Department/Team">Department / Team</text>
 
@@ -1981,10 +1981,10 @@
     <text name="ChecklistDescription">Checklist Description</text>
 
     <text name="ChecklistDetailsHeaderInfo">Checklist details header info</text>
-    <text name="CreateNewChecklistDetail">Create new checklist detail</text>
-    <text name="EditChecklistDetail">Edit checklist detail</text>
-    <text name="DeleteChecklistDetail">Delete checklist detail</text>
-    <text name="ChecklistDetails">Checklist details</text>
+    <text name="CreateNewChecklistDetail">Create new checklist </text>
+    <text name="EditChecklistDetail">Edit checklist </text>
+    <text name="DeleteChecklistDetail">Delete checklist </text>
+    <text name="ChecklistDetails">Checklists</text>
     <text name="Asset">Asset</text>
     <text name="TblITAssetRegister">Tbl i t asset register</text>
     <text name="GRC.Asset.TblITAssetRegister">TblITAssetRegister</text>
@@ -2695,7 +2695,7 @@
     <text name="CreateNewObjectiveLevel">Create new objective level</text>
     <text name="EditObjectiveLevel">Edit objective level</text>
     <text name="DeleteObjectiveLevel">Delete objective level</text>
-    <text name="ObjectiveLevels">Objective levels</text>
+    <text name="ObjectiveLevels">Objective Levels</text>
     <text name="DocumentChangeRight">Document change right</text>
     <text name="GRC.DocumentControl.DocumentChangeRight">DocumentChangeRight</text>
     <text name="DocumentChangeRightsHeaderInfo">Document change rights header info</text>
@@ -2838,6 +2838,7 @@
     <text name="RiskAppetite">Risk Appetite</text>
     <text name="OperationalRisk">Operational Risk</text>
     <text name="ProjectRisk">Project Risk</text>
+    <text name="RiskAppetiteSummary">Risk Appetite Summary</text>
 
     <text name="DepartmentalRisk">Departmental Risk</text>
     <text name="EnterpriseRisk">Enterprise Risk</text>
@@ -2866,10 +2867,10 @@
     <text name="MeetingDate">Meeting date</text>
     <text name="MeetingLocation">Meeting location</text>
     <text name="ManagementReviewsHeaderInfo">Management reviews header info</text>
-    <text name="CreateNewManagementReview">Create new management review</text>
-    <text name="EditManagementReview">Edit management review</text>
-    <text name="DeleteManagementReview">Delete management review</text>
-    <text name="ManagementReviews">Management reviews</text>
+    <text name="CreateNewManagementReview">Create new meeting</text>
+    <text name="EditManagementReview">Edit meeting</text>
+    <text name="DeleteManagementReview">Delete meeting</text>
+    <text name="ManagementReviews">Meetings</text>
     <text name="MeetingDateRange">Meeting date range</text>
     <text name="ChecklistSubClause">Checklist sub clause</text>
     <text name="GRC.InternalAudit.ChecklistSubClause">ChecklistSubClause</text>
@@ -2953,8 +2954,8 @@
     <text name="DocumentManagementsHeaderInfo">Document managements header info</text>
     <text name="CreateNewDocumentManagement">Create New Document</text>
     <text name="EditDocumentManagement">Edit document</text>
-    <text name="DeleteDocumentManagement">Delete document management</text>
-    <text name="DocumentManagements">Document managements</text>
+    <text name="DeleteDocumentManagement">Delete document</text>
+    <text name="DocumentManagements">Document Managements</text>
     <text name="RetentionRange">Retention range</text>
     <text name="DisposalMethod">Disposal method</text>
     <text name="GRC.DocumentControl.DisposalMethod">DisposalMethod</text>
@@ -2978,7 +2979,7 @@
     <text name="CreateNewDocumentCategory">Create new document category</text>
     <text name="EditDocumentCategory">Edit document category</text>
     <text name="DeleteDocumentCategory">Delete document category</text>
-    <text name="DocumentCategories">Document categories</text>
+    <text name="DocumentCategories">Document Categories</text>
     <text name="DocumentControl">Document control</text>
     <text name="DocumentType">Document type</text>
     <text name="GRC.DocumentControl.DocumentType">DocumentType</text>
@@ -2987,7 +2988,7 @@
     <text name="CreateNewDocumentType">Create new document type</text>
     <text name="EditDocumentType">Edit document type</text>
     <text name="DeleteDocumentType">Delete document type</text>
-    <text name="DocumentTypes">Document types</text>
+    <text name="DocumentTypes">Document Types</text>
     <text name="EndDate">End Date</text>
     <text name="EndDateRange">End date range</text>
     <text name="InternalAuditActivityAuditTeam">Internal audit activity audit team</text>
@@ -3195,7 +3196,7 @@
     <text name="CreateNewInternalAuditSchedule">Create Audit Schedule</text>
     <text name="EditInternalAuditSchedule">Edit audit schedule</text>
     <text name="DeleteInternalAuditSchedule">Delete audit schedule</text>
-    <text name="InternalAuditSchedules">Audit schedules</text>
+    <text name="InternalAuditSchedules">Audit Schedules</text>
     <text name="LTMeetingType">Meeting type</text>
     <text name="GRC.LookUps.LTMeetingType">Meeting Type</text>
     <text name="MeetingTypeName">Meeting type name</text>
@@ -3203,7 +3204,7 @@
     <text name="CreateNewLTMeetingType">Create meeting type</text>
     <text name="EditLTMeetingType">Edit meeting type</text>
     <text name="DeleteLTMeetingType">Delete meeting type</text>
-    <text name="LTMeetingTypes">Meeting types</text>
+    <text name="LTMeetingTypes">Meeting Types</text>
     <text name="LTAuditCriteria">Audit criteria</text>
     <text name="GRC.LookUps.LTAuditCriteria">Audit Criteria</text>
     <text name="AuditCriteriaName">Audit criteria name</text>
@@ -3212,7 +3213,7 @@
     <text name="CreateNewLTAuditCriteria">Create audit criteria</text>
     <text name="EditLTAuditCriteria">Edit audit criteria</text>
     <text name="DeleteLTAuditCriteria">Delete audit criteria</text>
-    <text name="LTAuditCriterias">Audit Criteria</text>
+    <text name="LTAuditCriterias">Audit Criterias</text>
     <text name="CompliantMeter">Compliance %</text>
 
     <text name="LTAuditTypeAuditTypeName">Audit type name</text>
@@ -3414,12 +3415,12 @@
     <text name="Send">Send</text>
     <text name="PasswordReset">Password reset</text>
     <text name="InvalidUserNameOrEmailAddress">Invalid user name or email address</text>
-    <text name="PasswordResetEmail_Subject">GRC password reset</text>
-    <text name="PasswordResetEmail_Title">GRC password reset.</text>
+    <text name="PasswordResetEmail_Subject">Next Level password reset</text>
+    <text name="PasswordResetEmail_Title">Next Level password reset.</text>
     <text name="PasswordResetEmail_SubTitle">This email is sent you to reset and re-create your password.</text>
     <text name="PasswordResetEmail_ClickTheLinkBelowToResetYourPassword">Please click the link below to reset your password:</text>
-    <text name="EmailActivation_Subject">GRC account email activation</text>
-    <text name="EmailActivation_Title">Welcome to GRC.</text>
+    <text name="EmailActivation_Subject">Next Level account email activation</text>
+    <text name="EmailActivation_Title">Welcome to Next Level.</text>
     <text name="EmailActivation_SubTitle">This email is sent you to verify your email.</text>
     <text name="EmailActivation_ClickTheLinkBelowToVerifyYourEmail">Please click the link below to verify your email address:</text>
     <text name="InvalidEmailAddress">Invalid email address</text>
@@ -4167,7 +4168,7 @@
     <text name="NewValue">New value</text>
     <text name="Detail">Detail</text>
     <text name="CreatedAtByUser"><![CDATA[Created at <b>{0}</b> by <b>{1}</b>]]></text>
-    <text name="GRC.MultiTenancy.Tenant">Tenant</text>
+    <text name="Next Level.MultiTenancy.Tenant">Tenant</text>
     <text name="Abp.Organizations.OrganizationUnit">Departments</text>
     <text name="Search">Search</text>
     <text name="Pin">Pin</text>

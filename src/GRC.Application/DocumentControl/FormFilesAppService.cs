@@ -20,7 +20,6 @@ using GRC.Storage;
 
 namespace GRC.DocumentControl
 {
-    [AbpAuthorize(AppPermissions.Pages_FormFiles)]
     public class FormFilesAppService : GRCAppServiceBase, IFormFilesAppService
     {
         private readonly IRepository<FormFile> _formFileRepository;
@@ -117,7 +116,6 @@ namespace GRC.DocumentControl
             return output;
         }
 
-        [AbpAuthorize(AppPermissions.Pages_FormFiles_Edit)]
         public async Task<GetFormFileForEditOutput> GetFormFileForEdit(EntityDto input)
         {
             var formFile = await _formFileRepository.FirstOrDefaultAsync(input.Id);
@@ -145,7 +143,6 @@ namespace GRC.DocumentControl
             }
         }
 
-        [AbpAuthorize(AppPermissions.Pages_FormFiles_Create)]
         protected virtual async Task Create(CreateOrEditFormFileDto input)
         {
             var formFile = ObjectMapper.Map<FormFile>(input);
@@ -159,7 +156,6 @@ namespace GRC.DocumentControl
 
         }
 
-        [AbpAuthorize(AppPermissions.Pages_FormFiles_Edit)]
         protected virtual async Task Update(CreateOrEditFormFileDto input)
         {
             var formFile = await _formFileRepository.FirstOrDefaultAsync((int)input.Id);
@@ -167,7 +163,6 @@ namespace GRC.DocumentControl
 
         }
 
-        [AbpAuthorize(AppPermissions.Pages_FormFiles_Delete)]
         public async Task Delete(EntityDto input)
         {
             await _formFileRepository.DeleteAsync(input.Id);
@@ -211,7 +206,6 @@ namespace GRC.DocumentControl
             return _formFilesExcelExporter.ExportToFile(formFileListDtos);
         }
 
-        [AbpAuthorize(AppPermissions.Pages_FormFiles)]
         public async Task<List<FormFileFormEntryLookupTableDto>> GetAllFormEntryForTableDropdown()
         {
             return await _lookup_formEntryRepository.GetAll()

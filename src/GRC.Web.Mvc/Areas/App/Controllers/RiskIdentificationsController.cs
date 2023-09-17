@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_RiskIdentifications)]
     public class RiskIdentificationsController : GRCControllerBase
     {
         private readonly IRiskIdentificationsAppService _riskIdentificationsAppService;
@@ -34,7 +33,6 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         }
 
-        [AbpMvcAuthorize(AppPermissions.Pages_RiskIdentifications_Create, AppPermissions.Pages_RiskIdentifications_Edit)]
         public async Task<PartialViewResult> CreateOrEditModal(int? id)
         {
             GetRiskIdentificationForEditOutput getRiskIdentificationForEditOutput;

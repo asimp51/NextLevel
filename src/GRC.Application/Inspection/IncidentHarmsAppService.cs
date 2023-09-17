@@ -19,7 +19,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.Inspection
 {
-	[AbpAuthorize(AppPermissions.Pages_IncidentHarms)]
     public class IncidentHarmsAppService : GRCAppServiceBase, IIncidentHarmsAppService
     {
 		 private readonly IRepository<IncidentHarm> _incidentHarmRepository;
@@ -85,7 +84,6 @@ namespace GRC.Inspection
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentHarms_Edit)]
 		 public async Task<GetIncidentHarmForEditOutput> GetIncidentHarmForEdit(EntityDto input)
          {
             var incidentHarm = await _incidentHarmRepository.FirstOrDefaultAsync(input.Id);
@@ -111,7 +109,6 @@ namespace GRC.Inspection
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentHarms_Create)]
 		 protected virtual async Task Create(CreateOrEditIncidentHarmDto input)
          {
             var incidentHarm = ObjectMapper.Map<IncidentHarm>(input);
@@ -126,14 +123,12 @@ namespace GRC.Inspection
             await _incidentHarmRepository.InsertAsync(incidentHarm);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentHarms_Edit)]
 		 protected virtual async Task Update(CreateOrEditIncidentHarmDto input)
          {
             var incidentHarm = await _incidentHarmRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, incidentHarm);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentHarms_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _incidentHarmRepository.DeleteAsync(input.Id);
@@ -170,7 +165,6 @@ namespace GRC.Inspection
 
 
 
-		[AbpAuthorize(AppPermissions.Pages_IncidentHarms)]
          public async Task<PagedResultDto<IncidentHarmIncidentLookupTableDto>> GetAllIncidentForLookupTable(GetAllForLookupTableInput input)
          {
              var query = _lookup_incidentRepository.GetAll().WhereIf(

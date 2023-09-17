@@ -18,7 +18,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.InternalAudit
 {
-	[AbpAuthorize(AppPermissions.Pages_InternalAuditScheduleAuditCriteriases)]
     public class InternalAuditScheduleAuditCriteriasesAppService : GRCAppServiceBase, IInternalAuditScheduleAuditCriteriasesAppService
     {
 		 private readonly IRepository<InternalAuditScheduleAuditCriterias> _internalAuditScheduleAuditCriteriasRepository;
@@ -73,7 +72,6 @@ namespace GRC.InternalAudit
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_InternalAuditScheduleAuditCriteriases_Edit)]
 		 public async Task<GetInternalAuditScheduleAuditCriteriasForEditOutput> GetInternalAuditScheduleAuditCriteriasForEdit(EntityDto input)
          {
             var internalAuditScheduleAuditCriterias = await _internalAuditScheduleAuditCriteriasRepository.FirstOrDefaultAsync(input.Id);
@@ -93,7 +91,6 @@ namespace GRC.InternalAudit
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_InternalAuditScheduleAuditCriteriases_Create)]
 		 protected virtual async Task Create(CreateOrEditInternalAuditScheduleAuditCriteriasDto input)
          {
             var internalAuditScheduleAuditCriterias = ObjectMapper.Map<InternalAuditScheduleAuditCriterias>(input);
@@ -105,14 +102,11 @@ namespace GRC.InternalAudit
             await _internalAuditScheduleAuditCriteriasRepository.InsertAsync(internalAuditScheduleAuditCriterias);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_InternalAuditScheduleAuditCriteriases_Edit)]
 		 protected virtual async Task Update(CreateOrEditInternalAuditScheduleAuditCriteriasDto input)
          {
             var internalAuditScheduleAuditCriterias = await _internalAuditScheduleAuditCriteriasRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, internalAuditScheduleAuditCriterias);
          }
-
-		 [AbpAuthorize(AppPermissions.Pages_InternalAuditScheduleAuditCriteriases_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _internalAuditScheduleAuditCriteriasRepository.DeleteAsync(input.Id);

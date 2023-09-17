@@ -19,7 +19,6 @@ using Abp.UI;
 
 namespace GRC.HSE
 {
-	[AbpAuthorize(AppPermissions.Pages_HSECategories)]
     public class HSECategoriesAppService : GRCAppServiceBase, IHSECategoriesAppService
     {
 		 private readonly IRepository<HSECategory> _hseCategoryRepository;
@@ -83,7 +82,6 @@ namespace GRC.HSE
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_HSECategories_Edit)]
 		 public async Task<GetHSECategoryForEditOutput> GetHSECategoryForEdit(EntityDto input)
          {
             var hseCategory = await _hseCategoryRepository.FirstOrDefaultAsync(input.Id);
@@ -113,7 +111,6 @@ namespace GRC.HSE
 			}
 		}
 
-		 [AbpAuthorize(AppPermissions.Pages_HSECategories_Create)]
 		 protected virtual async Task Create(CreateOrEditHSECategoryDto input)
          {
             var hseCategory = ObjectMapper.Map<HSECategory>(input);
@@ -128,7 +125,6 @@ namespace GRC.HSE
             await _hseCategoryRepository.InsertAsync(hseCategory);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_HSECategories_Edit)]
 		 protected virtual async Task Update(CreateOrEditHSECategoryDto input)
          {
             var hseCategory = await _hseCategoryRepository.FirstOrDefaultAsync((int)input.Id);
@@ -155,7 +151,6 @@ namespace GRC.HSE
 				return  new UserFriendlyException(L("YouCannotAddMoreThan6ToFavorite"));
 			}
 		}
-		[AbpAuthorize(AppPermissions.Pages_HSECategories_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _hseCategoryRepository.DeleteAsync(input.Id);

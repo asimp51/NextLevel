@@ -18,7 +18,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.Inspection
 {
-	[AbpAuthorize(AppPermissions.Pages_IncidentUnsafeConditions)]
     public class IncidentUnsafeConditionsAppService : GRCAppServiceBase, IIncidentUnsafeConditionsAppService
     {
 		 private readonly IRepository<IncidentUnsafeCondition> _incidentUnsafeConditionRepository;
@@ -69,7 +68,6 @@ namespace GRC.Inspection
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentUnsafeConditions_Edit)]
 		 public async Task<GetIncidentUnsafeConditionForEditOutput> GetIncidentUnsafeConditionForEdit(EntityDto input)
          {
             var incidentUnsafeCondition = await _incidentUnsafeConditionRepository.FirstOrDefaultAsync(input.Id);
@@ -89,7 +87,6 @@ namespace GRC.Inspection
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentUnsafeConditions_Create)]
 		 protected virtual async Task Create(CreateOrEditIncidentUnsafeConditionDto input)
          {
             var incidentUnsafeCondition = ObjectMapper.Map<IncidentUnsafeCondition>(input);
@@ -104,14 +101,12 @@ namespace GRC.Inspection
             await _incidentUnsafeConditionRepository.InsertAsync(incidentUnsafeCondition);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentUnsafeConditions_Edit)]
 		 protected virtual async Task Update(CreateOrEditIncidentUnsafeConditionDto input)
          {
             var incidentUnsafeCondition = await _incidentUnsafeConditionRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, incidentUnsafeCondition);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentUnsafeConditions_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _incidentUnsafeConditionRepository.DeleteAsync(input.Id);

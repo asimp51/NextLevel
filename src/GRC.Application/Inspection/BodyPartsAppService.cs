@@ -18,7 +18,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.Inspection
 {
-	[AbpAuthorize(AppPermissions.Pages_BodyParts)]
 	public class BodyPartsAppService : GRCAppServiceBase, IBodyPartsAppService
 	{
 		private readonly IRepository<BodyPart> _bodyPartRepository;
@@ -70,7 +69,6 @@ namespace GRC.Inspection
 			return output;
 		}
 
-		[AbpAuthorize(AppPermissions.Pages_BodyParts_Edit)]
 		public async Task<GetBodyPartForEditOutput> GetBodyPartForEdit(EntityDto input)
 		{
 			var bodyPart = await _bodyPartRepository.FirstOrDefaultAsync(input.Id);
@@ -92,7 +90,6 @@ namespace GRC.Inspection
 			}
 		}
 
-		[AbpAuthorize(AppPermissions.Pages_BodyParts_Create)]
 		protected virtual async Task Create(CreateOrEditBodyPartDto input)
 		{
 			var bodyPart = ObjectMapper.Map<BodyPart>(input);
@@ -107,14 +104,12 @@ namespace GRC.Inspection
 			await _bodyPartRepository.InsertAsync(bodyPart);
 		}
 
-		[AbpAuthorize(AppPermissions.Pages_BodyParts_Edit)]
 		protected virtual async Task Update(CreateOrEditBodyPartDto input)
 		{
 			var bodyPart = await _bodyPartRepository.FirstOrDefaultAsync((int)input.Id);
 			ObjectMapper.Map(input, bodyPart);
 		}
 
-		[AbpAuthorize(AppPermissions.Pages_BodyParts_Delete)]
 		public async Task Delete(EntityDto input)
 		{
 			await _bodyPartRepository.DeleteAsync(input.Id);

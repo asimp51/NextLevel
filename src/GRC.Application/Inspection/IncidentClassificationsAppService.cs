@@ -18,7 +18,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.Inspection
 {
-	[AbpAuthorize(AppPermissions.Pages_IncidentClassifications)]
     public class IncidentClassificationsAppService : GRCAppServiceBase, IIncidentClassificationsAppService
     {
 		 private readonly IRepository<IncidentClassification> _incidentClassificationRepository;
@@ -71,7 +70,6 @@ namespace GRC.Inspection
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentClassifications_Edit)]
 		 public async Task<GetIncidentClassificationForEditOutput> GetIncidentClassificationForEdit(EntityDto input)
          {
             var incidentClassification = await _incidentClassificationRepository.FirstOrDefaultAsync(input.Id);
@@ -91,7 +89,6 @@ namespace GRC.Inspection
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentClassifications_Create)]
 		 protected virtual async Task Create(CreateOrEditIncidentClassificationDto input)
          {
             var incidentClassification = ObjectMapper.Map<IncidentClassification>(input);
@@ -106,14 +103,12 @@ namespace GRC.Inspection
             await _incidentClassificationRepository.InsertAsync(incidentClassification);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentClassifications_Edit)]
 		 protected virtual async Task Update(CreateOrEditIncidentClassificationDto input)
          {
             var incidentClassification = await _incidentClassificationRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, incidentClassification);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentClassifications_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _incidentClassificationRepository.DeleteAsync(input.Id);

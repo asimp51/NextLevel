@@ -129,7 +129,6 @@ namespace GRC.RiskManagement
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_HazardResponsibilities_Create)]
 		 protected virtual async Task Create(CreateOrEditHazardResponsibilityDto input)
          {
             var hazardResponsibility = ObjectMapper.Map<HazardResponsibility>(input);
@@ -144,14 +143,12 @@ namespace GRC.RiskManagement
             await _hazardResponsibilityRepository.InsertAsync(hazardResponsibility);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_HazardResponsibilities_Edit)]
 		 protected virtual async Task Update(CreateOrEditHazardResponsibilityDto input)
          {
             var hazardResponsibility = await _hazardResponsibilityRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, hazardResponsibility);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_HazardResponsibilities_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _hazardResponsibilityRepository.DeleteAsync(input.Id);
@@ -190,7 +187,6 @@ namespace GRC.RiskManagement
          }
 
 
-			[AbpAuthorize(AppPermissions.Pages_HazardResponsibilities)]
 			public async Task<List<HazardResponsibilityRiskHazardLookupTableDto>> GetAllRiskHazardForTableDropdown()
 			{
 				return await _lookup_riskHazardRepository.GetAll()
@@ -201,7 +197,6 @@ namespace GRC.RiskManagement
 					}).ToListAsync();
 			}
 							
-			[AbpAuthorize(AppPermissions.Pages_HazardResponsibilities)]
 			public async Task<List<HazardResponsibilityUserLookupTableDto>> GetAllUserForTableDropdown()
 			{
 				return await _lookup_userRepository.GetAll()

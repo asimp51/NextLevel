@@ -18,7 +18,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.LookUps
 {
-	[AbpAuthorize(AppPermissions.Pages_Goals)]
     public class GoalsAppService : GRCAppServiceBase, IGoalsAppService
     {
 		 private readonly IRepository<Goal> _goalRepository;
@@ -71,7 +70,6 @@ namespace GRC.LookUps
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_Goals_Edit)]
 		 public async Task<GetGoalForEditOutput> GetGoalForEdit(EntityDto input)
          {
             var goal = await _goalRepository.FirstOrDefaultAsync(input.Id);
@@ -91,7 +89,6 @@ namespace GRC.LookUps
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_Goals_Create)]
 		 protected virtual async Task Create(CreateOrEditGoalDto input)
          {
             var goal = ObjectMapper.Map<Goal>(input);
@@ -106,14 +103,12 @@ namespace GRC.LookUps
             await _goalRepository.InsertAsync(goal);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_Goals_Edit)]
 		 protected virtual async Task Update(CreateOrEditGoalDto input)
          {
             var goal = await _goalRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, goal);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_Goals_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _goalRepository.DeleteAsync(input.Id);

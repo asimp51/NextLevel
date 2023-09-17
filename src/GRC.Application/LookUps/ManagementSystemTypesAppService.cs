@@ -18,7 +18,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.LookUps
 {
-	[AbpAuthorize(AppPermissions.Pages_ManagementSystemTypes)]
     public class ManagementSystemTypesAppService : GRCAppServiceBase, IManagementSystemTypesAppService
     {
 		 private readonly IRepository<ManagementSystemType> _managementSystemTypeRepository;
@@ -71,7 +70,6 @@ namespace GRC.LookUps
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_ManagementSystemTypes_Edit)]
 		 public async Task<GetManagementSystemTypeForEditOutput> GetManagementSystemTypeForEdit(EntityDto input)
          {
             var managementSystemType = await _managementSystemTypeRepository.FirstOrDefaultAsync(input.Id);
@@ -91,7 +89,6 @@ namespace GRC.LookUps
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_ManagementSystemTypes_Create)]
 		 protected virtual async Task Create(CreateOrEditManagementSystemTypeDto input)
          {
             var managementSystemType = ObjectMapper.Map<ManagementSystemType>(input);
@@ -106,14 +103,12 @@ namespace GRC.LookUps
             await _managementSystemTypeRepository.InsertAsync(managementSystemType);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_ManagementSystemTypes_Edit)]
 		 protected virtual async Task Update(CreateOrEditManagementSystemTypeDto input)
          {
             var managementSystemType = await _managementSystemTypeRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, managementSystemType);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_ManagementSystemTypes_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _managementSystemTypeRepository.DeleteAsync(input.Id);

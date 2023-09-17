@@ -22,7 +22,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.WorkManagement
 {
-	[AbpAuthorize(AppPermissions.Pages_ProjectAssignees)]
     public class ProjectAssigneesAppService : GRCAppServiceBase, IProjectAssigneesAppService
     {
 		 private readonly IRepository<ProjectAssignee> _projectAssigneeRepository;
@@ -99,7 +98,6 @@ namespace GRC.WorkManagement
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_ProjectAssignees_Edit)]
 		 public async Task<GetProjectAssigneeForEditOutput> GetProjectAssigneeForEdit(EntityDto input)
          {
             var projectAssignee = await _projectAssigneeRepository.FirstOrDefaultAsync(input.Id);
@@ -131,7 +129,6 @@ namespace GRC.WorkManagement
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_ProjectAssignees_Create)]
 		 protected virtual async Task Create(CreateOrEditProjectAssigneeDto input)
          {
             var projectAssignee = ObjectMapper.Map<ProjectAssignee>(input);
@@ -146,14 +143,12 @@ namespace GRC.WorkManagement
             await _projectAssigneeRepository.InsertAsync(projectAssignee);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_ProjectAssignees_Edit)]
 		 protected virtual async Task Update(CreateOrEditProjectAssigneeDto input)
          {
             var projectAssignee = await _projectAssigneeRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, projectAssignee);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_ProjectAssignees_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _projectAssigneeRepository.DeleteAsync(input.Id);
@@ -192,7 +187,6 @@ namespace GRC.WorkManagement
          }
 
 
-			[AbpAuthorize(AppPermissions.Pages_ProjectAssignees)]
 			public async Task<List<ProjectAssigneeProjectLookupTableDto>> GetAllProjectForTableDropdown()
 			{
 				return await _lookup_projectRepository.GetAll()
@@ -203,7 +197,6 @@ namespace GRC.WorkManagement
 					}).ToListAsync();
 			}
 							
-			[AbpAuthorize(AppPermissions.Pages_ProjectAssignees)]
 			public async Task<List<ProjectAssigneeUserLookupTableDto>> GetAllUserForTableDropdown()
 			{
 				return await _lookup_userRepository.GetAll()

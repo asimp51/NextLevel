@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_DocumentManagementReviewers)]
     public class DocumentManagementReviewersController : GRCControllerBase
     {
         private readonly IDocumentManagementReviewersAppService _documentManagementReviewersAppService;
@@ -33,7 +32,6 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         } 
        
-[AbpMvcAuthorize(AppPermissions.Pages_DocumentManagementReviewers_Create, AppPermissions.Pages_DocumentManagementReviewers_Edit)]
 			public async Task<ActionResult> CreateOrEdit(int? id)
 			{
 				GetDocumentManagementReviewerForEditOutput getDocumentManagementReviewerForEditOutput;

@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_ManagementReviewAgendas)]
     public class ManagementReviewAgendasController : GRCControllerBase
     {
         private readonly IManagementReviewAgendasAppService _managementReviewAgendasAppService;
@@ -33,7 +32,6 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         } 
        
-[AbpMvcAuthorize(AppPermissions.Pages_ManagementReviewAgendas_Create, AppPermissions.Pages_ManagementReviewAgendas_Edit)]
 			public async Task<ActionResult> CreateOrEdit(int? id)
 			{
 				GetManagementReviewAgendaForEditOutput getManagementReviewAgendaForEditOutput;

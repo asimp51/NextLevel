@@ -18,7 +18,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.InternalAudit
 {
-	[AbpAuthorize(AppPermissions.Pages_OrganizationProcesses)]
     public class OrganizationProcessesAppService : GRCAppServiceBase, IOrganizationProcessesAppService
     {
 		 private readonly IRepository<OrganizationProcess> _organizationProcessRepository;
@@ -69,7 +68,6 @@ namespace GRC.InternalAudit
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_OrganizationProcesses_Edit)]
 		 public async Task<GetOrganizationProcessForEditOutput> GetOrganizationProcessForEdit(EntityDto input)
          {
             var organizationProcess = await _organizationProcessRepository.FirstOrDefaultAsync(input.Id);
@@ -89,7 +87,6 @@ namespace GRC.InternalAudit
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_OrganizationProcesses_Create)]
 		 protected virtual async Task Create(CreateOrEditOrganizationProcessDto input)
          {
             var organizationProcess = ObjectMapper.Map<OrganizationProcess>(input);
@@ -104,14 +101,12 @@ namespace GRC.InternalAudit
             await _organizationProcessRepository.InsertAsync(organizationProcess);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_OrganizationProcesses_Edit)]
 		 protected virtual async Task Update(CreateOrEditOrganizationProcessDto input)
          {
             var organizationProcess = await _organizationProcessRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, organizationProcess);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_OrganizationProcesses_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _organizationProcessRepository.DeleteAsync(input.Id);

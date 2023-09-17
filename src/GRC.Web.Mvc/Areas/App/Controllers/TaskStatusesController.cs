@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_TaskStatuses)]
     public class TaskStatusesController : GRCControllerBase
     {
         private readonly ITaskStatusesAppService _taskStatusesAppService;
@@ -34,7 +33,6 @@ namespace GRC.Web.Areas.App.Controllers
         } 
        
 
-			 [AbpMvcAuthorize(AppPermissions.Pages_TaskStatuses_Create, AppPermissions.Pages_TaskStatuses_Edit)]
 			public async Task<PartialViewResult> CreateOrEditModal(int? id,int? projectId)
 			{
 				GetTaskStatusForEditOutput getTaskStatusForEditOutput;

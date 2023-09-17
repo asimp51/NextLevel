@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_AnayticsCategories)]
     public class AnayticsCategoriesController : GRCControllerBase
     {
         private readonly IAnayticsCategoriesAppService _anayticsCategoriesAppService;
@@ -33,7 +32,6 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         } 
        
-[AbpMvcAuthorize(AppPermissions.Pages_AnayticsCategories_Create, AppPermissions.Pages_AnayticsCategories_Edit)]
 			public async Task<ActionResult> CreateOrEdit(int? id)
 			{
 				GetAnayticsCategoryForEditOutput getAnayticsCategoryForEditOutput;
@@ -55,7 +53,6 @@ namespace GRC.Web.Areas.App.Controllers
 				return View(viewModel);
 			}
 
-		[AbpMvcAuthorize(AppPermissions.Pages_AnayticsCategories_Create, AppPermissions.Pages_AnayticsCategories_Edit)]
 
 		public async Task<PartialViewResult> CreateOrEditModal(int? id, long? parentId)
 		{

@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_ProjectTypes)]
     public class ProjectTypesController : GRCControllerBase
     {
         private readonly IProjectTypesAppService _projectTypesAppService;
@@ -34,7 +33,6 @@ namespace GRC.Web.Areas.App.Controllers
         } 
        
 
-			 [AbpMvcAuthorize(AppPermissions.Pages_ProjectTypes_Create, AppPermissions.Pages_ProjectTypes_Edit)]
 			public async Task<PartialViewResult> CreateOrEditModal(int? id)
 			{
 				GetProjectTypeForEditOutput getProjectTypeForEditOutput;

@@ -174,7 +174,6 @@ namespace GRC.KPIManagement
 
         }
 
-        [AbpAuthorize(AppPermissions.Pages_KPIDashboardFilters_Edit)]
         protected virtual async Task Update(CreateOrEditKPIDashboardFilterDto input)
         {
             var kpiDashboardFilter = await _kpiDashboardFilterRepository.FirstOrDefaultAsync((int)input.Id);
@@ -182,7 +181,6 @@ namespace GRC.KPIManagement
 
         }
 
-        [AbpAuthorize(AppPermissions.Pages_KPIDashboardFilters_Delete)]
         public async Task Delete(EntityDto input)
         {
             await _kpiDashboardFilterRepository.DeleteAsync(input.Id);

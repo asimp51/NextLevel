@@ -18,7 +18,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.InternalAudit
 {
-	[AbpAuthorize(AppPermissions.Pages_ChecklistMasters)]
 	public class ChecklistMastersAppService : GRCAppServiceBase, IChecklistMastersAppService
 	{
 		private readonly IRepository<ChecklistMaster> _checklistMasterRepository;
@@ -79,7 +78,6 @@ namespace GRC.InternalAudit
 			return output;
 		}
 
-		[AbpAuthorize(AppPermissions.Pages_ChecklistMasters_Edit)]
 		public async Task<GetChecklistMasterForEditOutput> GetChecklistMasterForEdit(EntityDto input)
 		{
 			var checklistMaster = await _checklistMasterRepository.FirstOrDefaultAsync(input.Id);
@@ -193,7 +191,6 @@ namespace GRC.InternalAudit
 			//}
 		}
 
-		[AbpAuthorize(AppPermissions.Pages_ChecklistMasters_Create)]
 		protected virtual async Task Create(CreateOrEditChecklistMasterDto input)
 		{
 			var checklistMaster = ObjectMapper.Map<ChecklistMaster>(input);
@@ -208,14 +205,12 @@ namespace GRC.InternalAudit
 			await _checklistMasterRepository.InsertAsync(checklistMaster);
 		}
 
-		[AbpAuthorize(AppPermissions.Pages_ChecklistMasters_Edit)]
 		protected virtual async Task Update(CreateOrEditChecklistMasterDto input)
 		{
 			var checklistMaster = await _checklistMasterRepository.FirstOrDefaultAsync((int)input.Id);
 			ObjectMapper.Map(input, checklistMaster);
 		}
 
-		[AbpAuthorize(AppPermissions.Pages_ChecklistMasters_Delete)]
 		public async Task Delete(EntityDto input)
 		{
 			await _checklistMasterRepository.DeleteAsync(input.Id);

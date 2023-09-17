@@ -20,7 +20,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.Improvement
 {
-	[AbpAuthorize(AppPermissions.Pages_ProjectBudgets)]
     public class ProjectBudgetsAppService : GRCAppServiceBase, IProjectBudgetsAppService
     {
 		 private readonly IRepository<ProjectBudget> _projectBudgetRepository;
@@ -103,7 +102,6 @@ namespace GRC.Improvement
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_ProjectBudgets_Edit)]
 		 public async Task<GetProjectBudgetForEditOutput> GetProjectBudgetForEdit(EntityDto input)
          {
             var projectBudget = await _projectBudgetRepository.FirstOrDefaultAsync(input.Id);
@@ -129,7 +127,6 @@ namespace GRC.Improvement
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_ProjectBudgets_Create)]
 		 protected virtual async Task Create(CreateOrEditProjectBudgetDto input)
          {
             var projectBudget = ObjectMapper.Map<ProjectBudget>(input);
@@ -144,14 +141,12 @@ namespace GRC.Improvement
             await _projectBudgetRepository.InsertAsync(projectBudget);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_ProjectBudgets_Edit)]
 		 protected virtual async Task Update(CreateOrEditProjectBudgetDto input)
          {
             var projectBudget = await _projectBudgetRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, projectBudget);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_ProjectBudgets_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _projectBudgetRepository.DeleteAsync(input.Id);
@@ -204,7 +199,6 @@ namespace GRC.Improvement
          }
 
 
-			[AbpAuthorize(AppPermissions.Pages_ProjectBudgets)]
 			public async Task<List<ProjectBudgetImprovementProjectLookupTableDto>> GetAllImprovementProjectForTableDropdown()
 			{
 				return await _lookup_improvementProjectRepository.GetAll()

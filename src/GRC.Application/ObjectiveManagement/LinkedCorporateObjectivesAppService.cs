@@ -20,7 +20,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.ObjectiveManagement
 {
-	[AbpAuthorize(AppPermissions.Pages_LinkedCorporateObjectives)]
 	public class LinkedCorporateObjectivesAppService : GRCAppServiceBase, ILinkedCorporateObjectivesAppService
 	{
 		private readonly IRepository<LinkedCorporateObjective> _linkedCorporateObjectiveRepository;
@@ -98,7 +97,6 @@ namespace GRC.ObjectiveManagement
 			return output;
 		}
 
-		[AbpAuthorize(AppPermissions.Pages_LinkedCorporateObjectives_Edit)]
 		public async Task<GetLinkedCorporateObjectiveForEditOutput> GetLinkedCorporateObjectiveForEdit(EntityDto input)
 		{
 			var linkedCorporateObjective = await _linkedCorporateObjectiveRepository.FirstOrDefaultAsync(input.Id);
@@ -132,7 +130,6 @@ namespace GRC.ObjectiveManagement
 			}
 		}
 
-		[AbpAuthorize(AppPermissions.Pages_LinkedCorporateObjectives_Create)]
 		protected virtual async Task Create(CreateOrEditLinkedCorporateObjectiveDto input)
 		{
 			var linkedCorporateObjective = ObjectMapper.Map<LinkedCorporateObjective>(input);
@@ -147,14 +144,12 @@ namespace GRC.ObjectiveManagement
 			await _linkedCorporateObjectiveRepository.InsertAsync(linkedCorporateObjective);
 		}
 
-		[AbpAuthorize(AppPermissions.Pages_LinkedCorporateObjectives_Edit)]
 		protected virtual async Task Update(CreateOrEditLinkedCorporateObjectiveDto input)
 		{
 			var linkedCorporateObjective = await _linkedCorporateObjectiveRepository.FirstOrDefaultAsync((int)input.Id);
 			ObjectMapper.Map(input, linkedCorporateObjective);
 		}
 
-		[AbpAuthorize(AppPermissions.Pages_LinkedCorporateObjectives_Delete)]
 		public async Task Delete(EntityDto input)
 		{
 			await _linkedCorporateObjectiveRepository.DeleteAsync(input.Id);
@@ -194,7 +189,6 @@ namespace GRC.ObjectiveManagement
 		}
 
 
-		[AbpAuthorize(AppPermissions.Pages_LinkedCorporateObjectives)]
 		public async Task<List<LinkedCorporateObjectiveObjectiveLookupTableDto>> GetAllObjectiveForTableDropdown()
 		{
 			return await _lookup_objectiveRepository.GetAll()
@@ -205,7 +199,6 @@ namespace GRC.ObjectiveManagement
 				}).ToListAsync();
 		}
 
-		[AbpAuthorize(AppPermissions.Pages_LinkedCorporateObjectives)]
 		public async Task<List<LinkedCorporateObjectiveCorporateObjectiveLookupTableDto>> GetAllCorporateObjectiveForTableDropdown()
 		{
 			return await _lookup_corporateObjectiveRepository.GetAll()

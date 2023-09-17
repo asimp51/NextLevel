@@ -20,7 +20,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.OrganizationContext
 {
-    [AbpAuthorize(AppPermissions.Pages_InternalIssues)]
     public class InternalIssuesAppService : GRCAppServiceBase, IInternalIssuesAppService
     {
         private readonly IRepository<InternalIssue> _internalIssueRepository;
@@ -87,7 +86,6 @@ namespace GRC.OrganizationContext
             return output;
         }
 
-        [AbpAuthorize(AppPermissions.Pages_InternalIssues_Edit)]
         public async Task<GetInternalIssueForEditOutput> GetInternalIssueForEdit(EntityDto input)
         {
             var internalIssue = await _internalIssueRepository.FirstOrDefaultAsync(input.Id);
@@ -115,7 +113,6 @@ namespace GRC.OrganizationContext
             }
         }
 
-        [AbpAuthorize(AppPermissions.Pages_InternalIssues_Create)]
         protected virtual async Task Create(CreateOrEditInternalIssueDto input)
         {
             var internalIssue = ObjectMapper.Map<InternalIssue>(input);
@@ -130,14 +127,12 @@ namespace GRC.OrganizationContext
             await _internalIssueRepository.InsertAsync(internalIssue);
         }
 
-        [AbpAuthorize(AppPermissions.Pages_InternalIssues_Edit)]
         protected virtual async Task Update(CreateOrEditInternalIssueDto input)
         {
             var internalIssue = await _internalIssueRepository.FirstOrDefaultAsync((int)input.Id);
             ObjectMapper.Map(input, internalIssue);
         }
 
-        [AbpAuthorize(AppPermissions.Pages_InternalIssues_Delete)]
         public async Task Delete(EntityDto input)
         {
             await _internalIssueRepository.DeleteAsync(input.Id);
@@ -174,7 +169,6 @@ namespace GRC.OrganizationContext
         }
 
 
-        [AbpAuthorize(AppPermissions.Pages_InternalIssues)]
         public async Task<List<InternalIssueIssueCategoryLookupTableDto>> GetAllIssueCategoryForTableDropdown()
         {
             return await _lookup_issueCategoryRepository.GetAll()

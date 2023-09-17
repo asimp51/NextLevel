@@ -22,7 +22,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.MRM
 {
-	[AbpAuthorize(AppPermissions.Pages_TodoAssignees)]
     public class TodoAssigneesAppService : GRCAppServiceBase, ITodoAssigneesAppService
     {
 		 private readonly IRepository<TodoAssignee> _todoAssigneeRepository;
@@ -99,7 +98,6 @@ namespace GRC.MRM
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_TodoAssignees_Edit)]
 		 public async Task<GetTodoAssigneeForEditOutput> GetTodoAssigneeForEdit(EntityDto input)
          {
             var todoAssignee = await _todoAssigneeRepository.FirstOrDefaultAsync(input.Id);
@@ -131,7 +129,6 @@ namespace GRC.MRM
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_TodoAssignees_Create)]
 		 protected virtual async Task Create(CreateOrEditTodoAssigneeDto input)
          {
             var todoAssignee = ObjectMapper.Map<TodoAssignee>(input);
@@ -146,14 +143,12 @@ namespace GRC.MRM
             await _todoAssigneeRepository.InsertAsync(todoAssignee);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_TodoAssignees_Edit)]
 		 protected virtual async Task Update(CreateOrEditTodoAssigneeDto input)
          {
             var todoAssignee = await _todoAssigneeRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, todoAssignee);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_TodoAssignees_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _todoAssigneeRepository.DeleteAsync(input.Id);
@@ -192,7 +187,6 @@ namespace GRC.MRM
          }
 
 
-			[AbpAuthorize(AppPermissions.Pages_TodoAssignees)]
 			public async Task<List<TodoAssigneeTodolistLookupTableDto>> GetAllTodolistForTableDropdown()
 			{
 				return await _lookup_todolistRepository.GetAll()
@@ -203,7 +197,6 @@ namespace GRC.MRM
 					}).ToListAsync();
 			}
 							
-			[AbpAuthorize(AppPermissions.Pages_TodoAssignees)]
 			public async Task<List<TodoAssigneeUserLookupTableDto>> GetAllUserForTableDropdown()
 			{
 				return await _lookup_userRepository.GetAll()

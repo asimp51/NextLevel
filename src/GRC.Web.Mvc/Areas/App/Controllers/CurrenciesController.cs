@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_Currencies)]
     public class CurrenciesController : GRCControllerBase
     {
         private readonly ICurrenciesAppService _currenciesAppService;
@@ -34,7 +33,6 @@ namespace GRC.Web.Areas.App.Controllers
         } 
        
 
-			 [AbpMvcAuthorize(AppPermissions.Pages_Currencies_Create, AppPermissions.Pages_Currencies_Edit)]
 			public async Task<PartialViewResult> CreateOrEditModal(int? id)
 			{
 				GetCurrencyForEditOutput getCurrencyForEditOutput;

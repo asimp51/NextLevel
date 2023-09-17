@@ -18,7 +18,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.Inspection
 {
-	[AbpAuthorize(AppPermissions.Pages_IncidentCategories)]
     public class IncidentCategoriesAppService : GRCAppServiceBase, IIncidentCategoriesAppService
     {
 		 private readonly IRepository<IncidentCategory> _incidentCategoryRepository;
@@ -77,7 +76,6 @@ namespace GRC.Inspection
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentCategories_Edit)]
 		 public async Task<GetIncidentCategoryForEditOutput> GetIncidentCategoryForEdit(EntityDto input)
          {
             var incidentCategory = await _incidentCategoryRepository.FirstOrDefaultAsync(input.Id);
@@ -97,7 +95,6 @@ namespace GRC.Inspection
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentCategories_Create)]
 		 protected virtual async Task Create(CreateOrEditIncidentCategoryDto input)
          {
             var incidentCategory = ObjectMapper.Map<IncidentCategory>(input);
@@ -112,14 +109,12 @@ namespace GRC.Inspection
             await _incidentCategoryRepository.InsertAsync(incidentCategory);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentCategories_Edit)]
 		 protected virtual async Task Update(CreateOrEditIncidentCategoryDto input)
          {
             var incidentCategory = await _incidentCategoryRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, incidentCategory);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentCategories_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _incidentCategoryRepository.DeleteAsync(input.Id);

@@ -22,7 +22,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.MRM
 {
-    [AbpAuthorize(AppPermissions.Pages_TaskAssignees)]
     public class TaskAssigneesAppService : GRCAppServiceBase, ITaskAssigneesAppService
     {
         private readonly IRepository<TaskAssignee> _taskAssigneeRepository;
@@ -100,7 +99,6 @@ namespace GRC.MRM
             return output;
         }
 
-        [AbpAuthorize(AppPermissions.Pages_TaskAssignees_Edit)]
         public async Task<GetTaskAssigneeForEditOutput> GetTaskAssigneeForEdit(EntityDto input)
         {
             var taskAssignee = await _taskAssigneeRepository.FirstOrDefaultAsync(input.Id);
@@ -134,7 +132,6 @@ namespace GRC.MRM
             }
         }
 
-        [AbpAuthorize(AppPermissions.Pages_TaskAssignees_Create)]
         protected virtual async Task Create(CreateOrEditTaskAssigneeDto input)
         {
             var taskAssignee = ObjectMapper.Map<TaskAssignee>(input);
@@ -149,14 +146,11 @@ namespace GRC.MRM
             await _taskAssigneeRepository.InsertAsync(taskAssignee);
         }
 
-        [AbpAuthorize(AppPermissions.Pages_TaskAssignees_Edit)]
         protected virtual async Task Update(CreateOrEditTaskAssigneeDto input)
         {
             var taskAssignee = await _taskAssigneeRepository.FirstOrDefaultAsync((int)input.Id);
             ObjectMapper.Map(input, taskAssignee);
         }
-
-        [AbpAuthorize(AppPermissions.Pages_TaskAssignees_Delete)]
         public async Task Delete(EntityDto input)
         {
             await _taskAssigneeRepository.DeleteAsync(input.Id);
@@ -196,7 +190,6 @@ namespace GRC.MRM
         }
 
 
-        [AbpAuthorize(AppPermissions.Pages_TaskAssignees)]
         public async Task<List<TaskAssigneeUserLookupTableDto>> GetAllUserForTableDropdown()
         {
             return await _lookup_userRepository.GetAll()
@@ -207,7 +200,6 @@ namespace GRC.MRM
                 }).ToListAsync();
         }
 
-        [AbpAuthorize(AppPermissions.Pages_TaskAssignees)]
         public async Task<List<TaskAssigneeAgendaTaskLookupTableDto>> GetAllAgendaTaskForTableDropdown()
         {
             return await _lookup_agendaTaskRepository.GetAll()

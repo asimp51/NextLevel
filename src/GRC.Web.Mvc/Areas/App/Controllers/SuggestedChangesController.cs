@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_SuggestedChanges)]
     public class SuggestedChangesController : GRCControllerBase
     {
         private readonly ISuggestedChangesAppService _suggestedChangesAppService;
@@ -34,7 +33,6 @@ namespace GRC.Web.Areas.App.Controllers
         } 
        
 
-			 [AbpMvcAuthorize(AppPermissions.Pages_SuggestedChanges_Create, AppPermissions.Pages_SuggestedChanges_Edit)]
 			public async Task<PartialViewResult> CreateOrEditModal(int? id)
 			{
 				GetSuggestedChangeForEditOutput getSuggestedChangeForEditOutput;

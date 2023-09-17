@@ -20,7 +20,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.Inspection
 {
-	[AbpAuthorize(AppPermissions.Pages_IncidentOtherCosts)]
     public class IncidentOtherCostsAppService : GRCAppServiceBase, IIncidentOtherCostsAppService
     {
 		 private readonly IRepository<IncidentOtherCost> _incidentOtherCostRepository;
@@ -88,7 +87,6 @@ namespace GRC.Inspection
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentOtherCosts_Edit)]
 		 public async Task<GetIncidentOtherCostForEditOutput> GetIncidentOtherCostForEdit(EntityDto input)
          {
             var incidentOtherCost = await _incidentOtherCostRepository.FirstOrDefaultAsync(input.Id);
@@ -114,7 +112,6 @@ namespace GRC.Inspection
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentOtherCosts_Create)]
 		 protected virtual async Task Create(CreateOrEditIncidentOtherCostDto input)
          {
             var incidentOtherCost = ObjectMapper.Map<IncidentOtherCost>(input);
@@ -129,14 +126,12 @@ namespace GRC.Inspection
             await _incidentOtherCostRepository.InsertAsync(incidentOtherCost);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentOtherCosts_Edit)]
 		 protected virtual async Task Update(CreateOrEditIncidentOtherCostDto input)
          {
             var incidentOtherCost = await _incidentOtherCostRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, incidentOtherCost);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentOtherCosts_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _incidentOtherCostRepository.DeleteAsync(input.Id);
@@ -174,7 +169,6 @@ namespace GRC.Inspection
          }
 
 
-			[AbpAuthorize(AppPermissions.Pages_IncidentOtherCosts)]
 			public async Task<List<IncidentOtherCostIncidentCostHeadLookupTableDto>> GetAllIncidentCostHeadForTableDropdown()
 			{
 				return await _lookup_incidentCostHeadRepository.GetAll()

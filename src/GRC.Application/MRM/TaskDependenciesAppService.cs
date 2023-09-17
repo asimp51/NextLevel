@@ -20,7 +20,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.MRM
 {
-	[AbpAuthorize(AppPermissions.Pages_TaskDependencies)]
     public class TaskDependenciesAppService : GRCAppServiceBase, ITaskDependenciesAppService
     {
 		 private readonly IRepository<TaskDependency> _taskDependencyRepository;
@@ -89,7 +88,6 @@ namespace GRC.MRM
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_TaskDependencies_Edit)]
 		 public async Task<GetTaskDependencyForEditOutput> GetTaskDependencyForEdit(EntityDto input)
          {
             var taskDependency = await _taskDependencyRepository.FirstOrDefaultAsync(input.Id);
@@ -115,7 +113,6 @@ namespace GRC.MRM
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_TaskDependencies_Create)]
 		 protected virtual async Task Create(CreateOrEditTaskDependencyDto input)
          {
             var taskDependency = ObjectMapper.Map<TaskDependency>(input);
@@ -130,14 +127,12 @@ namespace GRC.MRM
             await _taskDependencyRepository.InsertAsync(taskDependency);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_TaskDependencies_Edit)]
 		 protected virtual async Task Update(CreateOrEditTaskDependencyDto input)
          {
             var taskDependency = await _taskDependencyRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, taskDependency);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_TaskDependencies_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _taskDependencyRepository.DeleteAsync(input.Id);
@@ -176,7 +171,6 @@ namespace GRC.MRM
          }
 
 
-			[AbpAuthorize(AppPermissions.Pages_TaskDependencies)]
 			public async Task<List<TaskDependencyTodolistLookupTableDto>> GetAllTodolistForTableDropdown()
 			{
 				return await _lookup_todolistRepository.GetAll()

@@ -22,7 +22,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.Analytics
 {
-	[AbpAuthorize(AppPermissions.Pages_AnalyticReports)]
     public class AnalyticReportsAppService : GRCAppServiceBase, IAnalyticReportsAppService
     {
 		 private readonly IRepository<AnalyticReport> _analyticReportRepository;
@@ -131,7 +130,6 @@ namespace GRC.Analytics
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_AnalyticReports_Edit)]
 		 public async Task<GetAnalyticReportForEditOutput> GetAnalyticReportForEdit(EntityDto input)
          {
             var analyticReport = await _analyticReportRepository.FirstOrDefaultAsync(input.Id);
@@ -198,7 +196,6 @@ namespace GRC.Analytics
 		}
 
 
-		[AbpAuthorize(AppPermissions.Pages_AnalyticReports_Create)]
 		 protected virtual async Task Create(CreateOrEditAnalyticReportDto input)
          {
             var analyticReport = ObjectMapper.Map<AnalyticReport>(input);
@@ -213,14 +210,12 @@ namespace GRC.Analytics
             await _analyticReportRepository.InsertAsync(analyticReport);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_AnalyticReports_Edit)]
 		 protected virtual async Task Update(CreateOrEditAnalyticReportDto input)
          {
             var analyticReport = await _analyticReportRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, analyticReport);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_AnalyticReports_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _analyticReportRepository.DeleteAsync(input.Id);
@@ -269,7 +264,6 @@ namespace GRC.Analytics
          }
 
 
-			[AbpAuthorize(AppPermissions.Pages_AnalyticReports)]
 			public async Task<List<AnalyticReportUserLookupTableDto>> GetAllUserForTableDropdown()
 			{
 				return await _lookup_userRepository.GetAll()
@@ -280,7 +274,6 @@ namespace GRC.Analytics
 					}).ToListAsync();
 			}
 							
-			[AbpAuthorize(AppPermissions.Pages_AnalyticReports)]
 			public async Task<List<AnalyticReportOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown()
 			{
 				return await _lookup_organizationUnitRepository.GetAll()

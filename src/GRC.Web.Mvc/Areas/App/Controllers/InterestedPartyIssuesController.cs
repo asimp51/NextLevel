@@ -15,7 +15,6 @@ using Abp.Domain.Repositories;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_InterestedPartyIssues)]
     public class InterestedPartyIssuesController : GRCControllerBase
     {
         private readonly IInterestedPartyIssuesAppService _interestedPartyIssuesAppService;
@@ -28,7 +27,6 @@ namespace GRC.Web.Areas.App.Controllers
             _interestedPartyIssueRepository = interestedPartyIssueRepository;
         }
 
-        [AbpMvcAuthorize(AppPermissions.Pages_InterestedPartyIssues_Create, AppPermissions.Pages_InterestedPartyIssues_Edit)]
         public async Task<ActionResult> Index()
         {
 
@@ -45,7 +43,6 @@ namespace GRC.Web.Areas.App.Controllers
             return View(viewModel);
         }
 
-        [AbpMvcAuthorize(AppPermissions.Pages_InterestedPartyIssues_Create, AppPermissions.Pages_InterestedPartyIssues_Edit)]
 			public async Task<ActionResult> CreateOrEdit()
 			{
 

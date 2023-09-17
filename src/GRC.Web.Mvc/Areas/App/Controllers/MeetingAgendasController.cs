@@ -16,7 +16,6 @@ using System.Linq.Dynamic.Core;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_MeetingAgendas)]
     public class MeetingAgendasController : GRCControllerBase
     {
         private readonly IMeetingAgendasAppService _meetingAgendasAppService;
@@ -38,7 +37,6 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         }
 
-        [AbpMvcAuthorize(AppPermissions.Pages_MeetingAgendas_Create, AppPermissions.Pages_MeetingAgendas_Edit)]
         public async Task<ActionResult> CreateOrEdit(int? id)
         {
             GetMeetingAgendaForEditOutput getMeetingAgendaForEditOutput;
@@ -70,7 +68,6 @@ namespace GRC.Web.Areas.App.Controllers
             return View(viewModel);
         }
 
-        [AbpMvcAuthorize(AppPermissions.Pages_Administration_LTMeetingTypes_Create, AppPermissions.Pages_Administration_LTMeetingTypes_Edit)]
         public async Task<PartialViewResult> CreateOrEditModal(int? id)
         {
             GetMeetingAgendaForEditOutput getMeetingAgendaForEditOutput;

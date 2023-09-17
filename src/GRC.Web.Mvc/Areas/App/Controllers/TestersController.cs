@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_Testers)]
     public class TestersController : GRCControllerBase
     {
         private readonly ITestersAppService _testersAppService;
@@ -33,7 +32,6 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         } 
        
-[AbpMvcAuthorize(AppPermissions.Pages_Testers_Create, AppPermissions.Pages_Testers_Edit)]
 			public async Task<ActionResult> CreateOrEdit(int? id)
 			{
 				GetTesterForEditOutput getTesterForEditOutput;

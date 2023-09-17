@@ -185,7 +185,7 @@ namespace GRC.MRM
 				if (input.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Risk)
 				{
 
-					var total = _riskMitigationRepository.GetAll().Where(c => c.RiskHazardId == input.MasterRecordId && c.Description.Equals(todolist.Title)).FirstOrDefault();
+					var total = await _riskMitigationRepository.FirstOrDefaultAsync(c => c.RiskHazardId == input.MasterRecordId && c.Description.Equals(todolist.Title));
 					if (total != null)
 					{
 						total.TaskAssigned = true;

@@ -21,7 +21,6 @@ using Abp.UI;
 
 namespace GRC.Inspection
 {
-	[AbpAuthorize(AppPermissions.Pages_IncidentCosts)]
     public class IncidentCostsAppService : GRCAppServiceBase, IIncidentCostsAppService
     {
 		 private readonly IRepository<IncidentCost> _incidentCostRepository;
@@ -98,7 +97,6 @@ namespace GRC.Inspection
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentCosts_Edit)]
 		 public async Task<GetIncidentCostForEditOutput> GetIncidentCostForEdit(EntityDto input)
          {
             var incidentCost = await _incidentCostRepository.FirstOrDefaultAsync(input.Id);
@@ -124,7 +122,6 @@ namespace GRC.Inspection
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentCosts_Create)]
 		 protected virtual async Task Create(CreateOrEditIncidentCostDto input)
          {
 			var IsAction=_incidentCostRepository.GetAll().Where(c=>c.IsActive==true);
@@ -148,14 +145,12 @@ namespace GRC.Inspection
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentCosts_Edit)]
 		 protected virtual async Task Update(CreateOrEditIncidentCostDto input)
          {
             var incidentCost = await _incidentCostRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, incidentCost);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentCosts_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _incidentCostRepository.DeleteAsync(input.Id);
@@ -202,7 +197,6 @@ namespace GRC.Inspection
          }
 
 
-			[AbpAuthorize(AppPermissions.Pages_IncidentCosts)]
 		public async Task<List<IncidentCostCountryLookupTableDto>> GetAllCountryForTableDropdown()
 		{
 			return await _lookup_countryRepository.GetAll()

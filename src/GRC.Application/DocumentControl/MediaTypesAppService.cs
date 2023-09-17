@@ -18,7 +18,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.DocumentControl
 {
-	[AbpAuthorize(AppPermissions.Pages_MediaTypes)]
     public class MediaTypesAppService : GRCAppServiceBase, IMediaTypesAppService
     {
 		 private readonly IRepository<MediaType> _mediaTypeRepository;
@@ -69,7 +68,6 @@ namespace GRC.DocumentControl
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_MediaTypes_Edit)]
 		 public async Task<GetMediaTypeForEditOutput> GetMediaTypeForEdit(EntityDto input)
          {
             var mediaType = await _mediaTypeRepository.FirstOrDefaultAsync(input.Id);
@@ -89,7 +87,6 @@ namespace GRC.DocumentControl
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_MediaTypes_Create)]
 		 protected virtual async Task Create(CreateOrEditMediaTypeDto input)
          {
             var mediaType = ObjectMapper.Map<MediaType>(input);
@@ -104,14 +101,12 @@ namespace GRC.DocumentControl
             await _mediaTypeRepository.InsertAsync(mediaType);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_MediaTypes_Edit)]
 		 protected virtual async Task Update(CreateOrEditMediaTypeDto input)
          {
             var mediaType = await _mediaTypeRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, mediaType);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_MediaTypes_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _mediaTypeRepository.DeleteAsync(input.Id);

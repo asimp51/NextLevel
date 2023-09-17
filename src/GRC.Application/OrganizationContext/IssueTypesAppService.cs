@@ -18,7 +18,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.OrganizationContext
 {
-    [AbpAuthorize(AppPermissions.Pages_IssueTypes)]
     public class IssueTypesAppService : GRCAppServiceBase, IIssueTypesAppService
     {
         private readonly IRepository<IssueType> _issueTypeRepository;
@@ -70,7 +69,6 @@ namespace GRC.OrganizationContext
             return output;
         }
 
-        [AbpAuthorize(AppPermissions.Pages_IssueTypes_Edit)]
         public async Task<GetIssueTypeForEditOutput> GetIssueTypeForEdit(EntityDto input)
         {
             var issueType = await _issueTypeRepository.FirstOrDefaultAsync(input.Id);
@@ -92,7 +90,6 @@ namespace GRC.OrganizationContext
             }
         }
 
-        [AbpAuthorize(AppPermissions.Pages_IssueTypes_Create)]
         protected virtual async Task Create(CreateOrEditIssueTypeDto input)
         {
             var issueType = ObjectMapper.Map<IssueType>(input);
@@ -107,14 +104,12 @@ namespace GRC.OrganizationContext
             await _issueTypeRepository.InsertAsync(issueType);
         }
 
-        [AbpAuthorize(AppPermissions.Pages_IssueTypes_Edit)]
         protected virtual async Task Update(CreateOrEditIssueTypeDto input)
         {
             var issueType = await _issueTypeRepository.FirstOrDefaultAsync((int)input.Id);
             ObjectMapper.Map(input, issueType);
         }
 
-        [AbpAuthorize(AppPermissions.Pages_IssueTypes_Delete)]
         public async Task Delete(EntityDto input)
         {
             await _issueTypeRepository.DeleteAsync(input.Id);

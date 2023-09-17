@@ -19,7 +19,6 @@ using Abp.UI;
 
 namespace GRC.RiskManagement
 {
-	[AbpAuthorize(AppPermissions.Pages_Consequences)]
     public class ConsequencesAppService : GRCAppServiceBase, IConsequencesAppService
     {
 		 private readonly IRepository<Consequence> _consequenceRepository;
@@ -72,7 +71,6 @@ namespace GRC.RiskManagement
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_Consequences_Edit)]
 		 public async Task<GetConsequenceForEditOutput> GetConsequenceForEdit(EntityDto input)
          {
             var consequence = await _consequenceRepository.FirstOrDefaultAsync(input.Id);
@@ -92,7 +90,6 @@ namespace GRC.RiskManagement
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_Consequences_Create)]
 		 protected virtual async Task Create(CreateOrEditConsequenceDto input)
          {
 			var consequenceCount =  _consequenceRepository.GetAll();
@@ -114,14 +111,12 @@ namespace GRC.RiskManagement
             await _consequenceRepository.InsertAsync(consequence);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_Consequences_Edit)]
 		 protected virtual async Task Update(CreateOrEditConsequenceDto input)
          {
             var consequence = await _consequenceRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, consequence);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_Consequences_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _consequenceRepository.DeleteAsync(input.Id);

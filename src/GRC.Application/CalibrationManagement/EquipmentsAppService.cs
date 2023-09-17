@@ -18,7 +18,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.CalibrationManagement
 {
-    [AbpAuthorize(AppPermissions.Pages_Equipments)]
     public class EquipmentsAppService : GRCAppServiceBase, IEquipmentsAppService
     {
         private readonly IRepository<Equipment> _equipmentRepository;
@@ -82,7 +81,6 @@ namespace GRC.CalibrationManagement
             return output;
         }
 
-        [AbpAuthorize(AppPermissions.Pages_Equipments_Edit)]
         public async Task<GetEquipmentForEditOutput> GetEquipmentForEdit(EntityDto input)
         {
             var equipment = await _equipmentRepository.FirstOrDefaultAsync(input.Id);
@@ -104,7 +102,6 @@ namespace GRC.CalibrationManagement
             }
         }
 
-        [AbpAuthorize(AppPermissions.Pages_Equipments_Create)]
         protected virtual async Task Create(CreateOrEditEquipmentDto input)
         {
             var equipment = ObjectMapper.Map<Equipment>(input);
@@ -119,14 +116,12 @@ namespace GRC.CalibrationManagement
             await _equipmentRepository.InsertAsync(equipment);
         }
 
-        [AbpAuthorize(AppPermissions.Pages_Equipments_Edit)]
         protected virtual async Task Update(CreateOrEditEquipmentDto input)
         {
             var equipment = await _equipmentRepository.FirstOrDefaultAsync((int)input.Id);
             ObjectMapper.Map(input, equipment);
         }
 
-        [AbpAuthorize(AppPermissions.Pages_Equipments_Delete)]
         public async Task Delete(EntityDto input)
         {
             await _equipmentRepository.DeleteAsync(input.Id);

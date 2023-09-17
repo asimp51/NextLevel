@@ -348,6 +348,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Remove="Areas\App\Controllers\DynamicParameterController.cs" />
+    <Compile Remove="Areas\App\Controllers\EntityDynamicParameterController.cs" />
+    <Compile Remove="Areas\App\Controllers\EntityDynamicParameterValueController.cs" />
     <Compile Remove="Areas\App\Controllers\TblAssetCategoriesController.cs" />
     <Compile Remove="Areas\App\Controllers\TblAssetSubCategoriesController.cs" />
     <Compile Remove="Areas\App\Controllers\TblFSCompositionUnitsController.cs" />
@@ -410,6 +413,8 @@
     <Compile Remove="Areas\App\Controllers\TblQMSIssueTypesController.cs" />
     <Compile Remove="Areas\App\Controllers\TblQMSMediaTypesController.cs" />
     <Compile Remove="Areas\App\Controllers\TblQMSProductCategoriesController.cs" />
+    <Compile Remove="Areas\App\Controllers\UiCustomizationController.cs" />
+    <Compile Remove="Areas\App\Controllers\WebhookSubscriptionController.cs" />
   </ItemGroup>
 
   <ItemGroup>

@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_LTProcesses)]
     public class LTProcessesController : GRCControllerBase
     {
         private readonly ILTProcessesAppService _ltProcessesAppService;
@@ -33,7 +32,6 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         } 
        
-[AbpMvcAuthorize(AppPermissions.Pages_LTProcesses_Create, AppPermissions.Pages_LTProcesses_Edit)]
 			public async Task<ActionResult> CreateOrEdit(int? id)
 			{
 				GetLTProcessForEditOutput getLTProcessForEditOutput;

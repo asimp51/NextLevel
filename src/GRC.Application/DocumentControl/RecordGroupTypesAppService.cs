@@ -18,7 +18,6 @@ using GRC.Storage;
 
 namespace GRC.DocumentControl
 {
-    [AbpAuthorize(AppPermissions.Pages_RecordGroupTypes)]
     public class RecordGroupTypesAppService : GRCAppServiceBase, IRecordGroupTypesAppService
     {
         private readonly IRepository<RecordGroupType> _recordGroupTypeRepository;
@@ -89,7 +88,6 @@ namespace GRC.DocumentControl
             return output;
         }
 
-        [AbpAuthorize(AppPermissions.Pages_RecordGroupTypes_Edit)]
         public async Task<GetRecordGroupTypeForEditOutput> GetRecordGroupTypeForEdit(EntityDto input)
         {
             var recordGroupType = await _recordGroupTypeRepository.FirstOrDefaultAsync(input.Id);
@@ -111,7 +109,6 @@ namespace GRC.DocumentControl
             }
         }
 
-        [AbpAuthorize(AppPermissions.Pages_RecordGroupTypes_Create)]
         protected virtual async Task Create(CreateOrEditRecordGroupTypeDto input)
         {
             var recordGroupType = ObjectMapper.Map<RecordGroupType>(input);
@@ -125,7 +122,6 @@ namespace GRC.DocumentControl
 
         }
 
-        [AbpAuthorize(AppPermissions.Pages_RecordGroupTypes_Edit)]
         protected virtual async Task Update(CreateOrEditRecordGroupTypeDto input)
         {
             var recordGroupType = await _recordGroupTypeRepository.FirstOrDefaultAsync((int)input.Id);
@@ -133,7 +129,6 @@ namespace GRC.DocumentControl
 
         }
 
-        [AbpAuthorize(AppPermissions.Pages_RecordGroupTypes_Delete)]
         public async Task Delete(EntityDto input)
         {
             await _recordGroupTypeRepository.DeleteAsync(input.Id);

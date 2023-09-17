@@ -18,7 +18,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.LookUps
 {
-	[AbpAuthorize(AppPermissions.Pages_RequiredResouses)]
     public class RequiredResousesAppService : GRCAppServiceBase, IRequiredResousesAppService
     {
 		 private readonly IRepository<RequiredResouse> _requiredResouseRepository;
@@ -71,7 +70,6 @@ namespace GRC.LookUps
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_RequiredResouses_Edit)]
 		 public async Task<GetRequiredResouseForEditOutput> GetRequiredResouseForEdit(EntityDto input)
          {
             var requiredResouse = await _requiredResouseRepository.FirstOrDefaultAsync(input.Id);
@@ -91,7 +89,6 @@ namespace GRC.LookUps
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_RequiredResouses_Create)]
 		 protected virtual async Task Create(CreateOrEditRequiredResouseDto input)
          {
             var requiredResouse = ObjectMapper.Map<RequiredResouse>(input);
@@ -106,14 +103,12 @@ namespace GRC.LookUps
             await _requiredResouseRepository.InsertAsync(requiredResouse);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_RequiredResouses_Edit)]
 		 protected virtual async Task Update(CreateOrEditRequiredResouseDto input)
          {
             var requiredResouse = await _requiredResouseRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, requiredResouse);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_RequiredResouses_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _requiredResouseRepository.DeleteAsync(input.Id);

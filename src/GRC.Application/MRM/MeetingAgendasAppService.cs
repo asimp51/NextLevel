@@ -20,7 +20,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.MRM
 {
-	[AbpAuthorize(AppPermissions.Pages_MeetingAgendas)]
     public class MeetingAgendasAppService : GRCAppServiceBase, IMeetingAgendasAppService
     {
 		 private readonly IRepository<MeetingAgendas> _meetingAgendaRepository;
@@ -86,7 +85,6 @@ namespace GRC.MRM
         //    return output;
         //}
 
-        //[AbpAuthorize(AppPermissions.Pages_MeetingAgendas_Edit)]
         public async Task<GetMeetingAgendaForEditOutput> GetMeetingAgendaForEdit(EntityDto input)
         {
             var meetingAgenda = await _meetingAgendaRepository.FirstOrDefaultAsync(input.Id);
@@ -125,7 +123,6 @@ namespace GRC.MRM
 			}
 		}
 
-		 [AbpAuthorize(AppPermissions.Pages_MeetingAgendas_Create)]
 		 protected virtual async Task Create(CreateOrEditMeetingAgendaDto input)
          {
             var meetingAgenda = ObjectMapper.Map<MeetingAgendas>(input);
@@ -140,14 +137,12 @@ namespace GRC.MRM
             await _meetingAgendaRepository.InsertAsync(meetingAgenda);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_MeetingAgendas_Edit)]
 		 protected virtual async Task Update(CreateOrEditMeetingAgendaDto input)
          {
             var meetingAgenda = await _meetingAgendaRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, meetingAgenda);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_MeetingAgendas_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _meetingAgendaRepository.DeleteAsync(input.Id);
@@ -182,7 +177,6 @@ namespace GRC.MRM
          }
 
 
-			[AbpAuthorize(AppPermissions.Pages_MeetingAgendas)]
 			public async Task<List<MeetingAgendaLTMeetingTypeLookupTableDto>> GetAllLTMeetingTypeForTableDropdown()
 			{
 				return await _lookup_ltMeetingTypeRepository.GetAll()

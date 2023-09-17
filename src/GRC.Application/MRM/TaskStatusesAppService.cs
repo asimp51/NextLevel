@@ -18,7 +18,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.MRM
 {
-	[AbpAuthorize(AppPermissions.Pages_TaskStatuses)]
     public class TaskStatusesAppService : GRCAppServiceBase, ITaskStatusesAppService
     {
 		 private readonly IRepository<TaskStatus> _taskStatusRepository;
@@ -71,7 +70,6 @@ namespace GRC.MRM
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_TaskStatuses_Edit)]
 		 public async Task<GetTaskStatusForEditOutput> GetTaskStatusForEdit(EntityDto input)
          {
             var taskStatus = await _taskStatusRepository.FirstOrDefaultAsync(input.Id);
@@ -91,7 +89,6 @@ namespace GRC.MRM
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_TaskStatuses_Create)]
 		 protected virtual async Task Create(CreateOrEditTaskStatusDto input)
          {
             var taskStatus = ObjectMapper.Map<TaskStatus>(input);
@@ -107,14 +104,12 @@ namespace GRC.MRM
             await _taskStatusRepository.InsertAsync(taskStatus);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_TaskStatuses_Edit)]
 		 protected virtual async Task Update(CreateOrEditTaskStatusDto input)
          {
             var taskStatus = await _taskStatusRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, taskStatus);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_TaskStatuses_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _taskStatusRepository.DeleteAsync(input.Id);

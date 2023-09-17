@@ -16,24 +16,33 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="DemoUiComponents\**" />
     <Compile Remove="DocumentManagement\**" />
+    <Compile Remove="DynamicEntityParameters\**" />
     <Compile Remove="FSMS\**" />
     <Compile Remove="HSE\Master\**" />
     <Compile Remove="HSE\Operations\**" />
     <Compile Remove="ISMS\**" />
     <Compile Remove="QMS\Master\**" />
+    <Compile Remove="WebHooks\**" />
+    <EmbeddedResource Remove="DemoUiComponents\**" />
     <EmbeddedResource Remove="DocumentManagement\**" />
+    <EmbeddedResource Remove="DynamicEntityParameters\**" />
     <EmbeddedResource Remove="FSMS\**" />
     <EmbeddedResource Remove="HSE\Master\**" />
     <EmbeddedResource Remove="HSE\Operations\**" />
     <EmbeddedResource Remove="ISMS\**" />
     <EmbeddedResource Remove="QMS\Master\**" />
+    <EmbeddedResource Remove="WebHooks\**" />
+    <None Remove="DemoUiComponents\**" />
     <None Remove="DocumentManagement\**" />
+    <None Remove="DynamicEntityParameters\**" />
     <None Remove="FSMS\**" />
     <None Remove="HSE\Master\**" />
     <None Remove="HSE\Operations\**" />
     <None Remove="ISMS\**" />
     <None Remove="QMS\Master\**" />
+    <None Remove="WebHooks\**" />
   </ItemGroup>
 
   <ItemGroup>

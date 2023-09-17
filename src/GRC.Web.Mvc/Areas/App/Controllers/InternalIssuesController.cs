@@ -17,7 +17,6 @@ using System.Linq.Dynamic.Core;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_InternalIssues)]
     public class InternalIssuesController : GRCControllerBase
     {
         private readonly IInternalIssuesAppService _internalIssuesAppService;
@@ -42,7 +41,6 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         }
 
-        [AbpMvcAuthorize(AppPermissions.Pages_InternalIssues_Create, AppPermissions.Pages_InternalIssues_Edit)]
         public async Task<ActionResult> CreateOrEdit(int? id)
         {
             GetInternalIssueForEditOutput getInternalIssueForEditOutput;

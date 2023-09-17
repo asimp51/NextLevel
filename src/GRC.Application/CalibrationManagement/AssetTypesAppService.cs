@@ -18,7 +18,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.CalibrationManagement
 {
-    [AbpAuthorize(AppPermissions.Pages_AssetTypes)]
     public class AssetTypesAppService : GRCAppServiceBase, IAssetTypesAppService
     {
         private readonly IRepository<AssetType> _assetTypeRepository;
@@ -70,7 +69,6 @@ namespace GRC.CalibrationManagement
             return output;
         }
 
-        [AbpAuthorize(AppPermissions.Pages_AssetTypes_Edit)]
         public async Task<GetAssetTypeForEditOutput> GetAssetTypeForEdit(EntityDto input)
         {
             var assetType = await _assetTypeRepository.FirstOrDefaultAsync(input.Id);
@@ -92,7 +90,6 @@ namespace GRC.CalibrationManagement
             }
         }
 
-        [AbpAuthorize(AppPermissions.Pages_AssetTypes_Create)]
         protected virtual async Task Create(CreateOrEditAssetTypeDto input)
         {
             var assetType = ObjectMapper.Map<AssetType>(input);
@@ -107,14 +104,12 @@ namespace GRC.CalibrationManagement
             await _assetTypeRepository.InsertAsync(assetType);
         }
 
-        [AbpAuthorize(AppPermissions.Pages_AssetTypes_Edit)]
         protected virtual async Task Update(CreateOrEditAssetTypeDto input)
         {
             var assetType = await _assetTypeRepository.FirstOrDefaultAsync((int)input.Id);
             ObjectMapper.Map(input, assetType);
         }
 
-        [AbpAuthorize(AppPermissions.Pages_AssetTypes_Delete)]
         public async Task Delete(EntityDto input)
         {
             await _assetTypeRepository.DeleteAsync(input.Id);

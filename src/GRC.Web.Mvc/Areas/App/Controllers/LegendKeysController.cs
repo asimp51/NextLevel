@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_LegendKeys)]
     public class LegendKeysController : GRCControllerBase
     {
         private readonly ILegendKeysAppService _legendKeysAppService;
@@ -33,7 +32,6 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         } 
        
-[AbpMvcAuthorize(AppPermissions.Pages_LegendKeys_Create, AppPermissions.Pages_LegendKeys_Edit)]
 			public async Task<ActionResult> CreateOrEdit(int? id)
 			{
 				GetLegendKeyForEditOutput getLegendKeyForEditOutput;

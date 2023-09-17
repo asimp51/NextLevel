@@ -17,7 +17,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.QMS.App.InternalAudit
 {
-    [AbpAuthorize(AppPermissions.Pages_InternalAuditPlanChecklists)]
     public class InternalAuditPlanChecklistsAppService : GRCAppServiceBase, IInternalAuditPlanChecklistsAppService
     {
         private readonly IRepository<InternalAuditPlanChecklist> _internalAuditPlanChecklistRepository;
@@ -71,7 +70,6 @@ namespace GRC.QMS.App.InternalAudit
             return output;
         }
 
-        [AbpAuthorize(AppPermissions.Pages_InternalAuditPlanChecklists_Edit)]
         public async Task<GetInternalAuditPlanChecklistForEditOutput> GetInternalAuditPlanChecklistForEdit(EntityDto input)
         {
             var internalAuditPlanChecklist = await _internalAuditPlanChecklistRepository.FirstOrDefaultAsync(input.Id);
@@ -94,7 +92,6 @@ namespace GRC.QMS.App.InternalAudit
             }
         }
 
-        [AbpAuthorize(AppPermissions.Pages_InternalAuditPlanChecklists_Create)]
         protected virtual async Task<int> Create(CreateOrEditInternalAuditPlanChecklistDto input)
         {
             var internalAuditPlanChecklist = ObjectMapper.Map<InternalAuditPlanChecklist>(input);
@@ -109,14 +106,12 @@ namespace GRC.QMS.App.InternalAudit
            return await _internalAuditPlanChecklistRepository.InsertAndGetIdAsync(internalAuditPlanChecklist);
         }
 
-        [AbpAuthorize(AppPermissions.Pages_InternalAuditPlanChecklists_Edit)]
         protected virtual async Task Update(CreateOrEditInternalAuditPlanChecklistDto input)
         {
             var internalAuditPlanChecklist = await _internalAuditPlanChecklistRepository.FirstOrDefaultAsync((int)input.Id);
             ObjectMapper.Map(input, internalAuditPlanChecklist);
         }
 
-        [AbpAuthorize(AppPermissions.Pages_InternalAuditPlanChecklists_Delete)]
         public async Task Delete(EntityDto input)
         {
             await _internalAuditPlanChecklistRepository.DeleteAsync(input.Id);

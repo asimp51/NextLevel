@@ -20,7 +20,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.Inspection
 {
-	[AbpAuthorize(AppPermissions.Pages_IncidentFiles)]
     public class IncidentFilesAppService : GRCAppServiceBase, IIncidentFilesAppService
     {
 		 private readonly IRepository<IncidentFile> _incidentFileRepository;
@@ -95,7 +94,6 @@ namespace GRC.Inspection
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentFiles_Edit)]
 		 public async Task<GetIncidentFileForEditOutput> GetIncidentFileForEdit(EntityDto input)
          {
             var incidentFile = await _incidentFileRepository.FirstOrDefaultAsync(input.Id);
@@ -121,7 +119,6 @@ namespace GRC.Inspection
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentFiles_Create)]
 		 protected virtual async Task Create(CreateOrEditIncidentFileDto input)
          {
             var incidentFile = ObjectMapper.Map<IncidentFile>(input);
@@ -136,14 +133,12 @@ namespace GRC.Inspection
             await _incidentFileRepository.InsertAsync(incidentFile);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentFiles_Edit)]
 		 protected virtual async Task Update(CreateOrEditIncidentFileDto input)
          {
             var incidentFile = await _incidentFileRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, incidentFile);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentFiles_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _incidentFileRepository.DeleteAsync(input.Id);
@@ -188,7 +183,6 @@ namespace GRC.Inspection
          }
 
 
-			[AbpAuthorize(AppPermissions.Pages_IncidentFiles)]
 			public async Task<List<IncidentFileIncidentLookupTableDto>> GetAllIncidentForTableDropdown()
 			{
 				return await _lookup_incidentRepository.GetAll()

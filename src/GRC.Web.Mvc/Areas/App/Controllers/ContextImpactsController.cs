@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_ContextImpacts)]
     public class ContextImpactsController : GRCControllerBase
     {
         private readonly IContextImpactsAppService _contextImpactsAppService;
@@ -34,7 +33,6 @@ namespace GRC.Web.Areas.App.Controllers
         } 
        
 
-			 [AbpMvcAuthorize(AppPermissions.Pages_ContextImpacts_Create, AppPermissions.Pages_ContextImpacts_Edit)]
 			public async Task<PartialViewResult> CreateOrEditModal(int? id)
 			{
 				GetContextImpactForEditOutput getContextImpactForEditOutput;
@@ -57,7 +55,6 @@ namespace GRC.Web.Areas.App.Controllers
 			}
 
 
-		[AbpMvcAuthorize(AppPermissions.Pages_ContextImpacts_Create, AppPermissions.Pages_ContextImpacts_Edit)]
 		public async Task<PartialViewResult> CreateOrEdit(int id)
 		{
 			GetContextImpactForEditOutput getContextImpactForEditOutput;

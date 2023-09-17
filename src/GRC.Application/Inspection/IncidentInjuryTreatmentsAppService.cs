@@ -20,7 +20,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.Inspection
 {
-	[AbpAuthorize(AppPermissions.Pages_IncidentInjuryTreatments)]
     public class IncidentInjuryTreatmentsAppService : GRCAppServiceBase, IIncidentInjuryTreatmentsAppService
     {
 		 private readonly IRepository<IncidentInjuryTreatment> _incidentInjuryTreatmentRepository;
@@ -97,7 +96,6 @@ namespace GRC.Inspection
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentInjuryTreatments_Edit)]
 		 public async Task<GetIncidentInjuryTreatmentForEditOutput> GetIncidentInjuryTreatmentForEdit(EntityDto input)
          {
             var incidentInjuryTreatment = await _incidentInjuryTreatmentRepository.FirstOrDefaultAsync(input.Id);
@@ -129,7 +127,6 @@ namespace GRC.Inspection
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentInjuryTreatments_Create)]
 		 protected virtual async Task Create(CreateOrEditIncidentInjuryTreatmentDto input)
          {
             var incidentInjuryTreatment = ObjectMapper.Map<IncidentInjuryTreatment>(input);
@@ -144,14 +141,12 @@ namespace GRC.Inspection
             await _incidentInjuryTreatmentRepository.InsertAsync(incidentInjuryTreatment);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentInjuryTreatments_Edit)]
 		 protected virtual async Task Update(CreateOrEditIncidentInjuryTreatmentDto input)
          {
             var incidentInjuryTreatment = await _incidentInjuryTreatmentRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, incidentInjuryTreatment);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentInjuryTreatments_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _incidentInjuryTreatmentRepository.DeleteAsync(input.Id);
@@ -190,7 +185,6 @@ namespace GRC.Inspection
          }
 
 
-			[AbpAuthorize(AppPermissions.Pages_IncidentInjuryTreatments)]
 			public async Task<List<IncidentInjuryTreatmentIncidentInjuryLookupTableDto>> GetAllIncidentInjuryForTableDropdown()
 			{
 				return await _lookup_incidentInjuryRepository.GetAll()
@@ -201,7 +195,6 @@ namespace GRC.Inspection
 					}).ToListAsync();
 			}
 							
-			[AbpAuthorize(AppPermissions.Pages_IncidentInjuryTreatments)]
 			public async Task<List<IncidentInjuryTreatmentIncidentTreatmentLookupTableDto>> GetAllIncidentTreatmentForTableDropdown()
 			{
 				return await _lookup_incidentTreatmentRepository.GetAll()

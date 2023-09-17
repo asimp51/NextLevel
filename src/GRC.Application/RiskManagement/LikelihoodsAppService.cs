@@ -19,7 +19,6 @@ using Abp.UI;
 
 namespace GRC.RiskManagement
 {
-	[AbpAuthorize(AppPermissions.Pages_Likelihoods)]
     public class LikelihoodsAppService : GRCAppServiceBase, ILikelihoodsAppService
     {
 		 private readonly IRepository<Likelihood> _likelihoodRepository;
@@ -72,7 +71,6 @@ namespace GRC.RiskManagement
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_Likelihoods_Edit)]
 		 public async Task<GetLikelihoodForEditOutput> GetLikelihoodForEdit(EntityDto input)
          {
             var likelihood = await _likelihoodRepository.FirstOrDefaultAsync(input.Id);
@@ -92,7 +90,6 @@ namespace GRC.RiskManagement
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_Likelihoods_Create)]
 		 protected virtual async Task Create(CreateOrEditLikelihoodDto input)
          {
 			var likelihoodCount = _likelihoodRepository.GetAll();
@@ -113,14 +110,12 @@ namespace GRC.RiskManagement
             await _likelihoodRepository.InsertAsync(likelihood);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_Likelihoods_Edit)]
 		 protected virtual async Task Update(CreateOrEditLikelihoodDto input)
          {
             var likelihood = await _likelihoodRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, likelihood);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_Likelihoods_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _likelihoodRepository.DeleteAsync(input.Id);

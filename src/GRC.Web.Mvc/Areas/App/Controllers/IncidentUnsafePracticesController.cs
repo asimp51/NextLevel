@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_IncidentUnsafePractices)]
     public class IncidentUnsafePracticesController : GRCControllerBase
     {
         private readonly IIncidentUnsafePracticesAppService _incidentUnsafePracticesAppService;
@@ -33,7 +32,6 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         } 
        
-[AbpMvcAuthorize(AppPermissions.Pages_IncidentUnsafePractices_Create, AppPermissions.Pages_IncidentUnsafePractices_Edit)]
 			public async Task<ActionResult> CreateOrEdit(int? id)
 			{
 				GetIncidentUnsafePracticeForEditOutput getIncidentUnsafePracticeForEditOutput;

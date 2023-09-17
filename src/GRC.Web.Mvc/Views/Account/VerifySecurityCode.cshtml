@@ -7,7 +7,7 @@
 @section Styles{
     <link href="/metronic/common/css/login-1@(CultureHelper.IsRtl ? ".rtl":"").css" rel="stylesheet" />
 }
-<div class="kt-login__form">
+<div class="kt-login__form mt-2">
     <div class="kt-login__title">
         <h3 class="m-0">@L("VerifySecurityCode")</h3>
     </div>
@@ -24,17 +24,19 @@
 
         @if (Model.IsRememberBrowserEnabled)
         {
-            <div class="form-group mt-4">
-                <label class="kt-checkbox">
-                    @Html.CheckBoxFor(m => m.RememberBrowser, new { @class = "form-control" }) @L("RememberThisBrowser")
-                    <span></span>
-                </label>
+             <div class="form-group text-left">
+            <div class="custom-control custom-checkbox">
+                <input type="checkbox" class="custom-control-input" id="rememberBrowser"  name="rememberBrowser" value="true">
+
+                <label class="custom-control-label" for="rememberBrowser"> @L("RememberMe")</label>
             </div>
+        </div>
+            
         }
 
         <div class="kt-login__actions">
             <span>&nbsp;</span>
-            <input type="submit" class="btn btn-primary btn-elevate kt-login__btn-primary" value="@L("Submit")" />
+            <button type="submit" class="btn btn-primary btn-elevate kt-login__btn-primary waves-input-wrapper waves-effect waves-themed">@L("Submit")</button>
         </div>
 
     </form>

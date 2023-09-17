@@ -18,7 +18,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.Improvement
 {
-	[AbpAuthorize(AppPermissions.Pages_ProjectTypes)]
     public class ProjectTypesAppService : GRCAppServiceBase, IProjectTypesAppService
     {
 		 private readonly IRepository<ProjectType> _projectTypeRepository;
@@ -71,7 +70,6 @@ namespace GRC.Improvement
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_ProjectTypes_Edit)]
 		 public async Task<GetProjectTypeForEditOutput> GetProjectTypeForEdit(EntityDto input)
          {
             var projectType = await _projectTypeRepository.FirstOrDefaultAsync(input.Id);
@@ -91,7 +89,6 @@ namespace GRC.Improvement
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_ProjectTypes_Create)]
 		 protected virtual async Task Create(CreateOrEditProjectTypeDto input)
          {
             var projectType = ObjectMapper.Map<ProjectType>(input);
@@ -106,14 +103,12 @@ namespace GRC.Improvement
             await _projectTypeRepository.InsertAsync(projectType);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_ProjectTypes_Edit)]
 		 protected virtual async Task Update(CreateOrEditProjectTypeDto input)
          {
             var projectType = await _projectTypeRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, projectType);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_ProjectTypes_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _projectTypeRepository.DeleteAsync(input.Id);

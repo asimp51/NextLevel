@@ -22,7 +22,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.Inspection
 {
-	[AbpAuthorize(AppPermissions.Pages_IncidentResponces)]
     public class IncidentResponcesAppService : GRCAppServiceBase, IIncidentResponcesAppService
     {
 		 private readonly IRepository<IncidentResponce> _incidentResponceRepository;
@@ -142,7 +141,6 @@ namespace GRC.Inspection
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentResponces_Edit)]
 		 public async Task<GetIncidentResponceForEditOutput> GetIncidentResponceForEdit(EntityDto input)
          {
 			var incidentResponce = (from i in await _incidentResponceRepository.GetAllListAsync()
@@ -177,7 +175,6 @@ namespace GRC.Inspection
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentResponces_Create)]
 		 protected virtual async Task Create(CreateOrEditIncidentResponceDto input)
          {
             var incidentResponce = ObjectMapper.Map<IncidentResponce>(input);
@@ -192,14 +189,12 @@ namespace GRC.Inspection
             await _incidentResponceRepository.InsertAsync(incidentResponce);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentResponces_Edit)]
 		 protected virtual async Task Update(CreateOrEditIncidentResponceDto input)
          {
             var incidentResponce = await _incidentResponceRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, incidentResponce);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentResponces_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _incidentResponceRepository.DeleteAsync(input.Id);
@@ -281,7 +276,6 @@ namespace GRC.Inspection
          }
 
 
-			[AbpAuthorize(AppPermissions.Pages_IncidentResponces)]
 			public async Task<List<IncidentResponceUserLookupTableDto>> GetAllUserForTableDropdown()
 			{
 				return await _lookup_userRepository.GetAll()
@@ -292,7 +286,6 @@ namespace GRC.Inspection
 					}).ToListAsync();
 			}
 							
-			[AbpAuthorize(AppPermissions.Pages_IncidentResponces)]
 			public async Task<List<IncidentResponceIncidentLookupTableDto>> GetAllIncidentForTableDropdown()
 			{
 				return await _lookup_incidentRepository.GetAll()

@@ -339,11 +339,9 @@ namespace GRC.RiskManagement
 									 select mp).ToList();
 			if (memberparticipent != null)
 			{
-				foreach (var itm in memberparticipent)
-				{
-
-					await _riskHazardResponsibiltyRepository.HardDeleteAsync(itm);
-				}
+				
+			await _riskHazardResponsibiltyRepository.HardDeleteAsync(c=>c.RiskHazardId== input.Id);
+		
 			}
 			if (input.MemberedParticipant != null)
 			{

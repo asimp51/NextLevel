@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_TaskDependencies)]
     public class TaskDependenciesController : GRCControllerBase
     {
         private readonly ITaskDependenciesAppService _taskDependenciesAppService;
@@ -34,7 +33,6 @@ namespace GRC.Web.Areas.App.Controllers
         } 
        
 
-			 [AbpMvcAuthorize(AppPermissions.Pages_TaskDependencies_Create, AppPermissions.Pages_TaskDependencies_Edit)]
 			public async Task<PartialViewResult> CreateOrEditModal(int? id)
 			{
 				GetTaskDependencyForEditOutput getTaskDependencyForEditOutput;

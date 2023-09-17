@@ -37,7 +37,6 @@ using Abp.UI;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_InternalAuditPlans)]
     public class InternalAuditPlansController : GRCControllerBase
     {
         private readonly IInternalAuditPlansAppService _internalAuditPlansAppService;
@@ -160,7 +159,6 @@ namespace GRC.Web.Areas.App.Controllers
             return View(internalAuditSchedules.ToList());
         }
 
-        [AbpMvcAuthorize(AppPermissions.Pages_InternalAuditPlans_Create, AppPermissions.Pages_InternalAuditPlans_Edit)]
         public async Task<ActionResult> CreateOrEdit(int? id, int? InternalAuditScheduleId)
         {
 
@@ -858,10 +856,10 @@ namespace GRC.Web.Areas.App.Controllers
 
         }
         [HttpPost]
-        public async Task<ViewComponentResult> ChecklistProgress(int? ChecklistSubClauseId, int? InternalAuditPlanChecklistId, bool isProcess, bool isOverall, int? OrganizationProcessId)
+        public async Task<ViewComponentResult> ChecklistProgress(int? ChecklistSubClauseId, int? InternalAuditPlanChecklistId, bool isProcess, bool isOverall, int? OrganizationProessId)
         {
 
-            return ViewComponent("ChecklistProgress", new { ChecklistSubClauseId=ChecklistSubClauseId, InternalAuditPlanChecklistId=InternalAuditPlanChecklistId,isProcess= isProcess, isOverall= isOverall, OrganizationProcessId= OrganizationProcessId });
+            return ViewComponent("ChecklistProgress", new { ChecklistSubClauseId=ChecklistSubClauseId, InternalAuditPlanChecklistId=InternalAuditPlanChecklistId,isProcess= isProcess, isOverall= isOverall, OrganizationProcessId= OrganizationProessId });
 
 
         }

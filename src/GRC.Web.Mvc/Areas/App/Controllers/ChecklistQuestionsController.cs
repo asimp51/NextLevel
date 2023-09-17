@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_ChecklistQuestions)]
     public class ChecklistQuestionsController : GRCControllerBase
     {
         private readonly IChecklistQuestionsAppService _checklistQuestionsAppService;
@@ -33,7 +32,6 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         } 
        
-[AbpMvcAuthorize(AppPermissions.Pages_ChecklistQuestions_Create, AppPermissions.Pages_ChecklistQuestions_Edit)]
 			public async Task<ActionResult> CreateOrEdit(int? id)
 			{
 				GetChecklistQuestionForEditOutput getChecklistQuestionForEditOutput;

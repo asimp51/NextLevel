@@ -20,7 +20,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.DocumentControl
 {
-	[AbpAuthorize(AppPermissions.Pages_DocumentProcesses)]
     public class DocumentProcessesAppService : GRCAppServiceBase, IDocumentProcessesAppService
     {
 		 private readonly IRepository<DocumentProcess> _documentProcessRepository;
@@ -87,7 +86,6 @@ namespace GRC.DocumentControl
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_DocumentProcesses_Edit)]
 		 public async Task<GetDocumentProcessForEditOutput> GetDocumentProcessForEdit(EntityDto input)
          {
             var documentProcess = await _documentProcessRepository.FirstOrDefaultAsync(input.Id);
@@ -113,7 +111,6 @@ namespace GRC.DocumentControl
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_DocumentProcesses_Create)]
 		 protected virtual async Task Create(CreateOrEditDocumentProcessDto input)
          {
             var documentProcess = ObjectMapper.Map<DocumentProcess>(input);
@@ -128,14 +125,12 @@ namespace GRC.DocumentControl
             await _documentProcessRepository.InsertAsync(documentProcess);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_DocumentProcesses_Edit)]
 		 protected virtual async Task Update(CreateOrEditDocumentProcessDto input)
          {
             var documentProcess = await _documentProcessRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, documentProcess);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_DocumentProcesses_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _documentProcessRepository.DeleteAsync(input.Id);
@@ -172,7 +167,6 @@ namespace GRC.DocumentControl
          }
 
 
-			[AbpAuthorize(AppPermissions.Pages_DocumentProcesses)]
 			public async Task<List<DocumentProcessDocumentManagementLookupTableDto>> GetAllDocumentManagementForTableDropdown()
 			{
 				return await _lookup_documentManagementRepository.GetAll()

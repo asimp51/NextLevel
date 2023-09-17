@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_ChecklistQuestionOrganizationProcesses)]
     public class ChecklistQuestionOrganizationProcessesController : GRCControllerBase
     {
         private readonly IChecklistQuestionOrganizationProcessesAppService _checklistQuestionOrganizationProcessesAppService;
@@ -34,7 +33,6 @@ namespace GRC.Web.Areas.App.Controllers
         } 
        
 
-			 [AbpMvcAuthorize(AppPermissions.Pages_ChecklistQuestionOrganizationProcesses_Create, AppPermissions.Pages_ChecklistQuestionOrganizationProcesses_Edit)]
 			public async Task<PartialViewResult> CreateOrEditModal(int? id)
 			{
 				GetChecklistQuestionOrganizationProcessForEditOutput getChecklistQuestionOrganizationProcessForEditOutput;

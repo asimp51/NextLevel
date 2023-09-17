@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_AnalyticReports)]
     public class AnalyticReportsController : GRCControllerBase
     {
 		private readonly IAnalyticReportsAppService _analyticReportsAppService;
@@ -37,7 +36,6 @@ namespace GRC.Web.Areas.App.Controllers
         } 
        
 
-			 [AbpMvcAuthorize(AppPermissions.Pages_AnalyticReports_Create, AppPermissions.Pages_AnalyticReports_Edit)]
 			public async Task<PartialViewResult> CreateOrEditModal(int? id)
 			{
 				GetAnalyticReportForEditOutput getAnalyticReportForEditOutput;

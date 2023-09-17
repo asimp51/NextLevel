@@ -18,7 +18,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.InternalAudit
 {
-	[AbpAuthorize(AppPermissions.Pages_ChecklistQuestions)]
     public class ChecklistQuestionsAppService : GRCAppServiceBase, IChecklistQuestionsAppService
     {
 		 private readonly IRepository<ChecklistQuestion> _checklistQuestionRepository;
@@ -72,7 +71,6 @@ namespace GRC.InternalAudit
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_ChecklistQuestions_Edit)]
 		 public async Task<GetChecklistQuestionForEditOutput> GetChecklistQuestionForEdit(EntityDto input)
          {
             var checklistQuestion = await _checklistQuestionRepository.FirstOrDefaultAsync(input.Id);
@@ -92,7 +90,6 @@ namespace GRC.InternalAudit
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_ChecklistQuestions_Create)]
 		 protected virtual async Task Create(CreateOrEditChecklistQuestionDto input)
          {
             var checklistQuestion = ObjectMapper.Map<ChecklistQuestion>(input);
@@ -107,14 +104,12 @@ namespace GRC.InternalAudit
             await _checklistQuestionRepository.InsertAsync(checklistQuestion);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_ChecklistQuestions_Edit)]
 		 protected virtual async Task Update(CreateOrEditChecklistQuestionDto input)
          {
             var checklistQuestion = await _checklistQuestionRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, checklistQuestion);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_ChecklistQuestions_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _checklistQuestionRepository.DeleteAsync(input.Id);

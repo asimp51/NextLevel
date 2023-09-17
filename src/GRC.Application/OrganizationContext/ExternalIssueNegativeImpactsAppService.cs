@@ -18,7 +18,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.OrganizationContext
 {
-	[AbpAuthorize(AppPermissions.Pages_ExternalIssueNegativeImpacts)]
     public class ExternalIssueNegativeImpactsAppService : GRCAppServiceBase, IExternalIssueNegativeImpactsAppService
     {
 		 private readonly IRepository<ExternalIssueNegativeImpact> _externalIssueNegativeImpactRepository;
@@ -72,7 +71,6 @@ namespace GRC.OrganizationContext
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_ExternalIssueNegativeImpacts_Edit)]
 		 public async Task<GetExternalIssueNegativeImpactForEditOutput> GetExternalIssueNegativeImpactForEdit(EntityDto input)
          {
             var externalIssueNegativeImpact = await _externalIssueNegativeImpactRepository.FirstOrDefaultAsync(input.Id);
@@ -92,7 +90,6 @@ namespace GRC.OrganizationContext
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_ExternalIssueNegativeImpacts_Create)]
 		 protected virtual async Task Create(CreateOrEditExternalIssueNegativeImpactDto input)
          {
             var externalIssueNegativeImpact = ObjectMapper.Map<ExternalIssueNegativeImpact>(input);
@@ -107,14 +104,12 @@ namespace GRC.OrganizationContext
             await _externalIssueNegativeImpactRepository.InsertAsync(externalIssueNegativeImpact);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_ExternalIssueNegativeImpacts_Edit)]
 		 protected virtual async Task Update(CreateOrEditExternalIssueNegativeImpactDto input)
          {
             var externalIssueNegativeImpact = await _externalIssueNegativeImpactRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, externalIssueNegativeImpact);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_ExternalIssueNegativeImpacts_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _externalIssueNegativeImpactRepository.DeleteAsync(input.Id);

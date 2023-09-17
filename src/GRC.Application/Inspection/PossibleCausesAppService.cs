@@ -18,7 +18,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.Inspection
 {
-	[AbpAuthorize(AppPermissions.Pages_PossibleCauses)]
     public class PossibleCausesAppService : GRCAppServiceBase, IPossibleCausesAppService
     {
 		 private readonly IRepository<PossibleCause> _possibleCauseRepository;
@@ -71,7 +70,6 @@ namespace GRC.Inspection
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_PossibleCauses_Edit)]
 		 public async Task<GetPossibleCauseForEditOutput> GetPossibleCauseForEdit(EntityDto input)
          {
             var possibleCause = await _possibleCauseRepository.FirstOrDefaultAsync(input.Id);
@@ -91,7 +89,6 @@ namespace GRC.Inspection
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_PossibleCauses_Create)]
 		 protected virtual async Task Create(CreateOrEditPossibleCauseDto input)
          {
             var possibleCause = ObjectMapper.Map<PossibleCause>(input);
@@ -106,14 +103,12 @@ namespace GRC.Inspection
             await _possibleCauseRepository.InsertAsync(possibleCause);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_PossibleCauses_Edit)]
 		 protected virtual async Task Update(CreateOrEditPossibleCauseDto input)
          {
             var possibleCause = await _possibleCauseRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, possibleCause);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_PossibleCauses_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _possibleCauseRepository.DeleteAsync(input.Id);

@@ -91,7 +91,11 @@
             });
 
             var $editionCombobox = modal.find('#EditionId');
+                            debugger
+
             $editionCombobox.change(function () {
+                                debugger
+
                 var isFree = $('option:selected', this).attr('data-isfree') === "True";
                 var selectedValue = $('option:selected', this).val();
 

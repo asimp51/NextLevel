@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_Likelihoods)]
     public class LikelihoodsController : GRCControllerBase
     {
         private readonly ILikelihoodsAppService _likelihoodsAppService;
@@ -33,7 +32,6 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         } 
        
-[AbpMvcAuthorize(AppPermissions.Pages_Likelihoods_Create, AppPermissions.Pages_Likelihoods_Edit)]
 			public async Task<ActionResult> CreateOrEdit(int? id)
 			{
 				GetLikelihoodForEditOutput getLikelihoodForEditOutput;

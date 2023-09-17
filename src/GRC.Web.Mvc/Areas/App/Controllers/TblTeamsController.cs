@@ -20,7 +20,6 @@ using System.Threading.Tasks;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_TblTeams)]
     public class TblTeamsController : GRCControllerBase
     {
         private readonly ITblTeamsAppService _tblTeamsAppService;

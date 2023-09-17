@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_ProposedActionCommunicates)]
     public class ProposedActionCommunicatesController : GRCControllerBase
     {
         private readonly IProposedActionCommunicatesAppService _proposedActionCommunicatesAppService;
@@ -33,7 +32,6 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         } 
        
-[AbpMvcAuthorize(AppPermissions.Pages_ProposedActionCommunicates_Create, AppPermissions.Pages_ProposedActionCommunicates_Edit)]
 			public async Task<ActionResult> CreateOrEdit(int? id)
 			{
 				GetProposedActionCommunicateForEditOutput getProposedActionCommunicateForEditOutput;

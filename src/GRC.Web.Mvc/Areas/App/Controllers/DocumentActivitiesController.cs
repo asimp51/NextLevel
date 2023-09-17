@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_DocumentActivities)]
     public class DocumentActivitiesController : GRCControllerBase
     {
         private readonly IDocumentActivitiesAppService _documentActivitiesAppService;
@@ -33,7 +32,6 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         } 
        
-[AbpMvcAuthorize(AppPermissions.Pages_DocumentActivities_Create, AppPermissions.Pages_DocumentActivities_Edit)]
 			public async Task<ActionResult> CreateOrEdit(int? id)
 			{
 				GetDocumentActivityForEditOutput getDocumentActivityForEditOutput;

@@ -176,7 +176,6 @@ namespace GRC.Inspection
              ObjectMapper.Map(input, incidentAssault);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentAssaults_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _incidentAssaultRepository.DeleteAsync(input.Id);

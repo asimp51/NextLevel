@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_IncidentUnsafeConditions)]
     public class IncidentUnsafeConditionsController : GRCControllerBase
     {
         private readonly IIncidentUnsafeConditionsAppService _incidentUnsafeConditionsAppService;
@@ -34,7 +33,6 @@ namespace GRC.Web.Areas.App.Controllers
         } 
        
 
-			 [AbpMvcAuthorize(AppPermissions.Pages_IncidentUnsafeConditions_Create, AppPermissions.Pages_IncidentUnsafeConditions_Edit)]
 			public async Task<PartialViewResult> CreateOrEditModal(int? id)
 			{
 				GetIncidentUnsafeConditionForEditOutput getIncidentUnsafeConditionForEditOutput;

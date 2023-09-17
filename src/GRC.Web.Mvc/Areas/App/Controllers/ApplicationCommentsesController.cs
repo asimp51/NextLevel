@@ -112,7 +112,6 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         }
 
-        [AbpMvcAuthorize(AppPermissions.Pages_ApplicationCommentses_Create, AppPermissions.Pages_ApplicationCommentses_Edit)]
         public async Task<ActionResult> CreateOrEdit(int? id)
         {
             GetApplicationCommentsForEditOutput getApplicationCommentsForEditOutput;

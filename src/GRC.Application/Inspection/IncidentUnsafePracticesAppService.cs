@@ -19,7 +19,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.Inspection
 {
-	[AbpAuthorize(AppPermissions.Pages_IncidentUnsafePractices)]
     public class IncidentUnsafePracticesAppService : GRCAppServiceBase, IIncidentUnsafePracticesAppService
     {
 		 private readonly IRepository<IncidentUnsafePractice> _incidentUnsafePracticeRepository;
@@ -96,7 +95,6 @@ namespace GRC.Inspection
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentUnsafePractices_Edit)]
 		 public async Task<GetIncidentUnsafePracticeForEditOutput> GetIncidentUnsafePracticeForEdit(EntityDto input)
          {
             var incidentUnsafePractice = await _incidentUnsafePracticeRepository.FirstOrDefaultAsync(input.Id);
@@ -128,7 +126,6 @@ namespace GRC.Inspection
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentUnsafePractices_Create)]
 		 protected virtual async Task Create(CreateOrEditIncidentUnsafePracticeDto input)
          {
             var incidentUnsafePractice = ObjectMapper.Map<IncidentUnsafePractice>(input);
@@ -143,14 +140,12 @@ namespace GRC.Inspection
             await _incidentUnsafePracticeRepository.InsertAsync(incidentUnsafePractice);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentUnsafePractices_Edit)]
 		 protected virtual async Task Update(CreateOrEditIncidentUnsafePracticeDto input)
          {
             var incidentUnsafePractice = await _incidentUnsafePracticeRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, incidentUnsafePractice);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentUnsafePractices_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _incidentUnsafePracticeRepository.DeleteAsync(input.Id);
@@ -189,7 +184,6 @@ namespace GRC.Inspection
          }
 
 
-			[AbpAuthorize(AppPermissions.Pages_IncidentUnsafePractices)]
 			public async Task<List<IncidentUnsafePracticeIncidentLookupTableDto>> GetAllIncidentForTableDropdown()
 			{
 				return await _lookup_incidentRepository.GetAll()
@@ -200,7 +194,6 @@ namespace GRC.Inspection
 					}).ToListAsync();
 			}
 							
-			[AbpAuthorize(AppPermissions.Pages_IncidentUnsafePractices)]
 			public async Task<List<IncidentUnsafePracticeIncidentUnsafePeopleLookupTableDto>> GetAllIncidentUnsafePeopleForTableDropdown()
 			{
 				return await _lookup_incidentUnsafePeopleRepository.GetAll()

@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_InternalAuditActivityAuditTeams)]
     public class InternalAuditActivityAuditTeamsController : GRCControllerBase
     {
         private readonly IInternalAuditActivityAuditTeamsAppService _internalAuditActivityAuditTeamsAppService;
@@ -33,7 +32,6 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         } 
        
-[AbpMvcAuthorize(AppPermissions.Pages_InternalAuditActivityAuditTeams_Create, AppPermissions.Pages_InternalAuditActivityAuditTeams_Edit)]
 			public async Task<ActionResult> CreateOrEdit(int? id)
 			{
 				GetInternalAuditActivityAuditTeamForEditOutput getInternalAuditActivityAuditTeamForEditOutput;

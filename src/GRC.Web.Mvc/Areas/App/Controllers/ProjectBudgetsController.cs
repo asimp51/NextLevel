@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_ProjectBudgets)]
     public class ProjectBudgetsController : GRCControllerBase
     {
         private readonly IProjectBudgetsAppService _projectBudgetsAppService;
@@ -34,7 +33,6 @@ namespace GRC.Web.Areas.App.Controllers
         } 
        
 
-			 [AbpMvcAuthorize(AppPermissions.Pages_ProjectBudgets_Create, AppPermissions.Pages_ProjectBudgets_Edit)]
 			public async Task<PartialViewResult> CreateOrEditModal(int? id)
 			{
 				GetProjectBudgetForEditOutput getProjectBudgetForEditOutput;

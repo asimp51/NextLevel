@@ -26,7 +26,6 @@ using Microsoft.Data.SqlClient;
 
 namespace GRC.MRM
 {
-	[AbpAuthorize(AppPermissions.Pages_AgendaTasks)]
     public class AgendaTasksAppService : GRCAppServiceBase, IAgendaTasksAppService
     {
 		 private readonly IRepository<AgendaTask> _agendaTaskRepository;
@@ -136,7 +135,6 @@ namespace GRC.MRM
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_AgendaTasks_Edit)]
 		 public async Task<GetAgendaTaskForEditOutput> GetAgendaTaskForEdit(EntityDto input)
          {
             var agendaTask = await _agendaTaskRepository.FirstOrDefaultAsync(input.Id);
@@ -170,7 +168,6 @@ namespace GRC.MRM
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_AgendaTasks_Create)]
 		 protected virtual async Task Create(CreateOrEditAgendaTaskDto input)
          {
             var agendaTask = ObjectMapper.Map<AgendaTask>(input);
@@ -232,7 +229,6 @@ namespace GRC.MRM
 		}
 
 
-		[AbpAuthorize(AppPermissions.Pages_AgendaTasks_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _agendaTaskRepository.DeleteAsync(input.Id);

@@ -20,7 +20,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.Lookups
 {
-	[AbpAuthorize(AppPermissions.Pages_TblTeamMembers)]
     public class TblTeamMembersAppService : GRCAppServiceBase, ITblTeamMembersAppService
     {
 		 private readonly IRepository<TblTeamMember> _tblTeamMemberRepository;
@@ -86,7 +85,6 @@ namespace GRC.Lookups
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_TblTeamMembers_Edit)]
 		 public async Task<GetTblTeamMemberForEditOutput> GetTblTeamMemberForEdit(EntityDto input)
          {
             var tblTeamMember = await _tblTeamMemberRepository.FirstOrDefaultAsync(input.Id);
@@ -112,7 +110,6 @@ namespace GRC.Lookups
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_TblTeamMembers_Create)]
 		 protected virtual async Task Create(CreateOrEditTblTeamMemberDto input)
          {
             var tblTeamMember = ObjectMapper.Map<TblTeamMember>(input);
@@ -127,14 +124,12 @@ namespace GRC.Lookups
             await _tblTeamMemberRepository.InsertAsync(tblTeamMember);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_TblTeamMembers_Edit)]
 		 protected virtual async Task Update(CreateOrEditTblTeamMemberDto input)
          {
             var tblTeamMember = await _tblTeamMemberRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, tblTeamMember);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_TblTeamMembers_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _tblTeamMemberRepository.DeleteAsync(input.Id);
@@ -170,7 +165,6 @@ namespace GRC.Lookups
          }
 
 
-			[AbpAuthorize(AppPermissions.Pages_TblTeamMembers)]
 			public async Task<List<TblTeamMemberTblTeamLookupTableDto>> GetAllTblTeamForTableDropdown()
 			{
 				return await _lookup_tblTeamRepository.GetAll()

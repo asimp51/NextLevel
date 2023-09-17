@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_IncidentAssaults)]
     public class IncidentAssaultsController : GRCControllerBase
     {
         private readonly IIncidentAssaultsAppService _incidentAssaultsAppService;
@@ -33,7 +32,6 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         } 
        
-[AbpMvcAuthorize(AppPermissions.Pages_IncidentAssaults_Create, AppPermissions.Pages_IncidentAssaults_Edit)]
 			public async Task<ActionResult> CreateOrEdit(int? id)
 			{
 				GetIncidentAssaultForEditOutput getIncidentAssaultForEditOutput;

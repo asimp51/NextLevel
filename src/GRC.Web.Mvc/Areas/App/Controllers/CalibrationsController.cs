@@ -17,7 +17,6 @@ using System.Collections.Generic;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_Calibrations)]
     public class CalibrationsController : GRCControllerBase
     {
         private readonly ICalibrationsAppService _calibrationsAppService;
@@ -51,7 +50,6 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         }
 
-        [AbpMvcAuthorize(AppPermissions.Pages_Calibrations_Create, AppPermissions.Pages_Calibrations_Edit)]
         public async Task<ActionResult> CreateOrEdit(int? id)
         {
             GetCalibrationForEditOutput getCalibrationForEditOutput;

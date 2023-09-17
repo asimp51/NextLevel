@@ -18,7 +18,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.OrganizationContext
 {
-	[AbpAuthorize(AppPermissions.Pages_ContextImpacts)]
     public class ContextImpactsAppService : GRCAppServiceBase, IContextImpactsAppService
     {
 		 private readonly IRepository<ContextImpact> _contextImpactRepository;
@@ -74,7 +73,6 @@ namespace GRC.OrganizationContext
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_ContextImpacts_Edit)]
 		 public async Task<GetContextImpactForEditOutput> GetContextImpactForEdit(EntityDto input)
          {
             var contextImpact = await _contextImpactRepository.FirstOrDefaultAsync(input.Id);
@@ -94,7 +92,6 @@ namespace GRC.OrganizationContext
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_ContextImpacts_Create)]
 		 protected virtual async Task Create(CreateOrEditContextImpactDto input)
          {
             var contextImpact = ObjectMapper.Map<ContextImpact>(input);
@@ -109,14 +106,12 @@ namespace GRC.OrganizationContext
             await _contextImpactRepository.InsertAsync(contextImpact);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_ContextImpacts_Edit)]
 		 protected virtual async Task Update(CreateOrEditContextImpactDto input)
          {
             var contextImpact = await _contextImpactRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, contextImpact);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_ContextImpacts_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _contextImpactRepository.DeleteAsync(input.Id);

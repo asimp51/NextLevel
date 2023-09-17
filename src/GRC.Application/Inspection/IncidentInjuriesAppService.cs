@@ -28,7 +28,6 @@ using GRC.StoreProcedure;
 
 namespace GRC.Inspection
 {
-	[AbpAuthorize(AppPermissions.Pages_IncidentInjuries)]
     public class IncidentInjuriesAppService : GRCAppServiceBase, IIncidentInjuriesAppService
     {
 		 private readonly IRepository<IncidentInjury> _incidentInjuryRepository;
@@ -189,7 +188,6 @@ namespace GRC.Inspection
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentInjuries_Edit)]
 		 public async Task<GetIncidentInjuryForEditOutput> GetIncidentInjuryForEdit(EntityDto input)
          {
             var incidentInjury = await _incidentInjuryRepository.FirstOrDefaultAsync(input.Id);
@@ -245,7 +243,6 @@ namespace GRC.Inspection
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentInjuries_Create)]
 		 protected virtual async Task Create(CreateOrEditIncidentInjuryDto input)
          {
             var incidentInjury = ObjectMapper.Map<IncidentInjury>(input);
@@ -260,14 +257,12 @@ namespace GRC.Inspection
             await _incidentInjuryRepository.InsertAsync(incidentInjury);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentInjuries_Edit)]
 		 protected virtual async Task Update(CreateOrEditIncidentInjuryDto input)
          {
             var incidentInjury = await _incidentInjuryRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, incidentInjury);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentInjuries_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _incidentInjuryRepository.DeleteAsync(input.Id);
@@ -346,7 +341,6 @@ namespace GRC.Inspection
          }
 
 
-        [AbpAuthorize(AppPermissions.Pages_IncidentInjuries)]
         public async Task<List<IncidentInjuryUserLookupTableDto>> GetAllUserForTableDropdown()
         {
             return await _lookup_userRepository.GetAll()
@@ -357,7 +351,6 @@ namespace GRC.Inspection
                 }).ToListAsync();
         }
 
-        [AbpAuthorize(AppPermissions.Pages_IncidentInjuries)]
 			public async Task<List<IncidentInjuryOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown()
 			{
 				return await _lookup_organizationUnitRepository.GetAll()
@@ -368,7 +361,6 @@ namespace GRC.Inspection
 					}).ToListAsync();
 			}
 							
-			[AbpAuthorize(AppPermissions.Pages_IncidentInjuries)]
 			public async Task<List<IncidentInjuryLTDesignationLookupTableDto>> GetAllLTDesignationForTableDropdown()
 			{
 				return await _lookup_ltDesignationRepository.GetAll()
@@ -379,7 +371,6 @@ namespace GRC.Inspection
 					}).ToListAsync();
 			}
 							
-			[AbpAuthorize(AppPermissions.Pages_IncidentInjuries)]
 			public async Task<List<IncidentInjuryBodyPartLookupTableDto>> GetAllBodyPartForTableDropdown()
 			{
 				return await _lookup_bodyPartRepository.GetAll()
@@ -390,7 +381,6 @@ namespace GRC.Inspection
 					}).ToListAsync();
 			}
 							
-			[AbpAuthorize(AppPermissions.Pages_IncidentInjuries)]
 			public async Task<List<IncidentInjuryInjuryNatureLookupTableDto>> GetAllInjuryNatureForTableDropdown()
 			{
 				return await _lookup_injuryNatureRepository.GetAll()
@@ -401,7 +391,6 @@ namespace GRC.Inspection
 					}).ToListAsync();
 			}
 							
-			[AbpAuthorize(AppPermissions.Pages_IncidentInjuries)]
 			public async Task<List<IncidentInjuryIncidentTreatmentLookupTableDto>> GetAllIncidentTreatmentForTableDropdown()
 			{
 				return await _lookup_incidentTreatmentRepository.GetAll()
@@ -412,7 +401,6 @@ namespace GRC.Inspection
 					}).ToListAsync();
 			}
 							
-			[AbpAuthorize(AppPermissions.Pages_IncidentInjuries)]
 			public async Task<List<IncidentInjuryInjuryClassificationLookupTableDto>> GetAllInjuryClassificationForTableDropdown()
 			{
 				return await _lookup_injuryClassificationRepository.GetAll()
@@ -423,7 +411,6 @@ namespace GRC.Inspection
 					}).ToListAsync();
 			}
 							
-			[AbpAuthorize(AppPermissions.Pages_IncidentInjuries)]
 			public async Task<List<IncidentInjuryIncidentLookupTableDto>> GetAllIncidentForTableDropdown()
 			{
 				return await _lookup_incidentRepository.GetAll()

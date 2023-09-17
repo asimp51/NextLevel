@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_DisposalMethods)]
     public class DisposalMethodsController : GRCControllerBase
     {
         private readonly IDisposalMethodsAppService _disposalMethodsAppService;
@@ -33,7 +32,6 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         } 
        
-[AbpMvcAuthorize(AppPermissions.Pages_DisposalMethods_Create, AppPermissions.Pages_DisposalMethods_Edit)]
 			public async Task<ActionResult> CreateOrEdit(int? id)
 			{
 				GetDisposalMethodForEditOutput getDisposalMethodForEditOutput;

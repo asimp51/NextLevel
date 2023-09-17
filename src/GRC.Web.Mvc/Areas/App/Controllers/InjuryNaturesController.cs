@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_InjuryNatures)]
     public class InjuryNaturesController : GRCControllerBase
     {
         private readonly IInjuryNaturesAppService _injuryNaturesAppService;
@@ -34,7 +33,6 @@ namespace GRC.Web.Areas.App.Controllers
         } 
        
 
-			 [AbpMvcAuthorize(AppPermissions.Pages_InjuryNatures_Create, AppPermissions.Pages_InjuryNatures_Edit)]
 			public async Task<PartialViewResult> CreateOrEditModal(int? id)
 			{
 				GetInjuryNatureForEditOutput getInjuryNatureForEditOutput;

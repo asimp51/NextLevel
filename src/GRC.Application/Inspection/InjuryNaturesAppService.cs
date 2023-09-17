@@ -18,7 +18,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.Inspection
 {
-	[AbpAuthorize(AppPermissions.Pages_InjuryNatures)]
     public class InjuryNaturesAppService : GRCAppServiceBase, IInjuryNaturesAppService
     {
 		 private readonly IRepository<InjuryNature> _injuryNatureRepository;
@@ -71,7 +70,6 @@ namespace GRC.Inspection
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_InjuryNatures_Edit)]
 		 public async Task<GetInjuryNatureForEditOutput> GetInjuryNatureForEdit(EntityDto input)
          {
             var injuryNature = await _injuryNatureRepository.FirstOrDefaultAsync(input.Id);
@@ -91,7 +89,6 @@ namespace GRC.Inspection
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_InjuryNatures_Create)]
 		 protected virtual async Task Create(CreateOrEditInjuryNatureDto input)
          {
             var injuryNature = ObjectMapper.Map<InjuryNature>(input);
@@ -106,14 +103,12 @@ namespace GRC.Inspection
             await _injuryNatureRepository.InsertAsync(injuryNature);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_InjuryNatures_Edit)]
 		 protected virtual async Task Update(CreateOrEditInjuryNatureDto input)
          {
             var injuryNature = await _injuryNatureRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, injuryNature);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_InjuryNatures_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _injuryNatureRepository.DeleteAsync(input.Id);

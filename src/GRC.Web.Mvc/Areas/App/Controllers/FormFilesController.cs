@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_FormFiles)]
     public class FormFilesController : GRCControllerBase
     {
         private readonly IFormFilesAppService _formFilesAppService;
@@ -34,7 +33,6 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         }
 
-        [AbpMvcAuthorize(AppPermissions.Pages_FormFiles_Create, AppPermissions.Pages_FormFiles_Edit)]
         public async Task<PartialViewResult> CreateOrEditModal(int? id)
         {
             GetFormFileForEditOutput getFormFileForEditOutput;

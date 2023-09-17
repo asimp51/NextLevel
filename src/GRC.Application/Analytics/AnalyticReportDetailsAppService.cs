@@ -21,7 +21,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.Analytics
 {
-	[AbpAuthorize(AppPermissions.Pages_AnalyticReportDetails)]
     public class AnalyticReportDetailsAppService : GRCAppServiceBase, IAnalyticReportDetailsAppService
     {
 		 private readonly IRepository<AnalyticReportDetail> _analyticReportDetailRepository;
@@ -98,7 +97,6 @@ namespace GRC.Analytics
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_AnalyticReportDetails_Edit)]
 		 public async Task<GetAnalyticReportDetailForEditOutput> GetAnalyticReportDetailForEdit(EntityDto input)
          {
             var analyticReportDetail = await _analyticReportDetailRepository.FirstOrDefaultAsync(input.Id);
@@ -130,7 +128,6 @@ namespace GRC.Analytics
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_AnalyticReportDetails_Create)]
 		 protected virtual async Task Create(CreateOrEditAnalyticReportDetailDto input)
          {
             var analyticReportDetail = ObjectMapper.Map<AnalyticReportDetail>(input);
@@ -145,14 +142,12 @@ namespace GRC.Analytics
             await _analyticReportDetailRepository.InsertAsync(analyticReportDetail);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_AnalyticReportDetails_Edit)]
 		 protected virtual async Task Update(CreateOrEditAnalyticReportDetailDto input)
          {
             var analyticReportDetail = await _analyticReportDetailRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, analyticReportDetail);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_AnalyticReportDetails_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _analyticReportDetailRepository.DeleteAsync(input.Id);
@@ -191,7 +186,6 @@ namespace GRC.Analytics
          }
 
 
-			[AbpAuthorize(AppPermissions.Pages_AnalyticReportDetails)]
 			public async Task<List<AnalyticReportDetailAnalyticReportLookupTableDto>> GetAllAnalyticReportForTableDropdown()
 			{
 				return await _lookup_analyticReportRepository.GetAll()
@@ -203,7 +197,6 @@ namespace GRC.Analytics
 			}
 							
 
-		[AbpAuthorize(AppPermissions.Pages_AnalyticReportDetails)]
          public async Task<PagedResultDto<AnalyticReportDetailAnayticsCategoryLookupTableDto>> GetAllAnayticsCategoryForLookupTable(GetAllForLookupTableInput input)
          {
              var query = _lookup_anayticsCategoryRepository.GetAll().WhereIf(

@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_IncidendSubCosts)]
     public class IncidendSubCostsController : GRCControllerBase
     {
         private readonly IIncidendSubCostsAppService _incidendSubCostsAppService;
@@ -34,7 +33,6 @@ namespace GRC.Web.Areas.App.Controllers
         } 
        
 
-			 [AbpMvcAuthorize(AppPermissions.Pages_IncidendSubCosts_Create, AppPermissions.Pages_IncidendSubCosts_Edit)]
 			public async Task<PartialViewResult> CreateOrEditModal(int? id)
 			{
 				GetIncidendSubCostForEditOutput getIncidendSubCostForEditOutput;

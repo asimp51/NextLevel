@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_MediaTypes)]
     public class MediaTypesController : GRCControllerBase
     {
         private readonly IMediaTypesAppService _mediaTypesAppService;
@@ -33,7 +32,6 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         } 
        
-[AbpMvcAuthorize(AppPermissions.Pages_MediaTypes_Create, AppPermissions.Pages_MediaTypes_Edit)]
 			public async Task<ActionResult> CreateOrEdit(int? id)
 			{
 				GetMediaTypeForEditOutput getMediaTypeForEditOutput;

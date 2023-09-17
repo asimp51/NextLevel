@@ -19,7 +19,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.CalibrationManagement
 {
-    [AbpAuthorize(AppPermissions.Pages_Calibrations)]
     public class CalibrationsAppService : GRCAppServiceBase, ICalibrationsAppService
     {
         private readonly IRepository<Calibration> _calibrationRepository;
@@ -100,7 +99,6 @@ namespace GRC.CalibrationManagement
             return output;
         }
 
-        [AbpAuthorize(AppPermissions.Pages_Calibrations_Edit)]
         public async Task<GetCalibrationForEditOutput> GetCalibrationForEdit(EntityDto input)
         {
             var calibration = await _calibrationRepository.FirstOrDefaultAsync(input.Id);
@@ -128,7 +126,6 @@ namespace GRC.CalibrationManagement
             }
         }
 
-        [AbpAuthorize(AppPermissions.Pages_Calibrations_Create)]
         protected virtual async Task Create(CreateOrEditCalibrationDto input)
         {
             var calibration = ObjectMapper.Map<Calibration>(input);
@@ -143,19 +140,16 @@ namespace GRC.CalibrationManagement
             await _calibrationRepository.InsertAsync(calibration);
         }
 
-        [AbpAuthorize(AppPermissions.Pages_Calibrations_Edit)]
         protected virtual async Task Update(CreateOrEditCalibrationDto input)
         {
             var calibration = await _calibrationRepository.FirstOrDefaultAsync((int)input.Id);
             ObjectMapper.Map(input, calibration);
         }
 
-        [AbpAuthorize(AppPermissions.Pages_Calibrations_Delete)]
         public async Task Delete(EntityDto input)
         {
             await _calibrationRepository.DeleteAsync(input.Id);
         }
-        [AbpAuthorize(AppPermissions.Pages_Calibrations)]
         public async Task<List<CalibrationEquipmentLookupTableDto>> GetAllEquipmentForTableDropdown()
         {
             return await _lookup_equipmentRepository.GetAll()

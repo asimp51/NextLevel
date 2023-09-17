@@ -23,7 +23,6 @@ using System.Text;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_AgendaTasks)]
     public class AgendaTasksController : GRCControllerBase
     {
         private readonly IAgendaTasksAppService _agendaTasksAppService;
@@ -52,7 +51,6 @@ namespace GRC.Web.Areas.App.Controllers
 
 
 
-        [AbpMvcAuthorize(AppPermissions.Pages_AgendaTasks_Create, AppPermissions.Pages_AgendaTasks_Edit)]
 			public async Task<PartialViewResult> CreateOrEditModal(int? id,int? MasterRecordId ,int? ModuleId)
 			{
 				GetAgendaTaskForEditOutput getAgendaTaskForEditOutput;

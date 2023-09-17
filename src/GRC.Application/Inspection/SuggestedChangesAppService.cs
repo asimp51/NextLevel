@@ -20,7 +20,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.Inspection
 {
-	[AbpAuthorize(AppPermissions.Pages_SuggestedChanges)]
     public class SuggestedChangesAppService : GRCAppServiceBase, ISuggestedChangesAppService
     {
 		 private readonly IRepository<SuggestedChange> _suggestedChangeRepository;
@@ -87,7 +86,6 @@ namespace GRC.Inspection
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_SuggestedChanges_Edit)]
 		 public async Task<GetSuggestedChangeForEditOutput> GetSuggestedChangeForEdit(EntityDto input)
          {
             var suggestedChange = await _suggestedChangeRepository.FirstOrDefaultAsync(input.Id);
@@ -113,7 +111,6 @@ namespace GRC.Inspection
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_SuggestedChanges_Create)]
 		 protected virtual async Task Create(CreateOrEditSuggestedChangeDto input)
          {
             var suggestedChange = ObjectMapper.Map<SuggestedChange>(input);
@@ -128,14 +125,12 @@ namespace GRC.Inspection
             await _suggestedChangeRepository.InsertAsync(suggestedChange);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_SuggestedChanges_Edit)]
 		 protected virtual async Task Update(CreateOrEditSuggestedChangeDto input)
          {
             var suggestedChange = await _suggestedChangeRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, suggestedChange);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_SuggestedChanges_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _suggestedChangeRepository.DeleteAsync(input.Id);
@@ -172,7 +167,6 @@ namespace GRC.Inspection
          }
 
 
-			[AbpAuthorize(AppPermissions.Pages_SuggestedChanges)]
 			public async Task<List<SuggestedChangeIncidentLookupTableDto>> GetAllIncidentForTableDropdown()
 			{
 				return await _lookup_incidentRepository.GetAll()

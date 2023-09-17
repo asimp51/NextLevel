@@ -22,7 +22,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.CAR
 {
-	[AbpAuthorize(AppPermissions.Pages_RCAProposeds)]
     public class RCAProposedsAppService : GRCAppServiceBase, IRCAProposedsAppService
     {
 		 private readonly IRepository<RCAProposed> _rcaProposedRepository;
@@ -99,7 +98,6 @@ namespace GRC.CAR
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_RCAProposeds_Edit)]
 		 public async Task<GetRCAProposedForEditOutput> GetRCAProposedForEdit(EntityDto input)
          {
             var rcaProposed = await _rcaProposedRepository.FirstOrDefaultAsync(input.Id);
@@ -131,7 +129,6 @@ namespace GRC.CAR
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_RCAProposeds_Create)]
 		 protected virtual async Task Create(CreateOrEditRCAProposedDto input)
          {
             var rcaProposed = ObjectMapper.Map<RCAProposed>(input);
@@ -146,14 +143,12 @@ namespace GRC.CAR
             await _rcaProposedRepository.InsertAsync(rcaProposed);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_RCAProposeds_Edit)]
 		 protected virtual async Task Update(CreateOrEditRCAProposedDto input)
          {
             var rcaProposed = await _rcaProposedRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, rcaProposed);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_RCAProposeds_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _rcaProposedRepository.DeleteAsync(input.Id);
@@ -192,7 +187,6 @@ namespace GRC.CAR
          }
 
 
-			[AbpAuthorize(AppPermissions.Pages_RCAProposeds)]
 			public async Task<List<RCAProposedCorrectiveActionLookupTableDto>> GetAllCorrectiveActionForTableDropdown()
 			{
 				return await _lookup_correctiveActionRepository.GetAll()
@@ -203,7 +197,6 @@ namespace GRC.CAR
 					}).ToListAsync();
 			}
 							
-			[AbpAuthorize(AppPermissions.Pages_RCAProposeds)]
 			public async Task<List<RCAProposedUserLookupTableDto>> GetAllUserForTableDropdown()
 			{
 				return await _lookup_userRepository.GetAll()

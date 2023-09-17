@@ -18,7 +18,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.DocumentControl
 {
-	[AbpAuthorize(AppPermissions.Pages_DocumentFlowLines)]
     public class DocumentFlowLinesAppService : GRCAppServiceBase, IDocumentFlowLinesAppService
     {
 		 private readonly IRepository<DocumentFlowLine> _documentFlowLineRepository;
@@ -67,7 +66,6 @@ namespace GRC.DocumentControl
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_DocumentFlowLines_Edit)]
 		 public async Task<GetDocumentFlowLineForEditOutput> GetDocumentFlowLineForEdit(EntityDto input)
          {
             var documentFlowLine = await _documentFlowLineRepository.FirstOrDefaultAsync(input.Id);
@@ -87,7 +85,6 @@ namespace GRC.DocumentControl
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_DocumentFlowLines_Create)]
 		 protected virtual async Task Create(CreateOrEditDocumentFlowLineDto input)
          {
             var documentFlowLine = ObjectMapper.Map<DocumentFlowLine>(input);
@@ -102,14 +99,12 @@ namespace GRC.DocumentControl
             await _documentFlowLineRepository.InsertAsync(documentFlowLine);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_DocumentFlowLines_Edit)]
 		 protected virtual async Task Update(CreateOrEditDocumentFlowLineDto input)
          {
             var documentFlowLine = await _documentFlowLineRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, documentFlowLine);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_DocumentFlowLines_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _documentFlowLineRepository.DeleteAsync(input.Id);

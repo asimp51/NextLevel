@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_IncidentEstimators)]
     public class IncidentEstimatorsController : GRCControllerBase
     {
         private readonly IIncidentEstimatorsAppService _incidentEstimatorsAppService;
@@ -44,7 +43,6 @@ namespace GRC.Web.Areas.App.Controllers
 			return View(model);
 		}
 
-		[AbpMvcAuthorize(AppPermissions.Pages_IncidentEstimators_Create, AppPermissions.Pages_IncidentEstimators_Edit)]
 			public async Task<PartialViewResult> CreateOrEditModal(int? id , int? Type, string Description)
 			{
 				GetIncidentEstimatorForEditOutput getIncidentEstimatorForEditOutput;

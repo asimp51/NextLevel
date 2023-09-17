@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_HSESubs)]
     public class HSESubsController : GRCControllerBase
     {
         private readonly IHSESubsAppService _hseSubsAppService;
@@ -33,7 +32,6 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         } 
        
-[AbpMvcAuthorize(AppPermissions.Pages_HSESubs_Create, AppPermissions.Pages_HSESubs_Edit)]
 			public async Task<ActionResult> CreateOrEdit(int? id)
 			{
 				GetHSESubForEditOutput getHSESubForEditOutput;

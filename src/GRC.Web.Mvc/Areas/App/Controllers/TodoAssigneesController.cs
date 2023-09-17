@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_TodoAssignees)]
     public class TodoAssigneesController : GRCControllerBase
     {
         private readonly ITodoAssigneesAppService _todoAssigneesAppService;
@@ -34,7 +33,6 @@ namespace GRC.Web.Areas.App.Controllers
         } 
        
 
-			 [AbpMvcAuthorize(AppPermissions.Pages_TodoAssignees_Create, AppPermissions.Pages_TodoAssignees_Edit)]
 			public async Task<PartialViewResult> CreateOrEditModal(int? id)
 			{
 				GetTodoAssigneeForEditOutput getTodoAssigneeForEditOutput;

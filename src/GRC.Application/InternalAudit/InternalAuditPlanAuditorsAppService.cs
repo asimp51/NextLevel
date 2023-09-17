@@ -18,7 +18,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.InternalAudit
 {
-	[AbpAuthorize(AppPermissions.Pages_InternalAuditPlanAuditors)]
     public class InternalAuditPlanAuditorsAppService : GRCAppServiceBase, IInternalAuditPlanAuditorsAppService
     {
 		 private readonly IRepository<InternalAuditPlanAuditor> _internalAuditPlanAuditorRepository;
@@ -73,7 +72,6 @@ namespace GRC.InternalAudit
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_InternalAuditPlanAuditors_Edit)]
 		 public async Task<GetInternalAuditPlanAuditorForEditOutput> GetInternalAuditPlanAuditorForEdit(EntityDto input)
          {
             var internalAuditPlanAuditor = await _internalAuditPlanAuditorRepository.FirstOrDefaultAsync(input.Id);
@@ -93,7 +91,6 @@ namespace GRC.InternalAudit
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_InternalAuditPlanAuditors_Create)]
 		 protected virtual async Task Create(CreateOrEditInternalAuditPlanAuditorDto input)
          {
             var internalAuditPlanAuditor = ObjectMapper.Map<InternalAuditPlanAuditor>(input);
@@ -105,14 +102,12 @@ namespace GRC.InternalAudit
             await _internalAuditPlanAuditorRepository.InsertAsync(internalAuditPlanAuditor);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_InternalAuditPlanAuditors_Edit)]
 		 protected virtual async Task Update(CreateOrEditInternalAuditPlanAuditorDto input)
          {
             var internalAuditPlanAuditor = await _internalAuditPlanAuditorRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, internalAuditPlanAuditor);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_InternalAuditPlanAuditors_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _internalAuditPlanAuditorRepository.DeleteAsync(input.Id);

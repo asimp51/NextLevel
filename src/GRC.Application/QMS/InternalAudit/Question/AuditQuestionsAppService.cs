@@ -125,7 +125,6 @@ namespace GRC.QMS.InternalAudit.Question
             return input.Id;
         }
 
-        [AbpAuthorize(AppPermissions.Pages_AuditQuestions_Delete)]
         public async Task Delete(EntityDto input)
         {
             await _auditQuestionRepository.DeleteAsync(input.Id);

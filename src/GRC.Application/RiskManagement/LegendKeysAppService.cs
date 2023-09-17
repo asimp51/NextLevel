@@ -19,7 +19,6 @@ using Abp.UI;
 
 namespace GRC.RiskManagement
 {
-	[AbpAuthorize(AppPermissions.Pages_LegendKeys)]
     public class LegendKeysAppService : GRCAppServiceBase, ILegendKeysAppService
     {
 		 private readonly IRepository<LegendKey> _legendKeyRepository;
@@ -82,7 +81,6 @@ namespace GRC.RiskManagement
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_LegendKeys_Edit)]
 		 public async Task<GetLegendKeyForEditOutput> GetLegendKeyForEdit(EntityDto input)
          {
             var legendKey = await _legendKeyRepository.FirstOrDefaultAsync(input.Id);
@@ -102,7 +100,6 @@ namespace GRC.RiskManagement
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_LegendKeys_Create)]
 		 protected virtual async Task Create(CreateOrEditLegendKeyDto input)
          {
 			var legendKeyCount = _legendKeyRepository.GetAll();
@@ -130,7 +127,6 @@ namespace GRC.RiskManagement
    //          ObjectMapper.Map(input, legendKey);
    //      }
 
-		 [AbpAuthorize(AppPermissions.Pages_LegendKeys_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _legendKeyRepository.DeleteAsync(input.Id);

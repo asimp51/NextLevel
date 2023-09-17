@@ -19,7 +19,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.WorkManagement
 {
-	[AbpAuthorize(AppPermissions.Pages_ProjectDependencies)]
     public class ProjectDependenciesAppService : GRCAppServiceBase, IProjectDependenciesAppService
     {
 		 private readonly IRepository<ProjectDependency> _projectDependencyRepository;
@@ -87,7 +86,6 @@ namespace GRC.WorkManagement
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_ProjectDependencies_Edit)]
 		 public async Task<GetProjectDependencyForEditOutput> GetProjectDependencyForEdit(EntityDto input)
          {
             var projectDependency = await _projectDependencyRepository.FirstOrDefaultAsync(input.Id);
@@ -113,7 +111,6 @@ namespace GRC.WorkManagement
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_ProjectDependencies_Create)]
 		 protected virtual async Task Create(CreateOrEditProjectDependencyDto input)
          {
             var projectDependency = ObjectMapper.Map<ProjectDependency>(input);
@@ -128,14 +125,12 @@ namespace GRC.WorkManagement
             await _projectDependencyRepository.InsertAsync(projectDependency);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_ProjectDependencies_Edit)]
 		 protected virtual async Task Update(CreateOrEditProjectDependencyDto input)
          {
             var projectDependency = await _projectDependencyRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, projectDependency);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_ProjectDependencies_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _projectDependencyRepository.DeleteAsync(input.Id);
@@ -174,7 +169,6 @@ namespace GRC.WorkManagement
 
 
 
-		[AbpAuthorize(AppPermissions.Pages_ProjectDependencies)]
          public async Task<PagedResultDto<ProjectDependencyProjectLookupTableDto>> GetAllProjectForLookupTable(GetAllForLookupTableInput input)
          {
              var query = _lookup_projectRepository.GetAll().WhereIf(

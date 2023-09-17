@@ -20,7 +20,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.HSE
 {
-	[AbpAuthorize(AppPermissions.Pages_HSEMains)]
     public class HSEMainsAppService : GRCAppServiceBase, IHSEMainsAppService
     {
 		 private readonly IRepository<HSEMain> _hseMainRepository;
@@ -90,7 +89,6 @@ namespace GRC.HSE
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_HSEMains_Edit)]
 		 public async Task<GetHSEMainForEditOutput> GetHSEMainForEdit(EntityDto input)
          {
             var hseMain = await _hseMainRepository.FirstOrDefaultAsync(input.Id);
@@ -130,7 +128,6 @@ namespace GRC.HSE
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_HSEMains_Create)]
 		 protected virtual async Task<int> Create(CreateOrEditHSEMainDto input)
          {
             var hseMain = ObjectMapper.Map<HSEMain>(input);
@@ -145,7 +142,6 @@ namespace GRC.HSE
            return await _hseMainRepository.InsertAndGetIdAsync(hseMain);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_HSEMains_Edit)]
 		 protected virtual async Task<int> Update(CreateOrEditHSEMainDto input)
          {
             var hseMain = await _hseMainRepository.FirstOrDefaultAsync((int)input.Id);
@@ -154,7 +150,6 @@ namespace GRC.HSE
 
 		 }
 
-		 [AbpAuthorize(AppPermissions.Pages_HSEMains_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _hseMainRepository.DeleteAsync(input.Id);
@@ -190,7 +185,6 @@ namespace GRC.HSE
          }
 
 
-			[AbpAuthorize(AppPermissions.Pages_HSEMains)]
 			public async Task<List<HSEMainHSESiteLookupTableDto>> GetAllHSESiteForTableDropdown()
 			{
 				return await _lookup_hseSiteRepository.GetAll()

@@ -22,7 +22,6 @@ using GRC.RiskManagement.Dtos;
 
 namespace GRC.OrganizationContext
 {
-    [AbpAuthorize(AppPermissions.Pages_ContextIssues)]
     public class ContextIssuesAppService : GRCAppServiceBase, IContextIssuesAppService
     {
         private readonly IRepository<ContextIssue> _contextIssueRepository;
@@ -122,7 +121,6 @@ namespace GRC.OrganizationContext
             return output;
         }
 
-        [AbpAuthorize(AppPermissions.Pages_ContextIssues_Edit)]
         public async Task<GetContextIssueForEditOutput> GetContextIssueForEdit(EntityDto input)
         {
             var contextIssue = await _contextIssueRepository.FirstOrDefaultAsync(input.Id);
@@ -184,7 +182,6 @@ namespace GRC.OrganizationContext
 
         }
 
-        [AbpAuthorize(AppPermissions.Pages_ContextIssues_Create)]
         protected virtual async Task Create(CreateOrEditContextIssueDto input)
         {
             var contextIssue = ObjectMapper.Map<ContextIssue>(input);
@@ -199,14 +196,12 @@ namespace GRC.OrganizationContext
             await _contextIssueRepository.InsertAsync(contextIssue);
         }
 
-        [AbpAuthorize(AppPermissions.Pages_ContextIssues_Edit)]
         protected virtual async Task Update(CreateOrEditContextIssueDto input)
         {
             var contextIssue = await _contextIssueRepository.FirstOrDefaultAsync((int)input.Id);
             ObjectMapper.Map(input, contextIssue);
         }
 
-        [AbpAuthorize(AppPermissions.Pages_ContextIssues_Delete)]
         public async Task Delete(EntityDto input)
         {
             await _contextIssueRepository.DeleteAsync(input.Id);
@@ -244,7 +239,6 @@ namespace GRC.OrganizationContext
         }
 
 
-        [AbpAuthorize(AppPermissions.Pages_ContextIssues)]
         public async Task<List<ContextIssueIssueTypeLookupTableDto>> GetAllIssueTypeForTableDropdown()
         {
             return await _lookup_issueTypeRepository.GetAll()
@@ -263,7 +257,6 @@ namespace GRC.OrganizationContext
                                                                   select o).ToList();
         }
 
-        [AbpAuthorize(AppPermissions.Pages_ContextIssues)]
         public async Task<List<ContextIssueIssueCategoryLookupTableDto>> GetAllIssueCategoryForTableDropdown()
         {
             return await _lookup_issueCategoryRepository.GetAll()

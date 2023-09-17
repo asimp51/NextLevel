@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_IncidentCategories)]
     public class IncidentCategoriesController : GRCControllerBase
     {
         private readonly IIncidentCategoriesAppService _incidentCategoriesAppService;
@@ -34,7 +33,6 @@ namespace GRC.Web.Areas.App.Controllers
         } 
        
 
-			 [AbpMvcAuthorize(AppPermissions.Pages_IncidentCategories_Create, AppPermissions.Pages_IncidentCategories_Edit)]
 			public async Task<PartialViewResult> CreateOrEditModal(int? id)
 			{
 				GetIncidentCategoryForEditOutput getIncidentCategoryForEditOutput;

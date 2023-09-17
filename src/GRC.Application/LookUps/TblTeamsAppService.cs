@@ -20,7 +20,6 @@ using GRC.Authorization.Users;
 
 namespace GRC.LookUps
 {
-	[AbpAuthorize(AppPermissions.Pages_TblTeams)]
     public class TblTeamsAppService : GRCAppServiceBase, ITblTeamsAppService
     {
 		 private readonly IRepository<TblTeam> _tblTeamRepository;
@@ -96,7 +95,6 @@ public async Task<object> GetAll()
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_TblTeams_Edit)]
 		 public async Task<GetTblTeamForEditOutput> GetTblTeamForEdit(EntityDto input)
          {
             var tblTeam = await _tblTeamRepository.FirstOrDefaultAsync(input.Id);
@@ -142,7 +140,6 @@ public async Task<object> GetAll()
 			return id;
 		}
 
-		 [AbpAuthorize(AppPermissions.Pages_TblTeams_Create)]
 		 protected virtual async Task Create(CreateOrEditTblTeamDto input)
          {
             var tblTeam = ObjectMapper.Map<TblTeam>(input);
@@ -157,14 +154,12 @@ public async Task<object> GetAll()
             await _tblTeamRepository.InsertAsync(tblTeam);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_TblTeams_Edit)]
 		 protected virtual async Task Update(CreateOrEditTblTeamDto input)
          {
             var tblTeam = await _tblTeamRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, tblTeam);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_TblTeams_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _tblTeamRepository.DeleteAsync(input.Id);

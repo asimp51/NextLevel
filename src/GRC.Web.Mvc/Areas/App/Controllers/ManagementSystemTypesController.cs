@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_ManagementSystemTypes)]
     public class ManagementSystemTypesController : GRCControllerBase
     {
         private readonly IManagementSystemTypesAppService _managementSystemTypesAppService;
@@ -34,7 +33,6 @@ namespace GRC.Web.Areas.App.Controllers
         } 
        
 
-			 [AbpMvcAuthorize(AppPermissions.Pages_ManagementSystemTypes_Create, AppPermissions.Pages_ManagementSystemTypes_Edit)]
 			public async Task<PartialViewResult> CreateOrEditModal(int? id)
 			{
 				GetManagementSystemTypeForEditOutput getManagementSystemTypeForEditOutput;

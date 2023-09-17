@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_TaskPriorities)]
     public class TaskPrioritiesController : GRCControllerBase
     {
         private readonly ITaskPrioritiesAppService _taskPrioritiesAppService;
@@ -34,7 +33,6 @@ namespace GRC.Web.Areas.App.Controllers
         } 
        
 
-			 [AbpMvcAuthorize(AppPermissions.Pages_TaskPriorities_Create, AppPermissions.Pages_TaskPriorities_Edit)]
 			public async Task<PartialViewResult> CreateOrEditModal(int? id)
 			{
 				GetTaskPriorityForEditOutput getTaskPriorityForEditOutput;

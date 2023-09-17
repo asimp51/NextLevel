@@ -21,7 +21,6 @@ using Microsoft.AspNetCore.Mvc.ViewFeatures;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_HSEMains)]
     public class HSEMainsController : GRCControllerBase
     {
         private readonly IHSEMainsAppService _hseMainsAppService;
@@ -92,7 +91,6 @@ namespace GRC.Web.Areas.App.Controllers
 			return View(model);
 		}
 
-		[AbpMvcAuthorize(AppPermissions.Pages_HSEMains_Create, AppPermissions.Pages_HSEMains_Edit)]
 			public async Task<ActionResult> CreateOrEdit(int? id)
 			{
 				GetHSEMainForEditOutput getHSEMainForEditOutput;

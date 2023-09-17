@@ -18,7 +18,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.OrganizationContext
 {
-	[AbpAuthorize(AppPermissions.Pages_ExternalIssuePositiveImpacts)]
     public class ExternalIssuePositiveImpactsAppService : GRCAppServiceBase, IExternalIssuePositiveImpactsAppService
     {
 		 private readonly IRepository<ExternalIssuePositiveImpact> _externalIssuePositiveImpactRepository;
@@ -72,7 +71,6 @@ namespace GRC.OrganizationContext
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_ExternalIssuePositiveImpacts_Edit)]
 		 public async Task<GetExternalIssuePositiveImpactForEditOutput> GetExternalIssuePositiveImpactForEdit(EntityDto input)
          {
             var externalIssuePositiveImpact = await _externalIssuePositiveImpactRepository.FirstOrDefaultAsync(input.Id);
@@ -92,7 +90,6 @@ namespace GRC.OrganizationContext
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_ExternalIssuePositiveImpacts_Create)]
 		 protected virtual async Task Create(CreateOrEditExternalIssuePositiveImpactDto input)
          {
             var externalIssuePositiveImpact = ObjectMapper.Map<ExternalIssuePositiveImpact>(input);
@@ -107,14 +104,12 @@ namespace GRC.OrganizationContext
             await _externalIssuePositiveImpactRepository.InsertAsync(externalIssuePositiveImpact);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_ExternalIssuePositiveImpacts_Edit)]
 		 protected virtual async Task Update(CreateOrEditExternalIssuePositiveImpactDto input)
          {
             var externalIssuePositiveImpact = await _externalIssuePositiveImpactRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, externalIssuePositiveImpact);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_ExternalIssuePositiveImpacts_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _externalIssuePositiveImpactRepository.DeleteAsync(input.Id);

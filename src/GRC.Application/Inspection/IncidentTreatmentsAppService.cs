@@ -18,7 +18,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.Inspection
 {
-	[AbpAuthorize(AppPermissions.Pages_IncidentTreatments)]
     public class IncidentTreatmentsAppService : GRCAppServiceBase, IIncidentTreatmentsAppService
     {
 		 private readonly IRepository<IncidentTreatment> _incidentTreatmentRepository;
@@ -71,7 +70,6 @@ namespace GRC.Inspection
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentTreatments_Edit)]
 		 public async Task<GetIncidentTreatmentForEditOutput> GetIncidentTreatmentForEdit(EntityDto input)
          {
             var incidentTreatment = await _incidentTreatmentRepository.FirstOrDefaultAsync(input.Id);
@@ -91,7 +89,6 @@ namespace GRC.Inspection
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentTreatments_Create)]
 		 protected virtual async Task Create(CreateOrEditIncidentTreatmentDto input)
          {
             var incidentTreatment = ObjectMapper.Map<IncidentTreatment>(input);
@@ -106,14 +103,12 @@ namespace GRC.Inspection
             await _incidentTreatmentRepository.InsertAsync(incidentTreatment);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentTreatments_Edit)]
 		 protected virtual async Task Update(CreateOrEditIncidentTreatmentDto input)
          {
             var incidentTreatment = await _incidentTreatmentRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, incidentTreatment);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentTreatments_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _incidentTreatmentRepository.DeleteAsync(input.Id);

@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_IssueCategories)]
     public class IssueCategoriesController : GRCControllerBase
     {
         private readonly IIssueCategoriesAppService _issueCategoriesAppService;
@@ -33,7 +32,6 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         }
 
-        [AbpMvcAuthorize(AppPermissions.Pages_IssueCategories_Create, AppPermissions.Pages_IssueCategories_Edit)]
         public async Task<ActionResult> CreateOrEdit(int? id)
         {
             GetIssueCategoryForEditOutput getIssueCategoryForEditOutput;

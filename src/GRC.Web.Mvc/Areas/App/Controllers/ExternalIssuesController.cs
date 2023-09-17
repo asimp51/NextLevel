@@ -17,7 +17,6 @@ using System.Linq.Dynamic.Core;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_ExternalIssues)]
     public class ExternalIssuesController : GRCControllerBase
     {
         private readonly IExternalIssuesAppService _externalIssuesAppService;
@@ -42,7 +41,6 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         }
 
-        [AbpMvcAuthorize(AppPermissions.Pages_ExternalIssues_Create, AppPermissions.Pages_ExternalIssues_Edit)]
         public async Task<ActionResult> CreateOrEdit(int? id)
         {
             GetExternalIssueForEditOutput getExternalIssueForEditOutput;

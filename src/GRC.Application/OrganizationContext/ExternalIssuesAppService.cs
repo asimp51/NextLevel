@@ -20,7 +20,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.OrganizationContext
 {
-    [AbpAuthorize(AppPermissions.Pages_ExternalIssues)]
     public class ExternalIssuesAppService : GRCAppServiceBase, IExternalIssuesAppService
     {
         private readonly IRepository<ExternalIssue> _externalIssueRepository;
@@ -87,7 +86,6 @@ namespace GRC.OrganizationContext
             return output;
         }
 
-        [AbpAuthorize(AppPermissions.Pages_ExternalIssues_Edit)]
         public async Task<GetExternalIssueForEditOutput> GetExternalIssueForEdit(EntityDto input)
         {
             var externalIssue = await _externalIssueRepository.FirstOrDefaultAsync(input.Id);
@@ -115,7 +113,6 @@ namespace GRC.OrganizationContext
             }
         }
 
-        [AbpAuthorize(AppPermissions.Pages_ExternalIssues_Create)]
         protected virtual async Task Create(CreateOrEditExternalIssueDto input)
         {
             var externalIssue = ObjectMapper.Map<ExternalIssue>(input);
@@ -130,14 +127,12 @@ namespace GRC.OrganizationContext
             await _externalIssueRepository.InsertAsync(externalIssue);
         }
 
-        [AbpAuthorize(AppPermissions.Pages_ExternalIssues_Edit)]
         protected virtual async Task Update(CreateOrEditExternalIssueDto input)
         {
             var externalIssue = await _externalIssueRepository.FirstOrDefaultAsync((int)input.Id);
             ObjectMapper.Map(input, externalIssue);
         }
 
-        [AbpAuthorize(AppPermissions.Pages_ExternalIssues_Delete)]
         public async Task Delete(EntityDto input)
         {
             await _externalIssueRepository.DeleteAsync(input.Id);
@@ -174,7 +169,6 @@ namespace GRC.OrganizationContext
         }
 
 
-        [AbpAuthorize(AppPermissions.Pages_ExternalIssues)]
         public async Task<List<ExternalIssueIssueCategoryLookupTableDto>> GetAllIssueCategoryForTableDropdown()
         {
             return await _lookup_issueCategoryRepository.GetAll()

@@ -22,7 +22,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.DocumentControl
 {
-	[AbpAuthorize(AppPermissions.Pages_DocumentActivities)]
     public class DocumentActivitiesAppService : GRCAppServiceBase, IDocumentActivitiesAppService
     {
 		 private readonly IRepository<DocumentActivity> _documentActivityRepository;
@@ -111,7 +110,6 @@ namespace GRC.DocumentControl
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_DocumentActivities_Edit)]
 		 public async Task<GetDocumentActivityForEditOutput> GetDocumentActivityForEdit(EntityDto input)
          {
             var documentActivity = await _documentActivityRepository.FirstOrDefaultAsync(input.Id);
@@ -143,7 +141,6 @@ namespace GRC.DocumentControl
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_DocumentActivities_Create)]
 		 protected virtual async Task Create(CreateOrEditDocumentActivityDto input)
          {
             var documentActivity = ObjectMapper.Map<DocumentActivity>(input);
@@ -158,14 +155,12 @@ namespace GRC.DocumentControl
             await _documentActivityRepository.InsertAsync(documentActivity);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_DocumentActivities_Edit)]
 		 protected virtual async Task Update(CreateOrEditDocumentActivityDto input)
          {
             var documentActivity = await _documentActivityRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, documentActivity);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_DocumentActivities_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _documentActivityRepository.DeleteAsync(input.Id);
@@ -216,7 +211,6 @@ namespace GRC.DocumentControl
          }
 
 
-			[AbpAuthorize(AppPermissions.Pages_DocumentActivities)]
 			public async Task<List<DocumentActivityDocumentProcessLookupTableDto>> GetAllDocumentProcessForTableDropdown()
 			{
 				return await _lookup_documentProcessRepository.GetAll()
@@ -227,7 +221,6 @@ namespace GRC.DocumentControl
 					}).ToListAsync();
 			}
 							
-			[AbpAuthorize(AppPermissions.Pages_DocumentActivities)]
 			public async Task<List<DocumentActivityLTDesignationLookupTableDto>> GetAllLTDesignationForTableDropdown()
 			{
 				return await _lookup_ltDesignationRepository.GetAll()

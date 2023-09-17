@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_DocumentViewRights)]
     public class DocumentViewRightsController : GRCControllerBase
     {
         private readonly IDocumentViewRightsAppService _documentViewRightsAppService;
@@ -34,7 +33,6 @@ namespace GRC.Web.Areas.App.Controllers
         } 
        
 
-			 [AbpMvcAuthorize(AppPermissions.Pages_DocumentViewRights_Create, AppPermissions.Pages_DocumentViewRights_Edit)]
 			public async Task<PartialViewResult> CreateOrEditModal(int? id)
 			{
 				GetDocumentViewRightForEditOutput getDocumentViewRightForEditOutput;

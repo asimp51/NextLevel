@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_RiskHazardResponsibilties)]
     public class RiskHazardResponsibiltiesController : GRCControllerBase
     {
         private readonly IRiskHazardResponsibiltiesAppService _riskHazardResponsibiltiesAppService;
@@ -33,7 +32,6 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         } 
        
-[AbpMvcAuthorize(AppPermissions.Pages_RiskHazardResponsibilties_Create, AppPermissions.Pages_RiskHazardResponsibilties_Edit)]
 			public async Task<ActionResult> CreateOrEdit(int? id)
 			{
 				GetRiskHazardResponsibiltyForEditOutput getRiskHazardResponsibiltyForEditOutput;

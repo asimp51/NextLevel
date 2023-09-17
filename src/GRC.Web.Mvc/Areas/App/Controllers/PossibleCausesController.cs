@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_PossibleCauses)]
     public class PossibleCausesController : GRCControllerBase
     {
         private readonly IPossibleCausesAppService _possibleCausesAppService;
@@ -34,7 +33,6 @@ namespace GRC.Web.Areas.App.Controllers
         } 
        
 
-			 [AbpMvcAuthorize(AppPermissions.Pages_PossibleCauses_Create, AppPermissions.Pages_PossibleCauses_Edit)]
 			public async Task<PartialViewResult> CreateOrEditModal(int? id)
 			{
 				GetPossibleCauseForEditOutput getPossibleCauseForEditOutput;

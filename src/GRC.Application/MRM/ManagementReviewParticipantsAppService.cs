@@ -111,7 +111,6 @@ namespace GRC.MRM
              ObjectMapper.Map(input, managementReviewParticipant);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_ManagementReviewParticipants_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _managementReviewParticipantRepository.DeleteAsync(c=>c.ManagementReviewId==input.Id);

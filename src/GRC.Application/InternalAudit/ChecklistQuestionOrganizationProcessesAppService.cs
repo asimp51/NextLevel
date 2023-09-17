@@ -18,7 +18,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.InternalAudit
 {
-	[AbpAuthorize(AppPermissions.Pages_ChecklistQuestionOrganizationProcesses)]
     public class ChecklistQuestionOrganizationProcessesAppService : GRCAppServiceBase, IChecklistQuestionOrganizationProcessesAppService
     {
 		 private readonly IRepository<ChecklistQuestionOrganizationProcess> _checklistQuestionOrganizationProcessRepository;
@@ -73,7 +72,6 @@ namespace GRC.InternalAudit
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_ChecklistQuestionOrganizationProcesses_Edit)]
 		 public async Task<GetChecklistQuestionOrganizationProcessForEditOutput> GetChecklistQuestionOrganizationProcessForEdit(EntityDto input)
          {
             var checklistQuestionOrganizationProcess = await _checklistQuestionOrganizationProcessRepository.FirstOrDefaultAsync(input.Id);
@@ -93,7 +91,6 @@ namespace GRC.InternalAudit
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_ChecklistQuestionOrganizationProcesses_Create)]
 		 protected virtual async Task Create(CreateOrEditChecklistQuestionOrganizationProcessDto input)
          {
             var checklistQuestionOrganizationProcess = ObjectMapper.Map<ChecklistQuestionOrganizationProcess>(input);
@@ -108,14 +105,12 @@ namespace GRC.InternalAudit
             await _checklistQuestionOrganizationProcessRepository.InsertAsync(checklistQuestionOrganizationProcess);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_ChecklistQuestionOrganizationProcesses_Edit)]
 		 protected virtual async Task Update(CreateOrEditChecklistQuestionOrganizationProcessDto input)
          {
             var checklistQuestionOrganizationProcess = await _checklistQuestionOrganizationProcessRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, checklistQuestionOrganizationProcess);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_ChecklistQuestionOrganizationProcesses_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _checklistQuestionOrganizationProcessRepository.DeleteAsync(input.Id);

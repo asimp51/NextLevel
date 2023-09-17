@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_InternalIssueNegativeImpacts)]
     public class InternalIssueNegativeImpactsController : GRCControllerBase
     {
         private readonly IInternalIssueNegativeImpactsAppService _internalIssueNegativeImpactsAppService;
@@ -34,7 +33,6 @@ namespace GRC.Web.Areas.App.Controllers
         } 
        
 
-			 [AbpMvcAuthorize(AppPermissions.Pages_InternalIssueNegativeImpacts_Create, AppPermissions.Pages_InternalIssueNegativeImpacts_Edit)]
 			public async Task<PartialViewResult> CreateOrEditModal(int? id)
 			{
 				GetInternalIssueNegativeImpactForEditOutput getInternalIssueNegativeImpactForEditOutput;

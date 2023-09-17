@@ -18,7 +18,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.Inspection
 {
-	[AbpAuthorize(AppPermissions.Pages_IncidentPreventions)]
     public class IncidentPreventionsAppService : GRCAppServiceBase, IIncidentPreventionsAppService
     {
 		 private readonly IRepository<IncidentPrevention> _incidentPreventionRepository;
@@ -69,7 +68,6 @@ namespace GRC.Inspection
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentPreventions_Edit)]
 		 public async Task<GetIncidentPreventionForEditOutput> GetIncidentPreventionForEdit(EntityDto input)
          {
             var incidentPrevention = await _incidentPreventionRepository.FirstOrDefaultAsync(input.Id);
@@ -89,7 +87,6 @@ namespace GRC.Inspection
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentPreventions_Create)]
 		 protected virtual async Task Create(CreateOrEditIncidentPreventionDto input)
          {
             var incidentPrevention = ObjectMapper.Map<IncidentPrevention>(input);
@@ -104,14 +101,12 @@ namespace GRC.Inspection
             await _incidentPreventionRepository.InsertAsync(incidentPrevention);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentPreventions_Edit)]
 		 protected virtual async Task Update(CreateOrEditIncidentPreventionDto input)
          {
             var incidentPrevention = await _incidentPreventionRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, incidentPrevention);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_IncidentPreventions_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _incidentPreventionRepository.DeleteAsync(input.Id);

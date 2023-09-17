@@ -22,7 +22,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.CAR
 {
-	[AbpAuthorize(AppPermissions.Pages_RCAProposedPersons)]
     public class RCAProposedPersonsAppService : GRCAppServiceBase, IRCAProposedPersonsAppService
     {
 		 private readonly IRepository<RCAProposedPerson> _rcaProposedPersonRepository;
@@ -99,7 +98,6 @@ namespace GRC.CAR
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_RCAProposedPersons_Edit)]
 		 public async Task<GetRCAProposedPersonForEditOutput> GetRCAProposedPersonForEdit(EntityDto input)
          {
             var rcaProposedPerson = await _rcaProposedPersonRepository.FirstOrDefaultAsync(input.Id);
@@ -131,7 +129,6 @@ namespace GRC.CAR
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_RCAProposedPersons_Create)]
 		 protected virtual async Task Create(CreateOrEditRCAProposedPersonDto input)
          {
             var rcaProposedPerson = ObjectMapper.Map<RCAProposedPerson>(input);
@@ -146,14 +143,12 @@ namespace GRC.CAR
             await _rcaProposedPersonRepository.InsertAsync(rcaProposedPerson);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_RCAProposedPersons_Edit)]
 		 protected virtual async Task Update(CreateOrEditRCAProposedPersonDto input)
          {
             var rcaProposedPerson = await _rcaProposedPersonRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, rcaProposedPerson);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_RCAProposedPersons_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _rcaProposedPersonRepository.DeleteAsync(input.Id);
@@ -192,7 +187,6 @@ namespace GRC.CAR
          }
 
 
-			[AbpAuthorize(AppPermissions.Pages_RCAProposedPersons)]
 			public async Task<List<RCAProposedPersonCorrectiveActionLookupTableDto>> GetAllCorrectiveActionForTableDropdown()
 			{
 				return await _lookup_correctiveActionRepository.GetAll()
@@ -203,7 +197,6 @@ namespace GRC.CAR
 					}).ToListAsync();
 			}
 							
-			[AbpAuthorize(AppPermissions.Pages_RCAProposedPersons)]
 			public async Task<List<RCAProposedPersonUserLookupTableDto>> GetAllUserForTableDropdown()
 			{
 				return await _lookup_userRepository.GetAll()

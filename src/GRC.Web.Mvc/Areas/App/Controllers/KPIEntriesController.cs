@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_Administration_KPIEntries)]
     public class KPIEntriesController : GRCControllerBase
     {
         private readonly IKPIEntriesAppService _kpiEntriesAppService;
@@ -34,7 +33,6 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         }
 
-        [AbpMvcAuthorize(AppPermissions.Pages_Administration_KPIEntries_Create, AppPermissions.Pages_Administration_KPIEntries_Edit)]
         public async Task<PartialViewResult> CreateOrEditModal(int? id)
         {
             GetKPIEntryForEditOutput getKPIEntryForEditOutput;

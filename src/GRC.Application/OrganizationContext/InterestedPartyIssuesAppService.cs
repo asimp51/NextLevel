@@ -20,7 +20,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.OrganizationContext
 {
-	[AbpAuthorize(AppPermissions.Pages_InterestedPartyIssues)]
     public class InterestedPartyIssuesAppService : GRCAppServiceBase, IInterestedPartyIssuesAppService
     {
 		 private readonly IRepository<InterestedPartyIssue> _interestedPartyIssueRepository;
@@ -128,7 +127,6 @@ namespace GRC.OrganizationContext
 			}
 		}
 
-		 [AbpAuthorize(AppPermissions.Pages_InterestedPartyIssues_Create)]
 		 protected virtual async Task Create(CreateOrEditInterestedPartyIssueDto input)
          {
             var interestedPartyIssue = ObjectMapper.Map<InterestedPartyIssue>(input);
@@ -143,14 +141,12 @@ namespace GRC.OrganizationContext
             await _interestedPartyIssueRepository.InsertAsync(interestedPartyIssue);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_InterestedPartyIssues_Edit)]
 		 protected virtual async Task Update(CreateOrEditInterestedPartyIssueDto input)
          {
             var interestedPartyIssue = await _interestedPartyIssueRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, interestedPartyIssue);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_InterestedPartyIssues_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _interestedPartyIssueRepository.DeleteAsync(input.Id);
@@ -189,7 +185,6 @@ namespace GRC.OrganizationContext
          }
 
 
-			[AbpAuthorize(AppPermissions.Pages_InterestedPartyIssues)]
 			public async Task<List<InterestedPartyIssueInterestedPartyLookupTableDto>> GetAllInterestedPartyForTableDropdown()
 			{
 				return await _lookup_interestedPartyRepository.GetAll()

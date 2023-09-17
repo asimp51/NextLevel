@@ -11,51 +11,26 @@
         public const string Pages_RiskAppetites_Edit = "Pages.RiskAppetites.Edit";
         public const string Pages_RiskAppetites_Delete = "Pages.RiskAppetites.Delete";
 
-        public const string Pages_KPIDashboardFilters = "Pages.KPIDashboardFilters";
-        public const string Pages_KPIDashboardFilters_Create = "Pages.KPIDashboardFilters.Create";
-        public const string Pages_KPIDashboardFilters_Edit = "Pages.KPIDashboardFilters.Edit";
-        public const string Pages_KPIDashboardFilters_Delete = "Pages.KPIDashboardFilters.Delete";
+       
 
         public const string Pages_KPICategories = "Pages.KPICategories";
         public const string Pages_KPICategories_Create = "Pages.KPICategories.Create";
         public const string Pages_KPICategories_Edit = "Pages.KPICategories.Edit";
         public const string Pages_KPICategories_Delete = "Pages.KPICategories.Delete";
 
-        public const string Pages_RecordGroupTypes = "Pages.RecordGroupTypes";
-        public const string Pages_RecordGroupTypes_Create = "Pages.RecordGroupTypes.Create";
-        public const string Pages_RecordGroupTypes_Edit = "Pages.RecordGroupTypes.Edit";
-        public const string Pages_RecordGroupTypes_Delete = "Pages.RecordGroupTypes.Delete";
-
-        public const string Pages_FormFiles = "Pages.FormFiles";
-        public const string Pages_FormFiles_Create = "Pages.FormFiles.Create";
-        public const string Pages_FormFiles_Edit = "Pages.FormFiles.Edit";
-        public const string Pages_FormFiles_Delete = "Pages.FormFiles.Delete";
-
-        public const string Pages_FormEntries = "Pages.FormEntries";
-        public const string Pages_FormEntries_Create = "Pages.FormEntries.Create";
-        public const string Pages_FormEntries_Edit = "Pages.FormEntries.Edit";
-        public const string Pages_FormEntries_Delete = "Pages.FormEntries.Delete";
+       
 
         public const string Pages_FormBuilders = "Pages.FormBuilders";
         public const string Pages_FormBuilders_Create = "Pages.FormBuilders.Create";
         public const string Pages_FormBuilders_Edit = "Pages.FormBuilders.Edit";
         public const string Pages_FormBuilders_Delete = "Pages.FormBuilders.Delete";
 
-        public const string Pages_Administration_KPIEntries = "Pages.Administration.KPIEntries";
-        public const string Pages_Administration_KPIEntries_Create = "Pages.Administration.KPIEntries.Create";
-        public const string Pages_Administration_KPIEntries_Edit = "Pages.Administration.KPIEntries.Edit";
-        public const string Pages_Administration_KPIEntries_Delete = "Pages.Administration.KPIEntries.Delete";
-
         public const string Pages_Administration_KPIs = "Pages.Administration.KPIs";
         public const string Pages_Administration_KPIs_Create = "Pages.Administration.KPIs.Create";
         public const string Pages_Administration_KPIs_Edit = "Pages.Administration.KPIs.Edit";
         public const string Pages_Administration_KPIs_Delete = "Pages.Administration.KPIs.Delete";
 
-        public const string Pages_RiskIdentifications = "Pages.RiskIdentifications";
-        public const string Pages_RiskIdentifications_Create = "Pages.RiskIdentifications.Create";
-        public const string Pages_RiskIdentifications_Edit = "Pages.RiskIdentifications.Edit";
-        public const string Pages_RiskIdentifications_Delete = "Pages.RiskIdentifications.Delete";
-
+       
         public const string Pages_RiskCategories = "Pages.RiskCategories";
         public const string Pages_RiskCategories_Create = "Pages.RiskCategories.Create";
         public const string Pages_RiskCategories_Edit = "Pages.RiskCategories.Edit";
@@ -71,10 +46,7 @@
         public const string Pages_ApplicationReminders_Edit = "Pages.ApplicationReminders.Edit";
         public const string Pages_ApplicationReminders_Delete = "Pages.ApplicationReminders.Delete";
 
-        public const string Pages_ProjectFileWorkflows = "Pages.ProjectFileWorkflows";
-        public const string Pages_ProjectFileWorkflows_Create = "Pages.ProjectFileWorkflows.Create";
-        public const string Pages_ProjectFileWorkflows_Edit = "Pages.ProjectFileWorkflows.Edit";
-        public const string Pages_ProjectFileWorkflows_Delete = "Pages.ProjectFileWorkflows.Delete";
+
 
         public const string Pages_CalenderEvents = "Pages.CalenderEvents";
         public const string Pages_CalenderEvents_Create = "Pages.CalenderEvents.Create";
@@ -86,386 +58,310 @@
         public const string Pages_ProjectFiles_Edit = "Pages.ProjectFiles.Edit";
         public const string Pages_ProjectFiles_Delete = "Pages.ProjectFiles.Delete";
 
-        public const string Pages_ProjectTags = "Pages.ProjectTags";
-        public const string Pages_ProjectTags_Create = "Pages.ProjectTags.Create";
-        public const string Pages_ProjectTags_Edit = "Pages.ProjectTags.Edit";
-        public const string Pages_ProjectTags_Delete = "Pages.ProjectTags.Delete";
-
-        public const string Pages_ProjectDependencies = "Pages.ProjectDependencies";
-        public const string Pages_ProjectDependencies_Create = "Pages.ProjectDependencies.Create";
-        public const string Pages_ProjectDependencies_Edit = "Pages.ProjectDependencies.Edit";
-        public const string Pages_ProjectDependencies_Delete = "Pages.ProjectDependencies.Delete";
-
-        public const string Pages_TaskDependencies = "Pages.TaskDependencies";
-        public const string Pages_TaskDependencies_Create = "Pages.TaskDependencies.Create";
-        public const string Pages_TaskDependencies_Edit = "Pages.TaskDependencies.Edit";
-        public const string Pages_TaskDependencies_Delete = "Pages.TaskDependencies.Delete";
-
-        public const string Pages_TodoAssignees = "Pages.TodoAssignees";
-        public const string Pages_TodoAssignees_Create = "Pages.TodoAssignees.Create";
-        public const string Pages_TodoAssignees_Edit = "Pages.TodoAssignees.Edit";
-        public const string Pages_TodoAssignees_Delete = "Pages.TodoAssignees.Delete";
-
-        public const string Pages_ProjectAssignees = "Pages.ProjectAssignees";
-        public const string Pages_ProjectAssignees_Create = "Pages.ProjectAssignees.Create";
-        public const string Pages_ProjectAssignees_Edit = "Pages.ProjectAssignees.Edit";
-        public const string Pages_ProjectAssignees_Delete = "Pages.ProjectAssignees.Delete";
 
         public const string Pages_Projects = "Pages.Projects";
         public const string Pages_Projects_Create = "Pages.Projects.Create";
         public const string Pages_Projects_Edit = "Pages.Projects.Edit";
         public const string Pages_Projects_Delete = "Pages.Projects.Delete";
 
-        public const string Pages_RiskControls = "Pages.RiskControls";
-        public const string Pages_RiskControls_Create = "Pages.RiskControls.Create";
-        public const string Pages_RiskControls_Edit = "Pages.RiskControls.Edit";
-        public const string Pages_RiskControls_Delete = "Pages.RiskControls.Delete";
-
-        public const string Pages_IncidentFiles = "Pages.IncidentFiles";
-        public const string Pages_IncidentFiles_Create = "Pages.IncidentFiles.Create";
-        public const string Pages_IncidentFiles_Edit = "Pages.IncidentFiles.Edit";
-        public const string Pages_IncidentFiles_Delete = "Pages.IncidentFiles.Delete";
-
+        
         public const string Pages_RiskMatrixes = "Pages.RiskMatrixes";
         public const string Pages_RiskMatrixes_Create = "Pages.RiskMatrixes.Create";
         public const string Pages_RiskMatrixes_Edit = "Pages.RiskMatrixes.Edit";
         public const string Pages_RiskMatrixes_Delete = "Pages.RiskMatrixes.Delete";
 
-        public const string Pages_AnalyticsTwelveDetails = "Pages.AnalyticsTwelveDetails";
-        public const string Pages_AnalyticsTwelveDetails_Create = "Pages.AnalyticsTwelveDetails.Create";
-        public const string Pages_AnalyticsTwelveDetails_Edit = "Pages.AnalyticsTwelveDetails.Edit";
-        public const string Pages_AnalyticsTwelveDetails_Delete = "Pages.AnalyticsTwelveDetails.Delete";
+       
 
         public const string Pages_AnalyticsTwelves = "Pages.AnalyticsTwelves";
         public const string Pages_AnalyticsTwelves_Create = "Pages.AnalyticsTwelves.Create";
         public const string Pages_AnalyticsTwelves_Edit = "Pages.AnalyticsTwelves.Edit";
         public const string Pages_AnalyticsTwelves_Delete = "Pages.AnalyticsTwelves.Delete";
 
-        public const string Pages_AnalyticReportDetails = "Pages.AnalyticReportDetails";
-        public const string Pages_AnalyticReportDetails_Create = "Pages.AnalyticReportDetails.Create";
-        public const string Pages_AnalyticReportDetails_Edit = "Pages.AnalyticReportDetails.Edit";
-        public const string Pages_AnalyticReportDetails_Delete = "Pages.AnalyticReportDetails.Delete";
+     
 
-        public const string Pages_AnalyticReports = "Pages.AnalyticReports";
-        public const string Pages_AnalyticReports_Create = "Pages.AnalyticReports.Create";
-        public const string Pages_AnalyticReports_Edit = "Pages.AnalyticReports.Edit";
-        public const string Pages_AnalyticReports_Delete = "Pages.AnalyticReports.Delete";
+       
 
-        public const string Pages_AnayticsCategories = "Pages.AnayticsCategories";
-        public const string Pages_AnayticsCategories_Create = "Pages.AnayticsCategories.Create";
-        public const string Pages_AnayticsCategories_Edit = "Pages.AnayticsCategories.Edit";
-        public const string Pages_AnayticsCategories_Delete = "Pages.AnayticsCategories.Delete";
+        //public const string Pages_IncidentHarms = "Pages.IncidentHarms";
+        //public const string Pages_IncidentHarms_Create = "Pages.IncidentHarms.Create";
+        //public const string Pages_IncidentHarms_Edit = "Pages.IncidentHarms.Edit";
+        //public const string Pages_IncidentHarms_Delete = "Pages.IncidentHarms.Delete";
 
-        public const string Pages_IncidentHarms = "Pages.IncidentHarms";
-        public const string Pages_IncidentHarms_Create = "Pages.IncidentHarms.Create";
-        public const string Pages_IncidentHarms_Edit = "Pages.IncidentHarms.Edit";
-        public const string Pages_IncidentHarms_Delete = "Pages.IncidentHarms.Delete";
 
-        public const string Pages_LinkedObjectives = "Pages.LinkedObjectives";
-        public const string Pages_LinkedObjectives_Create = "Pages.LinkedObjectives.Create";
-        public const string Pages_LinkedObjectives_Edit = "Pages.LinkedObjectives.Edit";
-        public const string Pages_LinkedObjectives_Delete = "Pages.LinkedObjectives.Delete";
+  
+        //public const string Pages_IncidentUnsafePractices = "Pages.IncidentUnsafePractices";
+        //public const string Pages_IncidentUnsafePractices_Create = "Pages.IncidentUnsafePractices.Create";
+        //public const string Pages_IncidentUnsafePractices_Edit = "Pages.IncidentUnsafePractices.Edit";
+        //public const string Pages_IncidentUnsafePractices_Delete = "Pages.IncidentUnsafePractices.Delete";
 
-        public const string Pages_Administration_TodoPriorities = "Pages.Administration.TodoPriorities";
-        public const string Pages_Administration_TodoPriorities_Create = "Pages.Administration.TodoPriorities.Create";
-        public const string Pages_Administration_TodoPriorities_Edit = "Pages.Administration.TodoPriorities.Edit";
-        public const string Pages_Administration_TodoPriorities_Delete = "Pages.Administration.TodoPriorities.Delete";
+        //public const string Pages_IncidentUnsafeWorkplaces = "Pages.IncidentUnsafeWorkplaces";
+        //public const string Pages_IncidentUnsafeWorkplaces_Create = "Pages.IncidentUnsafeWorkplaces.Create";
+        //public const string Pages_IncidentUnsafeWorkplaces_Edit = "Pages.IncidentUnsafeWorkplaces.Edit";
+        //public const string Pages_IncidentUnsafeWorkplaces_Delete = "Pages.IncidentUnsafeWorkplaces.Delete";
 
-        public const string Pages_Administration_TodoStatuses = "Pages.Administration.TodoStatuses";
-        public const string Pages_Administration_TodoStatuses_Create = "Pages.Administration.TodoStatuses.Create";
-        public const string Pages_Administration_TodoStatuses_Edit = "Pages.Administration.TodoStatuses.Edit";
-        public const string Pages_Administration_TodoStatuses_Delete = "Pages.Administration.TodoStatuses.Delete";
+        //public const string Pages_IncidentInjuryTreatments = "Pages.IncidentInjuryTreatments";
+        //public const string Pages_IncidentInjuryTreatments_Create = "Pages.IncidentInjuryTreatments.Create";
+        //public const string Pages_IncidentInjuryTreatments_Edit = "Pages.IncidentInjuryTreatments.Edit";
+        //public const string Pages_IncidentInjuryTreatments_Delete = "Pages.IncidentInjuryTreatments.Delete";
 
-        public const string Pages_LinkedCorporateObjectives = "Pages.LinkedCorporateObjectives";
-        public const string Pages_LinkedCorporateObjectives_Create = "Pages.LinkedCorporateObjectives.Create";
-        public const string Pages_LinkedCorporateObjectives_Edit = "Pages.LinkedCorporateObjectives.Edit";
-        public const string Pages_LinkedCorporateObjectives_Delete = "Pages.LinkedCorporateObjectives.Delete";
+        //public const string Pages_IncidentinjuryNatures = "Pages.IncidentinjuryNatures";
+        //public const string Pages_IncidentinjuryNatures_Create = "Pages.IncidentinjuryNatures.Create";
+        //public const string Pages_IncidentinjuryNatures_Edit = "Pages.IncidentinjuryNatures.Edit";
+        //public const string Pages_IncidentinjuryNatures_Delete = "Pages.IncidentinjuryNatures.Delete";
 
-        public const string Pages_CorporateObjectives = "Pages.CorporateObjectives";
-        public const string Pages_CorporateObjectives_Create = "Pages.CorporateObjectives.Create";
-        public const string Pages_CorporateObjectives_Edit = "Pages.CorporateObjectives.Edit";
-        public const string Pages_CorporateObjectives_Delete = "Pages.CorporateObjectives.Delete";
-        public const string Pages_Workflows = "Pages.Workflows";
+        //public const string Pages_IncidentInjusryBodyParts = "Pages.IncidentInjusryBodyParts";
+        //public const string Pages_IncidentInjusryBodyParts_Create = "Pages.IncidentInjusryBodyParts.Create";
+        //public const string Pages_IncidentInjusryBodyParts_Edit = "Pages.IncidentInjusryBodyParts.Edit";
+        //public const string Pages_IncidentInjusryBodyParts_Delete = "Pages.IncidentInjusryBodyParts.Delete";
 
-        public const string Pages_IncidentResponces = "Pages.IncidentResponces";
-        public const string Pages_IncidentResponces_Create = "Pages.IncidentResponces.Create";
-        public const string Pages_IncidentResponces_Edit = "Pages.IncidentResponces.Edit";
-        public const string Pages_IncidentResponces_Delete = "Pages.IncidentResponces.Delete";
+        //public const string Pages_IncidentInjuries = "Pages.IncidentInjuries";
+        //public const string Pages_IncidentInjuries_Create = "Pages.IncidentInjuries.Create";
+        //public const string Pages_IncidentInjuries_Edit = "Pages.IncidentInjuries.Edit";
+        //public const string Pages_IncidentInjuries_Delete = "Pages.IncidentInjuries.Delete";
 
-        public const string Pages_IncidentUnsafePractices = "Pages.IncidentUnsafePractices";
-        public const string Pages_IncidentUnsafePractices_Create = "Pages.IncidentUnsafePractices.Create";
-        public const string Pages_IncidentUnsafePractices_Edit = "Pages.IncidentUnsafePractices.Edit";
-        public const string Pages_IncidentUnsafePractices_Delete = "Pages.IncidentUnsafePractices.Delete";
+        //public const string Pages_IncidentVehicleDamages = "Pages.IncidentVehicleDamages";
+        //public const string Pages_IncidentVehicleDamages_Create = "Pages.IncidentVehicleDamages.Create";
+        //public const string Pages_IncidentVehicleDamages_Edit = "Pages.IncidentVehicleDamages.Edit";
+        //public const string Pages_IncidentVehicleDamages_Delete = "Pages.IncidentVehicleDamages.Delete";
 
-        public const string Pages_IncidentUnsafeWorkplaces = "Pages.IncidentUnsafeWorkplaces";
-        public const string Pages_IncidentUnsafeWorkplaces_Create = "Pages.IncidentUnsafeWorkplaces.Create";
-        public const string Pages_IncidentUnsafeWorkplaces_Edit = "Pages.IncidentUnsafeWorkplaces.Edit";
-        public const string Pages_IncidentUnsafeWorkplaces_Delete = "Pages.IncidentUnsafeWorkplaces.Delete";
+        //public const string Pages_IncidentVehicles = "Pages.IncidentVehicles";
+        //public const string Pages_IncidentVehicles_Create = "Pages.IncidentVehicles.Create";
+        //public const string Pages_IncidentVehicles_Edit = "Pages.IncidentVehicles.Edit";
+        //public const string Pages_IncidentVehicles_Delete = "Pages.IncidentVehicles.Delete";
 
-        public const string Pages_IncidentInjuryTreatments = "Pages.IncidentInjuryTreatments";
-        public const string Pages_IncidentInjuryTreatments_Create = "Pages.IncidentInjuryTreatments.Create";
-        public const string Pages_IncidentInjuryTreatments_Edit = "Pages.IncidentInjuryTreatments.Edit";
-        public const string Pages_IncidentInjuryTreatments_Delete = "Pages.IncidentInjuryTreatments.Delete";
+        //public const string Pages_IncidentAssaults = "Pages.IncidentAssaults";
+        //public const string Pages_IncidentAssaults_Create = "Pages.IncidentAssaults.Create";
+        //public const string Pages_IncidentAssaults_Edit = "Pages.IncidentAssaults.Edit";
+        //public const string Pages_IncidentAssaults_Delete = "Pages.IncidentAssaults.Delete";
 
-        public const string Pages_IncidentinjuryNatures = "Pages.IncidentinjuryNatures";
-        public const string Pages_IncidentinjuryNatures_Create = "Pages.IncidentinjuryNatures.Create";
-        public const string Pages_IncidentinjuryNatures_Edit = "Pages.IncidentinjuryNatures.Edit";
-        public const string Pages_IncidentinjuryNatures_Delete = "Pages.IncidentinjuryNatures.Delete";
+        //public const string Pages_IncidentPreventions = "Pages.IncidentPreventions";
+        //public const string Pages_IncidentPreventions_Create = "Pages.IncidentPreventions.Create";
+        //public const string Pages_IncidentPreventions_Edit = "Pages.IncidentPreventions.Edit";
+        //public const string Pages_IncidentPreventions_Delete = "Pages.IncidentPreventions.Delete";
 
-        public const string Pages_IncidentInjusryBodyParts = "Pages.IncidentInjusryBodyParts";
-        public const string Pages_IncidentInjusryBodyParts_Create = "Pages.IncidentInjusryBodyParts.Create";
-        public const string Pages_IncidentInjusryBodyParts_Edit = "Pages.IncidentInjusryBodyParts.Edit";
-        public const string Pages_IncidentInjusryBodyParts_Delete = "Pages.IncidentInjusryBodyParts.Delete";
+        //public const string Pages_IncidentUnsafePeoples = "Pages.IncidentUnsafePeoples";
+        //public const string Pages_IncidentUnsafePeoples_Create = "Pages.IncidentUnsafePeoples.Create";
+        //public const string Pages_IncidentUnsafePeoples_Edit = "Pages.IncidentUnsafePeoples.Edit";
+        //public const string Pages_IncidentUnsafePeoples_Delete = "Pages.IncidentUnsafePeoples.Delete";
 
-        public const string Pages_IncidentInjuries = "Pages.IncidentInjuries";
-        public const string Pages_IncidentInjuries_Create = "Pages.IncidentInjuries.Create";
-        public const string Pages_IncidentInjuries_Edit = "Pages.IncidentInjuries.Edit";
-        public const string Pages_IncidentInjuries_Delete = "Pages.IncidentInjuries.Delete";
-
-        public const string Pages_IncidentVehicleDamages = "Pages.IncidentVehicleDamages";
-        public const string Pages_IncidentVehicleDamages_Create = "Pages.IncidentVehicleDamages.Create";
-        public const string Pages_IncidentVehicleDamages_Edit = "Pages.IncidentVehicleDamages.Edit";
-        public const string Pages_IncidentVehicleDamages_Delete = "Pages.IncidentVehicleDamages.Delete";
-
-        public const string Pages_IncidentVehicles = "Pages.IncidentVehicles";
-        public const string Pages_IncidentVehicles_Create = "Pages.IncidentVehicles.Create";
-        public const string Pages_IncidentVehicles_Edit = "Pages.IncidentVehicles.Edit";
-        public const string Pages_IncidentVehicles_Delete = "Pages.IncidentVehicles.Delete";
-
-        public const string Pages_IncidentAssaults = "Pages.IncidentAssaults";
-        public const string Pages_IncidentAssaults_Create = "Pages.IncidentAssaults.Create";
-        public const string Pages_IncidentAssaults_Edit = "Pages.IncidentAssaults.Edit";
-        public const string Pages_IncidentAssaults_Delete = "Pages.IncidentAssaults.Delete";
-
-        public const string Pages_IncidentPreventions = "Pages.IncidentPreventions";
-        public const string Pages_IncidentPreventions_Create = "Pages.IncidentPreventions.Create";
-        public const string Pages_IncidentPreventions_Edit = "Pages.IncidentPreventions.Edit";
-        public const string Pages_IncidentPreventions_Delete = "Pages.IncidentPreventions.Delete";
-
-        public const string Pages_IncidentUnsafePeoples = "Pages.IncidentUnsafePeoples";
-        public const string Pages_IncidentUnsafePeoples_Create = "Pages.IncidentUnsafePeoples.Create";
-        public const string Pages_IncidentUnsafePeoples_Edit = "Pages.IncidentUnsafePeoples.Edit";
-        public const string Pages_IncidentUnsafePeoples_Delete = "Pages.IncidentUnsafePeoples.Delete";
-
-        public const string Pages_IncidentUnsafeConditions = "Pages.IncidentUnsafeConditions";
-        public const string Pages_IncidentUnsafeConditions_Create = "Pages.IncidentUnsafeConditions.Create";
-        public const string Pages_IncidentUnsafeConditions_Edit = "Pages.IncidentUnsafeConditions.Edit";
-        public const string Pages_IncidentUnsafeConditions_Delete = "Pages.IncidentUnsafeConditions.Delete";
+        //public const string Pages_IncidentUnsafeConditions = "Pages.IncidentUnsafeConditions";
+        //public const string Pages_IncidentUnsafeConditions_Create = "Pages.IncidentUnsafeConditions.Create";
+        //public const string Pages_IncidentUnsafeConditions_Edit = "Pages.IncidentUnsafeConditions.Edit";
+        //public const string Pages_IncidentUnsafeConditions_Delete = "Pages.IncidentUnsafeConditions.Delete";
 
         public const string Pages_OrganizationalCharts = "Pages.OrganizationalCharts";
         public const string Pages_OrganizationalCharts_Create = "Pages.OrganizationalCharts.Create";
         public const string Pages_OrganizationalCharts_Edit = "Pages.OrganizationalCharts.Edit";
         public const string Pages_OrganizationalCharts_Delete = "Pages.OrganizationalCharts.Delete";
 
-        public const string Pages_IncidentEstimators = "Pages.IncidentEstimators";
-        public const string Pages_IncidentEstimators_Create = "Pages.IncidentEstimators.Create";
-        public const string Pages_IncidentEstimators_Edit = "Pages.IncidentEstimators.Edit";
-        public const string Pages_IncidentEstimators_Delete = "Pages.IncidentEstimators.Delete";
+        //public const string Pages_IncidentEstimators = "Pages.IncidentEstimators";
+        //public const string Pages_IncidentEstimators_Create = "Pages.IncidentEstimators.Create";
+        //public const string Pages_IncidentEstimators_Edit = "Pages.IncidentEstimators.Edit";
+        //public const string Pages_IncidentEstimators_Delete = "Pages.IncidentEstimators.Delete";
 
-        public const string Pages_IncidentOtherCosts = "Pages.IncidentOtherCosts";
-        public const string Pages_IncidentOtherCosts_Create = "Pages.IncidentOtherCosts.Create";
-        public const string Pages_IncidentOtherCosts_Edit = "Pages.IncidentOtherCosts.Edit";
-        public const string Pages_IncidentOtherCosts_Delete = "Pages.IncidentOtherCosts.Delete";
+        //public const string Pages_IncidentOtherCosts = "Pages.IncidentOtherCosts";
+        //public const string Pages_IncidentOtherCosts_Create = "Pages.IncidentOtherCosts.Create";
+        //public const string Pages_IncidentOtherCosts_Edit = "Pages.IncidentOtherCosts.Edit";
+        //public const string Pages_IncidentOtherCosts_Delete = "Pages.IncidentOtherCosts.Delete";
 
-        public const string Pages_IncidendSubCosts = "Pages.IncidendSubCosts";
-        public const string Pages_IncidendSubCosts_Create = "Pages.IncidendSubCosts.Create";
-        public const string Pages_IncidendSubCosts_Edit = "Pages.IncidendSubCosts.Edit";
-        public const string Pages_IncidendSubCosts_Delete = "Pages.IncidendSubCosts.Delete";
+        //public const string Pages_IncidendSubCosts = "Pages.IncidendSubCosts";
+        //public const string Pages_IncidendSubCosts_Create = "Pages.IncidendSubCosts.Create";
+        //public const string Pages_IncidendSubCosts_Edit = "Pages.IncidendSubCosts.Edit";
+        //public const string Pages_IncidendSubCosts_Delete = "Pages.IncidendSubCosts.Delete";
 
-        public const string Pages_IncidentCosts = "Pages.IncidentCosts";
-        public const string Pages_IncidentCosts_Create = "Pages.IncidentCosts.Create";
-        public const string Pages_IncidentCosts_Edit = "Pages.IncidentCosts.Edit";
-        public const string Pages_IncidentCosts_Delete = "Pages.IncidentCosts.Delete";
+        //public const string Pages_IncidentCosts = "Pages.IncidentCosts";
+        //public const string Pages_IncidentCosts_Create = "Pages.IncidentCosts.Create";
+        //public const string Pages_IncidentCosts_Edit = "Pages.IncidentCosts.Edit";
+        //public const string Pages_IncidentCosts_Delete = "Pages.IncidentCosts.Delete";
 
-        public const string Pages_Countries = "Pages.Countries";
-        public const string Pages_Countries_Create = "Pages.Countries.Create";
-        public const string Pages_Countries_Edit = "Pages.Countries.Edit";
-        public const string Pages_Countries_Delete = "Pages.Countries.Delete";
+        //public const string Pages_Countries = "Pages.Countries";
+        //public const string Pages_Countries_Create = "Pages.Countries.Create";
+        //public const string Pages_Countries_Edit = "Pages.Countries.Edit";
+        //public const string Pages_Countries_Delete = "Pages.Countries.Delete";
 
-        public const string Pages_Currencies = "Pages.Currencies";
-        public const string Pages_Currencies_Create = "Pages.Currencies.Create";
-        public const string Pages_Currencies_Edit = "Pages.Currencies.Edit";
-        public const string Pages_Currencies_Delete = "Pages.Currencies.Delete";
+        //public const string Pages_Currencies = "Pages.Currencies";
+        //public const string Pages_Currencies_Create = "Pages.Currencies.Create";
+        //public const string Pages_Currencies_Edit = "Pages.Currencies.Edit";
+        //public const string Pages_Currencies_Delete = "Pages.Currencies.Delete";
 
-        public const string Pages_SuggestedChanges = "Pages.SuggestedChanges";
-        public const string Pages_SuggestedChanges_Create = "Pages.SuggestedChanges.Create";
-        public const string Pages_SuggestedChanges_Edit = "Pages.SuggestedChanges.Edit";
-        public const string Pages_SuggestedChanges_Delete = "Pages.SuggestedChanges.Delete";
+        //public const string Pages_SuggestedChanges = "Pages.SuggestedChanges";
+        //public const string Pages_SuggestedChanges_Create = "Pages.SuggestedChanges.Create";
+        //public const string Pages_SuggestedChanges_Edit = "Pages.SuggestedChanges.Edit";
+        //public const string Pages_SuggestedChanges_Delete = "Pages.SuggestedChanges.Delete";
 
-        public const string Pages_PossibleCauses = "Pages.PossibleCauses";
-        public const string Pages_PossibleCauses_Create = "Pages.PossibleCauses.Create";
-        public const string Pages_PossibleCauses_Edit = "Pages.PossibleCauses.Edit";
-        public const string Pages_PossibleCauses_Delete = "Pages.PossibleCauses.Delete";
+        //public const string Pages_PossibleCauses = "Pages.PossibleCauses";
+        //public const string Pages_PossibleCauses_Create = "Pages.PossibleCauses.Create";
+        //public const string Pages_PossibleCauses_Edit = "Pages.PossibleCauses.Edit";
+        //public const string Pages_PossibleCauses_Delete = "Pages.PossibleCauses.Delete";
 
-        public const string Pages_EnvironmentConditions = "Pages.EnvironmentConditions";
-        public const string Pages_EnvironmentConditions_Create = "Pages.EnvironmentConditions.Create";
-        public const string Pages_EnvironmentConditions_Edit = "Pages.EnvironmentConditions.Edit";
-        public const string Pages_EnvironmentConditions_Delete = "Pages.EnvironmentConditions.Delete";
+        //public const string Pages_EnvironmentConditions = "Pages.EnvironmentConditions";
+        //public const string Pages_EnvironmentConditions_Create = "Pages.EnvironmentConditions.Create";
+        //public const string Pages_EnvironmentConditions_Edit = "Pages.EnvironmentConditions.Edit";
+        //public const string Pages_EnvironmentConditions_Delete = "Pages.EnvironmentConditions.Delete";
 
-        public const string Pages_IncidentClassifications = "Pages.IncidentClassifications";
-        public const string Pages_IncidentClassifications_Create = "Pages.IncidentClassifications.Create";
-        public const string Pages_IncidentClassifications_Edit = "Pages.IncidentClassifications.Edit";
-        public const string Pages_IncidentClassifications_Delete = "Pages.IncidentClassifications.Delete";
+        //public const string Pages_IncidentClassifications = "Pages.IncidentClassifications";
+        //public const string Pages_IncidentClassifications_Create = "Pages.IncidentClassifications.Create";
+        //public const string Pages_IncidentClassifications_Edit = "Pages.IncidentClassifications.Edit";
+        //public const string Pages_IncidentClassifications_Delete = "Pages.IncidentClassifications.Delete";
 
-        public const string Pages_InjuryClassifications = "Pages.InjuryClassifications";
-        public const string Pages_InjuryClassifications_Create = "Pages.InjuryClassifications.Create";
-        public const string Pages_InjuryClassifications_Edit = "Pages.InjuryClassifications.Edit";
-        public const string Pages_InjuryClassifications_Delete = "Pages.InjuryClassifications.Delete";
+        //public const string Pages_InjuryClassifications = "Pages.InjuryClassifications";
+        //public const string Pages_InjuryClassifications_Create = "Pages.InjuryClassifications.Create";
+        //public const string Pages_InjuryClassifications_Edit = "Pages.InjuryClassifications.Edit";
+        //public const string Pages_InjuryClassifications_Delete = "Pages.InjuryClassifications.Delete";
 
-        public const string Pages_BodyParts = "Pages.BodyParts";
-        public const string Pages_BodyParts_Create = "Pages.BodyParts.Create";
-        public const string Pages_BodyParts_Edit = "Pages.BodyParts.Edit";
-        public const string Pages_BodyParts_Delete = "Pages.BodyParts.Delete";
+        //public const string Pages_BodyParts = "Pages.BodyParts";
+        //public const string Pages_BodyParts_Create = "Pages.BodyParts.Create";
+        //public const string Pages_BodyParts_Edit = "Pages.BodyParts.Edit";
+        //public const string Pages_BodyParts_Delete = "Pages.BodyParts.Delete";
 
-        public const string Pages_InjuryNatures = "Pages.InjuryNatures";
-        public const string Pages_InjuryNatures_Create = "Pages.InjuryNatures.Create";
-        public const string Pages_InjuryNatures_Edit = "Pages.InjuryNatures.Edit";
-        public const string Pages_InjuryNatures_Delete = "Pages.InjuryNatures.Delete";
+        //public const string Pages_InjuryNatures = "Pages.InjuryNatures";
+        //public const string Pages_InjuryNatures_Create = "Pages.InjuryNatures.Create";
+        //public const string Pages_InjuryNatures_Edit = "Pages.InjuryNatures.Edit";
+        //public const string Pages_InjuryNatures_Delete = "Pages.InjuryNatures.Delete";
 
-        public const string Pages_EventSubCategories = "Pages.EventSubCategories";
-        public const string Pages_EventSubCategories_Create = "Pages.EventSubCategories.Create";
-        public const string Pages_EventSubCategories_Edit = "Pages.EventSubCategories.Edit";
-        public const string Pages_EventSubCategories_Delete = "Pages.EventSubCategories.Delete";
+        //public const string Pages_EventSubCategories = "Pages.EventSubCategories";
+        //public const string Pages_EventSubCategories_Create = "Pages.EventSubCategories.Create";
+        //public const string Pages_EventSubCategories_Edit = "Pages.EventSubCategories.Edit";
+        //public const string Pages_EventSubCategories_Delete = "Pages.EventSubCategories.Delete";
 
-        public const string Pages_IncidentCostHeads = "Pages.IncidentCostHeads";
-        public const string Pages_IncidentCostHeads_Create = "Pages.IncidentCostHeads.Create";
-        public const string Pages_IncidentCostHeads_Edit = "Pages.IncidentCostHeads.Edit";
-        public const string Pages_IncidentCostHeads_Delete = "Pages.IncidentCostHeads.Delete";
+        //public const string Pages_IncidentCostHeads = "Pages.IncidentCostHeads";
+        //public const string Pages_IncidentCostHeads_Create = "Pages.IncidentCostHeads.Create";
+        //public const string Pages_IncidentCostHeads_Edit = "Pages.IncidentCostHeads.Edit";
+        //public const string Pages_IncidentCostHeads_Delete = "Pages.IncidentCostHeads.Delete";
 
-        public const string Pages_IncidentTreatments = "Pages.IncidentTreatments";
-        public const string Pages_IncidentTreatments_Create = "Pages.IncidentTreatments.Create";
-        public const string Pages_IncidentTreatments_Edit = "Pages.IncidentTreatments.Edit";
-        public const string Pages_IncidentTreatments_Delete = "Pages.IncidentTreatments.Delete";
+        //public const string Pages_IncidentTreatments = "Pages.IncidentTreatments";
+        //public const string Pages_IncidentTreatments_Create = "Pages.IncidentTreatments.Create";
+        //public const string Pages_IncidentTreatments_Edit = "Pages.IncidentTreatments.Edit";
+        //public const string Pages_IncidentTreatments_Delete = "Pages.IncidentTreatments.Delete";
 
-        public const string Pages_IncidentAnalysises = "Pages.IncidentAnalysises";
-        public const string Pages_IncidentAnalysises_Create = "Pages.IncidentAnalysises.Create";
-        public const string Pages_IncidentAnalysises_Edit = "Pages.IncidentAnalysises.Edit";
-        public const string Pages_IncidentAnalysises_Delete = "Pages.IncidentAnalysises.Delete";
+        //public const string Pages_IncidentAnalysises = "Pages.IncidentAnalysises";
+        //public const string Pages_IncidentAnalysises_Create = "Pages.IncidentAnalysises.Create";
+        //public const string Pages_IncidentAnalysises_Edit = "Pages.IncidentAnalysises.Edit";
+        //public const string Pages_IncidentAnalysises_Delete = "Pages.IncidentAnalysises.Delete";
 
-        public const string Pages_IncidentSubCategories = "Pages.IncidentSubCategories";
-        public const string Pages_IncidentSubCategories_Create = "Pages.IncidentSubCategories.Create";
-        public const string Pages_IncidentSubCategories_Edit = "Pages.IncidentSubCategories.Edit";
-        public const string Pages_IncidentSubCategories_Delete = "Pages.IncidentSubCategories.Delete";
+        //public const string Pages_IncidentSubCategories = "Pages.IncidentSubCategories";
+        //public const string Pages_IncidentSubCategories_Create = "Pages.IncidentSubCategories.Create";
+        //public const string Pages_IncidentSubCategories_Edit = "Pages.IncidentSubCategories.Edit";
+        //public const string Pages_IncidentSubCategories_Delete = "Pages.IncidentSubCategories.Delete";
 
-        public const string Pages_HSESubs = "Pages.HSESubs";
-        public const string Pages_HSESubs_Create = "Pages.HSESubs.Create";
-        public const string Pages_HSESubs_Edit = "Pages.HSESubs.Edit";
-        public const string Pages_HSESubs_Delete = "Pages.HSESubs.Delete";
+        //public const string Pages_HSESubs = "Pages.HSESubs";
+        //public const string Pages_HSESubs_Create = "Pages.HSESubs.Create";
+        //public const string Pages_HSESubs_Edit = "Pages.HSESubs.Edit";
+        //public const string Pages_HSESubs_Delete = "Pages.HSESubs.Delete";
 
-        public const string Pages_HSEMains = "Pages.HSEMains";
-        public const string Pages_HSEMains_Create = "Pages.HSEMains.Create";
-        public const string Pages_HSEMains_Edit = "Pages.HSEMains.Edit";
-        public const string Pages_HSEMains_Delete = "Pages.HSEMains.Delete";
+        //public const string Pages_HSEMains = "Pages.HSEMains";
+        //public const string Pages_HSEMains_Create = "Pages.HSEMains.Create";
+        //public const string Pages_HSEMains_Edit = "Pages.HSEMains.Edit";
+        //public const string Pages_HSEMains_Delete = "Pages.HSEMains.Delete";
 
-        public const string Pages_HSESites = "Pages.HSESites";
-        public const string Pages_HSESites_Create = "Pages.HSESites.Create";
-        public const string Pages_HSESites_Edit = "Pages.HSESites.Edit";
-        public const string Pages_HSESites_Delete = "Pages.HSESites.Delete";
+        //public const string Pages_HSESites = "Pages.HSESites";
+        //public const string Pages_HSESites_Create = "Pages.HSESites.Create";
+        //public const string Pages_HSESites_Edit = "Pages.HSESites.Edit";
+        //public const string Pages_HSESites_Delete = "Pages.HSESites.Delete";
 
-        public const string Pages_HSECategories = "Pages.HSECategories";
-        public const string Pages_HSECategories_Create = "Pages.HSECategories.Create";
-        public const string Pages_HSECategories_Edit = "Pages.HSECategories.Edit";
-        public const string Pages_HSECategories_Delete = "Pages.HSECategories.Delete";
+        //public const string Pages_HSECategories = "Pages.HSECategories";
+        //public const string Pages_HSECategories_Create = "Pages.HSECategories.Create";
+        //public const string Pages_HSECategories_Edit = "Pages.HSECategories.Edit";
+        //public const string Pages_HSECategories_Delete = "Pages.HSECategories.Delete";
 
-        public const string Pages_FiveWhies = "Pages.FiveWhies";
-        public const string Pages_FiveWhies_Create = "Pages.FiveWhies.Create";
-        public const string Pages_FiveWhies_Edit = "Pages.FiveWhies.Edit";
-        public const string Pages_FiveWhies_Delete = "Pages.FiveWhies.Delete";
+        //public const string Pages_FiveWhies = "Pages.FiveWhies";
+        //public const string Pages_FiveWhies_Create = "Pages.FiveWhies.Create";
+        //public const string Pages_FiveWhies_Edit = "Pages.FiveWhies.Edit";
+        //public const string Pages_FiveWhies_Delete = "Pages.FiveWhies.Delete";
 
-        public const string Pages_5Whies = "Pages.5Whies";
-        public const string Pages_5Whies_Create = "Pages.5Whies.Create";
-        public const string Pages_5Whies_Edit = "Pages.5Whies.Edit";
-        public const string Pages_5Whies_Delete = "Pages.5Whies.Delete";
+        //public const string Pages_5Whies = "Pages.5Whies";
+        //public const string Pages_5Whies_Create = "Pages.5Whies.Create";
+        //public const string Pages_5Whies_Edit = "Pages.5Whies.Edit";
+        //public const string Pages_5Whies_Delete = "Pages.5Whies.Delete";
 
-        public const string Pages_DocumentActivities = "Pages.DocumentActivities";
-        public const string Pages_DocumentActivities_Create = "Pages.DocumentActivities.Create";
-        public const string Pages_DocumentActivities_Edit = "Pages.DocumentActivities.Edit";
-        public const string Pages_DocumentActivities_Delete = "Pages.DocumentActivities.Delete";
+        //public const string Pages_DocumentActivities = "Pages.DocumentActivities";
+        //public const string Pages_DocumentActivities_Create = "Pages.DocumentActivities.Create";
+        //public const string Pages_DocumentActivities_Edit = "Pages.DocumentActivities.Edit";
+        //public const string Pages_DocumentActivities_Delete = "Pages.DocumentActivities.Delete";
 
-        public const string Pages_DocumentProcesses = "Pages.DocumentProcesses";
-        public const string Pages_DocumentProcesses_Create = "Pages.DocumentProcesses.Create";
-        public const string Pages_DocumentProcesses_Edit = "Pages.DocumentProcesses.Edit";
-        public const string Pages_DocumentProcesses_Delete = "Pages.DocumentProcesses.Delete";
+        //public const string Pages_DocumentProcesses = "Pages.DocumentProcesses";
+        //public const string Pages_DocumentProcesses_Create = "Pages.DocumentProcesses.Create";
+        //public const string Pages_DocumentProcesses_Edit = "Pages.DocumentProcesses.Edit";
+        //public const string Pages_DocumentProcesses_Delete = "Pages.DocumentProcesses.Delete";
 
-        public const string Pages_TaskPriorities = "Pages.TaskPriorities";
-        public const string Pages_TaskPriorities_Create = "Pages.TaskPriorities.Create";
-        public const string Pages_TaskPriorities_Edit = "Pages.TaskPriorities.Edit";
-        public const string Pages_TaskPriorities_Delete = "Pages.TaskPriorities.Delete";
+        //public const string Pages_TaskPriorities = "Pages.TaskPriorities";
+        //public const string Pages_TaskPriorities_Create = "Pages.TaskPriorities.Create";
+        //public const string Pages_TaskPriorities_Edit = "Pages.TaskPriorities.Edit";
+        //public const string Pages_TaskPriorities_Delete = "Pages.TaskPriorities.Delete";
 
-        public const string Pages_TaskStatuses = "Pages.TaskStatuses";
-        public const string Pages_TaskStatuses_Create = "Pages.TaskStatuses.Create";
-        public const string Pages_TaskStatuses_Edit = "Pages.TaskStatuses.Edit";
-        public const string Pages_TaskStatuses_Delete = "Pages.TaskStatuses.Delete";
+        //public const string Pages_TaskStatuses = "Pages.TaskStatuses";
+        //public const string Pages_TaskStatuses_Create = "Pages.TaskStatuses.Create";
+        //public const string Pages_TaskStatuses_Edit = "Pages.TaskStatuses.Edit";
+        //public const string Pages_TaskStatuses_Delete = "Pages.TaskStatuses.Delete";
 
-        public const string Pages_AuditFindings = "Pages.AuditFindings";
-        public const string Pages_AuditFindings_Create = "Pages.AuditFindings.Create";
-        public const string Pages_AuditFindings_Edit = "Pages.AuditFindings.Edit";
-        public const string Pages_AuditFindings_Delete = "Pages.AuditFindings.Delete";
+        //public const string Pages_AuditFindings = "Pages.AuditFindings";
+        //public const string Pages_AuditFindings_Create = "Pages.AuditFindings.Create";
+        //public const string Pages_AuditFindings_Edit = "Pages.AuditFindings.Edit";
+        //public const string Pages_AuditFindings_Delete = "Pages.AuditFindings.Delete";
 
         public const string Pages_ManagementOfChanges = "Pages.ManagementOfChanges";
         public const string Pages_ManagementOfChanges_Create = "Pages.ManagementOfChanges.Create";
         public const string Pages_ManagementOfChanges_Edit = "Pages.ManagementOfChanges.Edit";
         public const string Pages_ManagementOfChanges_Delete = "Pages.ManagementOfChanges.Delete";
 
-        public const string Pages_CorrectiveActionFiles = "Pages.CorrectiveActionFiles";
-        public const string Pages_CorrectiveActionFiles_Create = "Pages.CorrectiveActionFiles.Create";
-        public const string Pages_CorrectiveActionFiles_Edit = "Pages.CorrectiveActionFiles.Edit";
-        public const string Pages_CorrectiveActionFiles_Delete = "Pages.CorrectiveActionFiles.Delete";
+        //public const string Pages_CorrectiveActionFiles = "Pages.CorrectiveActionFiles";
+        //public const string Pages_CorrectiveActionFiles_Create = "Pages.CorrectiveActionFiles.Create";
+        //public const string Pages_CorrectiveActionFiles_Edit = "Pages.CorrectiveActionFiles.Edit";
+        //public const string Pages_CorrectiveActionFiles_Delete = "Pages.CorrectiveActionFiles.Delete";
 
-        public const string Pages_RCAProposedPersons = "Pages.RCAProposedPersons";
-        public const string Pages_RCAProposedPersons_Create = "Pages.RCAProposedPersons.Create";
-        public const string Pages_RCAProposedPersons_Edit = "Pages.RCAProposedPersons.Edit";
-        public const string Pages_RCAProposedPersons_Delete = "Pages.RCAProposedPersons.Delete";
+        //public const string Pages_RCAProposedPersons = "Pages.RCAProposedPersons";
+        //public const string Pages_RCAProposedPersons_Create = "Pages.RCAProposedPersons.Create";
+        //public const string Pages_RCAProposedPersons_Edit = "Pages.RCAProposedPersons.Edit";
+        //public const string Pages_RCAProposedPersons_Delete = "Pages.RCAProposedPersons.Delete";
 
-        public const string Pages_ProposedActionCommunicates = "Pages.ProposedActionCommunicates";
-        public const string Pages_ProposedActionCommunicates_Create = "Pages.ProposedActionCommunicates.Create";
-        public const string Pages_ProposedActionCommunicates_Edit = "Pages.ProposedActionCommunicates.Edit";
-        public const string Pages_ProposedActionCommunicates_Delete = "Pages.ProposedActionCommunicates.Delete";
+        //public const string Pages_ProposedActionCommunicates = "Pages.ProposedActionCommunicates";
+        //public const string Pages_ProposedActionCommunicates_Create = "Pages.ProposedActionCommunicates.Create";
+        //public const string Pages_ProposedActionCommunicates_Edit = "Pages.ProposedActionCommunicates.Edit";
+        //public const string Pages_ProposedActionCommunicates_Delete = "Pages.ProposedActionCommunicates.Delete";
 
-        public const string Pages_RCAProposeds = "Pages.RCAProposeds";
-        public const string Pages_RCAProposeds_Create = "Pages.RCAProposeds.Create";
-        public const string Pages_RCAProposeds_Edit = "Pages.RCAProposeds.Edit";
-        public const string Pages_RCAProposeds_Delete = "Pages.RCAProposeds.Delete";
+        //public const string Pages_RCAProposeds = "Pages.RCAProposeds";
+        //public const string Pages_RCAProposeds_Create = "Pages.RCAProposeds.Create";
+        //public const string Pages_RCAProposeds_Edit = "Pages.RCAProposeds.Edit";
+        //public const string Pages_RCAProposeds_Delete = "Pages.RCAProposeds.Delete";
 
-        public const string Pages_CorrectiveActionCommunicates = "Pages.CorrectiveActionCommunicates";
-        public const string Pages_CorrectiveActionCommunicates_Create = "Pages.CorrectiveActionCommunicates.Create";
-        public const string Pages_CorrectiveActionCommunicates_Edit = "Pages.CorrectiveActionCommunicates.Edit";
-        public const string Pages_CorrectiveActionCommunicates_Delete = "Pages.CorrectiveActionCommunicates.Delete";
+        //public const string Pages_CorrectiveActionCommunicates = "Pages.CorrectiveActionCommunicates";
+        //public const string Pages_CorrectiveActionCommunicates_Create = "Pages.CorrectiveActionCommunicates.Create";
+        //public const string Pages_CorrectiveActionCommunicates_Edit = "Pages.CorrectiveActionCommunicates.Edit";
+        //public const string Pages_CorrectiveActionCommunicates_Delete = "Pages.CorrectiveActionCommunicates.Delete";
 
         public const string Pages_CorrectiveActions = "Pages.CorrectiveActions";
         public const string Pages_CorrectiveActions_Create = "Pages.CorrectiveActions.Create";
         public const string Pages_CorrectiveActions_Edit = "Pages.CorrectiveActions.Edit";
         public const string Pages_CorrectiveActions_Delete = "Pages.CorrectiveActions.Delete";
 
-        public const string Pages_NCSources = "Pages.NCSources";
-        public const string Pages_NCSources_Create = "Pages.NCSources.Create";
-        public const string Pages_NCSources_Edit = "Pages.NCSources.Edit";
-        public const string Pages_NCSources_Delete = "Pages.NCSources.Delete";
+        //public const string Pages_NCSources = "Pages.NCSources";
+        //public const string Pages_NCSources_Create = "Pages.NCSources.Create";
+        //public const string Pages_NCSources_Edit = "Pages.NCSources.Edit";
+        //public const string Pages_NCSources_Delete = "Pages.NCSources.Delete";
 
-        public const string Pages_Testers = "Pages.Testers";
-        public const string Pages_Testers_Create = "Pages.Testers.Create";
-        public const string Pages_Testers_Edit = "Pages.Testers.Edit";
-        public const string Pages_Testers_Delete = "Pages.Testers.Delete";
+        //public const string Pages_Testers = "Pages.Testers";
+        //public const string Pages_Testers_Create = "Pages.Testers.Create";
+        //public const string Pages_Testers_Edit = "Pages.Testers.Edit";
+        //public const string Pages_Testers_Delete = "Pages.Testers.Delete";
 
-        public const string Pages_RiskHazardResponsibilties = "Pages.RiskHazardResponsibilties";
-        public const string Pages_RiskHazardResponsibilties_Create = "Pages.RiskHazardResponsibilties.Create";
-        public const string Pages_RiskHazardResponsibilties_Edit = "Pages.RiskHazardResponsibilties.Edit";
-        public const string Pages_RiskHazardResponsibilties_Delete = "Pages.RiskHazardResponsibilties.Delete";
+        //public const string Pages_RiskHazardResponsibilties = "Pages.RiskHazardResponsibilties";
+        //public const string Pages_RiskHazardResponsibilties_Create = "Pages.RiskHazardResponsibilties.Create";
+        //public const string Pages_RiskHazardResponsibilties_Edit = "Pages.RiskHazardResponsibilties.Edit";
+        //public const string Pages_RiskHazardResponsibilties_Delete = "Pages.RiskHazardResponsibilties.Delete";
 
-        public const string Pages_HazardResponsibilities = "Pages.HazardResponsibilities";
-        public const string Pages_HazardResponsibilities_Create = "Pages.HazardResponsibilities.Create";
-        public const string Pages_HazardResponsibilities_Edit = "Pages.HazardResponsibilities.Edit";
-        public const string Pages_HazardResponsibilities_Delete = "Pages.HazardResponsibilities.Delete";
+        //public const string Pages_HazardResponsibilities = "Pages.HazardResponsibilities";
+        //public const string Pages_HazardResponsibilities_Create = "Pages.HazardResponsibilities.Create";
+        //public const string Pages_HazardResponsibilities_Edit = "Pages.HazardResponsibilities.Edit";
+        //public const string Pages_HazardResponsibilities_Delete = "Pages.HazardResponsibilities.Delete";
 
-        public const string Pages_RiskMitigations = "Pages.RiskMitigations";
-        public const string Pages_RiskMitigations_Create = "Pages.RiskMitigations.Create";
-        public const string Pages_RiskMitigations_Edit = "Pages.RiskMitigations.Edit";
-        public const string Pages_RiskMitigations_Delete = "Pages.RiskMitigations.Delete";
+        //public const string Pages_RiskMitigations = "Pages.RiskMitigations";
+        //public const string Pages_RiskMitigations_Create = "Pages.RiskMitigations.Create";
+        //public const string Pages_RiskMitigations_Edit = "Pages.RiskMitigations.Edit";
+        //public const string Pages_RiskMitigations_Delete = "Pages.RiskMitigations.Delete";
 
-        public const string Pages_RiskHazards = "Pages.RiskHazards";
-        public const string Pages_RiskHazards_Create = "Pages.RiskHazards.Create";
-        public const string Pages_RiskHazards_Edit = "Pages.RiskHazards.Edit";
-        public const string Pages_RiskHazards_Delete = "Pages.RiskHazards.Delete";
+        //public const string Pages_RiskHazards = "Pages.RiskHazards";
+        //public const string Pages_RiskHazards_Create = "Pages.RiskHazards.Create";
+        //public const string Pages_RiskHazards_Edit = "Pages.RiskHazards.Edit";
+        //public const string Pages_RiskHazards_Delete = "Pages.RiskHazards.Delete";
 
         public const string Pages_RiskTypes = "Pages.RiskTypes";
         public const string Pages_RiskTypes_Create = "Pages.RiskTypes.Create";
@@ -482,190 +378,190 @@
         public const string Pages_RiskImpacts_Edit = "Pages.RiskImpacts.Edit";
         public const string Pages_RiskImpacts_Delete = "Pages.RiskImpacts.Delete";
 
-        public const string Pages_RiskActivities = "Pages.RiskActivities";
-        public const string Pages_RiskActivities_Create = "Pages.RiskActivities.Create";
-        public const string Pages_RiskActivities_Edit = "Pages.RiskActivities.Edit";
-        public const string Pages_RiskActivities_Delete = "Pages.RiskActivities.Delete";
+        //public const string Pages_RiskActivities = "Pages.RiskActivities";
+        //public const string Pages_RiskActivities_Create = "Pages.RiskActivities.Create";
+        //public const string Pages_RiskActivities_Edit = "Pages.RiskActivities.Edit";
+        //public const string Pages_RiskActivities_Delete = "Pages.RiskActivities.Delete";
 
         public const string Pages_Risks = "Pages.Risks";
         public const string Pages_Risks_Create = "Pages.Risks.Create";
         public const string Pages_Risks_Edit = "Pages.Risks.Edit";
         public const string Pages_Risks_Delete = "Pages.Risks.Delete";
 
-        public const string Pages_LegendKeys = "Pages.LegendKeys";
-        public const string Pages_LegendKeys_Create = "Pages.LegendKeys.Create";
-        public const string Pages_LegendKeys_Edit = "Pages.LegendKeys.Edit";
-        public const string Pages_LegendKeys_Delete = "Pages.LegendKeys.Delete";
+        //public const string Pages_LegendKeys = "Pages.LegendKeys";
+        //public const string Pages_LegendKeys_Create = "Pages.LegendKeys.Create";
+        //public const string Pages_LegendKeys_Edit = "Pages.LegendKeys.Edit";
+        //public const string Pages_LegendKeys_Delete = "Pages.LegendKeys.Delete";
 
-        public const string Pages_Consequences = "Pages.Consequences";
-        public const string Pages_Consequences_Create = "Pages.Consequences.Create";
-        public const string Pages_Consequences_Edit = "Pages.Consequences.Edit";
-        public const string Pages_Consequences_Delete = "Pages.Consequences.Delete";
+        //public const string Pages_Consequences = "Pages.Consequences";
+        //public const string Pages_Consequences_Create = "Pages.Consequences.Create";
+        //public const string Pages_Consequences_Edit = "Pages.Consequences.Edit";
+        //public const string Pages_Consequences_Delete = "Pages.Consequences.Delete";
 
-        public const string Pages_Likelihoods = "Pages.Likelihoods";
-        public const string Pages_Likelihoods_Create = "Pages.Likelihoods.Create";
-        public const string Pages_Likelihoods_Edit = "Pages.Likelihoods.Edit";
-        public const string Pages_Likelihoods_Delete = "Pages.Likelihoods.Delete";
+        //public const string Pages_Likelihoods = "Pages.Likelihoods";
+        //public const string Pages_Likelihoods_Create = "Pages.Likelihoods.Create";
+        //public const string Pages_Likelihoods_Edit = "Pages.Likelihoods.Edit";
+        //public const string Pages_Likelihoods_Delete = "Pages.Likelihoods.Delete";
 
         public const string Pages_Weekdays = "Pages.Weekdays";
         public const string Pages_Weekdays_Create = "Pages.Weekdays.Create";
         public const string Pages_Weekdays_Edit = "Pages.Weekdays.Edit";
         public const string Pages_Weekdays_Delete = "Pages.Weekdays.Delete";
 
-        public const string Pages_ProjectBudgets = "Pages.ProjectBudgets";
-        public const string Pages_ProjectBudgets_Create = "Pages.ProjectBudgets.Create";
-        public const string Pages_ProjectBudgets_Edit = "Pages.ProjectBudgets.Edit";
-        public const string Pages_ProjectBudgets_Delete = "Pages.ProjectBudgets.Delete";
+        //public const string Pages_ProjectBudgets = "Pages.ProjectBudgets";
+        //public const string Pages_ProjectBudgets_Create = "Pages.ProjectBudgets.Create";
+        //public const string Pages_ProjectBudgets_Edit = "Pages.ProjectBudgets.Edit";
+        //public const string Pages_ProjectBudgets_Delete = "Pages.ProjectBudgets.Delete";
 
-        public const string Pages_RequiredResouses = "Pages.RequiredResouses";
-        public const string Pages_RequiredResouses_Create = "Pages.RequiredResouses.Create";
-        public const string Pages_RequiredResouses_Edit = "Pages.RequiredResouses.Edit";
-        public const string Pages_RequiredResouses_Delete = "Pages.RequiredResouses.Delete";
+        //public const string Pages_RequiredResouses = "Pages.RequiredResouses";
+        //public const string Pages_RequiredResouses_Create = "Pages.RequiredResouses.Create";
+        //public const string Pages_RequiredResouses_Edit = "Pages.RequiredResouses.Edit";
+        //public const string Pages_RequiredResouses_Delete = "Pages.RequiredResouses.Delete";
 
-        public const string Pages_Goals = "Pages.Goals";
-        public const string Pages_Goals_Create = "Pages.Goals.Create";
-        public const string Pages_Goals_Edit = "Pages.Goals.Edit";
-        public const string Pages_Goals_Delete = "Pages.Goals.Delete";
+        //public const string Pages_Goals = "Pages.Goals";
+        //public const string Pages_Goals_Create = "Pages.Goals.Create";
+        //public const string Pages_Goals_Edit = "Pages.Goals.Edit";
+        //public const string Pages_Goals_Delete = "Pages.Goals.Delete";
 
-        public const string Pages_ProjectResources = "Pages.ProjectResources";
-        public const string Pages_ProjectResources_Create = "Pages.ProjectResources.Create";
-        public const string Pages_ProjectResources_Edit = "Pages.ProjectResources.Edit";
-        public const string Pages_ProjectResources_Delete = "Pages.ProjectResources.Delete";
+        //public const string Pages_ProjectResources = "Pages.ProjectResources";
+        //public const string Pages_ProjectResources_Create = "Pages.ProjectResources.Create";
+        //public const string Pages_ProjectResources_Edit = "Pages.ProjectResources.Edit";
+        //public const string Pages_ProjectResources_Delete = "Pages.ProjectResources.Delete";
 
-        public const string Pages_ProjectGoals = "Pages.ProjectGoals";
-        public const string Pages_ProjectGoals_Create = "Pages.ProjectGoals.Create";
-        public const string Pages_ProjectGoals_Edit = "Pages.ProjectGoals.Edit";
-        public const string Pages_ProjectGoals_Delete = "Pages.ProjectGoals.Delete";
+        //public const string Pages_ProjectGoals = "Pages.ProjectGoals";
+        //public const string Pages_ProjectGoals_Create = "Pages.ProjectGoals.Create";
+        //public const string Pages_ProjectGoals_Edit = "Pages.ProjectGoals.Edit";
+        //public const string Pages_ProjectGoals_Delete = "Pages.ProjectGoals.Delete";
 
-        public const string Pages_ProjectSubTypes = "Pages.ProjectSubTypes";
-        public const string Pages_ProjectSubTypes_Create = "Pages.ProjectSubTypes.Create";
-        public const string Pages_ProjectSubTypes_Edit = "Pages.ProjectSubTypes.Edit";
-        public const string Pages_ProjectSubTypes_Delete = "Pages.ProjectSubTypes.Delete";
+        //public const string Pages_ProjectSubTypes = "Pages.ProjectSubTypes";
+        //public const string Pages_ProjectSubTypes_Create = "Pages.ProjectSubTypes.Create";
+        //public const string Pages_ProjectSubTypes_Edit = "Pages.ProjectSubTypes.Edit";
+        //public const string Pages_ProjectSubTypes_Delete = "Pages.ProjectSubTypes.Delete";
 
-        public const string Pages_ProjectTypes = "Pages.ProjectTypes";
-        public const string Pages_ProjectTypes_Create = "Pages.ProjectTypes.Create";
-        public const string Pages_ProjectTypes_Edit = "Pages.ProjectTypes.Edit";
-        public const string Pages_ProjectTypes_Delete = "Pages.ProjectTypes.Delete";
+        //public const string Pages_ProjectTypes = "Pages.ProjectTypes";
+        //public const string Pages_ProjectTypes_Create = "Pages.ProjectTypes.Create";
+        //public const string Pages_ProjectTypes_Edit = "Pages.ProjectTypes.Edit";
+        //public const string Pages_ProjectTypes_Delete = "Pages.ProjectTypes.Delete";
 
         public const string Pages_ImprovementProjects = "Pages.ImprovementProjects";
         public const string Pages_ImprovementProjects_Create = "Pages.ImprovementProjects.Create";
         public const string Pages_ImprovementProjects_Edit = "Pages.ImprovementProjects.Edit";
         public const string Pages_ImprovementProjects_Delete = "Pages.ImprovementProjects.Delete";
 
-        public const string Pages_ApplicationCommentses = "Pages.ApplicationCommentses";
-        public const string Pages_ApplicationCommentses_Create = "Pages.ApplicationCommentses.Create";
-        public const string Pages_ApplicationCommentses_Edit = "Pages.ApplicationCommentses.Edit";
-        public const string Pages_ApplicationCommentses_Delete = "Pages.ApplicationCommentses.Delete";
+        //public const string Pages_ApplicationCommentses = "Pages.ApplicationCommentses";
+        //public const string Pages_ApplicationCommentses_Create = "Pages.ApplicationCommentses.Create";
+        //public const string Pages_ApplicationCommentses_Edit = "Pages.ApplicationCommentses.Edit";
+        //public const string Pages_ApplicationCommentses_Delete = "Pages.ApplicationCommentses.Delete";
 
-        public const string Pages_TblTeamMembers = "Pages.TblTeamMembers";
-        public const string Pages_TblTeamMembers_Create = "Pages.TblTeamMembers.Create";
-        public const string Pages_TblTeamMembers_Edit = "Pages.TblTeamMembers.Edit";
-        public const string Pages_TblTeamMembers_Delete = "Pages.TblTeamMembers.Delete";
+        //public const string Pages_TblTeamMembers = "Pages.TblTeamMembers";
+        //public const string Pages_TblTeamMembers_Create = "Pages.TblTeamMembers.Create";
+        //public const string Pages_TblTeamMembers_Edit = "Pages.TblTeamMembers.Edit";
+        //public const string Pages_TblTeamMembers_Delete = "Pages.TblTeamMembers.Delete";
 
-        public const string Pages_TblTeams = "Pages.TblTeams";
-        public const string Pages_TblTeams_Create = "Pages.TblTeams.Create";
-        public const string Pages_TblTeams_Edit = "Pages.TblTeams.Edit";
-        public const string Pages_TblTeams_Delete = "Pages.TblTeams.Delete";
+        //public const string Pages_TblTeams = "Pages.TblTeams";
+        //public const string Pages_TblTeams_Create = "Pages.TblTeams.Create";
+        //public const string Pages_TblTeams_Edit = "Pages.TblTeams.Edit";
+        //public const string Pages_TblTeams_Delete = "Pages.TblTeams.Delete";
 
-        public const string Pages_KeyResults = "Pages.KeyResults";
-        public const string Pages_KeyResults_Create = "Pages.KeyResults.Create";
-        public const string Pages_KeyResults_Edit = "Pages.KeyResults.Edit";
-        public const string Pages_KeyResults_Delete = "Pages.KeyResults.Delete";
+        //public const string Pages_KeyResults = "Pages.KeyResults";
+        //public const string Pages_KeyResults_Create = "Pages.KeyResults.Create";
+        //public const string Pages_KeyResults_Edit = "Pages.KeyResults.Edit";
+        //public const string Pages_KeyResults_Delete = "Pages.KeyResults.Delete";
 
-        public const string Pages_Quarters = "Pages.Quarters";
-        public const string Pages_Quarters_Create = "Pages.Quarters.Create";
-        public const string Pages_Quarters_Edit = "Pages.Quarters.Edit";
-        public const string Pages_Quarters_Delete = "Pages.Quarters.Delete";
+        //public const string Pages_Quarters = "Pages.Quarters";
+        //public const string Pages_Quarters_Create = "Pages.Quarters.Create";
+        //public const string Pages_Quarters_Edit = "Pages.Quarters.Edit";
+        //public const string Pages_Quarters_Delete = "Pages.Quarters.Delete";
 
-        public const string Pages_TaskAssignees = "Pages.TaskAssignees";
-        public const string Pages_TaskAssignees_Create = "Pages.TaskAssignees.Create";
-        public const string Pages_TaskAssignees_Edit = "Pages.TaskAssignees.Edit";
-        public const string Pages_TaskAssignees_Delete = "Pages.TaskAssignees.Delete";
+        //public const string Pages_TaskAssignees = "Pages.TaskAssignees";
+        //public const string Pages_TaskAssignees_Create = "Pages.TaskAssignees.Create";
+        //public const string Pages_TaskAssignees_Edit = "Pages.TaskAssignees.Edit";
+        //public const string Pages_TaskAssignees_Delete = "Pages.TaskAssignees.Delete";
 
         public const string Pages_Todolists = "Pages.Todolists";
         public const string Pages_Todolists_Create = "Pages.Todolists.Create";
         public const string Pages_Todolists_Edit = "Pages.Todolists.Edit";
         public const string Pages_Todolists_Delete = "Pages.Todolists.Delete";
 
-        public const string Pages_MeetingAttendees = "Pages.MeetingAttendees";
-        public const string Pages_MeetingAttendees_Create = "Pages.MeetingAttendees.Create";
-        public const string Pages_MeetingAttendees_Edit = "Pages.MeetingAttendees.Edit";
-        public const string Pages_MeetingAttendees_Delete = "Pages.MeetingAttendees.Delete";
+        //public const string Pages_MeetingAttendees = "Pages.MeetingAttendees";
+        //public const string Pages_MeetingAttendees_Create = "Pages.MeetingAttendees.Create";
+        //public const string Pages_MeetingAttendees_Edit = "Pages.MeetingAttendees.Edit";
+        //public const string Pages_MeetingAttendees_Delete = "Pages.MeetingAttendees.Delete";
 
-        public const string Pages_AuditQuestions = "Pages.AuditQuestions";
-        public const string Pages_AuditQuestions_Create = "Pages.AuditQuestions.Create";
-        public const string Pages_AuditQuestions_Edit = "Pages.AuditQuestions.Edit";
-        public const string Pages_AuditQuestions_Delete = "Pages.AuditQuestions.Delete";
+        //public const string Pages_AuditQuestions = "Pages.AuditQuestions";
+        //public const string Pages_AuditQuestions_Create = "Pages.AuditQuestions.Create";
+        //public const string Pages_AuditQuestions_Edit = "Pages.AuditQuestions.Edit";
+        //public const string Pages_AuditQuestions_Delete = "Pages.AuditQuestions.Delete";
 
-        public const string Pages_ObjectiveHints = "Pages.ObjectiveHints";
-        public const string Pages_ObjectiveHints_Create = "Pages.ObjectiveHints.Create";
-        public const string Pages_ObjectiveHints_Edit = "Pages.ObjectiveHints.Edit";
-        public const string Pages_ObjectiveHints_Delete = "Pages.ObjectiveHints.Delete";
+        //public const string Pages_ObjectiveHints = "Pages.ObjectiveHints";
+        //public const string Pages_ObjectiveHints_Create = "Pages.ObjectiveHints.Create";
+        //public const string Pages_ObjectiveHints_Edit = "Pages.ObjectiveHints.Edit";
+        //public const string Pages_ObjectiveHints_Delete = "Pages.ObjectiveHints.Delete";
 
-        public const string Pages_IncidentCollaborations = "Pages.IncidentCollaborations";
-        public const string Pages_IncidentCollaborations_Create = "Pages.IncidentCollaborations.Create";
-        public const string Pages_IncidentCollaborations_Edit = "Pages.IncidentCollaborations.Edit";
-        public const string Pages_IncidentCollaborations_Delete = "Pages.IncidentCollaborations.Delete";
+        //public const string Pages_IncidentCollaborations = "Pages.IncidentCollaborations";
+        //public const string Pages_IncidentCollaborations_Create = "Pages.IncidentCollaborations.Create";
+        //public const string Pages_IncidentCollaborations_Edit = "Pages.IncidentCollaborations.Edit";
+        //public const string Pages_IncidentCollaborations_Delete = "Pages.IncidentCollaborations.Delete";
 
-        public const string Pages_IncidentComments = "Pages.IncidentComments";
-        public const string Pages_IncidentComments_Create = "Pages.IncidentComments.Create";
-        public const string Pages_IncidentComments_Edit = "Pages.IncidentComments.Edit";
-        public const string Pages_IncidentComments_Delete = "Pages.IncidentComments.Delete";
+        //public const string Pages_IncidentComments = "Pages.IncidentComments";
+        //public const string Pages_IncidentComments_Create = "Pages.IncidentComments.Create";
+        //public const string Pages_IncidentComments_Edit = "Pages.IncidentComments.Edit";
+        //public const string Pages_IncidentComments_Delete = "Pages.IncidentComments.Delete";
 
         public const string Pages_Incidents = "Pages.Incidents";
         public const string Pages_Incidents_Create = "Pages.Incidents.Create";
         public const string Pages_Incidents_Edit = "Pages.Incidents.Edit";
         public const string Pages_Incidents_Delete = "Pages.Incidents.Delete";
 
-        public const string Pages_IncidentCategories = "Pages.IncidentCategories";
-        public const string Pages_IncidentCategories_Create = "Pages.IncidentCategories.Create";
-        public const string Pages_IncidentCategories_Edit = "Pages.IncidentCategories.Edit";
-        public const string Pages_IncidentCategories_Delete = "Pages.IncidentCategories.Delete";
+        //public const string Pages_IncidentCategories = "Pages.IncidentCategories";
+        //public const string Pages_IncidentCategories_Create = "Pages.IncidentCategories.Create";
+        //public const string Pages_IncidentCategories_Edit = "Pages.IncidentCategories.Edit";
+        //public const string Pages_IncidentCategories_Delete = "Pages.IncidentCategories.Delete";
 
-        public const string Pages_InterestedPartyIssues = "Pages.InterestedPartyIssues";
-        public const string Pages_InterestedPartyIssues_Create = "Pages.InterestedPartyIssues.Create";
-        public const string Pages_InterestedPartyIssues_Edit = "Pages.InterestedPartyIssues.Edit";
-        public const string Pages_InterestedPartyIssues_Delete = "Pages.InterestedPartyIssues.Delete";
+        //public const string Pages_InterestedPartyIssues = "Pages.InterestedPartyIssues";
+        //public const string Pages_InterestedPartyIssues_Create = "Pages.InterestedPartyIssues.Create";
+        //public const string Pages_InterestedPartyIssues_Edit = "Pages.InterestedPartyIssues.Edit";
+        //public const string Pages_InterestedPartyIssues_Delete = "Pages.InterestedPartyIssues.Delete";
 
         public const string Pages_InterestedParties = "Pages.InterestedParties";
         public const string Pages_InterestedParties_Create = "Pages.InterestedParties.Create";
         public const string Pages_InterestedParties_Edit = "Pages.InterestedParties.Edit";
         public const string Pages_InterestedParties_Delete = "Pages.InterestedParties.Delete";
 
-        public const string Pages_ExternalIssueNegativeImpacts = "Pages.ExternalIssueNegativeImpacts";
-        public const string Pages_ExternalIssueNegativeImpacts_Create = "Pages.ExternalIssueNegativeImpacts.Create";
-        public const string Pages_ExternalIssueNegativeImpacts_Edit = "Pages.ExternalIssueNegativeImpacts.Edit";
-        public const string Pages_ExternalIssueNegativeImpacts_Delete = "Pages.ExternalIssueNegativeImpacts.Delete";
+        //public const string Pages_ExternalIssueNegativeImpacts = "Pages.ExternalIssueNegativeImpacts";
+        //public const string Pages_ExternalIssueNegativeImpacts_Create = "Pages.ExternalIssueNegativeImpacts.Create";
+        //public const string Pages_ExternalIssueNegativeImpacts_Edit = "Pages.ExternalIssueNegativeImpacts.Edit";
+        //public const string Pages_ExternalIssueNegativeImpacts_Delete = "Pages.ExternalIssueNegativeImpacts.Delete";
 
-        public const string Pages_ExternalIssuePositiveImpacts = "Pages.ExternalIssuePositiveImpacts";
-        public const string Pages_ExternalIssuePositiveImpacts_Create = "Pages.ExternalIssuePositiveImpacts.Create";
-        public const string Pages_ExternalIssuePositiveImpacts_Edit = "Pages.ExternalIssuePositiveImpacts.Edit";
-        public const string Pages_ExternalIssuePositiveImpacts_Delete = "Pages.ExternalIssuePositiveImpacts.Delete";
+        //public const string Pages_ExternalIssuePositiveImpacts = "Pages.ExternalIssuePositiveImpacts";
+        //public const string Pages_ExternalIssuePositiveImpacts_Create = "Pages.ExternalIssuePositiveImpacts.Create";
+        //public const string Pages_ExternalIssuePositiveImpacts_Edit = "Pages.ExternalIssuePositiveImpacts.Edit";
+        //public const string Pages_ExternalIssuePositiveImpacts_Delete = "Pages.ExternalIssuePositiveImpacts.Delete";
 
-        public const string Pages_InternalIssueNegativeImpacts = "Pages.InternalIssueNegativeImpacts";
-        public const string Pages_InternalIssueNegativeImpacts_Create = "Pages.InternalIssueNegativeImpacts.Create";
-        public const string Pages_InternalIssueNegativeImpacts_Edit = "Pages.InternalIssueNegativeImpacts.Edit";
-        public const string Pages_InternalIssueNegativeImpacts_Delete = "Pages.InternalIssueNegativeImpacts.Delete";
+        //public const string Pages_InternalIssueNegativeImpacts = "Pages.InternalIssueNegativeImpacts";
+        //public const string Pages_InternalIssueNegativeImpacts_Create = "Pages.InternalIssueNegativeImpacts.Create";
+        //public const string Pages_InternalIssueNegativeImpacts_Edit = "Pages.InternalIssueNegativeImpacts.Edit";
+        //public const string Pages_InternalIssueNegativeImpacts_Delete = "Pages.InternalIssueNegativeImpacts.Delete";
 
-        public const string Pages_InternalIssuePositiveImpacts = "Pages.InternalIssuePositiveImpacts";
-        public const string Pages_InternalIssuePositiveImpacts_Create = "Pages.InternalIssuePositiveImpacts.Create";
-        public const string Pages_InternalIssuePositiveImpacts_Edit = "Pages.InternalIssuePositiveImpacts.Edit";
-        public const string Pages_InternalIssuePositiveImpacts_Delete = "Pages.InternalIssuePositiveImpacts.Delete";
+        //public const string Pages_InternalIssuePositiveImpacts = "Pages.InternalIssuePositiveImpacts";
+        //public const string Pages_InternalIssuePositiveImpacts_Create = "Pages.InternalIssuePositiveImpacts.Create";
+        //public const string Pages_InternalIssuePositiveImpacts_Edit = "Pages.InternalIssuePositiveImpacts.Edit";
+        //public const string Pages_InternalIssuePositiveImpacts_Delete = "Pages.InternalIssuePositiveImpacts.Delete";
 
         public const string Pages_ContextOfOrganizations = "Pages.ContextOfOrganizations";
         public const string Pages_ContextOfOrganizations_Create = "Pages.ContextOfOrganizations.Create";
         public const string Pages_ContextOfOrganizations_Edit = "Pages.ContextOfOrganizations.Edit";
         public const string Pages_ContextOfOrganizations_Delete = "Pages.ContextOfOrganizations.Delete";
 
-        public const string Pages_ObjectiveResponsibilities = "Pages.ObjectiveResponsibilities";
-        public const string Pages_ObjectiveResponsibilities_Create = "Pages.ObjectiveResponsibilities.Create";
-        public const string Pages_ObjectiveResponsibilities_Edit = "Pages.ObjectiveResponsibilities.Edit";
-        public const string Pages_ObjectiveResponsibilities_Delete = "Pages.ObjectiveResponsibilities.Delete";
+        //public const string Pages_ObjectiveResponsibilities = "Pages.ObjectiveResponsibilities";
+        //public const string Pages_ObjectiveResponsibilities_Create = "Pages.ObjectiveResponsibilities.Create";
+        //public const string Pages_ObjectiveResponsibilities_Edit = "Pages.ObjectiveResponsibilities.Edit";
+        //public const string Pages_ObjectiveResponsibilities_Delete = "Pages.ObjectiveResponsibilities.Delete";
 
-        public const string Pages_InternalAuditPlanChecklists = "Pages.InternalAuditPlanChecklists";
-        public const string Pages_InternalAuditPlanChecklists_Create = "Pages.InternalAuditPlanChecklists.Create";
-        public const string Pages_InternalAuditPlanChecklists_Edit = "Pages.InternalAuditPlanChecklists.Edit";
-        public const string Pages_InternalAuditPlanChecklists_Delete = "Pages.InternalAuditPlanChecklists.Delete";
+        //public const string Pages_InternalAuditPlanChecklists = "Pages.InternalAuditPlanChecklists";
+        //public const string Pages_InternalAuditPlanChecklists_Create = "Pages.InternalAuditPlanChecklists.Create";
+        //public const string Pages_InternalAuditPlanChecklists_Edit = "Pages.InternalAuditPlanChecklists.Edit";
+        //public const string Pages_InternalAuditPlanChecklists_Delete = "Pages.InternalAuditPlanChecklists.Delete";
 
         public const string Pages_ChecklistDetails = "Pages.ChecklistDetails";
         public const string Pages_ChecklistDetails_Create = "Pages.ChecklistDetails.Create";
@@ -732,10 +628,10 @@
         public const string Pages_Administration_TblQMSAuditTypes_Edit = "Pages.Administration.TblQMSAuditTypes.Edit";
         public const string Pages_Administration_TblQMSAuditTypes_Delete = "Pages.Administration.TblQMSAuditTypes.Delete";
 
-        public const string Pages_Administration_TblQMSAuditCriterias = "Pages.Administration.TblQMSAuditCriterias";
-        public const string Pages_Administration_TblQMSAuditCriterias_Create = "Pages.Administration.TblQMSAuditCriterias.Create";
-        public const string Pages_Administration_TblQMSAuditCriterias_Edit = "Pages.Administration.TblQMSAuditCriterias.Edit";
-        public const string Pages_Administration_TblQMSAuditCriterias_Delete = "Pages.Administration.TblQMSAuditCriterias.Delete";
+        public const string Pages_TblQMSAuditCriterias = "Pages.TblQMSAuditCriterias";
+        public const string Pages_TblQMSAuditCriterias_Create = "Pages.TblQMSAuditCriterias.Create";
+        public const string Pages_TblQMSAuditCriterias_Edit = "Pages.TblQMSAuditCriterias.Edit";
+        public const string Pages_TblQMSAuditCriterias_Delete = "Pages.TblQMSAuditCriterias.Delete";
 
         //public const string Pages_TblHSEHazardSituations = "Pages.TblHSEHazardSituations";
         //public const string Pages_TblHSEHazardSituations_Create = "Pages.TblHSEHazardSituations.Create";
@@ -987,75 +883,75 @@
         public const string Pages_UserDesignations_Edit = "Pages.UserDesignations.Edit";
         public const string Pages_UserDesignations_Delete = "Pages.UserDesignations.Delete";
 
-        public const string Pages_InternalIssueImpacts = "Pages.InternalIssueImpacts";
-        public const string Pages_InternalIssueImpacts_Create = "Pages.InternalIssueImpacts.Create";
-        public const string Pages_InternalIssueImpacts_Edit = "Pages.InternalIssueImpacts.Edit";
-        public const string Pages_InternalIssueImpacts_Delete = "Pages.InternalIssueImpacts.Delete";
+        //public const string Pages_InternalIssueImpacts = "Pages.InternalIssueImpacts";
+        //public const string Pages_InternalIssueImpacts_Create = "Pages.InternalIssueImpacts.Create";
+        //public const string Pages_InternalIssueImpacts_Edit = "Pages.InternalIssueImpacts.Edit";
+        //public const string Pages_InternalIssueImpacts_Delete = "Pages.InternalIssueImpacts.Delete";
 
-        public const string Pages_InternalIssues = "Pages.InternalIssues";
-        public const string Pages_InternalIssues_Create = "Pages.InternalIssues.Create";
-        public const string Pages_InternalIssues_Edit = "Pages.InternalIssues.Edit";
-        public const string Pages_InternalIssues_Delete = "Pages.InternalIssues.Delete";
+        //public const string Pages_InternalIssues = "Pages.InternalIssues";
+        //public const string Pages_InternalIssues_Create = "Pages.InternalIssues.Create";
+        //public const string Pages_InternalIssues_Edit = "Pages.InternalIssues.Edit";
+        //public const string Pages_InternalIssues_Delete = "Pages.InternalIssues.Delete";
 
-        public const string Pages_ExternalIssueImpacts = "Pages.ExternalIssueImpacts";
-        public const string Pages_ExternalIssueImpacts_Create = "Pages.ExternalIssueImpacts.Create";
-        public const string Pages_ExternalIssueImpacts_Edit = "Pages.ExternalIssueImpacts.Edit";
-        public const string Pages_ExternalIssueImpacts_Delete = "Pages.ExternalIssueImpacts.Delete";
+        //public const string Pages_ExternalIssueImpacts = "Pages.ExternalIssueImpacts";
+        //public const string Pages_ExternalIssueImpacts_Create = "Pages.ExternalIssueImpacts.Create";
+        //public const string Pages_ExternalIssueImpacts_Edit = "Pages.ExternalIssueImpacts.Edit";
+        //public const string Pages_ExternalIssueImpacts_Delete = "Pages.ExternalIssueImpacts.Delete";
 
-        public const string Pages_ExternalIssues = "Pages.ExternalIssues";
-        public const string Pages_ExternalIssues_Create = "Pages.ExternalIssues.Create";
-        public const string Pages_ExternalIssues_Edit = "Pages.ExternalIssues.Edit";
-        public const string Pages_ExternalIssues_Delete = "Pages.ExternalIssues.Delete";
+        //public const string Pages_ExternalIssues = "Pages.ExternalIssues";
+        //public const string Pages_ExternalIssues_Create = "Pages.ExternalIssues.Create";
+        //public const string Pages_ExternalIssues_Edit = "Pages.ExternalIssues.Edit";
+        //public const string Pages_ExternalIssues_Delete = "Pages.ExternalIssues.Delete";
 
-        public const string Pages_ContextImpacts = "Pages.ContextImpacts";
-        public const string Pages_ContextImpacts_Create = "Pages.ContextImpacts.Create";
-        public const string Pages_ContextImpacts_Edit = "Pages.ContextImpacts.Edit";
-        public const string Pages_ContextImpacts_Delete = "Pages.ContextImpacts.Delete";
+        //public const string Pages_ContextImpacts = "Pages.ContextImpacts";
+        //public const string Pages_ContextImpacts_Create = "Pages.ContextImpacts.Create";
+        //public const string Pages_ContextImpacts_Edit = "Pages.ContextImpacts.Edit";
+        //public const string Pages_ContextImpacts_Delete = "Pages.ContextImpacts.Delete";
 
-        public const string Pages_ContextIssues = "Pages.ContextIssues";
-        public const string Pages_ContextIssues_Create = "Pages.ContextIssues.Create";
-        public const string Pages_ContextIssues_Edit = "Pages.ContextIssues.Edit";
-        public const string Pages_ContextIssues_Delete = "Pages.ContextIssues.Delete";
+        //public const string Pages_ContextIssues = "Pages.ContextIssues";
+        //public const string Pages_ContextIssues_Create = "Pages.ContextIssues.Create";
+        //public const string Pages_ContextIssues_Edit = "Pages.ContextIssues.Edit";
+        //public const string Pages_ContextIssues_Delete = "Pages.ContextIssues.Delete";
 
-        public const string Pages_IssueCategories = "Pages.IssueCategories";
-        public const string Pages_IssueCategories_Create = "Pages.IssueCategories.Create";
-        public const string Pages_IssueCategories_Edit = "Pages.IssueCategories.Edit";
-        public const string Pages_IssueCategories_Delete = "Pages.IssueCategories.Delete";
+        //public const string Pages_IssueCategories = "Pages.IssueCategories";
+        //public const string Pages_IssueCategories_Create = "Pages.IssueCategories.Create";
+        //public const string Pages_IssueCategories_Edit = "Pages.IssueCategories.Edit";
+        //public const string Pages_IssueCategories_Delete = "Pages.IssueCategories.Delete";
 
-        public const string Pages_IssueTypes = "Pages.IssueTypes";
-        public const string Pages_IssueTypes_Create = "Pages.IssueTypes.Create";
-        public const string Pages_IssueTypes_Edit = "Pages.IssueTypes.Edit";
-        public const string Pages_IssueTypes_Delete = "Pages.IssueTypes.Delete";
+        //public const string Pages_IssueTypes = "Pages.IssueTypes";
+        //public const string Pages_IssueTypes_Create = "Pages.IssueTypes.Create";
+        //public const string Pages_IssueTypes_Edit = "Pages.IssueTypes.Edit";
+        //public const string Pages_IssueTypes_Delete = "Pages.IssueTypes.Delete";
 
-        public const string Pages_Equipments = "Pages.Equipments";
-        public const string Pages_Equipments_Create = "Pages.Equipments.Create";
-        public const string Pages_Equipments_Edit = "Pages.Equipments.Edit";
-        public const string Pages_Equipments_Delete = "Pages.Equipments.Delete";
+        //public const string Pages_Equipments = "Pages.Equipments";
+        //public const string Pages_Equipments_Create = "Pages.Equipments.Create";
+        //public const string Pages_Equipments_Edit = "Pages.Equipments.Edit";
+        //public const string Pages_Equipments_Delete = "Pages.Equipments.Delete";
 
-        public const string Pages_AssetTypes = "Pages.AssetTypes";
-        public const string Pages_AssetTypes_Create = "Pages.AssetTypes.Create";
-        public const string Pages_AssetTypes_Edit = "Pages.AssetTypes.Edit";
-        public const string Pages_AssetTypes_Delete = "Pages.AssetTypes.Delete";
+        //public const string Pages_AssetTypes = "Pages.AssetTypes";
+        //public const string Pages_AssetTypes_Create = "Pages.AssetTypes.Create";
+        //public const string Pages_AssetTypes_Edit = "Pages.AssetTypes.Edit";
+        //public const string Pages_AssetTypes_Delete = "Pages.AssetTypes.Delete";
 
-        public const string Pages_Calibrations = "Pages.Calibrations";
-        public const string Pages_Calibrations_Create = "Pages.Calibrations.Create";
-        public const string Pages_Calibrations_Edit = "Pages.Calibrations.Edit";
-        public const string Pages_Calibrations_Delete = "Pages.Calibrations.Delete";
+        //public const string Pages_Calibrations = "Pages.Calibrations";
+        //public const string Pages_Calibrations_Create = "Pages.Calibrations.Create";
+        //public const string Pages_Calibrations_Edit = "Pages.Calibrations.Edit";
+        //public const string Pages_Calibrations_Delete = "Pages.Calibrations.Delete";
 
-        public const string Pages_FollowUps = "Pages.FollowUps";
-        public const string Pages_FollowUps_Create = "Pages.FollowUps.Create";
-        public const string Pages_FollowUps_Edit = "Pages.FollowUps.Edit";
-        public const string Pages_FollowUps_Delete = "Pages.FollowUps.Delete";
+        //public const string Pages_FollowUps = "Pages.FollowUps";
+        //public const string Pages_FollowUps_Create = "Pages.FollowUps.Create";
+        //public const string Pages_FollowUps_Edit = "Pages.FollowUps.Edit";
+        //public const string Pages_FollowUps_Delete = "Pages.FollowUps.Delete";
 
-        public const string Pages_ActionPlanResposibilities = "Pages.ActionPlanResposibilities";
-        public const string Pages_ActionPlanResposibilities_Create = "Pages.ActionPlanResposibilities.Create";
-        public const string Pages_ActionPlanResposibilities_Edit = "Pages.ActionPlanResposibilities.Edit";
-        public const string Pages_ActionPlanResposibilities_Delete = "Pages.ActionPlanResposibilities.Delete";
+        //public const string Pages_ActionPlanResposibilities = "Pages.ActionPlanResposibilities";
+        //public const string Pages_ActionPlanResposibilities_Create = "Pages.ActionPlanResposibilities.Create";
+        //public const string Pages_ActionPlanResposibilities_Edit = "Pages.ActionPlanResposibilities.Edit";
+        //public const string Pages_ActionPlanResposibilities_Delete = "Pages.ActionPlanResposibilities.Delete";
 
-        public const string Pages_ActionPlans = "Pages.ActionPlans";
-        public const string Pages_ActionPlans_Create = "Pages.ActionPlans.Create";
-        public const string Pages_ActionPlans_Edit = "Pages.ActionPlans.Edit";
-        public const string Pages_ActionPlans_Delete = "Pages.ActionPlans.Delete";
+        //public const string Pages_ActionPlans = "Pages.ActionPlans";
+        //public const string Pages_ActionPlans_Create = "Pages.ActionPlans.Create";
+        //public const string Pages_ActionPlans_Edit = "Pages.ActionPlans.Edit";
+        //public const string Pages_ActionPlans_Delete = "Pages.ActionPlans.Delete";
 
         public const string Pages_Objectives = "Pages.Objectives";
         public const string Pages_Objectives_Create = "Pages.Objectives.Create";
@@ -1067,105 +963,105 @@
         public const string Pages_LTMonitoringFrequencies_Edit = "Pages.LTMonitoringFrequencies.Edit";
         public const string Pages_LTMonitoringFrequencies_Delete = "Pages.LTMonitoringFrequencies.Delete";
 
-        public const string Pages_LTProcesses = "Pages.LTProcesses";
-        public const string Pages_LTProcesses_Create = "Pages.LTProcesses.Create";
-        public const string Pages_LTProcesses_Edit = "Pages.LTProcesses.Edit";
-        public const string Pages_LTProcesses_Delete = "Pages.LTProcesses.Delete";
+        //public const string Pages_LTProcesses = "Pages.LTProcesses";
+        //public const string Pages_LTProcesses_Create = "Pages.LTProcesses.Create";
+        //public const string Pages_LTProcesses_Edit = "Pages.LTProcesses.Edit";
+        //public const string Pages_LTProcesses_Delete = "Pages.LTProcesses.Delete";
 
         public const string Pages_ObjectiveLevels = "Pages.ObjectiveLevels";
         public const string Pages_ObjectiveLevels_Create = "Pages.ObjectiveLevels.Create";
         public const string Pages_ObjectiveLevels_Edit = "Pages.ObjectiveLevels.Edit";
         public const string Pages_ObjectiveLevels_Delete = "Pages.ObjectiveLevels.Delete";
 
-        public const string Pages_DocumentChangeRights = "Pages.DocumentChangeRights";
-        public const string Pages_DocumentChangeRights_Create = "Pages.DocumentChangeRights.Create";
-        public const string Pages_DocumentChangeRights_Edit = "Pages.DocumentChangeRights.Edit";
-        public const string Pages_DocumentChangeRights_Delete = "Pages.DocumentChangeRights.Delete";
+        //public const string Pages_DocumentChangeRights = "Pages.DocumentChangeRights";
+        //public const string Pages_DocumentChangeRights_Create = "Pages.DocumentChangeRights.Create";
+        //public const string Pages_DocumentChangeRights_Edit = "Pages.DocumentChangeRights.Edit";
+        //public const string Pages_DocumentChangeRights_Delete = "Pages.DocumentChangeRights.Delete";
 
-        public const string Pages_DocumentViewRights = "Pages.DocumentViewRights";
-        public const string Pages_DocumentViewRights_Create = "Pages.DocumentViewRights.Create";
-        public const string Pages_DocumentViewRights_Edit = "Pages.DocumentViewRights.Edit";
-        public const string Pages_DocumentViewRights_Delete = "Pages.DocumentViewRights.Delete";
+        //public const string Pages_DocumentViewRights = "Pages.DocumentViewRights";
+        //public const string Pages_DocumentViewRights_Create = "Pages.DocumentViewRights.Create";
+        //public const string Pages_DocumentViewRights_Edit = "Pages.DocumentViewRights.Edit";
+        //public const string Pages_DocumentViewRights_Delete = "Pages.DocumentViewRights.Delete";
 
-        public const string Pages_DocumentFlowLines = "Pages.DocumentFlowLines";
-        public const string Pages_DocumentFlowLines_Create = "Pages.DocumentFlowLines.Create";
-        public const string Pages_DocumentFlowLines_Edit = "Pages.DocumentFlowLines.Edit";
-        public const string Pages_DocumentFlowLines_Delete = "Pages.DocumentFlowLines.Delete";
+        //public const string Pages_DocumentFlowLines = "Pages.DocumentFlowLines";
+        //public const string Pages_DocumentFlowLines_Create = "Pages.DocumentFlowLines.Create";
+        //public const string Pages_DocumentFlowLines_Edit = "Pages.DocumentFlowLines.Edit";
+        //public const string Pages_DocumentFlowLines_Delete = "Pages.DocumentFlowLines.Delete";
 
-        public const string Pages_DocumentManagementReviewers = "Pages.DocumentManagementReviewers";
-        public const string Pages_DocumentManagementReviewers_Create = "Pages.DocumentManagementReviewers.Create";
-        public const string Pages_DocumentManagementReviewers_Edit = "Pages.DocumentManagementReviewers.Edit";
-        public const string Pages_DocumentManagementReviewers_Delete = "Pages.DocumentManagementReviewers.Delete";
+        //public const string Pages_DocumentManagementReviewers = "Pages.DocumentManagementReviewers";
+        //public const string Pages_DocumentManagementReviewers_Create = "Pages.DocumentManagementReviewers.Create";
+        //public const string Pages_DocumentManagementReviewers_Edit = "Pages.DocumentManagementReviewers.Edit";
+        //public const string Pages_DocumentManagementReviewers_Delete = "Pages.DocumentManagementReviewers.Delete";
 
-        public const string Pages_AgendaTasks = "Pages.AgendaTasks";
-        public const string Pages_AgendaTasks_Create = "Pages.AgendaTasks.Create";
-        public const string Pages_AgendaTasks_Edit = "Pages.AgendaTasks.Edit";
-        public const string Pages_AgendaTasks_Delete = "Pages.AgendaTasks.Delete";
+        //public const string Pages_AgendaTasks = "Pages.AgendaTasks";
+        //public const string Pages_AgendaTasks_Create = "Pages.AgendaTasks.Create";
+        //public const string Pages_AgendaTasks_Edit = "Pages.AgendaTasks.Edit";
+        //public const string Pages_AgendaTasks_Delete = "Pages.AgendaTasks.Delete";
 
-        public const string Pages_AgendaMinutes = "Pages.AgendaMinutes";
-        public const string Pages_AgendaMinutes_Create = "Pages.AgendaMinutes.Create";
-        public const string Pages_AgendaMinutes_Edit = "Pages.AgendaMinutes.Edit";
-        public const string Pages_AgendaMinutes_Delete = "Pages.AgendaMinutes.Delete";
+        //public const string Pages_AgendaMinutes = "Pages.AgendaMinutes";
+        //public const string Pages_AgendaMinutes_Create = "Pages.AgendaMinutes.Create";
+        //public const string Pages_AgendaMinutes_Edit = "Pages.AgendaMinutes.Edit";
+        //public const string Pages_AgendaMinutes_Delete = "Pages.AgendaMinutes.Delete";
 
-        public const string Pages_ManagementReviewParticipants = "Pages.ManagementReviewParticipants";
-        public const string Pages_ManagementReviewParticipants_Create = "Pages.ManagementReviewParticipants.Create";
-        public const string Pages_ManagementReviewParticipants_Edit = "Pages.ManagementReviewParticipants.Edit";
-        public const string Pages_ManagementReviewParticipants_Delete = "Pages.ManagementReviewParticipants.Delete";
+        //public const string Pages_ManagementReviewParticipants = "Pages.ManagementReviewParticipants";
+        //public const string Pages_ManagementReviewParticipants_Create = "Pages.ManagementReviewParticipants.Create";
+        //public const string Pages_ManagementReviewParticipants_Edit = "Pages.ManagementReviewParticipants.Edit";
+        //public const string Pages_ManagementReviewParticipants_Delete = "Pages.ManagementReviewParticipants.Delete";
 
-        public const string Pages_ManagementReviewAgendas = "Pages.ManagementReviewAgendas";
-        public const string Pages_ManagementReviewAgendas_Create = "Pages.ManagementReviewAgendas.Create";
-        public const string Pages_ManagementReviewAgendas_Edit = "Pages.ManagementReviewAgendas.Edit";
-        public const string Pages_ManagementReviewAgendas_Delete = "Pages.ManagementReviewAgendas.Delete";
+        //public const string Pages_ManagementReviewAgendas = "Pages.ManagementReviewAgendas";
+        //public const string Pages_ManagementReviewAgendas_Create = "Pages.ManagementReviewAgendas.Create";
+        //public const string Pages_ManagementReviewAgendas_Edit = "Pages.ManagementReviewAgendas.Edit";
+        //public const string Pages_ManagementReviewAgendas_Delete = "Pages.ManagementReviewAgendas.Delete";
 
         public const string Pages_ManagementReviews = "Pages.ManagementReviews";
         public const string Pages_ManagementReviews_Create = "Pages.ManagementReviews.Create";
         public const string Pages_ManagementReviews_Edit = "Pages.ManagementReviews.Edit";
         public const string Pages_ManagementReviews_Delete = "Pages.ManagementReviews.Delete";
 
-        public const string Pages_ChecklistSubClauses = "Pages.ChecklistSubClauses";
-        public const string Pages_ChecklistSubClauses_Create = "Pages.ChecklistSubClauses.Create";
-        public const string Pages_ChecklistSubClauses_Edit = "Pages.ChecklistSubClauses.Edit";
-        public const string Pages_ChecklistSubClauses_Delete = "Pages.ChecklistSubClauses.Delete";
+        //public const string Pages_ChecklistSubClauses = "Pages.ChecklistSubClauses";
+        //public const string Pages_ChecklistSubClauses_Create = "Pages.ChecklistSubClauses.Create";
+        //public const string Pages_ChecklistSubClauses_Edit = "Pages.ChecklistSubClauses.Edit";
+        //public const string Pages_ChecklistSubClauses_Delete = "Pages.ChecklistSubClauses.Delete";
 
-        public const string Pages_ManagementSystemTypes = "Pages.ManagementSystemTypes";
-        public const string Pages_ManagementSystemTypes_Create = "Pages.ManagementSystemTypes.Create";
-        public const string Pages_ManagementSystemTypes_Edit = "Pages.ManagementSystemTypes.Edit";
-        public const string Pages_ManagementSystemTypes_Delete = "Pages.ManagementSystemTypes.Delete";
+        //public const string Pages_ManagementSystemTypes = "Pages.ManagementSystemTypes";
+        //public const string Pages_ManagementSystemTypes_Create = "Pages.ManagementSystemTypes.Create";
+        //public const string Pages_ManagementSystemTypes_Edit = "Pages.ManagementSystemTypes.Edit";
+        //public const string Pages_ManagementSystemTypes_Delete = "Pages.ManagementSystemTypes.Delete";
 
-        public const string Pages_OrganizationProcesses = "Pages.OrganizationProcesses";
-        public const string Pages_OrganizationProcesses_Create = "Pages.OrganizationProcesses.Create";
-        public const string Pages_OrganizationProcesses_Edit = "Pages.OrganizationProcesses.Edit";
-        public const string Pages_OrganizationProcesses_Delete = "Pages.OrganizationProcesses.Delete";
+        //public const string Pages_OrganizationProcesses = "Pages.OrganizationProcesses";
+        //public const string Pages_OrganizationProcesses_Create = "Pages.OrganizationProcesses.Create";
+        //public const string Pages_OrganizationProcesses_Edit = "Pages.OrganizationProcesses.Edit";
+        //public const string Pages_OrganizationProcesses_Delete = "Pages.OrganizationProcesses.Delete";
 
-        public const string Pages_ChecklistQuestionOrganizationProcesses = "Pages.ChecklistQuestionOrganizationProcesses";
-        public const string Pages_ChecklistQuestionOrganizationProcesses_Create = "Pages.ChecklistQuestionOrganizationProcesses.Create";
-        public const string Pages_ChecklistQuestionOrganizationProcesses_Edit = "Pages.ChecklistQuestionOrganizationProcesses.Edit";
-        public const string Pages_ChecklistQuestionOrganizationProcesses_Delete = "Pages.ChecklistQuestionOrganizationProcesses.Delete";
+        //public const string Pages_ChecklistQuestionOrganizationProcesses = "Pages.ChecklistQuestionOrganizationProcesses";
+        //public const string Pages_ChecklistQuestionOrganizationProcesses_Create = "Pages.ChecklistQuestionOrganizationProcesses.Create";
+        //public const string Pages_ChecklistQuestionOrganizationProcesses_Edit = "Pages.ChecklistQuestionOrganizationProcesses.Edit";
+        //public const string Pages_ChecklistQuestionOrganizationProcesses_Delete = "Pages.ChecklistQuestionOrganizationProcesses.Delete";
 
-        public const string Pages_ChecklistQuestions = "Pages.ChecklistQuestions";
-        public const string Pages_ChecklistQuestions_Create = "Pages.ChecklistQuestions.Create";
-        public const string Pages_ChecklistQuestions_Edit = "Pages.ChecklistQuestions.Edit";
-        public const string Pages_ChecklistQuestions_Delete = "Pages.ChecklistQuestions.Delete";
+        //public const string Pages_ChecklistQuestions = "Pages.ChecklistQuestions";
+        //public const string Pages_ChecklistQuestions_Create = "Pages.ChecklistQuestions.Create";
+        //public const string Pages_ChecklistQuestions_Edit = "Pages.ChecklistQuestions.Edit";
+        //public const string Pages_ChecklistQuestions_Delete = "Pages.ChecklistQuestions.Delete";
 
-        public const string Pages_ChecklistMasters = "Pages.ChecklistMasters";
-        public const string Pages_ChecklistMasters_Create = "Pages.ChecklistMasters.Create";
-        public const string Pages_ChecklistMasters_Edit = "Pages.ChecklistMasters.Edit";
-        public const string Pages_ChecklistMasters_Delete = "Pages.ChecklistMasters.Delete";
+        //public const string Pages_ChecklistMasters = "Pages.ChecklistMasters";
+        //public const string Pages_ChecklistMasters_Create = "Pages.ChecklistMasters.Create";
+        //public const string Pages_ChecklistMasters_Edit = "Pages.ChecklistMasters.Edit";
+        //public const string Pages_ChecklistMasters_Delete = "Pages.ChecklistMasters.Delete";
 
         public const string Pages_DocumentManagements = "Pages.DocumentManagements";
         public const string Pages_DocumentManagements_Create = "Pages.DocumentManagements.Create";
         public const string Pages_DocumentManagements_Edit = "Pages.DocumentManagements.Edit";
         public const string Pages_DocumentManagements_Delete = "Pages.DocumentManagements.Delete";
 
-        public const string Pages_DisposalMethods = "Pages.DisposalMethods";
-        public const string Pages_DisposalMethods_Create = "Pages.DisposalMethods.Create";
-        public const string Pages_DisposalMethods_Edit = "Pages.DisposalMethods.Edit";
-        public const string Pages_DisposalMethods_Delete = "Pages.DisposalMethods.Delete";
+        //public const string Pages_DisposalMethods = "Pages.DisposalMethods";
+        //public const string Pages_DisposalMethods_Create = "Pages.DisposalMethods.Create";
+        //public const string Pages_DisposalMethods_Edit = "Pages.DisposalMethods.Edit";
+        //public const string Pages_DisposalMethods_Delete = "Pages.DisposalMethods.Delete";
 
-        public const string Pages_MediaTypes = "Pages.MediaTypes";
-        public const string Pages_MediaTypes_Create = "Pages.MediaTypes.Create";
-        public const string Pages_MediaTypes_Edit = "Pages.MediaTypes.Edit";
-        public const string Pages_MediaTypes_Delete = "Pages.MediaTypes.Delete";
+        //public const string Pages_MediaTypes = "Pages.MediaTypes";
+        //public const string Pages_MediaTypes_Create = "Pages.MediaTypes.Create";
+        //public const string Pages_MediaTypes_Edit = "Pages.MediaTypes.Edit";
+        //public const string Pages_MediaTypes_Delete = "Pages.MediaTypes.Delete";
 
         public const string Pages_DocumentCategories = "Pages.DocumentCategories";
         public const string Pages_DocumentCategories_Create = "Pages.DocumentCategories.Create";
@@ -1177,50 +1073,50 @@
         public const string Pages_DocumentTypes_Edit = "Pages.DocumentTypes.Edit";
         public const string Pages_DocumentTypes_Delete = "Pages.DocumentTypes.Delete";
 
-        public const string Pages_InternalAuditActivityAuditTeams = "Pages.InternalAuditActivityAuditTeams";
-        public const string Pages_InternalAuditActivityAuditTeams_Create = "Pages.InternalAuditActivityAuditTeams.Create";
-        public const string Pages_InternalAuditActivityAuditTeams_Edit = "Pages.InternalAuditActivityAuditTeams.Edit";
-        public const string Pages_InternalAuditActivityAuditTeams_Delete = "Pages.InternalAuditActivityAuditTeams.Delete";
+        //public const string Pages_InternalAuditActivityAuditTeams = "Pages.InternalAuditActivityAuditTeams";
+        //public const string Pages_InternalAuditActivityAuditTeams_Create = "Pages.InternalAuditActivityAuditTeams.Create";
+        //public const string Pages_InternalAuditActivityAuditTeams_Edit = "Pages.InternalAuditActivityAuditTeams.Edit";
+        //public const string Pages_InternalAuditActivityAuditTeams_Delete = "Pages.InternalAuditActivityAuditTeams.Delete";
 
-        public const string Pages_InternalAuditActivityAuditors = "Pages.InternalAuditActivityAuditors";
-        public const string Pages_InternalAuditActivityAuditors_Create = "Pages.InternalAuditActivityAuditors.Create";
-        public const string Pages_InternalAuditActivityAuditors_Edit = "Pages.InternalAuditActivityAuditors.Edit";
-        public const string Pages_InternalAuditActivityAuditors_Delete = "Pages.InternalAuditActivityAuditors.Delete";
+        //public const string Pages_InternalAuditActivityAuditors = "Pages.InternalAuditActivityAuditors";
+        //public const string Pages_InternalAuditActivityAuditors_Create = "Pages.InternalAuditActivityAuditors.Create";
+        //public const string Pages_InternalAuditActivityAuditors_Edit = "Pages.InternalAuditActivityAuditors.Edit";
+        //public const string Pages_InternalAuditActivityAuditors_Delete = "Pages.InternalAuditActivityAuditors.Delete";
 
-        public const string Pages_InternalAuditActivities = "Pages.InternalAuditActivities";
-        public const string Pages_InternalAuditActivities_Create = "Pages.InternalAuditActivities.Create";
-        public const string Pages_InternalAuditActivities_Edit = "Pages.InternalAuditActivities.Edit";
-        public const string Pages_InternalAuditActivities_Delete = "Pages.InternalAuditActivities.Delete";
+        //public const string Pages_InternalAuditActivities = "Pages.InternalAuditActivities";
+        //public const string Pages_InternalAuditActivities_Create = "Pages.InternalAuditActivities.Create";
+        //public const string Pages_InternalAuditActivities_Edit = "Pages.InternalAuditActivities.Edit";
+        //public const string Pages_InternalAuditActivities_Delete = "Pages.InternalAuditActivities.Delete";
 
-        public const string Pages_InternalAuditPlanAuditTeams = "Pages.InternalAuditPlanAuditTeams";
-        public const string Pages_InternalAuditPlanAuditTeams_Create = "Pages.InternalAuditPlanAuditTeams.Create";
-        public const string Pages_InternalAuditPlanAuditTeams_Edit = "Pages.InternalAuditPlanAuditTeams.Edit";
-        public const string Pages_InternalAuditPlanAuditTeams_Delete = "Pages.InternalAuditPlanAuditTeams.Delete";
+        //public const string Pages_InternalAuditPlanAuditTeams = "Pages.InternalAuditPlanAuditTeams";
+        //public const string Pages_InternalAuditPlanAuditTeams_Create = "Pages.InternalAuditPlanAuditTeams.Create";
+        //public const string Pages_InternalAuditPlanAuditTeams_Edit = "Pages.InternalAuditPlanAuditTeams.Edit";
+        //public const string Pages_InternalAuditPlanAuditTeams_Delete = "Pages.InternalAuditPlanAuditTeams.Delete";
 
-        public const string Pages_InternalAuditPlanAuditors = "Pages.InternalAuditPlanAuditors";
-        public const string Pages_InternalAuditPlanAuditors_Create = "Pages.InternalAuditPlanAuditors.Create";
-        public const string Pages_InternalAuditPlanAuditors_Edit = "Pages.InternalAuditPlanAuditors.Edit";
-        public const string Pages_InternalAuditPlanAuditors_Delete = "Pages.InternalAuditPlanAuditors.Delete";
+        //public const string Pages_InternalAuditPlanAuditors = "Pages.InternalAuditPlanAuditors";
+        //public const string Pages_InternalAuditPlanAuditors_Create = "Pages.InternalAuditPlanAuditors.Create";
+        //public const string Pages_InternalAuditPlanAuditors_Edit = "Pages.InternalAuditPlanAuditors.Edit";
+        //public const string Pages_InternalAuditPlanAuditors_Delete = "Pages.InternalAuditPlanAuditors.Delete";
 
-        public const string Pages_InternalAuditPlans = "Pages.InternalAuditPlans";
-        public const string Pages_InternalAuditPlans_Create = "Pages.InternalAuditPlans.Create";
-        public const string Pages_InternalAuditPlans_Edit = "Pages.InternalAuditPlans.Edit";
-        public const string Pages_InternalAuditPlans_Delete = "Pages.InternalAuditPlans.Delete";
+        //public const string Pages_InternalAuditPlans = "Pages.InternalAuditPlans";
+        //public const string Pages_InternalAuditPlans_Create = "Pages.InternalAuditPlans.Create";
+        //public const string Pages_InternalAuditPlans_Edit = "Pages.InternalAuditPlans.Edit";
+        //public const string Pages_InternalAuditPlans_Delete = "Pages.InternalAuditPlans.Delete";
 
-        public const string Pages_InternalAuditScheduleAuditCriteriases = "Pages.InternalAuditScheduleAuditCriteriases";
-        public const string Pages_InternalAuditScheduleAuditCriteriases_Create = "Pages.InternalAuditScheduleAuditCriteriases.Create";
-        public const string Pages_InternalAuditScheduleAuditCriteriases_Edit = "Pages.InternalAuditScheduleAuditCriteriases.Edit";
-        public const string Pages_InternalAuditScheduleAuditCriteriases_Delete = "Pages.InternalAuditScheduleAuditCriteriases.Delete";
+        //public const string Pages_InternalAuditScheduleAuditCriteriases = "Pages.InternalAuditScheduleAuditCriteriases";
+        //public const string Pages_InternalAuditScheduleAuditCriteriases_Create = "Pages.InternalAuditScheduleAuditCriteriases.Create";
+        //public const string Pages_InternalAuditScheduleAuditCriteriases_Edit = "Pages.InternalAuditScheduleAuditCriteriases.Edit";
+        //public const string Pages_InternalAuditScheduleAuditCriteriases_Delete = "Pages.InternalAuditScheduleAuditCriteriases.Delete";
 
-        public const string Pages_InternalAuditScheduleDepartmentses = "Pages.InternalAuditScheduleDepartmentses";
-        public const string Pages_InternalAuditScheduleDepartmentses_Create = "Pages.InternalAuditScheduleDepartmentses.Create";
-        public const string Pages_InternalAuditScheduleDepartmentses_Edit = "Pages.InternalAuditScheduleDepartmentses.Edit";
-        public const string Pages_InternalAuditScheduleDepartmentses_Delete = "Pages.InternalAuditScheduleDepartmentses.Delete";
+        //public const string Pages_InternalAuditScheduleDepartmentses = "Pages.InternalAuditScheduleDepartmentses";
+        //public const string Pages_InternalAuditScheduleDepartmentses_Create = "Pages.InternalAuditScheduleDepartmentses.Create";
+        //public const string Pages_InternalAuditScheduleDepartmentses_Edit = "Pages.InternalAuditScheduleDepartmentses.Edit";
+        //public const string Pages_InternalAuditScheduleDepartmentses_Delete = "Pages.InternalAuditScheduleDepartmentses.Delete";
 
-        public const string Pages_MeetingAgendas = "Pages.MeetingAgendas";
-        public const string Pages_MeetingAgendas_Create = "Pages.MeetingAgendas.Create";
-        public const string Pages_MeetingAgendas_Edit = "Pages.MeetingAgendas.Edit";
-        public const string Pages_MeetingAgendas_Delete = "Pages.MeetingAgendas.Delete";
+        //public const string Pages_MeetingAgendas = "Pages.MeetingAgendas";
+        //public const string Pages_MeetingAgendas_Create = "Pages.MeetingAgendas.Create";
+        //public const string Pages_MeetingAgendas_Edit = "Pages.MeetingAgendas.Edit";
+        //public const string Pages_MeetingAgendas_Delete = "Pages.MeetingAgendas.Delete";
 
         public const string Pages_InternalAuditSchedules = "Pages.InternalAuditSchedules";
         public const string Pages_InternalAuditSchedules_Create = "Pages.InternalAuditSchedules.Create";
@@ -1247,30 +1143,30 @@
         public const string Pages_Administration_LTDesignations_Edit = "Pages.Administration.LTDesignations.Edit";
         public const string Pages_Administration_LTDesignations_Delete = "Pages.Administration.LTDesignations.Delete";
 
-        public const string Pages_Appmasterresourcetype = "Pages.Appmasterresourcetype";
-        public const string Pages_Appmasterresourcetype_Create = "Pages.Appmasterresourcetype.Create";
-        public const string Pages_Appmasterresourcetype_Edit = "Pages.Appmasterresourcetype.Edit";
-        public const string Pages_Appmasterresourcetype_Delete = "Pages.Appmasterresourcetype.Delete";
+        //public const string Pages_Appmasterresourcetype = "Pages.Appmasterresourcetype";
+        //public const string Pages_Appmasterresourcetype_Create = "Pages.Appmasterresourcetype.Create";
+        //public const string Pages_Appmasterresourcetype_Edit = "Pages.Appmasterresourcetype.Edit";
+        //public const string Pages_Appmasterresourcetype_Delete = "Pages.Appmasterresourcetype.Delete";
 
-        public const string Pages_Appmastermanagementsystemtype = "Pages.Appmastermanagementsystemtype";
-        public const string Pages_Appmastermanagementsystemtype_Create = "Pages.Appmastermanagementsystemtype.Create";
-        public const string Pages_Appmastermanagementsystemtype_Edit = "Pages.Appmastermanagementsystemtype.Edit";
-        public const string Pages_Appmastermanagementsystemtype_Delete = "Pages.Appmastermanagementsystemtype.Delete";
+        //public const string Pages_Appmastermanagementsystemtype = "Pages.Appmastermanagementsystemtype";
+        //public const string Pages_Appmastermanagementsystemtype_Create = "Pages.Appmastermanagementsystemtype.Create";
+        //public const string Pages_Appmastermanagementsystemtype_Edit = "Pages.Appmastermanagementsystemtype.Edit";
+        //public const string Pages_Appmastermanagementsystemtype_Delete = "Pages.Appmastermanagementsystemtype.Delete";
 
-        public const string Pages_Appscope = "Pages.Appscope";
-        public const string Pages_Appscope_Create = "Pages.Appscope.Create";
-        public const string Pages_Appscope_Edit = "Pages.Appscope.Edit";
-        public const string Pages_Appscope_Delete = "Pages.Appscope.Delete";
+        //public const string Pages_Appscope = "Pages.Appscope";
+        //public const string Pages_Appscope_Create = "Pages.Appscope.Create";
+        //public const string Pages_Appscope_Edit = "Pages.Appscope.Edit";
+        //public const string Pages_Appscope_Delete = "Pages.Appscope.Delete";
 
-        public const string Pages_Administration_Tbltests = "Pages.Administration.Tbltests";
-        public const string Pages_Administration_Tbltests_Create = "Pages.Administration.Tbltests.Create";
-        public const string Pages_Administration_Tbltests_Edit = "Pages.Administration.Tbltests.Edit";
-        public const string Pages_Administration_Tbltests_Delete = "Pages.Administration.Tbltests.Delete";
+        //public const string Pages_Administration_Tbltests = "Pages.Administration.Tbltests";
+        //public const string Pages_Administration_Tbltests_Create = "Pages.Administration.Tbltests.Create";
+        //public const string Pages_Administration_Tbltests_Edit = "Pages.Administration.Tbltests.Edit";
+        //public const string Pages_Administration_Tbltests_Delete = "Pages.Administration.Tbltests.Delete";
 
-        public const string Pages_Administration_Appmastermanagementsystemtype = "Pages.Administration.Appmastermanagementsystemtype";
-        public const string Pages_Administration_Appmastermanagementsystemtype_Create = "Pages.Administration.Appmastermanagementsystemtype.Create";
-        public const string Pages_Administration_Appmastermanagementsystemtype_Edit = "Pages.Administration.Appmastermanagementsystemtype.Edit";
-        public const string Pages_Administration_Appmastermanagementsystemtype_Delete = "Pages.Administration.Appmastermanagementsystemtype.Delete";
+        //public const string Pages_Administration_Appmastermanagementsystemtype = "Pages.Administration.Appmastermanagementsystemtype";
+        //public const string Pages_Administration_Appmastermanagementsystemtype_Create = "Pages.Administration.Appmastermanagementsystemtype.Create";
+        //public const string Pages_Administration_Appmastermanagementsystemtype_Edit = "Pages.Administration.Appmastermanagementsystemtype.Edit";
+        //public const string Pages_Administration_Appmastermanagementsystemtype_Delete = "Pages.Administration.Appmastermanagementsystemtype.Delete";
 
         //COMMON PERMISSIONS (FOR BOTH OF TENANTS AND HOST)
 
@@ -1307,35 +1203,35 @@
 
         public const string Pages_Administration_HangfireDashboard = "Pages.Administration.HangfireDashboard";
 
-        public const string Pages_Administration_UiCustomization = "Pages.Administration.UiCustomization";
+        //public const string Pages_Administration_UiCustomization = "Pages.Administration.UiCustomization";
 
-        public const string Pages_Administration_WebhookSubscription = "Pages.Administration.WebhookSubscription";
-        public const string Pages_Administration_WebhookSubscription_Create = "Pages.Administration.WebhookSubscription.Create";
-        public const string Pages_Administration_WebhookSubscription_Edit = "Pages.Administration.WebhookSubscription.Edit";
-        public const string Pages_Administration_WebhookSubscription_ChangeActivity = "Pages.Administration.WebhookSubscription.ChangeActivity";
-        public const string Pages_Administration_WebhookSubscription_Detail = "Pages.Administration.WebhookSubscription.Detail";
-        public const string Pages_Administration_Webhook_ListSendAttempts = "Pages.Administration.Webhook.ListSendAttempts";
-        public const string Pages_Administration_Webhook_ResendWebhook = "Pages.Administration.Webhook.ResendWebhook";
+        //public const string Pages_Administration_WebhookSubscription = "Pages.Administration.WebhookSubscription";
+        //public const string Pages_Administration_WebhookSubscription_Create = "Pages.Administration.WebhookSubscription.Create";
+        //public const string Pages_Administration_WebhookSubscription_Edit = "Pages.Administration.WebhookSubscription.Edit";
+        //public const string Pages_Administration_WebhookSubscription_ChangeActivity = "Pages.Administration.WebhookSubscription.ChangeActivity";
+        //public const string Pages_Administration_WebhookSubscription_Detail = "Pages.Administration.WebhookSubscription.Detail";
+        //public const string Pages_Administration_Webhook_ListSendAttempts = "Pages.Administration.Webhook.ListSendAttempts";
+        //public const string Pages_Administration_Webhook_ResendWebhook = "Pages.Administration.Webhook.ResendWebhook";
 
-        public const string Pages_Administration_DynamicParameters = "Pages.Administration.DynamicParameters";
-        public const string Pages_Administration_DynamicParameters_Create = "Pages.Administration.DynamicParameters.Create";
-        public const string Pages_Administration_DynamicParameters_Edit = "Pages.Administration.DynamicParameters.Edit";
-        public const string Pages_Administration_DynamicParameters_Delete = "Pages.Administration.DynamicParameters.Delete";
+        //public const string Pages_Administration_DynamicParameters = "Pages.Administration.DynamicParameters";
+        //public const string Pages_Administration_DynamicParameters_Create = "Pages.Administration.DynamicParameters.Create";
+        //public const string Pages_Administration_DynamicParameters_Edit = "Pages.Administration.DynamicParameters.Edit";
+        //public const string Pages_Administration_DynamicParameters_Delete = "Pages.Administration.DynamicParameters.Delete";
 
-        public const string Pages_Administration_DynamicParameterValue = "Pages.Administration.DynamicParameterValue";
-        public const string Pages_Administration_DynamicParameterValue_Create = "Pages.Administration.DynamicParameterValue.Create";
-        public const string Pages_Administration_DynamicParameterValue_Edit = "Pages.Administration.DynamicParameterValue.Edit";
-        public const string Pages_Administration_DynamicParameterValue_Delete = "Pages.Administration.DynamicParameterValue.Delete";
+        //public const string Pages_Administration_DynamicParameterValue = "Pages.Administration.DynamicParameterValue";
+        //public const string Pages_Administration_DynamicParameterValue_Create = "Pages.Administration.DynamicParameterValue.Create";
+        //public const string Pages_Administration_DynamicParameterValue_Edit = "Pages.Administration.DynamicParameterValue.Edit";
+        //public const string Pages_Administration_DynamicParameterValue_Delete = "Pages.Administration.DynamicParameterValue.Delete";
 
-        public const string Pages_Administration_EntityDynamicParameters = "Pages.Administration.EntityDynamicParameters";
-        public const string Pages_Administration_EntityDynamicParameters_Create = "Pages.Administration.EntityDynamicParameters.Create";
-        public const string Pages_Administration_EntityDynamicParameters_Edit = "Pages.Administration.EntityDynamicParameters.Edit";
-        public const string Pages_Administration_EntityDynamicParameters_Delete = "Pages.Administration.EntityDynamicParameters.Delete";
+        //public const string Pages_Administration_EntityDynamicParameters = "Pages.Administration.EntityDynamicParameters";
+        //public const string Pages_Administration_EntityDynamicParameters_Create = "Pages.Administration.EntityDynamicParameters.Create";
+        //public const string Pages_Administration_EntityDynamicParameters_Edit = "Pages.Administration.EntityDynamicParameters.Edit";
+        //public const string Pages_Administration_EntityDynamicParameters_Delete = "Pages.Administration.EntityDynamicParameters.Delete";
 
-        public const string Pages_Administration_EntityDynamicParameterValue = "Pages.Administration.EntityDynamicParameterValue";
-        public const string Pages_Administration_EntityDynamicParameterValue_Create = "Pages.Administration.EntityDynamicParameterValue.Create";
-        public const string Pages_Administration_EntityDynamicParameterValue_Edit = "Pages.Administration.EntityDynamicParameterValue.Edit";
-        public const string Pages_Administration_EntityDynamicParameterValue_Delete = "Pages.Administration.EntityDynamicParameterValue.Delete";
+        //public const string Pages_Administration_EntityDynamicParameterValue = "Pages.Administration.EntityDynamicParameterValue";
+        //public const string Pages_Administration_EntityDynamicParameterValue_Create = "Pages.Administration.EntityDynamicParameterValue.Create";
+        //public const string Pages_Administration_EntityDynamicParameterValue_Edit = "Pages.Administration.EntityDynamicParameterValue.Edit";
+        //public const string Pages_Administration_EntityDynamicParameterValue_Delete = "Pages.Administration.EntityDynamicParameterValue.Delete";
 
         //TENANT-SPECIFIC PERMISSIONS
 

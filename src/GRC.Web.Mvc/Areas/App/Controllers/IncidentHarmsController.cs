@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_IncidentHarms)]
     public class IncidentHarmsController : GRCControllerBase
     {
         private readonly IIncidentHarmsAppService _incidentHarmsAppService;
@@ -33,7 +32,6 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         } 
        
-[AbpMvcAuthorize(AppPermissions.Pages_IncidentHarms_Create, AppPermissions.Pages_IncidentHarms_Edit)]
 			public async Task<ActionResult> CreateOrEdit(int? id)
 			{
 				GetIncidentHarmForEditOutput getIncidentHarmForEditOutput;
@@ -71,7 +69,6 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         }
 
-        [AbpMvcAuthorize(AppPermissions.Pages_IncidentHarms_Create, AppPermissions.Pages_IncidentHarms_Edit)]
         public PartialViewResult IncidentLookupTableModal(int? id, string displayName)
         {
             var viewModel = new IncidentHarmIncidentLookupTableViewModel()

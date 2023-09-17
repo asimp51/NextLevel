@@ -286,6 +286,11 @@
 								'title': 'HR Related (Workplace Issue)',
 								'class': 'badge-success'
 							},
+							13:
+							{
+								'title': 'Risk',
+								'class': 'badge-success'
+							},
 
 						};
 						if (typeof Category[data] === 'undefined') {

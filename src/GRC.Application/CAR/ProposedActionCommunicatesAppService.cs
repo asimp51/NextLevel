@@ -22,7 +22,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.CAR
 {
-	[AbpAuthorize(AppPermissions.Pages_ProposedActionCommunicates)]
     public class ProposedActionCommunicatesAppService : GRCAppServiceBase, IProposedActionCommunicatesAppService
     {
 		 private readonly IRepository<ProposedActionCommunicate> _proposedActionCommunicateRepository;
@@ -99,7 +98,6 @@ namespace GRC.CAR
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_ProposedActionCommunicates_Edit)]
 		 public async Task<GetProposedActionCommunicateForEditOutput> GetProposedActionCommunicateForEdit(EntityDto input)
          {
             var proposedActionCommunicate = await _proposedActionCommunicateRepository.FirstOrDefaultAsync(input.Id);
@@ -131,7 +129,6 @@ namespace GRC.CAR
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_ProposedActionCommunicates_Create)]
 		 protected virtual async Task Create(CreateOrEditProposedActionCommunicateDto input)
          {
             var proposedActionCommunicate = ObjectMapper.Map<ProposedActionCommunicate>(input);
@@ -146,14 +143,12 @@ namespace GRC.CAR
             await _proposedActionCommunicateRepository.InsertAsync(proposedActionCommunicate);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_ProposedActionCommunicates_Edit)]
 		 protected virtual async Task Update(CreateOrEditProposedActionCommunicateDto input)
          {
             var proposedActionCommunicate = await _proposedActionCommunicateRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, proposedActionCommunicate);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_ProposedActionCommunicates_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _proposedActionCommunicateRepository.DeleteAsync(input.Id);
@@ -192,7 +187,6 @@ namespace GRC.CAR
          }
 
 
-			[AbpAuthorize(AppPermissions.Pages_ProposedActionCommunicates)]
 			public async Task<List<ProposedActionCommunicateCorrectiveActionLookupTableDto>> GetAllCorrectiveActionForTableDropdown()
 			{
 				return await _lookup_correctiveActionRepository.GetAll()
@@ -203,7 +197,6 @@ namespace GRC.CAR
 					}).ToListAsync();
 			}
 							
-			[AbpAuthorize(AppPermissions.Pages_ProposedActionCommunicates)]
 			public async Task<List<ProposedActionCommunicateUserLookupTableDto>> GetAllUserForTableDropdown()
 			{
 				return await _lookup_userRepository.GetAll()

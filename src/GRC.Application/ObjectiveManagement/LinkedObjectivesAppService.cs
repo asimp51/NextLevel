@@ -20,7 +20,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.ObjectiveManagement
 {
-	[AbpAuthorize(AppPermissions.Pages_LinkedObjectives)]
     public class LinkedObjectivesAppService : GRCAppServiceBase, ILinkedObjectivesAppService
     {
 		 private readonly IRepository<LinkedObjective> _linkedObjectiveRepository;
@@ -86,7 +85,6 @@ namespace GRC.ObjectiveManagement
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_LinkedObjectives_Edit)]
 		 public async Task<GetLinkedObjectiveForEditOutput> GetLinkedObjectiveForEdit(EntityDto input)
          {
             var linkedObjective = await _linkedObjectiveRepository.FirstOrDefaultAsync(input.Id);
@@ -112,7 +110,6 @@ namespace GRC.ObjectiveManagement
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_LinkedObjectives_Create)]
 		 protected virtual async Task Create(CreateOrEditLinkedObjectiveDto input)
          {
             var linkedObjective = ObjectMapper.Map<LinkedObjective>(input);
@@ -127,14 +124,12 @@ namespace GRC.ObjectiveManagement
             await _linkedObjectiveRepository.InsertAsync(linkedObjective);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_LinkedObjectives_Edit)]
 		 protected virtual async Task Update(CreateOrEditLinkedObjectiveDto input)
          {
             var linkedObjective = await _linkedObjectiveRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, linkedObjective);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_LinkedObjectives_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _linkedObjectiveRepository.DeleteAsync(input.Id);
@@ -170,7 +165,6 @@ namespace GRC.ObjectiveManagement
          }
 
 
-			[AbpAuthorize(AppPermissions.Pages_LinkedObjectives)]
 			public async Task<List<LinkedObjectiveObjectiveLookupTableDto>> GetAllObjectiveForTableDropdown()
 			{
 				return await _lookup_objectiveRepository.GetAll()

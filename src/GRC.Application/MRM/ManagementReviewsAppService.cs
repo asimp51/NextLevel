@@ -350,7 +350,6 @@ namespace GRC.MRM
 					
 		//}
 
-		[AbpAuthorize(AppPermissions.Pages_ManagementReviewAgendas_Edit)]
 		public async Task<GetManagementReviewAgendaForEditOutput> GetManagementReviewAgendaForEdit(EntityDto input)
 		{
 			var managementReviewAgenda = await _managementReviewAgendaRepository.FirstOrDefaultAsync(input.Id);

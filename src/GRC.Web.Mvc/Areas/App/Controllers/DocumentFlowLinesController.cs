@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_DocumentFlowLines)]
     public class DocumentFlowLinesController : GRCControllerBase
     {
         private readonly IDocumentFlowLinesAppService _documentFlowLinesAppService;
@@ -34,7 +33,6 @@ namespace GRC.Web.Areas.App.Controllers
         } 
        
 
-			 [AbpMvcAuthorize(AppPermissions.Pages_DocumentFlowLines_Create, AppPermissions.Pages_DocumentFlowLines_Edit)]
 			public async Task<PartialViewResult> CreateOrEditModal(int? id)
 			{
 				GetDocumentFlowLineForEditOutput getDocumentFlowLineForEditOutput;

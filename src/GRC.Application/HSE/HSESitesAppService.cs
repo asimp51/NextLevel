@@ -18,7 +18,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.HSE
 {
-	[AbpAuthorize(AppPermissions.Pages_HSESites)]
     public class HSESitesAppService : GRCAppServiceBase, IHSESitesAppService
     {
 		 private readonly IRepository<HSESite> _hseSiteRepository;
@@ -80,7 +79,6 @@ namespace GRC.HSE
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_HSESites_Edit)]
 		 public async Task<GetHSESiteForEditOutput> GetHSESiteForEdit(EntityDto input)
          {
             var hseSite = await _hseSiteRepository.FirstOrDefaultAsync(input.Id);
@@ -100,7 +98,6 @@ namespace GRC.HSE
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_HSESites_Create)]
 		 protected virtual async Task Create(CreateOrEditHSESiteDto input)
          {
             var hseSite = ObjectMapper.Map<HSESite>(input);
@@ -115,14 +112,12 @@ namespace GRC.HSE
             await _hseSiteRepository.InsertAsync(hseSite);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_HSESites_Edit)]
 		 protected virtual async Task Update(CreateOrEditHSESiteDto input)
          {
             var hseSite = await _hseSiteRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, hseSite);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_HSESites_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _hseSiteRepository.DeleteAsync(input.Id);

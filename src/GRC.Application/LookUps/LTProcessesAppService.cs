@@ -18,7 +18,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.LookUps
 {
-	[AbpAuthorize(AppPermissions.Pages_LTProcesses)]
     public class LTProcessesAppService : GRCAppServiceBase, ILTProcessesAppService
     {
 		 private readonly IRepository<LTProcess> _ltProcessRepository;
@@ -72,7 +71,6 @@ namespace GRC.LookUps
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_LTProcesses_Edit)]
 		 public async Task<GetLTProcessForEditOutput> GetLTProcessForEdit(EntityDto input)
          {
             var ltProcess = await _ltProcessRepository.FirstOrDefaultAsync(input.Id);
@@ -92,7 +90,6 @@ namespace GRC.LookUps
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_LTProcesses_Create)]
 		 protected virtual async Task Create(CreateOrEditLTProcessDto input)
          {
             var ltProcess = ObjectMapper.Map<LTProcess>(input);
@@ -107,14 +104,12 @@ namespace GRC.LookUps
             await _ltProcessRepository.InsertAsync(ltProcess);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_LTProcesses_Edit)]
 		 protected virtual async Task Update(CreateOrEditLTProcessDto input)
          {
             var ltProcess = await _ltProcessRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, ltProcess);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_LTProcesses_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _ltProcessRepository.DeleteAsync(input.Id);
