@@ -107,6 +107,79 @@
             templateSelection: formatState
 
         });
+
+
+        function formatState1(state) {
+                if (!state.id) {
+                    return state.text;
+                }
+                var profileId;
+                if (state.id == 1) {
+                     profileId = '<span>🆕 ' + state.text + '</span>'
+
+                }
+                else if (state.id == 2) {
+                    profileId = '<span>🏃‍ ' + state.text + '</span>'
+
+                }
+                else if (state.id == 3) {
+                    profileId = '<span>🚩 ' + state.text + '</span>'
+
+                }
+                else if (state.id == 4) {
+                    profileId = '<span>✅  ' + state.text + '</span>'
+
+                }
+                
+                var $state = $(
+                    profileId
+                );
+                return $state;
+
+            }
+
+            $("#status").select2({
+                templateResult: formatState1,
+                templateSelection: formatState1,
+
+            });
+
+            function formatState2(state) {
+                if (!state.id) {
+                    return state.text;
+                }
+                debugger;
+                var profileId;
+                if (state.id == 1) {
+                    profileId = '<span><i style="color: rgb(216, 216, 216)" class="fas fa-flag mr-1"></i> ' + state.text + '</span>'
+
+                }
+                else if (state.id == 2) {
+                    profileId = '<span> <i style="color: rgb(111, 221, 255)" class="fas fa-flag mr-1"></i>' + state.text + '</span>'
+
+                }
+                else if (state.id == 3) {
+                    profileId = '<span> <i style="color: rgb(255, 204, 0)" class="fas fa-flag mr-1"></i>' + state.text + '</span>'
+
+                }
+                else if (state.id == 4) {
+                    profileId = '<span> <i style="color: rgb(245, 0, 0)" class="fas fa-flag mr-1"></i>' + state.text + '</span>'
+
+                }
+               
+               
+
+                var $state = $(
+                    profileId
+                );
+                return $state;
+
+            }
+
+            $("#priority").select2({
+                templateResult: formatState2,
+                templateSelection: formatState2,
+            });
         var dataTable = _$todolistsTable.DataTable({
             paging: true,
             serverSide: true,

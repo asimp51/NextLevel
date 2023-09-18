@@ -97,9 +97,14 @@
                                                                                     <th>
                                                                                         <b>Low Risk Appetite</b><br />
                                                                                     </th>
-
                                                                                     <th>
-                                                                                        <b>Moderate Risk Appetite</b><br />
+                                                                                        <b>Low-Medium Risk Appetite</b><br />
+                                                                                    </th>
+                                                                                    <th>
+                                                                                        <b>Medium Risk Appetite</b><br />
+                                                                                    </th>
+                                                                                     <th>
+                                                                                        <b>Medium-High Risk Appetite</b><br />
                                                                                     </th>
                                                                                     <th>
                                                                                         <b>High Risk Appetite</b><br />
@@ -107,29 +112,36 @@
                                                                                 </tr>
                                                                             </thead>
                                                                             <tr>
-                                                                                <th style="color:#F64E60">
+                                                                                <th>
                                                                                     Definition: Low risk appetite indicates an organization's preference for minimizing risk exposure and prioritizing stability and security. It signifies a conservative approach to decision-making, where risk avoidance and protection of assets take precedence.
                                                                                 </th>
-
-                                                                                <th style="color:#F64E60">
+                                                                                <th>
+                                                                                   Definition: Prefers prudent risk management practices while cautiously exploring moderate risk opportunities.     
+                                                                                   </th>
+                                                                                <th>
                                                                                     Definition: Moderate risk appetite reflects a balanced approach to risk management. Organizations at this level are willing to accept a certain degree of risk but exercise prudence and caution in their decision-making processes. They aim to strike a balance between risk and reward.
                                                                                 </th>
-                                                                                <th style="color:#F64E60">
+                                                                                <th>
+                                                                                    Definition: Demonstrates a strong desire to seize opportunities and drive innovation while maintaining comprehensive risk assessment and mitigation strategies.
+                                                                                  </th>
+                                                                                <th>
                                                                                     Definition: High risk appetite signifies an organization's willingness and readiness to accept a significant level of risk in pursuit of its strategic objectives. It indicates a proactive approach to risk-taking and a tolerance for higher levels of uncertainty.
                                                                                 </th>
                                                                             </tr>
                                                                             <tr>
                                                                                 <td>
-                                                                                    Characteristics: Organizations with high risk appetite are more inclined to pursue aggressive growth strategies, invest in innovative but high-risk ventures, and prioritize potential high returns over risk mitigation.
-
+Example: A conservative financial institution that invests primarily in low-risk, low-return assets to safeguard its capital.
                                                                                 </td>
                                                                                 <td>
-                                                                                    Characteristics: Entities with moderate risk appetite are typically risk-aware and conduct thorough risk assessments. They are open to calculated risks that align with their strategic goals while avoiding unnecessary exposure to excessive risk.
-
+Example: A diversified investment portfolio that balances safer assets like bonds with a portion allocated to moderate-risk stocks for potential growth.                                                                                </td>
+                                                                                <td>
+Example: A technology company that invests in research and development to innovate while actively monitoring and addressing potential business risks.
+                                                                                </td>
+                                                                                 <td>
+Example: A venture capital firm that actively invests in early-stage startups, accepting higher risks for the potential of substantial returns.
                                                                                 </td>
                                                                                 <td>
-                                                                                    Characteristics: Organizations with low risk appetite tend to be risk-averse and prioritize capital preservation. They avoid speculative ventures and focus on maintaining stability, often emphasizing compliance with regulations and minimizing potential losses.
-
+                                                                                    Example: A tech startup that embraces cutting-edge, high-risk technologies with the potential to disrupt entire industries.
                                                                                 </td>
                                                                             </tr>
 
@@ -139,10 +151,15 @@
                                                             </div>
                                                         </div>
 
-
+ <div class="subheader">
+                            <h1 class="subheader-title">
+                                <i class="subheader-icon"></i> @itm.Title <small>@itm.Description</small>
+                               
+                            </h1>
+                        </div>
                                                         <div class="grid mt-4">
                                                             <label class="card">
-                                                                <input name="plan" class="radio1" type="radio" data-type="@itm.Id" id="3">
+                                                                <input name="plan" class="radio1" type="radio" data-type="@itm.Id" id="1">
                                                                 @*                                             <span class="hidden-visually">Business - $200 per month, 5+ team members, 1000 GB per month, Unlimited builds</span>
                                                         *@                                            <span class="plan-details" aria-hidden="true">
                                                                     <span class="plan-type">@itm.LowAppetiteTitle</span>
@@ -152,9 +169,17 @@
                                                             <span>Unlimited builds</span> *@
                                                                 </span>
                                                             </label>
-
                                                             <label class="card">
                                                                 <input name="plan" class="radio1" type="radio" data-type="@itm.Id" id="2">
+
+                                                                <span class="plan-details">
+                                                                    <span class="plan-type">@itm.LowMediumAppetiteTitle</span>
+                                                                    <span class="plan-cost">@itm.LowMediumAppetiteDescription</span>
+                                                                    <span>@itm.LowMediumAppetiteExample</span>
+                                                                </span>
+                                                            </label>
+                                                            <label class="card">
+                                                                <input name="plan" class="radio1" type="radio" data-type="@itm.Id" id="3">
                                                                 @*                                             <span class="hidden-visually">Pro - $50 per month, 5 team members, 500 GB per month, 5 concurrent builds</span>
                                                         *@                                            <span class="plan-details" aria-hidden="true">
                                                                     <span class="plan-type">@itm.ModerateAppetiteTitle</span>
@@ -164,7 +189,16 @@
                                                                 </span>
                                                             </label>
                                                             <label class="card">
-                                                                <input name="plan" class="radio1" type="radio" data-type="@itm.Id" id="1">
+                                                                <input name="plan" class="radio1" type="radio" data-type="@itm.Id" id="4">
+
+                                                                <span class="plan-details">
+                                                                    <span class="plan-type">@itm.ModerateHighAppetiteTitle</span>
+                                                                    <span class="plan-cost">@itm.ModerateHighAppetiteDescription</span>
+                                                                    <span>@itm.ModerateHighAppetiteExample</span>
+                                                                </span>
+                                                            </label>
+                                                            <label class="card">
+                                                                <input name="plan" class="radio1" type="radio" data-type="@itm.Id" id="5">
 
                                                                 <span class="plan-details">
                                                                     <span class="plan-type">@itm.HighAppetiteTitle</span>
@@ -204,9 +238,14 @@
                                                                                     <th>
                                                                                         <b>Low Risk Appetite</b><br />
                                                                                     </th>
-
                                                                                     <th>
-                                                                                        <b>Moderate Risk Appetite</b><br />
+                                                                                        <b>Low-Medium Risk Appetite</b><br />
+                                                                                    </th>
+                                                                                    <th>
+                                                                                        <b>Medium Risk Appetite</b><br />
+                                                                                    </th>
+                                                                                     <th>
+                                                                                        <b>Medium-High Risk Appetite</b><br />
                                                                                     </th>
                                                                                     <th>
                                                                                         <b>High Risk Appetite</b><br />
@@ -214,29 +253,36 @@
                                                                                 </tr>
                                                                             </thead>
                                                                             <tr>
-                                                                                <th style="color:#F64E60">
+                                                                                <th>
                                                                                     Definition: Low risk appetite indicates an organization's preference for minimizing risk exposure and prioritizing stability and security. It signifies a conservative approach to decision-making, where risk avoidance and protection of assets take precedence.
                                                                                 </th>
-
-                                                                                <th style="color:#F64E60">
+                                                                                <th>
+                                                                                   Definition: Prefers prudent risk management practices while cautiously exploring moderate risk opportunities.     
+                                                                                   </th>
+                                                                                <th>
                                                                                     Definition: Moderate risk appetite reflects a balanced approach to risk management. Organizations at this level are willing to accept a certain degree of risk but exercise prudence and caution in their decision-making processes. They aim to strike a balance between risk and reward.
                                                                                 </th>
-                                                                                <th style="color:#F64E60">
+                                                                                <th>
+                                                                                    Definition: Demonstrates a strong desire to seize opportunities and drive innovation while maintaining comprehensive risk assessment and mitigation strategies.
+                                                                                  </th>
+                                                                                <th>
                                                                                     Definition: High risk appetite signifies an organization's willingness and readiness to accept a significant level of risk in pursuit of its strategic objectives. It indicates a proactive approach to risk-taking and a tolerance for higher levels of uncertainty.
                                                                                 </th>
                                                                             </tr>
                                                                             <tr>
                                                                                 <td>
-                                                                                    Characteristics: Organizations with high risk appetite are more inclined to pursue aggressive growth strategies, invest in innovative but high-risk ventures, and prioritize potential high returns over risk mitigation.
-
+Example: A conservative financial institution that invests primarily in low-risk, low-return assets to safeguard its capital.
                                                                                 </td>
                                                                                 <td>
-                                                                                    Characteristics: Entities with moderate risk appetite are typically risk-aware and conduct thorough risk assessments. They are open to calculated risks that align with their strategic goals while avoiding unnecessary exposure to excessive risk.
-
+Example: A diversified investment portfolio that balances safer assets like bonds with a portion allocated to moderate-risk stocks for potential growth.                                                                                </td>
+                                                                                <td>
+Example: A technology company that invests in research and development to innovate while actively monitoring and addressing potential business risks.
+                                                                                </td>
+                                                                                 <td>
+Example: A venture capital firm that actively invests in early-stage startups, accepting higher risks for the potential of substantial returns.
                                                                                 </td>
                                                                                 <td>
-                                                                                    Characteristics: Organizations with low risk appetite tend to be risk-averse and prioritize capital preservation. They avoid speculative ventures and focus on maintaining stability, often emphasizing compliance with regulations and minimizing potential losses.
-
+                                                                                    Example: A tech startup that embraces cutting-edge, high-risk technologies with the potential to disrupt entire industries.
                                                                                 </td>
                                                                             </tr>
 
@@ -248,9 +294,16 @@
 
                                                         </div>
 
+                                                        <div class="subheader">
+                                                            <h1 class="subheader-title">
+                                                                <i class="subheader-icon"></i> @itm.Title <small>@itm.Description</small>
+
+                                                            </h1>
+                                                        </div>
+
                                                         <div class="grid mt-4">
                                                             <label class="card">
-                                                                <input name="plan" class="radio1" type="radio" data-type="@itm.Id" id="3">
+                                                                <input name="plan" class="radio1" type="radio" data-type="@itm.Id" id="1">
                                                                 @*                                             <span class="hidden-visually">Business - $200 per month, 5+ team members, 1000 GB per month, Unlimited builds</span>
                                                         *@                                            <span class="plan-details" aria-hidden="true">
                                                                     <span class="plan-type">@itm.LowAppetiteTitle</span>
@@ -260,9 +313,17 @@
                                                             <span>Unlimited builds</span> *@
                                                                 </span>
                                                             </label>
-
                                                             <label class="card">
                                                                 <input name="plan" class="radio1" type="radio" data-type="@itm.Id" id="2">
+
+                                                                <span class="plan-details">
+                                                                    <span class="plan-type">@itm.LowMediumAppetiteTitle</span>
+                                                                    <span class="plan-cost">@itm.LowMediumAppetiteDescription</span>
+                                                                    <span>@itm.LowMediumAppetiteExample</span>
+                                                                </span>
+                                                            </label>
+                                                            <label class="card">
+                                                                <input name="plan" class="radio1" type="radio" data-type="@itm.Id" id="3">
                                                                 @*                                             <span class="hidden-visually">Pro - $50 per month, 5 team members, 500 GB per month, 5 concurrent builds</span>
                                                         *@                                            <span class="plan-details" aria-hidden="true">
                                                                     <span class="plan-type">@itm.ModerateAppetiteTitle</span>
@@ -272,7 +333,16 @@
                                                                 </span>
                                                             </label>
                                                             <label class="card">
-                                                                <input name="plan" class="radio1" type="radio" data-type="@itm.Id" id="1">
+                                                                <input name="plan" class="radio1" type="radio" data-type="@itm.Id" id="4">
+
+                                                                <span class="plan-details">
+                                                                    <span class="plan-type">@itm.ModerateHighAppetiteTitle</span>
+                                                                    <span class="plan-cost">@itm.ModerateHighAppetiteDescription</span>
+                                                                    <span>@itm.ModerateHighAppetiteExample</span>
+                                                                </span>
+                                                            </label>
+                                                            <label class="card">
+                                                                <input name="plan" class="radio1" type="radio" data-type="@itm.Id" id="5">
 
                                                                 <span class="plan-details">
                                                                     <span class="plan-type">@itm.HighAppetiteTitle</span>

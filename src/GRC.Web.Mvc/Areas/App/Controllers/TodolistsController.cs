@@ -220,7 +220,7 @@ namespace GRC.Web.Areas.App.Controllers
 
                 kanban.id = itm.Id.ToString();
                 kanban.title1 = itm.StatusName;
-                kanban.title = (itm.StatusName == "New" ? itm.StatusName + "<span class='badge1 bg-primary-500 ml-2'>"+ viewModel.Where(c => c.StatusName == "New").Count() + "</span>" : itm.StatusName == "In Progress" ? itm.StatusName + "<span class='badge1 bg-primary-500 ml-2'>" + viewModel.Where(c => c.StatusName == "In Progress").Count() + "</span>" : itm.StatusName == "On Hold" ? itm.StatusName + "<span class='badge1 bg-primary-500 ml-2'>" + viewModel.Where(c => c.StatusName == "On Hold").Count() + "</span>" : itm.StatusName == "Overdue" ? itm.StatusName + "<span class='badge1 bg-primary-500 ml-2'>" + viewModel.Where(c => c.StatusName == "Overdue").Count() + "</span>" : itm.StatusName + "<span class='badge1 bg-primary-500 ml-2'>" + viewModel.Where(c => c.StatusName == "Completed").Count() + "</span>");
+                kanban.title = (itm.StatusName == "New" ? "🆕 "+itm.StatusName + "<span class='badge1 bg-primary-500 ml-2'>"+ viewModel.Where(c => c.StatusName == "New").Count() + "</span>" : itm.StatusName == "In Progress" ? "🏃‍ "+itm.StatusName + "<span class='badge1 bg-primary-500 ml-2'>" + viewModel.Where(c => c.StatusName == "In Progress").Count() + "</span>" : itm.StatusName == "On Hold" ? "🚩 "+itm.StatusName + "<span class='badge1 bg-primary-500 ml-2'>" + viewModel.Where(c => c.StatusName == "On Hold").Count() + "</span>" : itm.StatusName == "Overdue" ? "⏰ "+itm.StatusName + "<span class='badge1 bg-primary-500 ml-2'>" + viewModel.Where(c => c.StatusName == "Overdue").Count() + "</span>" : "✅ "+itm.StatusName + "<span class='badge1 bg-primary-500 ml-2'>" + viewModel.Where(c => c.StatusName == "Completed").Count() + "</span>");
                 kanban.@class = (itm.StatusName == "New" ? "light-primary" : itm.StatusName == "In Progress" ? "light-warning" : itm.StatusName == "On Hold" ? "light-dark" :  itm.StatusName == "Overdue" ? "light-danger" : "light-success");
                 Datakanban.Add(kanban);
 
@@ -267,7 +267,7 @@ namespace GRC.Web.Areas.App.Controllers
                                        "<span class='text-dark-50 font-weight-bold mb-1' >" + sta.Title + "</span>" +
 
                               (sta.DueDate=="" ? " " :"<span class='label label-inline label-light-primary font-weight-bold mb-1'>" + sta.DueDate + "</span>") +
-                              (sta.Prioriy == null ? " " : sta.Prioriy ==1 ? "<span style='background: rgb(169, 255, 193); color: rgb(35, 109, 56)'>Low</span>" : sta.Prioriy == 2 ? "<span style='background: rgb(198, 217, 255); color: rgb(32, 68, 141)'>Medium</span>" : "<span style='background: rgb(251, 240, 209); color: rgb(130, 96, 18)'>High</span>") +
+                              (sta.Prioriy == null ? " " : sta.Prioriy ==1 ? "<span class='badge1 ml-2' style='background: rgb(216, 216, 216); color: rgb(35, 109, 56)'>Low</span>" : sta.Prioriy == 2 ? "<span class='badge1 ml-2' style='background: rgb(111, 221, 255); color: rgb(32, 68, 141)'>Medium</span>" : sta.Prioriy == 3 ? "<span class='badge1 ml-2' style='background: rgb(255, 204, 0); color: rgb(130, 96, 18)'>High</span>" : "<span class='badge1 ml-2' style='background: rgb(245, 0, 0); color: #fff'>Urgent</span>") +
 
                                    "</div>" +
                                "</div>" + "<span style='white-space: nowrap;font-size: 12px;'>Assigned By: " + user.FullName + "</span>"+
@@ -296,7 +296,7 @@ namespace GRC.Web.Areas.App.Controllers
                                        "<span class='text-dark-50 font-weight-bold mb-1 text-blur' >" + Encoding.UTF8.GetBytes(sta.Title) + "</span>" +
 
                                  (sta.DueDate == "" ? "" : "<span class='label label-inline label-light-primary font-weight-bold mb-1'>" + sta.DueDate + "</span>") +
-                                                              (sta.Prioriy == null ? " " : sta.Prioriy == 1 ? "<span style='background: rgb(169, 255, 193); color: rgb(35, 109, 56)'>Low</span>" : sta.Prioriy == 2 ? "<span style='background: rgb(198, 217, 255); color: rgb(32, 68, 141)'>Medium</span>" : "<span style='background: rgb(251, 240, 209); color: rgb(130, 96, 18)'>High</span>") +
+                              (sta.Prioriy == null ? " " : sta.Prioriy == 1 ? "<span class='badge1 ml-2' style='background: rgb(216, 216, 216); color: rgb(35, 109, 56)'>Low</span>" : sta.Prioriy == 2 ? "<span class='badge1 ml-2' style='background: rgb(111, 221, 255); color: rgb(32, 68, 141)'>Medium</span>" : sta.Prioriy == 3 ? "<span class='badge1 ml-2' style='background: rgb(255, 204, 0); color: rgb(130, 96, 18)'>High</span>" : "<span class='badge1 ml-2' style='background: rgb(245, 0, 0); color: #fff'>Urgent</span>") +
 
                                  "</div>" +
                                "</div>" + "<span style='white-space: nowrap;font-size: 12px;'>Assigned By: " + user.FullName + "</span>";

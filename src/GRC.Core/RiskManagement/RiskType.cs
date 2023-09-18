@@ -24,11 +24,19 @@ namespace GRC.RiskManagement
 		public virtual string ModerateAppetiteDescription { get; set; }
 		public virtual string ModerateAppetiteExample { get; set; }
 
-		public virtual string LowAppetiteTitle { get; set; }
+        public virtual string ModerateHighAppetiteTitle { get; set; }
+        public virtual string ModerateHighAppetiteDescription { get; set; }
+        public virtual string ModerateHighAppetiteExample { get; set; }
+
+        public virtual string LowAppetiteTitle { get; set; }
 		public virtual string LowAppetiteDescription { get; set; }
 		public virtual string LowAppetiteExample { get; set; }
 
-		public virtual bool IsStatic { get; set; }
+        public virtual string LowMediumAppetiteTitle { get; set; }
+        public virtual string LowMediumAppetiteDescription { get; set; }
+        public virtual string LowMediumAppetiteExample { get; set; }
+
+        public virtual bool IsStatic { get; set; }
 
     }
 }

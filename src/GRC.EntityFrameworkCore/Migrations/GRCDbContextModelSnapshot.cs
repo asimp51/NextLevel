@@ -14218,6 +14218,15 @@ namespace GRC.Migrations
                     b.Property<string>("LowAppetiteTitle")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("LowMediumAppetiteDescription")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("LowMediumAppetiteExample")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("LowMediumAppetiteTitle")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("ModerateAppetiteDescription")
                         .HasColumnType("nvarchar(max)");
 
@@ -14225,6 +14234,15 @@ namespace GRC.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("ModerateAppetiteTitle")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ModerateHighAppetiteDescription")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ModerateHighAppetiteExample")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ModerateHighAppetiteTitle")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("TenantId")

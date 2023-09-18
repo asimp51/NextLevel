@@ -92,12 +92,12 @@
                                                 @L("BuyNow")
                                             </a>
                                         }
-                                        else if (!tenantEdition.IsHighestEdition)
+                                       @*  else if (!tenantEdition.IsHighestEdition)
                                         {
                                             <a href="@Url.Action("SelectEdition", "TenantRegistration", new {area = "", editionPaymentType = EditionPaymentType.Upgrade})" class="btn btn-warning">
                                                 @L("Upgrade")
                                             </a>
-                                        }
+                                        } *@
                                     </div>
                                 </div>
 

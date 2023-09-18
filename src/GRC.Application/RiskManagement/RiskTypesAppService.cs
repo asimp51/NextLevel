@@ -18,7 +18,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GRC.RiskManagement
 {
-	[AbpAuthorize(AppPermissions.Pages_RiskTypes)]
     public class RiskTypesAppService : GRCAppServiceBase, IRiskTypesAppService
     {
 		 private readonly IRepository<RiskType> _riskTypeRepository;
@@ -83,7 +82,13 @@ namespace GRC.RiskManagement
 									ModerateAppetiteTitle=o.ModerateAppetiteTitle,
 									LowAppetiteDescription=o.LowAppetiteDescription,
 									LowAppetiteExample = o.LowAppetiteExample,
-									LowAppetiteTitle=o.LowAppetiteTitle
+									LowAppetiteTitle=o.LowAppetiteTitle,
+									LowMediumAppetiteDescription = o.LowMediumAppetiteDescription,
+									LowMediumAppetiteExample=o.LowMediumAppetiteExample,
+									LowMediumAppetiteTitle=o.LowMediumAppetiteTitle,
+									ModerateHighAppetiteDescription= o.ModerateHighAppetiteDescription,
+									ModerateHighAppetiteExample= o.ModerateHighAppetiteExample,
+									ModerateHighAppetiteTitle=	o.ModerateHighAppetiteTitle
 							};
 
 
@@ -99,7 +104,6 @@ namespace GRC.RiskManagement
             return output;
          }
 		 
-		 [AbpAuthorize(AppPermissions.Pages_RiskTypes_Edit)]
 		 public async Task<GetRiskTypeForEditOutput> GetRiskTypeForEdit(EntityDto input)
          {
             var riskType = await _riskTypeRepository.FirstOrDefaultAsync(input.Id);
@@ -119,7 +123,6 @@ namespace GRC.RiskManagement
 			}
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_RiskTypes_Create)]
 		 protected virtual async Task Create(CreateOrEditRiskTypeDto input)
          {
             var riskType = ObjectMapper.Map<RiskType>(input);
@@ -134,14 +137,12 @@ namespace GRC.RiskManagement
             await _riskTypeRepository.InsertAsync(riskType);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_RiskTypes_Edit)]
 		 protected virtual async Task Update(CreateOrEditRiskTypeDto input)
          {
             var riskType = await _riskTypeRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, riskType);
          }
 
-		 [AbpAuthorize(AppPermissions.Pages_RiskTypes_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _riskTypeRepository.DeleteAsync(input.Id);

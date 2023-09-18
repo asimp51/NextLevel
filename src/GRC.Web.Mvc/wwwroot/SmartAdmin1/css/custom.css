@@ -39166,20 +39166,20 @@ img {
 */    padding: 0;
 
     @media (min-width: 42em) {
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(5, 1fr);
     }
 }
 
 .card {
-    background-color: #fff;
+    background-color: #f7f9fa;
     border-radius: var(--card-radius);
     position: relative;
-    &:hover
+    &:
+    hover
 
 {
     box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.15);
 }
-
 }
 
 .radio1 {
@@ -39287,7 +39287,7 @@ img {
 }
 
 .plan-cost {
-    font-size: 1.2rem;
+    /* font-size: 1.2rem; */
     font-weight: bold;
     padding: 1.5rem 0;
     color: #000;
