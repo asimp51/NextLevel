@@ -116,6 +116,17 @@ namespace GRC.RiskManagement
             return output;
         }
 
+
+        public async Task<GetRiskAppetiteForViewDto> GetRiskAppetite(int AppetiteId)
+        {
+            var riskAppetite = await _riskAppetiteRepository.GetAll().Where(c => c.RiskTypeId == AppetiteId && c.SelectedId != null).FirstOrDefaultAsync();
+
+            var output = new GetRiskAppetiteForViewDto { RiskAppetite = ObjectMapper.Map<RiskAppetiteDto>(riskAppetite) };
+
+
+            return output;
+        }
+
         [AbpAuthorize(AppPermissions.Pages_RiskAppetites_Edit)]
         public async Task<GetRiskAppetiteForEditOutput> GetRiskAppetiteForEdit(EntityDto input)
         {

@@ -1,0 +1,30 @@
+﻿@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.RiskAppetites
+@model RiskAppetiteViewModel
+
+ @if(Model.RiskAppetite!=null)
+ {
+    <div class="panel-tag fw-900" id="rAppetite">
+        @if(Model.RiskAppetite.SelectedId==1)
+        {
+            @Html.Raw(Model.RiskAppetite.Qualitative)
+        }
+        else if (Model.RiskAppetite.SelectedId == 2)
+        {
+            @Html.Raw(Model.RiskAppetite.Quantitative)
+        }
+        else
+        {
+        @Html.Raw(Model.RiskAppetite.Custom)
+
+        }
+    </div>
+
+    <script type="text/javascript">
+        debugger
+            $("input[id='Appetite@(Model.RiskAppetite.AppetiteId)@(Model.RiskAppetite.RiskTypeId)']").prop('checked', 'checked');
+
+
+    </script>
+
+ }

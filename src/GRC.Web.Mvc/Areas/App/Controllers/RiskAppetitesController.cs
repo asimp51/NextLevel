@@ -78,5 +78,20 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("_ViewRiskAppetiteModal", model);
         }
 
+        public async Task<PartialViewResult> GetRiskAppetite(int AppetiteId)
+        {
+            var getRiskAppetiteForViewDto = await _riskAppetitesAppService.GetRiskAppetite(AppetiteId);
+
+            var model = new RiskAppetiteViewModel()
+            {
+                RiskAppetite = getRiskAppetiteForViewDto.RiskAppetite
+                ,
+                RiskTypeTitle = getRiskAppetiteForViewDto.RiskTypeTitle
+
+            };
+
+            return PartialView("_GetRiskAppetite", model);
+        }
+
     }
 }

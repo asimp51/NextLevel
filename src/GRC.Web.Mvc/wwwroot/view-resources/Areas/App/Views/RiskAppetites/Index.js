@@ -24,10 +24,96 @@
 
 		 var _viewRiskAppetiteModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/RiskAppetites/ViewriskAppetiteModal',
-            modalClass: 'ViewRiskAppetiteModal'
+             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/RiskAppetites/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditRiskAppetiteModal'
+        });
+          $(document).on('dblclick','.radio1',function(){
+        debugger;
+    if(this.checked){
+        $(this).prop('checked', false);
+    }
+});
+
+ $(document).on('click','.radio1',function(){
+        debugger;
+        _viewRiskAppetiteModal.open({ Typeid:$('div#myTab  a.active').attr('id'),AppetiteId :this.value });                                
+
+       // OpenAppetite($('div#myTab  a.active').attr('id'),this.id)
+    
+});
+
+              GetAppetite($('div#myTab  a.active').attr('id')) 
+
+		$('a[data-toggle="pill"]').on('shown.bs.tab', function (e) {
+            var target = $(e.target).attr("id") // activated tab
+            $("#riskTypeId").val(target)
+            GetAppetite(target)
+           
         });
 
-		
+        function OpenAppetite(tid,aid)
+        {
+            debugger;
+             $.ajax({
+                type: "POST",
+                url: abp.appPath + 'App/RiskAppetites/ViewRiskAppetiteModal',
+                dataType: "html",
+                data: {Typeid :tid, AppetiteId: aid },
+                async: false,
+                success: function (data) {
+                    debugger
+
+                    $("#Q" + tid).html("");
+                    $("#Q" + tid).html(data);
+                   
+
+                },
+                error: function (data) {
+
+                },
+            });
+        }
+
+        function GetAppetite(id)
+        {
+            debugger;
+             $.ajax({
+                type: "POST",
+                url: abp.appPath + 'App/RiskAppetites/GetRiskAppetite',
+                dataType: "html",
+                data: { AppetiteId: id },
+                async: false,
+                success: function (data) {
+                    debugger
+
+                    $("#Q" + id).html("");
+                    $("#Q" + id).html(data);
+                   
+
+                },
+                error: function (data) {
+
+                },
+            });
+        }
+        function save() {
+             if (!_$riskAppetiteInformationForm.valid()) {
+                return;
+            }
+                     
+
+            var riskAppetite = _$riskAppetiteInformationForm.serializeFormToObject();
+            
+            abp.ui.setBusy();
+			 _riskAppetitesService.createOrEdit(
+				riskAppetite
+			 ).done(function () {
+               abp.notify.info(app.localize('SavedSuccessfully'));
+			 }).always(function () {
+                abp.ui.clearBusy();
+			});
+        
+        };
 		
 
         var getDateFilter = function (element) {
@@ -210,9 +296,9 @@
                 });
         });
 
-        abp.event.on('app.createOrEditRiskAppetiteModalSaved', function () {
-            getRiskAppetites();
-        });
+        abp.event.on('app.createOrEditRiskAppetiteModalSaved', function (data) {
+          GetAppetite(data.id)
+           });
 
 		$('#GetRiskAppetitesButton').click(function (e) {
             e.preventDefault();

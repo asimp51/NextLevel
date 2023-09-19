@@ -9,7 +9,14 @@
 }
 @section Scripts
 {
+        <script src="/lib/ion.rangeSlider/js/ion.rangeSlider.js" asp-append-version="true"></script>
+
     <script abp-src="/view-resources/Areas/App/Views/RiskAppetites/Index.js" asp-append-version="true"></script>
+}
+
+@section Styles
+{
+    <link rel="stylesheet" href="/lib/ion.rangeSlider/css/ion.rangeSlider.css" asp-append-version="true" />
 }
 
   <input type="hidden" id="riskTypeId" value="" />
@@ -26,7 +33,7 @@
 </div>
 <div class="row border">
     <div class="col-lg-12 mt-4 mb-4">
-         <ul class="nav nav-tabs mt-3" role="tablist">
+         <ul  class="nav nav-tabs mt-3" role="tablist">
             <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#tab_direction-1" role="tab" aria-selected="true">@L("RiskAppetite")</a></li>
             <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-2" role="tab" aria-selected="false">@L("RiskAppetiteSummary")</a></li>
 
@@ -41,7 +48,7 @@
 
                                 <div class="row">
                                     <div class="col-auto">
-                                        <div class="nav flex-column nav-pills" id="v-pills-tab" role="tablist" aria-orientation="vertical">
+                                        <div id="myTab" class="nav flex-column nav-pills" id="v-pills-tab" role="tablist" aria-orientation="vertical">
 
                                             @foreach (var itm in Model.RiskTypeList)
                                             {
@@ -157,9 +164,9 @@ Example: A venture capital firm that actively invests in early-stage startups, a
                                
                             </h1>
                         </div>
-                                                        <div class="grid mt-4">
+                                                        <div class="grid mt-4 mb-4">
                                                             <label class="card">
-                                                                <input name="plan" class="radio1" type="radio" data-type="@itm.Id" id="1">
+                                                                <input name="plan" class="radio1" type="radio" value="1" id=Appetite1@(itm.Id)>
                                                                 @*                                             <span class="hidden-visually">Business - $200 per month, 5+ team members, 1000 GB per month, Unlimited builds</span>
                                                         *@                                            <span class="plan-details" aria-hidden="true">
                                                                     <span class="plan-type">@itm.LowAppetiteTitle</span>
@@ -170,7 +177,7 @@ Example: A venture capital firm that actively invests in early-stage startups, a
                                                                 </span>
                                                             </label>
                                                             <label class="card">
-                                                                <input name="plan" class="radio1" type="radio" data-type="@itm.Id" id="2">
+                                                                <input name="plan" class="radio1" type="radio" value="2" id="Appetite2@(itm.Id)">
 
                                                                 <span class="plan-details">
                                                                     <span class="plan-type">@itm.LowMediumAppetiteTitle</span>
@@ -179,7 +186,7 @@ Example: A venture capital firm that actively invests in early-stage startups, a
                                                                 </span>
                                                             </label>
                                                             <label class="card">
-                                                                <input name="plan" class="radio1" type="radio" data-type="@itm.Id" id="3">
+                                                                <input name="plan" class="radio1" type="radio" value="3" id="Appetite3@(itm.Id)">
                                                                 @*                                             <span class="hidden-visually">Pro - $50 per month, 5 team members, 500 GB per month, 5 concurrent builds</span>
                                                         *@                                            <span class="plan-details" aria-hidden="true">
                                                                     <span class="plan-type">@itm.ModerateAppetiteTitle</span>
@@ -189,7 +196,7 @@ Example: A venture capital firm that actively invests in early-stage startups, a
                                                                 </span>
                                                             </label>
                                                             <label class="card">
-                                                                <input name="plan" class="radio1" type="radio" data-type="@itm.Id" id="4">
+                                                                <input name="plan" class="radio1" type="radio" value="4" id="Appetite4@(itm.Id)">
 
                                                                 <span class="plan-details">
                                                                     <span class="plan-type">@itm.ModerateHighAppetiteTitle</span>
@@ -198,7 +205,7 @@ Example: A venture capital firm that actively invests in early-stage startups, a
                                                                 </span>
                                                             </label>
                                                             <label class="card">
-                                                                <input name="plan" class="radio1" type="radio" data-type="@itm.Id" id="5">
+                                                                <input name="plan" class="radio1" type="radio" value="5" id="Appetite5@(itm.Id)">
 
                                                                 <span class="plan-details">
                                                                     <span class="plan-type">@itm.HighAppetiteTitle</span>
@@ -207,6 +214,9 @@ Example: A venture capital firm that actively invests in early-stage startups, a
                                                                 </span>
                                                             </label>
 
+                                                        </div>
+
+                                                        <div id="Q@(itm.Id)">
                                                         </div>
                                                     </div>
                                                 }
@@ -301,9 +311,9 @@ Example: A venture capital firm that actively invests in early-stage startups, a
                                                             </h1>
                                                         </div>
 
-                                                        <div class="grid mt-4">
+                                                        <div class="grid mt-4 mb-4">
                                                             <label class="card">
-                                                                <input name="plan" class="radio1" type="radio" data-type="@itm.Id" id="1">
+                                                                <input name="plan" class="radio1" type="radio" value="1" id="Appetite1@(itm.Id)" >
                                                                 @*                                             <span class="hidden-visually">Business - $200 per month, 5+ team members, 1000 GB per month, Unlimited builds</span>
                                                         *@                                            <span class="plan-details" aria-hidden="true">
                                                                     <span class="plan-type">@itm.LowAppetiteTitle</span>
@@ -314,7 +324,7 @@ Example: A venture capital firm that actively invests in early-stage startups, a
                                                                 </span>
                                                             </label>
                                                             <label class="card">
-                                                                <input name="plan" class="radio1" type="radio" data-type="@itm.Id" id="2">
+                                                                <input name="plan" class="radio1" type="radio" value="2" id="Appetite2@(itm.Id)">
 
                                                                 <span class="plan-details">
                                                                     <span class="plan-type">@itm.LowMediumAppetiteTitle</span>
@@ -323,7 +333,7 @@ Example: A venture capital firm that actively invests in early-stage startups, a
                                                                 </span>
                                                             </label>
                                                             <label class="card">
-                                                                <input name="plan" class="radio1" type="radio" data-type="@itm.Id" id="3">
+                                                                <input name="plan" class="radio1" type="radio" value="3" id="Appetite3@(itm.Id)">
                                                                 @*                                             <span class="hidden-visually">Pro - $50 per month, 5 team members, 500 GB per month, 5 concurrent builds</span>
                                                         *@                                            <span class="plan-details" aria-hidden="true">
                                                                     <span class="plan-type">@itm.ModerateAppetiteTitle</span>
@@ -333,7 +343,7 @@ Example: A venture capital firm that actively invests in early-stage startups, a
                                                                 </span>
                                                             </label>
                                                             <label class="card">
-                                                                <input name="plan" class="radio1" type="radio" data-type="@itm.Id" id="4">
+                                                                <input name="plan" class="radio1" type="radio" value="4" id="Appetite4@(itm.Id)">
 
                                                                 <span class="plan-details">
                                                                     <span class="plan-type">@itm.ModerateHighAppetiteTitle</span>
@@ -342,7 +352,7 @@ Example: A venture capital firm that actively invests in early-stage startups, a
                                                                 </span>
                                                             </label>
                                                             <label class="card">
-                                                                <input name="plan" class="radio1" type="radio" data-type="@itm.Id" id="5">
+                                                                <input name="plan" class="radio1" type="radio" value="5" id="Appetite5@(itm.Id)">
 
                                                                 <span class="plan-details">
                                                                     <span class="plan-type">@itm.HighAppetiteTitle</span>
@@ -350,6 +360,10 @@ Example: A venture capital firm that actively invests in early-stage startups, a
                                                                     <span>@itm.HighAppetiteExample</span>
                                                                 </span>
                                                             </label>
+
+                                                        </div>
+
+                                                        <div id="Q@(itm.Id)">
 
                                                         </div>
                                                     </div>

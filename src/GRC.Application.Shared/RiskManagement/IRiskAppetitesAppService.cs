@@ -13,6 +13,7 @@ namespace GRC.RiskManagement
         Task<PagedResultDto<GetRiskAppetiteForViewDto>> GetAll(GetAllRiskAppetitesInput input);
 
         Task<GetRiskAppetiteForViewDto> GetRiskAppetiteForView(int Typeid, int AppetiteId);
+        Task<GetRiskAppetiteForViewDto> GetRiskAppetite(int AppetiteId);
 
         Task<GetRiskAppetiteForEditOutput> GetRiskAppetiteForEdit(EntityDto input);
 
