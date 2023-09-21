@@ -21,6 +21,12 @@ namespace GRC.RiskManagement
         public virtual string Custom { get; set; }
 
         public virtual int? SelectedId { get; set; }
+        public virtual DateTime? ActivationDate { get; set; }
+        public virtual bool IsActive { get; set; }
+
+        public virtual DateTime? PublishDate { get; set; }
+        public virtual bool IsPublish { get; set; }
+
 
         public virtual decimal? SliderValue { get; set; }
 

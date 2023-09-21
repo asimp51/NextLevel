@@ -23,6 +23,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using GRC.MultiTenancy.Payments;
+using GRC.Migrations.Seed;
 
 namespace GRC.MultiTenancy
 {
@@ -115,7 +116,7 @@ namespace GRC.MultiTenancy
 
                 var tenant = await TenantManager.GetByIdAsync(tenantId);
                 await _appNotifier.NewTenantRegisteredAsync(tenant);
-
+                //SeedHelper.
                 return new RegisterTenantOutput
                 {
                     TenantId = tenant.Id,

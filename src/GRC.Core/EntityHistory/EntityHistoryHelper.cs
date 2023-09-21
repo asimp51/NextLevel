@@ -42,6 +42,8 @@ namespace GRC.EntityHistory
             typeof(RiskHazardResponsibilty),
             typeof(RiskMitigation),
             typeof(RiskControl),
+            typeof(RiskAppetite),
+            typeof(RiskChangeReason),
             typeof(GRC.DocumentControl.DocumentManagement),
             typeof(ImprovementProject),
             typeof(Objective),

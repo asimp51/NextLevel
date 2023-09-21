@@ -13666,6 +13666,9 @@ namespace GRC.Migrations
                         .HasColumnType("int")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
+                    b.Property<DateTime?>("ActivationDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<int?>("AppetiteId")
                         .HasColumnType("int");
 
@@ -13684,7 +13687,13 @@ namespace GRC.Migrations
                     b.Property<DateTime?>("DeletionTime")
                         .HasColumnType("datetime2");
 
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsPublish")
                         .HasColumnType("bit");
 
                     b.Property<DateTime?>("LastModificationTime")
@@ -13692,6 +13701,9 @@ namespace GRC.Migrations
 
                     b.Property<long?>("LastModifierUserId")
                         .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("PublishDate")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Qualitative")
                         .HasColumnType("nvarchar(max)");
@@ -14173,6 +14185,9 @@ namespace GRC.Migrations
                         .HasColumnType("int")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
+                    b.Property<DateTime?>("ActivationDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("datetime2");
 
@@ -14197,7 +14212,13 @@ namespace GRC.Migrations
                     b.Property<string>("HighAppetiteTitle")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsPublish")
                         .HasColumnType("bit");
 
                     b.Property<bool>("IsStatic")
@@ -14244,6 +14265,9 @@ namespace GRC.Migrations
 
                     b.Property<string>("ModerateHighAppetiteTitle")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("PublishDate")
+                        .HasColumnType("datetime2");
 
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
@@ -16363,7 +16387,7 @@ namespace GRC.Migrations
             modelBuilder.Entity("GRC.RiskManagement.RiskAppetite", b =>
                 {
                     b.HasOne("GRC.RiskManagement.RiskType", "RiskTypeFk")
-                        .WithMany()
+                        .WithMany("RiskAppetites")
                         .HasForeignKey("RiskTypeId");
                 });
 

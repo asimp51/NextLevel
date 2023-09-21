@@ -17,6 +17,7 @@ using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Abp.UI;
 using GRC.Storage;
+using System.Text.RegularExpressions;
 
 namespace GRC.RiskManagement
 {
@@ -119,9 +120,44 @@ namespace GRC.RiskManagement
 
         public async Task<GetRiskAppetiteForViewDto> GetRiskAppetite(int AppetiteId)
         {
-            var riskAppetite = await _riskAppetiteRepository.GetAll().Where(c => c.RiskTypeId == AppetiteId && c.SelectedId != null).FirstOrDefaultAsync();
+            var riskAppetite = await _riskAppetiteRepository.FirstOrDefaultAsync(c => c.SelectedId != null && c.RiskTypeId == AppetiteId);
 
             var output = new GetRiskAppetiteForViewDto { RiskAppetite = ObjectMapper.Map<RiskAppetiteDto>(riskAppetite) };
+
+
+            return output;
+        }
+
+        public async Task<List<GetRiskAppetiteForViewDto>> GetStrategyHub()
+        {
+            var filteredRiskAppetites = _riskAppetiteRepository.GetAll()
+                         .Include(e => e.RiskTypeFk).Where(c => c.SelectedId != null);
+                    
+
+            var output = (from o in filteredRiskAppetites
+                         join o1 in _lookup_riskTypeRepository.GetAll() on o.RiskTypeId equals o1.Id into j1
+                         from s1 in j1.DefaultIfEmpty()
+
+                         select new GetRiskAppetiteForViewDto()
+                         {
+                             RiskAppetite = new RiskAppetiteDto
+                             {
+                                 AppetiteId = o.AppetiteId,
+                                 AppetiteScore=(o.AppetiteId==1 ? 10 : o.AppetiteId == 2 ? 30 : o.AppetiteId == 3 ? 50 : o.AppetiteId == 4 ? 70 : 90),
+                                 AppetiteDescription = (o.AppetiteId == 1 ? "Low" : o.AppetiteId == 2 ? "Low-Medium" : o.AppetiteId == 3 ? "Medium" : o.AppetiteId == 4 ? "Medium-High" : "High"),
+                                 Description = (o.SelectedId==1 ? o.Qualitative : o.SelectedId == 2 ? o.Quantitative : o.Custom),
+                                 Qualitative = o.Qualitative,
+                                 Quantitative = o.Quantitative,
+                                 Custom = o.Custom,
+                                 SelectedId = o.SelectedId,
+                                 SliderValue = o.SliderValue,
+                                 Id = o.Id,
+                                 LastModificationTime = o.LastModificationTime,
+                                LastModifierUserId = o.LastModifierUserId,
+                                 
+                             },
+                             RiskTypeTitle = s1 == null || s1.Title == null ? "" : s1.Title.ToString()
+                         }).ToList();
 
 
             return output;
@@ -155,7 +191,6 @@ namespace GRC.RiskManagement
             }
         }
 
-        [AbpAuthorize(AppPermissions.Pages_RiskAppetites_Create)]
         protected virtual async Task Create(CreateOrEditRiskAppetiteDto input)
         {
             var riskAppetite = ObjectMapper.Map<RiskAppetite>(input);
@@ -169,9 +204,16 @@ namespace GRC.RiskManagement
 
         }
 
-        [AbpAuthorize(AppPermissions.Pages_RiskAppetites_Edit)]
         protected virtual async Task Update(CreateOrEditRiskAppetiteDto input)
         {
+            var riskLastAppetite = await _riskAppetiteRepository.FirstOrDefaultAsync(c => c.SelectedId != null && c.RiskTypeId==input.RiskTypeId);
+
+            riskLastAppetite.SelectedId = null;
+            riskLastAppetite.Custom = null;
+            riskLastAppetite.Quantitative=  Regex.Replace(riskLastAppetite.Quantitative, @"\d{2,}", "0");
+            riskLastAppetite.SliderValue = 0;
+             await _riskAppetiteRepository.UpdateAsync(riskLastAppetite);
+            
             var riskAppetite = await _riskAppetiteRepository.FirstOrDefaultAsync((int)input.Id);
             ObjectMapper.Map(input, riskAppetite);
 
@@ -224,7 +266,6 @@ namespace GRC.RiskManagement
             return _riskAppetitesExcelExporter.ExportToFile(riskAppetiteListDtos);
         }
 
-        [AbpAuthorize(AppPermissions.Pages_RiskAppetites)]
         public async Task<List<RiskAppetiteRiskTypeLookupTableDto>> GetAllRiskTypeForTableDropdown()
         {
             return await _lookup_riskTypeRepository.GetAll()

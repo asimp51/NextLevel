@@ -93,5 +93,13 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("_GetRiskAppetite", model);
         }
 
+        public async Task<PartialViewResult> GetStrategyHub()
+        {
+            var model = await _riskAppetitesAppService.GetStrategyHub();
+
+            
+            return PartialView("_GetStrategyHub", model);
+        }
+
     }
 }

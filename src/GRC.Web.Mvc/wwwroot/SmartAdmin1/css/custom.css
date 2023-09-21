@@ -39238,7 +39238,7 @@ img {
     flex-direction: column;
     padding: var(--card-padding);
     transition: border-color 0.2s ease-out;
-    height: -webkit-fill-available
+    height:-webkit-fill-available
 }
 
 .card:hover .plan-details {

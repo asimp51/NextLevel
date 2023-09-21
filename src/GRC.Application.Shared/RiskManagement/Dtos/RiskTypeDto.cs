@@ -1,5 +1,6 @@
 ﻿
 using System;
+using System.Collections.Generic;
 using Abp.Application.Services.Dto;
 
 namespace GRC.RiskManagement.Dtos
@@ -31,6 +32,7 @@ namespace GRC.RiskManagement.Dtos
         public virtual string LowMediumAppetiteTitle { get; set; }
         public virtual string LowMediumAppetiteDescription { get; set; }
         public virtual string LowMediumAppetiteExample { get; set; }
+        public List<RiskAppetiteDto> RiskAppetites { get; set; } 
 
         public virtual bool IsStatic { get; set; }
 	}

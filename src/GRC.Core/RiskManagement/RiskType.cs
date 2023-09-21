@@ -3,6 +3,8 @@ using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Abp.Domain.Entities.Auditing;
 using Abp.Domain.Entities;
+using Castle.MicroKernel.Registration;
+using System.Collections.Generic;
 
 namespace GRC.RiskManagement
 {
@@ -35,8 +37,14 @@ namespace GRC.RiskManagement
         public virtual string LowMediumAppetiteTitle { get; set; }
         public virtual string LowMediumAppetiteDescription { get; set; }
         public virtual string LowMediumAppetiteExample { get; set; }
-
         public virtual bool IsStatic { get; set; }
+        public virtual DateTime? ActivationDate { get; set; }
+        public virtual bool IsActive { get; set; }
+
+        public virtual DateTime? PublishDate { get; set; }
+        public virtual bool IsPublish { get; set; }
+        public List<RiskAppetite> RiskAppetites { get; set; } = new List<RiskAppetite>();
+
 
     }
 }

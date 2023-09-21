@@ -1,0 +1,112 @@
+﻿@using GRC.RiskManagement.Dtos;
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.RiskTypes
+@model List<GetRiskAppetiteForViewDto>
+@{
+    var RiskCount = Model.GroupBy(c => c.RiskAppetite.AppetiteId).Select(group => new
+    {
+        Appetite = group.Key,
+        Count = group.Count()
+    }).OrderBy(x => x.Appetite);
+    // var Low = RiskCount.Where(c=>c.Appetite==1).Count(c=>c.Appetite==1);
+    // var LowMedium = RiskCount.Count(c => c.Appetite == 2);
+    // var Medium = RiskCount.Count(c => c.Appetite == 3);
+    // var MediumHigh = RiskCount.Count(c => c.Appetite == 4);
+    // var High = RiskCount.Count(c => c.Appetite == 5);
+    var Total = RiskCount.Sum(c=>c.Count);
+
+}
+
+<div class="row">
+    @foreach(var itm in RiskCount)
+    {
+        <div class="col-sm-2 col-xl-3" title="@(itm.Appetite==1 ? @L("Low") : itm.Appetite==2 ? @L("LowMedium"):itm.Appetite==3 ? @L("Medium") : itm.Appetite==4 ? @L("MediumHigh") :@L("High") )">
+            <div class="p-3 bg-primary-300 rounded overflow-hidden position-relative text-white mb-g top-box">
+                <div class="">
+                    <h3 class="display-4 d-block l-h-n m-0 fw-500">
+                        @itm.Count
+                        
+                        <small class="m-0 l-h-n">@(itm.Appetite == 1 ? @L("Low") : itm.Appetite == 2 ? @L("LowMedium") : itm.Appetite == 3 ? @L("Medium") : itm.Appetite == 4 ? @L("MediumHigh") : @L("High"))</small>
+                    </h3>
+                </div>
+                @*<i class="@(itm.Icon) position-absolute pos-right pos-bottom opacity-15 mb-n1 mr-n1" style="font-size:6rem"></i>*@
+            </div>
+        </div>
+
+    }
+
+    <div class="col-sm-2 col-xl-3" title="@L("Total")">
+        <div class="p-3 bg-primary-300 rounded overflow-hidden position-relative text-white mb-g top-box">
+            <div class="">
+                <h3 class="display-4 d-block l-h-n m-0 fw-500">
+                    @Total
+                    <small class="m-0 l-h-n">@L("Total")</small>
+                </h3>
+            </div>
+            @*<i class="@(itm.Icon) position-absolute pos-right pos-bottom opacity-15 mb-n1 mr-n1" style="font-size:6rem"></i>*@
+        </div>
+    </div>
+
+</div>
+
+
+
+    @if(Model.Count() > 0)
+ {
+              <div class="row">
+
+   @foreach(var itm in Model)
+    {
+                                                <div class="col-xl-3">
+                                                    <div class="card border mb-g">
+                                                        <!-- notice the additions of utility paddings and display properties on .card-header -->
+                                                        <div class="card-header bg-fusion-500 pr-3 d-flex align-items-center flex-wrap">
+                                                            <!-- we wrap header title inside a span tag with utility padding -->
+                                                            <div class="card-title">@itm.RiskTypeTitle</div>
+                                                            
+                                                         
+                                                        </div>
+                                                        <div class="card-body">
+                                                                                        <div id="gaugeArea@(itm.RiskAppetite.Id)"></div>
+
+                                                            <p class="card-text">@itm.RiskAppetite.Description</p>
+                                                        </div>
+                                        <div class="card-footer">
+                            @{
+                                var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + itm.RiskAppetite.LastModifierUserId;
+
+                            }
+                            Last updated on @itm.RiskAppetite.LastModificationTime By  <img src="@profilePicture" alt="me" class="profile-image-sm rounded-circle" />
+                                        </div>
+                                                    </div>
+                                                </div>
+                                                
+                            <script type="module">
+       import * as GaugeChart from 'https://unpkg.com/gauge-chart@next/dist/bundle.mjs'
+
+                        let element = document.querySelector('#gaugeArea@(itm.RiskAppetite.Id)')
+
+// Properties of the gauge
+let gaugeOptions = {
+  hasNeedle: true,
+  needleColor: 'black',
+  needleUpdateSpeed: 2000,
+  // arcPadding: 6,
+  // arcPaddingColor: '#f7f9fa',
+  arcColors: ['#07deed','#51e203','#f7ef08','#f6b709','#f10909'],
+  arcDelimiters: [20,40,60,80],
+  rangeLabel: ['Low', 'High'],
+  centralLabel: 'Risk',
+  arcOverEffect:true,
+   arcLabels:['Low','Low-Medium','Medium','Medium-High','High']
+}
+
+// Drawing and updating the chart
+GaugeChart.gaugeChart(element, 300, gaugeOptions).updateNeedle(@itm.RiskAppetite.AppetiteScore)
+      </script>
+    }
+
+    
+                                                </div>
+
+ }

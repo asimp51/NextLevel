@@ -1329,6 +1329,7 @@
     <text name="SelectObjective">Select Objective(s)</text>
 
     <text name="AddHazard">Add Risk</text>
+    <text name="StrategyHub">Strategy Hub</text>
     <text name="Doyouwanttorenotify">Do you want to renotify?</text>
     <text name="EditHazard">Edit Risk</text>
     <text name="ViewNotification">View Notification</text>
@@ -1798,6 +1799,13 @@
     <text name="PickManagementReview">Pick management review</text>
     <text name="IsNotify">Is notify</text>
     <text name="Notify">Notify</text>
+    
+    <text name="Low">Low</text>
+    <text name="LowMedium">Low-Medium</text>
+    <text name="Medium">Medium</text>
+    <text name="MediumHigh">Medium-High</text>
+    <text name="High">High</text>
+
 
     <text name="ClicktoSign">Click to Sign</text>
     <text name="EnableSubscriber">Enable Subscriber</text>
@@ -1892,21 +1900,21 @@
     <text name="DeleteIncidentCategory">Delete incident category</text>
     <text name="IncidentCategories">Incident categories</text>
     <text name="InterestedPartyIssue">Interested party issue</text>
-    <text name="GRC.OrganizationContext.InterestedPartyIssue">InterestedPartyIssue</text>
+    <!--<text name="GRC.OrganizationContext.InterestedPartyIssue">InterestedPartyIssue</text>-->
     <text name="Needs">Needs</text>
     <text name="Risk">Risk</text>
     <text name="Opportunity">Opportunity</text>
-    <text name="InterestedPartyIssuesHeaderInfo">Interested party issues header info</text>
+    <!--<text name="InterestedPartyIssuesHeaderInfo">Interested party issues header info</text>
     <text name="CreateNewInterestedPartyIssue">Create new interested party issue</text>
     <text name="EditInterestedPartyIssue">Edit interested party issue</text>
     <text name="DeleteInterestedPartyIssue">Delete interested party issue</text>
     <text name="InterestedPartyIssues">Interested party issues</text>
     <text name="InterestedPartyInterestedPartyName">Interested party interested party name</text>
-    <text name="PickInterestedParty">Pick interested party</text>
+    <text name="PickInterestedParty">Pick interested party</text>-->
     <text name="InterestedParty">Interested party</text>
-    <text name="GRC.OrganizationContext.InterestedParty">InterestedParty</text>
+    <!--<text name="GRC.OrganizationContext.InterestedParty">InterestedParty</text>-->
     <text name="InterestedPartyName">Interested party</text>
-    <text name="InterestedPartiesHeaderInfo">Interested parties header info</text>
+    <!--<text name="InterestedPartiesHeaderInfo">Interested parties header info</text>
     <text name="CreateNewInterestedParty">Create new interested party</text>
     <text name="EditInterestedParty">Edit interested party</text>
     <text name="DeleteInterestedParty">Delete interested party</text>
@@ -1938,17 +1946,17 @@
     <text name="EditInternalIssuePositiveImpact">Edit internal issue positive impact</text>
     <text name="DeleteInternalIssuePositiveImpact">Delete internal issue positive impact</text>
     <text name="InternalIssuePositiveImpacts">Internal issue positive impacts</text>
-    <text name="GRC.OrganizationContext.ContextOfOrganization">RiskTypes</text>
+    <text name="GRC.OrganizationContext.ContextOfOrganization">RiskTypes</text>-->
     <text name="Answer">Answer</text>
-    <text name="ContextOfOrganizationsHeaderInfo">Context of organizations header info</text>
+    <!--<text name="ContextOfOrganizationsHeaderInfo">Context of organizations header info</text>
     <text name="CreateNewContextOfOrganization">Create new context of organization</text>
     <text name="EditContextOfOrganization">Edit context of organization</text>
-    <text name="DeleteContextOfOrganization">Delete context of organization</text>
+    <text name="DeleteContextOfOrganization">Delete context of organization</text>-->
     <text name="ContextOfOrganizations">Context Of Organizations</text>
     <text name="ObjectiveResponsibility">Primary Responsibility</text>
     <text name="Department/Team">Department / Team</text>
 
-    <text name="GRC.ObjectiveManagement.ObjectiveResponsibility">ObjectiveResponsibility</text>
+    <!--<text name="GRC.ObjectiveManagement.ObjectiveResponsibility">ObjectiveResponsibility</text>
     <text name="ObjectiveResponsibilitiesHeaderInfo">Objective responsibilities header info</text>
     <text name="CreateNewObjectiveResponsibility">Create new objective responsibility</text>
     <text name="EditObjectiveResponsibility">Edit objective responsibility</text>
@@ -1965,8 +1973,8 @@
     <text name="DeleteInternalAuditPlanChecklist">Delete internal audit plan checklist</text>
     <text name="InternalAuditPlanChecklists">Internal audit plan checklists</text>
     <text name="ChecklistDetailId">Checklist detail id</text>
-    <text name="ChecklistDetail">Checklist detail</text>
-    <text name="GRC.InternalAudit.ChecklistDetail">ChecklistDetail</text>
+    <text name="ChecklistDetail">Checklist detail</text>-->
+    <!--<text name="GRC.InternalAudit.ChecklistDetail">ChecklistDetail</text>-->
     <text name="DescriptionIsRequired">Description is required</text>
     <text name="ByAudit">By Audit</text>
     <text name="AuditStats">Audit Stats</text>
@@ -1980,13 +1988,13 @@
     <text name="ChecklistName">Checklist Name</text>
     <text name="ChecklistDescription">Checklist Description</text>
 
-    <text name="ChecklistDetailsHeaderInfo">Checklist details header info</text>
+    <!--<text name="ChecklistDetailsHeaderInfo">Checklist details header info</text>-->
     <text name="CreateNewChecklistDetail">Create new checklist </text>
     <text name="EditChecklistDetail">Edit checklist </text>
     <text name="DeleteChecklistDetail">Delete checklist </text>
     <text name="ChecklistDetails">Checklists</text>
     <text name="Asset">Asset</text>
-    <text name="TblITAssetRegister">Tbl i t asset register</text>
+    <!--<text name="TblITAssetRegister">Tbl i t asset register</text>
     <text name="GRC.Asset.TblITAssetRegister">TblITAssetRegister</text>
     <text name="AssetName">Asset name</text>
     <text name="AssetClassification">Asset classification</text>
@@ -2084,7 +2092,7 @@
     <text name="CreateNewTblQMSAuditType">Create new tbl q m s audit type</text>
     <text name="EditTblQMSAuditType">Edit tbl q m s audit type</text>
     <text name="DeleteTblQMSAuditType">Delete tbl q m s audit type</text>
-    <text name="TblQMSAuditTypes">Tbl q m s audit types</text>
+    <text name="TblQMSAuditTypes">Tbl q m s audit types</text>-->
     <text name="Audit">Audit</text>
     <!--<text name="TblQMSAuditCriteria">Tbl q m s audit criteria</text>
     <text name="GRC.Audit.TblQMSAuditCriteria">TblQMSAuditCriteria</text>
@@ -2501,7 +2509,7 @@
     <text name="EditTblAssetCategory">Edit tbl asset category</text>
     <text name="DeleteTblAssetCategory">Delete tbl asset category</text>
     <text name="TblAssetCategories">Tbl asset categories</text>-->
-    <text name="UserDesignation">User designation</text>
+    <!--<text name="UserDesignation">User designation</text>
     <text name="GRC.LookUps.UserDesignation">UserDesignation</text>
     <text name="UserDesignationsHeaderInfo">User designations header info</text>
     <text name="CreateNewUserDesignation">Create new user designation</text>
@@ -2509,9 +2517,9 @@
     <text name="DeleteUserDesignation">Delete user designation</text>
     <text name="UserDesignations">User designations</text>
     <text name="LTDesignationDesignationTitle">L t designation designation title</text>
-    <text name="PickLTDesignation">Pick l t designation</text>
+    <text name="PickLTDesignation">Pick l t designation</text>-->
     <text name="PickUser">Pick User</text>
-    <text name="ParentId">Parent id</text>
+    <!--<text name="ParentId">Parent id</text>
     <text name="InternalIssueImpact">Internal issue impact</text>
     <text name="GRC.OrganizationContext.InternalIssueImpact">InternalIssueImpact</text>
     <text name="InternalIssueId">Internal issue id</text>
@@ -2520,8 +2528,8 @@
     <text name="EditInternalIssueImpact">Edit internal issue impact</text>
     <text name="DeleteInternalIssueImpact">Delete internal issue impact</text>
     <text name="InternalIssueImpacts">Internal issue impacts</text>
-    <text name="InternalIssue">Internal issue</text>
-    <text name="GRC.OrganizationContext.InternalIssue">InternalIssue</text>
+    <text name="InternalIssue">Internal issue</text>-->
+    <!--<text name="GRC.OrganizationContext.InternalIssue">InternalIssue</text>
     <text name="InternalIssuesHeaderInfo">Internal issues header info</text>
     <text name="CreateNewInternalIssue">Create new internal issue</text>
     <text name="EditInternalIssue">Edit internal issue</text>
@@ -2534,20 +2542,20 @@
     <text name="CreateNewExternalIssueImpact">Create new external issue impact</text>
     <text name="EditExternalIssueImpact">Edit external issue impact</text>
     <text name="DeleteExternalIssueImpact">Delete external issue impact</text>
-    <text name="ExternalIssueImpacts">External issue impacts</text>
+    <text name="ExternalIssueImpacts">External issue impacts</text>-->
     <text name="ExternalIssue">External issue</text>
-    <text name="GRC.OrganizationContext.ExternalIssue">ExternalIssue</text>
+    <!--<text name="GRC.OrganizationContext.ExternalIssue">ExternalIssue</text>
     <text name="IssueTypeId">Issue type id</text>
     <text name="ExternalIssuesHeaderInfo">External issues header info</text>
     <text name="CreateNewExternalIssue">Create new external issue</text>
     <text name="EditExternalIssue">Edit external issue</text>
-    <text name="DeleteExternalIssue">Delete external issue</text>
+    <text name="DeleteExternalIssue">Delete external issue</text>-->
     <text name="ContextImpact">Context impact</text>
-    <text name="GRC.OrganizationContext.ContextImpact">ContextImpact</text>
-    <text name="ContextIssueId">Context issue id</text>
+    <!--<text name="GRC.OrganizationContext.ContextImpact">ContextImpact</text>-->
+    <!--<text name="ContextIssueId">Context issue id</text>-->
     <text name="PositiveImapct">Positive imapct</text>
     <text name="NegativeImpact">Negative impact</text>
-    <text name="ContextImpactsHeaderInfo">Context impacts header info</text>
+    <!--<text name="ContextImpactsHeaderInfo">Context impacts header info</text>-->
     <text name="CreateNewContextImpact">Create new context impact</text>
     <text name="EditContextImpact">Edit context impact</text>
     <text name="DeleteContextImpact">Delete context impact</text>
@@ -2563,7 +2571,7 @@
     <text name="AddAnotherIssue">Add another issue</text>
     <text name="AssignATask">Assign Task</text>
 
-    <text name="ContextIssuesHeaderInfo">Context issues header info</text>
+    <!--<text name="ContextIssuesHeaderInfo">Context issues header info</text>
     <text name="CreateNewContextIssue">Create new context issue</text>
     <text name="EditContextIssue">Edit context issue</text>
     <text name="DeleteContextIssue">Delete context issue</text>
@@ -2572,23 +2580,23 @@
     <text name="PickIssueType">Pick issue type</text>
     <text name="IssueCategoryIssueCategoryName">Issue category issue category name</text>
     <text name="PickIssueCategory">Pick issue category</text>
-    <text name="IssueCategory">Issue category</text>
-    <text name="GRC.OrganizationContext.IssueCategory">IssueCategory</text>
-    <text name="IssueCategoryName">Issue category name</text>
+    <text name="IssueCategory">Issue category</text>-->
+    <!--<text name="GRC.OrganizationContext.IssueCategory">IssueCategory</text>-->
+    <!--<text name="IssueCategoryName">Issue category name</text>
     <text name="IssueCategoriesHeaderInfo">Issue categories header info</text>
     <text name="CreateNewIssueCategory">Create new issue category</text>
     <text name="EditIssueCategory">Edit issue category</text>
     <text name="DeleteIssueCategory">Delete issue category</text>
     <text name="IssueCategories">Issue categories</text>
-    <text name="OrganizationContext">Organization context</text>
-    <text name="GRC.OrganizationContext.IssueType">IssueType</text>
-    <text name="IssueTypeName">Issue type name</text>
+    <text name="OrganizationContext">Organization context</text>-->
+    <!--<text name="GRC.OrganizationContext.IssueType">IssueType</text>-->
+    <!--<text name="IssueTypeName">Issue type name</text>
     <text name="IssueTypesHeaderInfo">Issue types header info</text>
     <text name="CreateNewIssueType">Create new issue type</text>
     <text name="EditIssueType">Edit issue type</text>
-    <text name="DeleteIssueType">Delete issue type</text>
+    <text name="DeleteIssueType">Delete issue type</text>-->
     <text name="IssueTypes">Issue Types</text>
-    <text name="GRC.CalibrationManagement.Equipment">Equipment</text>
+    <!--<text name="GRC.CalibrationManagement.Equipment">Equipment</text>-->
     <text name="EquipmentName">Equipment name</text>
     <text name="ManufacturerName">Manufacturer name</text>
     <text name="Location">Location</text>
@@ -2607,7 +2615,7 @@
     <text name="DeleteAssetType">Delete asset type</text>
     <text name="AssetTypes">Asset types</text>
     <text name="Calibration">Calibration</text>
-    <text name="GRC.CalibrationManagement.Calibration">Calibration</text>
+    <!--<text name="GRC.CalibrationManagement.Calibration">Calibration</text>-->
     <text name="ModelNo">Model no</text>
     <text name="Manufacturer">Manufacturer</text>
     <text name="ManufacturerSerial">Manufacturer serial</text>
@@ -2630,7 +2638,7 @@
     <text name="VerificationDateRange">Verification date range</text>
     <text name="NextCalibrationDateRange">Next calibration date range</text>
     <text name="FollowUp">Follow up</text>
-    <text name="GRC.ObjectiveManagement.FollowUp">FollowUp</text>
+    <!--<text name="GRC.ObjectiveManagement.FollowUp">FollowUp</text>-->
     <text name="NextFollowUpDate">Next follow up date</text>
     <text name="CommentedBy">Commented by</text>
     <text name="Progress">Progress</text>
@@ -2640,7 +2648,7 @@
     <text name="DeleteFollowUp">Delete follow up</text>
     <text name="FollowUps">Follow ups</text>
     <text name="NextFollowUpDateRange">Next follow up date range</text>
-    <text name="ActionPlanResposibility">Action plan resposibility</text>
+    <!--<text name="ActionPlanResposibility">Action plan resposibility</text>
     <text name="GRC.ObjectiveManagement.ActionPlanResposibility">ActionPlanResposibility</text>
     <text name="ActionPlanId">Action plan id</text>
     <text name="ActionPlanResposibilitiesHeaderInfo">Action plan resposibilities header info</text>
@@ -2650,31 +2658,31 @@
     <text name="ActionPlanResposibilities">Action plan resposibilities</text>
     <text name="ActionPlan">Action plan</text>
     <text name="GRC.ObjectiveManagement.ActionPlan">ActionPlan</text>
-    <text name="ObjectiveId">Objective id</text>
+    <text name="ObjectiveId">Objective id</text>-->
     <text name="PlanDescription">Plan description</text>
     <text name="RequiredResource">Required resource</text>
     <text name="EvaluationMethod">Evaluation method</text>
-    <text name="ActionPlansHeaderInfo">Action plans header info</text>
+    <!--<text name="ActionPlansHeaderInfo">Action plans header info</text>
     <text name="CreateNewActionPlan">Create new action plan</text>
     <text name="EditActionPlan">Edit action plan</text>
     <text name="DeleteActionPlan">Delete action plan</text>
     <text name="ActionPlans">Action plans</text>
     <text name="GRC.ObjectiveManagement.Objective">Objective</text>
     <text name="ObjectiveLevelId">Objective level id</text>
-    <text name="ProcessId">Process id</text>
+    <text name="ProcessId">Process id</text>-->
     <text name="Responsibility">Responsibility</text>
     <text name="AddIssue">Add Issue</text>
 
-    <text name="MonitoringId">Monitoring id</text>
-    <text name="ObjectivesHeaderInfo">Objectives header info</text>
+    <!--<text name="MonitoringId">Monitoring id</text>
+    <text name="ObjectivesHeaderInfo">Objectives header info</text>-->
     <text name="CreateNewObjective">Create new objective</text>
     <text name="EditObjective">Edit objective</text>
     <text name="DeleteObjective">Delete objective</text>
     <text name="Objectives">Objectives</text>
-    <text name="LTMonitoringFrequency">L t monitoring frequency</text>
-    <text name="GRC.LookUps.LTMonitoringFrequency">LTMonitoringFrequency</text>
+    <!--<text name="LTMonitoringFrequency">L t monitoring frequency</text>
+    <text name="GRC.LookUps.LTMonitoringFrequency">LTMonitoringFrequency</text>-->
     <text name="Frequency">Frequency</text>
-    <text name="LTMonitoringFrequenciesHeaderInfo">L t monitoring frequencies header info</text>
+    <!--<text name="LTMonitoringFrequenciesHeaderInfo">L t monitoring frequencies header info</text>
     <text name="CreateNewLTMonitoringFrequency">Create new l t monitoring frequency</text>
     <text name="EditLTMonitoringFrequency">Edit l t monitoring frequency</text>
     <text name="DeleteLTMonitoringFrequency">Delete l t monitoring frequency</text>
@@ -2687,16 +2695,16 @@
     <text name="CreateNewLTProcess">Create new l t process</text>
     <text name="EditLTProcess">Edit l t process</text>
     <text name="DeleteLTProcess">Delete l t process</text>
-    <text name="LTProcesses">L t processes</text>
+    <text name="LTProcesses">L t processes</text>-->
     <text name="ObjectiveLevel">Objective level</text>
-    <text name="GRC.LookUps.ObjectiveLevel">ObjectiveLevel</text>
+    <!--<text name="GRC.LookUps.ObjectiveLevel">ObjectiveLevel</text>-->
     <text name="LevelName">Level name</text>
     <text name="ObjectiveLevelsHeaderInfo">Objective levels header info</text>
     <text name="CreateNewObjectiveLevel">Create new objective level</text>
     <text name="EditObjectiveLevel">Edit objective level</text>
     <text name="DeleteObjectiveLevel">Delete objective level</text>
     <text name="ObjectiveLevels">Objective Levels</text>
-    <text name="DocumentChangeRight">Document change right</text>
+    <!--<text name="DocumentChangeRight">Document change right</text>
     <text name="GRC.DocumentControl.DocumentChangeRight">DocumentChangeRight</text>
     <text name="DocumentChangeRightsHeaderInfo">Document change rights header info</text>
     <text name="CreateNewDocumentChangeRight">Create new document change right</text>
@@ -2711,17 +2719,17 @@
     <text name="EditDocumentViewRight">Edit document view right</text>
     <text name="DeleteDocumentViewRight">Delete document view right</text>
     <text name="DocumentViewRights">Document view rights</text>
-    <text name="DocumentTemplateType">Document template type</text>
+    <text name="DocumentTemplateType">Document template type</text>-->
     <text name="AssignTask">Assign task</text>
     <text name="NotAssignTask">Not assign task</text>
     <text name="EffectiveDate">Effective date</text>
-    <text name="EffectiveDateRange">Effective date range</text>
+    <!--<text name="EffectiveDateRange">Effective date range</text>
     <text name="DocumentFlowLine">Document flow line</text>
-    <text name="GRC.DocumentControl.DocumentFlowLine">DocumentFlowLine</text>
+    <text name="GRC.DocumentControl.DocumentFlowLine">DocumentFlowLine</text>-->
     <text name="Comment">Comment</text>
-    <text name="ReviewerApproverId">Reviewer approver id</text>
+    <!--<text name="ReviewerApproverId">Reviewer approver id</text>-->
     <text name="AttachedFile">Attached file</text>
-    <text name="DocumentFlowLinesHeaderInfo">Document flow lines header info</text>
+    <!--<text name="DocumentFlowLinesHeaderInfo">Document flow lines header info</text>
     <text name="CreateNewDocumentFlowLine">Create new document flow line</text>
     <text name="EditDocumentFlowLine">Edit document flow line</text>
     <text name="DeleteDocumentFlowLine">Delete document flow line</text>
@@ -2734,7 +2742,7 @@
     <text name="CreateNewDocumentManagementReviewer">Create new document management reviewer</text>
     <text name="EditDocumentManagementReviewer">Edit document management reviewer</text>
     <text name="DeleteDocumentManagementReviewer">Delete document management reviewer</text>
-    <text name="DocumentManagementReviewers">Document management reviewers</text>
+    <text name="DocumentManagementReviewers">Document management reviewers</text>-->
     <text name="AgendaTask">Agenda task</text>
     <text name="GRC.MRM.AgendaTask">AgendaTask</text>
     <text name="AgendaMinuteId">Agenda minute id</text>
@@ -2748,9 +2756,9 @@
     <text name="AgendaTasks">Agenda tasks</text>
     <text name="TargetDateRange">Target date range</text>
     <text name="AgendaMinute">Agenda minute</text>
-    <text name="GRC.MRM.AgendaMinute">AgendaMinute</text>
+    <!--<text name="GRC.MRM.AgendaMinute">AgendaMinute</text>-->
     <text name="Notes">Notes</text>
-    <text name="AgendaId">Agenda id</text>
+    <!--<text name="AgendaId">Agenda id</text>
     <text name="AgendaMinutesHeaderInfo">Agenda minutes header info</text>
     <text name="CreateNewAgendaMinute">Create new agenda minute</text>
     <text name="EditAgendaMinute">Edit agenda minute</text>
@@ -2766,7 +2774,7 @@
     <text name="ManagementReviewParticipants">Management review participants</text>
     <text name="ManagementReviewAgenda">Management review agenda</text>
     <text name="GRC.MRM.ManagementReviewAgenda">ManagementReviewAgenda</text>
-    <text name="ManagementReviewId">Management review id</text>
+    <text name="ManagementReviewId">Management review id</text>-->
     <text name="Agenda">Agenda</text>
     <text name="ActionVerifiedBy">Action verified by</text>
     <text name="Signhere">Click here to sign</text>
@@ -2798,12 +2806,12 @@
     <text name="AcceptedCAR">Accepted For Further Analysis and Action</text>
     <text name="RejectedCAR">Rejected No Further Action Required</text>
 
-    <text name="ManagementReviewAgendasHeaderInfo">Management review agendas header info</text>
+    <!--<text name="ManagementReviewAgendasHeaderInfo">Management review agendas header info</text>
     <text name="CreateNewManagementReviewAgenda">Create new management review agenda</text>
     <text name="EditManagementReviewAgenda">Edit management review agenda</text>
     <text name="DeleteManagementReviewAgenda">Delete management review agenda</text>
     <text name="ManagementReviewAgendas">Management review agendas</text>
-    <text name="GRC.MRM.ManagementReview">ManagementReview</text>
+    <text name="GRC.MRM.ManagementReview">ManagementReview</text>-->
     <text name="MeetingType">Meeting Type</text>
     <text name="Problem">Problem</text>
     <text name="InvolvedPersons">Involved Persons</text>
@@ -2872,7 +2880,7 @@
     <text name="DeleteManagementReview">Delete meeting</text>
     <text name="ManagementReviews">Meetings</text>
     <text name="MeetingDateRange">Meeting date range</text>
-    <text name="ChecklistSubClause">Checklist sub clause</text>
+    <!--<text name="ChecklistSubClause">Checklist sub clause</text>
     <text name="GRC.InternalAudit.ChecklistSubClause">ChecklistSubClause</text>
     <text name="SubClause">Sub clause</text>
     <text name="ChecklistSubClausesHeaderInfo">Checklist sub clauses header info</text>
@@ -2906,7 +2914,7 @@
     <text name="CreateNewChecklistQuestionOrganizationProcess">Create new checklist question organization process</text>
     <text name="EditChecklistQuestionOrganizationProcess">Edit checklist question organization process</text>
     <text name="DeleteChecklistQuestionOrganizationProcess">Delete checklist question organization process</text>
-    <text name="ChecklistQuestionOrganizationProcesses">Checklist question organization processes</text>
+    <text name="ChecklistQuestionOrganizationProcesses">Checklist question organization processes</text>-->
     <text name="ChecklistQuestion">Checklist question</text>
     <text name="GRC.InternalAudit.ChecklistQuestion">ChecklistQuestion</text>
     <text name="ChecklistMasterId">Checklist master id</text>
@@ -2920,21 +2928,21 @@
         <text name="CreateNewChecklist">Create New Checklist</text>
         <text name="CreateNewLTAuditCriterias">Create New Audit Criteria</text>
 
-    <text name="EditChecklistQuestion">Edit checklist question</text>
+    <!--<text name="EditChecklistQuestion">Edit checklist question</text>
     <text name="DeleteChecklistQuestion">Delete checklist question</text>
     <text name="ChecklistQuestions">Audit Checklist</text>
     <text name="ChecklistMaster">Checklist Master</text>
     <text name="GRC.InternalAudit.ChecklistMaster">ChecklistMaster</text>
-    <text name="MainClauseTitle">Main clause title</text>
+    <text name="MainClauseTitle">Main clause title</text>-->
     <text name="MainClause">Main Clause</text>
 
-    <text name="ChecklistTitle">Checklist title</text>
+    <!--<text name="ChecklistTitle">Checklist title</text>
     <text name="ChecklistMastersHeaderInfo">Checklist masters header info</text>
     <text name="CreateNewChecklistMaster">Create new checklist master</text>
     <text name="EditChecklistMaster">Edit checklist master</text>
     <text name="DeleteChecklistMaster">Delete checklist master</text>
     <text name="ChecklistMasters">Checklist masters</text>
-    <text name="GRC.DocumentControl.DocumentManagement">DocumentManagement</text>
+    <text name="GRC.DocumentControl.DocumentManagement">DocumentManagement</text>-->
     <text name="DocumentTypeId">Document Type</text>
     <text name="DocumentName">Document Name</text>
     <text name="Document">Create Document</text>
@@ -2991,7 +2999,7 @@
     <text name="DocumentTypes">Document Types</text>
     <text name="EndDate">End Date</text>
     <text name="EndDateRange">End date range</text>
-    <text name="InternalAuditActivityAuditTeam">Internal audit activity audit team</text>
+    <!--<text name="InternalAuditActivityAuditTeam">Internal audit activity audit team</text>
     <text name="GRC.InternalAudit.InternalAuditActivityAuditTeam">InternalAuditActivityAuditTeam</text>
     <text name="InternalAuditActivityAuditTeamsHeaderInfo">Internal audit activity audit teams header info</text>
     <text name="CreateNewInternalAuditActivityAuditTeam">Create new internal audit activity audit team</text>
@@ -3007,7 +3015,7 @@
     <text name="DeleteInternalAuditActivityAuditor">Delete internal audit activity auditor</text>
     <text name="InternalAuditActivityAuditors">Internal audit activity auditors</text>
     <text name="InternalAuditActivity">Internal audit activity</text>
-    <text name="GRC.InternalAudit.InternalAuditActivity">InternalAuditActivity</text>
+    <text name="GRC.InternalAudit.InternalAuditActivity">InternalAuditActivity</text>-->
     <text name="Description">Description</text>
     <text name="ByClause">By Clause</text>
     <text name="ByProcess">By Process</text>
@@ -3017,14 +3025,14 @@
     <text name="NotAudited">Not Audited</text>
     <text name="Completionwith">Completion with</text>
 
-    <text name="InternalAuditActivitiesHeaderInfo">Internal audit activities header info</text>
+    <!--<text name="InternalAuditActivitiesHeaderInfo">Internal audit activities header info</text>
     <text name="CreateNewInternalAuditActivity">Create new internal audit activity</text>
     <text name="EditInternalAuditActivity">Edit internal audit activity</text>
     <text name="DeleteInternalAuditActivity">Delete internal audit activity</text>
-    <text name="InternalAuditActivities">Internal audit activities</text>
+    <text name="InternalAuditActivities">Internal audit activities</text>-->
     <text name="StartTimeRange">Start time range</text>
     <text name="EndTimeRange">End time range</text>
-    <text name="InternalAuditPlanAuditTeam">Internal audit plan audit team</text>
+    <!--<text name="InternalAuditPlanAuditTeam">Internal audit plan audit team</text>
     <text name="GRC.InternalAudit.InternalAuditPlanAuditTeam">InternalAuditPlanAuditTeam</text>
     <text name="AuditTeamId">Audit team id</text>
     <text name="InternalAuditPlanAuditTeamsHeaderInfo">Internal audit plan audit teams header info</text>
@@ -3041,7 +3049,7 @@
     <text name="EditInternalAuditPlanAuditor">Edit internal audit plan auditor</text>
     <text name="DeleteInternalAuditPlanAuditor">Delete internal audit plan auditor</text>
     <text name="InternalAuditPlanAuditors">Internal audit plan auditors</text>
-    <text name="GRC.InternalAudit.InternalAuditPlan">InternalAuditPlan</text>
+    <text name="GRC.InternalAudit.InternalAuditPlan">InternalAuditPlan</text>-->
     <text name="StartDate">Start Date</text>
     <text name="StartDateTime">Start Date and Time</text>
     <text name="EndDateTime">End Date and Time</text>
@@ -3111,7 +3119,7 @@
 
 
     <text name="StartDateRange">Start date range</text>
-    <text name="InternalAuditScheduleAuditCriterias">Internal audit schedule audit criterias</text>
+    <!--<text name="InternalAuditScheduleAuditCriterias">Internal audit schedule audit criterias</text>
     <text name="GRC.InternalAudit.InternalAuditScheduleAuditCriterias">InternalAuditScheduleAuditCriterias</text>
     <text name="LTAuditCriteriaId">L t audit criteria id</text>
     <text name="InternalAuditScheduleAuditCriteriasesHeaderInfo">Internal audit schedule audit criteriases header info</text>
@@ -3127,7 +3135,7 @@
     <text name="CreateNewInternalAuditScheduleDepartments">Create new internal audit schedule departments</text>
     <text name="EditInternalAuditScheduleDepartments">Edit internal audit schedule departments</text>
     <text name="DeleteInternalAuditScheduleDepartments">Delete internal audit schedule departments</text>
-    <text name="InternalAuditScheduleDepartmentses">Internal audit schedule departmentses</text>
+    <text name="InternalAuditScheduleDepartmentses">Internal audit schedule departmentses</text>-->
     <text name="MeetingAgenda">Meeting Agenda</text>
     <text name="CreateNewMeeting">Create new meeting</text>
 
@@ -4054,7 +4062,7 @@
 
     <text name="OrganizationUnits">Departments</text>
     <text name="YouCanManageUsersOrganizationUnitsFromOrganizationUnitsPage">You can manage User's department From Departments page.</text>
-    <text name="DemoUiComponents">Demo UI Components</text>
+    <!--<text name="DemoUiComponents">Demo UI Components</text>-->
     <text name="DateAndTimePickers">Date and Time Pickers</text>
     <text name="FileUpload">File Upload</text>
     <text name="PostedValue">Posted value</text>
@@ -4064,11 +4072,11 @@
     <text name="PostedData">Posted data</text>
     <text name="Remove">Remove</text>
     <text name="OrganizationUnitNotFoundForThisUser">There is no Department For this user.</text>
-    <text name="DemoUiComponents_Info">
+    <!--<text name="DemoUiComponents_Info">
       This page shows a few useful UI components those can be used in your application.
       Components in this page are implemented as full stack (includes the server side).
     </text>
-    <text name="DemoUiComponents_Info_Metronic_Link_Text">Check Metronic theme for more UI components</text>
+    <text name="DemoUiComponents_Info_Metronic_Link_Text">Check Metronic theme for more UI components</text>-->
     <text name="Image">Image</text>
     <text name="File">File</text>
     <text name="Link">Link</text>
@@ -4090,7 +4098,7 @@
     <text name="MoveItemTo">Move item to......</text>
 
     <text name="ThisInvoiceIsNotYours">This invoice is not yours!</text>
-    <text name="UiCustomizationHeaderInfo">Change the look of UI</text>
+    <!--<text name="UiCustomizationHeaderInfo">Change the look of UI</text>
     <text name="UiCustomization_Layout">Layout</text>
     <text name="UiCustomization_LayoutType">Layout type</text>
     <text name="UiCustomization_Fluid">Fluid</text>
@@ -4125,7 +4133,7 @@
     <text name="UiCustomization_PushFooter">Push footer</text>
     <text name="UiCustomization_Header">Header bar</text>
     <text name="UiCustomization_Theme">Theme</text>
-    <text name="VisualSettings">Visual Settings</text>
+    <text name="VisualSettings">Visual Settings</text>-->
     <text name="SaveAsSystemDefault">Save as system default</text>
     <text name="UseSystemDefaults">Use system defaults</text>
     <text name="NewNotifications">New notifications</text>
@@ -4150,8 +4158,8 @@
     <text name="InvalidPhoneNumber">The field {0} is not a valid phone number</text>
     <text name="InvalidRegularExpression">The field {0} is not valid.</text>
     <text name="LengthNotInRange">The length of field {0} must be between {1} and {2}.</text>
-    <text name="UiCustomization_Mobile">Mobile</text>
-    <text name="UiCustomization_Desktop">Desktop</text>
+    <!--<text name="UiCustomization_Mobile">Mobile</text>
+    <text name="UiCustomization_Desktop">Desktop</text>-->
     <text name="TwoFactorLoginIsNotSupported">Two factor login is not currently supported!</text>
     <text name="LinkToCurrentPage">Link to current page</text>
     <text name="ThisFieldIsRequired">This field is required.</text>
@@ -4235,7 +4243,7 @@
     <text name="NewRegistration_Edition_Description">{0} Edition</text>
     <text name="Item">Item</text>
     <text name="RecurringSubscriptionUpgradeNote">The price difference between your current edition and the one you are upgrading will be charged from your account.</text>
-    <text name="Theme_Default">Default</text>
+    <!--<text name="Theme_Default">Default</text>
     <text name="Theme_Theme1">Theme 1</text>
     <text name="Theme_Theme2">Theme 2</text>
     <text name="Theme_Theme3">Theme 3</text>
@@ -4250,7 +4258,7 @@
     <text name="Theme_Theme12">Theme 12</text>
     <text name="SelectATheme">Select a Theme</text>
     <text name="QuickThemeSelection">Quick theme selection</text>
-    <text name="IsQuickThemeSelectEnabled">Is quick theme select enabled</text>
+    <text name="IsQuickThemeSelectEnabled">Is quick theme select enabled</text>-->
     <text name="EmailMessage_CopyTheLinkBelowToYourBrowser">If the button above doesn't work, paste this into your browser:</text>
     <text name="AddRole">Add role</text>
     <text name="SelectRoles">Select roles</text>
@@ -4258,8 +4266,8 @@
     <text name="SelectAnOrganizationUnitToSeeRoles">Select an department to see roles</text>
     <text name="RemoveRoleFromOuWarningMessage">Are you sure to remove role {0} from organization unit {1}?</text>
     <text name="ManagingRoles">Managing roles</text>
-    <text name="UiCustomization_LayoutFixedContent">Fixed content (Desktop)</text>
-    <text name="UiCustomization_LayoutMobileFixedContent">Fixed content (Mobile)</text>
+    <!--<text name="UiCustomization_LayoutFixedContent">Fixed content (Desktop)</text>
+    <text name="UiCustomization_LayoutMobileFixedContent">Fixed content (Mobile)</text>-->
     <text name="ExcelOperations">Excel operations</text>
     <text name="ImportFromExcel">Import from excel</text>
     <text name="ExportToExcel">Export to excel</text>
@@ -4278,7 +4286,7 @@
     <text name="Online">Online</text>
     <text name="Offline">Offline</text>
     <text name="Reply">Reply</text>
-    <text name="UiCustomization_FixedSubHeader">Fixed Subheader</text>
+    <!--<text name="UiCustomization_FixedSubHeader">Fixed Subheader</text>
     <text name="UiCustomization_SubHeaderStyle">Subheader style</text>
     <text name="UiCustomization_SubHeaderStyle_Solid">Solid</text>
     <text name="UiCustomization_SubHeaderStyle_Transparent">Transparent</text>
@@ -4291,7 +4299,7 @@
     <text name="UiCustomization_HeaderMinimizeType_All">Topbar and Menu</text>
     <text name="UiCustomization_HeaderMinimizeType_Topbar">Topbar</text>
     <text name="UiCustomization_HeaderMinimizeType_Menu">Menu</text>
-    <text name="UiCustomization_HeaderMenuArrows">Menu arrows</text>
+    <text name="UiCustomization_HeaderMenuArrows">Menu arrows</text>-->
     <text name="InvalidPattern">Invalid</text>
     <text name="SwitchToTenant">Switch to tenant</text>
     <text name="TenancyNameRequired">Tenancy name is required!</text>
@@ -4416,16 +4424,16 @@
     <text name="YourSessionIsLocked">Your Session is Locked</text>
     <text name="WebhookSubscriptionId">Webhook Subscription Id</text>
     <text name="ParameterName">Parameter Name</text>
-    <text name="InputType">Input Type</text>
+    <!--<text name="InputType">Input Type</text>
     <text name="AddNewDynamicParameter">Add A New Dynamic Parameter</text>
     <text name="DynamicParameters">Dynamic Parameters</text>
     <text name="DynamicParameter">Dynamic Parameter</text>
     <text name="DynamicParameterDetail">Dynamic Parameter Detail</text>
-    <text name="DynamicParameterValues">Dynamic Parameter Values</text>
+    <text name="DynamicParameterValues">Dynamic Parameter Values</text>-->
     <text name="Values">Values</text>
     <text name="Value">Value</text>
     <text name="SelectAPermission">Select A Permission</text>
-    <text name="EntityDynamicParameters">Entity Dynamic Parameters</text>
+    <!--<text name="EntityDynamicParameters">Entity Dynamic Parameters</text>
     <text name="EntityDynamicParameter">Entity Dynamic Parameter</text>
     <text name="AddNewEntityDynamicParameter">Assign Dynamic Parameter To Entity</text>
     <text name="EntityFullName">Entity Full Name</text>
@@ -4453,7 +4461,7 @@
     <text name="CreatingEntityDynamicParameterValue">Creating Entity Dynamic Parameter Value</text>
     <text name="EditingEntityDynamicParameterValue">Editing Entity Dynamic Parameter Value</text>
     <text name="DeletingEntityDynamicParameterValue">Deleting Entity Dynamic Parameter Value</text>
-    <text name="UnknownEntityType">Unknown Entity Type {0}</text>
+    <text name="UnknownEntityType">Unknown Entity Type {0}</text>-->
     <text name="TrialWithoutEndDateErrorMessage">Trial accounts must have subscription end date</text>
     <text name="ManageUserDelegations">Manage authority delegations</text>
     <text name="UserDelegations">User Delegations</text>
@@ -4558,14 +4566,14 @@
     <text name="Training">Training</text>
     <text name="Marketing">Marketing</text>
     <text name="Enquiry">Enquiry</text>
-    <text name="EnquiryFollowup">Enquiry Followup</text>
+    <!--<text name="EnquiryFollowup">Enquiry Followup</text>
     <text name="EnquiryInternalPurposal">Enquiry Internal Purposal</text>
     <text name="CustomerFeedback">Customer Feedback</text>
     <text name="SupplierRegistration">Supplier Registration</text>
     <text name="PurchaseOrder">Purchase Order</text>
     <text name="SupplierReevaluation">Supplier Reevaluation</text>
     <text name="Operations">Operations</text>
-    <text name="RawMaterial">Raw Material</text>
+    <text name="RawMaterial">Raw Material</text>-->
     <text name="ProductServiceProject">Product Service Project</text>
     <text name="Project">Project</text>
     <text name="SubProject">Project Phase / Sub Project</text>
@@ -4575,7 +4583,7 @@
 
     <text name="Additem">Add item</text>
 
-    <text name="WorkOrder">Work Order</text>
+    <!--<text name="WorkOrder">Work Order</text>
     <text name="ProcessIdentification">Process Identification</text>
     <text name="OperationPlanning">Operation Planning</text>
     <text name="ProcessValidation">Process Validation</text>
@@ -4586,17 +4594,17 @@
     <text name="PreventiveMaintenanceSchedule">Preventive Maintenance Schedule</text>
     <text name="PreventiveMaintenanceLog">Preventive Maintenance Log</text>
     <text name="BreakdownRecord">Breakdown Record</text>
-    <text name="ExternalProperty">External Property</text>
+    <text name="ExternalProperty">External Property</text>-->
     <text name="KPI">KPI</text>
     <text name="ThisDocumenthasalreadybeencommunicatedto">This Document has already been communicated to:</text>
     <text name="ChangeManagement">Change Management</text>
     <text name="Quality">Quality</text>
-    <text name="IncomingInpectionQualityPlan">Incoming Inpection Quality Plan</text>
+    <!--<text name="IncomingInpectionQualityPlan">Incoming Inpection Quality Plan</text>
     <text name="InProcessQualityPlan">In Process Quality Plan</text>
     <text name="FinalInpectionQualityPlan">Final Inpection Quality Plan</text>
     <text name="IncomingInpectionQualityRecord">Incoming Inpection Quality Record</text>
     <text name="InProcessQualityRecord">In Process Quality Record</text>
-    <text name="FinalInpectionQualityRecord">Final Inpection Quality Record</text>
+    <text name="FinalInpectionQualityRecord">Final Inpection Quality Record</text>-->
         <text name="Improvement">Improvement</text>
     <text name="Post">Post</text>
 
@@ -4730,9 +4738,9 @@
     <text name="SelectAInternalAuditSchedule">Select an Audit</text>
 
     <text name="IncidentCategory">Incident Category</text>
-    <text name="EmergencyContactList">Emergency Contact List</text>
+    <!--<text name="EmergencyContactList">Emergency Contact List</text>
     <text name="EmergencyResponseTeam">Emergency Response Team</text>
-    <text name="WorkPermitStatus">Work Permit Status</text>
+    <text name="WorkPermitStatus">Work Permit Status</text>-->
     
 
   </texts>

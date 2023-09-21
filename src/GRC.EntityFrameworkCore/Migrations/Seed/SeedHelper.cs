@@ -30,6 +30,16 @@ namespace GRC.Migrations.Seed
             new TenantRoleAndUserBuilder(context, 1).Create();
         }
 
+        public static void SeedTenantDb(GRCDbContext context)
+        {
+
+            
+            //Default tenant seed (in host database).
+            new DefaultTenantBuilder(context).Create();
+            new TenantRoleAndUserBuilder(context, 1).Create();
+        }
+
+
         private static void WithDbContext<TDbContext>(IIocResolver iocResolver, Action<TDbContext> contextAction)
             where TDbContext : DbContext
         {

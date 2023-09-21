@@ -10,7 +10,9 @@
 @section Scripts
 {
         <script src="/lib/ion.rangeSlider/js/ion.rangeSlider.js" asp-append-version="true"></script>
-
+@*                 <script src="/lib/Gauge/gauge.js" asp-append-version="true"></script>
+                 https://unpkg.com/gauge-chart@('@')next/dist/bundle.mjs
+ *@
     <script abp-src="/view-resources/Areas/App/Views/RiskAppetites/Index.js" asp-append-version="true"></script>
 }
 
@@ -36,6 +38,7 @@
          <ul  class="nav nav-tabs mt-3" role="tablist">
             <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#tab_direction-1" role="tab" aria-selected="true">@L("RiskAppetite")</a></li>
             <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-2" role="tab" aria-selected="false">@L("RiskAppetiteSummary")</a></li>
+           <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-3" role="tab" aria-selected="false">@L("StrategyHub")</a></li>
 
         </ul>
         <div class="tab-content p-3">
@@ -397,7 +400,17 @@ Example: A venture capital firm that actively invests in early-stage startups, a
                     </div>
                 </div>
             </div>
-           
+                       <div class="tab-pane fade" id="tab_direction-3" role="tabpanel">
+                <div id="panel-2" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
+
+                    <div class="panel-container show">
+                        <div class="panel-content" id="Hub">
+                           
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             
         </div>
     </div>
