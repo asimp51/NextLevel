@@ -1545,6 +1545,7 @@
     <None Include="Areas\App\Views\RiskAppetites\Index.cshtml" />
     <None Include="Areas\App\Views\RiskAppetites\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\RiskAppetites\_GetRiskAppetite.cshtml" />
+    <None Include="Areas\App\Views\RiskAppetites\_GetSingleStrategyHub.cshtml" />
     <None Include="Areas\App\Views\RiskAppetites\_GetStrategyHub.cshtml" />
     <None Include="Areas\App\Views\RiskAppetites\_ViewRiskAppetiteModal.cshtml" />
     <None Include="Areas\App\Views\RiskCategories\Index.cshtml" />

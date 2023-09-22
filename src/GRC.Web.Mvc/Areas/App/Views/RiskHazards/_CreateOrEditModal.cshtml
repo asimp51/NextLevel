@@ -101,21 +101,41 @@
                                                             <p class="mt-1"><strong style="font-weight:500;font-size:1.5em">@L("I")</strong></p>
                                                         </a>
                                                       
-                                                    <a href="javascript:void(0);" id="RCR@(itm.Id)" style="background-color:@itm.ResidualRiskRatingColor" class="btn d-inline-block width-4 height-4 p-0 rounded-0 hover-effect-dot waves-effect waves-themed ml-2">
+                                                    <a href="javascript:void(0);" id="RCR@(itm.Id)" style="background-color:@itm.ResidualRiskRatingColor" class="btn d-inline-block width-4 height-4 p-0 rounded-0 hover-effect-dot waves-effect waves-themed ml-1">
                                                         <p class="mt-1"><strong style="font-weight:500;font-size:1.5em">@L("R")</strong></p>
-
 
                                                     </a>
                                                         
                                                        
-                                                            <a href="javascript:void(0);" class="border btn d-inline-block width-10 height-4 p-0 ml-2">
+                                                            <a href="javascript:void(0);" class="border btn d-inline-block width-6 height-4 p-0 ml-1">
                                                                 <p class="mt-2"><strong id="CT@(itm.Id)" style="font-weight:500;font-size:1.2em"></strong></p>
                                                             </a>
-                                                       
+                                                    <a href="javascript:void(0);" class="width-6 height-4 p-0 ml-1 pt-3 has-popover" data-animation="true" data-toggle="popover" data-title='@L("OurRiskAppetiteAndTolerance")' data-html='true' data-placement="auto" data-content="<div id='pop@(itm.RiskTypeId)'>Loading...</div>" id="id@(itm.RiskTypeId)">
+                                                  Appetite
+                                                    </a>
                                                     </div>
+                                                    <script>
+                                                         debugger
+       $('[data-toggle="popover"]').popover();
+                                                $("#id@(itm.RiskTypeId)").click(function() {
+                                                    debugger
+    // YOUR DATA STUFF FIRST
+    $.ajax({ 
+         type: "POST",
+        url: abp.appPath + 'App/RiskAppetites/GetSingleStrategyHub',
+        dataType: "html",
+                                                            data: {Typeid :@itm.RiskTypeId },
+        success : function(data) { 
+           $("#pop@(itm.RiskTypeId)").html(data);
+        },
+        error : function(data) { $(".error").show().html('Oops! Something went wrong! The error has been registered into our system and will be solved as soon as possible.'); } 
+    });
+});
+                                                    </script>
 
                                                 </div>
                                             </div>
+                                   
                                             <div class="border px-3 pt-3 pb-0 rounded">
 
                                                 <ul class="nav nav-pills" role="tablist">
@@ -2228,6 +2248,7 @@
                                 var data1 = [];
 
     $('[data-toggle="tooltip"]').tooltip()
+   
 
       $('a[data-toggle="pill"]').on('shown.bs.tab', function (e) {
           debugger;

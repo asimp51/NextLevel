@@ -20,13 +20,13 @@
 <div class="row">
     @foreach(var itm in RiskCount)
     {
-        <div class="col-sm-2 col-xl-3" title="@(itm.Appetite==1 ? @L("Low") : itm.Appetite==2 ? @L("LowMedium"):itm.Appetite==3 ? @L("Medium") : itm.Appetite==4 ? @L("MediumHigh") :@L("High") )">
+        <div class="col-sm-2 col-xl-3" title="@(itm.Appetite==1 ? @L("LowRisk") : itm.Appetite==2 ? @L("LowMediumRisk"):itm.Appetite==3 ? @L("MediumRisk") : itm.Appetite==4 ? @L("MediumHighRisk") :@L("HighRisk") )">
             <div class="p-3 bg-primary-300 rounded overflow-hidden position-relative text-white mb-g top-box">
                 <div class="">
                     <h3 class="display-4 d-block l-h-n m-0 fw-500">
                         @itm.Count
-                        
-                        <small class="m-0 l-h-n">@(itm.Appetite == 1 ? @L("Low") : itm.Appetite == 2 ? @L("LowMedium") : itm.Appetite == 3 ? @L("Medium") : itm.Appetite == 4 ? @L("MediumHigh") : @L("High"))</small>
+
+                        <small class="m-0 l-h-n">@(itm.Appetite == 1 ? @L("LowRisk") : itm.Appetite == 2 ? @L("LowMediumRisk") : itm.Appetite == 3 ? @L("MediumRisk") : itm.Appetite == 4 ? @L("MediumHighRisk") : @L("HighRisk"))</small>
                     </h3>
                 </div>
                 @*<i class="@(itm.Icon) position-absolute pos-right pos-bottom opacity-15 mb-n1 mr-n1" style="font-size:6rem"></i>*@
@@ -35,12 +35,12 @@
 
     }
 
-    <div class="col-sm-2 col-xl-3" title="@L("Total")">
+    <div class="col-sm-2 col-xl-3" title="@L("TotalRisk")">
         <div class="p-3 bg-primary-300 rounded overflow-hidden position-relative text-white mb-g top-box">
             <div class="">
                 <h3 class="display-4 d-block l-h-n m-0 fw-500">
                     @Total
-                    <small class="m-0 l-h-n">@L("Total")</small>
+                    <small class="m-0 l-h-n">@L("TotalRisk")</small>
                 </h3>
             </div>
             @*<i class="@(itm.Icon) position-absolute pos-right pos-bottom opacity-15 mb-n1 mr-n1" style="font-size:6rem"></i>*@
@@ -63,7 +63,10 @@
                                                         <div class="card-header bg-fusion-500 pr-3 d-flex align-items-center flex-wrap">
                                                             <!-- we wrap header title inside a span tag with utility padding -->
                                                             <div class="card-title">@itm.RiskTypeTitle</div>
-                                                            
+                        <div class="custom-control d-flex custom-switch ml-auto">
+                            <input id="demo-switch" type="checkbox" class="custom-control-input">
+                            <label class="custom-control-label fw-500" for="demo-switch"></label>
+                        </div>
                                                          
                                                         </div>
                                                         <div class="card-body">

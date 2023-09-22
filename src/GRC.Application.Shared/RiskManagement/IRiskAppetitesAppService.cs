@@ -15,7 +15,7 @@ namespace GRC.RiskManagement
         Task<GetRiskAppetiteForViewDto> GetRiskAppetiteForView(int Typeid, int AppetiteId);
         Task<GetRiskAppetiteForViewDto> GetRiskAppetite(int AppetiteId);
         Task<List<GetRiskAppetiteForViewDto>> GetStrategyHub();
-
+        Task<GetRiskAppetiteForViewDto> GetSingleStrategyHub(int TypeId);
         Task<GetRiskAppetiteForEditOutput> GetRiskAppetiteForEdit(EntityDto input);
 
         Task CreateOrEdit(CreateOrEditRiskAppetiteDto input);

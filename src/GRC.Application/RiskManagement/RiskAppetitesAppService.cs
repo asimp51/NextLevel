@@ -163,6 +163,39 @@ namespace GRC.RiskManagement
             return output;
         }
 
+        public async Task<GetRiskAppetiteForViewDto> GetSingleStrategyHub(int TypeId)
+        {
+            var riskAppetite = await _riskAppetiteRepository.FirstOrDefaultAsync(c => c.SelectedId != null && c.RiskTypeId == TypeId);
+
+            var output = new GetRiskAppetiteForViewDto { RiskAppetite  = new RiskAppetiteDto
+            {
+                AppetiteId = riskAppetite.AppetiteId,
+                AppetiteScore = (riskAppetite.AppetiteId == 1 ? 10 : riskAppetite.AppetiteId == 2 ? 30 : riskAppetite.AppetiteId == 3 ? 50 : riskAppetite.AppetiteId == 4 ? 70 : 90),
+                AppetiteDescription = (riskAppetite.AppetiteId == 1 ? "Low" : riskAppetite.AppetiteId == 2 ? "Low-Medium" : riskAppetite.AppetiteId == 3 ? "Medium" : riskAppetite.AppetiteId == 4 ? "Medium-High" : "High"),
+                Description = (riskAppetite.SelectedId == 1 ? riskAppetite.Qualitative : riskAppetite.SelectedId == 2 ? riskAppetite.Quantitative : riskAppetite.Custom),
+                Qualitative = riskAppetite.Qualitative,
+                Quantitative = riskAppetite.Quantitative,
+                Custom = riskAppetite.Custom,
+                SelectedId = riskAppetite.SelectedId,
+                SliderValue = riskAppetite.SliderValue,
+                Id = riskAppetite.Id,
+                LastModificationTime = riskAppetite.LastModificationTime,
+                LastModifierUserId = riskAppetite.LastModifierUserId,
+                RiskTypeId=riskAppetite.RiskTypeId
+            },
+            };
+
+            if (output.RiskAppetite.RiskTypeId != null)
+            {
+                var _lookupRiskType = await _lookup_riskTypeRepository.FirstOrDefaultAsync((int)output.RiskAppetite.RiskTypeId);
+                output.RiskTypeTitle = _lookupRiskType?.Title?.ToString();
+            }
+
+            return output;
+
+        }
+
+
         [AbpAuthorize(AppPermissions.Pages_RiskAppetites_Edit)]
         public async Task<GetRiskAppetiteForEditOutput> GetRiskAppetiteForEdit(EntityDto input)
         {
@@ -207,13 +240,14 @@ namespace GRC.RiskManagement
         protected virtual async Task Update(CreateOrEditRiskAppetiteDto input)
         {
             var riskLastAppetite = await _riskAppetiteRepository.FirstOrDefaultAsync(c => c.SelectedId != null && c.RiskTypeId==input.RiskTypeId);
-
-            riskLastAppetite.SelectedId = null;
-            riskLastAppetite.Custom = null;
-            riskLastAppetite.Quantitative=  Regex.Replace(riskLastAppetite.Quantitative, @"\d{2,}", "0");
-            riskLastAppetite.SliderValue = 0;
-             await _riskAppetiteRepository.UpdateAsync(riskLastAppetite);
-            
+            if (riskLastAppetite != null)
+            {
+                riskLastAppetite.SelectedId = null;
+                riskLastAppetite.Custom = null;
+                riskLastAppetite.Quantitative = Regex.Replace(riskLastAppetite.Quantitative, @"\d{2,}", "0");
+                riskLastAppetite.SliderValue = 0;
+                await _riskAppetiteRepository.UpdateAsync(riskLastAppetite);
+            }
             var riskAppetite = await _riskAppetiteRepository.FirstOrDefaultAsync((int)input.Id);
             ObjectMapper.Map(input, riskAppetite);
 

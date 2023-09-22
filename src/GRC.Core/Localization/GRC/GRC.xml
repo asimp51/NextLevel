@@ -1329,6 +1329,7 @@
     <text name="SelectObjective">Select Objective(s)</text>
 
     <text name="AddHazard">Add Risk</text>
+     <text name="OurRiskAppetiteAndTolerance">Our Risk Appetite / Risk Tolerance</text>
     <text name="StrategyHub">Strategy Hub</text>
     <text name="Doyouwanttorenotify">Do you want to renotify?</text>
     <text name="EditHazard">Edit Risk</text>
@@ -1800,11 +1801,12 @@
     <text name="IsNotify">Is notify</text>
     <text name="Notify">Notify</text>
     
-    <text name="Low">Low</text>
-    <text name="LowMedium">Low-Medium</text>
-    <text name="Medium">Medium</text>
-    <text name="MediumHigh">Medium-High</text>
-    <text name="High">High</text>
+    <text name="LowRisk">Low Risk</text>
+    <text name="LowMediumRisk">Low-Medium Risk</text>
+    <text name="MediumRisk">Medium Risk</text>
+    <text name="MediumHighRisk">Medium-High Risk</text>
+    <text name="HighRisk">High Risk</text>
+    <text name="TotalRisk">Total Risks</text>
 
 
     <text name="ClicktoSign">Click to Sign</text>
