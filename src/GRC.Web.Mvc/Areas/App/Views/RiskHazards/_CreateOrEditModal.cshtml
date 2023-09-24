@@ -110,14 +110,15 @@
                                                             <a href="javascript:void(0);" class="border btn d-inline-block width-6 height-4 p-0 ml-1">
                                                                 <p class="mt-2"><strong id="CT@(itm.Id)" style="font-weight:500;font-size:1.2em"></strong></p>
                                                             </a>
-                                                    <a href="javascript:void(0);" class="width-6 height-4 p-0 ml-1 pt-3 has-popover" data-animation="true" data-toggle="popover" data-title='@L("OurRiskAppetiteAndTolerance")' data-html='true' data-placement="auto" data-content="<div id='pop@(itm.RiskTypeId)'>Loading...</div>" id="id@(itm.RiskTypeId)">
-                                                  Appetite
-                                                    </a>
+                                                    <a href="javascript:void(0);" class="border btn d-inline-block width-6 height-4 p-0 ml-1 pt-1 has-popover" data-animation="true" data-toggle="popover" data-title='@L("OurRiskAppetiteAndTolerance")' data-html='true' data-placement="auto" data-content="<div id='pop@(itm.Id)'>Loading...</div>" id="id@(itm.Id)">
+<span class="fa-2x d-inline l-h-n">
+                                                            <i class="fas fa-tachometer-alt"></i>
+                                                        </span>                                                    </a>
                                                     </div>
                                                     <script>
                                                          debugger
        $('[data-toggle="popover"]').popover();
-                                                $("#id@(itm.RiskTypeId)").click(function() {
+                                                $("#id@(itm.Id)").click(function() {
                                                     debugger
     // YOUR DATA STUFF FIRST
     $.ajax({ 
@@ -126,7 +127,7 @@
         dataType: "html",
                                                             data: {Typeid :@itm.RiskTypeId },
         success : function(data) { 
-           $("#pop@(itm.RiskTypeId)").html(data);
+           $("#pop@(itm.Id)").html(data);
         },
         error : function(data) { $(".error").show().html('Oops! Something went wrong! The error has been registered into our system and will be solved as soon as possible.'); } 
     });

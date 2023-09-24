@@ -1,0 +1,216 @@
+﻿@using GRC.RiskManagement.Dtos;
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.RiskAppetites;
+@using GRC.Web.Areas.App.Models.RiskTypes
+@model RiskAppetiteViewModel
+
+@{
+    bool IsContainer = ViewBag.IsContainer;
+
+}
+
+@if (IsContainer)
+{
+    <div class="container">
+        <div data-size="A4">
+            <div class="row">
+                <div class="col-sm-12">
+                    <div class="d-flex align-items-center mb-5">
+                        <h2 class="keep-print-font fw-500 mb-0 text-primary flex-1 position-relative">
+                            <img src="@Model.GetLogoUrl(ApplicationPath,"")" width="150" height="55" alt="Next Level">
+                            <small class="text-muted mb-0 fs-xs">
+                            </small>
+                            <!-- barcode demo only -->
+                        </h2>
+                    </div>
+                    <h3 class="fw-300 display-4 fw-500 color-primary-600 keep-print-font pt-4 l-h-n m-0">
+                        @L("RiskAppetiteStatement")
+
+                    </h3>
+
+                </div>
+            </div>
+            <div class="row mt-3">
+                <div class="col-sm-12 d-flex">
+                    <div class="table-responsive">
+                        <table class="table table-clean table-sm align-self-end">
+                            <tbody>
+                                <tr>
+                                    <td width=100px>
+                                        To:
+                                    </td>
+                                    <td>
+                                        All Team Members
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        Subject
+                                    </td>
+                                    <td>
+                                        <strong>Risk Appetite Statement</strong>
+                                    </td>
+                                </tr>
+
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="col-sm-4 ml-sm-auto">
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-12 mb-5">
+                    <p>Dear Team,</p>
+                    <p>We are pleased to present the Risk Appetite Statement of @Model.LoginInformations.Tenant.Name. This statement outlines our approach to managing risk across various categories and provides clear guidance to all team members and stakeholders on the acceptable levels of risk tolerance.</p>
+
+                    <p><strong>Introduction:</strong></p>
+                    <p>Our Risk Appetite Statement reflects our commitment to a balanced approach to risk management across different risk categories. We are proactive in identifying, assessing, and mitigating risks, aligning our risk-taking with our strategic goals, and ensuring compliance with regulatory requirements. By adhering to these risk appetite levels and tolerance thresholds, we aim to safeguard our organization's resilience and long-term success.</p>
+                    <p>This statement serves as a guide for decision-makers across the organization to make informed choices that protect our interests, uphold our values, and promote sustainable growth</p>
+                </div>
+            </div>
+            <div id="RiskTolerance">
+
+
+            </div>
+            <div class="row">
+                <div class="col-sm-12">
+                    <p><strong>Conclusion:</strong></p>
+                    <p>It is essential for each team member to align their strategies and decisions with our organization's risk appetite. By doing so, we collectively ensure sustainable growth while responsibly managing the various risks we encounter.</p>
+                    <p>This Risk Appetite Statement will be reviewed periodically to ensure it remains consistent with our organization's goals and objectives.</p>
+                    <p>We appreciate your dedication to upholding our risk management principles and contributing to the success of @Model.LoginInformations.Tenant.Name.</p>
+                    <p>Thank you for your commitment to excellence.</p>
+                    <p>Sincerely,</p>
+                    <p>@Model.LoginInformations.Tenant.Name Management</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="text/javascript">
+        $.ajax({
+        type: "POST",
+        url: abp.appPath + 'App/RiskAppetites/GetStrategyHub',
+        dataType: "html",
+        data: {IsSummary :true},
+        async: false,
+        success: function (data) {
+        debugger
+
+        $("#RiskTolerance").html("");
+        $("#RiskTolerance").html(data);
+
+
+        },
+        error: function (data) {
+
+        },
+        });
+
+    </script>
+}
+
+else
+{
+
+        <div data-size="A4">
+            <div class="row">
+                <div class="col-sm-12">
+                    <div class="d-flex align-items-center mb-5">
+                        <h2 class="keep-print-font fw-500 mb-0 text-primary flex-1 position-relative">
+                            <img src="@Model.GetLogoUrl(ApplicationPath,"")" width="150" height="55" alt="Next Level">
+                            <small class="text-muted mb-0 fs-xs">
+                            </small>
+                            <!-- barcode demo only -->
+                        </h2>
+                    @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(""))
+
+                    </div>
+                    <h3 class="fw-300 display-4 fw-500 color-primary-600 keep-print-font pt-4 l-h-n m-0">
+                        @L("RiskAppetiteStatement")
+
+                    </h3>
+
+                </div>
+            </div>
+            <div class="row mt-3">
+                <div class="col-sm-12 d-flex">
+                    <div class="table-responsive">
+                        <table class="table table-clean table-sm align-self-end">
+                            <tbody>
+                                <tr>
+                                    <td width=100px>
+                                        To:
+                                    </td>
+                                    <td>
+                                        All Team Members
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        Subject
+                                    </td>
+                                    <td>
+                                        <strong>Risk Appetite Statement</strong>
+                                    </td>
+                                </tr>
+
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="col-sm-4 ml-sm-auto">
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-12 mb-5">
+                    <p>Dear Team,</p>
+                <p>We are pleased to present the Risk Appetite Statement of @Model.LoginInformations.Tenant.Name. This statement outlines our approach to managing risk across various categories and provides clear guidance to all team members and stakeholders on the acceptable levels of risk tolerance.</p>
+
+                    <p><strong>Introduction:</strong></p>
+                    <p>Our Risk Appetite Statement reflects our commitment to a balanced approach to risk management across different risk categories. We are proactive in identifying, assessing, and mitigating risks, aligning our risk-taking with our strategic goals, and ensuring compliance with regulatory requirements. By adhering to these risk appetite levels and tolerance thresholds, we aim to safeguard our organization's resilience and long-term success.</p>
+                    <p>This statement serves as a guide for decision-makers across the organization to make informed choices that protect our interests, uphold our values, and promote sustainable growth</p>
+                </div>
+            </div>
+            <div id="RiskTolerance">
+
+
+            </div>
+            <div class="row">
+                <div class="col-sm-12">
+                    <p><strong>Conclusion:</strong></p>
+                    <p>It is essential for each team member to align their strategies and decisions with our organization's risk appetite. By doing so, we collectively ensure sustainable growth while responsibly managing the various risks we encounter.</p>
+                    <p>This Risk Appetite Statement will be reviewed periodically to ensure it remains consistent with our organization's goals and objectives.</p>
+                <p>We appreciate your dedication to upholding our risk management principles and contributing to the success of @Model.LoginInformations.Tenant.Name.</p>
+                    <p>Thank you for your commitment to excellence.</p>
+                    <p>Sincerely,</p>
+                    <p>@Model.LoginInformations.Tenant.Name Management</p>
+                </div>
+            </div>
+        @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
+
+        </div>
+
+    <script type="text/javascript">
+        $.ajax({
+        type: "POST",
+        url: abp.appPath + 'App/RiskAppetites/GetStrategyHub',
+        dataType: "html",
+        data: {IsSummary :true},
+        async: false,
+        success: function (data) {
+        debugger
+
+        $("#RiskTolerance").html("");
+        $("#RiskTolerance").html(data);
+
+
+        },
+        error: function (data) {
+
+        },
+        });
+
+    </script>
+
+}

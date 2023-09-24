@@ -3,7 +3,7 @@
 
         var _$riskAppetitesTable = $('#RiskAppetitesTable');
         var _riskAppetitesService = abp.services.app.riskAppetites;
-		
+
         $('.date-picker').datetimepicker({
             locale: abp.localization.currentLanguage.name,
             format: 'L'
@@ -15,57 +15,105 @@
             'delete': abp.auth.hasPermission('Pages.RiskAppetites.Delete')
         };
 
-         var _createOrEditModal = new app.ModalManager({
-                    viewUrl: abp.appPath + 'App/RiskAppetites/CreateOrEditModal',
-                    scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/RiskAppetites/_CreateOrEditModal.js',
-                    modalClass: 'CreateOrEditRiskAppetiteModal'
-                });
-                   
-
-		 var _viewRiskAppetiteModal = new app.ModalManager({
-            viewUrl: abp.appPath + 'App/RiskAppetites/ViewriskAppetiteModal',
-             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/RiskAppetites/_CreateOrEditModal.js',
+        var _createOrEditModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/RiskAppetites/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/RiskAppetites/_CreateOrEditModal.js',
             modalClass: 'CreateOrEditRiskAppetiteModal'
         });
-          $(document).on('dblclick','.radio1',function(){
-        debugger;
-    if(this.checked){
-        $(this).prop('checked', false);
-    }
-});
 
- $(document).on('click','.radio1',function(){
-        debugger;
-        _viewRiskAppetiteModal.open({ Typeid:$('div#myTab  a.active').attr('id'),AppetiteId :this.value });                                
 
-       // OpenAppetite($('div#myTab  a.active').attr('id'),this.id)
-    
-});
+        var _viewRiskAppetiteModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/RiskAppetites/ViewriskAppetiteModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/RiskAppetites/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditRiskAppetiteModal'
+        });
+        $(document).on('dblclick', '.radio1', function () {
+            debugger;
+            if (this.checked) {
+                $(this).prop('checked', false);
+            }
+        });
 
-              GetAppetite($('div#myTab  a.active').attr('id')) 
+        $(document).on('click', '.radio1', function () {
+            debugger;
+            _viewRiskAppetiteModal.open({ Typeid: $('div#myTab  a.active').attr('id'), AppetiteId: this.value });
 
-		$('a[data-toggle="pill"]').on('shown.bs.tab', function (e) {
+            // OpenAppetite($('div#myTab  a.active').attr('id'),this.id)
+
+        });
+
+        GetAppetite($('div#myTab  a.active').attr('id'))
+
+        $('a[data-toggle="pill"]').on('shown.bs.tab', function (e) {
             var target = $(e.target).attr("id") // activated tab
             $("#riskTypeId").val(target)
             GetAppetite(target)
-           
+
         });
 
-        function OpenAppetite(tid,aid)
-        {
+        $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
+            var target = $(e.target).attr("href") // activated tab
+
+            if (target == "#tab_direction-2") {
+
+                $.ajax({
+                    type: "POST",
+                    url: abp.appPath + 'App/RiskAppetites/RiskSummery',
+                    dataType: "html",
+                    data: { IsContainer: true },
+                    async: false,
+                    success: function (data) {
+                        debugger
+
+                        $("#Summary").html("");
+                        $("#Summary").html(data);
+
+
+                    },
+                    error: function (data) {
+
+                    },
+                });
+
+            }
+            else if (target == "#tab_direction-3") {
+                $.ajax({
+                    type: "POST",
+                    url: abp.appPath + 'App/RiskAppetites/GetStrategyHub',
+                    dataType: "html",
+                    // data: {Typeid :tid, AppetiteId: aid },
+                    async: false,
+                    success: function (data) {
+                        debugger
+
+                        $("#Hub").html("");
+                        $("#Hub").html(data);
+
+
+                    },
+                    error: function (data) {
+
+                    },
+                });
+
+            }
+
+
+        });
+        function OpenAppetite(tid, aid) {
             debugger;
-             $.ajax({
+            $.ajax({
                 type: "POST",
                 url: abp.appPath + 'App/RiskAppetites/ViewRiskAppetiteModal',
                 dataType: "html",
-                data: {Typeid :tid, AppetiteId: aid },
+                data: { Typeid: tid, AppetiteId: aid },
                 async: false,
                 success: function (data) {
                     debugger
 
                     $("#Q" + tid).html("");
                     $("#Q" + tid).html(data);
-                   
+
 
                 },
                 error: function (data) {
@@ -74,10 +122,9 @@
             });
         }
 
-        function GetAppetite(id)
-        {
+        function GetAppetite(id) {
             debugger;
-             $.ajax({
+            $.ajax({
                 type: "POST",
                 url: abp.appPath + 'App/RiskAppetites/GetRiskAppetite',
                 dataType: "html",
@@ -88,7 +135,7 @@
 
                     $("#Q" + id).html("");
                     $("#Q" + id).html(data);
-                   
+
 
                 },
                 error: function (data) {
@@ -97,38 +144,41 @@
             });
         }
         function save() {
-             if (!_$riskAppetiteInformationForm.valid()) {
+            if (!_$riskAppetiteInformationForm.valid()) {
                 return;
             }
-                     
+
 
             var riskAppetite = _$riskAppetiteInformationForm.serializeFormToObject();
-            
+
             abp.ui.setBusy();
-			 _riskAppetitesService.createOrEdit(
-				riskAppetite
-			 ).done(function () {
-               abp.notify.info(app.localize('SavedSuccessfully'));
-			 }).always(function () {
+            _riskAppetitesService.createOrEdit(
+                riskAppetite
+            ).done(function () {
+                abp.notify.info(app.localize('SavedSuccessfully'));
+            }).always(function () {
                 abp.ui.clearBusy();
-			});
-        
+            });
+
         };
-		
+
 
         var getDateFilter = function (element) {
             if (element.data("DateTimePicker").date() == null) {
                 return null;
             }
-            return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z"); 
+            return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
         }
-        
+
         var getMaxDateFilter = function (element) {
             if (element.data("DateTimePicker").date() == null) {
                 return null;
             }
-            return element.data("DateTimePicker").date().format("YYYY-MM-DDT23:59:59Z"); 
+            return element.data("DateTimePicker").date().format("YYYY-MM-DDT23:59:59Z");
         }
+
+
+
 
         var dataTable = _$riskAppetitesTable.DataTable({
             paging: true,
@@ -138,17 +188,17 @@
                 ajaxFunction: _riskAppetitesService.getAll,
                 inputFilter: function () {
                     return {
-					filter: $('#RiskAppetitesTableFilter').val(),
-					minAppetiteIdFilter: $('#MinAppetiteIdFilterId').val(),
-					maxAppetiteIdFilter: $('#MaxAppetiteIdFilterId').val(),
-					qualitativeFilter: $('#QualitativeFilterId').val(),
-					quantitativeFilter: $('#QuantitativeFilterId').val(),
-					customFilter: $('#CustomFilterId').val(),
-					minSelectedIdFilter: $('#MinSelectedIdFilterId').val(),
-					maxSelectedIdFilter: $('#MaxSelectedIdFilterId').val(),
-					minSliderValueFilter: $('#MinSliderValueFilterId').val(),
-					maxSliderValueFilter: $('#MaxSliderValueFilterId').val(),
-					riskTypeTitleFilter: $('#RiskTypeTitleFilterId').val()
+                        filter: $('#RiskAppetitesTableFilter').val(),
+                        minAppetiteIdFilter: $('#MinAppetiteIdFilterId').val(),
+                        maxAppetiteIdFilter: $('#MaxAppetiteIdFilterId').val(),
+                        qualitativeFilter: $('#QualitativeFilterId').val(),
+                        quantitativeFilter: $('#QuantitativeFilterId').val(),
+                        customFilter: $('#CustomFilterId').val(),
+                        minSelectedIdFilter: $('#MinSelectedIdFilterId').val(),
+                        maxSelectedIdFilter: $('#MaxSelectedIdFilterId').val(),
+                        minSliderValueFilter: $('#MinSliderValueFilterId').val(),
+                        maxSliderValueFilter: $('#MaxSliderValueFilterId').val(),
+                        riskTypeTitleFilter: $('#RiskTypeTitleFilterId').val()
                     };
                 }
             },
@@ -172,70 +222,70 @@
                         cssClass: 'btn btn-brand dropdown-toggle',
                         text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
                         items: [
-						{
+                            {
                                 text: app.localize('View'),
                                 iconStyle: 'far fa-eye mr-2',
                                 action: function (data) {
                                     _viewRiskAppetiteModal.open({ id: data.record.riskAppetite.id });
                                 }
-                        },
-						{
-                            text: app.localize('Edit'),
-                            iconStyle: 'far fa-edit mr-2',
-                            visible: function () {
-                                return _permissions.edit;
                             },
-                            action: function (data) {
-                            _createOrEditModal.open({ id: data.record.riskAppetite.id });                                
-                            }
-                        }, 
-						{
-                            text: app.localize('Delete'),
-                            iconStyle: 'far fa-trash-alt mr-2',
-                            visible: function () {
-                                return _permissions.delete;
+                            {
+                                text: app.localize('Edit'),
+                                iconStyle: 'far fa-edit mr-2',
+                                visible: function () {
+                                    return _permissions.edit;
+                                },
+                                action: function (data) {
+                                    _createOrEditModal.open({ id: data.record.riskAppetite.id });
+                                }
                             },
-                            action: function (data) {
-                                deleteRiskAppetite(data.record.riskAppetite);
-                            }
-                        }]
+                            {
+                                text: app.localize('Delete'),
+                                iconStyle: 'far fa-trash-alt mr-2',
+                                visible: function () {
+                                    return _permissions.delete;
+                                },
+                                action: function (data) {
+                                    deleteRiskAppetite(data.record.riskAppetite);
+                                }
+                            }]
                     }
                 },
-					{
-						targets: 2,
-						 data: "riskAppetite.appetiteId",
-						 name: "appetiteId"   
-					},
-					{
-						targets: 3,
-						 data: "riskAppetite.qualitative",
-						 name: "qualitative"   
-					},
-					{
-						targets: 4,
-						 data: "riskAppetite.quantitative",
-						 name: "quantitative"   
-					},
-					{
-						targets: 5,
-						 data: "riskAppetite.custom",
-						 name: "custom"   
-					},
-					{
-						targets: 6,
-						 data: "riskAppetite.selectedId",
-						 name: "selectedId"   
-					},
-					{
-						targets: 7,
-						 data: "riskAppetite.sliderValue",
-						 name: "sliderValue"   
-					},
-					{
-						targets: 8,
-						 data: "riskTypeTitle" ,
-						 name: "riskTypeFk.title" 
-					}
+                {
+                    targets: 2,
+                    data: "riskAppetite.appetiteId",
+                    name: "appetiteId"
+                },
+                {
+                    targets: 3,
+                    data: "riskAppetite.qualitative",
+                    name: "qualitative"
+                },
+                {
+                    targets: 4,
+                    data: "riskAppetite.quantitative",
+                    name: "quantitative"
+                },
+                {
+                    targets: 5,
+                    data: "riskAppetite.custom",
+                    name: "custom"
+                },
+                {
+                    targets: 6,
+                    data: "riskAppetite.selectedId",
+                    name: "selectedId"
+                },
+                {
+                    targets: 7,
+                    data: "riskAppetite.sliderValue",
+                    name: "sliderValue"
+                },
+                {
+                    targets: 8,
+                    data: "riskTypeTitle",
+                    name: "riskTypeFk.title"
+                }
             ]
         });
 
@@ -260,7 +310,7 @@
             );
         }
 
-		$('#ShowAdvancedFiltersSpan').click(function () {
+        $('#ShowAdvancedFiltersSpan').click(function () {
             $('#ShowAdvancedFiltersSpan').hide();
             $('#HideAdvancedFiltersSpan').show();
             $('#AdvacedAuditFiltersArea').slideDown();
@@ -274,44 +324,44 @@
 
         $('#CreateNewRiskAppetiteButton').click(function () {
             _createOrEditModal.open();
-        });        
+        });
 
-		$('#ExportToExcelButton').click(function () {
+        $('#ExportToExcelButton').click(function () {
             _riskAppetitesService
                 .getRiskAppetitesToExcel({
-				filter : $('#RiskAppetitesTableFilter').val(),
-					minAppetiteIdFilter: $('#MinAppetiteIdFilterId').val(),
-					maxAppetiteIdFilter: $('#MaxAppetiteIdFilterId').val(),
-					qualitativeFilter: $('#QualitativeFilterId').val(),
-					quantitativeFilter: $('#QuantitativeFilterId').val(),
-					customFilter: $('#CustomFilterId').val(),
-					minSelectedIdFilter: $('#MinSelectedIdFilterId').val(),
-					maxSelectedIdFilter: $('#MaxSelectedIdFilterId').val(),
-					minSliderValueFilter: $('#MinSliderValueFilterId').val(),
-					maxSliderValueFilter: $('#MaxSliderValueFilterId').val(),
-					riskTypeTitleFilter: $('#RiskTypeTitleFilterId').val()
-				})
+                    filter: $('#RiskAppetitesTableFilter').val(),
+                    minAppetiteIdFilter: $('#MinAppetiteIdFilterId').val(),
+                    maxAppetiteIdFilter: $('#MaxAppetiteIdFilterId').val(),
+                    qualitativeFilter: $('#QualitativeFilterId').val(),
+                    quantitativeFilter: $('#QuantitativeFilterId').val(),
+                    customFilter: $('#CustomFilterId').val(),
+                    minSelectedIdFilter: $('#MinSelectedIdFilterId').val(),
+                    maxSelectedIdFilter: $('#MaxSelectedIdFilterId').val(),
+                    minSliderValueFilter: $('#MinSliderValueFilterId').val(),
+                    maxSliderValueFilter: $('#MaxSliderValueFilterId').val(),
+                    riskTypeTitleFilter: $('#RiskTypeTitleFilterId').val()
+                })
                 .done(function (result) {
                     app.downloadTempFile(result);
                 });
         });
 
         abp.event.on('app.createOrEditRiskAppetiteModalSaved', function (data) {
-          GetAppetite(data.id)
-           });
+            GetAppetite(data.id)
+        });
 
-		$('#GetRiskAppetitesButton').click(function (e) {
+        $('#GetRiskAppetitesButton').click(function (e) {
             e.preventDefault();
             getRiskAppetites();
         });
 
-		$(document).keypress(function(e) {
-		  if(e.which === 13) {
-			getRiskAppetites();
-		  }
-		});
-		
-		
-		
+        $(document).keypress(function (e) {
+            if (e.which === 13) {
+                getRiskAppetites();
+            }
+        });
+
+
+
     });
 })();

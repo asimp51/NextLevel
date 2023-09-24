@@ -9,6 +9,9 @@ using GRC.RiskManagement;
 using GRC.RiskManagement.Dtos;
 using Abp.Application.Services.Dto;
 using Abp.Extensions;
+using DevExpress.XtraCharts;
+using GRC.MultiTenancy;
+using GRC.Web.Session;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -18,11 +21,13 @@ namespace GRC.Web.Areas.App.Controllers
     {
         private readonly IRiskAppetitesAppService _riskAppetitesAppService;
 		private readonly IRiskTypesAppService _riskTypesAppService;
+        private readonly IPerRequestSessionCache _sessionCache;
 
-		public RiskAppetitesController(IRiskTypesAppService riskTypesAppService,IRiskAppetitesAppService riskAppetitesAppService)
+        public RiskAppetitesController(IPerRequestSessionCache sessionCache,IRiskTypesAppService riskTypesAppService,IRiskAppetitesAppService riskAppetitesAppService)
         {
             _riskAppetitesAppService = riskAppetitesAppService;
 			_riskTypesAppService = riskTypesAppService;
+            _sessionCache = sessionCache;
         }
 
         public async Task<ActionResult> Index()
@@ -93,11 +98,10 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("_GetRiskAppetite", model);
         }
 
-        public async Task<PartialViewResult> GetStrategyHub()
+        public async Task<PartialViewResult> GetStrategyHub(bool IsSummary)
         {
             var model = await _riskAppetitesAppService.GetStrategyHub();
-
-            
+            ViewBag.IsSummary = IsSummary;            
             return PartialView("_GetStrategyHub", model);
         }
         public async Task<PartialViewResult> GetSingleStrategyHub(int TypeId)
@@ -106,6 +110,15 @@ namespace GRC.Web.Areas.App.Controllers
 
 
             return PartialView("_GetSingleStrategyHub", model);
+        }
+
+        public async Task<PartialViewResult> RiskSummery(bool IsContainer)
+        {
+            var model = new RiskAppetiteViewModel();
+            ViewBag.IsContainer = IsContainer;
+            model.LoginInformations = await _sessionCache.GetCurrentLoginInformationsAsync();
+
+            return PartialView("_RiskSummery", model);
         }
 
     }

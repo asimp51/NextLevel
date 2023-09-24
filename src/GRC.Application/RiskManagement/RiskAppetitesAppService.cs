@@ -165,33 +165,37 @@ namespace GRC.RiskManagement
 
         public async Task<GetRiskAppetiteForViewDto> GetSingleStrategyHub(int TypeId)
         {
+            GetRiskAppetiteForViewDto getRiskAppetiteForViewDto=null;
+
             var riskAppetite = await _riskAppetiteRepository.FirstOrDefaultAsync(c => c.SelectedId != null && c.RiskTypeId == TypeId);
-
-            var output = new GetRiskAppetiteForViewDto { RiskAppetite  = new RiskAppetiteDto
+            if (riskAppetite != null)
             {
-                AppetiteId = riskAppetite.AppetiteId,
-                AppetiteScore = (riskAppetite.AppetiteId == 1 ? 10 : riskAppetite.AppetiteId == 2 ? 30 : riskAppetite.AppetiteId == 3 ? 50 : riskAppetite.AppetiteId == 4 ? 70 : 90),
-                AppetiteDescription = (riskAppetite.AppetiteId == 1 ? "Low" : riskAppetite.AppetiteId == 2 ? "Low-Medium" : riskAppetite.AppetiteId == 3 ? "Medium" : riskAppetite.AppetiteId == 4 ? "Medium-High" : "High"),
-                Description = (riskAppetite.SelectedId == 1 ? riskAppetite.Qualitative : riskAppetite.SelectedId == 2 ? riskAppetite.Quantitative : riskAppetite.Custom),
-                Qualitative = riskAppetite.Qualitative,
-                Quantitative = riskAppetite.Quantitative,
-                Custom = riskAppetite.Custom,
-                SelectedId = riskAppetite.SelectedId,
-                SliderValue = riskAppetite.SliderValue,
-                Id = riskAppetite.Id,
-                LastModificationTime = riskAppetite.LastModificationTime,
-                LastModifierUserId = riskAppetite.LastModifierUserId,
-                RiskTypeId=riskAppetite.RiskTypeId
-            },
-            };
-
-            if (output.RiskAppetite.RiskTypeId != null)
-            {
-                var _lookupRiskType = await _lookup_riskTypeRepository.FirstOrDefaultAsync((int)output.RiskAppetite.RiskTypeId);
-                output.RiskTypeTitle = _lookupRiskType?.Title?.ToString();
+                getRiskAppetiteForViewDto = new GetRiskAppetiteForViewDto
+                {
+                    RiskAppetite = new RiskAppetiteDto
+                    {
+                        AppetiteId = riskAppetite.AppetiteId,
+                        AppetiteScore = (riskAppetite.AppetiteId == 1 ? 10 : riskAppetite.AppetiteId == 2 ? 30 : riskAppetite.AppetiteId == 3 ? 50 : riskAppetite.AppetiteId == 4 ? 70 : 90),
+                        AppetiteDescription = (riskAppetite.AppetiteId == 1 ? "Low" : riskAppetite.AppetiteId == 2 ? "Low-Medium" : riskAppetite.AppetiteId == 3 ? "Medium" : riskAppetite.AppetiteId == 4 ? "Medium-High" : "High"),
+                        Description = (riskAppetite.SelectedId == 1 ? riskAppetite.Qualitative : riskAppetite.SelectedId == 2 ? riskAppetite.Quantitative : riskAppetite.Custom),
+                        Qualitative = riskAppetite.Qualitative,
+                        Quantitative = riskAppetite.Quantitative,
+                        Custom = riskAppetite.Custom,
+                        SelectedId = riskAppetite.SelectedId,
+                        SliderValue = riskAppetite.SliderValue,
+                        Id = riskAppetite.Id,
+                        LastModificationTime = riskAppetite.LastModificationTime,
+                        LastModifierUserId = riskAppetite.LastModifierUserId,
+                        RiskTypeId = riskAppetite.RiskTypeId
+                    },
+                }; 
+                if(getRiskAppetiteForViewDto.RiskAppetite.RiskTypeId != null)
+                {
+                    var _lookupRiskType = await _lookup_riskTypeRepository.FirstOrDefaultAsync((int)getRiskAppetiteForViewDto.RiskAppetite.RiskTypeId);
+                    getRiskAppetiteForViewDto.RiskTypeTitle = _lookupRiskType?.Title?.ToString();
+                }
             }
-
-            return output;
+            return getRiskAppetiteForViewDto;
 
         }
 

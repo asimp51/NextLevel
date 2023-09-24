@@ -3,35 +3,37 @@
 @using GRC.Web.Areas.App.Models.RiskTypes
 @model GetRiskAppetiteForViewDto
 
-              <div class="row">
+@if (Model != null)
+{
+    <div class="row">
 
-                                                <div class="col-xl-12">
-                                                    <div class="card border mb-g">
-                                                        <!-- notice the additions of utility paddings and display properties on .card-header -->
-                                                        <div class="card-header bg-fusion-500 pr-3 d-flex align-items-center flex-wrap">
-                                                            <!-- we wrap header title inside a span tag with utility padding -->
-                                                            <div class="card-title">@Model.RiskTypeTitle</div>
-                       
-                                                         
-                                                        </div>
-                                                        <div class="card-body">
-                                                                                        <div id="gaugeArea@(Model.RiskAppetite.Id)"></div>
+        <div class="col-xl-12">
+            <div class="card border mb-g">
+                <!-- notice the additions of utility paddings and display properties on .card-header -->
+                <div class="card-header bg-fusion-500 pr-3 d-flex align-items-center flex-wrap">
+                    <!-- we wrap header title inside a span tag with utility padding -->
+                    <div class="card-title">@Model.RiskTypeTitle</div>
 
-                                                            <p class="card-text">@Model.RiskAppetite.Description</p>
-                                                        </div>
-                                                           @*  <div class="panel-tag" id="rAppetite">
-        
+
+                </div>
+                <div class="card-body">
+                    <div id="gaugeArea@(Model.RiskAppetite.Id)"></div>
+
+                    <p class="card-text">@Model.RiskAppetite.Description</p>
+                </div>
+                @*  <div class="panel-tag" id="rAppetite">
+
             @Html.Raw(Model.RiskAppetite.Description)
-        
-       
+
+
     </div> *@
 
-                                        <div class="card-footer">
-                            @{
-                                var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + Model.RiskAppetite.LastModifierUserId;
+                <div class="card-footer">
+                    @{
+                        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + Model.RiskAppetite.LastModifierUserId;
 
-                            }
-                            Last updated on @Model.RiskAppetite.LastModificationTime By  <img src="@profilePicture" alt="me" class="profile-image-sm rounded-circle" />
+                    }
+                    Last updated on @Model.RiskAppetite.LastModificationTime By  <img src="@profilePicture" alt="me" class="profile-image-sm rounded-circle" />
                                         </div>
                                                     </div>
                                                 </div>
@@ -51,7 +53,7 @@ let gaugeOptions = {
   arcColors: ['#07deed','#51e203','#f7ef08','#f6b709','#f10909'],
   arcDelimiters: [20,40,60,80],
   rangeLabel: ['Low', 'High'],
-  centralLabel: 'Risk',
+ // centralLabel: 'Risk',
   arcOverEffect:true,
    arcLabels:['Low','Low-Medium','Medium','Medium-High','High']
 }
@@ -62,6 +64,16 @@ GaugeChart.gaugeChart(element, 300, gaugeOptions).updateNeedle(@Model.RiskAppeti
    
 
     
-                                                </div>
+    </div>
+}
+else
+{
+        <div class="panel-tag" id="rAppetite">
 
+           No record found
+
+
+    </div>
+ 
+}
 

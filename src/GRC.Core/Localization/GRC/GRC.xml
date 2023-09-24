@@ -2573,16 +2573,16 @@
     <text name="AddAnotherIssue">Add another issue</text>
     <text name="AssignATask">Assign Task</text>
 
-    <!--<text name="ContextIssuesHeaderInfo">Context issues header info</text>
+    <!--<text name="ContextIssuesHeaderInfo">Context issues header info</text>-->
     <text name="CreateNewContextIssue">Create new context issue</text>
     <text name="EditContextIssue">Edit context issue</text>
     <text name="DeleteContextIssue">Delete context issue</text>
     <text name="ContextIssues">Context issues</text>
-    <text name="IssueTypeIssueTypeName">Issue type issue type name</text>
-    <text name="PickIssueType">Pick issue type</text>
-    <text name="IssueCategoryIssueCategoryName">Issue category issue category name</text>
-    <text name="PickIssueCategory">Pick issue category</text>
-    <text name="IssueCategory">Issue category</text>-->
+    <!--<text name="IssueTypeIssueTypeName">Issue type issue type name</text>-->
+    <!--<text name="PickIssueType">Pick issue type</text>-->
+    <!--<text name="IssueCategoryIssueCategoryName">Issue category issue category name</text>
+    <text name="PickIssueCategory">Pick issue category</text>-->
+    <text name="IssueCategory">Issue category</text>
     <!--<text name="GRC.OrganizationContext.IssueCategory">IssueCategory</text>-->
     <!--<text name="IssueCategoryName">Issue category name</text>
     <text name="IssueCategoriesHeaderInfo">Issue categories header info</text>
@@ -2846,6 +2846,8 @@
     <text name="Starttime">Start time</text>
     <text name="Endtime">End time</text>
     <text name="RiskAppetite">Risk Appetite</text>
+    <text name="RiskFramework">Risk Framework</text>
+    <text name="RiskAppetiteStatement">Risk Appetite Statement</text>
     <text name="OperationalRisk">Operational Risk</text>
     <text name="ProjectRisk">Project Risk</text>
     <text name="RiskAppetiteSummary">Risk Appetite Summary</text>

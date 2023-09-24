@@ -29,6 +29,10 @@
             viewUrl: abp.appPath + 'App/Risks/GetHeatMap',
             modalClass: 'ViewHeatMapModal'
         });
+        var _viewAppetiteSummary = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/RiskAppetites/RiskSummery',
+            modalClass: 'ViewAppetiteSummary'
+        });
 
         $(document).on('click', '.rpt', function () {
 
@@ -210,6 +214,16 @@
 
                                 },
                                 iconStyle: "fas fa-h-square pr-2"
+                            },
+                            {
+                                text: app.localize('RiskAppetiteSummary'),
+                                //visible: function () {
+                                //    return _permissions.delete;
+                                //},
+                                action: function (data) {
+                                    _viewAppetiteSummary.open({ IsContainer: false });
+                                },
+                                iconStyle: "fas fa-file-alt pr-2"
                             },
                             {
                                 text: app.localize('Delete'),
