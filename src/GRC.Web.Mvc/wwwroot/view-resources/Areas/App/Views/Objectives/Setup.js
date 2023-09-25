@@ -80,8 +80,8 @@
                             },
                             {
                                 text: app.localize('Delete'),
-                                visible: function () {
-                                    return _permissions.delete;
+                                visible: function (data) {
+                                 return !data.record.isStatic && _permissions.delete;
                                 },
                                 action: function (data) {
                                     deleteObjectiveLevel(data.record.objectiveLevel);

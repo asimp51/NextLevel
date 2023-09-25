@@ -14282,6 +14282,31 @@ namespace GRC.Migrations
                     b.ToTable("RiskTypes");
                 });
 
+            modelBuilder.Entity("GRC.RiskManagement.RiskTypeExample", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<string>("Example")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("RiskTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RiskTypeId");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("RiskTypeExamples");
+                });
+
             modelBuilder.Entity("GRC.Storage.BinaryObject", b =>
                 {
                     b.Property<Guid>("Id")
@@ -16437,6 +16462,13 @@ namespace GRC.Migrations
                     b.HasOne("GRC.RiskManagement.RiskHazard", "RiskHazardFk")
                         .WithMany("RiskMitigations")
                         .HasForeignKey("RiskHazardId");
+                });
+
+            modelBuilder.Entity("GRC.RiskManagement.RiskTypeExample", b =>
+                {
+                    b.HasOne("GRC.RiskManagement.RiskType", "RiskTypeFk")
+                        .WithMany()
+                        .HasForeignKey("RiskTypeId");
                 });
 
             modelBuilder.Entity("GRC.WorkManagement.CalenderEvent", b =>

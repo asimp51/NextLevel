@@ -63,6 +63,8 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<RiskTypeExample> RiskTypeExamples { get; set; }
+
         public virtual DbSet<RiskAppetite> RiskAppetites { get; set; }
 
         public virtual DbSet<KPIDashboardFilter> KPIDashboardFilters { get; set; }
@@ -745,7 +747,10 @@ namespace GRC.EntityFrameworkCore
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
-
+            modelBuilder.Entity<RiskTypeExample>(r =>
+            {
+                r.HasIndex(e => new { e.TenantId });
+            });
             modelBuilder.Entity<RiskAppetite>(r =>
             {
                 r.HasIndex(e => new { e.TenantId });

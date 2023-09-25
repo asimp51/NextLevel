@@ -2,7 +2,9 @@
 @using Abp.Json
 @using GRC.MultiTenancy
 @using GRC.Web.Areas.App.Models.Common.Modals
-
+@{
+    int ContextIssueId = ViewBag.ContextIssueId;
+}
 
 
     <div class="panel-container show">
@@ -48,7 +50,7 @@
                 return {
                     filter: $('#ContextImpactsTableFilter').val(),
                     minContextIssueIdFilter: $('#MinContextIssueIdFilterId').val(),
-                    maxContextIssueIdFilter: $('#MaxContextIssueIdFilterId').val(),
+                    maxContextIssueIdFilter: @ContextIssueId,
                     positiveImapctFilter: $('#PositiveImapctFilterId').val(),
                     negativeImpactFilter: $('#NegativeImpactFilterId').val()
                 };
@@ -125,10 +127,10 @@
             rows_selected.splice(index, 1);
             $row.attr("checked", false);
         }
-        var ObjectiveId = ($("#lnkobj1").val() == undefined ? null : $("#lnkobj1").val().split(","));
+        var ObjectiveId = ($("#lnkIss").val() == undefined ? null : $("#lnkIss").val().split(","));
         if (this.checked) {
             $row.addClass('selected');
-            var IdsObj = rows_selected;
+          rows_selected.push(ObjectiveId);
             $("#lnkIss").val("");
             $("#lnkIss").val(rows_selected);
           //  alert($("#lnkIss").val())
@@ -136,7 +138,7 @@
                 type: "POST",
                 url: abp.appPath + 'App/Risks/LinkedObjective',
                 dataType: "html",
-                data: { IsSelected: true, ImpactId: IdsObj, ObjectiveId: ObjectiveId },
+                data: { IsSelected: true, ImpactId: $("#lnkIss").val().split(',')/* , ObjectiveId: ObjectiveId */ },
                 async: false,
                 success: function (data) {
                     debugger
@@ -253,15 +255,16 @@
 
         } else {
             $row.removeClass('selected');
-            var IdsObj = rows_selected;
-            $("#lnkIss").val("");
+             var ObjectiveId = ($("#lnkIss").val() == undefined ? null : $("#lnkIss").val().split(","));
+          rows_selected.push(ObjectiveId);
+         //   $("#lnkIss").val("");
             $("#lnkIss").val(rows_selected);
          //   alert($("#lnkIss").val())
             $.ajax({
                 type: "POST",
                 url: abp.appPath + 'App/Risks/LinkedObjective',
                 dataType: "html",
-                data: { IsSelected: true, ImpactId: IdsObj, ObjectiveId: ($("#lnkobj1").val() == undefined ? null : $("#lnkobj1").val()) },
+                data: { IsSelected: true, ImpactId: $("#lnkIss").val().split(',')/* , ObjectiveId: ($("#lnkobj1").val() == undefined ? null : $("#lnkobj1").val()) */ },
                 async: false,
                 success: function (data) {
                     //debugger

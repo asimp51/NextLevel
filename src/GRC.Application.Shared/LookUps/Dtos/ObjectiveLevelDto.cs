@@ -8,6 +8,8 @@ namespace GRC.LookUps.Dtos
     {
 
         public  string LevelName { get; set; }
+        public  bool IsStatic { get; set; }
+
 
     }
 }

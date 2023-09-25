@@ -54,19 +54,20 @@
         $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
             var target = $(e.target).attr("href") // activated tab
 
-            if (target == "#tab_direction-2") {
+            if (target == "#tab_direction-5") {
 
                 $.ajax({
                     type: "POST",
                     url: abp.appPath + 'App/RiskAppetites/RiskSummery',
                     dataType: "html",
                     data: { IsContainer: true },
-                    async: false,
+                    //  async: false,
                     success: function (data) {
                         debugger
 
-                        $("#Summary").html("");
-                        $("#Summary").html(data);
+                        $("#Statement").html("");
+                        $("#Hub").html("");
+                        $("#Statement").html(data);
 
 
                     },
@@ -82,11 +83,12 @@
                     url: abp.appPath + 'App/RiskAppetites/GetStrategyHub',
                     dataType: "html",
                     // data: {Typeid :tid, AppetiteId: aid },
-                    async: false,
+                    // async: false,
                     success: function (data) {
                         debugger
 
                         $("#Hub").html("");
+                        $("#Statement").html("");
                         $("#Hub").html(data);
 
 

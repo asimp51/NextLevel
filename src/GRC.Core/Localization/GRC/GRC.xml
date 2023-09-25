@@ -2846,6 +2846,7 @@
     <text name="Starttime">Start time</text>
     <text name="Endtime">End time</text>
     <text name="RiskAppetite">Risk Appetite</text>
+    <text name="RiskTolerance">Risk Tolerance</text>
     <text name="RiskFramework">Risk Framework</text>
     <text name="RiskAppetiteStatement">Risk Appetite Statement</text>
     <text name="OperationalRisk">Operational Risk</text>

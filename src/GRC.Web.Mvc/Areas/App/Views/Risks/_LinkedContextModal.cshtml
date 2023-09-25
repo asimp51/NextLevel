@@ -209,7 +209,7 @@
             type: "POST",
             url: abp.appPath + 'App/Risks/LinkedImpactModal',
             dataType: "html",
-           // data: { RiskId: id},
+            data: { ContextIssueId: id},
             async: false,
             success: function (data) {
                 //debugger
@@ -287,6 +287,7 @@
             var last = null;
 
             api.column(2, { page: 'current' }).data().each(function (group, i) {
+                debugger;
                 if (last !== group) {
 
                     $(rows).eq(i).before(
@@ -464,7 +465,7 @@
             rows_selected1.splice(index, 1);
             $row.attr("checked", false);
         }
-        var ImpactId = ($("#lnkIss").val() == undefined ? null : $("#lnkIss").val().split(','));
+      //  var ImpactId = ($("#lnkIss").val() == undefined ? null : $("#lnkIss").val().split(','));
 
         if (this.checked) {
             $row.addClass('selected');
@@ -476,7 +477,7 @@
                 type: "POST",
                 url: abp.appPath + 'App/Risks/LinkedObjective',
                 dataType: "html",
-                data: { IsSelected: true, ObjectiveId: IdsObj1, ImpactId: ImpactId },
+                data: { IsSelected: true, ObjectiveId: IdsObj1/* , ImpactId: ImpactId */ },
                 async: false,
                 success: function (data) {
                     debugger
@@ -485,7 +486,7 @@
                     $(".RiskActivity").html("");
                     $(".RiskActivity").html(data);
 
-                    $('#kt_repeater_1').repeater({
+                   $('#kt_repeater_1').repeater({
                         initEmpty: false,
 
                         defaultValues: {
@@ -498,28 +499,34 @@
 
                             var repeaterItems = $('span[id="increment"]').length;
                             $(this).find("span[id='increment'").text(repeaterItems);
-                            $(this).find("div")[5].innerHTML = "";
-                            $(this).find("div")[6].innerHTML = "";
-                            var el = $(this).prev().find(".R").children().children("input").attr("id");
-                            el = parseInt(el.slice(-1));
-                            // $(this).find("div")[8].innerHTML = "";
-                            //            if ($("#id").val() != undefined)
-                            //{
-                            $(this).find("input[id='customRadio11'").attr('id', "customRadio1" + (el + 1));
-                            $(this).find("label[for='customRadio11'").attr('for', "customRadio1" + (el + 1));
-                            $(this).find("input[id='customRadio21'").attr('id', "customRadio2" + (el + 1));
-                            $(this).find("label[for='customRadio21'").attr('for', "customRadio2" + (el + 1));
-                            if ($(this).find("a")[0].length != 0) {
+                            //var el = $(this).prev().find(".R").children().children("input").attr("id");
+                            //el = parseInt(el.slice(-1));
+
+                            //$(this).find("input[id='customRadio11'").attr('id', "customRadio1" + (el + 1));
+                            //$(this).find("label[for='customRadio11'").attr('for', "customRadio1" + (el + 1));
+                            //$(this).find("input[id='customRadio21'").attr('id', "customRadio2" + (el + 1));
+                            //$(this).find("label[for='customRadio21'").attr('for', "customRadio2" + (el + 1));
+
+                            //}
+                            debugger;
+                            if ($(this).find("a").length != 0) {
                                 var id = $(this).find("a")[0].id;
                                 $(this).find("a[id='" + id + "'").attr('id', "");
+                                $(this).find("div[class='input-group-append'").attr('id', "");
+
+                                $(this).find("div")[6].innerHTML = "";
+
                             }
                             $(this).slideDown();
                         },
 
                         hide: function (deleteElement) {
                             var params = [this];
-                            debugger;
-                            var id = $(this).find("a")[0].id;
+                            debugger
+                            var id = "";
+                            if ($(this).find("a").length != 0) {
+                                id = $(this).find("a")[0].id;
+                            }
                             if (id != "") {
                                 abp.message.confirm(
                                     '',
@@ -591,7 +598,9 @@
             });
 
 
-        } else {
+        } 
+        
+        else {
             $row.removeClass('selected');
             var IdsObj1 = rows_selected1;
             $("#lnkobj1").val("");
@@ -600,9 +609,9 @@
 
             $.ajax({
                 type: "POST",
-                url: abp.appPath + 'App/ObjectiveS/LinkedObjective',
+                url: abp.appPath + 'App/Risks/LinkedObjective',
                 dataType: "html",
-                data: { IsSelected: true, ObjectiveId: IdsObj1, ImpactId: ImpactId },
+                data: { IsSelected: true, ObjectiveId: IdsObj1/* , ImpactId: ImpactId */ },
                 async: false,
                 success: function (data) {
                     //debugger
@@ -610,7 +619,109 @@
 
                     $(".RiskActivity").html("");
                     $(".RiskActivity").html(data);
-                    // record= data;
+    $('#kt_repeater_1').repeater({
+                           initEmpty: false,
+
+                           defaultValues: {
+                               'text-input': 'foo'
+                           },
+
+                           show: function () {
+                               debugger;
+                               $(this).find("div[id='ion'").hide();
+
+                               var repeaterItems = $('span[id="increment"]').length;
+                               $(this).find("span[id='increment'").text(repeaterItems);
+                               //var el = $(this).prev().find(".R").children().children("input").attr("id");
+                               //el = parseInt(el.slice(-1));
+
+                               //$(this).find("input[id='customRadio11'").attr('id', "customRadio1" + (el + 1));
+                               //$(this).find("label[for='customRadio11'").attr('for', "customRadio1" + (el + 1));
+                               //$(this).find("input[id='customRadio21'").attr('id', "customRadio2" + (el + 1));
+                               //$(this).find("label[for='customRadio21'").attr('for', "customRadio2" + (el + 1));
+
+                               //}
+                               debugger;
+                               if ($(this).find("a").length != 0) {
+                                   var id = $(this).find("a")[0].id;
+                                   $(this).find("a[id='" + id + "'").attr('id', "");
+                                   $(this).find("div[class='input-group-append'").attr('id', "");
+
+                                   $(this).find("div")[6].innerHTML = "";
+
+                               }
+                               $(this).slideDown();
+                           },
+
+                           hide: function (deleteElement) {
+                               var params = [this];
+                               debugger
+                               var id = "";
+                               if ($(this).find("a").length != 0) {
+                                   id = $(this).find("a")[0].id;
+                               }
+                               if (id != "") {
+                                   abp.message.confirm(
+                                       '',
+                                       app.localize('AreYouSure'),
+                                       function (isConfirmed) {
+                                           if (isConfirmed) {
+                                               _riskActivitiesService.delete({
+                                                   id: id
+                                               }).done(function () {
+                                                   $(this).slideUp(deleteElement);
+                                                   abp.notify.success(app.localize('SuccessfullyDeleted'));
+                                                   var repeaterItems = $(".repeat").find('span[id="increment"]').length;
+
+                                                   for (let i = 0; i < repeaterItems; i++) {
+                                                       if ((parseInt(this.innerText) - 1) == i) {
+                                                           //   $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
+
+                                                       }
+                                                       else if ((parseInt(this.innerText) - 1) < i) {
+                                                           $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+                                                           $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
+
+                                                       }
+                                                       else {
+                                                           $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+                                                           $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i + 1);
+
+                                                       }
+                                                       // $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+                                                   }
+
+                                               });
+                                           }
+                                       }
+                                   );
+                               }
+                               else {
+                                   $(this).slideUp(deleteElement);
+                                   var repeaterItems = $(".repeat").find('span[id="increment"]').length;
+
+                                   for (let i = 0; i < repeaterItems; i++) {
+                                       if ((parseInt(this.innerText) - 1) == i) {
+                                           //   $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
+
+                                       }
+                                       else if ((parseInt(this.innerText) - 1) < i) {
+                                           $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+                                           $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
+
+                                       }
+                                       else {
+                                           $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+                                           $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i + 1);
+
+                                       }
+                                       // $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+                                   }
+
+                               }
+
+                           }
+                       });
 
 
                 },

@@ -37,7 +37,7 @@ namespace GRC.OrganizationContext
 			var filteredContextImpacts = _contextImpactRepository.GetAll()
 						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.PositiveImapct.Contains(input.Filter) || e.NegativeImpact.Contains(input.Filter))
 						.WhereIf(input.MinContextIssueIdFilter != null, e => e.ContextIssueId >= input.MinContextIssueIdFilter)
-						.WhereIf(input.MaxContextIssueIdFilter != null, e => e.ContextIssueId <= input.MaxContextIssueIdFilter)
+						.WhereIf(input.MaxContextIssueIdFilter != null, e => e.ContextIssueId == input.MaxContextIssueIdFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.PositiveImapctFilter),  e => e.PositiveImapct == input.PositiveImapctFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.NegativeImpactFilter),  e => e.NegativeImpact == input.NegativeImpactFilter);
 

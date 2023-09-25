@@ -47,7 +47,8 @@ namespace GRC.LookUps
 							ObjectiveLevel = new ObjectiveLevelDto
 							{
                                 Id = o.Id,
-								LevelName=o.LevelName
+								LevelName=o.LevelName,
+								IsStatic=o.IsStatic
 							}
 						};
 

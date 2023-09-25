@@ -216,7 +216,7 @@
                                 iconStyle: "fas fa-h-square pr-2"
                             },
                             {
-                                text: app.localize('RiskAppetiteSummary'),
+                                text: app.localize('RiskAppetiteStatement'),
                                 //visible: function () {
                                 //    return _permissions.delete;
                                 //},
