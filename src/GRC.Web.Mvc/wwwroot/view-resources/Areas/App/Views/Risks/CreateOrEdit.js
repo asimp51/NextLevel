@@ -234,6 +234,13 @@
             // scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/TblTeams/_CreateOrEditModal.js',
             modalClass: 'CreateOrEditTblTeamModal'
         });
+
+         var _AddProjectModal = new app.XLModalManager({
+            viewUrl: abp.appPath + 'App/Risks/LinkedProjectModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Risks/_Slider.js',
+            modalClass: 'SliderModal'
+        });
+
         $('a[data-toggle="pill"]').on('shown.bs.tab', function (e) {
             var target = $(e.target).attr("href") // activated tab
             debugger;
@@ -258,6 +265,8 @@
 
                 $("#riskType").val(this.id)
                 $(".RiskLoading").show()
+                                _AddProjectModal.open({Title: app.localize("ProjectRisk") + " - " + app.localize("OperationalRiskDescription")});
+
                 abp.event.trigger('app.UpdateActivity', { id: 0 });
 
             }

@@ -133,6 +133,17 @@ namespace GRC.Web.Areas.App.Controllers
 
             return PartialView("_LinkedObjectiveModal");
         }
+
+        [HttpPost]
+        public async Task<PartialViewResult> LinkedProjectModal(string Title)
+        {
+
+            ViewBag.Title = Title;
+
+            return PartialView("_LinkedProjectModal");
+        }
+
+
         [HttpPost]
         public async Task<PartialViewResult> LinkedContextModal(string Title)
         {

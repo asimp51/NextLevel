@@ -9,12 +9,16 @@
 @{
     ViewBag.CurrentPageName = AppPageNames.Common.Risks;
 }
+
+
 @section Scripts
 {
-    <script abp-src="/view-resources/Areas/App/Views/Risks/CreateOrEdit.js" asp-append-version="true"></script>
 
+    <script abp-src="/view-resources/Areas/App/Views/Risks/CreateOrEdit.js" asp-append-version="true"></script>
 }
-<style>
+
+
+    <style>
     td.details-control {
         background: url('https://raw.githubusercontent.com/DataTables/DataTables/1.10.7/examples/resources/details_open.png') no-repeat center center;
         cursor: pointer;
@@ -24,6 +28,8 @@
         background: url('https://raw.githubusercontent.com/DataTables/DataTables/1.10.7/examples/resources/details_close.png') no-repeat center center;
     }
 </style>
+
+
 <input type="hidden" id="lnkObj1" />
 <input type="hidden" id="lnkIss" />
 <input type="hidden" id="CId"  />
