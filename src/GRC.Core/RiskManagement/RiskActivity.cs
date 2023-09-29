@@ -19,9 +19,10 @@ namespace GRC.RiskManagement
 		public virtual int? ActiviyType { get; set; }
 		
 		public virtual string Impact { get; set; }
-		
 
-		public virtual int? RiskId { get; set; }
+        public virtual int? RiskTypeId { get; set; }
+
+        public virtual int? RiskId { get; set; }
 		
         [ForeignKey("RiskId")]
 		public Risk RiskFk { get; set; }

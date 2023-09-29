@@ -32,9 +32,10 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskActivity
         private readonly IRisksAppService _risksAppService;
         private readonly IObjectivesAppService _objectivesAppService;
         private readonly IRepository<RiskType> _riskTypeRepository;
+        private readonly IUnitOfWorkManager _unitOfWorkManager;
 
 
-        public RiskActivityViewComponent(IRepository<RiskType> riskTypeRepository,IObjectivesAppService objectivesAppService,IRisksAppService risksAppService,IRepository<ContextImpact> contextImpactRepository,IRepository<ContextIssue> contextIssueRepository,IRiskActivitiesAppService riskActivitiesAppService)
+        public RiskActivityViewComponent(IUnitOfWorkManager unitOfWorkManager,IRepository<RiskType> riskTypeRepository,IObjectivesAppService objectivesAppService,IRisksAppService risksAppService,IRepository<ContextImpact> contextImpactRepository,IRepository<ContextIssue> contextIssueRepository,IRiskActivitiesAppService riskActivitiesAppService)
         {
             _riskActivitiesAppService = riskActivitiesAppService;
             _contextIssueRepository = contextIssueRepository;
@@ -42,8 +43,9 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskActivity
             _risksAppService = risksAppService;
             _objectivesAppService = objectivesAppService;
             _riskTypeRepository = riskTypeRepository;
+            _unitOfWorkManager = unitOfWorkManager;
         }
-        public async Task<IViewComponentResult> InvokeAsync(int? RiskId,int? TypeId,string RiskCode, int? CategoryId, int?[] ObjectiveId=null,int?[] ImpactId=null, int?[] RiskTypeId=null, bool IsSelected=false,bool IsView=false, bool IsTree = false)
+        public async Task<IViewComponentResult> InvokeAsync(int? RiskId,int? TypeId,string RiskCode, int? CategoryId, int?[] ObjectiveId=null,int?[] ImpactId=null, int?[] RiskTypeId=null, int?[] RiskProjectId = null, bool IsSelected=false,bool IsView=false, bool IsTree = false)
         {
             GetRiskActivityForViewDto getRiskActivityForViewDto = new GetRiskActivityForViewDto();
             ViewBag.IsContext = false;
@@ -96,7 +98,8 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskActivity
                     var data = (from o in getObjectiveForViewDto.Objectives
                                 select new RiskActivityDto
                                 {
-                                    Activity = StripHTML(o.Description)
+                                    Activity = StripHTML(o.Description),
+                                    RiskTypeId=2
                                 }).ToList();
                     getRiskActivityForViewDto.RiskActivities.AddRange(data);
                 }
@@ -106,21 +109,35 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskActivity
                             where ImpactId.Contains(cim.Id) 
                           select new RiskActivityDto
                             {
-                                Activity = cim.PositiveImapct
+                                Activity = cim.PositiveImapct,
+                                RiskTypeId=3
                             }).ToList();
                 
                     getRiskActivityForViewDto.RiskActivities.AddRange(data);
                 }
                 if (RiskTypeId.Length > 0)
                 {
-                    var data = (from rt in await _riskTypeRepository.GetAllListAsync()
-                                where RiskTypeId.Contains(rt.Id)
-                                select new RiskActivityDto
-                                {
-                                    Activity = rt.Title
-                                }).ToList();
+                    using (_unitOfWorkManager.Current.DisableFilter(AbpDataFilters.MayHaveTenant))
+                    {
+                        var data = (from rt in await _riskTypeRepository.GetAllListAsync()
+                                    where RiskTypeId.Contains(rt.Id)
+                                    select new RiskActivityDto
+                                    {
+                                        Activity = rt.Title,
+                                        RiskTypeId = 1
+                                    }).ToList();
 
-                    getRiskActivityForViewDto.RiskActivities.AddRange(data);
+                        getRiskActivityForViewDto.RiskActivities.AddRange(data);
+                    }
+                   
+                }
+
+                if (RiskProjectId.Length > 0)
+                {
+
+                    
+                    
+
                 }
 
                 //else

@@ -14,8 +14,9 @@ namespace GRC.RiskManagement.Dtos
 
 		public string Impact { get; set; }
 
+        public int? RiskTypeId { get; set; }
 
-		 public int? RiskId { get; set; }
+        public int? RiskId { get; set; }
 		public int? TaskCount { get; set; }
 
 
@@ -24,4 +25,39 @@ namespace GRC.RiskManagement.Dtos
 
 
 	}
+
+    public class RiskProjectType
+    {
+
+        public int ProjectId { get; set; }
+
+        public string Title { get; set; }
+
+
+
+        public int? RiskTypeId { get; set; }
+
+
+
+        public List<ProjectRisk> ProjectRisks { get; set; }
+
+
+
+
+    }
+
+    public class  ProjectRisk
+    {
+
+        public string Risk { get; set; }
+
+        public int? RiskTypeId { get; set; }
+       
+
+
+
+    }
+
+
+
 }

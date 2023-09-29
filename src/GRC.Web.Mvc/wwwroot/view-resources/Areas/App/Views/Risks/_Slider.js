@@ -9,7 +9,7 @@
 
 			var modal = _modalManager.getModal();
            $('.glide__bullet, .glide__slide, .glide__arrow').on('click', function(index) {
-               
+               debugger;
     var whichSlide;
 
     var activeSlide = $(this).attr('data-slide');
@@ -35,7 +35,7 @@
     $('.glide__slide').removeClass('active').removeAttr('style');
     $('#slide-' + whichSlide).addClass('active');
     $('#button-' + whichSlide).addClass('active');
-
+     $('#PRId').val(whichSlide);
     makeSomeTiles(whichSlide);
   });
 

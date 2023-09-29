@@ -10,11 +10,12 @@ namespace GRC.Improvement
     public class ProjectType : FullAuditedEntity , IMayHaveTenant
     {
 			public int? TenantId { get; set; }
-			
 
-		public virtual string Name { get; set; }
-		
-		public virtual string Icon { get; set; }
+
+        public virtual string Title { get; set; }
+
+        public virtual string Description { get; set; }
+        public virtual string Icon { get; set; }
 
         public virtual bool IsStatic { get; set; }
 

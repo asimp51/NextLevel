@@ -11,12 +11,13 @@ namespace GRC.Improvement
     public class ProjectSubType : FullAuditedEntity , IMayHaveTenant
     {
 			public int? TenantId { get; set; }
-			
 
-		public virtual string Name { get; set; }
-		
 
-		public virtual int? ProjectTypeId { get; set; }
+        public virtual string Title { get; set; }
+
+        public virtual string Description { get; set; }
+
+        public virtual int? ProjectTypeId { get; set; }
 		
         [ForeignKey("ProjectTypeId")]
 		public ProjectType ProjectTypeFk { get; set; }

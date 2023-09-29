@@ -6616,6 +6616,9 @@ namespace GRC.Migrations
                     b.Property<DateTime?>("DeletionTime")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
@@ -6625,14 +6628,14 @@ namespace GRC.Migrations
                     b.Property<long?>("LastModifierUserId")
                         .HasColumnType("bigint");
 
-                    b.Property<string>("Name")
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<int?>("ProjectTypeId")
                         .HasColumnType("int");
 
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 
@@ -6662,6 +6665,9 @@ namespace GRC.Migrations
                     b.Property<DateTime?>("DeletionTime")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Icon")
                         .HasColumnType("nvarchar(max)");
 
@@ -6677,11 +6683,11 @@ namespace GRC.Migrations
                     b.Property<long?>("LastModifierUserId")
                         .HasColumnType("bigint");
 
-                    b.Property<string>("Name")
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 
@@ -13520,6 +13526,34 @@ namespace GRC.Migrations
                     b.ToTable("Likelihoods");
                 });
 
+            modelBuilder.Entity("GRC.RiskManagement.ProjectRisk", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("ProjectSubTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProjectSubTypeId");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("ProjectRisks");
+                });
+
             modelBuilder.Entity("GRC.RiskManagement.Risk", b =>
                 {
                     b.Property<int>("Id")
@@ -13645,6 +13679,9 @@ namespace GRC.Migrations
                         .HasColumnType("bigint");
 
                     b.Property<int?>("RiskId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("RiskTypeId")
                         .HasColumnType("int");
 
                     b.Property<int?>("TenantId")
@@ -16389,6 +16426,13 @@ namespace GRC.Migrations
                     b.HasOne("GRC.Authorization.Users.User", "UserFk")
                         .WithMany()
                         .HasForeignKey("UserId");
+                });
+
+            modelBuilder.Entity("GRC.RiskManagement.ProjectRisk", b =>
+                {
+                    b.HasOne("GRC.Improvement.ProjectSubType", "ProjectSubTypeFk")
+                        .WithMany()
+                        .HasForeignKey("ProjectSubTypeId");
                 });
 
             modelBuilder.Entity("GRC.RiskManagement.Risk", b =>
