@@ -4030,9 +4030,9 @@ html body a:hover {
 .modal-fullscreen {
 	/* padding: 0 !important */
 	width: 100vw;
-    max-width: none;
-    height: 100%;
-    margin: 0;
+	max-width: none;
+	/* height: 100%; */
+	margin: 0;
 }
 
 .modal-fullscreen .modal-content {

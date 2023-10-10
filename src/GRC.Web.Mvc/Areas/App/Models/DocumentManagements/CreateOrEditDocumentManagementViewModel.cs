@@ -3,6 +3,7 @@ using System.Collections.Generic;
 
 
 using Abp.Extensions;
+using System.Web.Mvc;
 
 namespace GRC.Web.Areas.App.Models.DocumentManagements
 {
@@ -42,7 +43,7 @@ public List<DocumentManagementDocumentCategoryLookupTableDto> DocumentManagement
 
 public List<DocumentManagementOrganizationUnitLookupTableDto> DocumentManagementOrganizationUnitList { get; set;}
 
-public List<dynamic> DocumentManagementUserList { get; set;}
+public IEnumerable<SelectListItem> DocumentManagementUserList { get; set;}
 
 		public List<DocumentManagementUserLookupTableDto> DocumentManagementControllerList { get; set; }
 

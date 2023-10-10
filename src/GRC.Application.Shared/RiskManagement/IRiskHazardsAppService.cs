@@ -5,8 +5,7 @@ using Abp.Application.Services.Dto;
 using GRC.RiskManagement.Dtos;
 using GRC.Dto;
 using System.Collections.Generic;
-
-
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GRC.RiskManagement
 {
@@ -29,7 +28,7 @@ namespace GRC.RiskManagement
 
 		Task<FileDto> GetRiskHazardsToExcel(GetAllRiskHazardsForExcelInput input);
 
-		Task<List<dynamic>> UserListWithDepartment();
+		Task<IEnumerable<SelectListItem>> UserListWithDepartment();
 
 		Task<List<RiskHazardRiskImpactLookupTableDto>> GetAllRiskImpactForTableDropdown();
         Task<List<RiskHazardRiskImpactLookupTableDto>> GetAllChangeReason();

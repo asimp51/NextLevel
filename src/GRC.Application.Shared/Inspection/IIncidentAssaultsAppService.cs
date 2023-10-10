@@ -5,9 +5,7 @@ using Abp.Application.Services.Dto;
 using GRC.Inspection.Dtos;
 using GRC.Dto;
 using System.Collections.Generic;
-using System.Collections.Generic;
-using System.Collections.Generic;
-
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GRC.Inspection
 {
@@ -27,7 +25,7 @@ namespace GRC.Inspection
 
 		Task<List<IncidentAssaultUserLookupTableDto>> GetAllUserForTableDropdown();
 
-		Task<List<dynamic>> UserListWithDepartment();
+		Task<IEnumerable<SelectListItem>> UserListWithDepartment();
 
 		Task<List<IncidentAssaultOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown();
 		

@@ -15,16 +15,16 @@
             modalClass: 'OrganizationUnitLookupTableModal'
         });
 
-                $(document).on('click', '.RMV', function (e) {
+        $(document).on('click', '.RMV', function (e) {
             e.stopImmediatePropagation()
             e.preventDefault();
-            var id =$("#riskMatrixToolId").val();
+            var id = $("#riskMatrixToolId").val();
             debugger;
-           if(id!="")
-            _viewMatrixGridModal.open({ RiskMatrixToolId: id });
+            if (id != "")
+                _viewMatrixGridModal.open({ RiskMatrixToolId: id });
         });
 
-         var _viewMatrixGridModal = new app.ModalManager({
+        var _viewMatrixGridModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/Risks/ViewMatrixGrid',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/RiskMatrixes/_CreateOrEditModal.js',
             modalClass: 'CreateOrEditRiskMatrixModal'
@@ -61,6 +61,7 @@
             modalClass: 'CreateOrEditRiskHazardModal'
         });
         function formatState(state) {
+            debugger;
             if (!state.id) {
                 return state.text;
             }
@@ -75,19 +76,20 @@
         }
 
         //debugger;
-        $("#approvalId").select2({
+        $(".select2-employee").select2({
             templateResult: formatState,
             templateSelection: formatState
 
         });
         $("#organizationUnitId,#riskMatrixToolId").select2();
-        
+
 
         $(document).on("click", ".addhazard", function () {
             var id = this.id;
             var activity = $(this).data("title");
+            var type = $(this).data("type");
 
-            _createOrEditHModal.open({ id: id, Activityname: activity });
+            _createOrEditHModal.open({ id: id, Activityname: activity, riskTypeId: type });
 
         });
 
@@ -129,7 +131,7 @@
         //                        $(this).find("span[id='increment'").text(repeaterItems);
         //                        //var el = $(this).prev().find(".R").children().children("input").attr("id");
         //                        //el = parseInt(el.slice(-1));
-                               
+
         //                        //$(this).find("input[id='customRadio11'").attr('id', "customRadio1" + (el + 1));
         //                        //$(this).find("label[for='customRadio11'").attr('for', "customRadio1" + (el + 1));
         //                        //$(this).find("input[id='customRadio21'").attr('id', "customRadio2" + (el + 1));
@@ -141,7 +143,7 @@
         //                            var id = $(this).find("a")[0].id;
         //                            $(this).find("a[id='" + id + "'").attr('id', "");
         //                            $(this).find("div[class='input-group-append'").attr('id', "");
-                                    
+
         //                            $(this).find("div")[6].innerHTML = "";
 
         //                        }
@@ -235,7 +237,7 @@
             modalClass: 'CreateOrEditTblTeamModal'
         });
 
-         var _AddProjectModal = new app.XLModalManager({
+        var _AddProjectModal = new app.XLModalManager({
             viewUrl: abp.appPath + 'App/Risks/LinkedProjectModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Risks/_Slider.js',
             modalClass: 'SliderModal'
@@ -248,7 +250,7 @@
                 $("#riskType").val(this.id)
                 $(".RiskLoading").show()
 
-                _AddObjectiveModal.open({ Title: app.localize("EnterpriseRisk") + " - " + app.localize("EnterpriseRiskDescription")});
+                _AddObjectiveModal.open({ Title: app.localize("EnterpriseRisk") + " - " + app.localize("EnterpriseRiskDescription") });
                 abp.event.trigger('app.UpdateActivity', { id: 0 });
 
             }
@@ -256,7 +258,7 @@
                 $("#riskType").val(this.id)
                 $(".RiskLoading").show()
 
-                _AddContextModal.open({Title: app.localize("DepartmentalRisk") + " - " + app.localize("DepartmentalRiskDescription")});
+                _AddContextModal.open({ Title: app.localize("DepartmentalRisk") + " - " + app.localize("DepartmentalRiskDescription") });
                 abp.event.trigger('app.UpdateActivity', { id: 0 });
 
 
@@ -265,13 +267,13 @@
 
                 $("#riskType").val(this.id)
                 $(".RiskLoading").show()
-                                _AddProjectModal.open({Title: app.localize("ProjectRisk") + " - " + app.localize("OperationalRiskDescription")});
+                _AddProjectModal.open({ Title: app.localize("ProjectRisk") + " - " + app.localize("OperationalRiskDescription") });
 
                 abp.event.trigger('app.UpdateActivity', { id: 0 });
 
             }
 
-            
+
         });
 
         //$("#organizationUnitId").on("change", function () {
@@ -412,7 +414,7 @@
         $('input:radio[name="riskType"]').on('change', function (e) {
             debugger;
             var id = this.value;
-            if (id=="3") {
+            if (id == "3") {
                 _AddObjectiveModal.open();
             }
         });
@@ -577,7 +579,7 @@
         //                        $(this).find("span[id='increment'").text(repeaterItems);
         //                        //var el = $(this).prev().find(".R").children().children("input").attr("id");
         //                        //el = parseInt(el.slice(-1));
-                              
+
         //                        //$(this).find("input[id='customRadio11'").attr('id', "customRadio1" + (el + 1));
         //                        //$(this).find("label[for='customRadio11'").attr('for', "customRadio1" + (el + 1));
         //                        //$(this).find("input[id='customRadio21'").attr('id', "customRadio2" + (el + 1));
@@ -689,10 +691,11 @@
                 json["Id"] = risk.Repeated[i].ActivityId || '0';
                 json["ActiviyType"] = risk.Repeated[i].activiyType || '';
                 json["Activity"] = risk.Repeated[i].activity || '0';
+                json["RiskTypeId"] = risk.Repeated[i].riskTypeId || '';
 
                 Activity.push(json);
             }
-
+            risk.approvalId = $("#approvalId").val();
             risk.Activity = Activity,
                 abp.ui.setBusy();
             _risksService.createOrEdit(
@@ -848,7 +851,7 @@
             });
         });
 
-   
+
 
 
         $('#kt_repeater_1').repeater({
@@ -866,7 +869,7 @@
                 $(this).find("span[id='increment'").text(repeaterItems);
                 //var el = $(this).prev().find(".R").children().children("input").attr("id");
                 //el = parseInt(el.slice(-1));
-               
+
                 //$(this).find("input[id='customRadio11'").attr('id', "customRadio1" + (el + 1));
                 //$(this).find("label[for='customRadio11'").attr('for', "customRadio1" + (el + 1));
                 //$(this).find("input[id='customRadio21'").attr('id', "customRadio2" + (el + 1));

@@ -5,7 +5,7 @@ using Abp.Application.Services.Dto;
 using GRC.KPIManagement.Dtos;
 using GRC.Dto;
 using System.Collections.Generic;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GRC.KPIManagement
 {
@@ -32,7 +32,7 @@ namespace GRC.KPIManagement
         Task<List<KPIOrganizationUnitLookupTableDto>> GetAllKPICategoryForTableDropdown();
         Task<List<KPIOrganizationUnitLookupTableDto>> GetAllKPITableDropdown();
 
-        Task<List<dynamic>> UserListWithDepartment();
+        Task<IEnumerable<SelectListItem>> UserListWithDepartment();
 
 	}
 }

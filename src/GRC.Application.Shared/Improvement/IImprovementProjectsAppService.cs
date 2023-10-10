@@ -5,13 +5,9 @@ using Abp.Application.Services.Dto;
 using GRC.Improvement.Dtos;
 using GRC.Dto;
 using System.Collections.Generic;
-using System.Collections.Generic;
-using System.Collections.Generic;
-using System.Collections.Generic;
-using System.Collections.Generic;
-using System.Collections.Generic;
-using System.Collections.Generic;
+
 using GRC.LookUps.Dtos;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GRC.Improvement
 {
@@ -25,7 +21,7 @@ namespace GRC.Improvement
 
 		Task CreateOrEdit(CreateOrEditImprovementProjectDto input);
 		Task UpdateIsApprove(EntityDto input);
-		Task<List<dynamic>> UserListWithDepartment();
+		Task<IEnumerable<SelectListItem>> UserListWithDepartment();
 
 
 

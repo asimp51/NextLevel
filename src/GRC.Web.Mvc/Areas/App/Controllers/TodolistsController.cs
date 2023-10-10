@@ -171,6 +171,7 @@ namespace GRC.Web.Areas.App.Controllers
                              //where subpet != null
                              select new {
                                  Title = tl == null ? string.Empty : tl.Title,
+                                 AutoCode= tl == null ? string.Empty : tl.AutoCode,
                                  DueDate = tl == null ? string.Empty : tl.DueDate == null ? "" : tl.DueDate.Value.ToLocalTime().ToString("dd/MM/yyyy"),
                                  CreationDate= tl ==null ?  DateTime.Now : tl.CreationTime.ToLocalTime() ,
                                  RId = tl == null ? 0 : tl.Id,

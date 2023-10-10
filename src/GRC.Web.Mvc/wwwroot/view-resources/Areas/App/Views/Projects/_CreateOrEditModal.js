@@ -744,6 +744,7 @@
                 }
                 debugger;
                 var project = _$projectInformationForm.serializeFormToObject();
+                project.assignedTo = $("#assignedTo").val();
                 var WorkingDays = [];
                 var array = [];
                 $('.selectedUser').each(function () {

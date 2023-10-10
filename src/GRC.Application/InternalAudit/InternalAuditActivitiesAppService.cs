@@ -19,6 +19,7 @@ using Abp.Notifications;
 using Abp.Organizations;
 using GRC.StoreProcedure;
 using Microsoft.Data.SqlClient;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GRC.InternalAudit
 {
@@ -285,15 +286,30 @@ namespace GRC.InternalAudit
             await _internalAuditActivityRepository.InsertOrUpdateAndGetIdAsync(internalAuditActivity);
          }
 
-		public async Task<List<dynamic>> UserListWithDepartment()
+		public async Task<IEnumerable<SelectListItem>> UserListWithDepartment()
 		{
 			var parameters = new SqlParameter[] {
 				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
 			};
-			return await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters);
+            var data = await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters);
+            var selectListGroups = data
+                    .Select(i => i.Department)
+                    .Distinct()
+                    .ToDictionary(i => i,
+                        i => new SelectListGroup
+                        {
+                            Name = i
+                        });
+            return data
+                       .Select(user => new SelectListItem
+                       {
+                           Value = user.Id.ToString(),
+                           Text = user == null || user.FullName == null ? "" : user.FullName.ToString(),
+                           Group = selectListGroups[user.Department],
+                           Disabled = !user.ActivateLogin
+                       });
 
-
-		}
+        }
 		protected virtual async Task Update(CreateOrEditInternalAuditActivityDto input)
          {
             var internalAuditActivity = await _internalAuditActivityRepository.FirstOrDefaultAsync((int)input.Id);

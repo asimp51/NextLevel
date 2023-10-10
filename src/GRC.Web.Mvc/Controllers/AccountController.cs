@@ -178,7 +178,11 @@ namespace GRC.Web.Controllers
             }
 
             var loginResult = await GetLoginResultAsync(loginModel.UsernameOrEmailAddress, loginModel.Password, GetTenancyNameOrNull());
-
+            //if (!loginResult.User.ActivateLogin)
+            //{
+            //    AbpLoginResultType NonSubscriber = (AbpLoginResultType)11;
+            //    throw _abpLoginResultTypeHelper.CreateExceptionForFailedLoginAttempt((AbpLoginResultType)NonSubscriber, loginModel.UsernameOrEmailAddress, GetTenancyNameOrNull());
+            //}
             if (!string.IsNullOrEmpty(ss) && ss.Equals("true", StringComparison.OrdinalIgnoreCase) && loginResult.Result == AbpLoginResultType.Success)
             {
                 loginResult.User.SetSignInToken();

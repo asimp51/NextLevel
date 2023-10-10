@@ -14,9 +14,9 @@ namespace GRC.RiskManagement
 	{
 			public int? TenantId { get; set; }
 
-		public virtual string RiskCode { get; set; }
-
-		public virtual string Title { get; set; }
+        [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
+        public virtual string AutoCode { get; set; }
+        public virtual string Title { get; set; }
 		
 		public virtual string Description { get; set; }
 		

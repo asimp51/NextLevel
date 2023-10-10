@@ -61,7 +61,7 @@
 
                 <div class="form-group" id="User">
                     <label class="form-label" for="userId">@L("ObjectiveResponsibility")</label>
-                    @Html.DropDownList("userId", new SelectList(Model.ObjectiveUserList, "Id", "FullName", (Model.IsEditMode ? Model.Objective.UserId.ToString() : ""), "Department"), @L("SelectAUser"), new { @class = "form-control select2", @required = "required" })
+                    @Html.DropDownListFor(c=>c.Objective.UserId,(IEnumerable<SelectListItem>)Model.ObjectiveUserList , @L("SelectAUser") , new { @class = "form-control select2", @required = "required" ,@id = "userId" })
                 </div>
                 <div class="form-group" id="Team" style="display:none">
                     <label class="form-label" for="teamId">@L("TblTeam")</label>

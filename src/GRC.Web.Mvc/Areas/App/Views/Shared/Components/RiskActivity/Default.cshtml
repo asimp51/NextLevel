@@ -965,6 +965,8 @@ else if (IsContext)
                 @foreach (var itm in Model.RiskActivities)
                 {
                     <div data-repeater-item="">
+                                                                <input  id="riskTypeId" type="hidden" name="riskTypeId" value="@itm.RiskTypeId" />
+
                         <div class="row">
                             <div class="col-md-8 mb-3">
                                 <div class="form-group">
@@ -1007,7 +1009,43 @@ else if (IsContext)
 
                 }
             }
+            else
+            {
+                                    <div data-repeater-item="">
+                          <input  id="riskTypeId" type="hidden" name="riskTypeId"  />
 
+                        <div class="row">
+                            <div class="col-md-8 mb-3">
+                                <div class="form-group">
+                                    <div class="input-group">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text bg-transparent border-right-0 py-1 px-3">
+                                                <span class="icon-stack fs-xxl">
+                                                    <i class="base-5 icon-stack-3x color-primary-500"></i>
+                                                    <span id="increment" name="increment" class="icon-stack-1x text-white">1</span>
+                                                </span>
+                                            </span>
+                                        </div>
+                                        <textarea rows="1" class="form-control border-right-0 bg-transparent pr-0" placeholder="Enter the activity" id="activity" type="text" name="activity"></textarea>
+                                     
+                                        <div class="input-group-append" id=" " data-repeater-delete="">
+                                            <span class="input-group-text bg-transparent border-left-0">
+                                                <i class="fal fa-trash"></i>
+                                            </span>
+                                        </div>
+                                      
+
+                                    </div>
+                                </div>
+                            </div>
+                           
+
+
+
+                        </div>
+                    </div>
+
+            }
         </div>
 
         <div class="row">
@@ -1039,6 +1077,8 @@ else
                 {
                     <div data-repeater-item="">
                         <input type="hidden" id="ActivityId" name="ActivityId" value="@itm.Id" />
+                         <input  id="riskTypeId" type="hidden" name="riskTypeId" value="@itm.RiskTypeId"  />
+
                         <div class="row">
                             <div class="col-md-8 mb-3">
                                 <div class="form-group">
@@ -1071,7 +1111,7 @@ else
                                 </div>
                             </div>-->
                             <div class="col-md-4">
-                                <a class="btn btn-outline-warning1 waves-effect waves-themed addhazard" href="javascript:void(0);" id="@itm.Id" rel="tooltip" data-title="@itm.Activity" title="" data-placement="bottom" data-original-title="Add Hazard">
+                                <a class="btn btn-outline-warning1 waves-effect waves-themed addhazard" href="javascript:void(0);" id="@itm.Id" rel="tooltip" data-title="@itm.Activity" data-type="@itm.RiskTypeId" title="" data-placement="bottom" data-original-title="Add Hazard">
                                     <i class="fal fa-exclamation-triangle mr-1"></i> @(Model.RiskActivities[j].RiskHazards.Count > 0 ? L("EditHazard") : L("AddHazard"))
                                     <span class="badge1 badge-pill badge-warning fw-400 l-h-n">
                                         @Model.RiskActivities[j].RiskHazards.Count
@@ -1101,6 +1141,8 @@ else
             {
                 <div data-repeater-item="">
                     <input type="hidden" id="ActivityId" name="ActivityId" />
+                  <input  id="riskTypeId" type="hidden" name="riskTypeId"   />
+
                     <div class="row">
                         <div class="col-md-8 mb-3">
                             <div class="form-group">

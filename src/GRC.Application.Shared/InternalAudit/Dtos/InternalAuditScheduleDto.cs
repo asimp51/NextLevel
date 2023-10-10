@@ -45,7 +45,7 @@ namespace GRC.InternalAudit.Dtos
 		public virtual string Observation { get; set; }
 
 		public virtual string Objective { get; set; }
-		public virtual string AuditCode { get; set; }
+		public virtual string AutoCode { get; set; }
 
 	}
 }

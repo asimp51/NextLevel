@@ -1472,6 +1472,9 @@ namespace GRC.Migrations
                     b.Property<long?>("CreatorUserId")
                         .HasColumnType("bigint");
 
+                    b.Property<string>("DVCode")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<long?>("DeleterUserId")
                         .HasColumnType("bigint");
 
@@ -1835,9 +1838,6 @@ namespace GRC.Migrations
                         .HasColumnType("nvarchar(328)")
                         .HasMaxLength(328);
 
-                    b.Property<string>("EmployeesNo")
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<string>("GoogleAuthenticatorKey")
                         .HasColumnType("nvarchar(max)");
 
@@ -1985,9 +1985,6 @@ namespace GRC.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("BatchNo")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("CARCode")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("CaseId")
@@ -6379,9 +6376,6 @@ namespace GRC.Migrations
                     b.Property<long?>("ProjectApproverId")
                         .HasColumnType("bigint");
 
-                    b.Property<string>("ProjectCode")
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<long?>("ProjectManagerId")
                         .HasColumnType("bigint");
 
@@ -7013,9 +7007,6 @@ namespace GRC.Migrations
 
                     b.Property<int?>("IncidentCategoryId")
                         .HasColumnType("int");
-
-                    b.Property<string>("IncidentCode")
-                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("IncidentCollaborationData")
                         .HasColumnType("nvarchar(max)");
@@ -9003,9 +8994,6 @@ namespace GRC.Migrations
                         .HasColumnType("int")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
-                    b.Property<string>("AuditCode")
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<string>("AuditLocation")
                         .HasColumnType("nvarchar(500)")
                         .HasMaxLength(500);
@@ -10260,9 +10248,6 @@ namespace GRC.Migrations
                     b.Property<long?>("LastModifierUserId")
                         .HasColumnType("bigint");
 
-                    b.Property<string>("MOCCode")
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<string>("MitigationAction")
                         .HasColumnType("nvarchar(max)");
 
@@ -11261,9 +11246,6 @@ namespace GRC.Migrations
                     b.Property<int?>("Status")
                         .HasColumnType("int");
 
-                    b.Property<string>("TaskCode")
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
 
@@ -11881,9 +11863,6 @@ namespace GRC.Migrations
 
                     b.Property<long?>("LastModifierUserId")
                         .HasColumnType("bigint");
-
-                    b.Property<string>("ObjectiveCode")
-                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("ObjectiveLevelId")
                         .HasColumnType("int");
@@ -13612,9 +13591,6 @@ namespace GRC.Migrations
                     b.Property<int?>("Progress")
                         .HasColumnType("int");
 
-                    b.Property<string>("RiskCode")
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<int?>("RiskMatrixToolId")
                         .HasColumnType("int");
 
@@ -14543,9 +14519,6 @@ namespace GRC.Migrations
 
                     b.Property<int?>("Progress")
                         .HasColumnType("int");
-
-                    b.Property<string>("ProjectCode")
-                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime?>("Startdate")
                         .HasColumnType("datetime2");

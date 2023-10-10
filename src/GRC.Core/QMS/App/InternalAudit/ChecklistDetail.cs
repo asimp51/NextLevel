@@ -12,9 +12,10 @@ namespace GRC.QMS.App.InternalAudit
     public class ChecklistDetail : FullAuditedEntity , IMayHaveTenant
     {
 			public int? TenantId { get; set; }
-			
 
-		[Required]
+        [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
+        public virtual string AutoCode { get; set; }
+        [Required]
 		public virtual string ChecklistName { get; set; }
 		
 		[Required]

@@ -120,7 +120,7 @@ namespace GRC.InternalAudit
 												 OrganizationName = o.OrganizationName,
 												 CustomerName = o.CustomerName,
 												 SupplierName = o.SupplierName,
-												 AuditCode = o.AuditCode,
+                                                 AutoCode = o.AutoCode,
 												 SupplierId = o.SupplierId,
 												 Id = o.Id,
 												 AuditTypeId = o.AuditTypeId,

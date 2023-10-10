@@ -13,7 +13,7 @@ namespace GRC.ObjectiveManagement.Dtos
 		public bool IsArchieve { get; set; }
 		public  int? LinkedObjectiveType { get; set; }
 
-		public string ObjectiveCode { get; set; }
+		public string AutoCode { get; set; }
 
 		public string Score { get; set; }
 

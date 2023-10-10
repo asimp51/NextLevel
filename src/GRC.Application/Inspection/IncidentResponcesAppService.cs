@@ -75,7 +75,7 @@ namespace GRC.Inspection
 						.WhereIf(input.MinIncidentCalculatorIdFilter != null, e => e.IncidentCalculatorId >= input.MinIncidentCalculatorIdFilter)
 						.WhereIf(input.MaxIncidentCalculatorIdFilter != null, e => e.IncidentCalculatorId <= input.MaxIncidentCalculatorIdFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.AssignedToFk != null && e.AssignedToFk.Name == input.UserNameFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.IncidentIncidentCodeFilter), e => e.IncidentFk != null && e.IncidentFk.IncidentCode == input.IncidentIncidentCodeFilter);
+						.WhereIf(!string.IsNullOrWhiteSpace(input.IncidentIncidentCodeFilter), e => e.IncidentFk != null && e.IncidentFk.AutoCode == input.IncidentIncidentCodeFilter);
 
 			var pagedAndFilteredIncidentResponces = filteredIncidentResponces
                 .OrderBy(input.Sorting ?? "id asc")
@@ -109,7 +109,7 @@ namespace GRC.Inspection
                                 Id = o.Id
 							},
                          	UserName = s1 == null || s1.Name == null ? "" : s1.Name.ToString(),
-                         	IncidentIncidentCode = s2 == null || s2.IncidentCode == null ? "" : s2.IncidentCode.ToString()
+                         	IncidentIncidentCode = s2 == null || s2.AutoCode == null ? "" : s2.AutoCode.ToString()
 						};
 
             var totalCount = await filteredIncidentResponces.CountAsync();
@@ -135,7 +135,7 @@ namespace GRC.Inspection
 		    if (output.IncidentResponce.IncidentId != null)
             {
                 var _lookupIncident = await _lookup_incidentRepository.FirstOrDefaultAsync((int)output.IncidentResponce.IncidentId);
-                output.IncidentIncidentCode = _lookupIncident?.IncidentCode?.ToString();
+                output.IncidentIncidentCode = _lookupIncident?.AutoCode?.ToString();
             }
 			
             return output;
@@ -159,7 +159,7 @@ namespace GRC.Inspection
 				if (output.IncidentResponce.IncidentId != null)
 				{
 					var _lookupIncident = await _lookup_incidentRepository.FirstOrDefaultAsync((int)output.IncidentResponce.IncidentId);
-					output.IncidentIncidentCode = _lookupIncident?.IncidentCode?.ToString();
+					output.IncidentIncidentCode = _lookupIncident?.AutoCode?.ToString();
 				}
 			}
             return output;
@@ -236,7 +236,7 @@ namespace GRC.Inspection
 						.WhereIf(input.MinIncidentCalculatorIdFilter != null, e => e.IncidentCalculatorId >= input.MinIncidentCalculatorIdFilter)
 						.WhereIf(input.MaxIncidentCalculatorIdFilter != null, e => e.IncidentCalculatorId <= input.MaxIncidentCalculatorIdFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.AssignedToFk != null && e.AssignedToFk.Name == input.UserNameFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.IncidentIncidentCodeFilter), e => e.IncidentFk != null && e.IncidentFk.IncidentCode == input.IncidentIncidentCodeFilter);
+						.WhereIf(!string.IsNullOrWhiteSpace(input.IncidentIncidentCodeFilter), e => e.IncidentFk != null && e.IncidentFk.AutoCode == input.IncidentIncidentCodeFilter);
 
 			var query = (from o in filteredIncidentResponces
                          join o1 in _lookup_userRepository.GetAll() on o.AssignedToId equals o1.Id into j1
@@ -266,7 +266,7 @@ namespace GRC.Inspection
                                 Id = o.Id
 							},
                          	UserName = s1 == null || s1.Name == null ? "" : s1.Name.ToString(),
-                         	IncidentIncidentCode = s2 == null || s2.IncidentCode == null ? "" : s2.IncidentCode.ToString()
+                         	IncidentIncidentCode = s2 == null || s2.AutoCode == null ? "" : s2.AutoCode.ToString()
 						 });
 
 
@@ -292,7 +292,7 @@ namespace GRC.Inspection
 					.Select(incident => new IncidentResponceIncidentLookupTableDto
 					{
 						Id = incident.Id,
-						DisplayName = incident == null || incident.IncidentCode == null ? "" : incident.IncidentCode.ToString()
+						DisplayName = incident == null || incident.AutoCode == null ? "" : incident.AutoCode.ToString()
 					}).ToListAsync();
 			}
 							

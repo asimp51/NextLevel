@@ -23,6 +23,7 @@ using Abp.Net.Mail;
 using GRC.Notifications;
 using Abp.Notifications;
 using GRC.MOC;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GRC.Inspection
 {
@@ -228,7 +229,7 @@ namespace GRC.Inspection
 							select new GetIncidentForViewDto() {
 							Incident = new IncidentDto
 							{
-								IncidentCode=o.IncidentCode,
+                                AutoCode = o.AutoCode,
 								IncidentCategoryId=o.IncidentCategoryId,
 								IncidentSubCategoryId=o.IncidentSubCategoryId,
 								Priority = o.Priority,
@@ -791,17 +792,33 @@ namespace GRC.Inspection
 			}
 
 
-		public async Task<List<dynamic>> UserListWithDepartment()
+		public async Task<IEnumerable<SelectListItem>> UserListWithDepartment()
 		{
 			var parameters = new SqlParameter[] {
 				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
 			};
-			return await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters);
+            var data = await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters);
+            var selectListGroups = data
+                  .Select(i => i.Department)
+                  .Distinct()
+                  .ToDictionary(i => i,
+                      i => new SelectListGroup
+                      {
+                          Name = i
+                      });
+            return data
+                       .Select(user => new SelectListItem
+                       {
+                           Value = user.Id.ToString(),
+                           Text = user == null || user.FullName == null ? "" : user.FullName.ToString(),
+                           Group = selectListGroups[user.Department],
+                           Disabled = !user.ActivateLogin
+                       });
 
 
-		}
+        }
 
-		[AbpAuthorize(AppPermissions.Pages_Incidents)]
+        [AbpAuthorize(AppPermissions.Pages_Incidents)]
 			public async Task<List<IncidentIncidentCategoryLookupTableDto>> GetAllIncidentCategoryForTableDropdown()
 			{
 				return await _lookup_incidentClassificationRepository.GetAll()

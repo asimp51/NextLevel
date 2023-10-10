@@ -96,7 +96,7 @@ namespace GRC.Web.Areas.App.Startup
                                       // .AddItem(new MenuItemDefinition(AppPageNames.Common.CorrectiveActions, L("Dashboard"), url: "App/CorrectiveActions", icon: "fas fa-project-diagram", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_CorrectiveActions))))
                                       // .AddItem(new MenuItemDefinition(AppPageNames.Common.CorrectiveActionsSetup, L("Setup"), url: "App/CorrectiveActions/Setup", icon: "fa fa-wrench")))
 
-                                      .AddItem(new MenuItemDefinition(AppPageNames.Application.RiskManagement, L("RiskManagement"), icon: "fas fa-bomb", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Risks))
+                                      .AddItem(new MenuItemDefinition(AppPageNames.Application.RiskManagement, L("RiskManagement"), icon: "fas fa-bomb", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Risks), featureDependency: new SimpleFeatureDependency(AppFeatures.Risk))
                           //    .AddItem(new MenuItemDefinition(AppPageNames.Common.Consequences,L("Consequences"),url: "App/Consequences",icon: "flaticon-more"))
                           //   .AddItem(new MenuItemDefinition(AppPageNames.Common.Likelihoods,L("Likelihoods"), url: "App/Likelihoods",icon: "flaticon-more"))
                           //  .AddItem(new MenuItemDefinition(AppPageNames.Common.LegendKeys,L("LegendKeys"),url: "App/LegendKeys",icon: "flaticon-more"))
@@ -155,9 +155,9 @@ namespace GRC.Web.Areas.App.Startup
                          .AddItem(new MenuItemDefinition(AppPageNames.Common.KPIs, L("Dashboard"), url: "App/KPIs", icon: "fas fa-tachometer-alt-fast", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_KPIs)))
                          .AddItem(new MenuItemDefinition(AppPageNames.Common.KPISetup, L("Setup"), url: "App/KPIs/Setup", icon: "fa fa-wrench")))
 
-                         .AddItem(new MenuItemDefinition(AppPageNames.Common.Projects, L("Projects"), icon: "fas fa-chart-network", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Projects))
+                         .AddItem(new MenuItemDefinition(AppPageNames.Common.Projects, L("Projects"), icon: "fas fa-chart-network", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Projects), featureDependency: new SimpleFeatureDependency(AppFeatures.WorkManagement))
 
-                           .AddItem(new MenuItemDefinition(AppPageNames.Common.Projects, L("Dashboard"), url: "App/Projects", icon: "fas fa-chart-network", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Projects), featureDependency: new SimpleFeatureDependency(AppFeatures.WorkManagement)))
+                           .AddItem(new MenuItemDefinition(AppPageNames.Common.Projects, L("Dashboard"), url: "App/Projects", icon: "fas fa-chart-network", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Projects)))
                             .AddItem(new MenuItemDefinition(AppPageNames.Common.ProjectSetup, L("Setup"), url: "App/Projects/Setup", icon: "fa fa-wrench")))
 
                           // .AddItem(new MenuItemDefinition(AppPageNames.Common.ImprovementProjects, L("ImprovementProjects"), icon: "fas fa-lightbulb-on", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ImprovementProjects))
@@ -198,7 +198,7 @@ namespace GRC.Web.Areas.App.Startup
                                    //  .AddItem(new MenuItemDefinition(AppPageNames.Common.IncidentEstimators, L("Dashboard"), url: "App/IncidentEstimators", icon: "fas fa-calculator-alt", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentEstimators)))
                                    //.AddItem(new MenuItemDefinition(AppPageNames.Common.IncidentCosts, L("Setup"),url: "App/IncidentEstimators/Setup", icon: "fa fa-wrench", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentCosts))))
 
-                                   .AddItem(new MenuItemDefinition(AppPageNames.Common.Incidents, L("IncidentManagement"), icon: "fas fa-exclamation-circle")
+                                   .AddItem(new MenuItemDefinition(AppPageNames.Common.Incidents, L("IncidentManagement"), icon: "fas fa-exclamation-circle", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Incidents), featureDependency: new SimpleFeatureDependency(AppFeatures.IncidentsManagement))
                                    .AddItem(new MenuItemDefinition(AppPageNames.Common.Incidents, L("Dashboard"), url: "App/Incidents", icon: "fas fa-exclamation", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Incidents), featureDependency: new SimpleFeatureDependency(AppFeatures.IncidentsManagement)))
                                  .AddItem(new MenuItemDefinition(AppPageNames.Common.IncidentsSetup, L("Setup"), url: "App/Incidents/Setup", icon: "fa fa-wrench", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Incidents))))
 

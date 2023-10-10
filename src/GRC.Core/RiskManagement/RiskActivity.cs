@@ -15,8 +15,9 @@ namespace GRC.RiskManagement
 			
 
 		public virtual string Activity { get; set; }
-		
-		public virtual int? ActiviyType { get; set; }
+        [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
+        public virtual string AutoCode { get; set; }
+        public virtual int? ActiviyType { get; set; }
 		
 		public virtual string Impact { get; set; }
 

@@ -610,7 +610,9 @@
                                                     <div class="col-md-4">
                                                         <label class="form-label"> @L("AssignedTo") </label>
                                                         <div class="form-group">
-                                                            @Html.DropDownList("correctionAssignedTo", new SelectList(Model.CorrectiveActionUserList, "Id", "FullName", (Model.IsEditMode ? Model.CorrectiveAction.CorrectionAssignedTo.ToString() : ""), "Department"), @L("SelectAUser"), new { @class = "form-control select2-employee" })
+@*                                                             @Html.DropDownList("correctionAssignedTo", new SelectList(Model.CorrectiveActionUserList, "Value", "Text", (Model.IsEditMode ? Model.CorrectiveAction.CorrectionAssignedTo.ToString() : ""), "Group.Name"), @L("SelectAUser"), new { @class = "form-control select2-employee" })
+ *@                                                            @Html.DropDownListFor(c=>c.CorrectiveAction.CorrectionAssignedTo,(IEnumerable<SelectListItem>)Model.CorrectiveActionUserList , @L("SelectAUser") , new { @class = "form-control select2-employee" ,@id = "correctionAssignedTo" })
+
                                                         </div>
                                                     </div>
                                                     <div class="col-md-3">
@@ -630,7 +632,8 @@
                                                     <div class="col-md-4">
                                                         <label class="form-label"> @L("AssignedTo") </label>
                                                         <div class="form-group">
-                                                            @Html.DropDownList("correctionVerificationUserID", new SelectList(Model.CorrectiveActionUserList, "Id", "FullName", (Model.IsEditMode ? Model.CorrectiveAction.CorrectionVerificationUserID.ToString() : ""), "Department"), @L("SelectAUser"), new { @class = "form-control select2-employee" })
+@*                                                             @Html.DropDownList("correctionVerificationUserID", new SelectList(Model.CorrectiveActionUserList, "Value", "Text", (Model.IsEditMode ? Model.CorrectiveAction.CorrectionVerificationUserID.ToString() : ""), "Group.Name"), @L("SelectAUser"), new { @class = "form-control select2-employee" })
+ *@                                                       @Html.DropDownListFor(c=>c.CorrectiveAction.CorrectionVerificationUserID,(IEnumerable<SelectListItem>)Model.CorrectiveActionUserList , @L("SelectAUser") , new { @class = "form-control select2-employee" ,@id = "correctionVerificationUserID" })
                                                         </div>
                                                     </div>
                                                     <div class="col-md-3">
@@ -650,8 +653,8 @@
                                                     <div class="col-md-4">
                                                         <label class="form-label"> @L("AssignedTo") </label>
                                                         <div class="form-group">
-                                                            @Html.DropDownList("investigationUserId", new SelectList(Model.CorrectiveActionUserList, "Id", "FullName", (Model.IsEditMode ? Model.CorrectiveAction.InvestigationUserId.ToString() : ""), "Department"), @L("SelectAUser"), new { @class = "form-control select2-employee" })
-
+@*                                                             @Html.DropDownList("investigationUserId", new SelectList(Model.CorrectiveActionUserList, "Value", "Text", (Model.IsEditMode ? Model.CorrectiveAction.InvestigationUserId.ToString() : ""), "Group.Name"), @L("SelectAUser"), new { @class = "form-control select2-employee" })
+ *@                                                            @Html.DropDownListFor(c=>c.CorrectiveAction.InvestigationUserId,(IEnumerable<SelectListItem>)Model.CorrectiveActionUserList , @L("SelectAUser") , new { @class = "form-control select2-employee" ,@id = "investigationUserId" })
                                                         </div>
                                                     </div>
                                                     <div class="col-md-3">
@@ -671,7 +674,8 @@
                                                     <div class="col-md-4">
                                                         <label class="form-label"> @L("AssignedTo") </label>
                                                         <div class="form-group">
-                                                            @Html.DropDownList("reviewAndApproveUserId", new SelectList(Model.CorrectiveActionUserList, "Id", "FullName", (Model.IsEditMode ? Model.CorrectiveAction.ReviewAndApproveUserId.ToString() : ""), "Department"), @L("SelectAUser"), new { @class = "form-control select2-employee" })
+@*                                                             @Html.DropDownList("reviewAndApproveUserId", new SelectList(Model.CorrectiveActionUserList, "Value", "Text", (Model.IsEditMode ? Model.CorrectiveAction.ReviewAndApproveUserId.ToString() : ""), "Group.Name"), @L("SelectAUser"), new { @class = "form-control select2-employee" })
+ *@                                                        @Html.DropDownListFor(c=>c.CorrectiveAction.ReviewAndApproveUserId,(IEnumerable<SelectListItem>)Model.CorrectiveActionUserList , @L("SelectAUser") , new { @class = "form-control select2-employee" ,@id = "reviewAndApproveUserId" })
                                                         </div>
                                                     </div>
                                                     <div class="col-md-3">
@@ -691,7 +695,8 @@
                                                     <div class="col-md-4">
                                                         <label class="form-label"> @L("AssignedTo") </label>
                                                         <div class="form-group">
-                                                            @Html.DropDownList("correctiveUserId", new SelectList(Model.CorrectiveActionUserList, "Id", "FullName", (Model.IsEditMode ? Model.CorrectiveAction.CorrectiveUserId.ToString() : ""), "Department"), @L("SelectAUser"), new { @class = "form-control select2-employee" })
+@*                                                             @Html.DropDownList("correctiveUserId", new SelectList(Model.CorrectiveActionUserList, "Value", "Text", (Model.IsEditMode ? Model.CorrectiveAction.CorrectiveUserId.ToString() : ""), "Group.Name"), @L("SelectAUser"), new { @class = "form-control select2-employee" })
+ *@                                                        @Html.DropDownListFor(c=>c.CorrectiveAction.CorrectiveUserId,(IEnumerable<SelectListItem>)Model.CorrectiveActionUserList , @L("SelectAUser") , new { @class = "form-control select2-employee" ,@id = "correctiveUserId" })
                                                         </div>
                                                     </div>
                                                     <div class="col-md-3">
@@ -712,7 +717,8 @@
                                                     <div class="col-md-4">
                                                         <label class="form-label"> @L("AssignedTo") </label>
                                                         <div class="form-group">
-                                                            @Html.DropDownList("reviewAndVerificationUserId", new SelectList(Model.CorrectiveActionUserList, "Id", "FullName", (Model.IsEditMode ? Model.CorrectiveAction.ReviewAndVerificationUserId.ToString() : ""), "Department"), @L("SelectAUser"), new { @class = "form-control select2-employee" })
+@*                                                             @Html.DropDownList("reviewAndVerificationUserId", new SelectList(Model.CorrectiveActionUserList, "Value", "Text", (Model.IsEditMode ? Model.CorrectiveAction.ReviewAndVerificationUserId.ToString() : ""), "Group.Name"), @L("SelectAUser"), new { @class = "form-control select2-employee" })
+ *@                                                      @Html.DropDownListFor(c=>c.CorrectiveAction.ReviewAndVerificationUserId,(IEnumerable<SelectListItem>)Model.CorrectiveActionUserList , @L("SelectAUser") , new { @class = "form-control select2-employee" ,@id = "reviewAndVerificationUserId" })
                                                         </div>
                                                     </div>
                                                     <div class="col-md-3">
@@ -784,7 +790,8 @@
                                         </div>
                                         <div class="col-md-3 mb-3 Reassign" style="display:none">
                                             <div class="form-group">
-                                                @Html.DropDownList("reassignUserId", new SelectList(Model.CorrectiveActionUserList, "Id", "FullName", (Model.IsEditMode ? Model.CorrectiveAction.ReassignUserId.ToString() : ""), "Department"), @L("SelectAUser"), new { @class = "form-control select2-employee" })
+@*                                                 @Html.DropDownList("reassignUserId", new SelectList(Model.CorrectiveActionUserList, "Value", "Text", (Model.IsEditMode ? Model.CorrectiveAction.ReassignUserId.ToString() : ""), "Group.Name"), @L("SelectAUser"), new { @class = "form-control select2-employee" })
+ *@                                           @Html.DropDownListFor(c=>c.CorrectiveAction.ReassignUserId,(IEnumerable<SelectListItem>)Model.CorrectiveActionUserList , @L("SelectAUser") , new { @class = "form-control select2-employee" ,@id = "reassignUserId" })
                                             </div>
 
 
@@ -848,7 +855,8 @@
                                                         <div class="form-group">
                                                             <label class="form-label" for="correctionActionTakekById">@L("ActionTakenBy")</label>
 @*                                                            @Html.DropDownList("correctionActionTakekById", new SelectList(Model.CorrectiveActionUserList, "Id", "FullName", (Model.IsEditMode ? Model.CorrectiveAction.CorrectionActionTakekById.ToString() : ""), "Department"), @L("SelectAUser"), new { @class = "form-control select2-employee" })
-*@                                                             @Html.DropDownList("correctionActionTakekBy", new MultiSelectList(Model.CorrectiveActionUserList, "Id", "FullName",Model.CorrectiveAction.CorrectionActionTakekByList, "Department"), @L("SelectAUser"), new { @class = "form-control select2-employee",@multiple="multiple" })
+                                                             @Html.DropDownList("correctionActionTakekBy", new MultiSelectList(Model.CorrectiveActionUserList, "Value", "Text",Model.CorrectiveAction.CorrectionActionTakekByList, "Group.Name"), @L("SelectAUser"), new { @class = "form-control select2-employee",@multiple="multiple" })
+                                                            *@                 @Html.ListBoxFor(c=>c.CorrectiveAction.CorrectionActionTakekByList,(IEnumerable<SelectListItem>)Model.CorrectiveActionUserList  , new { @class = "form-control select2-employee",@id = "correctionActionTakekBy" })
 
                                                         </div>
                                                     </div>
@@ -976,7 +984,8 @@
                                                         <div class="form-group">
                                                             <label class="form-label" for="correctionActionTakekById">@L("ActionVerifiedBy")</label>
 @*                                                            @Html.DropDownList("reviewAndVerficationUserId", new SelectList(Model.CorrectiveActionUserList, "Id", "FullName", (Model.IsEditMode ? Model.CorrectiveAction.ReviewAndVerficationUserId.ToString() : ""), "Department"), @L("SelectAUser"), new { @class = "form-control select2-employee" })
-*@                                                             @Html.DropDownList("reviewAndVerficationUsers", new MultiSelectList(Model.CorrectiveActionUserList, "Id", "FullName",Model.CorrectiveAction.ReviewAndVerficationUserList, "Department"), @L("SelectAUser"), new { @class = "form-control select2-employee",@multiple="multiple" })
+                                                            @Html.DropDownList("reviewAndVerficationUsers", new MultiSelectList(Model.CorrectiveActionUserList, "Value", "Text",Model.CorrectiveAction.ReviewAndVerficationUserList, "Group.Name"), new { @class = "form-control select2-employee" })
+*@                                                      @Html.ListBoxFor(c=>c.CorrectiveAction.ReviewAndVerficationUserList,(IEnumerable<SelectListItem>)Model.CorrectiveActionUserList  , new { @class = "form-control select2-employee" ,  @required = "required",@id = "reviewAndVerficationUsers" })
 
                                                         </div>
                                                     </div>
@@ -1270,8 +1279,8 @@
                                             <label for="CorrectiveAction_StaffSelection">@L("CommunicatedTo")</label>
 
 
-                                                            @Html.DropDownList("changesCommunicated", new SelectList(Model.CorrectiveActionUserList, "Id", "FullName", Model.CorrectiveAction.ReviewAndVerficationUserList, "Department"), @L("SelectAUser"), new { @class = "form-control select2-employee", @Multiple = "Multiple" })
-
+@*                                                             @Html.DropDownList("changesCommunicated", new SelectList(Model.CorrectiveActionUserList, "Value", "Text", Model.CorrectiveAction.ReviewAndVerficationUserList, "Group.Name"), @L("SelectAUser"), new { @class = "form-control select2-employee", @Multiple = "Multiple" })
+ *@                                                            @Html.ListBoxFor(c=>c.CorrectiveAction.ReviewAndVerficationUserList,(IEnumerable<SelectListItem>)Model.CorrectiveActionUserList  , new { @class = "form-control select2-employee" ,@id = "changesCommunicated" })
                                         </div>
                                     </div>
 
@@ -1288,7 +1297,8 @@
                                     <div class="col-md-6">
                                         <div class="form-group">
                                             <label for="CorrectiveAction_StaffSelection">@L("RCAProposedBy")</label>
-                                         @Html.DropDownList("RCAUsers", new MultiSelectList(Model.CorrectiveActionUserList, "Id", "FullName",Model.CorrectiveAction.RCAUserList, "Department"), @L("SelectAUser"), new { @class = "form-control select2-employee",@multiple="multiple" })
+@*                                          @Html.DropDownList("RCAUsers", new MultiSelectList(Model.CorrectiveActionUserList, "Value", "Text",Model.CorrectiveAction.RCAUserList, "Group.Name"), @L("SelectAUser"), new { @class = "form-control select2-employee",@multiple="multiple" })
+ *@                                         @Html.ListBoxFor(c=>c.CorrectiveAction.RCAUserList,(IEnumerable<SelectListItem>)Model.CorrectiveActionUserList  , new { @class = "form-control select2-employee" ,@id = "RCAUsers" })
 
                                         </div>
                                     </div>
@@ -1397,7 +1407,7 @@
                                                         <div class="form-group">
                                                             <label class="form-label" for="correctionActionTakekById">@L("ActionTakenBy")</label>
 @*                                                            @Html.DropDownList("correctionActionTakekById", new SelectList(Model.CorrectiveActionUserList, "Id", "FullName", (Model.IsEditMode ? Model.CorrectiveAction.CorrectionActionTakekById.ToString() : ""), "Department"), @L("SelectAUser"), new { @class = "form-control select2-employee" })
-*@                                                             @Html.DropDownList("reviewAndApprovedBy", new MultiSelectList(Model.CorrectiveActionUserList, "Id", "FullName",Model.CorrectiveAction.ReviewAndApprovedByList, "Department"), @L("SelectAUser"), new { @class = "form-control select2-employee",@multiple="multiple" })
+*@                                                             @Html.ListBoxFor(c=>c.CorrectiveAction.ReviewAndApprovedByList, (IEnumerable<SelectListItem>)Model.CorrectiveActionUserList, new { @class = "form-control select2-employee" ,@id="reviewAndApprovedBy"})
 
                                                         </div>
                                                     </div>
@@ -1476,7 +1486,8 @@
                                                         </div>
                                                         <div class="form-group">
                                                             <label for="reviewAndApprovedById">@L("CorrectiveActionImplementation")</label>
-                                                            @Html.DropDownList("correctiveActionImplementedUsers", new MultiSelectList(Model.CorrectiveActionUserList, "Id", "FullName",Model.CorrectiveAction.CorrectiveActionImplementedUserList, "Department"), @L("SelectAUser"), new { @class = "form-control select2-employee",@multiple="multiple" })
+@*                                                             @Html.DropDownList("correctiveActionImplementedUsers", new MultiSelectList(Model.CorrectiveActionUserList, "Value", "Text",Model.CorrectiveAction.CorrectiveActionImplementedUserList, "Group.Name"), @L("SelectAUser"), new { @class = "form-control select2-employee",@multiple="multiple" })
+ *@                                                       @Html.ListBoxFor(c=>c.CorrectiveAction.CorrectiveActionImplementedUserList,(IEnumerable<SelectListItem>)Model.CorrectiveActionUserList  , new { @class = "form-control select2-employee" ,@id = "correctiveActionImplementedUsers" })
                                                         </div>
                                                         <div class="form-group position-relative">
                                                             <label for="CorrectiveAction_CorrectiveActionDate">@L("CorrectiveActionDate")</label>
@@ -1610,13 +1621,16 @@
                                                                                                <div class="col-md-4 sentback" style="display:none">
                                                         <div class="form-group">
                                                             <label for="sentbackUserId"></label>
-                                                            @Html.DropDownList("sentbackUserId", new SelectList(Model.CorrectiveActionUserList, "Id", "FullName", (Model.IsEditMode ? Model.CorrectiveAction.SentbackUserId.ToString() : ""), "Department"), @L("SelectAUser"), new { @class = "form-control select2-employee" })
+@*                                                             @Html.DropDownList("sentbackUserId", new SelectList(Model.CorrectiveActionUserList, "Value", "Text", (Model.IsEditMode ? Model.CorrectiveAction.SentbackUserId.ToString() : ""), "Group.Name"), @L("SelectAUser"), new { @class = "form-control select2-employee" })
+ *@                                                            @Html.DropDownListFor(c=>c.CorrectiveAction.SentbackUserId,(IEnumerable<SelectListItem>)Model.CorrectiveActionUserList , @L("SelectAUser") , new { @class = "form-control select2-employee" ,@id = "sentbackUserId" })
+
                                                         </div>
                                                     </div>
                                                     <div class="col-md-5">
                                                         <div class="form-group">
                                                             <label class="form-label" for="actionVerfiedUserId">@L("ActionVerfied")</label>
-                                                            @Html.DropDownList("ActionVerfiedUsers", new MultiSelectList(Model.CorrectiveActionUserList, "Id", "FullName",Model.CorrectiveAction.ActionVerfiedUsersList, "Department"), @L("SelectAUser"), new { @class = "form-control select2-employee",@multiple="multiple" })
+@*                                                             @Html.DropDownList("ActionVerfiedUsers", new MultiSelectList(Model.CorrectiveActionUserList, "Value", "Text",Model.CorrectiveAction.ActionVerfiedUsersList, "Group.Name"), @L("SelectAUser"), new { @class = "form-control select2-employee",@multiple="multiple" })
+ *@                                                           @Html.ListBoxFor(c=>c.CorrectiveAction.ActionVerfiedUsersList,(IEnumerable<SelectListItem>)Model.CorrectiveActionUserList  , new { @class = "form-control select2-employee" ,@id = "ActionVerfiedUsers" })
 
                                                         </div>
                                                     </div>

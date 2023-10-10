@@ -68,7 +68,9 @@
                         <div class="col-md-4 mb-3">
                             <div class="form-group">
                                 <label for="userId">@L("AssignedTo")</label>
-                                @Html.DropDownList("userId", new SelectList(Model.KeyResultUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.KeyResult.UserId.ToString() : "")), @L("SelectAUser"), new { @class = "form-control select2-employee", @required = "required" })
+@*                                 @Html.DropDownList("userId", new SelectList(Model.KeyResultUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.KeyResult.UserId.ToString() : "")), @L("SelectAUser"), new { @class = "form-control select2-employee", @required = "required" })
+ *@                            @Html.DropDownListFor(c=>c.KeyResult.UserId,(IEnumerable<SelectListItem>)Model.KeyResultUserList , @L("SelectAUser") , new { @class = "form-control select2-employee", @required = "required" ,@id = "userId" })
+
                             </div>
                         </div>
 

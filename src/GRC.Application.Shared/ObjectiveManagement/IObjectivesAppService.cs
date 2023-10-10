@@ -5,10 +5,7 @@ using Abp.Application.Services.Dto;
 using GRC.ObjectiveManagement.Dtos;
 using GRC.Dto;
 using System.Collections.Generic;
-using System.Collections.Generic;
-using System.Collections.Generic;
-using System.Collections.Generic;
-
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GRC.ObjectiveManagement
 {
@@ -22,7 +19,7 @@ namespace GRC.ObjectiveManagement
 
 		Task Update(ProgressObjectiveDto input);
 
-		Task<List<dynamic>> UserListWithDepartment();
+		Task<IEnumerable<SelectListItem>> UserListWithDepartment();
 
 		Task<object> GetAllObjective(int input);
 

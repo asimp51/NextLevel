@@ -322,6 +322,7 @@
 
             }
             var objective = _$objectiveInformationForm.serializeFormToObject();
+            objective.userId = objective["Objective.UserId"]
             var checkboxes = $('#lnkobj').val();
             var checkboxes1 = $('#UNlnkobj').val();
             //var data = [];

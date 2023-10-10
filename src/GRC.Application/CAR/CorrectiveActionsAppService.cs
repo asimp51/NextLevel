@@ -28,6 +28,7 @@ using Microsoft.Data.SqlClient;
 using Abp.Net.Mail;
 using System.Net.Mail;
 using GRC.MOC;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GRC.CAR
 {
@@ -300,7 +301,7 @@ namespace GRC.CAR
                          select new GetCorrectiveActionForViewDto() {
 							CorrectiveAction = new CorrectiveActionDto
 							{
-                                CARCode=o.CARCode,
+                                AutoCode = o.AutoCode,
                                 NCCategoryId = o.NCCategoryId,
                                 CustomerName = o.CustomerName,
                                 CustomerId = o.CustomerId,
@@ -516,7 +517,7 @@ namespace GRC.CAR
                                     {
                                         CorrectiveAction = new CorrectiveActionDto
                                         {
-                                            CARCode = o.CARCode,
+                                            AutoCode = o.AutoCode,
                                             NCCategoryId = o.NCCategoryId,
                                             CustomerName = o.CustomerName,
                                             CustomerId = o.CustomerId,
@@ -648,7 +649,7 @@ namespace GRC.CAR
 		    if (output.CorrectiveAction.InternalAuditScheduleId != null)
             {
                 var _lookupInternalAuditSchedule = await _lookup_internalAuditScheduleRepository.FirstOrDefaultAsync((int)output.CorrectiveAction.InternalAuditScheduleId);
-                output.InternalAuditScheduleAuditPurpose = _lookupInternalAuditSchedule?.AuditCode?.ToString();
+                output.InternalAuditScheduleAuditPurpose = _lookupInternalAuditSchedule?.AutoCode?.ToString();
             }
 
 		    if (output.CorrectiveAction.ProductionOrganizationUnitId != null)
@@ -784,7 +785,7 @@ namespace GRC.CAR
 		    if (output.CorrectiveAction.InternalAuditScheduleId != null)
             {
                 var _lookupInternalAuditSchedule = await _lookup_internalAuditScheduleRepository.FirstOrDefaultAsync((int)output.CorrectiveAction.InternalAuditScheduleId);
-                output.InternalAuditScheduleAuditPurpose = _lookupInternalAuditSchedule?.AuditCode?.ToString();
+                output.InternalAuditScheduleAuditPurpose = _lookupInternalAuditSchedule?.AutoCode?.ToString();
             }
 
 		    if (output.CorrectiveAction.ProductionOrganizationUnitId != null)
@@ -932,7 +933,7 @@ namespace GRC.CAR
                 if (output.CorrectiveAction.InternalAuditScheduleId != null)
                 {
                     var _lookupInternalAuditSchedule = await _lookup_internalAuditScheduleRepository.FirstOrDefaultAsync((int)output.CorrectiveAction.InternalAuditScheduleId);
-                    output.InternalAuditScheduleAuditPurpose = _lookupInternalAuditSchedule?.AuditCode?.ToString();
+                    output.InternalAuditScheduleAuditPurpose = _lookupInternalAuditSchedule?.AutoCode?.ToString();
                 }
 
                 if (output.CorrectiveAction.ProductionOrganizationUnitId != null)
@@ -1789,7 +1790,7 @@ namespace GRC.CAR
 					.Select(internalAuditSchedule => new CorrectiveActionInternalAuditScheduleLookupTableDto
 					{
 						Id = internalAuditSchedule.Id,
-						DisplayName = internalAuditSchedule == null || internalAuditSchedule.AuditCode == null ? "" : internalAuditSchedule.AuditCode.ToString()
+						DisplayName = internalAuditSchedule == null || internalAuditSchedule.AutoCode == null ? "" : internalAuditSchedule.AutoCode.ToString()
 					}).ToListAsync();
 			}
 							
@@ -1815,15 +1816,30 @@ namespace GRC.CAR
 					}).ToListAsync();
 			}
 							
-			public async Task<List<dynamic>> GetAllUserForTableDropdown()
+			public async Task<IEnumerable<SelectListItem>> GetAllUserForTableDropdown()
 			{
             var parameters = new SqlParameter[] {
                 new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
             };
-            return await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters);
-           
+            var data = await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters);
+            var selectListGroups = data
+                    .Select(i => i.Department)
+                    .Distinct()
+                    .ToDictionary(i => i,
+                        i => new SelectListGroup
+                        {
+                            Name = i
+                        });
+            return data
+                       .Select(user => new SelectListItem
+                       {
+                           Value = user.Id.ToString(),
+                           Text = user == null || user.FullName == null ? "" : user.FullName.ToString(),
+                           Group = selectListGroups[user.Department],
+                           Disabled = !user.ActivateLogin
+                       });
 
-            }
+        }
         public async Task<List<CorrectiveActionUserLookupTableDto>> GetAllUserWithoutForTableDropdown()
         {
             return await _lookup_userRepository.GetAll()

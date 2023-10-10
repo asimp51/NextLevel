@@ -17,9 +17,10 @@ namespace GRC.RiskManagement
     public class RiskHazard : FullAuditedEntity , IMayHaveTenant
     {
 			public int? TenantId { get; set; }
-			
 
-		public virtual string Description { get; set; }
+        [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
+        public virtual string AutoCode { get; set; }
+        public virtual string Description { get; set; }
         public virtual string ReasonForChange { get; set; }
 
         public virtual int? IsLegelConcern { get; set; }

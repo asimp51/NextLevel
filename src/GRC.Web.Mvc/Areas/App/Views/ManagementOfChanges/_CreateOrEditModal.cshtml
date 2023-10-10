@@ -482,8 +482,8 @@
                         </div>
                         <div class="form-check-inline">
                             <div class="custom-control custom-radio">
-                                <input type="radio" id="customRadio4" value="2" name="flowType" class="custom-control-input" @Html.Raw(Model.ManagementOfChange.FlowType == 2 ? "checked=\"checked\"" : "") @Html.Raw((Model.ManagementOfChange.FlowType==1 ||Model.ManagementOfChange.FlowType==2) ? "disabled=\"disabled\"" : "")>
-                                <label class="custom-control-label" for="customRadio4">@L("Serial")</label>
+                                <input type="radio" id="customRadio40" value="2" name="flowType" class="custom-control-input" @Html.Raw(Model.ManagementOfChange.FlowType == 2 ? "checked=\"checked\"" : "") @Html.Raw((Model.ManagementOfChange.FlowType==1 ||Model.ManagementOfChange.FlowType==2) ? "disabled=\"disabled\"" : "")>
+                                <label class="custom-control-label" for="customRadio40">@L("Serial")</label>
 
                             </div>
                         </div>
@@ -508,8 +508,9 @@
                                             {
                                                 <div class="form-group">
 
-                                                    @Html.DropDownList("Approvees", new SelectList(Model.ProjectFileUserList, "Id", "FullName", itm.UserId, "Department"), @L("SelectAUser"), new { @class = "form-control aprrover", id = "ApproverId" })
-                                                </div>
+                                                    @Html.DropDownListFor(c=>c.ManagementOfChange.Approvers,(IEnumerable<SelectListItem>)Model.ProjectFileUserList , @L("SelectAUser") , new { @class = "form-control aprrover" ,@id = "ApproverId" })
+
+                                                    </div>
                                             }
                                             else
                                             {
@@ -621,7 +622,7 @@
                                     <input type="hidden" name="id" value="" />
                                     <div class="col-md-11">
                                         <div class="form-group">
-                                            @Html.DropDownList("Approvees", new SelectList(Model.ProjectFileUserList, "Id", "FullName", "", "Department"), @L("SelectAUser"), new { @class = "form-control aprrover", id = "ApproverId" })
+                                            @Html.DropDownListFor(c=>c.ManagementOfChange.Approvers,(IEnumerable<SelectListItem>)Model.ProjectFileUserList , @L("SelectAUser") , new { @class = "form-control aprrover" ,@id = "ApproverId" })
 
                                         </div>
                                     </div>
@@ -653,7 +654,8 @@
                     <div class="col-md-5">
                         <div class="form-group">
                             <label for="implementedById">@L("AssignedForImplementation")*</label>
-                        @Html.DropDownList("implementedById", new SelectList(Model.ProjectFileUserList,"Id", "FullName", (Model.IsEditMode ? Model.ManagementOfChange.ImplementedById.ToString() : ""), "Department"),@L("SelectAUser"), new { @class = "form-control" ,@required="required"  })
+                        @Html.DropDownListFor(c=>c.ManagementOfChange.ImplementedById,(IEnumerable<SelectListItem>)Model.ProjectFileUserList , @L("SelectAUser") , new { @class = "form-control aprrover",@id = "ImplementedById", @required = "required" })
+
                         </div>
                     </div>
                 </div>
@@ -662,7 +664,7 @@
                     <div class="col-md-12">
                         <div class="form-group">
                             <label class="form-label" for="ManagementOfChange_Description">@L("Internalcommunication")</label>
-                        @Html.DropDownList("communicatedTo", new MultiSelectList(Model.ProjectFileUserList, "Id", "FullName",Model.ManagementOfChange.Communicated, "Department"), @L("SelectAUser"), new { @class = "form-control",@multiple="multiple" })
+                        @Html.ListBoxFor(c=>c.ManagementOfChange.Communicated,(IEnumerable<SelectListItem>)Model.ProjectFileUserList  , new { @class = "form-control",@id = "communicatedTo" })
 
                         </div>
                     </div>

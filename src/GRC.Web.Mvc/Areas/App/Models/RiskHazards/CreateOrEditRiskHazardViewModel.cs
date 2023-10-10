@@ -3,8 +3,8 @@ using System.Collections.Generic;
 
 
 using Abp.Extensions;
-using System.Web.Mvc;
 using GRC.Authorization.Users;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GRC.Web.Areas.App.Models.RiskHazards
 {
@@ -12,11 +12,12 @@ namespace GRC.Web.Areas.App.Models.RiskHazards
     {
        public CreateOrEditRiskHazardDto RiskHazard { get; set; }
         public List<CreateOrEditRiskHazardDto> RiskHazards { get; set; }
-        public List<dynamic> Participant { get; set; }
+        public IEnumerable<SelectListItem> Participant { get; set; }
         //public List<User> Participant { get; set; }
 
         public string RiskImpactTitle { get; set;}
         public int? RiskActivityId { get; set; }
+        public int? RiskTypeId { get; set; }
 
         public string RiskTypeTitle { get; set;}
 

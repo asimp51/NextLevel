@@ -6,6 +6,7 @@ using GRC.DocumentControl.Dtos;
 using GRC.Dto;
 using System.Collections.Generic;
 using Microsoft.AspNetCore.Http;
+using System.Web.Mvc;
 
 namespace GRC.DocumentControl
 {
@@ -19,7 +20,7 @@ namespace GRC.DocumentControl
 
 		Task<object> CreateOrEdit(CreateOrEditDocumentManagementDto input);
 		Task UpdateApprover(CreateOrEditDocumentManagementDto input);
-		Task<List<dynamic>> UserListWithDepartment();
+		Task<IEnumerable<SelectListItem>> UserListWithDepartment();
 		Task<int> GetProjectId(int? Id);
 
 

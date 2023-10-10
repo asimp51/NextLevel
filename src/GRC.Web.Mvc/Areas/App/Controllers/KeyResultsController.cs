@@ -50,7 +50,7 @@ namespace GRC.Web.Areas.App.Controllers
 					KeyResult = getKeyResultForEditOutput.KeyResult,
 					UserName = getKeyResultForEditOutput.UserName,
 					ObjectiveDescription = getKeyResultForEditOutput.ObjectiveDescription,
-					KeyResultUserList = await _keyResultsAppService.GetAllUserForTableDropdown(),
+					KeyResultUserList = await _keyResultsAppService.UserListWithDepartment(),
 					KeyResultObjectiveList = await _keyResultsAppService.GetAllObjectiveForTableDropdown(),                
 				};
 
@@ -79,7 +79,7 @@ namespace GRC.Web.Areas.App.Controllers
 				UserName = getKeyResultForEditOutput.UserName,
 				MasterRecordId = MasterRecordId,
 				ObjectiveDescription = getKeyResultForEditOutput.ObjectiveDescription,
-				KeyResultUserList = await _keyResultsAppService.GetAllUserForTableDropdown(),
+				KeyResultUserList = await _keyResultsAppService.UserListWithDepartment(),
 				KeyResultObjectiveList = await _keyResultsAppService.GetAllObjectiveForTableDropdown(),
 			};
 

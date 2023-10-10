@@ -29,6 +29,11 @@
             viewUrl: abp.appPath + 'App/Risks/GetHeatMap',
             modalClass: 'ViewHeatMapModal'
         });
+        var _viewDashboard = new app.FullScreenModalManager({
+            viewUrl: abp.appPath + 'App/Risks/Dashbaord',
+            modalClass: 'ViewDashboard'
+        });
+
         var _viewAppetiteSummary = new app.ModalManager({
             viewUrl: abp.appPath + 'App/RiskAppetites/RiskSummery',
             modalClass: 'ViewAppetiteSummary'
@@ -201,7 +206,7 @@
                             {
                                 text: app.localize('RiskCorrelation'),
                                 action: function (data) {
-                                    _viewTreeModal.open({ RiskId: data.record.risk.id, RiskCode: data.record.risk.riskCode, IsTree: true });
+                                    _viewTreeModal.open({ RiskId: data.record.risk.id, RiskCode: data.record.risk.autoCode, IsTree: true });
 
                                 },
                                 iconStyle: "fas fa-network-wired pr-2"
@@ -210,7 +215,7 @@
                                 text: app.localize('HeatMap'),
                                 action: function (data) {
                                     debugger;
-                                    _viewHeatMapModal.open({ RiskId: data.record.risk.id, RiskCode: data.record.risk.riskCode, RiskMatrixToolId: data.record.risk.riskMatrixToolId });
+                                    _viewHeatMapModal.open({ RiskId: data.record.risk.id, RiskCode: data.record.risk.autoCode, RiskMatrixToolId: data.record.risk.riskMatrixToolId });
 
                                 },
                                 iconStyle: "fas fa-h-square pr-2"
@@ -224,6 +229,16 @@
                                     _viewAppetiteSummary.open({ IsContainer: false });
                                 },
                                 iconStyle: "fas fa-file-alt pr-2"
+                            },
+                            {
+                                text: app.localize('Dashboard'),
+                                //visible: function () {
+                                //    return _permissions.delete;
+                                //},
+                                action: function (data) {
+                                    _viewDashboard.open({ Id: data.record.risk.id });
+                                },
+                                iconStyle: "fas fa-window-restore pr-2"
                             },
                             {
                                 text: app.localize('Delete'),
@@ -261,8 +276,8 @@
                 },
                 {
                     targets: 1,
-                    data: "risk.riskCode",
-                    name: "riskCode"
+                    data: "risk.autoCode",
+                    name: "autoCode"
                 },
                 {
                     targets: 2,
@@ -626,8 +641,8 @@
                                 },
                                 {
                                     targets: 1,
-                                    data: "risk.riskCode",
-                                    name: "riskCode"
+                                    data: "risk.autoCode",
+                                    name: "autoCode"
                                 },
                                 {
                                     targets: 2,
@@ -647,7 +662,7 @@
                                         var Category = {
                                             1:
                                             {
-                                                'title': 'Oprational Risk',
+                                                'title': 'Project Risk',
                                                 'class': 'badge-warning'
                                             },
                                             2:
@@ -973,8 +988,8 @@
                         },
                         {
                             targets: 0,
-                            data: "correctiveAction.carCode",
-                            name: "carCode"
+                            data: "correctiveAction.autoCode",
+                            name: "autoCode"
                         },
                         {
                             targets: 1,

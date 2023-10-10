@@ -5,7 +5,7 @@ using Abp.Application.Services.Dto;
 using GRC.Improvement.Dtos;
 using GRC.Dto;
 using System.Collections.Generic;
-
+using GRC.RiskManagement.Dtos;
 
 namespace GRC.Improvement
 {
@@ -16,8 +16,9 @@ namespace GRC.Improvement
         Task<GetProjectSubTypeForViewDto> GetProjectSubTypeForView(int id);
 
 		Task<GetProjectSubTypeForEditOutput> GetProjectSubTypeForEdit(EntityDto input);
+        Task<List<RiskActivityDto>> GetAllProject(int? Id);
 
-		Task CreateOrEdit(CreateOrEditProjectSubTypeDto input);
+        Task CreateOrEdit(CreateOrEditProjectSubTypeDto input);
 
 		Task Delete(EntityDto input);
 

@@ -87,7 +87,8 @@
                                 <div class="col-md-2">
                                     <div class="form-group position-relative">
                                         <label class="form-label" for="userId">@L("Responsibility")</label>
-                                        @Html.DropDownList("userId", new SelectList(Model.AnalyticsTwelveUserList, "Id", "FullName", (Model.IsEditMode ? Model.AnalyticsTwelve.UserId.ToString() : ""), "Department"), @L("SelectAUser"), new { @class = "form-control select2-employee" })
+@*                                         @Html.DropDownList("userId", new SelectList(Model.AnalyticsTwelveUserList, "Value", "Text", (Model.IsEditMode ? Model.AnalyticsTwelve.UserId.ToString() : ""), "Group.Name"), @L("SelectAUser"), new { @class = "form-control select2-employee" })
+ *@                                          @Html.DropDownListFor(c=>c.AnalyticsTwelve.UserId,(IEnumerable<SelectListItem>)Model.AnalyticsTwelveUserList /* new SelectList(Model.RiskOwner, "Value", "Text", (Model.IsEditMode ? Model.Risk.ApprovalId.ToString() : ""), "Group.Name"),*/, @L("SelectAUser") , new { @class = "form-control select2-employee", @required = "required" ,@id = "userId" })
 
                                     </div>
                                 </div>

@@ -26,7 +26,8 @@ namespace GRC.Web.Areas.App.Views.Objectives.Components.ObjectiveListing
 
 		public async Task<IViewComponentResult> InvokeAsync(string data)
         {
-			var KeyResults = new List<CreateOrEditKeyResultDto>();
+			var KeyResults = new List<CreateOrEditKeyResultDto> { new CreateOrEditKeyResultDto() };
+			
 			if (data != null)
 			{
 				List<string> apiresult = new List<string>();

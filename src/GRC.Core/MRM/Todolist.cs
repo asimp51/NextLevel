@@ -18,14 +18,16 @@ namespace GRC.MRM
     public class Todolist : FullAuditedEntity , IMayHaveTenant
     {
 			public int? TenantId { get; set; }
-        public virtual string TaskCode { get; set; }
 
         public virtual int? ParentId { get; set; }
 
         [Required]
 		public virtual string Title { get; set; }
-		
-		public virtual string Description { get; set; }
+
+        [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
+        public virtual string AutoCode { get; set; }
+
+        public virtual string Description { get; set; }
         public virtual DateTime? Startdate { get; set; }
         public virtual DateTime? Completiondate { get; set; }
         public virtual int? Duration { get; set; }

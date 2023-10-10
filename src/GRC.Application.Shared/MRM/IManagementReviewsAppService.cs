@@ -5,8 +5,7 @@ using Abp.Application.Services.Dto;
 using GRC.MRM.Dtos;
 using GRC.Dto;
 using System.Collections.Generic;
-
-
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GRC.MRM
 {
@@ -19,7 +18,7 @@ namespace GRC.MRM
 		Task<GetManagementReviewForEditOutput> GetManagementReviewForEdit(EntityDto input);
 
 		Task<object> CreateOrEdit(CreateOrEditManagementReviewDto input);
-		Task<List<dynamic>> UserListWithDepartment();
+		Task<IEnumerable<SelectListItem>> UserListWithDepartment();
 
 		Task Delete(EntityDto input);
         Task Renotify(int Id);

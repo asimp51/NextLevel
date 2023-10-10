@@ -30,7 +30,8 @@ namespace GRC.Authorization.Users
 
         //Can add application specific user properties here
         public string Signature { get; set; }
-        public string EmployeesNo { get; set; }
+        [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
+        public virtual string AutoCode { get; set; }
         public string ContactMobileNo { get; set; }
         public string ContactOfficeNo { get; set; }
 

@@ -84,7 +84,9 @@
 				<div class="col-md-4">
 					<div class="form-group">
 						<label class="form-label" for="organizationUnitId">@L("Responsibility")</label>
-                                                @Html.DropDownList("assignedTo", new SelectList(Model.KPIlistUserList, "Id", "FullName", (Model.IsEditMode ? Model.KPI.AssignedTo.ToString() : ""), "Department"), @L("SelectAUser"), new { @class = "form-control select2-employee",@required = "required" })
+@* 						@Html.DropDownList("assignedTo", new SelectList(Model.KPIlistUserList, "Value", "Text", (Model.IsEditMode ? Model.KPI.AssignedTo.ToString() : ""), "Group.Name"), @L("SelectAUser"), new { @class = "form-control select2-employee",@required = "required" })
+ *@						@Html.DropDownListFor(c=>c.KPI.AssignedTo,(IEnumerable<SelectListItem>)Model.KPIlistUserList , @L("SelectAUser") , new { @class = "form-control select2-employee", @required = "required" ,@id = "assignedTo" })
+
 					</div>
 				</div>
 			</div>

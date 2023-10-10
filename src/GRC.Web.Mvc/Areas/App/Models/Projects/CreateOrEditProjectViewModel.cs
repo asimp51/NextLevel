@@ -6,6 +6,7 @@ using GRC.Authorization.Users.Dto;
 using GRC.MRM.Dtos;
 using GRC.DocumentControl.Dtos;
 using GRC.LookUps.Dtos;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GRC.Web.Areas.App.Models.Projects
 {
@@ -15,10 +16,10 @@ namespace GRC.Web.Areas.App.Models.Projects
         public List<DocumentManagementUserLookupTableDto> Statuses { get; set; }
         public List<DocumentManagementUserLookupTableDto> Priorities { get; set; }
 
-        public List<dynamic> ProjectUserList { get; set; }
+        public IEnumerable<SelectListItem> ProjectUserList { get; set; }
         public WeekdayDto[] WorkingDays { get; set; }
 
-        public long?[] SelectedAssigneesId { get; set; }
+        public UserEditDto[] SelectedAssigneesId { get; set; }
         public List<UserListDto> Assignees { get; set; }
         public List<Days> Days { get; private set; } = new List<Days>
     {

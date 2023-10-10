@@ -105,4 +105,13 @@ namespace GRC.WorkManagement
 
 
 	}
+
+
+    public class Selected 
+    {
+        public List<long?> SelectedIds { get; set; }
+
+     
+    }
+
 }

@@ -76,20 +76,22 @@
                             <div class="fs-sm d-flex align-items-center" id="userlist">
                                 @foreach (var itm in Model.ProjectUserList)
                                 {
-                                    if (Model.SelectedAssigneesId != null && Model.SelectedAssigneesId.ToList().Contains((long)itm.Id))
+                                    var user = Model.SelectedAssigneesId.Where(c => c.Id == Convert.ToInt64(itm.Value)).FirstOrDefault();
+                                    if (Model.SelectedAssigneesId.Count() != 0 && user!=null)
                                     {
-                                        @if (itm.ProfilePictureId != null)
+                                                @if (user.ProfilePictureId!=null)
                                         {
-                                            <a href="#" id="us@(itm.Id)" data-id="@itm.Id" class="btn-m-s selectedUser" title="@itm.FullName">
-                                                <img src="/Profile/GetProfilePictureByUser?userId=@itm.Id" title="@itm.FullName" class="profile-image-sm rounded-circle" alt="@itm.FullName">
+                                            <a href="#" id="us@(itm.Value)" data-id="@itm.Value" class="btn-m-s selectedUser" title="@itm.Text">
+                                                <img src="/Profile/GetProfilePictureByUser?userId=@itm.Value" title="@itm.Text" class="profile-image-sm rounded-circle" alt="@itm.Text">
                                             </a>
                                         }
                                         else
-                                        {
-                                            <a href="#" id="us@(itm.Id)" data-id="@itm.Id" class="btn-m-s selectedUser" title="@itm.FullName">
-                                                <span title="@itm.FullName" class="user-avatar xs bg-success" alt="@itm.FullName">@itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)</span>
-                                            </a>
-                                        }
+                                                {
+                                                    <a href="#" id="us@(itm.Value)" data-id="@itm.Value" class="btn-m-s selectedUser" title="@itm.Text">
+                                                       
+                                                        <span title="@itm.Text" class="user-avatar xs bg-success" alt="@itm.Text">@user.Name.Substring(0,1) @user.Surname.Substring(0,1)</span>
+                                                    </a>
+                                                }
                                     }
 
                                 }
@@ -304,8 +306,9 @@
                       </div>
                              <div class="col-md-4 mb-3">
                                  <label for="Project_Color" class="form-label">@L("AddAssignee")</label>
-                             @Html.DropDownList("assignedTo", new SelectList(Model.ProjectUserList, "Id", "FullName", (Model.IsEditMode ? Model.Project.AssignedTo.ToString() : "")),@L("SelectPlease"), new { @class = "form-control priority-input", @required = "required" })
-                            </div>
+@*                              @Html.DropDownList("assignedTo", new SelectList(Model.ProjectUserList, "Value", "Text", (Model.IsEditMode ? Model.Project.AssignedTo.ToString() : ""), "Group.Name"),@L("SelectPlease"), new { @class = "form-control priority-input", @required = "required" })
+ *@                            @Html.DropDownListFor(c=>c.Project.AssignedTo,(IEnumerable<SelectListItem>)Model.ProjectUserList , @L("SelectAUser") , new { @class = "form-control select2-employee", @required = "required" ,@id = "assignedTo" })
+                         </div>
                         </div>
                         <div class="row">
                             <div class="col-md-4 mb-3">
@@ -335,25 +338,27 @@
                                     </div>
 
                                     <div class="fs-sm d-flex align-items-center" id="userlist">
-                                        @foreach (var itm in Model.ProjectUserList)
+                                @foreach (var itm in Model.ProjectUserList)
+                                {
+                                    var user = Model.SelectedAssigneesId.Where(c => c.Id == Convert.ToInt64(itm.Value)).FirstOrDefault();
+                                    if (Model.SelectedAssigneesId.Count() != 0 && user!=null)
+                                    {
+                                                @if (user.ProfilePictureId!=null)
                                         {
-                                            if (Model.SelectedAssigneesId != null && Model.SelectedAssigneesId.ToList().Contains((long)itm.Id))
-                                            {
-                                                @if (itm.ProfilePictureId != null)
-                                                {
-                                                    <a href="#" id="us@(itm.Id)" data-id="@itm.Id" class="btn-m-s selectedUser" title="@itm.FullName">
-                                                        <img src="/Profile/GetProfilePictureByUser?userId=@itm.Id" title="@itm.FullName" class="profile-image-sm rounded-circle" alt="@itm.FullName">
-                                                    </a>
-                                                }
-                                                else
-                                                {
-                                                    <a href="#" id="us@(itm.Id)" data-id="@itm.Id" class="btn-m-s selectedUser" title="@itm.FullName">
-                                                        <span title="@itm.FullName" class="user-avatar xs bg-success" alt="@itm.FullName">@itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)</span>
-                                                    </a>
-                                                }
-                                            }
-
+                                            <a href="#" id="us@(itm.Value)" data-id="@itm.Value" class="btn-m-s selectedUser" title="@itm.Text">
+                                                <img src="/Profile/GetProfilePictureByUser?userId=@itm.Value" title="@itm.Text" class="profile-image-sm rounded-circle" alt="@itm.Text">
+                                            </a>
                                         }
+                                        else
+                                                {
+                                                    <a href="#" id="us@(itm.Value)" data-id="@itm.Value" class="btn-m-s selectedUser" title="@itm.Text">
+                                                       
+                                                        <span title="@itm.Text" class="user-avatar xs bg-success" alt="@itm.Text">@user.Name.Substring(0,1) @user.Surname.Substring(0,1)</span>
+                                                    </a>
+                                                }
+                                    }
+
+                                }
 
                                     </div>
                                 </div>
@@ -478,8 +483,9 @@
                       </div>
                              <div class="col-md-4 mb-3">
                                  <label for="Project_Color" class="form-label">@L("AddAssignee")</label>
-                             @Html.DropDownList("assignedTo", new SelectList(Model.ProjectUserList, "Id", "FullName", (Model.IsEditMode ? Model.Project.AssignedTo.ToString() : "")),@L("SelectPlease"), new { @class = "form-control priority-input", @required = "required" })
-                            </div>
+@*                              @Html.DropDownList("assignedTo", new SelectList(Model.ProjectUserList,"Value", "Text", (Model.IsEditMode ? Model.Project.AssignedTo.ToString() : ""),"Group.Name"),@L("SelectPlease"), new { @class = "form-control priority-input", @required = "required" })
+                        *@                           @Html.DropDownListFor(c=>c.Project.AssignedTo,(IEnumerable<SelectListItem>)Model.ProjectUserList , @L("SelectAUser") , new { @class = "form-control select2-employee", @required = "required" ,@id = "assignedTo" })
+                         </div>
                         </div>
                         <div class="row">
                             <div class="col-md-4 mb-3">
@@ -509,25 +515,27 @@
                                     </div>
 
                                     <div class="fs-sm d-flex align-items-center" id="userlist">
-                                        @foreach (var itm in Model.ProjectUserList)
+                                @foreach (var itm in Model.ProjectUserList)
+                                {
+                                    var user = Model.SelectedAssigneesId.Where(c => c.Id == Convert.ToInt64(itm.Value)).FirstOrDefault();
+                                    if (Model.SelectedAssigneesId.Count() != 0 && user!=null)
+                                    {
+                                                @if (user.ProfilePictureId!=null)
                                         {
-                                            if (Model.SelectedAssigneesId != null && Model.SelectedAssigneesId.ToList().Contains((long)itm.Id))
-                                            {
-                                                @if (itm.ProfilePictureId != null)
-                                                {
-                                                    <a href="#" id="us@(itm.Id)" data-id="@itm.Id" class="btn-m-s selectedUser" title="@itm.FullName">
-                                                        <img src="/Profile/GetProfilePictureByUser?userId=@itm.Id" title="@itm.FullName" class="profile-image-sm rounded-circle" alt="@itm.FullName">
-                                                    </a>
-                                                }
-                                                else
-                                                {
-                                                    <a href="#" id="us@(itm.Id)" data-id="@itm.Id" class="btn-m-s selectedUser" title="@itm.FullName">
-                                                        <span title="@itm.FullName" class="user-avatar xs bg-success" alt="@itm.FullName">@itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)</span>
-                                                    </a>
-                                                }
-                                            }
-
+                                            <a href="#" id="us@(itm.Value)" data-id="@itm.Value" class="btn-m-s selectedUser" title="@itm.Text">
+                                                <img src="/Profile/GetProfilePictureByUser?userId=@itm.Value" title="@itm.Text" class="profile-image-sm rounded-circle" alt="@itm.Text">
+                                            </a>
                                         }
+                                        else
+                                                {
+                                                    <a href="#" id="us@(itm.Value)" data-id="@itm.Value" class="btn-m-s selectedUser" title="@itm.Text">
+                                                       
+                                                        <span title="@itm.Text" class="user-avatar xs bg-success" alt="@itm.Text">@user.Name.Substring(0,1) @user.Surname.Substring(0,1)</span>
+                                                    </a>
+                                                }
+                                    }
+
+                                }
 
                                     </div>
                                 </div>
@@ -667,7 +675,9 @@
             </div>
             <div class="col-md-4">
                 <label for="Project_Color">@L("AddAssignee")</label>
-                @Html.DropDownList("assignedTo", new SelectList(Model.ProjectUserList, "Id", "FullName", (Model.IsEditMode ? Model.Project.AssignedTo.ToString() : "")),@L("SelectPlease"), new { @class = "form-control priority-input", @required = "required" })
+@*                 @Html.DropDownList("assignedTo", new SelectList(Model.ProjectUserList, "Value", "Text", (Model.IsEditMode ? Model.Project.AssignedTo.ToString() : ""), "Group.Name"),@L("SelectPlease"), new { @class = "form-control priority-input", @required = "required" })
+ *@                 @Html.DropDownListFor(c=>c.Project.AssignedTo,(IEnumerable<SelectListItem>)Model.ProjectUserList , @L("SelectAUser") , new { @class = "form-control select2-employee", @required = "required" ,@id = "assignedTo" })
+
             </div>
         </div>
                      <div class="form-group" id="memberDiv">
@@ -683,25 +693,27 @@
                         </div>
 
                         <div class="fs-sm d-flex align-items-center" id="userlist">
-                            @foreach (var itm in Model.ProjectUserList)
-                            {
-                                if (Model.SelectedAssigneesId != null && Model.SelectedAssigneesId.ToList().Contains((long)itm.Id))
+                                @foreach (var itm in Model.ProjectUserList)
                                 {
-                                    @if (itm.ProfilePictureId != null)
+                                    var user = Model.SelectedAssigneesId.Where(c => c.Id == Convert.ToInt64(itm.Value)).FirstOrDefault();
+                                    if (Model.SelectedAssigneesId.Count() != 0 && user!=null)
                                     {
-                                        <a href="#" id="us@(itm.Id)" data-id="@itm.Id" class="btn-m-s selectedUser" title="@itm.FullName">
-                                            <img src="/Profile/GetProfilePictureByUser?userId=@itm.Id" title="@itm.FullName" class="profile-image-sm rounded-circle" alt="@itm.FullName">
-                                        </a>
+                                                @if (user.ProfilePictureId!=null)
+                                        {
+                                            <a href="#" id="us@(itm.Value)" data-id="@itm.Value" class="btn-m-s selectedUser" title="@itm.Text">
+                                                <img src="/Profile/GetProfilePictureByUser?userId=@itm.Value" title="@itm.Text" class="profile-image-sm rounded-circle" alt="@itm.Text">
+                                            </a>
+                                        }
+                                        else
+                                                {
+                                                    <a href="#" id="us@(itm.Value)" data-id="@itm.Value" class="btn-m-s selectedUser" title="@itm.Text">
+                                                       
+                                                        <span title="@itm.Text" class="user-avatar xs bg-success" alt="@itm.Text">@user.Name.Substring(0,1) @user.Surname.Substring(0,1)</span>
+                                                    </a>
+                                                }
                                     }
-                                    else
-                                    {
-                                        <a href="#" id="us@(itm.Id)" data-id="@itm.Id" class="btn-m-s selectedUser" title="@itm.FullName">
-                                            <span title="@itm.FullName" class="user-avatar xs bg-success" alt="@itm.FullName">@itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)</span>
-                                        </a>
-                                    }
-                                }
 
-                            }
+                                }
 
                         </div>
                     </div>
@@ -854,7 +866,8 @@
             </div>
             <div class="col-md-4">
                 <label for="Project_Color">@L("AddAssignee")</label>
-                @Html.DropDownList("assignedTo", new SelectList(Model.ProjectUserList, "Id", "FullName", (Model.IsEditMode ? Model.Project.AssignedTo.ToString() : "")),@L("SelectPlease"), new { @class = "form-control priority-input", @required = "required" })
+@*                 @Html.DropDownList("assignedTo", new SelectList(Model.ProjectUserList, "Value", "Text", (Model.IsEditMode ? Model.Project.AssignedTo.ToString() : ""), "Group.Name"),@L("SelectPlease"), new { @class = "form-control priority-input", @required = "required" })
+ *@            @Html.DropDownListFor(c=>c.Project.AssignedTo,(IEnumerable<SelectListItem>)Model.ProjectUserList , @L("SelectAUser") , new { @class = "form-control select2-employee", @required = "required" ,@id = "assignedTo" })
             </div>
         </div>
                      <div class="form-group" id="memberDiv">
@@ -870,25 +883,27 @@
                         </div>
 
                         <div class="fs-sm d-flex align-items-center" id="userlist">
-                            @foreach (var itm in Model.ProjectUserList)
-                            {
-                                if (Model.SelectedAssigneesId != null && Model.SelectedAssigneesId.ToList().Contains((long)itm.Id))
+                                @foreach (var itm in Model.ProjectUserList)
                                 {
-                                    @if (itm.ProfilePictureId != null)
+                                    var user = Model.SelectedAssigneesId.Where(c => c.Id == Convert.ToInt64(itm.Value)).FirstOrDefault();
+                                    if (Model.SelectedAssigneesId.Count() != 0 && user!=null)
                                     {
-                                        <a href="#" id="us@(itm.Id)" data-id="@itm.Id" class="btn-m-s selectedUser" title="@itm.FullName">
-                                            <img src="/Profile/GetProfilePictureByUser?userId=@itm.Id" title="@itm.FullName" class="profile-image-sm rounded-circle" alt="@itm.FullName">
-                                        </a>
+                                                @if (user.ProfilePictureId!=null)
+                                        {
+                                            <a href="#" id="us@(itm.Value)" data-id="@itm.Value" class="btn-m-s selectedUser" title="@itm.Text">
+                                                <img src="/Profile/GetProfilePictureByUser?userId=@itm.Value" title="@itm.Text" class="profile-image-sm rounded-circle" alt="@itm.Text">
+                                            </a>
+                                        }
+                                        else
+                                                {
+                                                    <a href="#" id="us@(itm.Value)" data-id="@itm.Value" class="btn-m-s selectedUser" title="@itm.Text">
+                                                       
+                                                        <span title="@itm.Text" class="user-avatar xs bg-success" alt="@itm.Text">@user.Name.Substring(0,1) @user.Surname.Substring(0,1)</span>
+                                                    </a>
+                                                }
                                     }
-                                    else
-                                    {
-                                        <a href="#" id="us@(itm.Id)" data-id="@itm.Id" class="btn-m-s selectedUser" title="@itm.FullName">
-                                            <span title="@itm.FullName" class="user-avatar xs bg-success" alt="@itm.FullName">@itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)</span>
-                                        </a>
-                                    }
-                                }
 
-                            }
+                                }
 
                         </div>
                     </div>
@@ -981,18 +996,20 @@
                                     <div class="fs-sm d-flex align-items-center" id="userlist">
                                         @foreach (var itm in Model.ProjectUserList)
                                         {
-                                            if (Model.SelectedAssigneesId != null && Model.SelectedAssigneesId.ToList().Contains((long)itm.Id))
+                                            var user = Model.SelectedAssigneesId.Where(c => c.Id == Convert.ToInt64(itm.Value)).FirstOrDefault();
+                                            if (Model.SelectedAssigneesId.Count() != 0 && user != null)
                                             {
-                                                @if (itm.ProfilePictureId != null)
+                                                @if (user.ProfilePictureId != null)
                                                 {
-                                                    <a href="#" id="us@(itm.Id)" data-id="@itm.Id" class="btn-m-s selectedUser" title="@itm.FullName">
-                                                        <img src="/Profile/GetProfilePictureByUser?userId=@itm.Id" title="@itm.FullName" class="profile-image-sm rounded-circle" alt="@itm.FullName">
+                                                    <a href="#" id="us@(itm.Value)" data-id="@itm.Value" class="btn-m-s selectedUser" title="@itm.Text">
+                                                        <img src="/Profile/GetProfilePictureByUser?userId=@itm.Value" title="@itm.Text" class="profile-image-sm rounded-circle" alt="@itm.Text">
                                                     </a>
                                                 }
                                                 else
                                                 {
-                                                    <a href="#" id="us@(itm.Id)" data-id="@itm.Id" class="btn-m-s selectedUser" title="@itm.FullName">
-                                                        <span title="@itm.FullName" class="user-avatar xs bg-success" alt="@itm.FullName">@itm.Name.Take(1)+ " "+ @itm.Surname.Take(1)</span>
+                                                    <a href="#" id="us@(itm.Value)" data-id="@itm.Value" class="btn-m-s selectedUser" title="@itm.Text">
+
+                                                        <span title="@itm.Text" class="user-avatar xs bg-success" alt="@itm.Text">@user.Name.Substring(0,1) @user.Surname.Substring(0,1)</span>
                                                     </a>
                                                 }
                                             }

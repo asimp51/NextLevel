@@ -13,7 +13,7 @@ namespace GRC.Web.Areas.App.Models.Todolists
 	   		public string UserName { get; set;}
 
 
-       public List<dynamic> TodolistUserList { get; set;}
+       public IEnumerable<SelectListItem> TodolistUserList { get; set;}
 
 
 	   public bool IsEditMode => Todolist.Id.HasValue;

@@ -2,8 +2,8 @@
 using System.Collections.Generic;
 
 using Abp.Extensions;
-using System.Web.Mvc;
 using GRC.Web.Areas.App.Models.Todolists;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GRC.Web.Areas.App.Models.KeyResults
 {
@@ -19,7 +19,7 @@ namespace GRC.Web.Areas.App.Models.KeyResults
 
 		public CreateOrEditTodolistViewModel Todo { get; set; }
 
-		public List<KeyResultUserLookupTableDto> KeyResultUserList { get; set;}
+		public IEnumerable<SelectListItem> KeyResultUserList { get; set;}
 
 public List<KeyResultObjectiveLookupTableDto> KeyResultObjectiveList { get; set;}
 

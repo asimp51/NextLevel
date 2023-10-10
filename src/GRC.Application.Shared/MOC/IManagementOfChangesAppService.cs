@@ -6,6 +6,7 @@ using GRC.MOC.Dtos;
 using GRC.Dto;
 using System.Collections.Generic;
 using GRC.WorkManagement.Dtos;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GRC.MOC
 {
@@ -13,7 +14,7 @@ namespace GRC.MOC
     {
         Task<PagedResultDto<GetManagementOfChangeForViewDto>> GetAll(GetAllManagementOfChangesInput input);
 
-        Task<List<dynamic>> UserListWithDepartment();
+        Task<IEnumerable<SelectListItem>> UserListWithDepartment();
         Task<List<ProjectFileWorkflowDto>> GetSelectedUser(int? id);
 
         Task<GetManagementOfChangeForViewDto> GetManagementOfChangeForView(int id);

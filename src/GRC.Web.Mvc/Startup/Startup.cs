@@ -131,9 +131,9 @@ namespace GRC.Web.Startup
             {
                 options.Filters.Add(new AbpAutoValidateAntiforgeryTokenAttribute());
             })
-#if DEBUG
+//#if DEBUG
                 .AddRazorRuntimeCompilation()
-#endif
+//#endif
                 //.AddJsonOptions(options =>
                 //{
                 //    // Use the default property (Pascal) casing.

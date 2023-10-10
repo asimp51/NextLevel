@@ -5,6 +5,8 @@
         var ByRiskDepartmentCountField = ViewBag.ByRiskDepartmentCountField == null ? null : JsonConvert.DeserializeObject(ViewBag.ByRiskDepartmentCountField);
 
     var BaseRiskChartForReport = ViewBag.BaseRiskChartForReport == null ? null : JsonConvert.DeserializeObject(ViewBag.BaseRiskChartForReport);
+        var ResidualRiskChartForReport = ViewBag.ResidualRiskChartForReport == null ? null : JsonConvert.DeserializeObject(ViewBag.ResidualRiskChartForReport);
+
     var RiskTypeByBaseRiskReport = ViewBag.RiskTypeByBaseRiskReport == null ? null : JsonConvert.DeserializeObject(ViewBag.RiskTypeByBaseRiskReport);
 
 }
@@ -14,13 +16,25 @@
 
 @if (!IsMain)
 {
-<div class="col-lg-12 sortable-grid ui-sortable">
+<div class="col-lg-6 sortable-grid ui-sortable">
     <div id="panel-6" class="" role="widget">
 
         <div class="panel-container show" role="content">
 
             <div class="panel-content">
                 <div id="barChart4" style="width:100%; height:300px;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="col-lg-6 sortable-grid ui-sortable">
+    <div id="panel-61" class="" role="widget">
+
+        <div class="panel-container show" role="content">
+
+            <div class="panel-content">
+                <div id="barChart41" style="width:100%; height:300px;"></div>
             </div>
         </div>
     </div>
@@ -39,6 +53,46 @@
 </div>
 <script type="text/javascript">
   
+    var ResidualRiskChartForReport =  @Html.Raw(ResidualRiskChartForReport);
+    if (ResidualRiskChartForReport != null) {
+            google.charts.load('current', { packages: ['corechart']});
+            google.charts.setOnLoadCallback(drawChart1);
+        }
+    function drawChart1() {
+        var data1 = google.visualization.arrayToDataTable(ResidualRiskChartForReport);
+
+        var options1 = {
+            title: 'Residual Risks by Classification',
+            //vAxis: { title: 'No Of Document by Type' },
+            //hAxis: { title: 'Departments' },
+            //seriesType: 'bars',
+            backgroundColor: {
+                fill: '#f2f2f2'
+            },
+           // chartArea: { left: 0, top: 0, width: "100%", height: "100%" }
+            //'width': 650,
+            //'height': 300,
+            //chartArea: {
+            //    left: 40,
+            //    width: '60%'
+            //},
+            legend: 'none'
+
+            //legend: {
+            //    position: 'bottom'
+            //},
+            //width: '100%'
+          //  series: { 5: { type: 'line' } }
+        };
+
+        var chart1 = new google.visualization.BarChart(document.getElementById('barChart41'));
+
+               chart1.draw(data1, options1);
+
+
+
+
+        }
 
 
     var ByBaseRiskChartForReport =  @Html.Raw(BaseRiskChartForReport);
@@ -50,7 +104,7 @@
         var data = google.visualization.arrayToDataTable(ByBaseRiskChartForReport);
 
         var options = {
-            title: 'Risks by Classification',
+            title: 'Inherent Risks by Classification',
             //vAxis: { title: 'No Of Document by Type' },
             //hAxis: { title: 'Departments' },
             //seriesType: 'bars',

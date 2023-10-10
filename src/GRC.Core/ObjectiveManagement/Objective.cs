@@ -15,10 +15,10 @@ namespace GRC.ObjectiveManagement
     public class Objective : FullAuditedEntity , IMayHaveTenant, IMayHaveOrganizationUnit
 	{
 			public int? TenantId { get; set; }
-		public virtual string ObjectiveCode { get; set; }
+        [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
+        public virtual string AutoCode { get; set; }
 
-
-		public virtual string Description { get; set; }
+        public virtual string Description { get; set; }
 		
 		public virtual bool IsArchieve { get; set; }
 		public virtual bool IsLinked { get; set; }

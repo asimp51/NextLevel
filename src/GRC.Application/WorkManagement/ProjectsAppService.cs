@@ -23,7 +23,6 @@ using Abp.Net.Mail;
 using GRC.Notifications;
 using GRC.Authorization.Users.Dto;
 using Abp.Linq;
-using System.Web.Mvc;
 using GRC.DocumentControl.Dtos;
 using Abp.Domain.Uow;
 using Abp.UI;
@@ -37,6 +36,7 @@ using System.Text.RegularExpressions;
 using Abp.Notifications;
 using System.Globalization;
 using static Abp.Zero.Configuration.AbpZeroSettingNames;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GRC.WorkManagement
 {
@@ -948,7 +948,7 @@ namespace GRC.WorkManagement
         }
 
 
-        public async Task<List<dynamic>> UserListWithDepartment(int? Id,int ?type)
+        public async Task<IEnumerable<SelectListItem>> UserListWithDepartment(int? Id,int ?type)
         {
             if ((Id.HasValue && type != 4 && type !=1) || (type == 5 || type == 3 ||type == 2))
             {
@@ -964,16 +964,50 @@ namespace GRC.WorkManagement
 
             };
 
-                return await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartmentForProject", parameters);
+                var data = await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartmentForProject", parameters);
+                var selectListGroups = data
+                   .Select(i => i.Department)
+                   .Distinct()
+                   .ToDictionary(i => i,
+                       i => new SelectListGroup
+                       {
+                           Name = i
+                       });
+                return data
+                           .Select(user => new SelectListItem
+                           {
+                               Value = user.Id.ToString(),
+                               Text = user == null || user.FullName == null ? "" : user.FullName.ToString(),
+                               Group = selectListGroups[user.Department],
+                               Disabled = !user.ActivateLogin
+                           });
+
             }
             else
             {
                 var parameters = new SqlParameter[] {
 				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
 			};
-				return await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters);
-			}
-          
+                var data = await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters);
+                var selectListGroups = data
+                   .Select(i => i.Department)
+                   .Distinct()
+                   .ToDictionary(i => i,
+                       i => new SelectListGroup
+                       {
+                           Name = i
+                       });
+                return data
+                           .Select(user => new SelectListItem
+                           {
+                               Value = user.Id.ToString(),
+                               Text = user == null || user.FullName == null ? "" : user.FullName.ToString(),
+                               Group = selectListGroups[user.Department],
+                               Disabled = !user.ActivateLogin
+                           });
+
+            }
+
         }
         public async Task<GetProjectForViewDto> GetProjectForView(int id)
         {
@@ -1412,13 +1446,13 @@ namespace GRC.WorkManagement
 						DisplayName = u.FullName,
 					}).ToList();
 		}
-		public async Task<long?[]> GetSelectedUser(int? id)
+		public async Task<UserEditDto[]> GetSelectedUser(int? id)
 		{
-			return (from p in _projectRepository.GetAll()
+			return ObjectMapper.Map<UserEditDto[]>((from p in _projectRepository.GetAll()
 					join pa in _projectAssigneeRepository.GetAll() on p.Id equals pa.ProjectId
-				//	join u in _lookup_userRepository.GetAll() on pa.UserId equals u.Id
+					join u in _lookup_userRepository.GetAll() on pa.UserId equals u.Id
 					where p.Id == id
-					select pa.UserId).ToArray();
+					select u).ToArray());
 					 
 			
 		}

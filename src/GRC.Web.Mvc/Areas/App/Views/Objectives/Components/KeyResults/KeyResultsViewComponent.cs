@@ -71,7 +71,7 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.KeyResults
             var viewModel = new CreateOrEditKeyResultViewModel()
             {
                 KeyResult = new CreateOrEditKeyResultDto(),
-                KeyResultUserList = await _keyResultsAppService.GetAllUserForTableDropdown(),
+                KeyResultUserList = await _keyResultsAppService.UserListWithDepartment(),
                 KeyResults = AgendaTask.ToList(),
             };
            

@@ -248,6 +248,7 @@
             }
 
             var todolist = _$todolistInformationForm.serializeFormToObject();
+            todolist.assignedTo = $("#assignedTo").val()
             var ModuleId = $('#ModuleId').val();
             _modalManager.setBusy(true);
             _todolistsService.createOrEdit(

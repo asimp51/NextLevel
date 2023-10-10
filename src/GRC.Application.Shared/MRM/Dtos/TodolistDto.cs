@@ -8,8 +8,9 @@ namespace GRC.MRM.Dtos
     public class TodolistDto : AuditedEntityDto
     {
 		public string Title { get; set; }
+        public  string AutoCode { get; set; }
 
-		public string Description { get; set; }
+        public string Description { get; set; }
 
 		public DateTime? DueDate { get; set; }
 

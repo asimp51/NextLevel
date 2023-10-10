@@ -19,8 +19,10 @@ namespace GRC.Analytics
 		public virtual string Title { get; set; }
 		
 		public virtual string Description { get; set; }
-		
-		public virtual DateTime? StartDate { get; set; }
+        public virtual string DVCode { get; set; }
+
+
+        public virtual DateTime? StartDate { get; set; }
 		
 		public virtual DateTime EndDate { get; set; }
 		

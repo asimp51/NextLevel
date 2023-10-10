@@ -14,9 +14,9 @@ namespace GRC.Inspection
     {
 			public int? TenantId { get; set; }
 
-		public virtual string IncidentCode { get; set; }
-
-		public virtual int? Priority { get; set; }
+        [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
+        public virtual string AutoCode { get; set; }
+        public virtual int? Priority { get; set; }
 		
 		public virtual int? Status { get; set; }
 		

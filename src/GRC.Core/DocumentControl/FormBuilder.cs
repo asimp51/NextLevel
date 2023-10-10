@@ -14,6 +14,8 @@ namespace GRC.DocumentControl
     {
         public int? TenantId { get; set; }
 
+        [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
+        public virtual string AutoCode { get; set; }
         public virtual string FormName { get; set; }
 
         public virtual string FormDescription { get; set; }

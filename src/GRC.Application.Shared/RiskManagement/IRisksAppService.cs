@@ -6,6 +6,7 @@ using GRC.RiskManagement.Dtos;
 using GRC.Dto;
 using System.Collections.Generic;
 using GRC.OrganizationContext.Dtos;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GRC.RiskManagement
 {
@@ -17,7 +18,7 @@ namespace GRC.RiskManagement
 		Task<GetRiskForViewDto> GetRiskReport(int id);
 		Task<dynamic> ByRiskDepartmentCount();
 
-		Task<List<dynamic>> UserListWithDepartment();
+		Task<IEnumerable<SelectListItem>> UserListWithDepartment();
 
 		Task<GetRiskForViewDto> RiskRegister(int[] id);
         

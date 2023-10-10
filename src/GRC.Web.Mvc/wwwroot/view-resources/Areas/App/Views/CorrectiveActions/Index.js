@@ -217,8 +217,8 @@
 				},
 				{
 					targets: 0,
-					data: "correctiveAction.carCode",
-					name: "carCode"
+					data: "correctiveAction.autoCode",
+					name: "id"
 				},
 				{
 					targets: 1,

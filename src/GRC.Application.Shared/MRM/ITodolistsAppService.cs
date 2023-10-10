@@ -5,7 +5,7 @@ using Abp.Application.Services.Dto;
 using GRC.MRM.Dtos;
 using GRC.Dto;
 using System.Collections.Generic;
-
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GRC.MRM
 {
@@ -18,7 +18,7 @@ namespace GRC.MRM
 
 		Task<object> GetAllTodo(int TaskId, int ModuleId);
 
-		Task<List<dynamic>> UserListWithDepartment();
+		Task<IEnumerable<SelectListItem>> UserListWithDepartment();
 
 
 		Task<GetTodolistForEditOutput> GetTodolistForEdit(EntityDto input);
@@ -36,7 +36,7 @@ namespace GRC.MRM
 		
 		Task<List<TodolistUserLookupTableDto>> GetAllUserForTableDropdown();
 		Task<dynamic> TodoCountbyStatus();
-		Task<int?> TodoCountbyHazard(int Id);
+        Task<List<GetTodolistForViewDto>> TodoCountbyHazard(int Id);
 
 		Task<dynamic> TodoUserStatus();
 	}

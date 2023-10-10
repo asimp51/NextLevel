@@ -57,8 +57,8 @@ namespace GRC.InternalAudit
 		public virtual string Observation { get; set; }
 
 		public virtual string Objective { get; set; }
-		public virtual string AuditCode { get; set; }
+        [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
+        public virtual string AutoCode { get; set; }
 
-
-	}
+    }
 }

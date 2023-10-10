@@ -92,6 +92,7 @@
             var WorkingDays = [];
 
             var kpi = _$kpiInformationForm.serializeFormToObject();
+            kpi.assignedTo = $("#assignedTo").val();
             $('input:checkbox[name="WorkingDays"]:checked').each(function () {
 
                 WorkingDays.push(this.value);

@@ -2,8 +2,8 @@
 using System.Collections.Generic;
 
 using Abp.Extensions;
-using Microsoft.AspNetCore.Mvc.Rendering;
 using GRC.LookUps.Dtos;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GRC.Web.Areas.App.Models.KPIs
 {
@@ -17,7 +17,7 @@ namespace GRC.Web.Areas.App.Models.KPIs
         public string ChartTypes { get; set; }
 
         public string OrganizationUnitDisplayName { get; set; }
-		public List<dynamic> KPIlistUserList { get; set; }
+		public IEnumerable<SelectListItem> KPIlistUserList { get; set; }
 
 		public List<KPIOrganizationUnitLookupTableDto> KPIOrganizationUnitList { get; set; }
         public List<KPIOrganizationUnitLookupTableDto> KPICategoryList { get; set; }

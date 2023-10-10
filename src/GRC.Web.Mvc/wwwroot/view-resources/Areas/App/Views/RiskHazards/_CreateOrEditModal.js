@@ -161,7 +161,7 @@
                     url: abp.appPath + "App/RiskHazards/GetSuggestions",
                     datatype: 'html',
                     async: true,
-                    data: { id: $("#riskActivityId").val(), Activityname: $("#riskActivity").val() },
+                    data: { id: $("#riskActivityId").val(), Activityname: $("#riskActivity").val(),RiskTypeId= $("#riskTypeId").val() },
                     success: function (response) {
                         abp.ui.clearBusy();
 

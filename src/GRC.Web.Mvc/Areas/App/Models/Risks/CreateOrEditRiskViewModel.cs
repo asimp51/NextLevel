@@ -3,6 +3,7 @@ using System.Collections.Generic;
 
 using Abp.Extensions;
 using GRC.OrganizationContext.Dtos;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GRC.Web.Areas.App.Models.Risks
 {
@@ -11,7 +12,7 @@ namespace GRC.Web.Areas.App.Models.Risks
        public CreateOrEditRiskDto Risk { get; set; }
 
 	   		public string OrganizationUnitDisplayName { get; set;}
-        public List<dynamic> RiskOwner { get; set; }
+        public IEnumerable<SelectListItem> RiskOwner { get; set; }
 
 
         public List<RiskOrganizationUnitLookupTableDto> RiskOrganizationUnitList { get; set;}

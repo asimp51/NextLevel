@@ -30,6 +30,7 @@ using Microsoft.Data.SqlClient;
 using GRC.RiskManagement;
 using GRC.WorkManagement;
 using GRC.MOC;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GRC.MRM
 {
@@ -116,7 +117,8 @@ namespace GRC.MRM
                                 CreationTime = o.CreationTime,
                                 CreatorUserId = o.CreatorUserId,
                                 AssignedTo = o.AssignedTo,
-								DueDate=o.DueDate
+								DueDate=o.DueDate,
+								AutoCode=o.AutoCode
 							},
                          	UserName = s1 == null || s1.FullName == null ? "" : s1.FullName.ToString()
 						};
@@ -406,7 +408,8 @@ namespace GRC.MRM
 								Progress=(int)o.Progress,
 								CreationTime=o.CreationTime,
 								CreatorUserId=o.CreatorUserId,
-								AssignedTo=o.AssignedTo
+								AssignedTo=o.AssignedTo,
+								AutoCode=o.AutoCode
 							},
                          	UserName = s1 == null || s1.Name == null ? "" : s1.Name.ToString()
 						 });
@@ -447,7 +450,8 @@ namespace GRC.MRM
 									   Status = o.Status,
 									   IsCompleted = o.IsCompleted,
 									   Id = o.Id,
-									   AssignedTo=o.AssignedTo
+									   AssignedTo=o.AssignedTo,
+									   AutoCode=o.AutoCode
 								   },
 								   UserName = s1 == null || s1.FullName == null ? "" : s1.FullName.ToString()
 							   }).ToList();
@@ -477,16 +481,32 @@ namespace GRC.MRM
 
 			return Todolist.CalculateNextCode(lastChildOrNull.Code);
 		}
-		public async Task<List<dynamic>> UserListWithDepartment()
+		public async Task<IEnumerable<SelectListItem>> UserListWithDepartment()
 		{
 			var parameters = new SqlParameter[] {
 				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
 			};
-			return await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters);
+            var data = await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters);
+            var selectListGroups = data
+                  .Select(i => i.Department)
+                  .Distinct()
+                  .ToDictionary(i => i,
+                      i => new SelectListGroup
+                      {
+                          Name = i
+                      });
+            return data
+                       .Select(user => new SelectListItem
+                       {
+                           Value = user.Id.ToString(),
+                           Text = user == null || user.FullName == null ? "" : user.FullName.ToString(),
+                           Group = selectListGroups[user.Department],
+                           Disabled = !user.ActivateLogin
+                       });
 
 
-		}
-		public virtual async Task<Todolist> GetLastChildOrNullAsync(int? parentId)
+        }
+        public virtual async Task<Todolist> GetLastChildOrNullAsync(int? parentId)
 		{
 			IOrderedQueryable<Todolist> queryable = from ou in _todolistRepository.GetAll()
 															   where ou.ParentId == parentId
@@ -525,14 +545,33 @@ namespace GRC.MRM
 
 		}
 
-		public async Task<int?> TodoCountbyHazard(int Id)
+		public async Task<List<GetTodolistForViewDto>> TodoCountbyHazard(int Id)
 		{
-			var count = (from t in _todolistRepository.GetAll()
+			var Task = await (from t in _todolistRepository.GetAll()
 						 where t.MasterRecordId == Id && t.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Risk
 						 && t.Status!=4
-						 select t).Count();
+                        select new GetTodolistForViewDto()
+                        {
+                            Todolist = new TodolistDto
+                            {
+                                Status = t.Status,
+                                Priority = t.Priority,
+                                Description = t.Description,
+                                Title = t.Title,
+                                ModuleId = t.ModuleId,
+                                Progress = t.Progress.Value,
+                                MasterRecordId = t.MasterRecordId,
+                                Id = t.Id,
+                                CreationTime = t.CreationTime,
+                                CreatorUserId = t.CreatorUserId,
+                                AssignedTo = t.AssignedTo,
+                                DueDate = t.DueDate,
+								AutoCode=t.AutoCode
+                            },
+                        }).ToListAsync();
 
-			return count;
+
+            return Task;
 
 		}
 		public async Task<dynamic> TodoUserStatus()

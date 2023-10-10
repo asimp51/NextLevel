@@ -85,7 +85,7 @@ namespace GRC.Web.Areas.App.Controllers
 			}
 
 
-		public async Task<PartialViewResult> AddOrEdit(int? id, string Activityname)
+		public async Task<PartialViewResult> AddOrEdit(int? id, string Activityname,int? riskTypeId)
 		{
 			GetRiskHazardForEditOutput getRiskHazardForEditOutput;
 
@@ -105,61 +105,70 @@ namespace GRC.Web.Areas.App.Controllers
 			{
 				RiskHazards = getRiskHazardForEditOutput.RiskHazards,
 				RiskActivityId = id,
-				RiskActivityActivity = Activityname
-			};
+				RiskActivityActivity = Activityname,
+                RiskTypeId = riskTypeId
+            };
 
 			return PartialView("AddOrEdit", viewModel);
 		}
-		[HttpPost]
-		public async Task<PartialViewResult> GetSuggestions(int? id, string Activityname)
-		{
+        [HttpPost]
+        public async Task<PartialViewResult> GetSuggestions(int? id, string Activityname, int? RiskTypeId)
+        {
 
-			var RiskHazards = new List<CreateOrEditRiskHazardDto>();
-			List<string> apiresult = new List<string>();
-			
-				var api = new OpenAIClient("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", null);
-          //  var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-davinci-003");
-			// Console.WriteLine(result.ToString().Split('.').Skip(1));
-			try
-			{
-				var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-davinci-003");
-				var result = await api.CompletionEndpoint.CreateCompletionAsync("Can you list all risks associated with the following activity : " + Activityname, engine: model, temperature: 0.7, max_tokens: 1875, frequencyPenalty: 0, presencePenalty: 0);
-				if (result != null)
-				{
-					try
-					{
-						apiresult = result.ToString().Split('.').Skip(1).Where(c => char.IsDigit(c, c.Length - 1)).Select(s => s.Substring(0, s.IndexOf("\n"))).ToList();
-					}
-					catch (Exception ex)
-					{
-						apiresult = result.ToString().Split('.').Skip(1).ToList();
-
-					}
-				}
-			}
-			catch(Exception ex)
+            var RiskHazards = new List<CreateOrEditRiskHazardDto>();
+            List<string> apiresult = new List<string>();
+            if (RiskTypeId == 1)
             {
-				
-									var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-curie-001");
 
-				var result = await api.CompletionEndpoint.CreateCompletionAsync("Can you list top 10 risks associated with the following activity : " + Activityname, engine: model, temperature: 0.7, max_tokens: 1875, frequencyPenalty: 0, presencePenalty: 0);
-					apiresult = result.ToString().Split('.').Skip(1).Where(c => char.IsDigit(c, c.Length - 1)).Select(s => s.Substring(0, s.IndexOf("\n"))).ToList();
-				
-			}
-			foreach (var itm in apiresult)
+            }
+            else if (RiskTypeId == 4)
             {
-				if (!itm.Contains("\n"))
-				{
-					var RiskHazard = new CreateOrEditRiskHazardDto
-					{
-						Description = itm
-					};
 
-					RiskHazards.Add(RiskHazard);
-				}
-			}
+            }
+            else
+            { 
+                var api = new OpenAIClient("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", null);
 
+            try
+            {
+                var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-davinci-003");
+                var result = await api.CompletionEndpoint.CreateCompletionAsync("Can you list all risks associated with the following activity : " + Activityname, engine: model, temperature: 0.7, max_tokens: 1875, frequencyPenalty: 0, presencePenalty: 0);
+                if (result != null)
+                {
+                    try
+                    {
+                        apiresult = result.ToString().Split('.').Skip(1).Where(c => char.IsDigit(c, c.Length - 1)).Select(s => s.Substring(0, s.IndexOf("\n"))).ToList();
+                    }
+                    catch (Exception ex)
+                    {
+                        apiresult = result.ToString().Split('.').Skip(1).ToList();
 
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+
+                var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-curie-001");
+
+                var result = await api.CompletionEndpoint.CreateCompletionAsync("Can you list top 10 risks associated with the following activity : " + Activityname, engine: model, temperature: 0.7, max_tokens: 1875, frequencyPenalty: 0, presencePenalty: 0);
+                apiresult = result.ToString().Split('.').Skip(1).Where(c => char.IsDigit(c, c.Length - 1)).Select(s => s.Substring(0, s.IndexOf("\n"))).ToList();
+
+            }
+            foreach (var itm in apiresult)
+            {
+                if (!itm.Contains("\n"))
+                {
+                    var RiskHazard = new CreateOrEditRiskHazardDto
+                    {
+                        Description = itm
+                    };
+
+                    RiskHazards.Add(RiskHazard);
+                }
+            }
+
+        }
 
 			var viewModel = new CreateOrEditRiskHazardModalViewModel()
 			{

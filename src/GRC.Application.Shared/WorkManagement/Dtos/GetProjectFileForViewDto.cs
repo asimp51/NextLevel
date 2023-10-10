@@ -1,8 +1,8 @@
 ﻿using GRC.DocumentControl.Dtos;
 using GRC.MOC.Dtos;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using System;
 using System.Collections.Generic;
-using System.Web.Mvc;
 
 namespace GRC.WorkManagement.Dtos
 {
@@ -13,7 +13,7 @@ namespace GRC.WorkManagement.Dtos
         public ManagementOfChangeDto MOC { get; set; }
 
         public string ProjectName { get; set;}
-        public string MOCCode { get; set; }
+        public string AutoCode { get; set; }
 
         public string FullName { get; set; }
 
@@ -42,7 +42,7 @@ namespace GRC.WorkManagement.Dtos
 
         public string OrganizationUnitDisplayName { get; set; }
 
-        public List<dynamic> ProjectFileUserList { get; set; }
+        public IEnumerable<SelectListItem> ProjectFileUserList { get; set; }
 
         public List<ProjectFileWorkflowDto> SelectedApproversId { get; set; }
         public List<ProjectFileProjectLookupTableDto> ProjectFileProjectList { get; set; }

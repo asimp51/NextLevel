@@ -142,6 +142,7 @@
             }
             var objectiveId = $("input[name='objectiveId']").val();
             var keyResult = _$keyResultInformationForm.serializeFormToObject();
+            keyResult.userId = $("#userId").val();
             var Id = $("input[name='Id']").val();
 			 _modalManager.setBusy(true);
 			 _keyResultsService.createOrEdit(
@@ -151,9 +152,9 @@
                  _modalManager.close();
                                   debugger;
 
-                if (Id == undefined) {
+             //   if (Id == undefined) {
                      abp.event.trigger('app.AddNewKeyResultModalSaved', { Id: data});
-                 }
+             //    }
                  //else
                  //{
                  //    abp.event.trigger('app.AddNewKeyResultModalSaved', { Id: data});

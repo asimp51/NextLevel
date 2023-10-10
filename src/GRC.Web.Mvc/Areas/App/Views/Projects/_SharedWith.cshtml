@@ -4,6 +4,8 @@
 @using GRC.Authorization
 @using GRC.Web.Areas.App.Models.Todolists
 @using GRC.Web.Areas.App.Startup
+@using GRC.WorkManagement;
+@model Selected
 
 
 
@@ -15,7 +17,7 @@
 
     <div class="row">
         <div class="col-lg-12">
-            @Html.ListBox("UserIds", (MultiSelectList)ViewBag.Users)
+            @Html.ListBoxFor(c=>c.SelectedIds, (IEnumerable<SelectListItem>)ViewBag.UserList, new { @class = "form-control", @multiple = "multiple", id = "UserIds" })
             @*@Html.DropDownList("UserIds[]", new MultiSelectList(ViewBag.Users, "Id", "DisplayName", "Department"), @L("SelectAUser"), new { @class = "form-control", @multiple = "multiple", id = "UserIds" })*@
 
 

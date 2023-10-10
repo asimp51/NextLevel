@@ -22,6 +22,9 @@ using Microsoft.Data.SqlClient;
 using GRC.OrganizationContext;
 using GRC.OrganizationContext.Dtos;
 using GRC.Authorization.Users;
+using GRC.MRM.Dtos;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using GRC.Authorization.Users.Dto;
 
 namespace GRC.RiskManagement
 {
@@ -88,7 +91,7 @@ namespace GRC.RiskManagement
 						select new GetRiskForViewDto() {
 							Risk = new RiskDto
 							{
-								RiskCode=o.RiskCode,
+                                AutoCode = o.AutoCode,
 								Title = o.Title,
                                 Description = o.Description,
                                 RiskType = o.RiskType,
@@ -287,16 +290,63 @@ namespace GRC.RiskManagement
          {
             await _riskRepository.DeleteAsync(input.Id);
          }
-		public async Task<List<dynamic>> UserListWithDepartment()
+		public async Task<IEnumerable<SelectListItem>> UserListWithDepartment()
 		{
 			var parameters = new SqlParameter[] {
 				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
 			};
-			return await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters);
+			var data = await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters);
+            var selectListGroups = data
+                    .Select(i => i.Department)
+                    .Distinct()
+                    .ToDictionary(i => i,
+                        i => new SelectListGroup
+                        {
+                            Name = i
+                        });
+			return data
+					   .Select(user => new SelectListItem
+					   {
+						   Value = user.Id.ToString(),
+						   Text = user == null || user.FullName == null ? "" : user.FullName.ToString(),
+						   Group = selectListGroups[user.Department],
+						   Disabled = !user.ActivateLogin
+					   });
+
+
+			//return data
+			//		   .Select(user => new SelectListItem
+			//		   {
+			//			   Value = user.Id.ToString(),
+			//			   Text = user == null || user.FullName == null ? "" : user.FullName.ToString(),
+			//			   Group = new SelectListGroup { Name = user.Department },
+			//			   Disabled = !user.ActivateLogin
+			//		   }).OrderBy(c=>c.Group.Name);
+			//var User = new List<SelectListItem>();
+
+			//         var department = data.GroupBy(x => x.Department); // group by department
+			//         foreach (var group in department)
+			//         {
+			//             // Create a SelectListGroup
+			//             var optionGroup = new SelectListGroup() { Name = group.Key };
+			//             // Add SelectListItem's
+			//             foreach (var user in group)
+			//             {
+			//		User.Add(new SelectListItem()
+			//		{
+			//			Value = user.Id.ToString(),
+			//			Text = user == null || user.FullName == null ? "" : user.FullName.ToString(),
+			//			Group = optionGroup,
+			//			Disabled = !user.ActivateLogin
+			//		});
+			//             }
+			//         }
+
+			//return User;
 
 
 		}
-		public async Task<GetRiskForViewDto> GetRiskReport(int Id)
+        public async Task<GetRiskForViewDto> GetRiskReport(int Id)
 		{
 			var filteredRiskActivities =await _riskRepository.GetAll()
 				        .Include(e=>e.UserFk)
@@ -373,6 +423,7 @@ namespace GRC.RiskManagement
                          select new GetRiskForViewDto() { 
 							Risk = new RiskDto
 							{
+								AutoCode=o.AutoCode,
                                 Title = o.Title,
                                 Description = o.Description,
                                 RiskType = o.RiskType,

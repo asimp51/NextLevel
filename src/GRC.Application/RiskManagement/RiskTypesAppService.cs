@@ -15,6 +15,7 @@ using GRC.Authorization;
 using Abp.Extensions;
 using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
+using Abp.Domain.Uow;
 
 namespace GRC.RiskManagement
 {
@@ -22,80 +23,104 @@ namespace GRC.RiskManagement
     {
 		 private readonly IRepository<RiskType> _riskTypeRepository;
 		 private readonly IRiskTypesExcelExporter _riskTypesExcelExporter;
-		 
+        private readonly IUnitOfWorkManager _unitOfWorkManager;
 
-		  public RiskTypesAppService(IRepository<RiskType> riskTypeRepository, IRiskTypesExcelExporter riskTypesExcelExporter ) 
+
+        public RiskTypesAppService(IUnitOfWorkManager unitOfWorkManager,IRepository<RiskType> riskTypeRepository, IRiskTypesExcelExporter riskTypesExcelExporter ) 
 		  {
 			_riskTypeRepository = riskTypeRepository;
 			_riskTypesExcelExporter = riskTypesExcelExporter;
-			
-		  }
+			_unitOfWorkManager = unitOfWorkManager;
+
+
+          }
 
 		 public async Task<PagedResultDto<GetRiskTypeForViewDto>> GetAll(GetAllRiskTypesInput input)
          {
-			
-			var filteredRiskTypes = _riskTypeRepository.GetAll()
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Title.Contains(input.Filter) || e.Description.Contains(input.Filter))
-						.WhereIf(!string.IsNullOrWhiteSpace(input.TitleFilter),  e => e.Title == input.TitleFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter),  e => e.Description == input.DescriptionFilter);
+			//using (_unitOfWorkManager.Current.DisableFilter(AbpDataFilters.MayHaveTenant))
+			//{
+				var filteredRiskTypes = _riskTypeRepository.GetAll()
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Title.Contains(input.Filter) || e.Description.Contains(input.Filter))
+						.WhereIf(!string.IsNullOrWhiteSpace(input.TitleFilter), e => e.Title == input.TitleFilter)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter);
 
-			var pagedAndFilteredRiskTypes = filteredRiskTypes
-                .OrderBy(input.Sorting ?? "id asc")
-                .PageBy(input);
+				var pagedAndFilteredRiskTypes = filteredRiskTypes
+					.OrderBy(input.Sorting ?? "id asc")
+					.PageBy(input);
 
-			var riskTypes = from o in pagedAndFilteredRiskTypes
-                         select new GetRiskTypeForViewDto() {
-							RiskType = new RiskTypeDto
-							{
-                                Title = o.Title,
-                                Description = o.Description,
-                                Id = o.Id
-							}
-						};
+				var riskTypes = from o in pagedAndFilteredRiskTypes
+								select new GetRiskTypeForViewDto()
+								{
+									RiskType = new RiskTypeDto
+									{
+										Title = o.Title,
+										Description = o.Description,
+										Id = o.Id
+									}
+								};
 
-            var totalCount = await filteredRiskTypes.CountAsync();
+				var totalCount = await filteredRiskTypes.CountAsync();
 
-            return new PagedResultDto<GetRiskTypeForViewDto>(
-                totalCount,
-                await riskTypes.ToListAsync()
-            );
+				return new PagedResultDto<GetRiskTypeForViewDto>(
+					totalCount,
+					await riskTypes.ToListAsync()
+				);
+			//}
          }
 
 		public async Task<List<RiskTypeDto>> GetAllType()
 		{
+			//using (_unitOfWorkManager.Current.DisableFilter(AbpDataFilters.MayHaveTenant))
+			//{
+				var filteredRiskTypes = _riskTypeRepository.GetAll();
 
-			var filteredRiskTypes = _riskTypeRepository.GetAll();
 
-		
 
-			var riskTypes = from o in filteredRiskTypes
-							select new RiskTypeDto()
-							{
+				var riskTypes = from o in filteredRiskTypes
+								select new RiskTypeDto()
+								{
 									Title = o.Title,
 									Description = o.Description,
 									Id = o.Id,
-									HighAppetiteDescription=o.HighAppetiteDescription,
-									HighAppetiteExample=o.HighAppetiteExample,
-									HighAppetiteTitle=o.HighAppetiteTitle,
-									ModerateAppetiteDescription=o.ModerateAppetiteDescription,
-									ModerateAppetiteExample=o.ModerateAppetiteExample,
-									ModerateAppetiteTitle=o.ModerateAppetiteTitle,
-									LowAppetiteDescription=o.LowAppetiteDescription,
+									HighAppetiteDescription = o.HighAppetiteDescription,
+									HighAppetiteExample = o.HighAppetiteExample,
+									HighAppetiteTitle = o.HighAppetiteTitle,
+									ModerateAppetiteDescription = o.ModerateAppetiteDescription,
+									ModerateAppetiteExample = o.ModerateAppetiteExample,
+									ModerateAppetiteTitle = o.ModerateAppetiteTitle,
+									LowAppetiteDescription = o.LowAppetiteDescription,
 									LowAppetiteExample = o.LowAppetiteExample,
-									LowAppetiteTitle=o.LowAppetiteTitle,
+									LowAppetiteTitle = o.LowAppetiteTitle,
 									LowMediumAppetiteDescription = o.LowMediumAppetiteDescription,
-									LowMediumAppetiteExample=o.LowMediumAppetiteExample,
-									LowMediumAppetiteTitle=o.LowMediumAppetiteTitle,
-									ModerateHighAppetiteDescription= o.ModerateHighAppetiteDescription,
-									ModerateHighAppetiteExample= o.ModerateHighAppetiteExample,
-									ModerateHighAppetiteTitle=	o.ModerateHighAppetiteTitle
-							};
+									LowMediumAppetiteExample = o.LowMediumAppetiteExample,
+									LowMediumAppetiteTitle = o.LowMediumAppetiteTitle,
+									ModerateHighAppetiteDescription = o.ModerateHighAppetiteDescription,
+									ModerateHighAppetiteExample = o.ModerateHighAppetiteExample,
+									ModerateHighAppetiteTitle = o.ModerateHighAppetiteTitle
+								};
 
 
-			return await riskTypes.ToListAsync();
+				return await riskTypes.ToListAsync();
+			//}
 		}
 
-		public async Task<GetRiskTypeForViewDto> GetRiskTypeForView(int id)
+        public async Task<List<RiskActivityDto>> GetAllType(int?[] Ids)
+        {
+            //using (_unitOfWorkManager.Current.DisableFilter(AbpDataFilters.MayHaveTenant))
+            //{
+                var data = (from rt in await _riskTypeRepository.GetAllListAsync()
+                            where Ids.Contains(rt.Id)
+                            select new RiskActivityDto
+                            {
+                                Activity = rt.Title,
+                                RiskTypeId = 1
+                            }).ToList();
+                return  data;
+           // }
+        }
+
+
+        public async Task<GetRiskTypeForViewDto> GetRiskTypeForView(int id)
          {
             var riskType = await _riskTypeRepository.GetAsync(id);
 

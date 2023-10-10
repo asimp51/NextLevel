@@ -10,7 +10,7 @@ namespace GRC.RiskManagement.Dtos
     public class RiskDto : AuditedEntityDto
     {
 		public string Title { get; set; }
-		public  string RiskCode { get; set; }
+		public  string AutoCode { get; set; }
 		public  int? RiskMatrixToolId { get; set; }
 
 		public string Description { get; set; }

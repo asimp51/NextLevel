@@ -44,8 +44,9 @@ namespace GRC.DocumentControl
 		public virtual DateTime? EffectiveDate { get; set; }
 		
 		public virtual int DocumentTemplateType { get; set; }
-		
-		public virtual string FolderPath { get; set; }
+        [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
+        public virtual string AutoCode { get; set; }
+        public virtual string FolderPath { get; set; }
 		public virtual string DocumentCode { get; set; }
 
 		public virtual string Purpose { get; set; }

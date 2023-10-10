@@ -35,6 +35,7 @@ using Microsoft.Extensions.Hosting;
 using Abp.Runtime.Session;
 using Microsoft.Data.SqlClient;
 using GRC.StoreProcedure;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GRC.MRM
 {
@@ -133,7 +134,7 @@ namespace GRC.MRM
 										ManagementReview = new ManagementReviewDto
 										{
 
-											MRMCode=o.MRMCode,
+                                            AutoCode = o.AutoCode,
 											Objective =o.Objective,
 											StartTime = o.StartTime,
 											MeetingLocation = o.MeetingLocation,
@@ -374,36 +375,52 @@ namespace GRC.MRM
 					
 
 		}
-		public async Task<List<dynamic>> UserListWithDepartment()
+		public async Task<IEnumerable<SelectListItem>> UserListWithDepartment()
 		{
 			var parameters = new SqlParameter[] {
 				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
 			};
-			return await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters);
+            var data = await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters);
+            var selectListGroups = data
+                  .Select(i => i.Department)
+                  .Distinct()
+                  .ToDictionary(i => i,
+                      i => new SelectListGroup
+                      {
+                          Name = i
+                      });
+            return data
+                       .Select(user => new SelectListItem
+                       {
+                           Value = user.Id.ToString(),
+                           Text = user == null || user.FullName == null ? "" : user.FullName.ToString(),
+                           Group = selectListGroups[user.Department],
+                           Disabled = !user.ActivateLogin
+                       });
 
 
-		}
+        }
 
-		//var calendar = new Calendar();
+        //var calendar = new Calendar();
 
-		//var icalEvent = new CalendarEvent
-		//{
-		//	Summary = "Title of event",
-		//	Description = "Description for event",
-		//	// 15th of march 2021 12 o'clock.
-		//	Start = new CalDateTime(2021, 3, 15, 12, 0, 0),
-		//	// Ends 3 hours later.
-		//	End = new CalDateTime(2021, 3, 15, 15, 0, 0)
-		//};
+        //var icalEvent = new CalendarEvent
+        //{
+        //	Summary = "Title of event",
+        //	Description = "Description for event",
+        //	// 15th of march 2021 12 o'clock.
+        //	Start = new CalDateTime(2021, 3, 15, 12, 0, 0),
+        //	// Ends 3 hours later.
+        //	End = new CalDateTime(2021, 3, 15, 15, 0, 0)
+        //};
 
-		//calendar.Events.Add(icalEvent);
+        //calendar.Events.Add(icalEvent);
 
-		//  var iCalSerializer = new CalendarSerializer();
-		//string result = iCalSerializer.SerializeToString(calendar);
+        //  var iCalSerializer = new CalendarSerializer();
+        //string result = iCalSerializer.SerializeToString(calendar);
 
-		//  return File(Encoding.ASCII.GetBytes(result), "calendar/text", "calendar.ics");
+        //  return File(Encoding.ASCII.GetBytes(result), "calendar/text", "calendar.ics");
 
-		[AbpAuthorize(AppPermissions.Pages_ManagementReviews_Create)]
+        [AbpAuthorize(AppPermissions.Pages_ManagementReviews_Create)]
 		protected virtual async Task<int> Create(CreateOrEditManagementReviewDto input)
 		{
 			input.StartTime = DateTime.ParseExact(input.StartTimeS, "dd/MM/yyyy hh:mm tt", CultureInfo.InvariantCulture);

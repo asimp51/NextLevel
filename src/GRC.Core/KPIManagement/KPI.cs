@@ -16,6 +16,8 @@ namespace GRC.KPIManagement
     public class KPI : FullAuditedEntity, IMayHaveTenant
     {
         public int? TenantId { get; set; }
+        [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
+        public virtual string AutoCode { get; set; }
 
         [Required]
         public virtual string KPIName { get; set; }

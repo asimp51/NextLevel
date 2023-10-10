@@ -75,6 +75,7 @@
                         <div class="tab-content" id="v-pills-tabContent">
                             @{
                                 int j = 1;
+                                int z = 0;
                             }
                             @foreach (var itm in Model.RiskHazards)
                             {
@@ -171,7 +172,9 @@
                                                                 <div class="col-md-3">
                                                                     <div class="form-group">
                                                                         <label class="form-label" for="riskImpactId">@L("RiskOwner")*</label>
-                                                                        @Html.DropDownList("riskOwner", new SelectList(Model.Participant, "Id", "FullName", (itm.RiskOwner.ToString())), @L("SelectPlease"), new { @class = "form-control", @required = "required", @id = "riskOwner" + @itm.Id })
+@*                                                                         @Html.DropDownList("riskOwner", new SelectList(Model.Participant, "Value", "Text", (itm.RiskOwner.ToString()),"Group.Name"), @L("SelectPlease"), new { @class = "form-control", @required = "required", @id = "riskOwner" + @itm.Id })
+ *@                                                                          @Html.DropDownListFor(c=>c.RiskHazards[z].RiskOwner,(IEnumerable<SelectListItem>)Model.Participant , @L("SelectAUser") , new { @class = "form-control select2-employee", @required = "required" ,@id = "riskOwner"+ @itm.Id })
+
                                                                     </div>
                                                                 </div>
 
@@ -1388,23 +1391,23 @@
         </div>-->
                                                             <div class="form-group">
                                                                 <label class="form-label" for="RiskHazard_FilePath">@L("Responsibility")</label>
-                                                                <select id="Participant@(itm.Id)" name="MemberedParticipant[]" placeholder="Select Attendees" class="form-control select2-employee" multiple>
+             @*                                                    <select id="Participant@(itm.Id)" name="MemberedParticipant[]" placeholder="Select Attendees" class="form-control select2-employee" multiple>
                                                                     @foreach (var flag in Model.Participant)
                                                                     {
 
-                                                                        if (itm.MemberedParticipant.Count > 0 && itm.MemberedParticipant.Contains(flag.Id))
+                                                                        if (itm.MemberedParticipant.Count > 0 && itm.MemberedParticipant.Contains(Convert.ToInt64(flag.Value)))
                                                                         {
-                                                                            <option value="@flag.Id" selected="selected" title="@flag.ProfilePictureId">
+                                                                            <option value="@flag.Value" selected="selected" title="@flag.Text">
 
-                                                                                @flag.FullName
+                                                                                @flag.Text
                                                                             </option>
                                                                         }
                                                                         else
                                                                         {
 
-                                                                            <option value="@flag.Id" title="@flag.ProfilePictureId">
+                                                                            <option value="@flag.Value" title="@flag.Text">
 
-                                                                                @flag.FullName
+                                                                                @flag.Text
                                                                             </option>
 
                                                                         }
@@ -1412,8 +1415,8 @@
 
 
                                                                     }
-                                                                </select>
-
+                                                                </select> *@
+                                                                @Html.ListBoxFor(c=>c.RiskHazards[z].MemberedParticipant,(IEnumerable<SelectListItem>)Model.Participant  , new { @class = "form-control select2-employee",@id = "Participant" +itm.Id })
                                                             </div>
                                                         </div>
                                                         <div class="tab-pane fade" id="js_pill_border_icon-5@(itm.Id)" role="tabpanel">
@@ -2233,6 +2236,7 @@
 
                                 </script>
                                 j = j + 1;
+                                z = z + 1;
 
                             }
                         </div>
@@ -2423,14 +2427,13 @@
                                             return;
                                         }
                                         var riskHazard = _$riskHazardInformationForm.serializeFormToObject();
-                                        //var Participant = [];
-
-                                        //$("#Participant"+id+":selected").each(function () {
-                                        //    debugger;
-                                        //    Participant.push(this.value);
-                                        //});
+                                        var Participants = [];
+                                        $('#Participant'+id).find("option:selected").each(function () {
+                                            debugger;
+                                            Participants.push(this.value);
+                                        });
                                        // taskAssigned
-                                       // riskHazard.MemberedParticipant = Participant,
+                                        riskHazard.MemberedParticipant = Participants;//$('#Participant'+id).find("option:selected").toArray().map(item => item.value).join(",");
                                             Mitigation = [];
                                         for (i in riskHazard.Repeated) {
                                             debugger
@@ -2461,6 +2464,7 @@
                                             return index === self.indexOf(elem);
                                         });
                                         riskHazard.Mitigation = Mitigation;
+                                        riskHazard.riskOwner = $("#riskOwner"+id).val();
 
                                         abp.ui.setBusy();
                                         _riskHazardsService.update(

@@ -5,8 +5,7 @@ using Abp.Application.Services.Dto;
 using GRC.CAR.Dtos;
 using GRC.Dto;
 using System.Collections.Generic;
-
-
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GRC.CAR
 {
@@ -35,7 +34,7 @@ namespace GRC.CAR
 		
 		Task<List<CorrectiveActionDocumentManagementLookupTableDto>> GetAllDocumentManagementForTableDropdown();
 		
-		Task<List<dynamic>> GetAllUserForTableDropdown();
+		Task<IEnumerable<SelectListItem>> GetAllUserForTableDropdown();
 		Task<List<CorrectiveActionUserLookupTableDto>> GetAllUserWithoutForTableDropdown();
 
 		Task<List<CorrectiveActionUserLookupTableDto>> GetAllFindingDropdown(int id);

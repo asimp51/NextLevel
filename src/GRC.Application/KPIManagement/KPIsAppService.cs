@@ -26,6 +26,7 @@ using NPOI.SS.Formula.Functions;
 using Microsoft.EntityFrameworkCore.Internal;
 using Abp.Runtime.Session;
 using GRC.MOC;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GRC.KPIManagement
 {
@@ -543,16 +544,32 @@ namespace GRC.KPIManagement
         {
             await _kpiRepository.DeleteAsync(input.Id);
         }
-		public async Task<List<dynamic>> UserListWithDepartment()
+		public async Task<IEnumerable<SelectListItem>> UserListWithDepartment()
 		{
 			var parameters = new SqlParameter[] {
 				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
 			};
-			return await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters);
+            var data = await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters);
+            var selectListGroups = data
+                  .Select(i => i.Department)
+                  .Distinct()
+                  .ToDictionary(i => i,
+                      i => new SelectListGroup
+                      {
+                          Name = i
+                      });
+            return data
+                       .Select(user => new SelectListItem
+                       {
+                           Value = user.Id.ToString(),
+                           Text = user == null || user.FullName == null ? "" : user.FullName.ToString(),
+                           Group = selectListGroups[user.Department],
+                           Disabled = !user.ActivateLogin
+                       });
 
 
-		}
-		public async Task<FileDto> GetKPIsToExcel(GetAllKPIsForExcelInput input)
+        }
+        public async Task<FileDto> GetKPIsToExcel(GetAllKPIsForExcelInput input)
         {
 
             var filteredKPIs = _kpiRepository.GetAll()

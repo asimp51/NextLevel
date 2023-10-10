@@ -70,7 +70,7 @@ namespace GRC.MOC.Exporting
                         _ => _.ManagementOfChange.Signature,
                         _ => _timeZoneConverter.Convert(_.ManagementOfChange.ImplementationDate, _abpSession.TenantId, _abpSession.GetUserId()),
                         _ => _.ManagementOfChange.ImplementeeSignature,
-                        _ => _.ManagementOfChange.MOCCode,
+                        _ => _.ManagementOfChange.AutoCode,
                         _ => _.ManagementOfChange.MitigationAction,
                         _ => _.ManagementOfChange.IsCustomer,
                         _ => _.ManagementOfChange.CustomerEmails,

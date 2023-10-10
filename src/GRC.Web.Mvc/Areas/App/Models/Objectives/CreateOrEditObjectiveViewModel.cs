@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using Abp.Extensions;
 using GRC.MRM.Dtos;
 using GRC.Web.Areas.App.Models.Todolists;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GRC.Web.Areas.App.Models.Objectives
 {
@@ -32,7 +33,7 @@ namespace GRC.Web.Areas.App.Models.Objectives
 
         public List<ObjectiveOrganizationUnitLookupTableDto> ObjectiveOrganizationUnitList { get; set;}
 
-public List<dynamic> ObjectiveUserList { get; set;}
+public IEnumerable<SelectListItem> ObjectiveUserList { get; set;}
 
 public List<ObjectiveTblTeamLookupTableDto> ObjectiveTblTeamList { get; set;}
 

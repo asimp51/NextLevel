@@ -5,7 +5,7 @@ using Abp.Application.Services.Dto;
 using GRC.MRM.Dtos;
 using GRC.Dto;
 using System.Collections.Generic;
-
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GRC.MRM
 {
@@ -16,7 +16,7 @@ namespace GRC.MRM
         Task<GetAgendaTaskForViewDto> GetAgendaTaskForView(int id);
 
 		Task<GetAgendaTaskForEditOutput> GetAgendaTaskForEdit(EntityDto input);
-		Task<List<dynamic>> UserListWithDepartment();
+		Task<IEnumerable<SelectListItem>> UserListWithDepartment();
 
 		Task CreateOrEdit(CreateOrEditAgendaTaskDto input);
 		Task<List<AgendaTaskDto>> GetTasks();

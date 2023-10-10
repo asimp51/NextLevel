@@ -433,7 +433,7 @@
                     data: "internalAuditSchedule.auditTypeId",
                     name: "auditTypeId",
                     render: function (data, type, full, meta) {
-                        return full.internalAuditSchedule.auditType + " (" + full.internalAuditSchedule.auditCode + ")";
+                        return full.internalAuditSchedule.auditType + " (" + full.internalAuditSchedule.autoCode + ")";
                     }
                 },
                 {

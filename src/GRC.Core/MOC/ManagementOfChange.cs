@@ -39,8 +39,8 @@ namespace GRC.MOC
 
         public virtual string ImplementeeSignature { get; set; }
 
-        public virtual string MOCCode { get; set; }
-
+        [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
+        public virtual string AutoCode { get; set; }
         public virtual string MitigationAction { get; set; }
 
         public virtual bool IsCustomer { get; set; }

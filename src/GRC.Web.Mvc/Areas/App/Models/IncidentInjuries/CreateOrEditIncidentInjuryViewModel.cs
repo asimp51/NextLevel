@@ -28,7 +28,7 @@ namespace GRC.Web.Areas.App.Models.IncidentInjuries
 		public string IncidentIncidentName { get; set;}
 
 
-       public List<dynamic> IncidentInjuryUserList { get; set;}
+       public IEnumerable<SelectListItem> IncidentInjuryUserList { get; set;}
 
 public List<IncidentInjuryOrganizationUnitLookupTableDto> IncidentInjuryOrganizationUnitList { get; set;}
 

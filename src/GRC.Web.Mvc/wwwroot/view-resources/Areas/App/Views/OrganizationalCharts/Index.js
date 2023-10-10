@@ -143,7 +143,7 @@
                     chartdata.addColumn('string', 'Name');
                     chartdata.addColumn('string', 'Manager');
                     chartdata.addColumn('string', 'ToolTip');
-                    if (data.result.length != 0) {
+                    if (data.result != null && data.result.length != 0) {
                         $("#chart_div").html("");
 
 

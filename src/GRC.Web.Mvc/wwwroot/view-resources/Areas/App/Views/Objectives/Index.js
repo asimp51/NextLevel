@@ -192,13 +192,13 @@
                 //            <a  class='btn btn-sm  btn-icon btn-inline-block mr-1 editdata' href='#' data-id="${full.objective.id}" title='Click To Edit'>
                 //                 <i class=\"fal fa-edit\"></i>
                 //            </a>
-                       
+
                 //        </div>`;
 
                 //    }
                 //},
                 {
-                   // width: 120,
+                    // width: 120,
                     targets: 10,
                     data: null,
                     orderable: false,
@@ -271,8 +271,8 @@
 
                 {
                     targets: 1,
-                    data: "objective.objectiveCode",
-                    name: "objectiveCode"
+                    data: "objective.autoCode",
+                    name: "id"
                 },
                 {
                     targets: 2,
@@ -347,37 +347,37 @@
                         return "<small class='mb-1 d-block'>Completion with: 0%</small><div class='progress progress-xs' data-progressbar-value='0'><div class='progress-bar'></div></div>";
                     }
                 },
-                	{
-					targets: 8,
-					data: "userName3",
-					name: "userName3",
-					render: function (userName2, type, row, meta) {
-						var $container = $("<span/>");
-						var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.objective.creatorUserId;
+                {
+                    targets: 8,
+                    data: "userName3",
+                    name: "userName3",
+                    render: function (userName2, type, row, meta) {
+                        var $container = $("<span/>");
+                        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.objective.creatorUserId;
 
-						if (profilePicture) {
-							var $link = $("<a/>").attr("href", profilePicture).attr("target", "_blank");
-							var $img = $("<img/>")
-								.addClass("profile-image-sm rounded-circle mr-2")
-								.attr("src", profilePicture);
+                        if (profilePicture) {
+                            var $link = $("<a/>").attr("href", profilePicture).attr("target", "_blank");
+                            var $img = $("<img/>")
+                                .addClass("profile-image-sm rounded-circle mr-2")
+                                .attr("src", profilePicture);
 
-							$link.append($img);
-							$container.append($link);
-						}
+                            $link.append($img);
+                            $container.append($link);
+                        }
 
-						$container.append(userName2);
-						return $container[0].outerHTML;
-					}
-				},
-				{
-					targets: 9,
-					data: "objective.creationTime",
-					render: function (creationTime) {
-						return moment.utc(creationTime).local().format('L');
+                        $container.append(userName2);
+                        return $container[0].outerHTML;
+                    }
+                },
+                {
+                    targets: 9,
+                    data: "objective.creationTime",
+                    render: function (creationTime) {
+                        return moment.utc(creationTime).local().format('L');
 
-						//return moment(creationTime).format('L LT');
-					}
-				},
+                        //return moment(creationTime).format('L LT');
+                    }
+                },
 
 
             ]
@@ -396,7 +396,7 @@
 
                 abp.notify.success(app.localize('SavedSuccessfully'));
                 $("#Ob" + $("#MasterRecordId").val()).find("td:first").trigger("click");
-             //   $("#Ob" + $("#MasterRecordId").val()).find("td:first").trigger("click");
+                //   $("#Ob" + $("#MasterRecordId").val()).find("td:first").trigger("click");
 
 
             }).always(function () {
@@ -481,14 +481,14 @@
             var Id = $(this).attr("data-id");
 
             _createOrEditObjective.open({ id: Id })
-        });            
+        });
 
-       
+
 
         function format(rowData) {
             var id = rowData.objective.id;
             $("#MasterRecordId").val(id);
-             $("#CId").val(id);
+            $("#CId").val(id);
 
             $("#CreatorId").val(rowData.objective.creatorUserId);
             $("#Description").val(rowData.objective.description);
@@ -503,12 +503,12 @@
                 type: "POST",
                 url: abp.appPath + 'App/Objectives/GetKR',
                 dataType: "html",
-                data: { id: id,creatorId :rowData.objective.creatorUserId },
+                data: { id: id, creatorId: rowData.objective.creatorUserId },
                 async: false,
                 success: function (data) {
                     debugger
                     div.html(data).removeClass('loading');
-                                    abp.ui.clearBusy();
+                    abp.ui.clearBusy();
 
 
                 },
@@ -819,17 +819,17 @@
         function UpdateTodoVC(data) {
             debugger;
             abp.ui.setBusy();
-            var taskId=data.TaskId;
+            var taskId = data.TaskId;
             $.ajax({
                 type: "POST",
                 url: abp.appPath + 'App/Objectives/UpdateTodoVC',
                 dataType: "html",
                 // contentType: "application/json; charset=utf-8",
-                data: { TaskId: data.TaskId,ModuleId:data.ModuleId },
+                data: { TaskId: data.TaskId, ModuleId: data.ModuleId },
                 success: function (data) {
                     debugger;
-                    $(".smart-form"+taskId).html("");
-                    $(".smart-form"+taskId).html(data);
+                    $(".smart-form" + taskId).html("");
+                    $(".smart-form" + taskId).html(data);
                     abp.ui.clearBusy();
 
                 },

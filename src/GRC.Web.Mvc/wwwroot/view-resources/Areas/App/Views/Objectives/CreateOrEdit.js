@@ -81,7 +81,8 @@
             },
             ready: function () {
                 // Init select2
-                $(this).find('.aprrover').each(function (index) {
+                debugger
+                $(this).find('.approver').each(function (index) {
                     $(this).removeAttr('id');
                     $(this).select2({
                         placeholder: "select user",
@@ -96,7 +97,7 @@
 
                 $(this).slideDown();
 
-                $(this).find('.aprrover').each(function (index) {
+                $(this).find('.approver').each(function (index) {
                     $(this).removeAttr('id');
                     $(this).select2({
                         placeholder: "select user",
@@ -664,7 +665,8 @@
                         },
                         ready: function () {
                             // Init select2
-                            $(this).find('.aprrover').each(function (index) {
+                            debugger;
+                            $(this).find('.approver').each(function (index) {
                                 $(this).removeAttr('id');
                                 $(this).select2({
                                     placeholder: "select user",
@@ -679,7 +681,7 @@
 
                             $(this).slideDown();
 
-                            $(this).find('.aprrover').each(function (index) {
+                            $(this).find('.approver').each(function (index) {
                                 $(this).removeAttr('id');
                                 $(this).select2({
                                     placeholder: "select user",
@@ -701,6 +703,15 @@
 
                     });
 
+                    $("#kt_repeater_1").find('.approver').each(function (index) {
+                        $(this).removeAttr('id');
+                        $(this).select2({
+                            placeholder: "select user",
+                            allowClear: true,
+                            templateResult: formatState,
+                            templateSelection: formatState
+                        });
+                    });
                 }
 
             });

@@ -24,13 +24,15 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IRiskHazardsAppService _riskHazardsAppService;
         private readonly IPerRequestSessionCache _sessionCache;
         private readonly IRiskTypesAppService _riskTypesAppService;
+        private readonly IUnitOfWorkManager _unitOfWorkManager;
 
-        public RisksController(IRiskTypesAppService riskTypesAppService,IPerRequestSessionCache sessionCache,IRisksAppService risksAppService, IRiskHazardsAppService riskHazardsAppService)
+        public RisksController(IUnitOfWorkManager unitOfWorkManager,IRiskTypesAppService riskTypesAppService,IPerRequestSessionCache sessionCache,IRisksAppService risksAppService, IRiskHazardsAppService riskHazardsAppService)
         {
             _risksAppService = risksAppService;
             _riskHazardsAppService = riskHazardsAppService;
             _sessionCache = sessionCache;
             _riskTypesAppService = riskTypesAppService;
+            _unitOfWorkManager = unitOfWorkManager;
         }
 
         public ActionResult Index()
@@ -167,11 +169,19 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
         [HttpPost]
-        public async Task<ViewComponentResult> LinkedContext(int?[] ObjectiveId = null, int?[] ImpactId = null, bool IsSelected = false)
+        public async Task<ViewComponentResult> LinkedContext(int?[] ObjectiveId = null, int?[] ImpactId = null, int?[] RiskTypeId = null, bool IsSelected = false)
         {
 
 
-            return ViewComponent("RiskActivity", new { ObjectiveId = ObjectiveId, ImpactId = ImpactId, IsSelected = IsSelected });
+            return ViewComponent("RiskActivity", new { ObjectiveId = ObjectiveId, ImpactId = ImpactId, RiskTypeId = RiskTypeId, IsSelected = IsSelected });
+        }
+
+        [HttpPost]
+        public async Task<ViewComponentResult> LinkedProject(int?[] ObjectiveId = null, int?[] ImpactId = null, int?[] RiskTypeId = null, int? RiskProjectId = null, bool IsSelected = false)
+        {
+
+
+            return ViewComponent("RiskActivity", new { ObjectiveId = ObjectiveId, ImpactId = ImpactId, RiskTypeId = RiskTypeId, RiskProjectId = RiskProjectId, IsSelected = IsSelected });
         }
 
         [HttpPost]
@@ -209,6 +219,19 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("_Report", model);
         }
 
+        public async Task<PartialViewResult> Dashbaord(int Id)
+        {
+
+            var Report = await _risksAppService.GetRiskReport(Id);
+            var model = new RiskViewModel()
+            {
+                Risks = Report.Risks,
+                LoginInformations = await _sessionCache.GetCurrentLoginInformationsAsync(),
+                ToolName = Report.ToolName
+            };
+
+            return PartialView("_Dashbaord", model);
+        }
         public async Task<ViewComponentResult> GetRiskRegister(int[] RiskId,bool IsList, bool IsTree)
         {
 

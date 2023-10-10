@@ -33,6 +33,7 @@ using GRC.WorkManagement.Dtos;
 using GRC.WorkManagement;
 using GRC.MOC;
 using GRC.MOC.Dtos;
+using System.Web.Mvc;
 
 namespace GRC.DocumentControl
 {
@@ -742,12 +743,28 @@ namespace GRC.DocumentControl
                         Date=sub.CreationTime
                     }).ToList();
         }
-        public async Task<List<dynamic>> UserListWithDepartment()
+        public async Task<IEnumerable<SelectListItem>> UserListWithDepartment()
         {
             var parameters = new SqlParameter[] {
                 new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
             };
-            return await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters);
+            var data = await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters);
+            var selectListGroups = data
+                  .Select(i => i.Department)
+                  .Distinct()
+                  .ToDictionary(i => i,
+                      i => new SelectListGroup
+                      {
+                          Name = i
+                      });
+            return data
+                       .Select(user => new SelectListItem
+                       {
+                           Value = user.Id.ToString(),
+                           Text = user == null || user.FullName == null ? "" : user.FullName.ToString(),
+                           Group = selectListGroups[user.Department],
+                           Disabled = !user.ActivateLogin
+                       });
 
 
         }

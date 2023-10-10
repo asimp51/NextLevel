@@ -11,7 +11,7 @@
 }
 
     @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(""))
-<div class="modal-body">
+<div class="modal-body" id="slimtest3">
         <div>
             <table>
                 <tr>
@@ -25,7 +25,7 @@
                         <p style="font-size: xxx-large;font-weight: bold;color:white">
                             RISK REPORT
 
-                        </p><h1 style="color:white">@(Model.Risks[0].RiskType==1 ?"Operational Risk" : Model.Risks[0].RiskType == 2 ?"Demartmental Risk" :"Enterprise Risk")- @Model.Risks[0].RiskCode</h1>
+                        </p><h1 style="color:white">@(Model.Risks[0].RiskType==1 ?"Project Risk" : Model.Risks[0].RiskType == 2 ?"Demartmental Risk" :"Enterprise Risk")- @Model.Risks[0].RiskCode</h1>
                     </td>
                 </tr>
 
@@ -149,7 +149,7 @@
                             {
                                 foreach (var itm1 in itm.RiskHazards)
                                 {
-                                    @if (itm1.BaseRiskRatingName != null)
+                                    @if (itm1.BaseRiskRatingName != null && itm1.BaseRiskRatingName != "")
                                     {
                                         <tr>
                                             <td>
@@ -399,34 +399,26 @@
 
 
 
-        @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
-
+@*         @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
+ *@
 </div>
 
-@section Scripts
-{
+
     <script>
         $(document).ready(function () {
 
             $('#slimtest3').slimScroll(
                 {
-                    color: color.primary._700,
-                    size: '20px',
-                    height: '300px',
+                  //  color: color.primary._700,
+                  //  size: '20px',
+                    height: '800px',
                     alwaysVisible: true
                 });
 
-            $('#slimtest2').slimScroll(
-                {
-                    position: 'left',
-                    //   height: '300px',
-                    railVisible: true,
-                    alwaysVisible: true
-                });
-
+           
         });
     </script>
-}
+
 
 
 

@@ -22,6 +22,7 @@ using Abp.Domain.Uow;
 using GRC.StoreProcedure;
 using Microsoft.Data.SqlClient;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GRC.ObjectiveManagement
 {
@@ -170,15 +171,30 @@ namespace GRC.ObjectiveManagement
             ObjectMapper.Map(input, keyResult);
         }
 
-        public async Task<List<dynamic>> UserListWithDepartment()
+        public async Task<IEnumerable<SelectListItem>> UserListWithDepartment()
 		{
 			var parameters = new SqlParameter[] {
 				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
 			};
-			return await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters);
+            var data = await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters);
+            var selectListGroups = data
+                    .Select(i => i.Department)
+                    .Distinct()
+                    .ToDictionary(i => i,
+                        i => new SelectListGroup
+                        {
+                            Name = i
+                        });
+            return data
+                       .Select(user => new SelectListItem
+                       {
+                           Value = user.Id.ToString(),
+                           Text = user == null || user.FullName == null ? "" : user.FullName.ToString(),
+                           Group = selectListGroups[user.Department],
+                           Disabled = !user.ActivateLogin
+                       });
 
-
-		}
+        }
 		//public async Task<object> Update(CreateOrEditKeyResultDto input)
 		//{
 		//	var keyResult = await _keyResultRepository.FirstOrDefaultAsync((int)input.Id);

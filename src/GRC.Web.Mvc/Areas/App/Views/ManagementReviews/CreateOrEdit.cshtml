@@ -141,16 +141,16 @@
                                 @if (!Model.IsEditMode)
                                 {
                                     <label class="form-label" for="ManagementReview_MeetingLocation">@L("Invitees")</label>
-                                    @Html.DropDownList("Participant[]", new MultiSelectList(Model.Participant, "Id", "FullName", "", "Department"), @L("SelectInvitees"), new { @class = "form-control", @multiple = "multiple", id = "Participant",  @required = "required" })
-
+@*                                     @Html.DropDownList("Participant[]", new MultiSelectList(Model.Participant, "Value", "Text", "", "Group.Name"), @L("SelectInvitees"), new { @class = "form-control", @multiple = "multiple", id = "Participant",  @required = "required" })
+                                *@                                     @Html.ListBoxFor(c=>c.MemberedParticipant,(IEnumerable<SelectListItem>)Model.Participant  , new { @class = "form-control participant" ,  @required = "required",@id = "Participant" })
 
                                 }
                                 else
                                 {
                                     <label class="form-label" for="ManagementReview_MeetingLocation">@L("Participants")</label>
 
-                                    @Html.DropDownList("Participant[]", new MultiSelectList(Model.Participant, "Id", "FullName", Model.MemberedParticipant, "Department"), @L("SelectInvitees"), new { @class = "form-control", @multiple = "multiple", id = "Participant",  @required = "required" })
-
+@*                                     @Html.DropDownList("Participant[]", new MultiSelectList(Model.Participant, "Value", "Text", Model.MemberedParticipant, "Group.Name"), @L("SelectInvitees"), new { @class = "form-control", @multiple = "multiple", id = "Participant",  @required = "required" })
+ *@@Html.ListBoxFor(c=>c.MemberedParticipant,(IEnumerable<SelectListItem>)Model.Participant  , new { @class = "form-control participant" ,  @required = "required",@id = "Participant" })
 
 
                                 }

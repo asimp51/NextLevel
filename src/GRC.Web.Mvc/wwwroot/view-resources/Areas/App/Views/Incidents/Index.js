@@ -173,8 +173,8 @@
 				},
 				{
 					targets: 0,
-					data: "incident.incidentCode",
-					name: "incidentCode"
+					data: "incident.autoCode",
+					name: "id"
 				},
 				{
 					targets: 1,

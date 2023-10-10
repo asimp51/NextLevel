@@ -12,7 +12,9 @@ namespace GRC.CalibrationManagement
     {
 			public int? TenantId { get; set; }
 
-		public virtual string CalibrationCode { get; set; }
+        [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
+        public virtual string AutoCode { get; set; }
+        public virtual string CalibrationCode { get; set; }
 
 		public virtual int UsageFrequency { get; set; }
 		

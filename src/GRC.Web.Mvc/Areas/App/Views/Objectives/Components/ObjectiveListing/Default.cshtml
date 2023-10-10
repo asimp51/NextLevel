@@ -1,7 +1,9 @@
 ﻿@using GRC.ObjectiveManagement.Dtos;
 
 @model List<CreateOrEditKeyResultDto>;
-
+@{
+    int i = 0;
+}
 
 
 
@@ -11,6 +13,7 @@
         @if (Model.Count > 0)
 
         {
+           
             @foreach (var itm in Model)
             {
                 <div data-repeater-item="">
@@ -69,7 +72,8 @@
                                                 }
 
                                             </select>*@
-                                            @Html.DropDownList("assignedTo", new SelectList(ViewBag.ObjectiveUserList, "Id", "FullName", "", "Department"), @L("SelectAUser"), new { @class = "form-control aprrover" })
+@*                                             @Html.DropDownList("assignedTo", new SelectList(ViewBag.ObjectiveUserList, "Id", "FullName", "", "Department"), @L("SelectAUser"), new { @class = "form-control aprrover" })
+                                    *@                                            @Html.DropDownListFor(c=>c[i].UserId,(IEnumerable<SelectListItem>)ViewBag.ObjectiveUserList , @L("SelectAUser") , new { @class = "form-control approver" ,@id = "assignedTo",@Name ="userId" })
 
                                         </div>
                                     </div>
@@ -141,8 +145,8 @@
                                             }
 
                                         </select>*@
-                                        @Html.DropDownList("assignedTo", new SelectList(ViewBag.ObjectiveUserList, "Id", "FullName", "", "Department"), @L("SelectAUser"), new { @class = "form-control aprrover" })
-
+@*                                         @Html.DropDownList("assignedTo", new SelectList(ViewBag.ObjectiveUserList, "Value", "Text", "", "Group.Name"), @L("SelectAUser"), new { @class = "form-control aprrover" })
+                                    *@ @Html.DropDownListFor(c=>c[i].UserId,(IEnumerable<SelectListItem>)ViewBag.ObjectiveUserList , @L("SelectAUser") , new { @class = "form-control approver" ,@id = "assignedTo" ,@Name ="userId"})
                                     </div>
                                 </div>
 

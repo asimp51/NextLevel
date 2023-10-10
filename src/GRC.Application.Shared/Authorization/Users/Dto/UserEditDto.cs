@@ -58,6 +58,7 @@ namespace GRC.Authorization.Users.Dto
 
         public virtual bool IsLockoutEnabled { get; set; }
         public virtual bool ActivateLogin { get; set; }
+        public virtual Guid? ProfilePictureId { get; set; }
 
 
     }

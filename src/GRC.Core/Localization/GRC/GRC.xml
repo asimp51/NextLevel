@@ -2843,6 +2843,7 @@
     <text name="NotificationSent">Notification Sent</text>
     <text name="MeetingCompleted">Meeting Completed</text>
     <text name="MeetingNotification">Meeting Notification</text>
+    <text name="RiskDashboard">Risk Dashboard</text>
     <text name="Starttime">Start time</text>
     <text name="Endtime">End time</text>
     <text name="RiskAppetite">Risk Appetite</text>
@@ -3308,6 +3309,7 @@
     <text name="ThereIsNoTenantDefinedWithName{0}">There is no tenant defined with name {0}</text>
     <text name="TenantIsNotActive">Tenant {0} is not active.</text>
     <text name="UserIsNotActiveAndCanNotLogin">User {0} is not active and can not log in.</text>
+    <text name="UserIsNotASubscriber">User {0} is not a subscriber and can not log in.</text>
     <text name="PleaseEnterLoginInformation">Please enter login information</text>
     <text name="TenancyName">Tenancy name</text>
     <text name="UserNameOrEmail">User name or email</text>

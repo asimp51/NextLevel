@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using Abp.Extensions;
 using GRC.Authorization.Users;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GRC.Web.Areas.App.Models.ManagementReviews
 {
@@ -15,7 +16,7 @@ namespace GRC.Web.Areas.App.Models.ManagementReviews
 
 		public string LTMonitoringFrequencyFrequencyName { get; set;}
 
-        public List<dynamic> Participant { get; set; }
+        public IEnumerable<SelectListItem> Participant { get; set; }
         public long[] MemberedParticipant { get; set; }
         public List<int> Minutes { get; set; }
 

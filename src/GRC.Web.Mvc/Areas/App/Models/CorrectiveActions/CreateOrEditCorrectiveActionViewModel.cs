@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 
 using Abp.Extensions;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GRC.Web.Areas.App.Models.CorrectiveActions
 {
@@ -66,7 +66,7 @@ public List<CorrectiveActionOrganizationUnitLookupTableDto> CorrectiveActionOrga
 
 public List<CorrectiveActionDocumentManagementLookupTableDto> CorrectiveActionDocumentManagementList { get; set;}
 
-		public List<dynamic> CorrectiveActionUserList { get; set; }
+		public IEnumerable<SelectListItem> CorrectiveActionUserList { get; set; }
 		public List<CorrectiveActionUserLookupTableDto> CorrectiveActionUserWithoutDepartmentList { get; set; }
 
 

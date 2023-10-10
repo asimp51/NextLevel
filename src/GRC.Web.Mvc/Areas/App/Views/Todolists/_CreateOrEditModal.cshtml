@@ -174,7 +174,9 @@
                                             </div>
                                             <div class="col-md-6 mb-3">
                                                 <label class="form-label" for="ManagementReview_StartTime">@L("AssignedTo")</label>
-                                                @Html.DropDownList("assignedTo", new SelectList(Model.TodolistUserList, "Id", "FullName", (Model.IsEditMode ? Model.Todolist.AssignedTo.ToString() : ""), "Department"), @L("SelectAUser"), new { @class = "form-control select2-employee",@required = "required" })
+@*                                                 @Html.DropDownList("assignedTo", new SelectList(Model.TodolistUserList, "Value", "Text", (Model.IsEditMode ? Model.Todolist.AssignedTo.ToString() : ""), "Group.Name"), @L("SelectAUser"), new { @class = "form-control select2-employee",@required = "required" })
+ *@                                                 @Html.DropDownListFor(c=>c.Todolist.AssignedTo,(IEnumerable<SelectListItem>)Model.TodolistUserList /* new SelectList(Model.RiskOwner, "Value", "Text", (Model.IsEditMode ? Model.Risk.ApprovalId.ToString() : ""), "Group.Name"),*/, @L("SelectAUser") , new { @class = "form-control select2-employee", @required = "required" ,@id = "assignedTo" })
+
                                             </div>
 
                                         </div>
@@ -353,3 +355,102 @@
 {
     @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")
 }
+ @{
+    var MasterRecordId=(Model.Todolist.MasterRecordId==0 ? Model.Todolist.Id: Model.Todolist.MasterRecordId);
+    var ModuleId =(Model.Todolist.ModuleId==0 ? 10 : Model.Todolist.ModuleId);
+    }   
+ <script>
+    var _applicationCommentsesService = abp.services.app.applicationCommentses;
+            $("#CId").val("@MasterRecordId")
+
+        var url = abp.appPath + 'App/ApplicationCommentses/UploadFile';
+
+        //image upload
+        $('#commentImageUpload@(MasterRecordId)').fileupload({
+            url: url,
+            dataType: 'json',
+            maxFileSize: 999000,
+            dropZone: null,
+            formData: {
+                masterRecordId: @MasterRecordId,
+                moduleId: @ModuleId,
+                comment: '[image]'
+            },
+            done: function (e, response) {
+                //  var jsonResult = response.result;
+                debugger;
+                chat.sendAllMessage();
+
+                //$('#CommentMessage').val('[image]{"id":"' + jsonResult.result.id + '", "name":"' + jsonResult.result.name + '", "contentType":"' + jsonResult.result.contentType + '"}');
+                //_applicationCommentsesService.createOrEdit({
+                //    comment: $('#CommentMessage').val(),
+                //    masterRecordId: $("#MasterRecordId").val(),
+                //    moduleId: 4,
+
+                //}).done(function (data) {
+
+                //    //abp.event.trigger('app.UpdateCommentVC', {
+                //    //    MasterRecordId: $("#MasterRecordId").val(),
+                //    //    ModuleId: 2
+
+                //    //});
+                //})
+                $('.chat-progress-bar').hide();
+            },
+            progressall: function (e, data) {
+                var progress = parseInt(data.loaded / data.total * 100, 10);
+                $('.chat-progress-bar').show();
+                $('#chatFileUploadProgress .progress-bar').css(
+                    'width',
+                    progress + '%'
+                );
+            }
+        }).prop('disabled', !$.support.fileInput)
+            .parent()
+            .addClass($.support.fileInput ? undefined : 'disabled');
+
+        //file upload
+        $('#commentFileUpload@(MasterRecordId)').fileupload({
+            url: url,
+            dataType: 'json',
+            maxFileSize: 999000,
+            dropZone: null,
+            formData: {
+                masterRecordId: @MasterRecordId,
+                moduleId: @ModuleId,
+                comment: '[file]'
+            },
+
+            done: function (e, response) {
+                //var jsonResult = response.result;
+                debugger;
+                chat.sendAllMessage();
+                //$('#CommentMessage').val('[file]{"id":"' + jsonResult.result.id + '", "name":"' + jsonResult.result.name + '", "contentType":"' + jsonResult.result.contentType + '"}');
+                //_applicationCommentsesService.createOrEdit({
+                //    comment: $('#CommentMessage').val(),
+                //    masterRecordId: $("#MasterRecordId").val(),
+                //    moduleId: 4,
+
+                //}).done(function (data) {
+
+                //    //abp.event.trigger('app.UpdateCommentVC', {
+                //    //    MasterRecordId: $("#MasterRecordId").val(),
+                //    //    ModuleId: 2
+
+                //    //});
+                //})
+                $('.chat-progress-bar').hide();
+            },
+            progressall: function (e, data) {
+                var progress = parseInt(data.loaded / data.total * 100, 10);
+                $('.chat-progress-bar').show();
+                $('#chatFileUploadProgress .progress-bar').css(
+                    'width',
+                    progress + '%'
+                );
+            }
+        }).prop('disabled', !$.support.fileInput)
+            .parent()
+            .addClass($.support.fileInput ? undefined : 'disabled');
+
+            </script>

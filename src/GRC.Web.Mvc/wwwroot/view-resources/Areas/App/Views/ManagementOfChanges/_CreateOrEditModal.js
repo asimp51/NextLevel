@@ -55,8 +55,8 @@
                 templateResult: formatState,
                 templateSelection: formatState
             });
-            $("#implementedById").select2({
-             //   dropdownParent: $('#' + modalId),
+            $("#ImplementedById").select2({
+              //  dropdownParent: $('#' + modalId),
                 templateResult: formatState,
                 templateSelection: formatState
             });
@@ -109,7 +109,7 @@
                             $(this).select2({
                                 placeholder: "select user",
                                 allowClear: true,
-                                dropdownParent: $('#' + modalId),
+                              //  dropdownParent: $('#' + modalId),
                                 templateResult: formatState,
                                 templateSelection: formatState
                             });
@@ -447,7 +447,7 @@
                 e.stopImmediatePropagation();
                 $("#typeOfChangeId").prop("disabled", false);
 
-                _modalManager.setBusy(true);
+            //    _modalManager.setBusy(true);
 
             debugger;
             if (!_$managementOfChangeInformationForm.valid()) {
@@ -458,8 +458,8 @@
             var Approvers = [];
             $.each(managementOfChange.Repeated1, function (i, val) {
 
-                console.log(val.Approvees);
-                Approvers.push(val.Approvees);
+                console.log(val["ManagementOfChange.Approvers"]);
+                Approvers.push(val["ManagementOfChange.Approvers"]);
             });
 
                 var Communicated = [];
@@ -480,7 +480,8 @@
                 //if (riskHazard.Repeated1[i].description != "")
                    Control.push(json);
                 }
-               managementOfChange.Communicated = Communicated;
+                managementOfChange.Communicated = Communicated;
+                managementOfChange.ImplementedById = managementOfChange["ManagementOfChange.ImplementedById"];
                 managementOfChange.Approvers = Approvers;
                 managementOfChange.RiskIdentification = Control;
                 var options = {

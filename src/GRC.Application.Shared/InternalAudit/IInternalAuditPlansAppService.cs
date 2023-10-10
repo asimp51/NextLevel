@@ -5,6 +5,7 @@ using Abp.Application.Services.Dto;
 using GRC.InternalAudit.Dtos;
 using GRC.Dto;
 using System.Collections.Generic;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GRC.InternalAudit
 {
@@ -21,7 +22,7 @@ namespace GRC.InternalAudit
 
 
         Task Delete(EntityDto input);
-        Task<List<dynamic>> UserListWithDepartment();
+        Task<IEnumerable<SelectListItem>> UserListWithDepartment();
 
 
     }

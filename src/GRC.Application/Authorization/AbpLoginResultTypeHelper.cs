@@ -25,6 +25,8 @@ namespace GRC.Authorization
                     return new AbpAuthorizationException(L("UserEmailIsNotConfirmedAndCanNotLogin"));
                 case AbpLoginResultType.LockedOut:
                     return new AbpAuthorizationException(L("UserLockedOutMessage"));
+                case (AbpLoginResultType)11:
+                    return new AbpAuthorizationException(L("UserIsNotASubscriber", usernameOrEmailAddress));
                 default: //Can not fall to default actually. But other result types can be added in the future and we may forget to handle it
                     Logger.Warn("Unhandled login fail reason: " + result);
                     return new AbpAuthorizationException(L("LoginFailed"));

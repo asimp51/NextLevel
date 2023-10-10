@@ -52,8 +52,8 @@ namespace GRC.WorkManagement
         public virtual bool IsCompleted { get; set; }
         public virtual bool IsMilestone { get; set; }
 
-        public virtual string ProjectCode { get; set; }
-
+        [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
+        public virtual string AutoCode { get; set; }
         public virtual int? ParentId { get; set; }
         public virtual List<ProjectAssignee> ProjectAssignees { get; set; }
         public virtual List<ProjectDependency> ProjectDependencies { get; set; }

@@ -7,7 +7,7 @@ namespace GRC.Inspection.Dtos
     public class IncidentDto : EntityDto
     {
 		public int? Priority { get; set; }
-		public  string IncidentCode { get; set; }
+		public  string AutoCode { get; set; }
 
 		public int? Status { get; set; }
 

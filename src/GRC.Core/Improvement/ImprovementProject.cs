@@ -20,9 +20,9 @@ namespace GRC.Improvement
     {
 			public int? TenantId { get; set; }
 
-		public virtual string ProjectCode { get; set; }
-
-		[Required]
+        [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
+        public virtual string AutoCode { get; set; }
+        [Required]
 		public virtual string Title { get; set; }
 		
 		public virtual string FilePath { get; set; }

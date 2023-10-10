@@ -5,12 +5,12 @@ using Abp.Application.Services.Dto;
 using GRC.WorkManagement.Dtos;
 using GRC.Dto;
 using System.Collections.Generic;
-using System.Web.Mvc;
 using System.Linq;
 using GRC.MRM.Dtos;
 using GRC.Authorization.Users.Dto;
 using GRC.DocumentControl.Dtos;
 using GRC.LookUps.Dtos;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GRC.WorkManagement
 {
@@ -36,7 +36,7 @@ namespace GRC.WorkManagement
         Task<GetProjectForViewDto> GetProjectParent(int id);
         Task<IQueryable<GetProjectForViewDto>> GetBoard(GetAllProjectsInput input);
 
-        Task<List<dynamic>> UserListWithDepartment(int? Id, int? type);
+        Task<IEnumerable<SelectListItem>> UserListWithDepartment(int? Id, int? type);
         Task<string[]> WorkingDays(int id);
         Task<GetProjectForEditOutput> GetProjectForEdit(EntityDto input);
         Task<WeekdayDto[]> GetWeekDays(int? id);
@@ -54,7 +54,7 @@ namespace GRC.WorkManagement
 
         Task<ProjectDto> Update(CreateOrEditProjectDto input);
 
-        Task<long?[]> GetSelectedUser(int? id);
+        Task<UserEditDto[]> GetSelectedUser(int? id);
 
         Task Delete(EntityDto input);
 

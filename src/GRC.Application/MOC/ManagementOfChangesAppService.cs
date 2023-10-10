@@ -28,6 +28,7 @@ using GRC.WorkManagement;
 using Microsoft.Data.SqlClient;
 using GRC.DocumentControl.Dtos;
 using GRC.MRM;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GRC.MOC
 {
@@ -69,7 +70,7 @@ namespace GRC.MOC
                         .Include(e => e.ImplementedByFk)
                         .Include(e => e.TypeOfChangeFk)
                         .Include(e => e.OrganizationUnitFk)
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Description.Contains(input.Filter) || e.ModuleName.Contains(input.Filter) || e.Signature.Contains(input.Filter) || e.ImplementeeSignature.Contains(input.Filter) || e.MOCCode.Contains(input.Filter) || e.MitigationAction.Contains(input.Filter) || e.CustomerEmails.Contains(input.Filter))
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Description.Contains(input.Filter) || e.ModuleName.Contains(input.Filter) || e.Signature.Contains(input.Filter) || e.ImplementeeSignature.Contains(input.Filter) || e.AutoCode.Contains(input.Filter) || e.MitigationAction.Contains(input.Filter) || e.CustomerEmails.Contains(input.Filter))
                         .WhereIf(input.MinChangeSourceFilter != null, e => e.ChangeSource >= input.MinChangeSourceFilter)
                         .WhereIf(input.MaxChangeSourceFilter != null, e => e.ChangeSource <= input.MaxChangeSourceFilter)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter)
@@ -86,7 +87,7 @@ namespace GRC.MOC
                         .WhereIf(input.MinImplementationDateFilter != null, e => e.ImplementationDate >= input.MinImplementationDateFilter)
                         .WhereIf(input.MaxImplementationDateFilter != null, e => e.ImplementationDate <= input.MaxImplementationDateFilter)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.ImplementeeSignatureFilter), e => e.ImplementeeSignature == input.ImplementeeSignatureFilter)
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.MOCCodeFilter), e => e.MOCCode == input.MOCCodeFilter)
+                        //.WhereIf(!string.IsNullOrWhiteSpace(input.MOCCodeFilter), e => e.MOCCode == input.MOCCodeFilter)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.MitigationActionFilter), e => e.MitigationAction == input.MitigationActionFilter)
                         .WhereIf(input.IsCustomerFilter.HasValue && input.IsCustomerFilter > -1, e => (input.IsCustomerFilter == 1 && e.IsCustomer) || (input.IsCustomerFilter == 0 && !e.IsCustomer))
                         .WhereIf(!string.IsNullOrWhiteSpace(input.CustomerEmailsFilter), e => e.CustomerEmails == input.CustomerEmailsFilter)
@@ -134,7 +135,7 @@ namespace GRC.MOC
                                           o.Signature,
                                           o.ImplementationDate,
                                           o.ImplementeeSignature,
-                                          o.MOCCode,
+                                          o.AutoCode,
                                           o.MitigationAction,
                                           o.IsCustomer,
                                           o.CustomerEmails,
@@ -174,7 +175,7 @@ namespace GRC.MOC
                         Signature = o.Signature,
                         ImplementationDate = o.ImplementationDate,
                         ImplementeeSignature = o.ImplementeeSignature,
-                        MOCCode = o.MOCCode,
+                        AutoCode = o.AutoCode,
                         MitigationAction = o.MitigationAction,
                         IsCustomer = o.IsCustomer,
                         CustomerEmails = o.CustomerEmails,
@@ -202,12 +203,28 @@ namespace GRC.MOC
             );
 
         }
-        public async Task<List<dynamic>> UserListWithDepartment()
+        public async Task<IEnumerable<SelectListItem>> UserListWithDepartment()
         {
             var parameters = new SqlParameter[] {
                 new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
             };
-            return await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters);
+            var data = await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters);
+            var selectListGroups = data
+                   .Select(i => i.Department)
+                   .Distinct()
+                   .ToDictionary(i => i,
+                       i => new SelectListGroup
+                       {
+                           Name = i
+                       });
+            return data
+                       .Select(user => new SelectListItem
+                       {
+                           Value = user.Id.ToString(),
+                           Text = user == null || user.FullName == null ? "" : user.FullName.ToString(),
+                           Group = selectListGroups[user.Department],
+                           Disabled = !user.ActivateLogin
+                       });
 
 
         }
@@ -372,7 +389,7 @@ namespace GRC.MOC
                         .Include(e => e.ImplementedByFk)
                         .Include(e => e.TypeOfChangeFk)
                         .Include(e => e.OrganizationUnitFk)
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Description.Contains(input.Filter) || e.ModuleName.Contains(input.Filter) || e.Signature.Contains(input.Filter) || e.ImplementeeSignature.Contains(input.Filter) || e.MOCCode.Contains(input.Filter) || e.MitigationAction.Contains(input.Filter) || e.CustomerEmails.Contains(input.Filter))
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Description.Contains(input.Filter) || e.ModuleName.Contains(input.Filter) || e.Signature.Contains(input.Filter) || e.ImplementeeSignature.Contains(input.Filter) || e.AutoCode.Contains(input.Filter) || e.MitigationAction.Contains(input.Filter) || e.CustomerEmails.Contains(input.Filter))
                         .WhereIf(input.MinChangeSourceFilter != null, e => e.ChangeSource >= input.MinChangeSourceFilter)
                         .WhereIf(input.MaxChangeSourceFilter != null, e => e.ChangeSource <= input.MaxChangeSourceFilter)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter)
@@ -389,7 +406,7 @@ namespace GRC.MOC
                         .WhereIf(input.MinImplementationDateFilter != null, e => e.ImplementationDate >= input.MinImplementationDateFilter)
                         .WhereIf(input.MaxImplementationDateFilter != null, e => e.ImplementationDate <= input.MaxImplementationDateFilter)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.ImplementeeSignatureFilter), e => e.ImplementeeSignature == input.ImplementeeSignatureFilter)
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.MOCCodeFilter), e => e.MOCCode == input.MOCCodeFilter)
+                       // .WhereIf(!string.IsNullOrWhiteSpace(input.MOCCodeFilter), e => e.MOCCode == input.MOCCodeFilter)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.MitigationActionFilter), e => e.MitigationAction == input.MitigationActionFilter)
                         .WhereIf(input.IsCustomerFilter.HasValue && input.IsCustomerFilter > -1, e => (input.IsCustomerFilter == 1 && e.IsCustomer) || (input.IsCustomerFilter == 0 && !e.IsCustomer))
                         .WhereIf(!string.IsNullOrWhiteSpace(input.CustomerEmailsFilter), e => e.CustomerEmails == input.CustomerEmailsFilter)
@@ -429,7 +446,7 @@ namespace GRC.MOC
                                  Signature = o.Signature,
                                  ImplementationDate = o.ImplementationDate,
                                  ImplementeeSignature = o.ImplementeeSignature,
-                                 MOCCode = o.MOCCode,
+                                 AutoCode = o.AutoCode,
                                  MitigationAction = o.MitigationAction,
                                  IsCustomer = o.IsCustomer,
                                  CustomerEmails = o.CustomerEmails,

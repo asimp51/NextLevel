@@ -17,9 +17,9 @@ namespace GRC.CAR
 	{
 			public int? TenantId { get; set; }
 
-		public virtual string CARCode { get; set; }
-
-		public virtual int? NCCategoryId { get; set; }
+        [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
+        public virtual string AutoCode { get; set; }
+        public virtual int? NCCategoryId { get; set; }
 		
 		public virtual string CustomerName { get; set; }
 		

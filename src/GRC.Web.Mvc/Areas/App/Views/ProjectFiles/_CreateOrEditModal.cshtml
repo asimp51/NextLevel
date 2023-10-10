@@ -131,7 +131,9 @@
                                              {
                                             <div class="form-group">
 
-                                                    @Html.DropDownList("Approvees", new SelectList(Model.ProjectFileUserList, "Id", "FullName", itm.UserId, "Department"), @L("SelectAUser"), new { @class = "form-control aprrover", id = "ApproverId" })  
+@*                                                         @Html.DropDownList("Approvees", new SelectList(Model.ProjectFileUserList, "Value", "Text", itm.UserId, "Group.Name"), @L("SelectAUser"), new { @class = "form-control aprrover", id = "ApproverId" })
+                                        *@                                                        @Html.DropDownListFor(c=>c.ProjectFile.Approvers,(IEnumerable<SelectListItem>)Model.ProjectFileUserList,@L("SelectAUser")  , new { @class = "form-control aprrover" ,@id = "ApproverId" })
+
                                                     </div>
                                                 }
                                                 else
@@ -244,9 +246,9 @@
                                     <input type="hidden" name="id" value="" />
                                     <div class="col-md-11">
                                         <div class="form-group">
-                                            @Html.DropDownList("Approvees", new SelectList(Model.ProjectFileUserList, "Id", "FullName", "", "Department"), @L("SelectAUser"), new { @class = "form-control aprrover", id = "ApproverId" })
-
-                                        </div>
+@*                                                 @Html.DropDownList("Approvees", new SelectList(Model.ProjectFileUserList, "Value", "Text", "", "Group.Name"), @L("SelectAUser"), new { @class = "form-control aprrover", id = "ApproverId" })
+                                        *@                                                        @Html.DropDownListFor(c=>c.ProjectFile.Approvers,(IEnumerable<SelectListItem>)Model.ProjectFileUserList,@L("SelectAUser")  , new { @class = "form-control aprrover" ,@id = "ApproverId" })
+                                            </div>
                                     </div>
                                     <div class="col-md-1">
                                         <a href="javascript:void(0);"  data-repeater-delete="" class="btn btn-md btn-icon waves-effect waves-themed appId" style="color: #F64E60 ">

@@ -221,7 +221,7 @@ namespace GRC.Web.Areas.App.Controllers
                 DocumentManagementDocumentTypeList = await _documentManagementsAppService.GetAllDocumentTypeForTableDropdown(),
                 DocumentManagementDocumentCategoryList = await _documentManagementsAppService.GetAllDocumentCategoryForTableDropdown(),
                 DocumentManagementOrganizationUnitList = await _documentManagementsAppService.GetAllOrganizationUnitForTableDropdown(),
-                MOCCode= getProjectFileForViewDto.MOCCode
+                AutoCode = getProjectFileForViewDto.AutoCode
             };
 
             return PartialView("_ProjectFileApprovalModal", model);

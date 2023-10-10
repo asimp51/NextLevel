@@ -165,7 +165,6 @@ var pivot;
                 abp.message.error(app.localize('{0}IsRequired', app.localize('AnalyticReport')));
                 return;
             }
-            debugger;
             json = [];
             var obj = {};
             var ssObj = ej.base.getComponent(document.getElementById('spreadsheet'), 'spreadsheet');
@@ -191,7 +190,6 @@ var pivot;
                                 // constructing the key value object
 
                                 var indexes = ejs.spreadsheet.getRangeIndexes(key);
-                                debugger
                                 console.log(ssObj.getDisplayText(cell))
                                 if (isFirstRow) {
                                     //   obj[cell.value] = cell.value;
@@ -226,7 +224,7 @@ var pivot;
                     debugger;
                     $("#Period1").val(JSON.stringify(json));
                     var analyticsTwelve = _$analyticsTwelveInformationForm.serializeFormToObject();
-
+                    analyticsTwelve.userId = $("#userId").val();
                     abp.ui.setBusy();
                     _analyticsTwelvesService.createOrEdit(
                         analyticsTwelve

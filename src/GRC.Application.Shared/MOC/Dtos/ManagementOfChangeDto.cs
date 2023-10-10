@@ -26,7 +26,7 @@ namespace GRC.MOC.Dtos
 
         public string ImplementeeSignature { get; set; }
 
-        public string MOCCode { get; set; }
+        public string AutoCode { get; set; }
 
         public string MitigationAction { get; set; }
 

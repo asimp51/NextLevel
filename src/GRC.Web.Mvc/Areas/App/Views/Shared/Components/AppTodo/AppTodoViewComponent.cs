@@ -37,13 +37,11 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.AppTodo
 
             if (IsRisk)
             {
-                int? tCount = 0;
                 ViewBag.Id = Hazard;
-                tCount = await _todolistsAppService.TodoCountbyHazard(Hazard);
+                var task = await _todolistsAppService.TodoCountbyHazard(Hazard);
              
-                ViewBag.Count = tCount;
-                var todo = new List<GetTodolistForViewDto>();
-                return View(todo);
+                ViewBag.Count = task.Count();
+                return View(task);
 
             }
             {

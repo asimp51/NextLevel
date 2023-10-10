@@ -332,8 +332,8 @@ namespace GRC.Web.Areas.App.Controllers
              {
                 GanttResources Record = new GanttResources()
                 {
-                    ResourceId = itm.Id,
-                    ResourceName = itm.FullName
+                    ResourceId = Convert.ToInt64(itm.Value),
+                    ResourceName = itm.Text
                 };
                 GanttResourcesCollection.Add(Record);
 
@@ -491,8 +491,10 @@ namespace GRC.Web.Areas.App.Controllers
         {
             ViewBag.UserList = await _projectsAppService.UserListWithDepartment(id, 4);
             ViewBag.Selected = await _projectsAppService.GetSharedWith(id);//ParentId==null ? : await _projectsAppService.GetSelectedUser(ParentId),
-           
 
+            Selected Selected = new Selected();
+
+            Selected.SelectedIds = new List<long?>();
           
             ViewBag.val = null;
             ViewBag.Id = id;
@@ -500,26 +502,26 @@ namespace GRC.Web.Areas.App.Controllers
             //if (ViewBag.Selected.Count == 0)
             //{
                 
-                ViewBag.MemberedReviewer = (from o in _projectAssigneeRepository.GetAllList()
+                var MemberedReviewer = (from o in _projectAssigneeRepository.GetAllList()
                                             where o.ProjectId == id
                                             select o.UserId).ToList();
-                if (ViewBag.MemberedReviewer.Count != 0)
+                if (MemberedReviewer.Count != 0)
                 {
-                    ViewBag.val =  ViewBag.MemberedReviewer;
+                Selected.SelectedIds.AddRange(MemberedReviewer);
                 }
           //  }
          
-            if (ViewBag.val == null)
-            {
-                ViewBag.Users = new MultiSelectList(ViewBag.UserList, "Id", "FullName","Department");
-            }
-            else
-            {
-                ViewBag.Users = new MultiSelectList(ViewBag.UserList, "Id", "FullName", ViewBag.val, "Department");
+     //       if (ViewBag.val == null)
+     //       {
+              //  ViewBag.Users = ViewBag.UserList;
+            //}
+            //else
+            //{
+            //    ViewBag.Users = (IEnumerable<SelectListItem>)ViewBag.UserList;
 
-            }
+            //}
 
-            return PartialView("_SharedWith");
+            return PartialView("_SharedWith", Selected);
 
         }
 

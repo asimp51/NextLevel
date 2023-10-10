@@ -27,6 +27,7 @@ using GRC.StoreProcedure;
 using Microsoft.Data.SqlClient;
 using System.Dynamic;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GRC.Analytics
 {
@@ -395,15 +396,30 @@ namespace GRC.Analytics
 					}).ToListAsync();
 			}
 
-		public async Task<List<dynamic>> UserListWithDepartment()
+		public async Task<IEnumerable<SelectListItem>> UserListWithDepartment()
 		{
 			var parameters = new SqlParameter[] {
 				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
 			};
-			return await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters);
+            var data = await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters);
+            var selectListGroups = data
+                    .Select(i => i.Department)
+                    .Distinct()
+                    .ToDictionary(i => i,
+                        i => new SelectListGroup
+                        {
+                            Name = i
+                        });
+            return data
+                       .Select(user => new SelectListItem
+                       {
+                           Value = user.Id.ToString(),
+                           Text = user == null || user.FullName == null ? "" : user.FullName.ToString(),
+                           Group = selectListGroups[user.Department],
+                           Disabled = !user.ActivateLogin
+                       });
 
-
-		}
+        }
 
 		[AbpAuthorize(AppPermissions.Pages_AnalyticsTwelves)]
 			public async Task<List<AnalyticsTwelveAnalyticReportLookupTableDto>> GetAllAnalyticReportForTableDropdown()
@@ -472,7 +488,7 @@ namespace GRC.Analytics
 	{
 		public static ExpandoObject ToExpando(this object anonymousObject)
 		{
-			IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(anonymousObject);
+			IDictionary<string, object> anonymousDictionary = Microsoft.AspNetCore.Mvc.ViewFeatures.HtmlHelper.AnonymousObjectToHtmlAttributes(anonymousObject);
 			IDictionary<string, object> expando = new ExpandoObject();
 			foreach (var item in anonymousDictionary)
 				expando.Add(item);

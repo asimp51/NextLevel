@@ -131,8 +131,8 @@
 				},
 				{
 					targets: 0,
-					data: "managementOfChange.mocCode",
-					name: "mocCode"
+					data: "managementOfChange.autoCode",
+					name: "id"
 				},
 				{
 					targets: 1,
@@ -214,6 +214,7 @@
 					data: "userName3",
 					name: "userName3",
 					render: function (userName2, type, row, meta) {
+						debugger
 						var $container = $("<span/>");
 						var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.managementOfChange.creatorUserId;
 
