@@ -451,7 +451,20 @@ namespace GRC.RiskManagement
 
 		}
 
-		[AbpAuthorize(AppPermissions.Pages_Risks)]
+        public async Task<dynamic> RiskByRiskTypeCount(int RiskId)
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@RiskId",RiskId )
+            };
+
+            var data = await _storeProcedureRepository.GetStoreProcedureService("RiskByRiskType", parameters);
+
+            return data;
+
+        }
+
+
+        [AbpAuthorize(AppPermissions.Pages_Risks)]
 			public async Task<List<RiskOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown()
 			{
 				return await _lookup_organizationUnitRepository.GetAll()

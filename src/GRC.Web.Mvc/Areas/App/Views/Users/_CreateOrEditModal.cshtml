@@ -47,6 +47,7 @@
                 @if (Model.IsEditMode)
                 {
                     <input type="hidden" name="Id" value="@Model.User.Id" />
+                     <input type="hidden" name="ProfilePictureId" value="@Model.User.ProfilePictureId" />
 
                 }
                 @*<input type="hidden" name="IsEdit" id="IsEdit" value="@Model.IsEditMode" />*@
@@ -116,15 +117,15 @@
 
                 <div class="form-group row">
                     <div class="col-md-4">
-                     <label for="EmailAddress">@L("DateOfJoining")*</label>
+                     <label for="EmailAddress">@L("DateOfJoining")</label>
                                                                 <input class="form-control m-input date-picker" id="User_DOJ" type="text" name="doj" value="@Model.User.DOJ" />
                             </div>
                             <div class="col-md-4">
-                               <label for="PhoneNumber">@L("DateOfBirth")*</label>
+                               <label for="PhoneNumber">@L("DateOfBirth")</label>
                                                                 <input class="form-control m-input date-picker" id="User_DOB" type="text" name="dob" value="@Model.User.DOB" />
                             </div>
                             <div class="col-md-4">
-                               <label for="PhoneNumber">@L("Sex")*</label>
+                               <label for="PhoneNumber">@L("Sex")</label>
                         @Html.DropDownList("sex", new SelectList(Model.SexType, "Value", "Text", (Model.IsEditMode ? Model.User.Sex.ToString() : "")), @L("SelectPlease"), new { @class = "form-control select2" })
                             </div>
                 </div>

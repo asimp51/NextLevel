@@ -16,8 +16,9 @@ namespace GRC.WorkManagement
 		public int? TenantId { get; set; }
 
 		public virtual string DocumentCode { get; set; }
+        public virtual string AutoCode { get; set; }
 
-		public virtual string Purpose { get; set; }
+        public virtual string Purpose { get; set; }
 		public virtual string Scope { get; set; }
 		public virtual string Statement { get; set; }
 

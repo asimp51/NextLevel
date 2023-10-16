@@ -16,7 +16,6 @@ using GRC.Web.Session;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_RiskAppetites)]
     public class RiskAppetitesController : GRCControllerBase
     {
         private readonly IRiskAppetitesAppService _riskAppetitesAppService;
@@ -40,7 +39,6 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         }
 
-        [AbpMvcAuthorize(AppPermissions.Pages_RiskAppetites_Create, AppPermissions.Pages_RiskAppetites_Edit)]
         public async Task<PartialViewResult> CreateOrEditModal(int? id)
         {
             GetRiskAppetiteForEditOutput getRiskAppetiteForEditOutput;

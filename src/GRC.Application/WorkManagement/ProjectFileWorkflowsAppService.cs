@@ -253,7 +253,7 @@ new ApprovalDetails { Message = projectFile.FileName + " need your approval", Us
                 //	}
                 //            }
             }
-			else if (projectFile.FlowType == 2 && input.Status == 1)
+			else if (projectFile.FlowType == 2 && input.Status == 1 )
 			{
 				projectFile.ResolutionStatus = 1;
 				await _lookup_projectFileRepository.UpdateAsync(projectFile);

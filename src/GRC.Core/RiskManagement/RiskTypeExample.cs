@@ -1,9 +1,9 @@
-﻿using Abp.Domain.Entities.Auditing;
-using Abp.Domain.Entities;
+﻿using GRC.RiskManagement;
 using System;
-using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using System.Text;
+using Abp.Domain.Entities.Auditing;
+using Abp.Domain.Entities;
 
 namespace GRC.RiskManagement
 {
@@ -11,14 +11,13 @@ namespace GRC.RiskManagement
     public class RiskTypeExample : Entity, IMayHaveTenant
     {
         public int? TenantId { get; set; }
-       
+
         public virtual string Example { get; set; }
-       
+
         public virtual int? RiskTypeId { get; set; }
 
         [ForeignKey("RiskTypeId")]
         public RiskType RiskTypeFk { get; set; }
 
     }
-
 }

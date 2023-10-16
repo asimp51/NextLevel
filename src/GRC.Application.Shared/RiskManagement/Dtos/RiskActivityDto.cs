@@ -39,14 +39,14 @@ namespace GRC.RiskManagement.Dtos
 
 
 
-        public List<ProjectRisk> ProjectRisks { get; set; }
+        public List<ProjectRiskView> ProjectRisks { get; set; }
 
 
 
 
     }
 
-    public class  ProjectRisk
+    public class  ProjectRiskView
     {
 
         public string Risk { get; set; }

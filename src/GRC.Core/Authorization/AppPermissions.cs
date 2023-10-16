@@ -6,12 +6,20 @@
     /// </summary>
     public static class AppPermissions
     {
-        public const string Pages_RiskAppetites = "Pages.RiskAppetites";
-        public const string Pages_RiskAppetites_Create = "Pages.RiskAppetites.Create";
-        public const string Pages_RiskAppetites_Edit = "Pages.RiskAppetites.Edit";
-        public const string Pages_RiskAppetites_Delete = "Pages.RiskAppetites.Delete";
+        public const string Pages_ProjectRisks = "Pages.ProjectRisks";
+        public const string Pages_ProjectRisks_Create = "Pages.ProjectRisks.Create";
+        public const string Pages_ProjectRisks_Edit = "Pages.ProjectRisks.Edit";
+        public const string Pages_ProjectRisks_Delete = "Pages.ProjectRisks.Delete";
 
-       
+        //public const string Pages_Administration_RiskTypeExamples = "Pages.Administration.RiskTypeExamples";
+        //public const string Pages_Administration_RiskTypeExamples_Create = "Pages.Administration.RiskTypeExamples.Create";
+        //public const string Pages_Administration_RiskTypeExamples_Edit = "Pages.Administration.RiskTypeExamples.Edit";
+        //public const string Pages_Administration_RiskTypeExamples_Delete = "Pages.Administration.RiskTypeExamples.Delete";
+
+        //public const string Pages_RiskAppetites = "Pages.RiskAppetites";
+        //public const string Pages_RiskAppetites_Create = "Pages.RiskAppetites.Create";
+        //public const string Pages_RiskAppetites_Edit = "Pages.RiskAppetites.Edit";
+        //public const string Pages_RiskAppetites_Delete = "Pages.RiskAppetites.Delete";
 
         public const string Pages_KPICategories = "Pages.KPICategories";
         public const string Pages_KPICategories_Create = "Pages.KPICategories.Create";
@@ -33,8 +41,6 @@
         public const string Pages_FormEntries_Edit = "Pages.FormEntries.Edit";
         public const string Pages_FormEntries_Delete = "Pages.FormEntries.Delete";
 
-
-
         public const string Pages_FormBuilders = "Pages.FormBuilders";
         public const string Pages_FormBuilders_Create = "Pages.FormBuilders.Create";
         public const string Pages_FormBuilders_Edit = "Pages.FormBuilders.Edit";
@@ -45,7 +51,6 @@
         public const string Pages_Administration_KPIs_Edit = "Pages.Administration.KPIs.Edit";
         public const string Pages_Administration_KPIs_Delete = "Pages.Administration.KPIs.Delete";
 
-       
         public const string Pages_RiskCategories = "Pages.RiskCategories";
         public const string Pages_RiskCategories_Create = "Pages.RiskCategories.Create";
         public const string Pages_RiskCategories_Edit = "Pages.RiskCategories.Edit";
@@ -61,8 +66,6 @@
         public const string Pages_ApplicationReminders_Edit = "Pages.ApplicationReminders.Edit";
         public const string Pages_ApplicationReminders_Delete = "Pages.ApplicationReminders.Delete";
 
-
-
         public const string Pages_CalenderEvents = "Pages.CalenderEvents";
         public const string Pages_CalenderEvents_Create = "Pages.CalenderEvents.Create";
         public const string Pages_CalenderEvents_Edit = "Pages.CalenderEvents.Edit";
@@ -73,35 +76,25 @@
         public const string Pages_ProjectFiles_Edit = "Pages.ProjectFiles.Edit";
         public const string Pages_ProjectFiles_Delete = "Pages.ProjectFiles.Delete";
 
-
         public const string Pages_Projects = "Pages.Projects";
         public const string Pages_Projects_Create = "Pages.Projects.Create";
         public const string Pages_Projects_Edit = "Pages.Projects.Edit";
         public const string Pages_Projects_Delete = "Pages.Projects.Delete";
 
-        
         public const string Pages_RiskMatrixes = "Pages.RiskMatrixes";
         public const string Pages_RiskMatrixes_Create = "Pages.RiskMatrixes.Create";
         public const string Pages_RiskMatrixes_Edit = "Pages.RiskMatrixes.Edit";
         public const string Pages_RiskMatrixes_Delete = "Pages.RiskMatrixes.Delete";
-
-       
 
         public const string Pages_AnalyticsTwelves = "Pages.AnalyticsTwelves";
         public const string Pages_AnalyticsTwelves_Create = "Pages.AnalyticsTwelves.Create";
         public const string Pages_AnalyticsTwelves_Edit = "Pages.AnalyticsTwelves.Edit";
         public const string Pages_AnalyticsTwelves_Delete = "Pages.AnalyticsTwelves.Delete";
 
-
-
-
-
         //public const string Pages_IncidentHarms = "Pages.IncidentHarms";
         //public const string Pages_IncidentHarms_Create = "Pages.IncidentHarms.Create";
         //public const string Pages_IncidentHarms_Edit = "Pages.IncidentHarms.Edit";
         //public const string Pages_IncidentHarms_Delete = "Pages.IncidentHarms.Delete";
-
-
 
         //public const string Pages_IncidentUnsafePractices = "Pages.IncidentUnsafePractices";
         //public const string Pages_IncidentUnsafePractices_Create = "Pages.IncidentUnsafePractices.Create";

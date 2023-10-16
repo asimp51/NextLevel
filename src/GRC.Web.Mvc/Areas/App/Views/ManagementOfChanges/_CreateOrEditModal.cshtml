@@ -133,7 +133,7 @@
 							 <div class="col-md-4">
 								 <div class="form-group">
 						<label class="form-label" for="ManagementOfChange_MOCCode">@L("MOCCode")</label>
-									<input class="form-control" id="ManagementOfChange_MOCCode" value="@Model.ManagementOfChange.MOCCode" type="text" name="mocCode"     />
+									<input class="form-control" id="ManagementOfChange_MOCCode" readonly value="@Model.ManagementOfChange.AutoCode" type="text" name="autoCode"     />
 								</div>
 							 </div>
 							 <div class="col-md-4">
@@ -499,6 +499,7 @@
                             @if (Model.SelectedApproversId.Count > 0)
 
                             {
+                                int h = 0;
                                 @foreach (var itm in Model.SelectedApproversId)
                                 {
                                     <div data-repeater-item="" class="row mb-2">
@@ -508,7 +509,7 @@
                                             {
                                                 <div class="form-group">
 
-                                                    @Html.DropDownListFor(c=>c.ManagementOfChange.Approvers,(IEnumerable<SelectListItem>)Model.ProjectFileUserList , @L("SelectAUser") , new { @class = "form-control aprrover" ,@id = "ApproverId" })
+                                                    @Html.DropDownListFor(c=>c.SelectedApproversId[h].UserId,(IEnumerable<SelectListItem>)Model.ProjectFileUserList , @L("SelectAUser") , new { @class = "form-control aprrover" ,@id = "ApproverId" })
 
                                                     </div>
                                             }
@@ -613,7 +614,7 @@
                                             </div>
                                         }
                                     </div>
-
+                                  h=  h+1;
                                 }
                             }
                             else

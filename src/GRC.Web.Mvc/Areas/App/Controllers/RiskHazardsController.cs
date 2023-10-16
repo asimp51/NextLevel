@@ -27,13 +27,19 @@ namespace GRC.Web.Areas.App.Controllers
 		private readonly IRepository<User, long> _userRepository;
 
 		private readonly IRiskMatrixesAppService _riskMatrixesAppService;
+        private readonly IRiskAppetitesAppService _riskAppetitesAppService;
+        private readonly IRiskTypeExamplesAppService _riskTypeExamplesAppService;
+        private readonly IProjectRisksAppService _projectRisksAppService;
 
-		public RiskHazardsController(IRiskMatrixesAppService riskMatrixesAppService, IRepository<User, long> userRepository,IRiskHazardsAppService riskHazardsAppService)
+        public RiskHazardsController(IProjectRisksAppService projectRisksAppService,IRiskTypeExamplesAppService riskTypeExamplesAppService ,IRiskAppetitesAppService riskAppetitesAppService,IRiskMatrixesAppService riskMatrixesAppService, IRepository<User, long> userRepository,IRiskHazardsAppService riskHazardsAppService)
         {
             _riskHazardsAppService = riskHazardsAppService;
 			_userRepository = userRepository;
 			_riskMatrixesAppService = riskMatrixesAppService;
-		}
+            _riskAppetitesAppService = riskAppetitesAppService;
+            _riskTypeExamplesAppService = riskTypeExamplesAppService;
+            _projectRisksAppService = projectRisksAppService;
+        }
 
         public ActionResult Index()
         {
@@ -119,11 +125,31 @@ namespace GRC.Web.Areas.App.Controllers
             List<string> apiresult = new List<string>();
             if (RiskTypeId == 1)
             {
+                var RiskTypeData = await _riskTypeExamplesAppService.GetRiskTypeExampleForView(Activityname);
+               foreach(var itm in RiskTypeData.RiskTypeExample)
+                {
+                    var RiskHazard = new CreateOrEditRiskHazardDto
+                    {
+                        Description = itm.Example
+                    };
+
+                    RiskHazards.Add(RiskHazard);
+                }
+             //   RiskHazards.Sort();
 
             }
             else if (RiskTypeId == 4)
             {
+                var RiskTypeData = await _projectRisksAppService.GetProjectRiskForView(Activityname);
+                foreach (var itm in RiskTypeData.ProjectRisk)
+                {
+                    var RiskHazard = new CreateOrEditRiskHazardDto
+                    {
+                        Description = itm.Title
+                    };
 
+                    RiskHazards.Add(RiskHazard);
+                }
             }
             else
             { 

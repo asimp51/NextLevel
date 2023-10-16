@@ -533,17 +533,6 @@ namespace GRC.MRM
 			return _todolistRepository.Get(id).Code;
 		}
 
-		public async Task<dynamic> TodoCountbyStatus()
-		{
-			var parameters = new SqlParameter[] {
-				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
-			};
-
-			var data = await _storeProcedureRepository.GetStoreProcedureService("TodoCountbyStatus", parameters);
-
-			return data;
-
-		}
 
 		public async Task<List<GetTodolistForViewDto>> TodoCountbyHazard(int Id)
 		{
@@ -574,7 +563,19 @@ namespace GRC.MRM
             return Task;
 
 		}
-		public async Task<dynamic> TodoUserStatus()
+        public async Task<dynamic> TodoCountbyStatus()
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
+
+            var data = await _storeProcedureRepository.GetStoreProcedureService("TodoCountbyStatus", parameters);
+
+            return data;
+
+        }
+
+        public async Task<dynamic> TodoUserStatus()
 		{
 			var parameters = new SqlParameter[] {
 				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
@@ -585,5 +586,45 @@ namespace GRC.MRM
 			return data;
 
 		}
-	}
+
+        public async Task<dynamic> TodoRiskCountbyStatus(int RiskId)
+        {
+            var parameters = new SqlParameter[] {
+                 new  SqlParameter("@RiskId", RiskId)
+
+            };
+
+            var data = await _storeProcedureRepository.GetStoreProcedureService("TodoRiskCountbyStatus", parameters);
+
+            return data;
+
+        }
+
+        public async Task<dynamic> TodoRiskUserStatus(int RiskId)
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0),
+                new  SqlParameter("@RiskId", RiskId)
+
+            };
+
+            var data = await _storeProcedureRepository.GetStoreProcedureService("TodoRiskUserStatus", parameters);
+
+            return data;
+
+        }
+
+        public async Task<dynamic> RiskTaskCount(int RiskId)
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@RiskId", RiskId),
+            };
+
+            var data = await _storeProcedureRepository.GetStoreProcedureService("RiskTaskCount", parameters);
+
+            return data;
+
+        }
+
+    }
 }

@@ -19,6 +19,8 @@ namespace GRC.MOC.Dtos
 
         public string ModuleName { get; set; }
 
+        public string AutoCode { get; set; }
+
         public int? RecordId { get; set; }
 
         public int? IsApproved { get; set; }

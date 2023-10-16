@@ -181,7 +181,7 @@
                 <div class="row">
                     <div class="col-md-2">
                         <label class="form-label" for="InternalAuditSchedule_AuditCode">@L("RiskCode")*</label>
-                        <input class="form-control form-control-sm" id="Risk_AuditCode" placeholder="Auto Generated" readonly value="@Model.Risk.RiskCode" type="text" name="riskCode" />
+                        <input class="form-control form-control-sm" id="Risk_AuditCode" placeholder="Auto Generated" readonly value="@Model.Risk.AutoCode" type="text" name="riskCode" />
                     </div>
                     <div class="col-md-4 mb-3">
                         <label class="form-label" for="ManagementReview_MeetingType">@L("Title")<span class="text-danger">*</span></label>
@@ -213,8 +213,8 @@
 
                     </div>
                     <div class="col-md-2 mb-3">
-                        <label class="form-label" for="validationCustom01">@L("NextReviewDate") </label>
-                        <input class="form-control m-input date-picker" id="Risk_NextReviewDate" type="text" name="nextRiskDate" value="@Model.Risk.NextRiskDate" />
+                        <label class="form-label" for="validationCustom01">@L("NextReviewDate")* </label>
+                        <input class="form-control m-input date-picker" id="Risk_NextReviewDate" type="text" required name="nextRiskDate" value="@Model.Risk.NextRiskDate" />
 
                     </div>
 

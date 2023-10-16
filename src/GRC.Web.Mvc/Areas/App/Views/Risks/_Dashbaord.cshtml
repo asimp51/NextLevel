@@ -2,7 +2,9 @@
 @using GRC.Web.Areas.App.Models.Common.Modals
 @using GRC.Web.Areas.App.Views.Shared.Components.RiskMatrixTool
 @using GRC.Web.Areas.App.Views.Shared.Components.RiskAnalytics
-
+@using GRC.Web.Areas.App.Views.Shared.Components.AppTodo
+@using GRC.Web.Areas.App.Views.Shared.Components.TodoStats
+@using GRC.Web.Areas.App.Views.Shared.Components.RiskByRiskType
 @model RiskViewModel
 <style>
     .modal-content2 .modal-body {
@@ -27,8 +29,8 @@
         text-align: center;
         align-items: center;
         padding: 0.2rem 1.25rem;
-            display:-webkit-box;
-   /*  display:-ms-flexbox;
+/*             display:-webkit-box;
+ */   /*  display:-ms-flexbox;
     display:flex; */
     -webkit-box-align:start;
     -ms-flex-align:start;
@@ -36,7 +38,6 @@
     -webkit-box-pack:justify;
     -ms-flex-pack:justify;
     justify-content:space-between;
-    padding:1.25rem 1.25rem;
     border-bottom:0 solid #dee2e6;
     border-top-left-radius:3px;
     border-top-right-radius:3px;
@@ -48,6 +49,11 @@
             text-align: center;
             font-size: 25px;
             padding-top:19px        }
+ 
+            .modal-header1 .close {
+    padding: 0.25rem 1.25rem;
+    margin: -2.25rem -1.25rem -1.25rem auto;
+}
 
   
 </style>
@@ -60,7 +66,7 @@
                             </h1>
                         </div>
     <h3 class="modal-title">
-        <span><b>@Html.Raw("RiskDashboard")</b></span>
+        <span><b>@Html.Raw("Risk Dashboard")</b></span>
     </h3>
     
     <button type="button" class="close" data-dismiss="modal" aria-hidden="true">x</button>
@@ -156,8 +162,8 @@
                                 <div style="padding:1.6rem" class="border rounded overflow-hidden position-relative  mb-g">
                                     <div class="">
                                         <h3 class="display-4 d-block l-h-n m-0 fw-500">
-                                            @Model.Risks[0].RiskActivities.Select(c => c.RiskHazards.Count).Sum()
-                                                <small class="m-0 l-h-n">@L("TotalHazards")</small>
+                                            @Model.Risks[0].RiskActivities.Select(c => c.RiskHazards.Select(c=>c.RiskControls.Count()).Sum()).Sum()
+                                                <small class="m-0 l-h-n">@L("TotalControls")</small>
                                         </h3>
                                     </div>
                                 </div>
@@ -166,8 +172,8 @@
                     <div style="padding:1.6rem" class="border rounded overflow-hidden position-relative  mb-g">
                         <div class="">
                             <h3 class="display-4 d-block l-h-n m-0 fw-500">
-                                @Model.Risks[0].RiskActivities.Select(c => c.RiskHazards.Count).Sum()
-                                <small class="m-0 l-h-n">@L("TotalHazards")</small>
+                            @await Component.InvokeAsync(typeof(AppTodoViewComponent), new { Hazard = Model.Risks[0].Id, IsDashboard = true })
+                                <small class="m-0 l-h-n">@L("TotalTasks")</small>
                             </h3>
                         </div>
                     </div>
@@ -181,7 +187,7 @@
         <div class="row">
              <div class="col-sm-4">
                              <div class="table-responsive">
-                @await Component.InvokeAsync(typeof(RiskMatrixToolViewComponent), new { id = Model.Risks[0].RiskMatrixToolId, RiskId = Model.Risks[0].Id, IsHeatMap = true, IsReset = true, IsTool = false })
+                @await Component.InvokeAsync(typeof(RiskMatrixToolViewComponent), new { id = @Model.Risks[0].RiskMatrixToolId, RiskId = @Model.Risks[0].Id, IsHeatMap = true, IsReset = true, IsTool = false })
 
            </div>
             </div>
@@ -201,16 +207,16 @@
                     needleUpdateSpeed: 2000,
                     // arcPadding: 6,
                     // arcPaddingColor: '#f7f9fa',
-                    arcColors: ['#07deed','#51e203','#f7ef08','#f6b709','#f10909'],
-                    arcDelimiters: [20,40,60,80],
-                    rangeLabel: ['Low', 'High'],
+                          arcColors: ['#51e203','#f6b709','#f10909'],
+                    arcDelimiters: [33,66],
+                  //  rangeLabel: ['Low', 'High'],
                     //centralLabel: 'Risk',
                     arcOverEffect:true,
-                    arcLabels:['Low','Low-Medium','Medium','Medium-High','High']
+                    arcLabels:['Highly Effective','Effective','Partially Effective',]
                     }
 
                     // Drawing and updating the chart
-                    GaugeChart.gaugeChart(element, 300, gaugeOptions).updateNeedle(70)
+                    GaugeChart.gaugeChart(element, 300, gaugeOptions).updateNeedle(50)
                 </script>
             
                        </div>
@@ -238,7 +244,7 @@
                     }
 
                     // Drawing and updating the chart
-                    GaugeChart.gaugeChart(element, 300, gaugeOptions).updateNeedle(70)
+                    GaugeChart.gaugeChart(element, 300, gaugeOptions).updateNeedle(90)
                 </script>
             
                        </div>
@@ -265,7 +271,7 @@
                     }
 
                     // Drawing and updating the chart
-                    GaugeChart.gaugeChart(element, 300, gaugeOptions).updateNeedle(70)
+                    GaugeChart.gaugeChart(element, 300, gaugeOptions).updateNeedle(30)
                 </script>
             
                        </div>
@@ -279,21 +285,23 @@
         </div>
         <div class="row mt-3">
             <div class="col-md-12">
+            @await Component.InvokeAsync(typeof(TodoStatsViewComponent), new { RiskId = @Model.Risks[0].Id, IsFavorite = true })
 
-
+           
             </div>
+             
         </div>
-        @*<div class="row mt-3">
+        <div class="row mt-3">
         <div class="col-md-12">
-        @await Component.InvokeAsync(typeof(RiskMatrixToolViewComponent), new { id = Model.Risks[0].RiskMatrixToolId })
+            @await Component.InvokeAsync(typeof(RiskByRiskTypeViewComponent), new { RiskId = @Model.Risks[0].Id, IsChart = false })
 
 
         </div>
-        </div>*@
-        <div class="row">
-            <div class="col-sm-12">
-@*                 @await Component.InvokeAsync(typeof(RiskMatrixToolViewComponent), new { id = Model.Risks[0].RiskMatrixToolId, RiskId = Model.Risks[0].Id, IsHeatMap = true, IsReset = true, IsTool = false })
- *@
+        </div>
+        <div class="row mt-3">
+            <div class="col-md-12">
+            @await Component.InvokeAsync(typeof(RiskByRiskTypeViewComponent), new { RiskId = @Model.Risks[0].Id, IsChart = true })
+
             </div>
         </div>
         <div class="row mt-3">

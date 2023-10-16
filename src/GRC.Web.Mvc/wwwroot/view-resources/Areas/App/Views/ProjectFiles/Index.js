@@ -247,8 +247,8 @@
 
                 {
                     targets: 0,
-                    data: "managementOfChange.mocCode",
-                    name: "mocCode"
+                    data: "managementOfChange.autoCode",
+                    name: "id"
                 },
                 {
                     targets: 1,
@@ -564,6 +564,16 @@
                             3:
                             {
                                 'title': 'Rejected',
+                                'class': 'label kt-badge kt-badge--danger kt-badge--inline'
+                            },
+                             4:
+                            {
+                                'title': 'Draft',
+                                'class': 'label kt-badge kt-badge--danger kt-badge--inline'
+                            },
+                             5:
+                            {
+                                'title': 'Obsolete',
                                 'class': 'label kt-badge kt-badge--danger kt-badge--inline'
                             },
 

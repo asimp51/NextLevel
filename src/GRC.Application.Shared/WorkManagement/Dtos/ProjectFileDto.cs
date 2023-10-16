@@ -31,8 +31,9 @@ namespace GRC.WorkManagement.Dtos
 		public bool IsApproved{ get; set; }
 
 		public String Resolution { get; set; }
+        public  string AutoCode { get; set; }
 
-		public int? ResolutionStatus { get; set; }
+        public int? ResolutionStatus { get; set; }
 
 		public virtual int? RetentionType { get; set; }
 		public int? FlowType { get; set; }

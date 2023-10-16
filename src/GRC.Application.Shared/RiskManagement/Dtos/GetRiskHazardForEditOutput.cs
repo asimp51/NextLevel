@@ -10,7 +10,11 @@ namespace GRC.RiskManagement.Dtos
 		public CreateOrEditRiskHazardDto RiskHazard { get; set; }
 		public RiskHazardDto RiskHazardReport { get; set; }
 
-		public List<CreateOrEditRiskHazardDto> RiskHazards { get; set; }
+        public List<RiskTypeExampleDto> RiskTypeExample { get; set; }
+        public List<ProjectRiskDto> ProjectRisk { get; set; }
+
+
+        public List<CreateOrEditRiskHazardDto> RiskHazards { get; set; }
 		public List<CreateOrEditRiskMitigationDto> RiskMitigation { get; set; }
 
 		public string RiskImpactTitle { get; set;}

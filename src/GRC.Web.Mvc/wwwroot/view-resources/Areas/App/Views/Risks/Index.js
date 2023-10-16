@@ -297,7 +297,7 @@
                         var Category = {
                             1:
                             {
-                                'title': 'Oprational Risk',
+                                'title': 'Project Risk',
                                 'class': 'badge-warning'
                             },
                             2:

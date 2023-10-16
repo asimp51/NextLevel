@@ -34,9 +34,10 @@ namespace GRC.RiskManagement
 		Task<dynamic> ResidualeRiskChartForReport(int id);
 
 		Task<dynamic> BaseRiskChartForReport(int id);
+		Task<dynamic> RiskByRiskTypeCount(int RiskId);
 
 
-		Task Delete(EntityDto input);
+        Task Delete(EntityDto input);
 
 		Task<FileDto> GetRisksToExcel(GetAllRisksForExcelInput input);
 

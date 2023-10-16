@@ -7,6 +7,8 @@
 @{
     int? taskid = ViewBag.TaskId;
     bool IsRisk = ViewBag.IsRisk;
+   bool IsDashboard = ViewBag.IsDashboard;
+
     int? Count = ViewBag.Count;
     int? Id = ViewBag.Id;
 
@@ -23,9 +25,13 @@
         $("#RS" + @Id).show();
     }
 
-</script>
-        }
-        else
+    </script>
+}
+else if(IsDashboard)
+{
+    @Count
+}
+else
         {
         <h5 class="todo-group-title task@(taskid)">
             <i class="fa fa-exclamation"></i> @L("Tasks") <span class="badge badge-pill badge-danger fw-400 l-h-n num-of-tasksi_@(taskid)">

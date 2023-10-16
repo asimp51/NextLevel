@@ -113,7 +113,7 @@
     </div>
     <h3 class="modal-title">
 
-        <span><b>@Html.Raw(L("ApprovalWorkflowfor") +" " + (Model.ProjectFile.ModuleId == (int?)GRC.Status.ModuleStatusNames.ChatModuleName.MOC ? Model.MOCCode : Model.ProjectFile.DocumentName))</b></span>
+        <span><b>@Html.Raw(L("ApprovalWorkflowfor") +" " + (Model.ProjectFile.ModuleId == (int?)GRC.Status.ModuleStatusNames.ChatModuleName.MOC ? Model.AutoCode : Model.ProjectFile.DocumentName))</b></span>
     </h3>
 
     <button type="button" class="close" data-dismiss="modal" aria-hidden="true">x</button>

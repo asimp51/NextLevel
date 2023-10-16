@@ -122,6 +122,8 @@
                             @if (Model.SelectedApproversId.Count > 0)
 
                             {
+                                    int h = 0;
+
                                 @foreach (var itm in Model.SelectedApproversId)
                                 {
                                     <div data-repeater-item="" class="row mb-2">
@@ -132,7 +134,7 @@
                                             <div class="form-group">
 
 @*                                                         @Html.DropDownList("Approvees", new SelectList(Model.ProjectFileUserList, "Value", "Text", itm.UserId, "Group.Name"), @L("SelectAUser"), new { @class = "form-control aprrover", id = "ApproverId" })
-                                        *@                                                        @Html.DropDownListFor(c=>c.ProjectFile.Approvers,(IEnumerable<SelectListItem>)Model.ProjectFileUserList,@L("SelectAUser")  , new { @class = "form-control aprrover" ,@id = "ApproverId" })
+                                        *@                                                        @Html.DropDownListFor(c=>c.SelectedApproversId[h].UserId,(IEnumerable<SelectListItem>)Model.ProjectFileUserList,@L("SelectAUser")  , new { @class = "form-control aprrover" ,@id = "ApproverId" })
 
                                                     </div>
                                                 }
@@ -198,7 +200,7 @@
                                                                             <div class="resolution-response mt-2">
                                                                                 <div><img src="~/Images/resolution-invite-time.svg" alt="Resolution Time" class="logo"></div>
                                                                                 <div class="ml-2">
-                                                                                    @itm.LastModificationTime.Value.ToLocalTime().ToString("f")
+                                                                                    @itm.LastModificationTime.Value.ToString("f")
 
                                                                                 </div>
                                                                             </div>
@@ -237,6 +239,7 @@
                                                 </div>
                                             }
                                         </div>
+                                        h = h + 1;
 
                             }
                             }
@@ -351,7 +354,7 @@
                                             <div class="resolution-response mt-2">
                                                 <div><img src="~/Images/resolution-invite-time.svg" alt="Resolution Time" class="logo"></div>
                                                 <div class="ml-2">
-                                                    @itm.LastModificationTime.Value.ToLocalTime().ToString("f")
+                                                    @itm.LastModificationTime.Value.ToString("f")
 
                                                 </div>
                                             </div>
@@ -388,7 +391,7 @@
                                             <div class="resolution-response mt-2">
                                                 <div><img src="~/Images/resolution-invite-time.svg" alt="Resolution Time" class="logo"></div>
                                                 <div class="ml-2">
-                                                    @itm.LastModificationTime.Value.ToLocalTime().ToString("f")
+                                                    @itm.LastModificationTime.Value.ToString("f")
 
                                                 </div>
                                             </div>

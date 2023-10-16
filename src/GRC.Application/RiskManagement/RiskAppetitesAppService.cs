@@ -21,7 +21,6 @@ using System.Text.RegularExpressions;
 
 namespace GRC.RiskManagement
 {
-    [AbpAuthorize(AppPermissions.Pages_RiskAppetites)]
     public class RiskAppetitesAppService : GRCAppServiceBase, IRiskAppetitesAppService
     {
         private readonly IRepository<RiskAppetite> _riskAppetiteRepository;
@@ -200,7 +199,6 @@ namespace GRC.RiskManagement
         }
 
 
-        [AbpAuthorize(AppPermissions.Pages_RiskAppetites_Edit)]
         public async Task<GetRiskAppetiteForEditOutput> GetRiskAppetiteForEdit(EntityDto input)
         {
             var riskAppetite = await _riskAppetiteRepository.FirstOrDefaultAsync(input.Id);
@@ -257,7 +255,6 @@ namespace GRC.RiskManagement
 
         }
 
-        [AbpAuthorize(AppPermissions.Pages_RiskAppetites_Delete)]
         public async Task Delete(EntityDto input)
         {
             await _riskAppetiteRepository.DeleteAsync(input.Id);

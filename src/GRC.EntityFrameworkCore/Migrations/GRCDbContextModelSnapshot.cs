@@ -1797,6 +1797,10 @@ namespace GRC.Migrations
                         .HasColumnType("nvarchar(64)")
                         .HasMaxLength(64);
 
+                    b.Property<string>("AutoCode")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()
                         .HasColumnType("nvarchar(128)")
@@ -1982,6 +1986,10 @@ namespace GRC.Migrations
                         .HasColumnType("bigint");
 
                     b.Property<string>("ActionVerfiedUsers")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("AutoCode")
+                        .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("BatchNo")
@@ -2772,6 +2780,10 @@ namespace GRC.Migrations
                         .HasColumnType("int")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
+                    b.Property<string>("AutoCode")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("CalibrationCode")
                         .HasColumnType("nvarchar(max)");
 
@@ -3339,6 +3351,10 @@ namespace GRC.Migrations
                     b.Property<long?>("Author")
                         .HasColumnType("bigint");
 
+                    b.Property<string>("AutoCode")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("datetime2");
 
@@ -3616,6 +3632,10 @@ namespace GRC.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<string>("AutoCode")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<byte[]>("Bytes")
                         .HasColumnType("varbinary(max)");
@@ -6316,6 +6336,10 @@ namespace GRC.Migrations
                         .HasColumnType("int")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
+                    b.Property<string>("AutoCode")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<decimal?>("Budget")
                         .HasColumnType("decimal(18,2)");
 
@@ -6953,6 +6977,10 @@ namespace GRC.Migrations
 
                     b.Property<long?>("Assignee")
                         .HasColumnType("bigint");
+
+                    b.Property<string>("AutoCode")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("Classification")
                         .HasColumnType("int");
@@ -9008,6 +9036,10 @@ namespace GRC.Migrations
                     b.Property<int>("AuditTypeId")
                         .HasColumnType("int");
 
+                    b.Property<string>("AutoCode")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("CancelReason")
                         .HasColumnType("nvarchar(max)");
 
@@ -9221,6 +9253,10 @@ namespace GRC.Migrations
                         .HasColumnType("bigint");
 
                     b.Property<string>("AssignedTos")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("AutoCode")
+                        .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("CreationTime")
@@ -10173,6 +10209,10 @@ namespace GRC.Migrations
                     b.Property<long?>("AssignedToId")
                         .HasColumnType("bigint");
 
+                    b.Property<string>("AutoCode")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<byte[]>("Bytes")
                         .HasColumnType("varbinary(max)");
 
@@ -10568,6 +10608,10 @@ namespace GRC.Migrations
                         .HasColumnType("int")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
+                    b.Property<string>("AutoCode")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime?>("CompletedDate")
                         .HasColumnType("datetime2");
 
@@ -10606,9 +10650,6 @@ namespace GRC.Migrations
 
                     b.Property<long?>("LastModifierUserId")
                         .HasColumnType("bigint");
-
-                    b.Property<string>("MRMCode")
-                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("MeetingLocation")
                         .HasColumnType("nvarchar(max)");
@@ -11168,6 +11209,10 @@ namespace GRC.Migrations
 
                     b.Property<long?>("AssignedTo")
                         .HasColumnType("bigint");
+
+                    b.Property<string>("AutoCode")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Code")
                         .IsRequired()
@@ -11821,6 +11866,10 @@ namespace GRC.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<string>("AutoCode")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("datetime2");
@@ -12666,6 +12715,10 @@ namespace GRC.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<string>("AutoCode")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("ChecklistName")
                         .IsRequired()
@@ -13543,6 +13596,10 @@ namespace GRC.Migrations
                     b.Property<long?>("ApprovalId")
                         .HasColumnType("bigint");
 
+                    b.Property<string>("AutoCode")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("datetime2");
 
@@ -13629,6 +13686,10 @@ namespace GRC.Migrations
 
                     b.Property<int?>("ActiviyType")
                         .HasColumnType("int");
+
+                    b.Property<string>("AutoCode")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("datetime2");
@@ -13847,6 +13908,10 @@ namespace GRC.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<string>("AutoCode")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("BaseMatrixConsequences")
                         .HasColumnType("nvarchar(max)");
@@ -14440,6 +14505,10 @@ namespace GRC.Migrations
                     b.Property<long?>("AssignedTo")
                         .HasColumnType("bigint");
 
+                    b.Property<string>("AutoCode")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime?>("BaselineEndDate")
                         .HasColumnType("datetime2");
 
@@ -14655,6 +14724,9 @@ namespace GRC.Migrations
 
                     b.Property<DateTime?>("ApprovalDate")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("AutoCode")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<byte[]>("Bytes")
                         .HasColumnType("varbinary(max)");

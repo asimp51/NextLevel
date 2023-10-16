@@ -35,9 +35,14 @@ namespace GRC.MRM
 
 		
 		Task<List<TodolistUserLookupTableDto>> GetAllUserForTableDropdown();
-		Task<dynamic> TodoCountbyStatus();
         Task<List<GetTodolistForViewDto>> TodoCountbyHazard(int Id);
+        Task<dynamic> TodoCountbyStatus();
 
-		Task<dynamic> TodoUserStatus();
-	}
+        Task<dynamic> TodoUserStatus();
+        Task<dynamic> TodoRiskCountbyStatus(int RiskId);
+
+        Task<dynamic> TodoRiskUserStatus(int RiskId);
+        Task<dynamic> RiskTaskCount(int RiskId);
+
+    }
 }

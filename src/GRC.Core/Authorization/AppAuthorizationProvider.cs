@@ -30,10 +30,15 @@ namespace GRC.Authorization
 
             var pages = context.GetPermissionOrNull(AppPermissions.Pages) ?? context.CreatePermission(AppPermissions.Pages, L("Pages"));
 
-            var riskAppetites = pages.CreateChildPermission(AppPermissions.Pages_RiskAppetites, L("RiskAppetites"));
-            riskAppetites.CreateChildPermission(AppPermissions.Pages_RiskAppetites_Create, L("CreateNewRiskAppetite"));
-            riskAppetites.CreateChildPermission(AppPermissions.Pages_RiskAppetites_Edit, L("EditRiskAppetite"));
-            riskAppetites.CreateChildPermission(AppPermissions.Pages_RiskAppetites_Delete, L("DeleteRiskAppetite"));
+            //var projectRisks = pages.CreateChildPermission(AppPermissions.Pages_ProjectRisks, L("ProjectRisks"));
+            //projectRisks.CreateChildPermission(AppPermissions.Pages_ProjectRisks_Create, L("CreateNewProjectRisk"));
+            //projectRisks.CreateChildPermission(AppPermissions.Pages_ProjectRisks_Edit, L("EditProjectRisk"));
+            //projectRisks.CreateChildPermission(AppPermissions.Pages_ProjectRisks_Delete, L("DeleteProjectRisk"));
+
+            //var riskAppetites = pages.CreateChildPermission(AppPermissions.Pages_RiskAppetites, L("RiskAppetites"));
+            //riskAppetites.CreateChildPermission(AppPermissions.Pages_RiskAppetites_Create, L("CreateNewRiskAppetite"));
+            //riskAppetites.CreateChildPermission(AppPermissions.Pages_RiskAppetites_Edit, L("EditRiskAppetite"));
+            //riskAppetites.CreateChildPermission(AppPermissions.Pages_RiskAppetites_Delete, L("DeleteRiskAppetite"));
 
             //var kpiDashboardFilters = pages.CreateChildPermission(AppPermissions.Pages_KPIDashboardFilters, L("KPIDashboardFilters"));
             //kpiDashboardFilters.CreateChildPermission(AppPermissions.Pages_KPIDashboardFilters_Create, L("CreateNewKPIDashboardFilter"));
@@ -44,7 +49,6 @@ namespace GRC.Authorization
             kpiCategories.CreateChildPermission(AppPermissions.Pages_KPICategories_Create, L("CreateNewKPICategory"));
             kpiCategories.CreateChildPermission(AppPermissions.Pages_KPICategories_Edit, L("EditKPICategory"));
             kpiCategories.CreateChildPermission(AppPermissions.Pages_KPICategories_Delete, L("DeleteKPICategory"));
-
 
             var recordGroupTypes = pages.CreateChildPermission(AppPermissions.Pages_RecordGroupTypes, L("RecordGroupTypes"));
             recordGroupTypes.CreateChildPermission(AppPermissions.Pages_RecordGroupTypes_Create, L("CreateNewRecordGroupType"));
@@ -61,15 +65,11 @@ namespace GRC.Authorization
             //formEntries.CreateChildPermission(AppPermissions.Pages_FormEntries_Edit, L("EditFormEntry"));
             //formEntries.CreateChildPermission(AppPermissions.Pages_FormEntries_Delete, L("DeleteFormEntry"));
 
-
-
-
             var formBuilders = pages.CreateChildPermission(AppPermissions.Pages_FormBuilders, L("FormBuilders"));
             formBuilders.CreateChildPermission(AppPermissions.Pages_FormBuilders_Create, L("CreateNewFormBuilder"));
             formBuilders.CreateChildPermission(AppPermissions.Pages_FormBuilders_Edit, L("EditFormBuilder"));
             formBuilders.CreateChildPermission(AppPermissions.Pages_FormBuilders_Delete, L("DeleteFormBuilder"));
 
-     
             var riskCategories = pages.CreateChildPermission(AppPermissions.Pages_RiskCategories, L("RiskCategories"));
             riskCategories.CreateChildPermission(AppPermissions.Pages_RiskCategories_Create, L("CreateNewRiskCategory"));
             riskCategories.CreateChildPermission(AppPermissions.Pages_RiskCategories_Edit, L("EditRiskCategory"));
@@ -1240,6 +1240,11 @@ namespace GRC.Authorization
             // pages.CreateChildPermission(AppPermissions.Pages_DemoUiComponents, L("DemoUiComponents"));
 
             var administration = pages.CreateChildPermission(AppPermissions.Pages_Administration, L("Administration"));
+
+            //var riskTypeExamples = administration.CreateChildPermission(AppPermissions.Pages_Administration_RiskTypeExamples, L("RiskTypeExamples"));
+            //riskTypeExamples.CreateChildPermission(AppPermissions.Pages_Administration_RiskTypeExamples_Create, L("CreateNewRiskTypeExample"));
+            //riskTypeExamples.CreateChildPermission(AppPermissions.Pages_Administration_RiskTypeExamples_Edit, L("EditRiskTypeExample"));
+            //riskTypeExamples.CreateChildPermission(AppPermissions.Pages_Administration_RiskTypeExamples_Delete, L("DeleteRiskTypeExample"));
 
             //var kpiEntries = administration.CreateChildPermission(AppPermissions.Pages_Administration_KPIEntries, L("KPIEntries"));
             //kpiEntries.CreateChildPermission(AppPermissions.Pages_Administration_KPIEntries_Create, L("CreateNewKPIEntry"));

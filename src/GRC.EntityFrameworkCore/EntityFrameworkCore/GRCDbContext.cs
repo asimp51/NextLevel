@@ -749,11 +749,16 @@ namespace GRC.EntityFrameworkCore
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
-            modelBuilder.Entity<ProjectRisk>(r =>
+
+            modelBuilder.Entity<ProjectRisk>(p =>
             {
-                r.HasIndex(e => new { e.TenantId });
+                p.HasIndex(e => new { e.TenantId });
             });
-           
+            modelBuilder.Entity<ProjectRisk>(r =>
+                       {
+                           r.HasIndex(e => new { e.TenantId });
+                       });
+
             modelBuilder.Entity<RiskTypeExample>(r =>
             {
                 r.HasIndex(e => new { e.TenantId });

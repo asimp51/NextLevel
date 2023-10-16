@@ -659,10 +659,15 @@ namespace GRC.Web.Areas.App.Controllers
             //var todo = (from td in _todolistRepository.GetAll()
             //            where td.MasterRecordId == id && td.ModuleId == Convert.ToInt32(ModuleStatusNames.ChatModuleName.Document)
             //            select td.AssignedTo).ToList();
-            ViewBag.val = null;
+            Selected Selected = new Selected();
 
-            if (ViewBag.Selected.Count == 0)
-            {
+            Selected.SelectedIds = new List<long?>();
+
+            ViewBag.val = null;
+            ViewBag.Id = id;
+
+          //  if (ViewBag.Selected.Count == 0)
+          //  {
                 //ViewBag.MemberedViewer = (from o in _documentViewRightRepository.GetAllList()
                 //                          where o.DocumentManagementId == id
                 //                          select o.UserId).ToList();
@@ -677,14 +682,14 @@ namespace GRC.Web.Areas.App.Controllers
                 //{
                 //    ViewBag.val = new[] { string.Join(",", ViewBag.MemberedViewer) };
                 //}
-                ViewBag.MemberedReviewer = (from o in _projectFileWorkflowRepository.GetAllList()
+                var MemberedReviewer = (from o in _projectFileWorkflowRepository.GetAllList()
                                             where o.ProjectFileId == id
                                             select o.UserId).ToList();
-                if (ViewBag.MemberedReviewer.Count != 0)
-                {
-                    ViewBag.val = ViewBag.MemberedReviewer;
-                }
+            if (MemberedReviewer.Count != 0)
+            {
+                Selected.SelectedIds.AddRange(MemberedReviewer);
             }
+     //   }
             //else
             //{
             //    ViewBag.val = new[] { string.Join(",", todo) };
@@ -693,17 +698,17 @@ namespace GRC.Web.Areas.App.Controllers
             ViewBag.Id = id;
             ViewBag.Title = "Document Training - (" + title + ")";
             ViewBag.Description = title + " is ready for your review.Click on the button to view the document and acknowledge by clicking the checkbox";
-            if (ViewBag.val == null)
-            {
-                ViewBag.Users = new MultiSelectList(ViewBag.UserList, "Id", "DisplayName");
-            }
-            else
-            {
-                ViewBag.Users = new MultiSelectList(ViewBag.UserList, "Id", "DisplayName", ViewBag.val);
+            //if (ViewBag.val == null)
+            //{
+            //    ViewBag.Users = new MultiSelectList(ViewBag.UserList, "Id", "DisplayName");
+            //}
+            //else
+            //{
+            //    ViewBag.Users = new MultiSelectList(ViewBag.UserList, "Id", "DisplayName", ViewBag.val);
 
-            }
+            //}
 
-            return PartialView("_SendTask");
+            return PartialView("_SendTask", Selected);
 
         }
 

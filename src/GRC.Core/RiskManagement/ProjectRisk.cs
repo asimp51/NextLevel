@@ -1,10 +1,9 @@
-﻿using Abp.Domain.Entities.Auditing;
-using Abp.Domain.Entities;
+﻿using GRC.Improvement;
 using System;
-using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using System.Text;
-using GRC.Improvement;
+using Abp.Domain.Entities.Auditing;
+using Abp.Domain.Entities;
 
 namespace GRC.RiskManagement
 {
@@ -16,12 +15,11 @@ namespace GRC.RiskManagement
         public virtual string Title { get; set; }
 
         public virtual string Description { get; set; }
+
         public virtual int? ProjectSubTypeId { get; set; }
 
         [ForeignKey("ProjectSubTypeId")]
         public ProjectSubType ProjectSubTypeFk { get; set; }
 
-
     }
-
 }

@@ -29,7 +29,7 @@ using GRC.CAR;
 using GRC.MRM;
 using static GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditStats.AuditStatsViewComponent;
 
-namespace GRC.Web.Areas.App.Views.Todolists.Components.TodoStats
+namespace GRC.Web.Areas.App.Views.Shared.Components.TodoStats
 {
     public class TodoStatsViewComponent : GRCViewComponent
     {
@@ -42,17 +42,17 @@ namespace GRC.Web.Areas.App.Views.Todolists.Components.TodoStats
 
         public TodoStatsViewComponent(ITodolistsAppService todolistsAppService, IRepository<Role> roleRepository, IRepository<UserRole, long> userRoleRepository, IPerRequestSessionCache sessionCache, IRepository<User, long> userRepository)
         {
-            
+
             _userRepository = userRepository;
             _userRoleRepository = userRoleRepository;
             _roleRepository = roleRepository;
             _sessionCache = sessionCache;
             _todolistsAppService = todolistsAppService;
         }
-        public async Task<IViewComponentResult> InvokeAsync(bool IsFavorite = false)
+        public async Task<IViewComponentResult> InvokeAsync(int RiskId, bool IsFavorite = false)
         {
-               
-            ViewBag.Favorite = IsFavorite;
+
+            ViewBag.IsFavorite = IsFavorite;
             ViewBag.Open = 0;
             ViewBag.Closed = 0;
             ViewBag.OnHold = 0;
@@ -60,52 +60,104 @@ namespace GRC.Web.Areas.App.Views.Todolists.Components.TodoStats
             ViewBag.InProgress = 0;
             ViewBag.Overdue = 0;
             //   IEnumerable<dynamic> Classification = await _internalAuditSchedulesAppService.ByAuditFindingClassification();
-            IEnumerable<dynamic> Status = await _todolistsAppService.TodoCountbyStatus();
-
-            if (Status.Count() != 0)
+            if (IsFavorite)
             {
-                ViewBag.Open = Status.Where(c => c.Status != 4).Sum(c => c.Series);
-                ViewBag.Closed = Status.Where(c => c.Status == 4).Sum(c => c.Series);
-                ViewBag.OnHold = Status.Where(c => c.Status == 3).Sum(c => c.Series);
-                ViewBag.InProgress = Status.Where(c => c.Status == 2).Sum(c => c.Series);
-                ViewBag.Overdue = Status.Where(c => c.Status == 5).Sum(c => c.Series);
-                ViewBag.New = Status.Where(c => c.Status == 1).Sum(c => c.Series);
+                IEnumerable<dynamic> Status = await _todolistsAppService.TodoRiskCountbyStatus(RiskId);
 
-            }
-
-
-            IEnumerable<dynamic> TodoUserStatus = await _todolistsAppService.TodoUserStatus();
-
-            if (TodoUserStatus.Count() != 0)
-            {
-                var series = new List<Serie>();
-
-                foreach (var itm in TodoUserStatus)
+                if (Status != null && Status.Count() != 0)
                 {
-                    foreach (var ser in itm)
-                    {
-                        if (ser.Key != "FullName")
-                        {
-                            var serie = new Serie();
-                            serie.Name = ser.Key;
-                            serie.Data = ApexDataYTD(TodoUserStatus, ser.Key);
-                            // var  dat= AuditData.Where(c=> c.Key== ser.Key).Select(c=>c.Value).ToArray();
+                    ViewBag.Open = Status.Where(c => c.TodoStatusName != "Completed").Sum(c => c.Count);
+                    ViewBag.Closed = Status.Where(c => c.TodoStatusName == "Completed").Sum(c => c.Count);
+                    ViewBag.OnHold = Status.Where(c => c.TodoStatusName == "On Hold").Sum(c => c.Count);
+                    ViewBag.InProgress = Status.Where(c => c.TodoStatusName == "In Progress").Sum(c => c.Count);
+                    ViewBag.Overdue = Status.Where(c => c.TodoStatusName == "Overdue").Sum(c => c.Count);
+                    ViewBag.New = Status.Where(c => c.TodoStatusName == "New").Sum(c => c.Count);
 
-                            series.Add(serie);
+                    ViewBag.ByTodoCountField = JsonConvert.SerializeObject(Status.Select(c => c.TodoStatusName).ToArray());
+                    ViewBag.ByTodoCount = JsonConvert.SerializeObject(Status.Select(c => c.Count).ToArray());
 
-                        }
-                    }
-                    break;
                 }
-                ViewBag.TodoUserStatus = JsonConvert.SerializeObject(series);
-                ViewBag.TodoUserStatusField = JsonConvert.SerializeObject(TodoUserStatus.Select(c => c.FullName).ToArray());
 
 
+                IEnumerable<dynamic> TodoUserStatus = await _todolistsAppService.TodoRiskUserStatus(RiskId);
+
+                if (TodoUserStatus != null && TodoUserStatus.Count() != 0)
+                {
+                    var series = new List<Serie>();
+
+                    foreach (var itm in TodoUserStatus)
+                    {
+                        foreach (var ser in itm)
+                        {
+                            if (ser.Key != "FullName")
+                            {
+                                var serie = new Serie();
+                                serie.Name = ser.Key;
+                                serie.Data = ApexDataYTD(TodoUserStatus, ser.Key);
+                                // var  dat= AuditData.Where(c=> c.Key== ser.Key).Select(c=>c.Value).ToArray();
+
+                                series.Add(serie);
+
+                            }
+                        }
+                        break;
+                    }
+                    ViewBag.TodoUserStatus = JsonConvert.SerializeObject(series);
+                    ViewBag.TodoUserStatusField = JsonConvert.SerializeObject(TodoUserStatus.Select(c => c.FullName).ToArray());
+
+
+                }
+            }
+            else
+            {
+                IEnumerable<dynamic> Status = await _todolistsAppService.TodoCountbyStatus();
+
+                if (Status != null && Status.Count() != 0)
+                {
+                    ViewBag.Open = Status.Where(c => c.TodoStatusName != "Completed").Sum(c => c.Count);
+                    ViewBag.Closed = Status.Where(c => c.TodoStatusName == "Completed").Sum(c => c.Count);
+                    ViewBag.OnHold = Status.Where(c => c.TodoStatusName == "On Hold").Sum(c => c.Count);
+                    ViewBag.InProgress = Status.Where(c => c.TodoStatusName == "In Progress").Sum(c => c.Count);
+                    ViewBag.Overdue = Status.Where(c => c.TodoStatusName == "Overdue").Sum(c => c.Count);
+                    ViewBag.New = Status.Where(c => c.TodoStatusName == "New").Sum(c => c.Count);
+
+                    ViewBag.ByTodoCountField = JsonConvert.SerializeObject(Status.Select(c => c.TodoStatusName).ToArray());
+                    ViewBag.ByTodoCount = JsonConvert.SerializeObject(Status.Select(c => c.Count).ToArray());
+
+                }
+
+
+                IEnumerable<dynamic> TodoUserStatus = await _todolistsAppService.TodoUserStatus();
+
+                if (TodoUserStatus != null && TodoUserStatus.Count() != 0)
+                {
+                    var series = new List<Serie>();
+
+                    foreach (var itm in TodoUserStatus)
+                    {
+                        foreach (var ser in itm)
+                        {
+                            if (ser.Key != "FullName")
+                            {
+                                var serie = new Serie();
+                                serie.Name = ser.Key;
+                                serie.Data = ApexDataYTD(TodoUserStatus, ser.Key);
+                                // var  dat= AuditData.Where(c=> c.Key== ser.Key).Select(c=>c.Value).ToArray();
+
+                                series.Add(serie);
+
+                            }
+                        }
+                        break;
+                    }
+                    ViewBag.TodoUserStatus = JsonConvert.SerializeObject(series);
+                    ViewBag.TodoUserStatusField = JsonConvert.SerializeObject(TodoUserStatus.Select(c => c.FullName).ToArray());
+
+
+                }
             }
 
 
-            
-            
             return await Task.FromResult((IViewComponentResult)View());
         }
 
@@ -152,7 +204,7 @@ namespace GRC.Web.Areas.App.Views.Todolists.Components.TodoStats
 
                     k++;
                 }
-                array[i] = (array1);
+                array[i] = array1;
 
             }
             int j = 1;
@@ -172,7 +224,7 @@ namespace GRC.Web.Areas.App.Views.Todolists.Components.TodoStats
                     k++;
 
                 }
-                array[j] = (array1);
+                array[j] = array1;
                 j++;
             }
 
@@ -200,7 +252,7 @@ namespace GRC.Web.Areas.App.Views.Todolists.Components.TodoStats
                     k++;
 
                 }
-                array[i] = (array1);
+                array[i] = array1;
 
             }
             int j = 1;
@@ -218,7 +270,7 @@ namespace GRC.Web.Areas.App.Views.Todolists.Components.TodoStats
                     k++;
 
                 }
-                array[j] = (array1);
+                array[j] = array1;
                 j++;
 
             }

@@ -1,6 +1,22 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="GRC.RiskManagement.RiskAppetite">RiskAppetite</text>
+  <texts>    <text name="GRC.RiskManagement.ProjectRisk">ProjectRisk</text>
+    <text name="ProjectRisksHeaderInfo">Project risks header info</text>
+    <text name="CreateNewProjectRisk">Create new project risk</text>
+    <text name="EditProjectRisk">Edit project risk</text>
+    <text name="DeleteProjectRisk">Delete project risk</text>
+    <text name="ProjectRisks">Project risks</text>
+    <text name="ProjectSubTypeTitle">Project sub type title</text>
+    <text name="SelectAProjectSubType">Select a project sub type</text>
+    <text name="RiskTypeExample">Risk type example</text>
+    <text name="GRC.RiskManagement.RiskTypeExample">RiskTypeExample</text>
+    <text name="Example">Example</text>
+    <text name="RiskTypeExamplesHeaderInfo">Risk type examples header info</text>
+    <text name="CreateNewRiskTypeExample">Create new risk type example</text>
+    <text name="EditRiskTypeExample">Edit risk type example</text>
+    <text name="DeleteRiskTypeExample">Delete risk type example</text>
+    <text name="RiskTypeExamples">Risk type examples</text>
+    <text name="GRC.RiskManagement.RiskAppetite">RiskAppetite</text>
     <text name="AppetiteId">Appetite id</text>
     <text name="Qualitative">Qualitative</text>
     <text name="Quantitative">Quantitative</text>
@@ -317,6 +333,8 @@
     <text name="EditRiskControl">Edit risk control</text>
     <text name="DeleteRiskControl">Delete risk control</text>
     <text name="RiskControls">Risk controls</text>
+    <text name="TotalControls">Total Controls</text>
+    <text name="TotalTasks">Total Tasks</text>
     <text name="IncidentCalculatorId">Incident calculator id</text>
     <text name="IncidentIncidentCode">Incident incident code</text>
     <text name="IncidentFile">Incident file</text>

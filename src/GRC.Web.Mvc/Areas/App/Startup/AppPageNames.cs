@@ -4,6 +4,8 @@
     {
         public static class Common
         {
+            public const string ProjectRisks = "RiskManagement.ProjectRisks";
+            public const string RiskTypeExamples = "Administration.RiskManagement.RiskTypeExamples";
             public const string RiskAppetites = "RiskManagement.RiskAppetites";
             public const string KPIDashboardFilters = "KPIManagement.KPIDashboardFilters";
             public const string KPICategories = "KPIManagement.KPICategories";
