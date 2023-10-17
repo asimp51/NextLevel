@@ -2952,10 +2952,10 @@
         <text name="CreateNewChecklist">Create New Checklist</text>
         <text name="CreateNewLTAuditCriterias">Create New Audit Criteria</text>
     <text name="ChecklistMaster">Checklist Master</text>
+    <text name="ChecklistQuestions">Audit Checklist</text>
 
     <!--<text name="EditChecklistQuestion">Edit checklist question</text>
     <text name="DeleteChecklistQuestion">Delete checklist question</text>
-    <text name="ChecklistQuestions">Audit Checklist</text>
     <text name="GRC.InternalAudit.ChecklistMaster">ChecklistMaster</text>
     <text name="MainClauseTitle">Main clause title</text>-->
     <text name="MainClause">Main Clause</text>
