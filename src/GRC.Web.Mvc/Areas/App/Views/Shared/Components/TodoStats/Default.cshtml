@@ -168,6 +168,15 @@
                     enabled: true
                 }
         },
+        title: {
+            text: 'Mitigation By Owners',
+            style: {
+                fontSize: '20px',
+                fontWeight: 'bold',
+                fontFamily: undefined,
+                //   color: '#263238'
+            },
+        },
         plotOptions: {
           bar: {
             horizontal: false,
@@ -207,56 +216,127 @@
         var chart16 = new ApexCharts(document.querySelector("#chart16"), options16);
         chart16.render();
 
-    // var options17 = {
-    //     series: [{
-    //         data: 
-    //     }],
+    // // var options17 = {
+    // //     series: [{
+    // //         data: 
+    // //     }],
 
+    // //     chart: {
+    // //         height: 350,
+    // //         type: 'bar',
+    // //         events: {
+    // //             click: function (chart, w, e) {
+    // //                 // console.log(chart, w, e)
+    // //             }
+    // //         }
+    // //     },
+    // //     plotOptions: {
+    // //         bar: {
+    // //             columnWidth: '45%',
+    // //             distributed: true,
+    // //         }
+    // //     },
+    // //     dataLabels: {
+    // //         enabled: false
+    // //     },
+    // //     legend: {
+    // //         show: false
+    // //     },
+    // //     xaxis: {
+    // //         categories:  ,
+    // //     }
+    // // };
+    // var options17 = {
+    //     series:,
     //     chart: {
+    //         width: 380,
+    //         type: 'pie',
     //         height: 350,
-    //         type: 'bar',
-    //         events: {
-    //             click: function (chart, w, e) {
-    //                 // console.log(chart, w, e)
+    //     },
+    //     labels: ,
+    //     responsive: [{
+    //         breakpoint: 480,
+    //         options: {
+    //             chart: {
+    //                 width: 200
+    //             },
+    //             legend: {
+    //                 position: 'bottom'
     //             }
     //         }
-    //     },
-    //     plotOptions: {
-    //         bar: {
-    //             columnWidth: '45%',
-    //             distributed: true,
-    //         }
-    //     },
-    //     dataLabels: {
-    //         enabled: false
-    //     },
-    //     legend: {
-    //         show: false
-    //     },
-    //     xaxis: {
-    //         categories:  ,
-    //     }
+    //     }]
     // };
+    // var chart17 = new ApexCharts(document.querySelector("#chart17"), options17);
+    // chart17.render();
+
+
     var options17 = {
         series: @Html.Raw(ByTodoCount),
         chart: {
-            width: 380,
-            type: 'pie',
-            height: 350,
+            height: 390,
+            type: 'radialBar',
+        },
+        plotOptions: {
+            radialBar: {
+                offsetY: 0,
+                startAngle: 0,
+                endAngle: 270,
+                hollow: {
+                    margin: 5,
+                    size: '30%',
+                    background: 'transparent',
+                    image: undefined,
+                },
+                dataLabels: {
+                    name: {
+                        show: false,
+                    },
+                    value: {
+                        show: false,
+                    }
+                }
+            }
         },
         labels: @Html.Raw(ByTodoCountField),
+        title: {
+            text: 'Mitigation By Status',
+            style: {
+                fontSize: '20px',
+                fontWeight: 'bold',
+                fontFamily: undefined,
+             //   color: '#263238'
+            },
+        },
+        legend: {
+            show: true,
+            floating: true,
+            fontSize: '16px',
+            position: 'left',
+            offsetX: 160,
+            offsetY: 15,
+            labels: {
+                useSeriesColors: true,
+            },
+            markers: {
+                size: 0
+            },
+            // formatter: function (seriesName, opts) {
+            //     return seriesName + ":  " + opts.w.globals.series[opts.seriesIndex]
+            // },
+            itemMargin: {
+                vertical: 3
+            }
+        },
         responsive: [{
             breakpoint: 480,
             options: {
-                chart: {
-                    width: 200
-                },
                 legend: {
-                    position: 'bottom'
+                    show: false
                 }
             }
         }]
     };
+
     var chart17 = new ApexCharts(document.querySelector("#chart17"), options17);
     chart17.render();
 

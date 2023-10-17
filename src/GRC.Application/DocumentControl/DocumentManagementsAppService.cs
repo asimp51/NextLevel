@@ -33,7 +33,7 @@ using GRC.WorkManagement.Dtos;
 using GRC.WorkManagement;
 using GRC.MOC;
 using GRC.MOC.Dtos;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GRC.DocumentControl
 {
@@ -733,14 +733,14 @@ namespace GRC.DocumentControl
 
                     join oc in await _todolistRepository.GetAllListAsync() on u.Id equals oc.AssignedTo into ps2
                     from sub in ps2.DefaultIfEmpty()
-                    where u.Id == (sub == null ? 0 : sub.AssignedTo) && sub.MasterRecordId==Id && sub.ModuleId== (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document
+                    where u.Id == (sub == null ? 0 : sub.AssignedTo) && sub.MasterRecordId == Id && sub.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document
 
                     select new DocumentManagementUserLookupTableDto
                     {
                         Id = u.Id,
                         DisplayName = u.FullName,
-                        Status=sub.Status,
-                        Date=sub.CreationTime
+                        Status = sub.Status,
+                        Date = sub.CreationTime
                     }).ToList();
         }
         public async Task<IEnumerable<SelectListItem>> UserListWithDepartment()

@@ -653,7 +653,7 @@ namespace GRC.Web.Areas.App.Controllers
 
         public async Task<PartialViewResult> SendTask(int id, string title, string description)
         {
-            ViewBag.UserList = await _documentManagementsAppService.GetAllUserForDM(id);
+            ViewBag.UserList = await _documentManagementsAppService.UserListWithDepartment();
             ViewBag.Selected = await _documentManagementsAppService.GetSelectedUserForDM(id);
 
             //var todo = (from td in _todolistRepository.GetAll()
@@ -666,8 +666,8 @@ namespace GRC.Web.Areas.App.Controllers
             ViewBag.val = null;
             ViewBag.Id = id;
 
-          //  if (ViewBag.Selected.Count == 0)
-          //  {
+           if (ViewBag.Selected.Count == 0)
+            {
                 //ViewBag.MemberedViewer = (from o in _documentViewRightRepository.GetAllList()
                 //                          where o.DocumentManagementId == id
                 //                          select o.UserId).ToList();
@@ -689,7 +689,7 @@ namespace GRC.Web.Areas.App.Controllers
             {
                 Selected.SelectedIds.AddRange(MemberedReviewer);
             }
-     //   }
+        }
             //else
             //{
             //    ViewBag.val = new[] { string.Join(",", todo) };

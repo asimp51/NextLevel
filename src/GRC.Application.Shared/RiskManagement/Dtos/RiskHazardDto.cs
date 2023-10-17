@@ -23,8 +23,9 @@ namespace GRC.RiskManagement.Dtos
 		public int? IsBaseRiskAcceptable { get; set; }
 
 		public int? IsContigencyPlan { get; set; }
+        public virtual string AutoCode { get; set; }
 
-		public string FilePath { get; set; }
+        public string FilePath { get; set; }
 
 		public string ContigencyPlan { get; set; }
 

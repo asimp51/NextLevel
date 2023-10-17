@@ -6,7 +6,7 @@ using GRC.DocumentControl.Dtos;
 using GRC.Dto;
 using System.Collections.Generic;
 using Microsoft.AspNetCore.Http;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GRC.DocumentControl
 {

@@ -499,8 +499,8 @@ namespace GRC.Web.Areas.App.Controllers
             ViewBag.val = null;
             ViewBag.Id = id;
 
-            //if (ViewBag.Selected.Count == 0)
-            //{
+            if (ViewBag.Selected.Count == 0)
+            {
                 
                 var MemberedReviewer = (from o in _projectAssigneeRepository.GetAllList()
                                             where o.ProjectId == id
@@ -509,7 +509,7 @@ namespace GRC.Web.Areas.App.Controllers
                 {
                 Selected.SelectedIds.AddRange(MemberedReviewer);
                 }
-          //  }
+            }
          
      //       if (ViewBag.val == null)
      //       {

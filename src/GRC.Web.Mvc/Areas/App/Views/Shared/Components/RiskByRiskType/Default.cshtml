@@ -105,7 +105,7 @@ else{
         },
         plotOptions: {
           bar: {
-            horizontal: false,
+            horizontal: true,
             columnWidth: '55%',
             endingShape: 'rounded'
           },
@@ -176,10 +176,11 @@ else{
         series: @Html.Raw(ByRiskTypeCount),
         chart: {
             width: 380,
-            type: 'pie',
+                type: 'polarArea',
             height: 350,
         },
         labels: @Html.Raw(ByRiskTypeCountField),
+       
         responsive: [{
             breakpoint: 480,
             options: {

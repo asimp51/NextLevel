@@ -16,6 +16,7 @@ namespace GRC.WorkManagement
 		public int? TenantId { get; set; }
 
 		public virtual string DocumentCode { get; set; }
+        [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
         public virtual string AutoCode { get; set; }
 
         public virtual string Purpose { get; set; }

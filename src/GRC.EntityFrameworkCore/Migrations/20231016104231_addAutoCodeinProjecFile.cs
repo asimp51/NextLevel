@@ -6,17 +6,17 @@ namespace GRC.Migrations
     {
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.AddColumn<string>(
-                name: "AutoCode",
-                table: "ProjectFiles",
-                nullable: true);
+            //migrationBuilder.AddColumn<string>(
+            //    name: "AutoCode",
+            //    table: "ProjectFiles",
+            //    nullable: true);
         }
 
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropColumn(
-                name: "AutoCode",
-                table: "ProjectFiles");
+            //migrationBuilder.DropColumn(
+            //    name: "AutoCode",
+            //    table: "ProjectFiles");
         }
     }
 }
