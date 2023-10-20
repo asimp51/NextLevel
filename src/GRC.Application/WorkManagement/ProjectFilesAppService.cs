@@ -324,7 +324,7 @@ namespace GRC.WorkManagement
         {
 
             var projectFile = _projectFileRepository.GetAll()
-                .Include(c => c.ProjectFileWorkflows).ThenInclude(c => c.UserFk).Where(c => (c.ActiveFile == true && c.Id == id) || (c.ActiveFile == true  && c.ParentId == id)).FirstOrDefault() ?? _projectFileRepository.GetAll()
+                .Include(c => c.ProjectFileWorkflows).ThenInclude(c => c.UserFk).Where(c => (c.ActiveFile == true && c.Id == id) || (c.ActiveFile==false && c.Id == id && c.IsApproved == false && c.ApprovalDate != null) || (c.ActiveFile == true  && c.ParentId == id && c.IsApproved == true && c.ApprovalDate!=null) || (c.ActiveFile == true && c.ParentId == id && c.IsApproved == false && c.ApprovalDate == null)).FirstOrDefault() ?? _projectFileRepository.GetAll()
                 .Include(c => c.ProjectFileWorkflows).ThenInclude(c => c.UserFk).Where(c => c.Id == id).FirstOrDefault();
 
             var output = new GetProjectFileForViewDto { ProjectFile = ObjectMapper.Map<ProjectFileDto>(projectFile), ProjectFiles = ObjectMapper.Map<List<ProjectFileDto>>(_projectFileRepository.GetAll().Include(c => c.ProjectFileWorkflows).ThenInclude(c => c.UserFk).Where(c => c.DocumentName == projectFile.DocumentName && c.OldProjectId==projectFile.OldProjectId && (c.Id !=projectFile.Id && c.FileName != projectFile.FileName)).ToList()) };

@@ -11,7 +11,7 @@
 
         this.save = function () {
             var widgetId = $('#WidgetSelect').val();
-            
+            debugger
             _modalManager.setBusy(true);
             _dashboardCustomizationService.addWidget({
                 widgetId: widgetId,

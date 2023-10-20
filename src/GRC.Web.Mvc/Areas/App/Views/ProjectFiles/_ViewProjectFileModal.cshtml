@@ -519,7 +519,7 @@
                                                             <span class='status-ball green' title='Approved'></span>}
                                                         else if (itm.ResolutionStatus == 3)
                                                         {<span class='status-ball red' title='Rejected'></span>}
-                                                        @itm.FileName
+                                                        @itm.DocumentName
 
                                                     </td>
 
@@ -649,7 +649,7 @@
                     </button>*@
 @*                        @if(Model.ProjectFile.ParentId==null && (Model.ProjectFiles.Count==0 || (Model.ProjectFiles.All(c=>c.ResolutionStatus==3) && Model.ProjectFiles.All(c=>c.ProjectFileWorkflows.All(l=>l.Status!=null))) ) && Model.ProjectFile.ProjectFileWorkflows.Count > 0 && Model.ProjectFile.ProjectFileWorkflows.Where(c=>c.Status == null).Count() ==0 && Model.ProjectFile.IsApproval==true)
 *@            
-@if((Model.ProjectFile.CurrentFile==true && (Model.ProjectFiles.Count == 0 && Model.ProjectFile.ResolutionStatus==3) || Model.ProjectFiles.Count == 0) ||  (Model.ProjectFile.CurrentFile==true && Model.ProjectFile.ParentId!=null &&(Model.ProjectFile.ResolutionStatus!=2 && Model.ProjectFile.ResolutionStatus!=1 && Model.ProjectFile.ResolutionStatus!=4 && Model.ProjectFile.ResolutionStatus!=5)) || (Model.MOC!=null && Model.MOC.IsApproved==2 )) {
+@if((Model.ProjectFile.CurrentFile==true && (Model.ProjectFiles.Count == 0 && Model.ProjectFile.ResolutionStatus==3) || (Model.ProjectFiles.Count == 0 && Model.ProjectFile.ResolutionStatus!=1 && Model.ProjectFile.ResolutionStatus!=4)) ||  (Model.ProjectFile.CurrentFile==true && Model.ProjectFile.ParentId!=null &&(Model.ProjectFile.ResolutionStatus!=2 && Model.ProjectFile.ResolutionStatus!=1 && Model.ProjectFile.ResolutionStatus!=4 && Model.ProjectFile.ResolutionStatus!=5)) || (Model.MOC!=null && Model.MOC.IsApproved==2 )) {
                         <button type="button" id="@(Model.ProjectFile.ParentId == null ? Model.ProjectFile.Id : Model.ProjectFile.ParentId)" class="btn btn-success btn-sm btn-block waves-effect waves-themed upload">
                             @L("UploadNewVersion")
                         </button>

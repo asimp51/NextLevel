@@ -118,13 +118,13 @@
                     <label class="form-label" for="name-f">Select a KPI</label>
                     <div class="input-group">
 
-                        @Html.DropDownList("Fdl", new SelectList(Model.KPIList, "Id", "DisplayName",Model.KPIDashboardFilter==null ? "": Model.KPIDashboardFilter.FirstKPIId.ToString()), new { @class = "form-control " ,@Id="Fdl-"+Model.WidgetId })
+                        @Html.DropDownList("Fdl", new SelectList(Model.KPIList, "Id", "DisplayName",Model.KPIDashboardFilter==null ? "": Model.KPIDashboardFilter.FirstKPIId.ToString()), new { @class = "form-control Fdl" ,@Id="Fdl-"+Model.WidgetId })
                         <div class="input-group-append input-group-prepend">
                             <span class="input-group-text">
                                 <i>Compare to :</i>
                             </span>
                         </div>
-                        @Html.DropDownList("Sdl", new SelectList(Model.KPIList, "Id", "DisplayName",(Model.KPIDashboardFilter==null || Model.KPIDashboardFilter.SecondKPIId==null) ?"":Model.KPIDashboardFilter.SecondKPIId.ToString()),@L("Optional"), new { @class = "form-control",@Id="Sdl-"+Model.WidgetId })
+                        @Html.DropDownList("Sdl", new SelectList(Model.KPIList, "Id", "DisplayName",(Model.KPIDashboardFilter==null || Model.KPIDashboardFilter.SecondKPIId==null) ?"":Model.KPIDashboardFilter.SecondKPIId.ToString()),@L("Optional"), new { @class = "form-control Sdl",@Id="Sdl-"+Model.WidgetId })
 
                     </div>
                 </div>
@@ -135,12 +135,12 @@
                     <label class="form-label" for="name-f">Select a Date range</label>
                     <div class="input-group">
 
-                        <input type="text" class="form-control date-picker" value="@((Model.KPIDashboardFilter==null || (Model.KPIDashboardFilter.FirstStartDate == null && Model.KPIDashboardFilter.FirstEndDate ==null )) ? "": @Model.KPIDashboardFilter.FirstStartDate.Value.ToString("dd'/'MM'/'yyyy") +" - "+@Model.KPIDashboardFilter.FirstEndDate.Value.ToString("dd'/'MM'/'yyyy"))" placeholder="Select date" id="Fdp-@(Model.WidgetId)">					<div class="input-group-append input-group-prepend">
+                        <input type="text" class="form-control date-picker Fdp" value="@((Model.KPIDashboardFilter==null || (Model.KPIDashboardFilter.FirstStartDate == null && Model.KPIDashboardFilter.FirstEndDate ==null )) ? "": @Model.KPIDashboardFilter.FirstStartDate.Value.ToString("dd'/'MM'/'yyyy") +" - "+@Model.KPIDashboardFilter.FirstEndDate.Value.ToString("dd'/'MM'/'yyyy"))" placeholder="Select date" id="Fdp-@(Model.WidgetId)">					<div class="input-group-append input-group-prepend">
                             <span class="input-group-text">
                                 <i>Compare to :</i>
                             </span>
                         </div>
-                        <input type="text" class="form-control date-picker1" value="@((Model.KPIDashboardFilter==null || (Model.KPIDashboardFilter.SecondStartDate == null && Model.KPIDashboardFilter.SecondEndDate ==null ))? "": @Model.KPIDashboardFilter.SecondStartDate.Value.ToString("dd'/'MM'/'yyyy") +" - "+@Model.KPIDashboardFilter.SecondEndDate.Value.ToString("dd'/'MM'/'yyyy"))" placeholder="@L("Optional")" id="Sdp-@(Model.WidgetId)">
+                        <input type="text" class="form-control date-picker1 Sdp" value="@((Model.KPIDashboardFilter==null || (Model.KPIDashboardFilter.SecondStartDate == null && Model.KPIDashboardFilter.SecondEndDate ==null ))? "": @Model.KPIDashboardFilter.SecondStartDate.Value.ToString("dd'/'MM'/'yyyy") +" - "+@Model.KPIDashboardFilter.SecondEndDate.Value.ToString("dd'/'MM'/'yyyy"))" placeholder="@L("Optional")" id="Sdp-@(Model.WidgetId)">
                     </div>
                 </div>
                 @*							<div class="kpiview-right" style="">
@@ -203,9 +203,7 @@
                         </div> *@
                         <div class="card">
                             <div class="card-header">
-                                <a href="javascript:void(0);" class="card-title px-3 py-2 collapsed  " data-toggle="collapse" data-target="#js_demo_accordion-7b@(
-                            Model.WidgetId
-                            )" aria-expanded="false">
+                                <a href="javascript:void(0);" class="card-title px-3 py-2 collapsed  " data-toggle="collapse" data-target="#js_demo_accordion-7b@(Model.WidgetId)" aria-expanded="false">
                                     @L("ViewBy")
                                     <span class="ml-auto">
                                         <span class="collapsed-reveal">
@@ -221,7 +219,7 @@
                                 <div class="card-body  p-3">
                                     <div class="row">
                                         <div class="col-md-11">
-                                            @Html.DropDownList("ByView", new SelectList(Model.FrequencyList, "Value", "Text", Model.KPIDashboardFilter==null ?"":Model.KPIDashboardFilter.Frequency.ToString()), new { @class = "form-control select2-employee" ,@id="Bv-"+Model.WidgetId })
+                                            @Html.DropDownList("ByView", new SelectList(Model.FrequencyList, "Value", "Text", Model.KPIDashboardFilter==null ?"":Model.KPIDashboardFilter.Frequency.ToString()), new { @class = "form-control select2-employee Bv" ,@id="Bv-"+Model.WidgetId })
 
                                         </div>
                                     </div>
@@ -248,7 +246,7 @@
                                 <div class="card-body  p-3">
                                     <div class="row">
                                         <div class="col-md-11">
-                                            @Html.DropDownList("chartType", new SelectList(Model.ChartType, "Value", "Text", Model.KPIDashboardFilter==null ?"":Model.KPIDashboardFilter.ChartType.ToString()), new { @class = "form-control select2-employee" ,@id="Ct-"+Model.WidgetId})
+                                            @Html.DropDownList("chartType", new SelectList(Model.ChartType, "Value", "Text", Model.KPIDashboardFilter==null ?"":Model.KPIDashboardFilter.ChartType.ToString()), new { @class = "form-control select2-employee Ct" ,@id="Ct-"+Model.WidgetId})
 
                                         </div>
                                     </div>
@@ -494,6 +492,8 @@
 	   @if(Model.KPIDashboardFilter != null)
         {
              <script>
+                     var _applicationPrefix = "Mvc";
+
             $("#Name-@Model.WidgetId").text('@Model.KPIDashboardFilter.Name.Trim()')
               $("#Fdp-@(Model.WidgetId)").daterangepicker(
                 {
@@ -532,6 +532,9 @@
                                         $("#Fdp-@(Model.WidgetId)").val(start.format('DD/MM/YYYY') + ' - ' + end.format('DD/MM/YYYY'))
                     
                     console.log('New date range selected: ' + start.format('YYYY-MM-DD') + ' to ' + end.format('YYYY-MM-DD') + ' (predefined range: ' + label + ')');
+                  
+                    GetChart('@Model.WidgetId');
+
                 });
     </script>
 }
@@ -576,10 +579,13 @@ else
                                         $("#Fdp-@(Model.WidgetId)").val(start.format('DD/MM/YYYY') + ' - ' + end.format('DD/MM/YYYY'))
                     
                     console.log('New date range selected: ' + start.format('YYYY-MM-DD') + ' to ' + end.format('YYYY-MM-DD') + ' (predefined range: ' + label + ')');
+              
                 });
       //  $("#Fdp-@(Model.WidgetId)").data('daterangepicker').setStartDate('03/01/2014');
 
         $("#Fdp-@(Model.WidgetId)").attr('value', moment().subtract(6, 'days').format('DD/MM/YYYY') + ' - ' + moment().format('DD/MM/YYYY'));
+              
+        GetChart('@Model.WidgetId');
 
            
     </script>
@@ -602,8 +608,25 @@ else
             //    start:'bottom'
         });
 		})
-       
-            $.getJSON(abp.appPath + "App/KPIs/GetChartData/?FKid=" + $("#Fdl-@(Model.WidgetId)").val() + "&SKid=" + $("#Sdl-@(Model.WidgetId)").val() + "&FDate=" + $("#Fdp-@(Model.WidgetId)").val() + "&SDate=" + $("#Sdp-@(Model.WidgetId)").val() + "&ChartType=" + $("#Ct-@(Model.WidgetId)").val() + "&Frequency=" + $("#Bv-@(Model.WidgetId)").val() + "&ByUsers=" + $("#Bu-@(Model.WidgetId)").val())
+        GetChart('@Model.WidgetId');
+        $(document).on("change", '.Bv,.Ct', function (event) {
+            debugger;
+        event.stopImmediatePropagation();
+                GetChart('@Model.WidgetId');
+
+        });
+        function GetChart(WidgetId){
+            debugger;
+             var data = {
+                                FKid: $("#Fdl-"+WidgetId).val(),
+                                SKid: $("#Sdl-"+WidgetId).val(),
+                                FDate:$("#Fdp-"+WidgetId).val(),
+                                SDate :$("#Sdp-"+WidgetId).val(),
+                                ChartType:$("#Ct-"+WidgetId).val(),
+                                Frequency:$("#Bv-"+WidgetId).val(),
+                                ByUsers :$("#Bu-"+WidgetId).val()
+                             };
+            $.getJSON(abp.appPath + "App/KPIs/GetChartData/",data )
             .done(function (data) {
                 debugger;
         //chart.updateSeries([{
@@ -614,7 +637,7 @@ else
         {
         if(data.result.isTarget)
       {
-                   var options@(Model.WidgetId) = {
+                   var optionsWidgetId = {
       chart: {
         height: 350,
         type: "line",
@@ -655,14 +678,14 @@ series: [{
      
     };
 
-    var chart@(Model.WidgetId) = new ApexCharts(document.querySelector("#chart-@(Model.WidgetId)"), options@(Model.WidgetId));
+    var chartWidgetId = new ApexCharts(document.querySelector("#chart-"+WidgetId), optionsWidgetId);
 
-    chart@(Model.WidgetId).render();
+    chartWidgetId.render();
      
      }
      else
      {
-                            var options@(Model.WidgetId) = {
+                            var optionsWidgetId = {
       chart: {
         height: 350,
         type: "bar",
@@ -702,9 +725,9 @@ series: [{
     
     };
 
-    var chart@(Model.WidgetId) = new ApexCharts(document.querySelector("#chart-@(Model.WidgetId)"), options@(Model.WidgetId));
+    var chartWidgetId = new ApexCharts(document.querySelector("#chart-"+WidgetId), optionsWidgetId);
 
-    chart@(Model.WidgetId).render();
+    chartWidgetId.render();
       }
      
      }
@@ -713,7 +736,7 @@ series: [{
         {
         if(data.result.isTarget)
       {
-                   var options@(Model.WidgetId) = {
+                   var optionsWidgetId = {
       chart: {
         height: 350,
         type: "line",
@@ -749,15 +772,23 @@ series: [{
       },
      
     };
-
-    var chart@(Model.WidgetId) = new ApexCharts(document.querySelector("#chart-@(Model.WidgetId)"), options@(Model.WidgetId));
-
-    chart@(Model.WidgetId).render();
+    debugger;
+    if($("#chart-"+WidgetId).html().trim()!="")
+    {
+          $("#chart-"+WidgetId).html("");
+           var chartWidgetId = new ApexCharts(document.querySelector("#chart-"+WidgetId), optionsWidgetId);
+     chartWidgetId.render();
+    }
+    else
+    {
+    var chartWidgetId = new ApexCharts(document.querySelector("#chart-"+WidgetId), optionsWidgetId);
+     chartWidgetId.render();
+    }
      
      }
      else
      {
-                            var options@(Model.WidgetId) = {
+                            var optionsWidgetId = {
       chart: {
         height: 350,
         type: "line",
@@ -796,9 +827,17 @@ series: [{
     
     };
 
-    var chart@(Model.WidgetId) = new ApexCharts(document.querySelector("#chart-@(Model.WidgetId)"), options@(Model.WidgetId));
-
-    chart@(Model.WidgetId).render();
+ if($("#chart-"+WidgetId).html().trim()!="")
+    {
+          $("#chart-"+WidgetId).html("");
+           var chartWidgetId = new ApexCharts(document.querySelector("#chart-"+WidgetId), optionsWidgetId);
+     chartWidgetId.render();
+    }
+    else
+    {
+    var chartWidgetId = new ApexCharts(document.querySelector("#chart-"+WidgetId), optionsWidgetId);
+     chartWidgetId.render();
+    }
       }
      
      }
@@ -807,7 +846,7 @@ series: [{
         {
         if(data.result.isTarget)
       {
-                   var options@(Model.WidgetId) = {
+                   var optionsWidgetId = {
       chart: {
         height: 350,
         type: "area",
@@ -846,14 +885,22 @@ series: [{
      
     };
 
-    var chart@(Model.WidgetId) = new ApexCharts(document.querySelector("#chart-@(Model.WidgetId)"), options@(Model.WidgetId));
-
-    chart@(Model.WidgetId).render();
+     if($("#chart-"+WidgetId).html().trim()!="")
+    {
+          $("#chart-"+WidgetId).html("");
+           var chartWidgetId = new ApexCharts(document.querySelector("#chart-"+WidgetId), optionsWidgetId);
+     chartWidgetId.render();
+    }
+    else
+    {
+    var chartWidgetId = new ApexCharts(document.querySelector("#chart-"+WidgetId), optionsWidgetId);
+     chartWidgetId.render();
+    }
      
      }
      else
      {
-                            var options@(Model.WidgetId) = {
+                            var optionsWidgetId = {
       chart: {
         height: 350,
         type: "area",
@@ -892,9 +939,17 @@ series: [{
     
     };
 
-    var chart@(Model.WidgetId) = new ApexCharts(document.querySelector("#chart-@(Model.WidgetId)"), options@(Model.WidgetId));
-
-    chart@(Model.WidgetId).render();
+     if($("#chart-"+WidgetId).html().trim()!="")
+    {
+          $("#chart-"+WidgetId).html("");
+           var chartWidgetId = new ApexCharts(document.querySelector("#chart-"+WidgetId), optionsWidgetId);
+     chartWidgetId.render();
+    }
+    else
+    {
+    var chartWidgetId = new ApexCharts(document.querySelector("#chart-"+WidgetId), optionsWidgetId);
+     chartWidgetId.render();
+    }
       }
      
      }
@@ -903,7 +958,7 @@ series: [{
         {
         if(data.result.isTarget)
       {
-                   var options@(Model.WidgetId) = {
+                   var optionsWidgetId = {
       chart: {
         height: 350,
         type: "bar",
@@ -942,14 +997,22 @@ series: [{
      
     };
 
-    var chart@(Model.WidgetId) = new ApexCharts(document.querySelector("#chart-@(Model.WidgetId)"), options@(Model.WidgetId));
-
-    chart@(Model.WidgetId).render();
+    if($("#chart-"+WidgetId).html().trim()!="")
+    {
+          $("#chart-"+WidgetId).html("");
+           var chartWidgetId = new ApexCharts(document.querySelector("#chart-"+WidgetId), optionsWidgetId);
+     chartWidgetId.render();
+    }
+    else
+    {
+    var chartWidgetId = new ApexCharts(document.querySelector("#chart-"+WidgetId), optionsWidgetId);
+     chartWidgetId.render();
+    }
      
      }
      else
      {
-                            var options@(Model.WidgetId) = {
+                            var optionsWidgetId = {
       chart: {
         height: 350,
         type: "bar",
@@ -987,16 +1050,24 @@ series: [{
       },
     
     };
-
-    var chart@(Model.WidgetId) = new ApexCharts(document.querySelector("#chart-@(Model.WidgetId)"), options@(Model.WidgetId));
-
-    chart@(Model.WidgetId).render();
+ if($("#chart-"+WidgetId).html().trim()!="")
+    {
+          $("#chart-"+WidgetId).html("");
+           var chartWidgetId = new ApexCharts(document.querySelector("#chart-"+WidgetId), optionsWidgetId);
+     chartWidgetId.render();
+    }
+    else
+    {
+    var chartWidgetId = new ApexCharts(document.querySelector("#chart-"+WidgetId), optionsWidgetId);
+     chartWidgetId.render();
+    }
       }
      
      }
     });
     
-   
+        }
+              
 
 
       
@@ -1036,6 +1107,8 @@ series: [{
                  
                     
                     console.log('New date range selected: ' + start.format('YYYY-MM-DD') + ' to ' + end.format('YYYY-MM-DD') + ' (predefined range: ' + label + ')');
+                      GetChart('@Model.WidgetId');
+
                 });
 
 

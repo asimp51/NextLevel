@@ -4,7 +4,7 @@
 @using GRC.Web.Areas.App.Models.ProjectFiles
 @model CreateOrEditProjectFileModalViewModel
 
-@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("ApprovalWorkflowfor") + " " + Model.ProjectFile.FileName))
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("ApprovalWorkflowfor") + " " + Model.ProjectFile.DocumentName))
 
 <div class="modal-body" id="ProjectFileInformationsModal">
     <div id="ProjectFileInformationsTab">
@@ -200,7 +200,7 @@
                                                                             <div class="resolution-response mt-2">
                                                                                 <div><img src="~/Images/resolution-invite-time.svg" alt="Resolution Time" class="logo"></div>
                                                                                 <div class="ml-2">
-                                                                                    @itm.LastModificationTime.Value.ToString("f")
+                                                                                    @itm.LastModificationTime.Value.ToLocalTime().ToString("f")
 
                                                                                 </div>
                                                                             </div>
@@ -354,7 +354,7 @@
                                             <div class="resolution-response mt-2">
                                                 <div><img src="~/Images/resolution-invite-time.svg" alt="Resolution Time" class="logo"></div>
                                                 <div class="ml-2">
-                                                    @itm.LastModificationTime.Value.ToString("f")
+                                                    @itm.LastModificationTime.Value.ToLocalTime().ToString("f")
 
                                                 </div>
                                             </div>
@@ -391,7 +391,7 @@
                                             <div class="resolution-response mt-2">
                                                 <div><img src="~/Images/resolution-invite-time.svg" alt="Resolution Time" class="logo"></div>
                                                 <div class="ml-2">
-                                                    @itm.LastModificationTime.Value.ToString("f")
+                                                    @itm.LastModificationTime.Value.ToLocalTime().ToString("f")
 
                                                 </div>
                                             </div>

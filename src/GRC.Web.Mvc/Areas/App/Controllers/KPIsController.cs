@@ -24,6 +24,12 @@ using NPOI.SS.Formula.Functions;
 using Twilio.TwiML.Voice;
 using System.Web.WebPages;
 using static GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditStats.AuditStatsViewComponent;
+using Syncfusion.EJ2.Linq;
+using DevExpress.CodeParser;
+using DevExpress.Office.Utils;
+using DevExpress.XtraRichEdit.Import.Html;
+using DocumentFormat.OpenXml.Wordprocessing;
+using DevExpress.XtraRichEdit.Model;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -194,6 +200,29 @@ namespace GRC.Web.Areas.App.Controllers
 
             return result;
         }
+
+        public static Tuple<List<DateTime>, List<object>,List<object>>  GetWeekdayInRangeWithData(DateTime from, DateTime to, DayOfWeek day,IEnumerable<KPIEntryDto> data)
+        {
+            const int daysInWeek = 7;
+            var result = new List<DateTime>();
+            var dataSum = new List<object>();
+            var TargetSum = new List<object>();
+            //var daysToAdd = ((int)day - (int)from.DayOfWeek + daysInWeek) % daysInWeek;
+            var daysToAdd = (daysInWeek - (int)day + (int)from.DayOfWeek) % daysInWeek;
+            from = from.AddDays(-daysToAdd);
+            //result.Add(from);
+            do
+            {
+                dataSum.Add(data.Where(c => c.EntryDate >= from & c.EntryDate < from.AddDays(daysInWeek)).Select(c => c.DataValue).Sum());
+                TargetSum.Add(data.Where(c => c.EntryDate >= from & c.EntryDate < from.AddDays(daysInWeek)).Select(c => c.TargetValue).Sum());
+                from = from.AddDays(daysInWeek);
+                result.Add(from);
+                // daysToAdd = daysInWeek;
+            } while (from < to);
+
+            return   Tuple.Create(result, dataSum,TargetSum);
+        }
+
         public static List<DateTime> GetMonthsBetween(DateTime from, DateTime to)
         {
             if (from >= to) return GetMonthsBetween(to, from);
@@ -213,22 +242,74 @@ namespace GRC.Web.Areas.App.Controllers
             return results;
         }
 
-        public IEnumerable<DateTime> GetAllQuarters(DateTime current, DateTime past)
+        public static Tuple<List<DateTime>, List<object>, List<object>> GetMonthsBetweenData(DateTime from, DateTime to, IEnumerable<KPIEntryDto> data)
         {
-            var curQ = (int)Math.Ceiling(current.Month / 3.0M);
-            var lastQEndDate = new DateTime(current.Year, curQ * 3, 1).AddMonths(-2).AddDays(-1);
+            if (from >= to) return GetMonthsBetweenData(to, from, data);
+            var monthDiff = ((to.Year * 12) + to.Month) - ((from.Year * 12) + from.Month) + 1;
+            //Math.Abs((to.Year * 12 + (to.Month - 1)) - (from.Year * 12 + (from.Month - 1)));
 
-            do
+            if (from.AddMonths(monthDiff) >= to || to.Day < from.Day)
             {
-                yield return lastQEndDate;
-                lastQEndDate = lastQEndDate.AddMonths(-3);
-            } while (lastQEndDate > past);
+                monthDiff -= 1;
+            }
+            List<DateTime> results = new List<DateTime>();
+            var dataSum = new List<object>();
+            var TargetSum = new List<object>();
+            for (int i = monthDiff; i >= 0; i--)
+            {
+                results.Add(to.AddMonths(-i));
+                dataSum.Add(data.Where(c => c.EntryDate.Month == to.AddMonths(-i).Month).Select(c => c.DataValue).Sum());
+                TargetSum.Add(data.Where(c => c.EntryDate.Month == to.AddMonths(-i).Month).Select(c => c.TargetValue).Sum());
+            }
+
+            return Tuple.Create(results, dataSum, TargetSum);
         }
 
+        //public static List<Tuple<DateTime, DateTime>> GetQuarterDates(DateTime startDate, DateTime endDate)
+        //{
+        //    List<Tuple<DateTime, DateTime>> quarterDates = new List<Tuple<DateTime, DateTime>>();
 
-        public DateTime GetStartOfFinancialQtr(DateTime dtGiven, int startMonth)
+        //    quarterDates = Enumerable.Range(0, (endDate - startDate).Days)
+        //        .Where(x => startDate.AddMonths(x).Date == new DateTime(startDate.AddMonths(x).Year, (((4 - 1) / 3 + 1) - 1) * 3 + 1, 1))
+        //        .Select(x => new Tuple<DateTime, DateTime>(startDate.AddMonths(x), startDate.AddMonths(x + 3).AddDays(-1)))
+        //        .Where(x => x.Item2 <= endDate).ToList();
+
+        //    return quarterDates;
+        //}
+
+        //public static List<DateTime> GetAllQuarters(DateTime current, DateTime past, int? Month)
+        //{
+        //    var curQ = (int)Math.Ceiling((decimal)Month / 3.0M);
+        //    var lastQEndDate = new DateTime(current.Year, curQ * 3, 1).AddMonths(-2).AddDays(-1);
+        //    var result = new List<DateTime>();
+
+        //    do
+        //    {
+        //        result.Add(lastQEndDate);
+        //        lastQEndDate = lastQEndDate.AddMonths(-3);
+        //    } while (lastQEndDate > past);
+        //    return result;
+
+        //}
+
+
+        //public IEnumerable<DateTime> GetAllQuarters(DateTime current, DateTime past)
+        //{
+        //    var curQ = (int)Math.Ceiling(current.Month / 3.0M);
+        //    var lastQEndDate = new DateTime(current.Year, curQ * 3, 1).AddMonths(-2).AddDays(-1);
+
+        //    do
+        //    {
+        //        yield return lastQEndDate;
+        //        lastQEndDate = lastQEndDate.AddMonths(-3);
+        //    } while (lastQEndDate > past);
+        //}
+
+
+        public List<DateTime> GetStartOfFinancialQtr(DateTime dtGiven, int startMonth)
         {
             DateTime dtQuarter = new DateTime(dtGiven.Year, startMonth, 1);
+            List<DateTime> results = new List<DateTime>();
 
             // Start Q is less than the given date
             if (startMonth > dtGiven.Month)
@@ -236,6 +317,7 @@ namespace GRC.Web.Areas.App.Controllers
                 while (dtQuarter > dtGiven)
                 {
                     dtQuarter = dtQuarter.AddMonths(-3);
+                    results.Add(dtQuarter);
                 }
             }
             // Start Q is larger than the given date
@@ -244,23 +326,47 @@ namespace GRC.Web.Areas.App.Controllers
                 while (dtQuarter.Month + 3 <= dtGiven.Month)
                 {
                     dtQuarter = dtQuarter.AddMonths(3);
+                    results.Add(dtQuarter);
+
                 }
             }
 
-            return dtQuarter;
+            return results;
         }
 
-        public static List<Tuple<DateTime, DateTime>> GetQuarterDates(DateTime startDate, DateTime endDate)
+        public static Tuple<List<DateTime>, List<object>, List<object>> GetStartOfFinancialQtrData(DateTime dtGiven, int startMonth, IEnumerable<KPIEntryDto> data)
         {
-            List<Tuple<DateTime, DateTime>> quarterDates = new List<Tuple<DateTime, DateTime>>();
-
-            quarterDates = Enumerable.Range(0, (endDate - startDate).Days)
-                .Where(x => startDate.AddMonths(x).Date == new DateTime(startDate.AddMonths(x).Year, (((4 - 1) / 3 + 1) - 1) * 3 + 1, 1))
-                .Select(x => new Tuple<DateTime, DateTime>(startDate.AddMonths(x), startDate.AddMonths(x + 3).AddDays(-1)))
-                .Where(x => x.Item2 <= endDate).ToList();
-
-            return quarterDates;
+            DateTime dtQuarter = new DateTime(dtGiven.Year, startMonth, 1);
+            List<DateTime> results = new List<DateTime>();
+            var dataSum = new List<object>();
+            var TargetSum = new List<object>();
+            // Start Q is less than the given date
+            if (startMonth > dtGiven.Month)
+            {
+                while (dtQuarter > dtGiven)
+                {
+                    dtQuarter = dtQuarter.AddMonths(-3);
+                    results.Add(dtQuarter);
+                    dataSum.Add(data.Where(c => c.EntryDate.AddMonths(-3) == dtGiven.AddMonths(-3)).Select(c => c.DataValue).Sum());
+                    TargetSum.Add(data.Where(c => c.EntryDate.AddMonths(-3) == dtGiven.AddMonths(-3)).Select(c => c.TargetValue).Sum());
+                }
+            }
+            
+            // Start Q is larger than the given date
+            else
+            {
+                while (dtQuarter.Month + 3 <= dtGiven.Month)
+                {
+                    dtQuarter = dtQuarter.AddMonths(3);
+                    results.Add(dtQuarter);
+                    dataSum.Add(data.Where(c => c.EntryDate.AddMonths(-3) == dtGiven.AddMonths(-3)).Select(c => c.DataValue).Sum());
+                    TargetSum.Add(data.Where(c => c.EntryDate.AddMonths(-3) == dtGiven.AddMonths(-3)).Select(c => c.TargetValue).Sum());
+                }
+            }
+            
+            return Tuple.Create(results, dataSum, TargetSum);
         }
+
 
         public List<DateTime> GetAllYears(DateTime current, DateTime past)
         {
@@ -283,27 +389,35 @@ namespace GRC.Web.Areas.App.Controllers
             GetKPIForViewDto getKPIForEditOutput1;
             var dateA= FDate.Split('-').Select(c=>c.Trim());
             List<DateTime> date = dateA.Select(date => DateTime.ParseExact(date, "dd/MM/yyyy", CultureInfo.InvariantCulture)).ToList();
+         
+         //   var dateB = SDate.Split('-').Select(c => c.Trim());
+         //   List<DateTime> date1 = dateB.Select(date => DateTime.ParseExact(date, "dd/MM/yyyy", CultureInfo.InvariantCulture)).ToList();
+           
             List<DateTime> Wdates = null;
             List<DateTime> Mdates = null;
+            Tuple<List<DateTime>, List<object>,List<object> > WdatesData = null;
             IEnumerable<DateTime> Qdates = null;
+            IEnumerable<KPIEntryDto> data = null;
+
             List<DateTime> Ydates = null;
             bool IsTarget = false;
             bool IsAverage = false;
              var tenant = await _tenantManager.FindByIdAsync(AbpSession.GetTenantId());
             var series = new List<Serie1>();
-            var Qudates = GetQuarterDates(date[0], date[1]);
+       //     var Qudates = GetQuarterDates(date[0], date[1]);
             //   var quarter = decimal.ToInt16(Math.Ceiling((decimal)tenant.FinancialYearMonth / 3.0m));
           //  var lastQEndDate = new DateTime(DateTime.Now.Year, (int)tenant.FinancialYearMonth * 3, 1).AddMonths(-2).AddDays(-1);
 
            // var Qdate = new DateTime(DateTime.Now.Year,(int)tenant.FinancialYearMonth, 1);
             getKPIForEditOutput = await _kpIsAppService.GetKPIForChart(FKid.Value);
+         
             if(getKPIForEditOutput.KPI.Frequency == 1 && (getKPIForEditOutput.KPI.Frequency ==Frequency) && (ChartType==1 || ChartType == 2 || ChartType == 3 || ChartType == 4))
             {
                 var dates = Enumerable.Range(0, 1 + date[1].Subtract(date[0]).Days)
                  .Select(i => date[0].AddDays(i))
                  .ToList();
 
-                var data = getKPIForEditOutput.KPI.KPIEntries.Where(c => dates.Contains(c.EntryDate));
+                 data = getKPIForEditOutput.KPI.KPIEntries.Where(c => dates.Contains(c.EntryDate));
 
                 var serie = new Serie1();
                 serie.Name = getKPIForEditOutput.KPI.KPIName;
@@ -330,32 +444,67 @@ namespace GRC.Web.Areas.App.Controllers
                 };
                 return Json(model);
             }
+         
             else if(getKPIForEditOutput.KPI.Frequency <= 2 && Frequency <= 2 && (ChartType == 1 || ChartType == 2 || ChartType == 3 || ChartType == 4))
             {
-                Wdates =  GetWeekdayInRange(date[0], date[1], (tenant.StartDayOfWeek==1 ?DayOfWeek.Monday : tenant.StartDayOfWeek == 6 ? DayOfWeek.Saturday :DayOfWeek.Sunday));
-                var data = getKPIForEditOutput.KPI.KPIEntries.Where(c => Wdates.Contains(c.EntryDate));
                 var serie = new Serie1();
-                serie.Name = getKPIForEditOutput.KPI.KPIName;
-                serie.Data = data.Select(c=>(object)c.DataValue).ToList();
-                serie.Type = (ChartType==1 ? "column" : ChartType == 2 ? "line" : ChartType == 3 ? "area" : "bar");
-
-                series.Add(serie);
-                if(getKPIForEditOutput.KPI.TargetValue!=null)
+                if(getKPIForEditOutput.KPI.Frequency==1)
                 {
-                    var serie1 = new Serie1();
-                    serie1.Name = "Target";
-                    serie1.Data = data.Select(c => (object)c.TargetValue).ToList();
-                    serie1.Type = "line";
-                    series.Add(serie1);
-                    IsTarget = true;
-                }
+                    WdatesData = GetWeekdayInRangeWithData(date[0], date[1], (tenant.StartDayOfWeek == 1 ? DayOfWeek.Monday : tenant.StartDayOfWeek == 6 ? DayOfWeek.Saturday : DayOfWeek.Sunday), getKPIForEditOutput.KPI.KPIEntries);
+                    //var query = from entry in getKPIForEditOutput.KPI.KPIEntries
+                    //            where entry.EntryDate >= date[0] && entry.EntryDate <= date[1]
+                    //            group entry.DataValue by Wdates into g
+                    //            select new
+                    //            {
+                    //                Date=g.Key,
+                    //                Sum=g.Sum()
+                    //            };
 
+                    //var result = query.AsEnumerable() // Execute the rest locally
+                    //  .Select(g => new { Week = g.Key , Sum = g.Sum() });
+                    serie.Name = getKPIForEditOutput.KPI.KPIName;
+                    serie.Data = WdatesData.Item2.ToList();
+                    serie.Type = (ChartType == 1 ? "column" : ChartType == 2 ? "line" : ChartType == 3 ? "area" : "bar");
+
+                    series.Add(serie);
+                    if (getKPIForEditOutput.KPI.TargetValue != null)
+                    {
+                        var serie1 = new Serie1();
+                        serie1.Name = "Target";
+                        serie1.Data = WdatesData.Item3.ToList().ToList();
+                        serie1.Type = "line";
+                        series.Add(serie1);
+                        IsTarget = true;
+                    }
+                }
+                else
+                {
+                    Wdates = GetWeekdayInRange(date[0], date[1], (tenant.StartDayOfWeek == 1 ? DayOfWeek.Monday : tenant.StartDayOfWeek == 6 ? DayOfWeek.Saturday : DayOfWeek.Sunday));
+                     data = getKPIForEditOutput.KPI.KPIEntries.Where(c => Wdates.Contains(c.EntryDate));
+                    serie.Name = getKPIForEditOutput.KPI.KPIName;
+                    serie.Data = data.Select(c => (object)c.DataValue).ToList();
+                    //  serie.Data = WdatesData.Item2.ToList();
+                    serie.Type = (ChartType == 1 ? "column" : ChartType == 2 ? "line" : ChartType == 3 ? "area" : "bar");
+
+                    series.Add(serie);
+                    if (getKPIForEditOutput.KPI.TargetValue != null)
+                    {
+                        var serie1 = new Serie1();
+                        serie1.Name = "Target";
+                        serie1.Data = data.Select(c => (object)c.TargetValue).ToList();
+                        serie1.Type = "line";
+                        series.Add(serie1);
+                        IsTarget = true;
+                    }
+                }
+               
+              
                 var model = new KPIChartViewModel()
                 {
                     Series = series,
                     IsTarget= IsTarget,
                     ChartType = ChartType,
-                    Categories = data.OrderBy(c => c.EntryDate).Select(c => c.EntryDate.ToString("dd MMM yyyy")).ToList()
+                    Categories = (getKPIForEditOutput.KPI.Frequency == 1) ? WdatesData.Item1.OrderBy(c => c).Select(c => c.ToString("dd MMM yyyy")).ToList() : data.OrderBy(c => c.EntryDate).Select(c => c.EntryDate.ToString("dd MMM yyyy")).ToList()
 
                 };
 
@@ -363,30 +512,64 @@ namespace GRC.Web.Areas.App.Controllers
             }
             else if (getKPIForEditOutput.KPI.Frequency <= 3 && Frequency<= 3 && (getKPIForEditOutput.KPI.Frequency <= Frequency) && (ChartType == 1 || ChartType == 2 || ChartType == 3 || ChartType == 4))
             {
-                 Mdates = GetMonthsBetween(date[0], date[1]);
-                var data = getKPIForEditOutput.KPI.KPIEntries.Where(c => Mdates.Contains(c.EntryDate));
-
                 var serie = new Serie1();
-                serie.Name = getKPIForEditOutput.KPI.KPIName;
-                serie.Data = data.Select(c => (object)c.DataValue).ToList();
-                serie.Type = (ChartType == 1 ? "column" : ChartType == 2 ? "line" : ChartType == 3 ? "area" : "bar");
-
-                series.Add(serie);
-                if (getKPIForEditOutput.KPI.TargetValue != null)
+                if (getKPIForEditOutput.KPI.Frequency == 1)
                 {
-                    var serie1 = new Serie1();
-                    serie1.Name = "Target";
-                    serie1.Data = data.Select(c => (object)c.TargetValue).ToList();
-                    serie1.Type = "line";
-                    series.Add(serie1);
-                    IsTarget = true;
+                    WdatesData = GetMonthsBetweenData(date[0], date[1], getKPIForEditOutput.KPI.KPIEntries);
+                    //var query = from entry in getKPIForEditOutput.KPI.KPIEntries
+                    //            where entry.EntryDate >= date[0] && entry.EntryDate <= date[1]
+                    //            group entry.DataValue by Wdates into g
+                    //            select new
+                    //            {
+                    //                Date=g.Key,
+                    //                Sum=g.Sum()
+                    //            };
+
+                    //var result = query.AsEnumerable() // Execute the rest locally
+                    //  .Select(g => new { Week = g.Key , Sum = g.Sum() });
+                    serie.Name = getKPIForEditOutput.KPI.KPIName;
+                    serie.Data = WdatesData.Item2.ToList();
+                    serie.Type = (ChartType == 1 ? "column" : ChartType == 2 ? "line" : ChartType == 3 ? "area" : "bar");
+
+                    series.Add(serie);
+                    if (getKPIForEditOutput.KPI.TargetValue != null)
+                    {
+                        var serie1 = new Serie1();
+                        serie1.Name = "Target";
+                        serie1.Data = WdatesData.Item3.ToList().ToList();
+                        serie1.Type = "line";
+                        series.Add(serie1);
+                        IsTarget = true;
+                    }
                 }
+                else
+                {
+                    Mdates = GetMonthsBetween(date[0], date[1]);
+                    data = getKPIForEditOutput.KPI.KPIEntries.Where(c => Mdates.Contains(c.EntryDate));
+
+                    serie.Name = getKPIForEditOutput.KPI.KPIName;
+                    serie.Data = data.Select(c => (object)c.DataValue).ToList();
+                    serie.Type = (ChartType == 1 ? "column" : ChartType == 2 ? "line" : ChartType == 3 ? "area" : "bar");
+
+                    series.Add(serie);
+                    if (getKPIForEditOutput.KPI.TargetValue != null)
+                    {
+                        var serie1 = new Serie1();
+                        serie1.Name = "Target";
+                        serie1.Data = data.Select(c => (object)c.TargetValue).ToList();
+                        serie1.Type = "line";
+                        series.Add(serie1);
+                        IsTarget = true;
+                    }
+                }
+               
                 var model = new KPIChartViewModel()
                 {
                     Series = series,
                     IsTarget= IsTarget,
                     ChartType = ChartType,
-                    Categories = data.OrderBy(c => c.EntryDate).Select(c => c.EntryDate.ToString("MMM yyyy")).ToList()
+                    Categories = (getKPIForEditOutput.KPI.Frequency == 1) ? WdatesData.Item1.OrderBy(c => c).Select(c => c.ToString("MMM yyyy")).ToList() : data.OrderBy(c => c.EntryDate).Select(c => c.EntryDate.ToString("MMM yyyy")).ToList()
+
 
                 };
 
@@ -395,30 +578,53 @@ namespace GRC.Web.Areas.App.Controllers
             }
             else if (getKPIForEditOutput.KPI.Frequency <= 4 && Frequency<= 4 && (ChartType == 1 || ChartType == 2 || ChartType == 3 || ChartType == 4))
             {
-               Qdates = GetAllQuarters(date[0], date[1]);
-                var data = getKPIForEditOutput.KPI.KPIEntries.Where(c => Qdates.Contains(c.EntryDate));
-
                 var serie = new Serie1();
-                serie.Name = getKPIForEditOutput.KPI.KPIName;
-                serie.Data = data.Select(c => (object)c.DataValue).ToList();
-                serie.Type = (ChartType == 1 ? "column" : ChartType == 2 ? "line" : ChartType == 3 ? "area" : "bar");
-
-                series.Add(serie);
-                if (getKPIForEditOutput.KPI.TargetValue != null)
+                if (getKPIForEditOutput.KPI.Frequency == 1)
                 {
-                    var serie1 = new Serie1();
-                    serie1.Name = "Target";
-                    serie1.Data = data.Select(c => (object)c.TargetValue).ToList();
-                    serie1.Type = "line";
-                    series.Add(serie1);
-                    IsTarget = true;
+                    WdatesData = GetStartOfFinancialQtrData(date[0], (int)tenant.FinancialYearMonth, getKPIForEditOutput.KPI.KPIEntries);
+
+                    serie.Name = getKPIForEditOutput.KPI.KPIName;
+                    serie.Data = WdatesData.Item2.ToList();
+                    serie.Type = (ChartType == 1 ? "column" : ChartType == 2 ? "line" : ChartType == 3 ? "area" : "bar");
+
+                    series.Add(serie);
+                    if (getKPIForEditOutput.KPI.TargetValue != null)
+                    {
+                        var serie1 = new Serie1();
+                        serie1.Name = "Target";
+                        serie1.Data = WdatesData.Item3.ToList().ToList();
+                        serie1.Type = "line";
+                        series.Add(serie1);
+                        IsTarget = true;
+                    }
                 }
+                else
+                    {
+                    Qdates = GetStartOfFinancialQtr(date[0], (int)tenant.FinancialYearMonth);
+                    data = getKPIForEditOutput.KPI.KPIEntries.Where(c => Qdates.Contains(c.EntryDate));
+
+                    serie.Name = getKPIForEditOutput.KPI.KPIName;
+                    serie.Data = data.Select(c => (object)c.DataValue).ToList();
+                    serie.Type = (ChartType == 1 ? "column" : ChartType == 2 ? "line" : ChartType == 3 ? "area" : "bar");
+
+                    series.Add(serie);
+                    if (getKPIForEditOutput.KPI.TargetValue != null)
+                    {
+                        var serie1 = new Serie1();
+                        serie1.Name = "Target";
+                        serie1.Data = data.Select(c => (object)c.TargetValue).ToList();
+                        serie1.Type = "line";
+                        series.Add(serie1);
+                        IsTarget = true;
+                    }
+                }
+           
                 var model = new KPIChartViewModel()
                 {
                     Series = series,
                     IsTarget = IsTarget,
                     ChartType = ChartType,
-                    Categories = data.OrderBy(c => c.EntryDate).Select(c => c.EntryDate.ToString("MMM yyyy")).ToList()
+                    Categories = (getKPIForEditOutput.KPI.Frequency == 1) ? WdatesData.Item1.OrderBy(c => c).Select(c => c.ToString("MM yyyy")).ToList() : data.OrderBy(c => c.EntryDate).Select(c => c.EntryDate.ToString("MMM yyyy")).ToList()
 
                 };
 
@@ -428,7 +634,7 @@ namespace GRC.Web.Areas.App.Controllers
             else if (getKPIForEditOutput.KPI.Frequency <= 5 && Frequency<= 5 && (ChartType == 1 || ChartType == 2 || ChartType == 3 || ChartType == 4))
             {
                 Ydates = GetAllYears(date[0], date[1]);
-                var data = getKPIForEditOutput.KPI.KPIEntries.Where(c => Ydates.Contains(c.EntryDate));
+                 data = getKPIForEditOutput.KPI.KPIEntries.Where(c => Ydates.Contains(c.EntryDate));
 
                 var serie = new Serie1();
                 serie.Name = getKPIForEditOutput.KPI.KPIName;
