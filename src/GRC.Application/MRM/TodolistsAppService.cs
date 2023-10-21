@@ -266,9 +266,10 @@ namespace GRC.MRM
 
 		 public async Task Update(CreateOrEditTodolistDto input)
          {
-			if (input.ModuleId != 5)
+            var todolist = await _todolistRepository.FirstOrDefaultAsync((int)input.Id);
+
+            if (input.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.Checklist)
 			{
-				var todolist = await _todolistRepository.FirstOrDefaultAsync((int)input.Id);
 
 				if (todolist.Status == 4)
 					todolist.IsCompleted = false;
@@ -294,21 +295,43 @@ namespace GRC.MRM
 					await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), todolist.Title + " (This task is completed)", NotificationSeverity.Info);
 
 				}
-				//await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), todolist.Title + " (This task is completed)", NotificationSeverity.Info);
+                //await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), todolist.Title + " (This task is completed)", NotificationSeverity.Info);
 
 
-				await _todolistRepository.UpdateAsync(todolist);
-			}
+                await _todolistRepository.UpdateAsync(todolist);
+                await CurrentUnitOfWork.SaveChangesAsync();
+
+            }
             else
             {
 				throw new UserFriendlyException("You didnt consent to read the document");
 
 			}
-		}
+
+            if (todolist.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document)
+            {
+                var total = (from td in _todolistRepository.GetAll()
+                             where td.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document && td.MasterRecordId == todolist.MasterRecordId
+                             select td).Count();
+                var comp = (from td in _todolistRepository.GetAll()
+                            where td.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document && td.MasterRecordId == todolist.MasterRecordId && td.IsCompleted == true
+                            select td).Count();
+                var progress = (comp * 100) / total;
+                var documentManagement = (from pf in _projectFileRepository.GetAll()
+                                          where pf.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document && pf.Id == (int)todolist.MasterRecordId
+                                          select pf).FirstOrDefault();
+                if (documentManagement != null)
+                {
+                    documentManagement.Progress = progress;
+                    await _projectFileRepository.UpdateAsync(documentManagement);
+                }
+            }
+
+        }
 
 
 
-		public async Task AddDocTask(CreateOrEditTodolistDto input)
+        public async Task AddDocTask(CreateOrEditTodolistDto input)
 		{
 			foreach(var itm in input.UserIds)
             {
