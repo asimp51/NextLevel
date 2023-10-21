@@ -346,9 +346,11 @@ namespace GRC.Web.Areas.App.Controllers
                 while (dtQuarter > dtGiven)
                 {
                     dtQuarter = dtQuarter.AddMonths(-3);
+                    var end = dtQuarter.AddMonths(3).AddDays(-1); //GetEndDateOfQuarter(year, quarter);
+
                     results.Add(dtQuarter);
-                    dataSum.Add(data.Where(c => c.EntryDate.AddMonths(-3) == dtGiven.AddMonths(-3)).Select(c => c.DataValue).Sum());
-                    TargetSum.Add(data.Where(c => c.EntryDate.AddMonths(-3) == dtGiven.AddMonths(-3)).Select(c => c.TargetValue).Sum());
+                    dataSum.Add(data.Where(c => c.EntryDate>= dtQuarter && c.EntryDate <=end).Select(c => c.DataValue).Sum());
+                    TargetSum.Add(data.Where(c => c.EntryDate >= dtQuarter && c.EntryDate <= end).Select(c => c.TargetValue).Sum());
                 }
             }
             
@@ -358,9 +360,11 @@ namespace GRC.Web.Areas.App.Controllers
                 while (dtQuarter.Month + 3 <= dtGiven.Month)
                 {
                     dtQuarter = dtQuarter.AddMonths(3);
+                    var end = dtQuarter.AddMonths(3).AddDays(-1); //GetEndDateOfQuarter(year, quarter);
+
                     results.Add(dtQuarter);
-                    dataSum.Add(data.Where(c => c.EntryDate.AddMonths(-3) == dtGiven.AddMonths(-3)).Select(c => c.DataValue).Sum());
-                    TargetSum.Add(data.Where(c => c.EntryDate.AddMonths(-3) == dtGiven.AddMonths(-3)).Select(c => c.TargetValue).Sum());
+                    dataSum.Add(data.Where(c => c.EntryDate >= dtQuarter && c.EntryDate <= end).Select(c => c.DataValue).Sum());
+                    TargetSum.Add(data.Where(c => c.EntryDate >= dtQuarter && c.EntryDate <= end).Select(c => c.TargetValue).Sum());
                 }
             }
             
@@ -370,7 +374,7 @@ namespace GRC.Web.Areas.App.Controllers
 
         public List<DateTime> GetAllYears(DateTime current, DateTime past)
         {
-            DateTime tmp = past;
+            DateTime tmp = current;
             List<DateTime> results = new List<DateTime>();
             results.Add(tmp);
 
@@ -382,6 +386,28 @@ namespace GRC.Web.Areas.App.Controllers
 
             return results;
         }
+
+        public Tuple<List<DateTime>, List<object>, List<object>> GetAllYearsData(DateTime current, DateTime past, IEnumerable<KPIEntryDto> data)
+        {
+            DateTime tmp = current;
+            List<DateTime> results = new List<DateTime>();
+            var dataSum = new List<object>();
+            var TargetSum = new List<object>();
+            results.Add(tmp);
+            dataSum.Add(data.Where(c => c.EntryDate.Year == tmp.Year).Select(c => c.DataValue).Sum());
+            TargetSum.Add(data.Where(c => c.EntryDate.Year == tmp.Year).Select(c => c.TargetValue).Sum());
+
+            while (tmp.Year < past.Year)
+            {
+                //  years++;
+                results.Add(tmp.AddYears(1));
+                dataSum.Add(data.Where(c => c.EntryDate.Year == tmp.Year).Select(c => c.DataValue).Sum());
+                TargetSum.Add(data.Where(c => c.EntryDate.Year == tmp.Year).Select(c => c.TargetValue).Sum());
+            }
+
+            return Tuple.Create(results, dataSum, TargetSum);
+        }
+
 
         public async Task<JsonResult> GetChartData(int? FKid, int? SKid, string FDate, string SDate,int? ChartType, int? Frequency,string ByUsers)
         {
@@ -624,7 +650,7 @@ namespace GRC.Web.Areas.App.Controllers
                     Series = series,
                     IsTarget = IsTarget,
                     ChartType = ChartType,
-                    Categories = (getKPIForEditOutput.KPI.Frequency == 1) ? WdatesData.Item1.OrderBy(c => c).Select(c => c.ToString("MM yyyy")).ToList() : data.OrderBy(c => c.EntryDate).Select(c => c.EntryDate.ToString("MMM yyyy")).ToList()
+                    Categories = (getKPIForEditOutput.KPI.Frequency == 1) ? WdatesData.Item1.OrderBy(c => c).Select(c => c.ToString("MMM yyyy")).ToList() : data.OrderBy(c => c.EntryDate).Select(c => c.EntryDate.ToString("MMM yyyy")).ToList()
 
                 };
 
@@ -633,30 +659,54 @@ namespace GRC.Web.Areas.App.Controllers
             }
             else if (getKPIForEditOutput.KPI.Frequency <= 5 && Frequency<= 5 && (ChartType == 1 || ChartType == 2 || ChartType == 3 || ChartType == 4))
             {
-                Ydates = GetAllYears(date[0], date[1]);
-                 data = getKPIForEditOutput.KPI.KPIEntries.Where(c => Ydates.Contains(c.EntryDate));
-
                 var serie = new Serie1();
-                serie.Name = getKPIForEditOutput.KPI.KPIName;
-                serie.Data = data.Select(c => (object)c.DataValue).ToList();
-                serie.Type = (ChartType == 1 ? "column" : ChartType == 2 ? "line" : ChartType == 3 ? "area" : "bar");
 
-                series.Add(serie);
-                if (getKPIForEditOutput.KPI.TargetValue != null)
+                if (getKPIForEditOutput.KPI.Frequency == 1)
                 {
-                    var serie1 = new Serie1();
-                    serie1.Name = "Target";
-                    serie1.Data = data.Select(c => (object)c.TargetValue).ToList();
-                    serie1.Type = "line";
-                    series.Add(serie1);
-                    IsTarget = true;
+                    WdatesData = GetAllYearsData(date[0], date[1], getKPIForEditOutput.KPI.KPIEntries);
+
+                    serie.Name = getKPIForEditOutput.KPI.KPIName;
+                    serie.Data = WdatesData.Item2.ToList();
+                    serie.Type = (ChartType == 1 ? "column" : ChartType == 2 ? "line" : ChartType == 3 ? "area" : "bar");
+
+                    series.Add(serie);
+                    if (getKPIForEditOutput.KPI.TargetValue != null)
+                    {
+                        var serie1 = new Serie1();
+                        serie1.Name = "Target";
+                        serie1.Data = WdatesData.Item3.ToList().ToList();
+                        serie1.Type = "line";
+                        series.Add(serie1);
+                        IsTarget = true;
+                    }
+                }
+                else
+                {
+                    Ydates = GetAllYears(date[0], date[1]);
+                    data = getKPIForEditOutput.KPI.KPIEntries.Where(c => Ydates.Contains(c.EntryDate));
+
+                    serie.Name = getKPIForEditOutput.KPI.KPIName;
+                    serie.Data = data.Select(c => (object)c.DataValue).ToList();
+                    serie.Type = (ChartType == 1 ? "column" : ChartType == 2 ? "line" : ChartType == 3 ? "area" : "bar");
+
+                    series.Add(serie);
+
+                    if (getKPIForEditOutput.KPI.TargetValue != null)
+                    {
+                        var serie1 = new Serie1();
+                        serie1.Name = "Target";
+                        serie1.Data = data.Select(c => (object)c.TargetValue).ToList();
+                        serie1.Type = "line";
+                        series.Add(serie1);
+                        IsTarget = true;
+                    }
                 }
                 var model = new KPIChartViewModel()
                 {
                     Series = series,
                     IsTarget = IsTarget,
                     ChartType = ChartType,
-                    Categories = data.OrderBy(c=>c.EntryDate).Select(c => c.EntryDate.ToString("yyyy")).ToList()
+                    Categories = (getKPIForEditOutput.KPI.Frequency == 1) ? WdatesData.Item1.OrderBy(c => c).Select(c => c.ToString("yyyy")).ToList() : data.OrderBy(c => c.EntryDate).Select(c => c.EntryDate.ToString("yyyy")).ToList()
                 };
 
                 return Json(model);
