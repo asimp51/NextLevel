@@ -609,7 +609,7 @@ else
         });
 		})
         GetChart('@Model.WidgetId');
-        $(document).on("change", '.Bv,.Ct', function (event) {
+        $(document).on("change", '.Fdl,.Sdl,.Bv,.Ct', function (event) {
             debugger;
         event.stopImmediatePropagation();
                 GetChart('@Model.WidgetId');
@@ -635,8 +635,7 @@ else
         //}])
         if(data.result.chartType==1)
         {
-        if(data.result.isTarget)
-      {
+       
                    var optionsWidgetId = {
       chart: {
         height: 350,
@@ -650,18 +649,7 @@ else
       stroke: {
           width: [0, 4]
         },
-series: [{
-          'name': data.result.series[0].name,
-          'type': data.result.series[0].type,
-          'data': data.result.series[0].data
-        },
-        
-        {
-         'name': data.result.series[1].name,
-          'type': data.result.series[1].type,
-          'data': data.result.series[1].data
-        },
-     ],
+        series: $.parseJSON(JSON.stringify(data.result.series)),
       
        plotOptions: {
           bar: {
@@ -678,64 +666,26 @@ series: [{
      
     };
 
-    var chartWidgetId = new ApexCharts(document.querySelector("#chart-"+WidgetId), optionsWidgetId);
+       if($("#chart-"+WidgetId).html().trim()!="")
+        {
+              $("#chart-"+WidgetId).html("");
+                                  $("#chart-"+WidgetId).empty();
 
-    chartWidgetId.render();
+               var chartWidgetId = new ApexCharts(document.querySelector("#chart-"+WidgetId), optionsWidgetId);
+         chartWidgetId.render();
+        }
+        else
+        {
+        var chartWidgetId = new ApexCharts(document.querySelector("#chart-"+WidgetId), optionsWidgetId);
+         chartWidgetId.render();
+        }
      
-     }
-     else
-     {
-                            var optionsWidgetId = {
-      chart: {
-        height: 350,
-        type: "bar",
-        stacked: false
-      },
-      dataLabels: {
-        enabled: false
-      },
-      
-series: [{
-          'name': data.result.series[0].name,
-          'type': data.result.series[0].type,
-          'data': data.result.series[0].data
-        },
-        
-    
-     ],
-      
-       plotOptions: {
-          bar: {
-            horizontal: false,
-            columnWidth: '55%',
-            endingShape: 'rounded'
-          },
-        },
-        dataLabels: {
-          enabled: false
-        },
-        stroke: {
-          show: true,
-          width: 2,
-        },
-      xaxis: {
-        categories: data.result.categories,
-        
-      },
-    
-    };
-
-    var chartWidgetId = new ApexCharts(document.querySelector("#chart-"+WidgetId), optionsWidgetId);
-
-    chartWidgetId.render();
-      }
-     
+         
      }
      
      else if(data.result.chartType==2)
         {
-        if(data.result.isTarget)
-      {
+      
                    var optionsWidgetId = {
       chart: {
         height: 350,
@@ -747,16 +697,8 @@ series: [{
              // enabledOnSeries: [1]
             },
      
-series: [{
-          'name': data.result.series[0].name,
-          'data': data.result.series[0].data
-        },
-        
-        {
-         'name': data.result.series[1].name,
-          'data': data.result.series[1].data
-        },
-     ],
+                    series: $.parseJSON(JSON.stringify(data.result.series)),
+
       
        //plotOptions: {
        //   bar: {
@@ -776,6 +718,8 @@ series: [{
     if($("#chart-"+WidgetId).html().trim()!="")
     {
           $("#chart-"+WidgetId).html("");
+                    $("#chart-"+WidgetId).empty();
+
            var chartWidgetId = new ApexCharts(document.querySelector("#chart-"+WidgetId), optionsWidgetId);
      chartWidgetId.render();
     }
@@ -785,67 +729,13 @@ series: [{
      chartWidgetId.render();
     }
      
-     }
-     else
-     {
-                            var optionsWidgetId = {
-      chart: {
-        height: 350,
-        type: "line",
-        stacked: false
-      },
-      dataLabels: {
-        enabled: false
-      },
-      
-series: [{
-          'name': data.result.series[0].name,
-          'data': data.result.series[0].data
-        },
-        
-    
-     ],
-      
-       //plotOptions: {
-       //   bar: {
-       //     horizontal: false,
-       //     columnWidth: '55%',
-       //     endingShape: 'rounded'
-       //   },
-       // },
-        dataLabels: {
-          enabled: false
-        },
-        stroke: {
-          show: true,
-          width: 2,
-        },
-      xaxis: {
-        categories: data.result.categories,
-        
-      },
-    
-    };
-
- if($("#chart-"+WidgetId).html().trim()!="")
-    {
-          $("#chart-"+WidgetId).html("");
-           var chartWidgetId = new ApexCharts(document.querySelector("#chart-"+WidgetId), optionsWidgetId);
-     chartWidgetId.render();
-    }
-    else
-    {
-    var chartWidgetId = new ApexCharts(document.querySelector("#chart-"+WidgetId), optionsWidgetId);
-     chartWidgetId.render();
-    }
-      }
+     
      
      }
 
      else if(data.result.chartType==3)
         {
-        if(data.result.isTarget)
-      {
+       
                    var optionsWidgetId = {
       chart: {
         height: 350,
@@ -859,16 +749,8 @@ series: [{
       stroke: {
           width: [0, 4]
         },
-series: [{
-          'name': data.result.series[0].name,
-          'data': data.result.series[0].data
-        },
-        
-        {
-         'name': data.result.series[1].name,
-          'data': data.result.series[1].data
-        },
-     ],
+        series: $.parseJSON(JSON.stringify(data.result.series)),
+
       
        //plotOptions: {
        //   bar: {
@@ -888,60 +770,8 @@ series: [{
      if($("#chart-"+WidgetId).html().trim()!="")
     {
           $("#chart-"+WidgetId).html("");
-           var chartWidgetId = new ApexCharts(document.querySelector("#chart-"+WidgetId), optionsWidgetId);
-     chartWidgetId.render();
-    }
-    else
-    {
-    var chartWidgetId = new ApexCharts(document.querySelector("#chart-"+WidgetId), optionsWidgetId);
-     chartWidgetId.render();
-    }
-     
-     }
-     else
-     {
-                            var optionsWidgetId = {
-      chart: {
-        height: 350,
-        type: "area",
-        stacked: false
-      },
-      dataLabels: {
-        enabled: false
-      },
-      
-series: [{
-          'name': data.result.series[0].name,
-          'data': data.result.series[0].data
-        },
-        
-    
-     ],
-      
-       //plotOptions: {
-       //   bar: {
-       //     horizontal: false,
-       //     columnWidth: '55%',
-       //     endingShape: 'rounded'
-       //   },
-       // },
-        dataLabels: {
-          enabled: false
-        },
-        stroke: {
-          show: true,
-          width: 2,
-        },
-      xaxis: {
-        categories: data.result.categories,
-        
-      },
-    
-    };
+                              $("#chart-"+WidgetId).empty();
 
-     if($("#chart-"+WidgetId).html().trim()!="")
-    {
-          $("#chart-"+WidgetId).html("");
            var chartWidgetId = new ApexCharts(document.querySelector("#chart-"+WidgetId), optionsWidgetId);
      chartWidgetId.render();
     }
@@ -950,14 +780,13 @@ series: [{
     var chartWidgetId = new ApexCharts(document.querySelector("#chart-"+WidgetId), optionsWidgetId);
      chartWidgetId.render();
     }
-      }
      
+       
      }
 
      else if(data.result.chartType==4)
         {
-        if(data.result.isTarget)
-      {
+     
                    var optionsWidgetId = {
       chart: {
         height: 350,
@@ -971,17 +800,8 @@ series: [{
       stroke: {
           width: [0, 4]
         },
-series: [{
-          'name': data.result.series[0].name,
-          'data': data.result.series[0].data
-        },
-        
-        {
-         'name': data.result.series[1].name,
-          'data': data.result.series[1].data
-        },
-     ],
-      
+        series: $.parseJSON(JSON.stringify(data.result.series)),
+
        plotOptions: {
           bar: {
                 horizontal: true,
@@ -1000,6 +820,8 @@ series: [{
     if($("#chart-"+WidgetId).html().trim()!="")
     {
           $("#chart-"+WidgetId).html("");
+                              $("#chart-"+WidgetId).empty();
+
            var chartWidgetId = new ApexCharts(document.querySelector("#chart-"+WidgetId), optionsWidgetId);
      chartWidgetId.render();
     }
@@ -1009,59 +831,7 @@ series: [{
      chartWidgetId.render();
     }
      
-     }
-     else
-     {
-                            var optionsWidgetId = {
-      chart: {
-        height: 350,
-        type: "bar",
-        stacked: false
-      },
-      dataLabels: {
-        enabled: false
-      },
-      
-series: [{
-          'name': data.result.series[0].name,
-          'data': data.result.series[0].data
-        },
-        
     
-     ],
-      
-       plotOptions: {
-          bar: {
-            horizontal: true,
-            columnWidth: '55%',
-            endingShape: 'rounded'
-          },
-        },
-        dataLabels: {
-          enabled: false
-        },
-        stroke: {
-          show: true,
-          width: 2,
-        },
-      xaxis: {
-        categories: data.result.categories,
-        
-      },
-    
-    };
- if($("#chart-"+WidgetId).html().trim()!="")
-    {
-          $("#chart-"+WidgetId).html("");
-           var chartWidgetId = new ApexCharts(document.querySelector("#chart-"+WidgetId), optionsWidgetId);
-     chartWidgetId.render();
-    }
-    else
-    {
-    var chartWidgetId = new ApexCharts(document.querySelector("#chart-"+WidgetId), optionsWidgetId);
-     chartWidgetId.render();
-    }
-      }
      
      }
     });

@@ -351,7 +351,7 @@
     }
 
 </div>
-@if (Model.Todolist.IsCompleted || Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document)
+@if (!Model.Todolist.IsCompleted || Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document)
 {
     @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")
 }

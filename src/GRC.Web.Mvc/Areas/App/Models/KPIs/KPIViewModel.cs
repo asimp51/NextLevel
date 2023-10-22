@@ -34,7 +34,10 @@ namespace GRC.Web.Areas.App.Models.KPIs
         public List<string> Categories { get; set; }
         public int? ChartType { get; set; }
         public bool IsTarget { get; set; }
+        public bool IsTarget1 { get; set; }
+
         public bool IsAverage { get; set; }
+        public bool IsAverage1 { get; set; }
 
         public List<Serie1> Series{ get; set; }
 

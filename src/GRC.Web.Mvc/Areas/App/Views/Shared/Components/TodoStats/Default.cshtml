@@ -156,6 +156,7 @@
 
     </div>
     <script type="text/javascript">
+        debugger;
          var options16 = {
           series:@Html.Raw(TodoUserStatus),
           chart: {
@@ -169,7 +170,7 @@
                 }
         },
         title: {
-            text: 'Mitigation By Owners',
+            text: 'Task By Owners',
             style: {
                 fontSize: '20px',
                 fontWeight: 'bold',
@@ -299,7 +300,7 @@
         },
         labels: @Html.Raw(ByTodoCountField),
         title: {
-            text: 'Mitigation By Status',
+            text: 'Task By Status',
             style: {
                 fontSize: '20px',
                 fontWeight: 'bold',
