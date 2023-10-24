@@ -1,0 +1,100 @@
+﻿@using GRC.Web.Areas.App.Models.KPIs
+@model KPIChartViewModel;
+
+<div class="kpi-view-item" style="min-height: 285px;">
+    <div id="dkvOptions" class=""><b>@Model.FirstDate[0].ToString("dd MMM yyyy") - @Model.FirstDate[1].ToString("dd MMM yyyy")&nbsp;&nbsp;&nbsp;@(Model.Series.Count > 1 ? (Model.SecondDate[0].ToString("dd MMM yyyy") +" - "+ Model.SecondDate[1].ToString("dd MMM yyyy")) : "")</b><div style="clear:both;"></div></div>
+    <div id="dvView" class="view" style="min-height: 0px;">
+        <h3 class="dash-item-selected" style="height:45px">
+            <img class="kpi-icon-small" src="/Images/kpi.png">
+            <b>@Model.Name</b>
+        </h3><table class="kpi-single">
+            <tbody>
+                <tr>
+                    <td colspan="2" class="actual" title="Converted Trials">@Model.Series[0].ActualSum</td>
+                    <td class="spacer"></td>
+                    <td class="trend">
+                        <span class="sparkline">
+                         <canvas width="100" height="35" style="display: inline-block; width: 100px; height: 35px; vertical-align: top;">
+
+                         </canvas>
+                         </span>
+                    </td>
+                </tr>
+                <tr> 
+                    <th class="target">Target</th>
+                    <td class="target">@Model.Series[0].TargetSum</td>
+                    <td class="spacer"></td>
+                    @if (@Model.Series[0].TargetSum < @Model.Series[0].ActualSum)
+                    {
+                        var P1 = ((@Model.Series[0].ActualSum - @Model.Series[0].TargetSum) / @Model.Series[0].TargetSum) * 100;
+
+                        <td class="of-target white-arrow-large" style="background-color: rgb(144, 218, 37);">
+                            <svg class="init"><path d="M5,8H1l7-8l7,8h-4v7H5V8z"></path></svg> @Convert.ToInt64(P1) %
+                        </td>
+                    }
+                    else
+                    {
+                        var P1 = ((@Model.Series[0].ActualSum - @Model.Series[0].TargetSum) / @Model.Series[0].TargetSum) * 100;
+
+                        <td class="of-target white-arrow-large" style="background-color: rgb(183, 11, 11);">
+                            <svg class="init"><path d="M11,7h4l-7,8L1,7h4V0h6V7z"></path></svg>@Convert.ToInt64(P1) %
+                        </td>
+                    }
+                </tr>
+                 @if(Model.Series.Count > 1)
+                 {
+                 <tr class="compare">
+                 <th class="compare-head" colspan="4">
+                            Compare to:&nbsp;&nbsp;@Model.SecondDate[0].ToString("dd MMM yyyy") - @Model.SecondDate[1].ToString("dd MMM yyyy")
+                        </th>
+                 </tr>
+                 <tr class="compare">
+                        <td colspan="2" class="actual">@Model.Series[1].ActualSum</td>
+                 <td class="spacer"></td>
+                 <td class="trend">
+                 <span class="sparkline">
+                     <canvas width="80" height="30" style="display: inline-block; width: 80px; height: 30px; vertical-align: top;">
+
+                     </canvas>
+                  </span>
+                  </td>
+                  </tr>
+                  <tr class="compare">
+                  <th class="target">Target</th>
+                        <td class="target">@Model.Series[1].TargetSum</td>
+                  <td class="spacer"></td>
+                        @if (@Model.Series[1].TargetSum < @Model.Series[1].ActualSum)
+                        {
+
+                            var P1 = ((@Model.Series[1].ActualSum - @Model.Series[1].TargetSum) / @Model.Series[1].TargetSum) * 100;
+
+                            <td class="of-target white-arrow-large" style="background-color: rgb(144, 218, 37);">
+                                <svg class="init"><path d="M5,8H1l7-8l7,8h-4v7H5V8z"></path></svg> @Convert.ToInt64(P1) %
+                            </td>
+                        }
+                        else
+                        {
+                            var P1 = ((@Model.Series[1].ActualSum - @Model.Series[1].TargetSum) / @Model.Series[1].TargetSum) * 100;
+
+                            <td class="of-target white-arrow-large" style="background-color: rgb(183, 11, 11);">
+                                <svg class="init"><path d="M11,7h4l-7,8L1,7h4V0h6V7z"></path></svg>@Convert.ToInt64(P1) %
+                            </td>
+                        }
+                  </tr>
+                 @*  <tr class="spacer">
+                  <td colspan="4">
+
+                  </td>
+                  </tr>
+                  <tr>
+                   <td colspan="4" class="change" style="background-color: rgb(183, 11, 11);"><b>% Change</b>
+                    <i class="white-arrow-large">
+                    <svg class="init"><path d="M11,7h4l-7,8L1,7h4V0h6V7z"></path></svg>-11%
+                    </i>
+                   </td>
+                  </tr> *@
+                  }
+            </tbody>
+         </table>
+    </div>
+</div>

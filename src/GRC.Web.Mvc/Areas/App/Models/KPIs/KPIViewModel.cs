@@ -32,7 +32,11 @@ namespace GRC.Web.Areas.App.Models.KPIs
     public class KPIChartViewModel
     {
         public List<string> Categories { get; set; }
-        public int? ChartType { get; set; }
+        public string ChartType { get; set; }
+        public string Name { get; set; }
+        public List<DateTime> FirstDate { get; set; }
+        public List<DateTime> SecondDate { get; set; }
+
         public bool IsTarget { get; set; }
         public bool IsTarget1 { get; set; }
 

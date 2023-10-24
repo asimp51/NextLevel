@@ -3834,6 +3834,7 @@
     <text name="Upload">Upload</text>
     <text name="Filesthatneedmyapproval">Files that need my approval</text>
     <text name="MOCsthatneedmyapproval">MOCs that need my approval</text>
+    <text name="MOCneedtoimplement">MOC that need to implement</text>
 
     <text name="Myapprovalhistory">My approval history</text>
 

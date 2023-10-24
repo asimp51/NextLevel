@@ -1711,6 +1711,7 @@
     <None Include="Areas\App\Views\Testers\CreateOrEdit.cshtml" />
     <None Include="Areas\App\Views\Testers\Index.cshtml" />
     <None Include="Areas\App\Views\Testers\ViewTester.cshtml" />
+    <None Include="Areas\App\Views\KPIs\_KPIDashboard.cshtml" />
     <None Include="Areas\App\Views\TodoAssignees\Index.cshtml" />
     <None Include="Areas\App\Views\TodoAssignees\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\TodoAssignees\_ViewTodoAssigneeModal.cshtml" />

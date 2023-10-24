@@ -410,19 +410,30 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
 
-        public async Task<JsonResult> GetChartData(int? FKid, int? SKid, string FDate, string SDate,int? ChartType, int? Frequency,string ByUsers)
+        public async Task<ActionResult> GetChartData(int? FKid, int? SKid, string FDate, string SDate, string ChartType, int? Frequency, string ByUsers)
         {
             GetKPIForViewDto getKPIForEditOutput;
             GetKPIForViewDto getKPIForEditOutput1;
-            var dateA= FDate.Split('-').Select(c=>c.Trim());
-            List<DateTime> date = dateA.Select(date => DateTime.ParseExact(date, "dd/MM/yyyy", CultureInfo.InvariantCulture)).ToList();
-         
-         //   var dateB = SDate.Split('-').Select(c => c.Trim());
-         //   List<DateTime> date1 = dateB.Select(date => DateTime.ParseExact(date, "dd/MM/yyyy", CultureInfo.InvariantCulture)).ToList();
-           
+            IEnumerable<string> dateA = null;
+            IEnumerable<string> dateB = null;
+            List<DateTime> date = null;
+            List<DateTime> date1 = null;
+
+            dateA = FDate.Split('-').Select(c => c.Trim());
+            date = dateA.Select(date => DateTime.ParseExact(date, "dd/MM/yyyy", CultureInfo.InvariantCulture)).ToList();
+            
+            if(SDate!=null)
+            {
+                dateB = SDate.Split('-').Select(c => c.Trim());
+                date1 = dateB.Select(date => DateTime.ParseExact(date, "dd/MM/yyyy", CultureInfo.InvariantCulture)).ToList();
+
+            }
+            //   var dateB = SDate.Split('-').Select(c => c.Trim());
+            //   List<DateTime> date1 = dateB.Select(date => DateTime.ParseExact(date, "dd/MM/yyyy", CultureInfo.InvariantCulture)).ToList();
+
             List<DateTime> Wdates = null;
             List<int> Mdates = null;
-            Tuple<List<DateTime>, List<object>,List<object> > WdatesData = null;
+            Tuple<List<DateTime>, List<object>, List<object>> WdatesData = null;
             IEnumerable<DateTime> Qdates = null;
             IEnumerable<KPIEntryDto> data = null;
             IEnumerable<KPIEntryDto> data1 = null;
@@ -432,19 +443,21 @@ namespace GRC.Web.Areas.App.Controllers
             bool IsTarget1 = false;
 
             bool IsAverage = false;
-             var tenant = await _tenantManager.FindByIdAsync(AbpSession.GetTenantId());
+            var tenant = await _tenantManager.FindByIdAsync(AbpSession.GetTenantId());
             var series = new List<Serie1>();
-       //     var Qudates = GetQuarterDates(date[0], date[1]);
+            //     var Qudates = GetQuarterDates(date[0], date[1]);
             //   var quarter = decimal.ToInt16(Math.Ceiling((decimal)tenant.FinancialYearMonth / 3.0m));
-          //  var lastQEndDate = new DateTime(DateTime.Now.Year, (int)tenant.FinancialYearMonth * 3, 1).AddMonths(-2).AddDays(-1);
-
-           // var Qdate = new DateTime(DateTime.Now.Year,(int)tenant.FinancialYearMonth, 1);
+            //  var lastQEndDate = new DateTime(DateTime.Now.Year, (int)tenant.FinancialYearMonth * 3, 1).AddMonths(-2).AddDays(-1);
             getKPIForEditOutput = await _kpIsAppService.GetKPIForChart(FKid.Value);
+
+            // var Qdate = new DateTime(DateTime.Now.Year,(int)tenant.FinancialYearMonth, 1);
+            if (ChartType == "1" || ChartType == "Widgets_KPI_ColumnStats" || ChartType == "2" || ChartType == "Widgets_KPI_LineStats" || ChartType == "3" || ChartType == "4")
+            { 
             if (SKid != null)
             {
                 getKPIForEditOutput1 = await _kpIsAppService.GetKPIForChart(SKid.Value);
-              int max=  Math.Max((int)Frequency, Math.Max((int)getKPIForEditOutput.KPI.Frequency,(int)getKPIForEditOutput1.KPI.Frequency));
-              if(max==1)
+                int max = Math.Max((int)Frequency, Math.Max((int)getKPIForEditOutput.KPI.Frequency, (int)getKPIForEditOutput1.KPI.Frequency));
+                if (max == 1)
                 {
                     var dates = Enumerable.Range(0, 1 + date[1].Subtract(date[0]).Days)
                     .Select(i => date[0].AddDays(i))
@@ -456,12 +469,12 @@ namespace GRC.Web.Areas.App.Controllers
                     var serie = new Serie1();
                     serie.Name = getKPIForEditOutput.KPI.KPIName;
                     serie.Data = data.Select(c => (object)c.DataValue).ToList();
-                    serie.Type = (ChartType == 1 ? "column" : ChartType == 2 ? "line" : ChartType == 3 ? "area" : "bar");
+                    serie.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "3" ? "area" : "bar");
 
                     var serie2 = new Serie1();
                     serie2.Name = getKPIForEditOutput1.KPI.KPIName;
                     serie2.Data = data1.Select(c => (object)c.DataValue).ToList();
-                    serie2.Type = (ChartType == 1 ? "column" : ChartType == 2 ? "line" : ChartType == 3 ? "area" : "bar");
+                    serie2.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "3" ? "area" : "bar");
 
                     series.Add(serie);
                     series.Add(serie2);
@@ -496,7 +509,7 @@ namespace GRC.Web.Areas.App.Controllers
                     };
                     return Json(model);
                 }
-              else if (max == 2)
+                else if (max == 2)
                 {
                     var serie = new Serie1();
                     var serie2 = new Serie1();
@@ -506,20 +519,20 @@ namespace GRC.Web.Areas.App.Controllers
 
                     serie.Name = getKPIForEditOutput.KPI.KPIName;
                     serie.Data = WdatesData.Item2.ToList();
-                    serie.Type = (ChartType == 1 ? "column" : ChartType == 2 ? "line" : ChartType == 3 ? "area" : "bar");
+                    serie.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "3" ? "area" : "bar");
 
                     series.Add(serie);
-                  
+
                     serie2.Name = getKPIForEditOutput1.KPI.KPIName;
                     serie2.Data = WdatesData1.Item2.ToList();
-                    serie2.Type = (ChartType == 1 ? "column" : ChartType == 2 ? "line" : ChartType == 3 ? "area" : "bar");
+                    serie2.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "3" ? "area" : "bar");
                     series.Add(serie2);
 
                     if (getKPIForEditOutput.KPI.TargetValue != null)
                     {
                         var serie1 = new Serie1();
                         serie1.Name = "Target";
-                        serie1.Data = WdatesData.Item3.ToList().ToList();
+                        serie1.Data = WdatesData.Item3.ToList();
                         serie1.Type = "line";
                         series.Add(serie1);
                         IsTarget = true;
@@ -528,24 +541,24 @@ namespace GRC.Web.Areas.App.Controllers
                     {
                         var serie3 = new Serie1();
                         serie3.Name = "Target";
-                        serie3.Data = WdatesData1.Item3.ToList().ToList();
+                        serie3.Data = WdatesData1.Item3.ToList();
                         serie3.Type = "line";
                         series.Add(serie3);
                         IsTarget1 = true;
                     }
                     var model = new KPIChartViewModel()
-                {
-                    Series = series,
-                    IsTarget = IsTarget,
-                        IsTarget1= IsTarget1,
-                    ChartType = ChartType,
-                    Categories = WdatesData.Item1.OrderBy(c => c).Select(c => c.ToString("dd MMM yyyy")).ToList()
+                    {
+                        Series = series,
+                        IsTarget = IsTarget,
+                        IsTarget1 = IsTarget1,
+                        ChartType = ChartType,
+                        Categories = WdatesData.Item1.OrderBy(c => c).Select(c => c.ToString("dd MMM yyyy")).ToList()
 
-                };
+                    };
 
-                return Json(model);
+                    return Json(model);
 
-            }
+                }
                 else if (max == 3)
                 {
                     var serie = new Serie1();
@@ -555,20 +568,20 @@ namespace GRC.Web.Areas.App.Controllers
 
                     serie.Name = getKPIForEditOutput.KPI.KPIName;
                     serie.Data = WdatesData.Item2.ToList();
-                    serie.Type = (ChartType == 1 ? "column" : ChartType == 2 ? "line" : ChartType == 3 ? "area" : "bar");
+                    serie.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "3" ? "area" : "bar");
 
                     series.Add(serie);
 
                     serie2.Name = getKPIForEditOutput1.KPI.KPIName;
                     serie2.Data = WdatesData1.Item2.ToList();
-                    serie2.Type = (ChartType == 1 ? "column" : ChartType == 2 ? "line" : ChartType == 3 ? "area" : "bar");
+                    serie2.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "3" ? "area" : "bar");
 
                     series.Add(serie2);
                     if (getKPIForEditOutput.KPI.TargetValue != null)
                     {
                         var serie1 = new Serie1();
                         serie1.Name = "Target";
-                        serie1.Data = WdatesData.Item3.ToList().ToList();
+                        serie1.Data = WdatesData.Item3.ToList();
                         serie1.Type = "line";
                         series.Add(serie1);
                         IsTarget = true;
@@ -577,47 +590,47 @@ namespace GRC.Web.Areas.App.Controllers
                     {
                         var serie3 = new Serie1();
                         serie3.Name = "Target";
-                        serie3.Data = WdatesData1.Item3.ToList().ToList();
+                        serie3.Data = WdatesData1.Item3.ToList();
                         serie3.Type = "line";
                         series.Add(serie3);
                         IsTarget1 = true;
                     }
 
                     var model = new KPIChartViewModel()
-                {
-                    Series = series,
-                    IsTarget = IsTarget,
-                        IsTarget1= IsTarget1,
-                    ChartType = ChartType,
-                    Categories = WdatesData.Item1.OrderBy(c => c).Select(c => c.ToString("MMM yyyy")).ToList()
-                };
+                    {
+                        Series = series,
+                        IsTarget = IsTarget,
+                        IsTarget1 = IsTarget1,
+                        ChartType = ChartType,
+                        Categories = WdatesData.Item1.OrderBy(c => c).Select(c => c.ToString("MMM yyyy")).ToList()
+                    };
 
-                return Json(model);
+                    return Json(model);
 
-            }
-              else if (max == 4)
+                }
+                else if (max == 4)
                 {
                     var serie = new Serie1();
                     var serie2 = new Serie1();
                     WdatesData = GetStartOfFinancialQtrData(date[1], (int)tenant.FinancialYearMonth, getKPIForEditOutput.KPI.KPIEntries);
-                   var WdatesData1 = GetStartOfFinancialQtrData(date[1], (int)tenant.FinancialYearMonth, getKPIForEditOutput1.KPI.KPIEntries);
+                    var WdatesData1 = GetStartOfFinancialQtrData(date[1], (int)tenant.FinancialYearMonth, getKPIForEditOutput1.KPI.KPIEntries);
 
                     serie.Name = getKPIForEditOutput.KPI.KPIName;
                     serie.Data = WdatesData.Item2.ToList();
-                    serie.Type = (ChartType == 1 ? "column" : ChartType == 2 ? "line" : ChartType == 3 ? "area" : "bar");
+                    serie.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "3" ? "area" : "bar");
 
                     series.Add(serie);
 
                     serie2.Name = getKPIForEditOutput1.KPI.KPIName;
                     serie2.Data = WdatesData1.Item2.ToList();
-                    serie2.Type = (ChartType == 1 ? "column" : ChartType == 2 ? "line" : ChartType == 3 ? "area" : "bar");
+                    serie2.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "3" ? "area" : "bar");
 
                     series.Add(serie2);
                     if (getKPIForEditOutput.KPI.TargetValue != null)
                     {
                         var serie1 = new Serie1();
                         serie1.Name = "Target";
-                        serie1.Data = WdatesData.Item3.ToList().ToList();
+                        serie1.Data = WdatesData.Item3.ToList();
                         serie1.Type = "line";
                         series.Add(serie1);
                         IsTarget = true;
@@ -626,7 +639,7 @@ namespace GRC.Web.Areas.App.Controllers
                     {
                         var serie3 = new Serie1();
                         serie3.Name = "Target";
-                        serie3.Data = WdatesData1.Item3.ToList().ToList();
+                        serie3.Data = WdatesData1.Item3.ToList();
                         serie3.Type = "line";
                         series.Add(serie3);
                         IsTarget1 = true;
@@ -634,18 +647,18 @@ namespace GRC.Web.Areas.App.Controllers
 
 
                     var model = new KPIChartViewModel()
-                {
-                    Series = series,
-                    IsTarget = IsTarget,
-                        IsTarget1= IsTarget1,
-                    ChartType = ChartType,
-                    Categories = WdatesData.Item1.OrderBy(c => c).Select(c => c.ToString("MMM yyyy")).ToList()
+                    {
+                        Series = series,
+                        IsTarget = IsTarget,
+                        IsTarget1 = IsTarget1,
+                        ChartType = ChartType,
+                        Categories = WdatesData.Item1.OrderBy(c => c).Select(c => c.ToString("MMM yyyy")).ToList()
 
-                };
+                    };
 
-                return Json(model);
+                    return Json(model);
 
-            }
+                }
                 else
                 {
                     var serie = new Serie1();
@@ -655,20 +668,20 @@ namespace GRC.Web.Areas.App.Controllers
 
                     serie.Name = getKPIForEditOutput.KPI.KPIName;
                     serie.Data = WdatesData.Item2.ToList();
-                    serie.Type = (ChartType == 1 ? "column" : ChartType == 2 ? "line" : ChartType == 3 ? "area" : "bar");
+                    serie.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "3" ? "area" : "bar");
 
                     series.Add(serie);
 
                     serie2.Name = getKPIForEditOutput1.KPI.KPIName;
                     serie2.Data = WdatesData1.Item2.ToList();
-                    serie2.Type = (ChartType == 1 ? "column" : ChartType == 2 ? "line" : ChartType == 3 ? "area" : "bar");
+                    serie2.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "3" ? "area" : "bar");
 
                     series.Add(serie2);
                     if (getKPIForEditOutput.KPI.TargetValue != null)
                     {
                         var serie1 = new Serie1();
                         serie1.Name = "Target";
-                        serie1.Data = WdatesData.Item3.ToList().ToList();
+                        serie1.Data = WdatesData.Item3.ToList();
                         serie1.Type = "line";
                         series.Add(serie1);
                         IsTarget = true;
@@ -678,27 +691,27 @@ namespace GRC.Web.Areas.App.Controllers
                     {
                         var serie3 = new Serie1();
                         serie3.Name = "Target";
-                        serie3.Data = WdatesData1.Item3.ToList().ToList();
+                        serie3.Data = WdatesData1.Item3.ToList();
                         serie3.Type = "line";
                         series.Add(serie3);
                         IsTarget1 = true;
                     }
 
                     var model = new KPIChartViewModel()
-                {
-                    Series = series,
-                    IsTarget = IsTarget,
-                        IsTarget1= IsTarget1,
-                    ChartType = ChartType,
-                    Categories = WdatesData.Item1.OrderBy(c => c).Select(c => c.ToString("yyyy")).ToList()
-                };
+                    {
+                        Series = series,
+                        IsTarget = IsTarget,
+                        IsTarget1 = IsTarget1,
+                        ChartType = ChartType,
+                        Categories = WdatesData.Item1.OrderBy(c => c).Select(c => c.ToString("yyyy")).ToList()
+                    };
 
-                return Json(model);
-            }
+                    return Json(model);
+                }
             }
             else
             {
-                if (getKPIForEditOutput.KPI.Frequency == 1 && (getKPIForEditOutput.KPI.Frequency == Frequency) && (ChartType == 1 || ChartType == 2 || ChartType == 3 || ChartType == 4))
+                if (getKPIForEditOutput.KPI.Frequency == 1 && (getKPIForEditOutput.KPI.Frequency == Frequency))
                 {
                     var dates = Enumerable.Range(0, 1 + date[1].Subtract(date[0]).Days)
                      .Select(i => date[0].AddDays(i))
@@ -709,7 +722,7 @@ namespace GRC.Web.Areas.App.Controllers
                     var serie = new Serie1();
                     serie.Name = getKPIForEditOutput.KPI.KPIName;
                     serie.Data = data.Select(c => (object)c.DataValue).ToList();
-                    serie.Type = (ChartType == 1 ? "column" : ChartType == 2 ? "line" : ChartType == 3 ? "area" : "bar");
+                    serie.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "3" ? "area" : "bar");
 
                     series.Add(serie);
                     if (getKPIForEditOutput.KPI.TargetValue != null)
@@ -731,7 +744,7 @@ namespace GRC.Web.Areas.App.Controllers
                     };
                     return Json(model);
                 }
-                else if (getKPIForEditOutput.KPI.Frequency <= 2 && Frequency <= 2 && (ChartType == 1 || ChartType == 2 || ChartType == 3 || ChartType == 4))
+                else if (getKPIForEditOutput.KPI.Frequency <= 2 && Frequency <= 2)
                 {
                     var serie = new Serie1();
                     if (getKPIForEditOutput.KPI.Frequency == 1 || getKPIForEditOutput.KPI.Frequency == 2)
@@ -740,14 +753,14 @@ namespace GRC.Web.Areas.App.Controllers
 
                         serie.Name = getKPIForEditOutput.KPI.KPIName;
                         serie.Data = WdatesData.Item2.ToList();
-                        serie.Type = (ChartType == 1 ? "column" : ChartType == 2 ? "line" : ChartType == 3 ? "area" : "bar");
+                        serie.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "3" ? "area" : "bar");
 
                         series.Add(serie);
                         if (getKPIForEditOutput.KPI.TargetValue != null)
                         {
                             var serie1 = new Serie1();
                             serie1.Name = "Target";
-                            serie1.Data = WdatesData.Item3.ToList().ToList();
+                            serie1.Data = WdatesData.Item3.ToList();
                             serie1.Type = "line";
                             series.Add(serie1);
                             IsTarget = true;
@@ -786,7 +799,7 @@ namespace GRC.Web.Areas.App.Controllers
 
                     return Json(model);
                 }
-                else if (getKPIForEditOutput.KPI.Frequency <= 3 && Frequency <= 3 && (ChartType == 1 || ChartType == 2 || ChartType == 3 || ChartType == 4))
+                else if (getKPIForEditOutput.KPI.Frequency <= 3 && Frequency <= 3)
                 {
                     var serie = new Serie1();
                     if (getKPIForEditOutput.KPI.Frequency == 1 || getKPIForEditOutput.KPI.Frequency == 2 || getKPIForEditOutput.KPI.Frequency == 3)
@@ -795,14 +808,14 @@ namespace GRC.Web.Areas.App.Controllers
 
                         serie.Name = getKPIForEditOutput.KPI.KPIName;
                         serie.Data = WdatesData.Item2.ToList();
-                        serie.Type = (ChartType == 1 ? "column" : ChartType == 2 ? "line" : ChartType == 3 ? "area" : "bar");
+                        serie.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "3" ? "area" : "bar");
 
                         series.Add(serie);
                         if (getKPIForEditOutput.KPI.TargetValue != null)
                         {
                             var serie1 = new Serie1();
                             serie1.Name = "Target";
-                            serie1.Data = WdatesData.Item3.ToList().ToList();
+                            serie1.Data = WdatesData.Item3.ToList();
                             serie1.Type = "line";
                             series.Add(serie1);
                             IsTarget = true;
@@ -840,7 +853,7 @@ namespace GRC.Web.Areas.App.Controllers
                     return Json(model);
 
                 }
-                else if (getKPIForEditOutput.KPI.Frequency <= 4 && Frequency <= 4 && (ChartType == 1 || ChartType == 2 || ChartType == 3 || ChartType == 4))
+                else if (getKPIForEditOutput.KPI.Frequency <= 4 && Frequency <= 4)
                 {
                     var serie = new Serie1();
                     if (getKPIForEditOutput.KPI.Frequency == 1 || getKPIForEditOutput.KPI.Frequency == 2 || getKPIForEditOutput.KPI.Frequency == 3 || getKPIForEditOutput.KPI.Frequency == 4)
@@ -849,14 +862,14 @@ namespace GRC.Web.Areas.App.Controllers
 
                         serie.Name = getKPIForEditOutput.KPI.KPIName;
                         serie.Data = WdatesData.Item2.ToList();
-                        serie.Type = (ChartType == 1 ? "column" : ChartType == 2 ? "line" : ChartType == 3 ? "area" : "bar");
+                        serie.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "3" ? "area" : "bar");
 
                         series.Add(serie);
                         if (getKPIForEditOutput.KPI.TargetValue != null)
                         {
                             var serie1 = new Serie1();
                             serie1.Name = "Target";
-                            serie1.Data = WdatesData.Item3.ToList().ToList();
+                            serie1.Data = WdatesData.Item3.ToList();
                             serie1.Type = "line";
                             series.Add(serie1);
                             IsTarget = true;
@@ -895,7 +908,7 @@ namespace GRC.Web.Areas.App.Controllers
                     return Json(model);
 
                 }
-                else if (getKPIForEditOutput.KPI.Frequency <= 5 && Frequency <= 5 && (ChartType == 1 || ChartType == 2 || ChartType == 3 || ChartType == 4))
+                else if (getKPIForEditOutput.KPI.Frequency <= 5 && Frequency <= 5)
                 {
                     var serie = new Serie1();
 
@@ -905,14 +918,14 @@ namespace GRC.Web.Areas.App.Controllers
 
                         serie.Name = getKPIForEditOutput.KPI.KPIName;
                         serie.Data = WdatesData.Item2.ToList();
-                        serie.Type = (ChartType == 1 ? "column" : ChartType == 2 ? "line" : ChartType == 3 ? "area" : "bar");
+                        serie.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "3" ? "area" : "bar");
 
                         series.Add(serie);
                         if (getKPIForEditOutput.KPI.TargetValue != null)
                         {
                             var serie1 = new Serie1();
                             serie1.Name = "Target";
-                            serie1.Data = WdatesData.Item3.ToList().ToList();
+                            serie1.Data = WdatesData.Item3.ToList();
                             serie1.Type = "line";
                             series.Add(serie1);
                             IsTarget = true;
@@ -955,7 +968,460 @@ namespace GRC.Web.Areas.App.Controllers
                     return Json(null);
                 }
             }
-            
+        }
+            else if(ChartType == "Widgets_KPI_SingleKPIStats")
+            {
+                var serie = new Serie1();
+                var serie1 = new Serie1();
+                var serie2 = new Serie1();
+                var serie3 = new Serie1();
+
+                var model = new KPIChartViewModel();
+
+                if (getKPIForEditOutput.KPI.Frequency==1)
+                {
+                    var dates = Enumerable.Range(0, 1 + date[1].Subtract(date[0]).Days)
+                   .Select(i => date[0].AddDays(i))
+                   .ToList();
+
+                    data = getKPIForEditOutput.KPI.KPIEntries.Where(c => dates.Contains(c.EntryDate));
+                    serie.Name = getKPIForEditOutput.KPI.KPIName;
+                    serie.Data = data.Select(c => (object)c.DataValue).ToList();
+                    serie.ActualSum = data.Select(c => (decimal)c.DataValue).Sum();
+                    if (getKPIForEditOutput.KPI.TargetValue != null)
+                    {
+                        serie.TargetSum = data.Select(c => (decimal)c.TargetValue).Sum();
+                        serie.Data1 = data.Select(c => (object)c.TargetValue).ToList();
+                    }
+                    series.Add(serie);
+                    if (SDate != null)
+                    {
+                        var dates1 = Enumerable.Range(0, 1 + date1[1].Subtract(date1[0]).Days)
+                  .Select(i => date1[0].AddDays(i)).ToList();
+
+                        data1 = getKPIForEditOutput.KPI.KPIEntries.Where(c => dates1.Contains(c.EntryDate));
+                        serie2.Name = getKPIForEditOutput.KPI.KPIName;
+                        serie2.Data = data1.Select(c => (object)c.DataValue).ToList();
+                        serie2.ActualSum = data1.Select(c => (decimal)c.DataValue).Sum();
+                        if (getKPIForEditOutput.KPI.TargetValue != null)
+                        {
+                            serie2.TargetSum = data.Select(c => (decimal)c.TargetValue).Sum();
+                            serie2.Data1 = data1.Select(c => (object)c.TargetValue).ToList();
+
+                        }
+                        series.Add(serie2);
+
+                    }
+
+                    model.Name = getKPIForEditOutput.KPI.KPIName;
+                    model.FirstDate = date;
+                    model.SecondDate = date1;
+                    model.Series = series;
+                    model.IsTarget = IsTarget;
+                    model.ChartType = ChartType;
+
+                }
+                else if (getKPIForEditOutput.KPI.Frequency == 2)
+                {
+                    WdatesData = GetWeekdayInRangeWithData(date[0], date[1], (tenant.StartDayOfWeek == 1 ? DayOfWeek.Monday : tenant.StartDayOfWeek == 6 ? DayOfWeek.Saturday : DayOfWeek.Sunday), getKPIForEditOutput.KPI.KPIEntries);
+
+
+                    serie.Name = getKPIForEditOutput.KPI.KPIName;
+                    serie.Data = WdatesData.Item2.ToList();
+                    serie.ActualSum =WdatesData.Item2.Sum(c=>(decimal)c);
+                    if (getKPIForEditOutput.KPI.TargetValue != null)
+                    {
+                        serie.TargetSum = WdatesData.Item3.Sum(c => (decimal)c);
+                        serie.Data1 = WdatesData.Item3.ToList();
+
+                    }
+                    series.Add(serie);
+                    if (SDate != null)
+                    {
+                        var WdatesData1 = GetWeekdayInRangeWithData(date1[0], date1[1], (tenant.StartDayOfWeek == 1 ? DayOfWeek.Monday : tenant.StartDayOfWeek == 6 ? DayOfWeek.Saturday : DayOfWeek.Sunday), getKPIForEditOutput.KPI.KPIEntries);
+
+                        serie2.Name = getKPIForEditOutput.KPI.KPIName;
+                        serie2.Data = WdatesData1.Item2.ToList();
+                        serie2.ActualSum = WdatesData1.Item2.Sum(c => (decimal)c);
+                        if (getKPIForEditOutput.KPI.TargetValue != null)
+                        {
+                            serie2.TargetSum = WdatesData1.Item3.Sum(c => (decimal)c);
+                            serie2.Data1 = WdatesData1.Item3.ToList();
+
+                        }
+                        series.Add(serie2);
+
+                    }
+
+                    model.Name = getKPIForEditOutput.KPI.KPIName;
+                    model.FirstDate = date;
+                    model.SecondDate = date1;
+                    model.Series = series;
+                    model.IsTarget = IsTarget;
+                    model.ChartType = ChartType;
+
+                }
+                else if (getKPIForEditOutput.KPI.Frequency == 3)
+                {
+                    WdatesData = GetMonthsBetweenData(date[0], date[1], getKPIForEditOutput.KPI.KPIEntries);
+
+
+                    serie.Name = getKPIForEditOutput.KPI.KPIName;
+                    serie.Data = WdatesData.Item2.ToList();
+                    serie.ActualSum = WdatesData.Item2.Sum(c => (decimal)c);
+                    if (getKPIForEditOutput.KPI.TargetValue != null)
+                    {
+                        serie.TargetSum = WdatesData.Item3.Sum(c => (decimal)c);
+                        serie.Data1 = WdatesData.Item3.ToList();
+
+                    }
+                    series.Add(serie);
+                    if (SDate != null)
+                    {
+                       var WdatesData1 = GetMonthsBetweenData(date[0], date[1], getKPIForEditOutput.KPI.KPIEntries);
+
+                        serie2.Name = getKPIForEditOutput.KPI.KPIName;
+                        serie2.Data = WdatesData1.Item2.ToList();
+                        serie2.ActualSum = WdatesData1.Item2.Sum(c => (decimal)c);
+                        if (getKPIForEditOutput.KPI.TargetValue != null)
+                        {
+                            serie2.TargetSum = WdatesData1.Item3.Sum(c => (decimal)c);
+                            serie2.Data1 = WdatesData1.Item3.ToList();
+
+                        }
+                        series.Add(serie2);
+
+                    }
+
+                    model.Name = getKPIForEditOutput.KPI.KPIName;
+                    model.FirstDate = date;
+                    model.SecondDate = date1;
+                    model.Series = series;
+                    model.IsTarget = IsTarget;
+                    model.ChartType = ChartType;
+                }
+                else if (getKPIForEditOutput.KPI.Frequency == 4)
+                {
+                    WdatesData = GetStartOfFinancialQtrData(date[1], (int)tenant.FinancialYearMonth, getKPIForEditOutput.KPI.KPIEntries);
+
+
+                    serie.Name = getKPIForEditOutput.KPI.KPIName;
+                    serie.Data = WdatesData.Item2.ToList();
+                    serie.ActualSum = WdatesData.Item2.Sum(c => (decimal)c);
+                    if (getKPIForEditOutput.KPI.TargetValue != null)
+                    {
+                        serie.TargetSum = WdatesData.Item3.Sum(c => (decimal)c);
+                        serie.Data1 = WdatesData.Item3.ToList();
+
+                    }
+                    series.Add(serie);
+                    if (SDate != null)
+                    {
+                       var WdatesData1 = GetStartOfFinancialQtrData(date[1], (int)tenant.FinancialYearMonth, getKPIForEditOutput.KPI.KPIEntries);
+
+                        serie2.Name = getKPIForEditOutput.KPI.KPIName;
+                        serie2.Data = WdatesData1.Item2.ToList();
+                        serie2.ActualSum = WdatesData1.Item2.Sum(c => (decimal)c);
+                        if (getKPIForEditOutput.KPI.TargetValue != null)
+                        {
+                            serie2.TargetSum = WdatesData1.Item3.Sum(c => (decimal)c);
+                            serie2.Data1 = WdatesData1.Item3.ToList();
+
+                        }
+                        series.Add(serie2);
+
+                    }
+
+                    model.Name = getKPIForEditOutput.KPI.KPIName;
+                    model.FirstDate = date;
+                    model.SecondDate = date1;
+                    model.Series = series;
+                    model.IsTarget = IsTarget;
+                    model.ChartType = ChartType;
+                }
+                else 
+                {
+                    WdatesData = GetAllYearsData(date[0], date[1], getKPIForEditOutput.KPI.KPIEntries);
+
+
+                    serie.Name = getKPIForEditOutput.KPI.KPIName;
+                    serie.Data = WdatesData.Item2.ToList();
+                    serie.ActualSum = WdatesData.Item2.Sum(c => (decimal)c);
+                    if (getKPIForEditOutput.KPI.TargetValue != null)
+                    {
+                        serie.TargetSum = WdatesData.Item3.Sum(c => (decimal)c);
+                        serie.Data1 = WdatesData.Item3.ToList();
+
+                    }
+                    series.Add(serie);
+                    if (SDate != null)
+                    {
+                        var WdatesData1 = GetAllYearsData(date[0], date[1], getKPIForEditOutput.KPI.KPIEntries);
+
+                        serie2.Name = getKPIForEditOutput.KPI.KPIName;
+                        serie2.Data = WdatesData1.Item2.ToList();
+                        serie2.ActualSum = WdatesData1.Item2.Sum(c => (decimal)c);
+                        if (getKPIForEditOutput.KPI.TargetValue != null)
+                        {
+                            serie2.TargetSum = WdatesData1.Item3.Sum(c => (decimal)c);
+                            serie2.Data1 = WdatesData1.Item3.ToList();
+
+                        }
+                        series.Add(serie2);
+
+                    }
+
+                    model.Name = getKPIForEditOutput.KPI.KPIName;
+                    model.FirstDate = date;
+                    model.SecondDate = date1;
+                    model.Series = series;
+                    model.IsTarget = IsTarget;
+                    model.ChartType = ChartType;
+                }
+
+
+                return PartialView("~/Areas/App/Views/KPIs/_KPIDashboard.cshtml", model);
+
+            }
+            else if (ChartType == "Widgets_KPI_StackedKPIStats")
+            {
+                return Json(null);
+
+            }
+            else if (ChartType == "Widgets_KPI_MultipleKPIStats")
+            {
+                return Json(null);
+
+            }
+            else if (ChartType == "Widgets_KPI_SingleColumnKPIStats")
+            {
+                return Json(null);
+
+            }
+            else if (ChartType == "Widgets_KPI_TrendStats")
+            {
+                return Json(null);
+
+            }
+            else if (ChartType == "Widgets_KPI_RAGColumnStats")
+            {
+                return Json(null);
+
+            }
+            else if (ChartType == "Widgets_KPI_PieSingleKPIStats")
+            {
+
+                if (getKPIForEditOutput.KPI.Frequency == 1)
+                {
+                    var dates = Enumerable.Range(0, 1 + date[1].Subtract(date[0]).Days)
+                     .Select(i => date[0].AddDays(i))
+                     .ToList();
+
+                    data = getKPIForEditOutput.KPI.KPIEntries.Where(c => dates.Contains(c.EntryDate));
+
+                    var serie = new Serie1();
+                    serie.Name = getKPIForEditOutput.KPI.KPIName;
+                    serie.Data = data.Select(c => (object)c.DataValue).ToArray();
+                    serie.ActualSum = data.Select(c => (decimal)c.DataValue).Sum();
+                    serie.TargetSum = data.Select(c => (decimal)c.TargetValue).Sum();
+
+                    series.Add(serie);
+                    //if (getKPIForEditOutput.KPI.TargetValue != null)
+                    //{
+                    //    var serie1 = new Serie1();
+                    //    serie1.Name = "Target";
+                    //    serie1.Data = data.Select(c => (object)c.TargetValue).ToArray();
+                    //    series.Add(serie1);
+                    //    IsTarget = true;
+                    //}
+
+                    var model = new KPIChartViewModel()
+                    {
+                        Name= getKPIForEditOutput.KPI.KPIName,
+                        Series = series,
+                        IsTarget = IsTarget,
+                        ChartType = ChartType,
+                    };
+                    return Json(model);
+                }
+                else if (getKPIForEditOutput.KPI.Frequency ==2)
+                {
+                    var serie = new Serie1();
+                    
+                        WdatesData = GetWeekdayInRangeWithData(date[0], date[1], (tenant.StartDayOfWeek == 1 ? DayOfWeek.Monday : tenant.StartDayOfWeek == 6 ? DayOfWeek.Saturday : DayOfWeek.Sunday), getKPIForEditOutput.KPI.KPIEntries);
+
+                        serie.Name = getKPIForEditOutput.KPI.KPIName;
+                        serie.Data = WdatesData.Item2.ToArray();
+                    serie.ActualSum = WdatesData.Item2.Sum(c => (decimal)c);
+                    serie.TargetSum = WdatesData.Item3.Sum(c => (decimal)c);
+                    series.Add(serie);
+                        //if (getKPIForEditOutput.KPI.TargetValue != null)
+                        //{
+                        //    var serie1 = new Serie1();
+                        //    serie1.Name = "Target";
+                        //    serie1.Data = WdatesData.Item3.ToArray();
+                        //    series.Add(serie1);
+                        //    IsTarget = true;
+                        //}
+                    
+                    var model = new KPIChartViewModel()
+                    {
+                        Name= getKPIForEditOutput.KPI.KPIName,
+                        Series = series,
+                        IsTarget = IsTarget,
+                        ChartType = ChartType,
+
+                    };
+
+                    return Json(model);
+                }
+                else if (getKPIForEditOutput.KPI.Frequency ==3)
+                {
+                    var serie = new Serie1();
+                   
+                        WdatesData = GetMonthsBetweenData(date[0], date[1], getKPIForEditOutput.KPI.KPIEntries);
+
+                        serie.Name = getKPIForEditOutput.KPI.KPIName;
+                        serie.Data = WdatesData.Item2.ToArray();
+                    serie.ActualSum = WdatesData.Item2.Sum(c => (decimal)c);
+                    serie.TargetSum = WdatesData.Item3.Sum(c => (decimal)c);
+                    series.Add(serie);
+                        //if (getKPIForEditOutput.KPI.TargetValue != null)
+                        //{
+                        //    var serie1 = new Serie1();
+                        //    serie1.Name = "Target";
+                        //    serie1.Data = WdatesData.Item3.ToArray();
+                        //    series.Add(serie1);
+                        //    IsTarget = true;
+                        //}
+                    
+                    
+
+                    var model = new KPIChartViewModel()
+                    {
+                        Name= getKPIForEditOutput.KPI.KPIName,
+                        Series = series,
+                        IsTarget = IsTarget,
+                        ChartType = ChartType,
+                    };
+
+                    return Json(model);
+
+                }
+                else if (getKPIForEditOutput.KPI.Frequency ==4)
+                {
+                    var serie = new Serie1();
+                    
+                        WdatesData = GetStartOfFinancialQtrData(date[1], (int)tenant.FinancialYearMonth, getKPIForEditOutput.KPI.KPIEntries);
+
+                        serie.Name = getKPIForEditOutput.KPI.KPIName;
+                        serie.Data = WdatesData.Item2.ToArray();
+                    serie.ActualSum = WdatesData.Item2.Sum(c => (decimal)c);
+                    serie.TargetSum = WdatesData.Item3.Sum(c => (decimal)c);
+                    series.Add(serie);
+                        //if (getKPIForEditOutput.KPI.TargetValue != null)
+                        //{
+                        //    var serie1 = new Serie1();
+                        //    serie1.Name = "Target";
+                        //    serie1.Data = WdatesData.Item3.ToArray();
+                        //    series.Add(serie1);
+                        //    IsTarget = true;
+                        //}
+                    
+                    
+
+                    var model = new KPIChartViewModel()
+                    {
+                        Name = getKPIForEditOutput.KPI.KPIName,
+                        Series = series,
+                        IsTarget = IsTarget,
+                        ChartType = ChartType,
+
+                    };
+
+                    return Json(model);
+
+                }
+                else if (getKPIForEditOutput.KPI.Frequency ==5)
+                {
+                    var serie = new Serie1();
+
+                    
+                        WdatesData = GetAllYearsData(date[0], date[1], getKPIForEditOutput.KPI.KPIEntries);
+
+                        serie.Name = getKPIForEditOutput.KPI.KPIName;
+                        serie.Data = WdatesData.Item2.ToArray();
+                    serie.ActualSum = WdatesData.Item2.Sum(c => (decimal)c);
+                    serie.TargetSum = WdatesData.Item3.Sum(c => (decimal)c);
+                    series.Add(serie);
+                        //if (getKPIForEditOutput.KPI.TargetValue != null)
+                        //{
+                        //    var serie1 = new Serie1();
+                        //    serie1.Name = "Target";
+                        //    serie1.Data = WdatesData.Item3.ToArray();
+                        //    serie1.Type = "line";
+                        //    series.Add(serie1);
+                        //    IsTarget = true;
+                        //}
+                    
+                    
+                    var model = new KPIChartViewModel()
+                    {
+                        Name = getKPIForEditOutput.KPI.KPIName,
+                        Series = series,
+                        IsTarget = IsTarget,
+                        ChartType = ChartType,
+                        Categories = WdatesData.Item1.OrderBy(c => c).Select(c => c.ToString("yyyy")).ToList()
+                    };
+
+                    return Json(model);
+
+                }
+                else
+                {
+                    return Json(null);
+                }
+            }
+            else if (ChartType == "Widgets_KPI_PieMultipleKPIStats")
+            {
+                return Json(null);
+
+            }
+            else if (ChartType == "Widgets_KPI_GaugeWithTargetStats")
+            {
+                return Json(null);
+
+            }
+            else if (ChartType == "Widgets_KPI_GaugeWithGoalStats")
+            {
+                return Json(null);
+
+            }
+            else if (ChartType == "Widgets_KPI_RAGGaugeStats")
+            {
+                return Json(null);
+
+            }
+            else if (ChartType == "Widgets_KPI_KPIPerformanceStats")
+            {
+                return Json(null);
+
+            }
+            else if (ChartType == "Widgets_KPI_MultipleKPITableStats")
+            {
+                return Json(null);
+
+            }
+            else if (ChartType == "Widgets_KPI_KPIPivotStats")
+            {
+                return Json(null);
+
+            }
+            else
+            {
+                return Json(null);
+
+            }
         }
 
         [HttpPost]

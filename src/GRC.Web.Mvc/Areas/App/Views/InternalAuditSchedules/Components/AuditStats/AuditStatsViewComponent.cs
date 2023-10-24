@@ -327,9 +327,15 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditStats
 
             [JsonProperty("type")]
             public string Type { get; set; }
+            [JsonProperty("targetSum")]
+            public decimal TargetSum { get; set; }
+            [JsonProperty("actualSum")]
+            public decimal ActualSum { get; set; }
 
             [JsonProperty("data")]
             public IList<object> Data { get; set; }
+            [JsonProperty("data1")]
+            public IList<object> Data1 { get; set; }
         }
 
         public static object[] ChartDataYTD(dynamic chartdata)
