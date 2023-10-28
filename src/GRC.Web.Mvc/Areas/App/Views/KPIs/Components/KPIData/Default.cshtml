@@ -159,20 +159,20 @@
                                     days = date.DayOfWeek - DayOfWeek.Saturday;
 
                                 }
-                                @if (itm.KPIEntries != null && itm.KPIEntries.Where(c => c.EntryDate >= date.AddDays(-days) && c.EntryDate <= date).Count() > 0)
+                                @if (itm.KPIEntries != null && itm.KPIEntries.Where(c => c.EntryDate >= date.AddDays(-days) && c.EntryDate < date).Count() > 0)
                                 {
-                                    <input type="number" data-freq="@itm.Frequency" data-kpiId="@itm.Id" data-date="@Model.entryDates[i]" value="@itm.KPIEntries.Where(c => c.EntryDate >= date.AddDays(-days) && c.EntryDate <= date).FirstOrDefault().DataValue" autocomplete="off" maxlength="15" class="actual">
+                                    <input type="number" data-freq="@itm.Frequency" data-kpiId="@itm.Id" data-date="@Model.entryDates[i]" value="@itm.KPIEntries.Where(c => c.EntryDate >= date.AddDays(-days) && c.EntryDate < date).FirstOrDefault().DataValue" autocomplete="off" maxlength="15" class="actual">
 
                                     <!---->
-                                    if (itm.TargetValue != null && @itm.KPIEntries.Where(c => c.EntryDate >= date.AddDays(-days) && c.EntryDate <= date).FirstOrDefault().TargetValue == null)
+                                    if (itm.TargetValue != null && @itm.KPIEntries.Where(c => c.EntryDate >= date.AddDays(-days) && c.EntryDate < date).FirstOrDefault().TargetValue == null)
                                     {
                                         <input type="number" data-freq="@itm.Frequency" data-kpiId="@itm.Id" data-date="@Model.entryDates[i]" value="@itm.TargetValue" maxlength="15" autocomplete="off" class="target" style="margin-top: 5px;">
 
                                     }
-                                    else if (itm.TargetValue != null && @itm.KPIEntries.Where(c => c.EntryDate >= date.AddDays(-days) && c.EntryDate <= date).FirstOrDefault().TargetValue != null)
+                                    else if (itm.TargetValue != null && @itm.KPIEntries.Where(c => c.EntryDate >= date.AddDays(-days) && c.EntryDate < date).FirstOrDefault().TargetValue != null)
 
                                     {
-                                        <input type="number" data-freq="@itm.Frequency" data-kpiId="@itm.Id" data-date="@Model.entryDates[i]" value="@itm.KPIEntries.Where(c => c.EntryDate >= date.AddDays(-days) && c.EntryDate <= date).FirstOrDefault().TargetValue" maxlength="15" autocomplete="off" class="target" style="margin-top: 5px;">
+                                        <input type="number" data-freq="@itm.Frequency" data-kpiId="@itm.Id" data-date="@Model.entryDates[i]" value="@itm.KPIEntries.Where(c => c.EntryDate >= date.AddDays(-days) && c.EntryDate < date).FirstOrDefault().TargetValue" maxlength="15" autocomplete="off" class="target" style="margin-top: 5px;">
 
                                     }
 

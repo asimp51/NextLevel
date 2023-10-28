@@ -108,54 +108,58 @@
                                                                         <table class="table m-0 table-sm table-striped  table-bordered table-hover w-100 table-responsive-sm">
                                                                             <thead class="bg-fusion-900">
                                                                                 <tr>
-                                                                                    <th>
-                                                                                        <b>Low Risk Appetite</b><br />
+                                                                                     <th>
+                                                                                        <b>High Risk Appetite</b><br />
                                                                                     </th>
-                                                                                    <th>
-                                                                                        <b>Low-Medium Risk Appetite</b><br />
+                                                                                  <th>
+                                                                                        <b>Medium-High Risk Appetite</b><br />
                                                                                     </th>
                                                                                     <th>
                                                                                         <b>Medium Risk Appetite</b><br />
                                                                                     </th>
+                                                                                     
                                                                                      <th>
-                                                                                        <b>Medium-High Risk Appetite</b><br />
+                                                                                        <b>Low-Medium Risk Appetite</b><br />
                                                                                     </th>
                                                                                     <th>
-                                                                                        <b>High Risk Appetite</b><br />
+                                                                                        <b>Low Risk Appetite</b><br />
                                                                                     </th>
                                                                                 </tr>
                                                                             </thead>
                                                                             <tr>
                                                                                 <th>
-                                                                                    Definition: Low risk appetite indicates an organization's preference for minimizing risk exposure and prioritizing stability and security. It signifies a conservative approach to decision-making, where risk avoidance and protection of assets take precedence.
+                                                                                    Definition: High risk appetite signifies an organization's willingness and readiness to accept a significant level of risk in pursuit of its strategic objectives. It indicates a proactive approach to risk-taking and a tolerance for higher levels of uncertainty.
                                                                                 </th>
-                                                                                <th>
-                                                                                   Definition: Prefers prudent risk management practices while cautiously exploring moderate risk opportunities.     
-                                                                                   </th>
-                                                                                <th>
-                                                                                    Definition: Moderate risk appetite reflects a balanced approach to risk management. Organizations at this level are willing to accept a certain degree of risk but exercise prudence and caution in their decision-making processes. They aim to strike a balance between risk and reward.
-                                                                                </th>
-                                                                                <th>
+                                                                             <th>
                                                                                     Definition: Demonstrates a strong desire to seize opportunities and drive innovation while maintaining comprehensive risk assessment and mitigation strategies.
                                                                                   </th>
                                                                                 <th>
-                                                                                    Definition: High risk appetite signifies an organization's willingness and readiness to accept a significant level of risk in pursuit of its strategic objectives. It indicates a proactive approach to risk-taking and a tolerance for higher levels of uncertainty.
+                                                                                    Definition: Moderate risk appetite reflects a balanced approach to risk management. Organizations at this level are willing to accept a certain degree of risk but exercise prudence and caution in their decision-making processes. They aim to strike a balance between risk and reward.
+                                                                                </th>
+                                                                               
+                                                                                   <th>
+                                                                                   Definition: Prefers prudent risk management practices while cautiously exploring moderate risk opportunities.     
+                                                                                   </th>
+                                                                                 <th>
+                                                                                    Definition: Low risk appetite indicates an organization's preference for minimizing risk exposure and prioritizing stability and security. It signifies a conservative approach to decision-making, where risk avoidance and protection of assets take precedence.
                                                                                 </th>
                                                                             </tr>
                                                                             <tr>
                                                                                 <td>
-Example: A conservative financial institution that invests primarily in low-risk, low-return assets to safeguard its capital.
+                                                                                    Example: A tech startup that embraces cutting-edge, high-risk technologies with the potential to disrupt entire industries.
                                                                                 </td>
                                                                                 <td>
-Example: A diversified investment portfolio that balances safer assets like bonds with a portion allocated to moderate-risk stocks for potential growth.                                                                                </td>
+                                                                                    Example: A venture capital firm that actively invests in early-stage startups, accepting higher risks for the potential of substantial returns.
+                                                                                </td>
                                                                                 <td>
 Example: A technology company that invests in research and development to innovate while actively monitoring and addressing potential business risks.
                                                                                 </td>
+                                                                              
+                                                                                  <td>
+Example: A diversified investment portfolio that balances safer assets like bonds with a portion allocated to moderate-risk stocks for potential growth.                                                                      
+</td>
                                                                                  <td>
-Example: A venture capital firm that actively invests in early-stage startups, accepting higher risks for the potential of substantial returns.
-                                                                                </td>
-                                                                                <td>
-                                                                                    Example: A tech startup that embraces cutting-edge, high-risk technologies with the potential to disrupt entire industries.
+Example: A conservative financial institution that invests primarily in low-risk, low-return assets to safeguard its capital.
                                                                                 </td>
                                                                             </tr>
 
@@ -171,27 +175,26 @@ Example: A venture capital firm that actively invests in early-stage startups, a
                                
                             </h1>
                         </div>
-                                                        <div class="grid mt-4 mb-4">
-                                                            <label class="card">
-                                                                <input name="plan" class="radio1" type="radio" value="1" id=Appetite1@(itm.Id)>
-                                                                @*                                             <span class="hidden-visually">Business - $200 per month, 5+ team members, 1000 GB per month, Unlimited builds</span>
-                                                        *@                                            <span class="plan-details" aria-hidden="true">
-                                                                    <span class="plan-type">@itm.LowAppetiteTitle</span>
-                                                                    <span class="plan-cost">@itm.LowAppetiteDescription</span>
-                                                                    <span>@itm.LowAppetiteExample</span>
-                                                                    @*  <span>1000 GB/mo</span>
-                                                            <span>Unlimited builds</span> *@
-                                                                </span>
-                                                            </label>
-                                                            <label class="card">
-                                                                <input name="plan" class="radio1" type="radio" value="2" id="Appetite2@(itm.Id)">
+    <div class="grid mt-4 mb-4">
+                                                                                                                      <label class="card">
+                                                                <input name="plan" class="radio1" type="radio" value="5" id="Appetite5@(itm.Id)">
 
                                                                 <span class="plan-details">
-                                                                    <span class="plan-type">@itm.LowMediumAppetiteTitle</span>
-                                                                    <span class="plan-cost">@itm.LowMediumAppetiteDescription</span>
-                                                                    <span>@itm.LowMediumAppetiteExample</span>
+                                                                    <span class="plan-type">@itm.HighAppetiteTitle</span>
+                                                                    <span class="plan-cost">@itm.HighAppetiteDescription</span>
+                                                                    <span>@itm.HighAppetiteExample</span>
                                                                 </span>
                                                             </label>
+                                                                                                                        <label class="card">
+                                                                <input name="plan" class="radio1" type="radio" value="4" id="Appetite4@(itm.Id)">
+
+                                                                <span class="plan-details">
+                                                                    <span class="plan-type">@itm.ModerateHighAppetiteTitle</span>
+                                                                    <span class="plan-cost">@itm.ModerateHighAppetiteDescription</span>
+                                                                    <span>@itm.ModerateHighAppetiteExample</span>
+                                                                </span>
+                                                            </label>
+
                                                             <label class="card">
                                                                 <input name="plan" class="radio1" type="radio" value="3" id="Appetite3@(itm.Id)">
                                                                 @*                                             <span class="hidden-visually">Pro - $50 per month, 5 team members, 500 GB per month, 5 concurrent builds</span>
@@ -202,25 +205,27 @@ Example: A venture capital firm that actively invests in early-stage startups, a
 
                                                                 </span>
                                                             </label>
-                                                            <label class="card">
-                                                                <input name="plan" class="radio1" type="radio" value="4" id="Appetite4@(itm.Id)">
+                                                                                                                        <label class="card">
+                                                                <input name="plan" class="radio1" type="radio" value="2" id="Appetite2@(itm.Id)">
 
                                                                 <span class="plan-details">
-                                                                    <span class="plan-type">@itm.ModerateHighAppetiteTitle</span>
-                                                                    <span class="plan-cost">@itm.ModerateHighAppetiteDescription</span>
-                                                                    <span>@itm.ModerateHighAppetiteExample</span>
-                                                                </span>
-                                                            </label>
-                                                            <label class="card">
-                                                                <input name="plan" class="radio1" type="radio" value="5" id="Appetite5@(itm.Id)">
-
-                                                                <span class="plan-details">
-                                                                    <span class="plan-type">@itm.HighAppetiteTitle</span>
-                                                                    <span class="plan-cost">@itm.HighAppetiteDescription</span>
-                                                                    <span>@itm.HighAppetiteExample</span>
+                                                                    <span class="plan-type">@itm.LowMediumAppetiteTitle</span>
+                                                                    <span class="plan-cost">@itm.LowMediumAppetiteDescription</span>
+                                                                    <span>@itm.LowMediumAppetiteExample</span>
                                                                 </span>
                                                             </label>
 
+                                                              <label class="card">
+                                                                <input name="plan" class="radio1" type="radio" value="1" id=Appetite1@(itm.Id)>
+                                                                @*                                             <span class="hidden-visually">Business - $200 per month, 5+ team members, 1000 GB per month, Unlimited builds</span>
+                                                        *@                                            <span class="plan-details" aria-hidden="true">
+                                                                    <span class="plan-type">@itm.LowAppetiteTitle</span>
+                                                                    <span class="plan-cost">@itm.LowAppetiteDescription</span>
+                                                                    <span>@itm.LowAppetiteExample</span>
+                                                                    @*  <span>1000 GB/mo</span>
+                                                            <span>Unlimited builds</span> *@
+                                                                </span>
+                                                            </label>
                                                         </div>
 
                                                         <div id="Q@(itm.Id)">
@@ -249,57 +254,61 @@ Example: A venture capital firm that actively invests in early-stage startups, a
                                                                 </div>
                                                                 <div id="js_demo_accordion-3a@(itm.Id)" class="collapse" data-parent="#js_demo_accordion-3@(itm.Id)" style="">
                                                                     <div class="card-body">
-                                                                        <table class="table m-0 table-sm table-striped  table-bordered table-hover w-100 table-responsive-sm">
+                                                                                                                                   <table class="table m-0 table-sm table-striped  table-bordered table-hover w-100 table-responsive-sm">
                                                                             <thead class="bg-fusion-900">
                                                                                 <tr>
-                                                                                    <th>
-                                                                                        <b>Low Risk Appetite</b><br />
+                                                                                     <th>
+                                                                                        <b>High Risk Appetite</b><br />
                                                                                     </th>
-                                                                                    <th>
-                                                                                        <b>Low-Medium Risk Appetite</b><br />
+                                                                                  <th>
+                                                                                        <b>Medium-High Risk Appetite</b><br />
                                                                                     </th>
                                                                                     <th>
                                                                                         <b>Medium Risk Appetite</b><br />
                                                                                     </th>
+                                                                                     
                                                                                      <th>
-                                                                                        <b>Medium-High Risk Appetite</b><br />
+                                                                                        <b>Low-Medium Risk Appetite</b><br />
                                                                                     </th>
                                                                                     <th>
-                                                                                        <b>High Risk Appetite</b><br />
+                                                                                        <b>Low Risk Appetite</b><br />
                                                                                     </th>
                                                                                 </tr>
                                                                             </thead>
                                                                             <tr>
                                                                                 <th>
-                                                                                    Definition: Low risk appetite indicates an organization's preference for minimizing risk exposure and prioritizing stability and security. It signifies a conservative approach to decision-making, where risk avoidance and protection of assets take precedence.
+                                                                                    Definition: High risk appetite signifies an organization's willingness and readiness to accept a significant level of risk in pursuit of its strategic objectives. It indicates a proactive approach to risk-taking and a tolerance for higher levels of uncertainty.
                                                                                 </th>
-                                                                                <th>
-                                                                                   Definition: Prefers prudent risk management practices while cautiously exploring moderate risk opportunities.     
-                                                                                   </th>
-                                                                                <th>
-                                                                                    Definition: Moderate risk appetite reflects a balanced approach to risk management. Organizations at this level are willing to accept a certain degree of risk but exercise prudence and caution in their decision-making processes. They aim to strike a balance between risk and reward.
-                                                                                </th>
-                                                                                <th>
+                                                                             <th>
                                                                                     Definition: Demonstrates a strong desire to seize opportunities and drive innovation while maintaining comprehensive risk assessment and mitigation strategies.
                                                                                   </th>
                                                                                 <th>
-                                                                                    Definition: High risk appetite signifies an organization's willingness and readiness to accept a significant level of risk in pursuit of its strategic objectives. It indicates a proactive approach to risk-taking and a tolerance for higher levels of uncertainty.
+                                                                                    Definition: Moderate risk appetite reflects a balanced approach to risk management. Organizations at this level are willing to accept a certain degree of risk but exercise prudence and caution in their decision-making processes. They aim to strike a balance between risk and reward.
+                                                                                </th>
+                                                                               
+                                                                                   <th>
+                                                                                   Definition: Prefers prudent risk management practices while cautiously exploring moderate risk opportunities.     
+                                                                                   </th>
+                                                                                 <th>
+                                                                                    Definition: Low risk appetite indicates an organization's preference for minimizing risk exposure and prioritizing stability and security. It signifies a conservative approach to decision-making, where risk avoidance and protection of assets take precedence.
                                                                                 </th>
                                                                             </tr>
                                                                             <tr>
                                                                                 <td>
-Example: A conservative financial institution that invests primarily in low-risk, low-return assets to safeguard its capital.
+                                                                                    Example: A tech startup that embraces cutting-edge, high-risk technologies with the potential to disrupt entire industries.
                                                                                 </td>
                                                                                 <td>
-Example: A diversified investment portfolio that balances safer assets like bonds with a portion allocated to moderate-risk stocks for potential growth.                                                                                </td>
+                                                                                    Example: A venture capital firm that actively invests in early-stage startups, accepting higher risks for the potential of substantial returns.
+                                                                                </td>
                                                                                 <td>
 Example: A technology company that invests in research and development to innovate while actively monitoring and addressing potential business risks.
                                                                                 </td>
+                                                                              
+                                                                                  <td>
+Example: A diversified investment portfolio that balances safer assets like bonds with a portion allocated to moderate-risk stocks for potential growth.                                                                      
+</td>
                                                                                  <td>
-Example: A venture capital firm that actively invests in early-stage startups, accepting higher risks for the potential of substantial returns.
-                                                                                </td>
-                                                                                <td>
-                                                                                    Example: A tech startup that embraces cutting-edge, high-risk technologies with the potential to disrupt entire industries.
+Example: A conservative financial institution that invests primarily in low-risk, low-return assets to safeguard its capital.
                                                                                 </td>
                                                                             </tr>
 
@@ -319,34 +328,13 @@ Example: A venture capital firm that actively invests in early-stage startups, a
                                                         </div>
 
                                                         <div class="grid mt-4 mb-4">
-                                                            <label class="card">
-                                                                <input name="plan" class="radio1" type="radio" value="1" id="Appetite1@(itm.Id)" >
-                                                                @*                                             <span class="hidden-visually">Business - $200 per month, 5+ team members, 1000 GB per month, Unlimited builds</span>
-                                                        *@                                            <span class="plan-details" aria-hidden="true">
-                                                                    <span class="plan-type">@itm.LowAppetiteTitle</span>
-                                                                    <span class="plan-cost">@itm.LowAppetiteDescription</span>
-                                                                    <span>@itm.LowAppetiteExample</span>
-                                                                    @*  <span>1000 GB/mo</span>
-                                                            <span>Unlimited builds</span> *@
-                                                                </span>
-                                                            </label>
-                                                            <label class="card">
-                                                                <input name="plan" class="radio1" type="radio" value="2" id="Appetite2@(itm.Id)">
+                                                                                                                       <label class="card">
+                                                                <input name="plan" class="radio1" type="radio" value="5" id="Appetite5@(itm.Id)">
 
                                                                 <span class="plan-details">
-                                                                    <span class="plan-type">@itm.LowMediumAppetiteTitle</span>
-                                                                    <span class="plan-cost">@itm.LowMediumAppetiteDescription</span>
-                                                                    <span>@itm.LowMediumAppetiteExample</span>
-                                                                </span>
-                                                            </label>
-                                                            <label class="card">
-                                                                <input name="plan" class="radio1" type="radio" value="3" id="Appetite3@(itm.Id)">
-                                                                @*                                             <span class="hidden-visually">Pro - $50 per month, 5 team members, 500 GB per month, 5 concurrent builds</span>
-                                                        *@                                            <span class="plan-details" aria-hidden="true">
-                                                                    <span class="plan-type">@itm.ModerateAppetiteTitle</span>
-                                                                    <span class="plan-cost">@itm.ModerateAppetiteDescription</span>
-                                                                    <span>@itm.ModerateAppetiteExample</span>
-
+                                                                    <span class="plan-type">@itm.HighAppetiteTitle</span>
+                                                                    <span class="plan-cost">@itm.HighAppetiteDescription</span>
+                                                                    <span>@itm.HighAppetiteExample</span>
                                                                 </span>
                                                             </label>
                                                             <label class="card">
@@ -358,16 +346,38 @@ Example: A venture capital firm that actively invests in early-stage startups, a
                                                                     <span>@itm.ModerateHighAppetiteExample</span>
                                                                 </span>
                                                             </label>
+
                                                             <label class="card">
-                                                                <input name="plan" class="radio1" type="radio" value="5" id="Appetite5@(itm.Id)">
+                                                                <input name="plan" class="radio1" type="radio" value="3" id="Appetite3@(itm.Id)">
+                                                                @*                                             <span class="hidden-visually">Pro - $50 per month, 5 team members, 500 GB per month, 5 concurrent builds</span>
+                                                        *@                                            <span class="plan-details" aria-hidden="true">
+                                                                    <span class="plan-type">@itm.ModerateAppetiteTitle</span>
+                                                                    <span class="plan-cost">@itm.ModerateAppetiteDescription</span>
+                                                                    <span>@itm.ModerateAppetiteExample</span>
+
+                                                                </span>
+                                                            </label>
+                                                                                                                        <label class="card">
+                                                                <input name="plan" class="radio1" type="radio" value="2" id="Appetite2@(itm.Id)">
 
                                                                 <span class="plan-details">
-                                                                    <span class="plan-type">@itm.HighAppetiteTitle</span>
-                                                                    <span class="plan-cost">@itm.HighAppetiteDescription</span>
-                                                                    <span>@itm.HighAppetiteExample</span>
+                                                                    <span class="plan-type">@itm.LowMediumAppetiteTitle</span>
+                                                                    <span class="plan-cost">@itm.LowMediumAppetiteDescription</span>
+                                                                    <span>@itm.LowMediumAppetiteExample</span>
                                                                 </span>
                                                             </label>
 
+                                                             <label class="card">
+                                                                <input name="plan" class="radio1" type="radio" value="1" id="Appetite1@(itm.Id)" >
+                                                                @*                                             <span class="hidden-visually">Business - $200 per month, 5+ team members, 1000 GB per month, Unlimited builds</span>
+                                                        *@                                            <span class="plan-details" aria-hidden="true">
+                                                                    <span class="plan-type">@itm.LowAppetiteTitle</span>
+                                                                    <span class="plan-cost">@itm.LowAppetiteDescription</span>
+                                                                    <span>@itm.LowAppetiteExample</span>
+                                                                    @*  <span>1000 GB/mo</span>
+                                                            <span>Unlimited builds</span> *@
+                                                                </span>
+                                                            </label>
                                                         </div>
 
                                                         <div id="Q@(itm.Id)">

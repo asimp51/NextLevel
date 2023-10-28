@@ -283,7 +283,7 @@ namespace GRC.KPIManagement
 
                 }
 
-                kpientry = await _kpiEntryRepository.FirstOrDefaultAsync(c => c.EntryDate >= date.AddDays(-days) && c.EntryDate <= date && c.Frequency == input.Frequency);
+                kpientry = await _kpiEntryRepository.FirstOrDefaultAsync(c => c.EntryDate >= date.AddDays(-days) && c.EntryDate < date && c.Frequency == input.Frequency);
 
             }
             else if(input.Frequency == "M")
@@ -348,7 +348,7 @@ namespace GRC.KPIManagement
 
                 }
 
-                kpientry = await _kpiEntryRepository.FirstOrDefaultAsync(c => c.EntryDate >= date.AddDays(-days) && c.EntryDate <= date && c.Frequency == input.Frequency);
+                kpientry = await _kpiEntryRepository.FirstOrDefaultAsync(c => c.EntryDate >= date.AddDays(-days) && c.EntryDate < date && c.Frequency == input.Frequency);
 
             }
             else if (input.Frequency == "M")
