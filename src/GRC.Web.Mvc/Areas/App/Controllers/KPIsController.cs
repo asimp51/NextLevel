@@ -214,8 +214,8 @@ namespace GRC.Web.Areas.App.Controllers
             //result.Add(from);
             do
             {
-                dataSum.Add(data.Where(c => c.EntryDate >= from & c.EntryDate < from.AddDays(daysInWeek)).Select(c => c.DataValue).Sum());
-                TargetSum.Add(data.Where(c => c.EntryDate >= from & c.EntryDate < from.AddDays(daysInWeek)).Select(c => c.TargetValue).Sum());
+                dataSum.Add(data.Where(c => c.EntryDate >= from & c.EntryDate < from.AddDays(-daysToAdd).AddDays(daysInWeek)).Select(c => c.DataValue).Sum());
+                TargetSum.Add(data.Where(c => c.EntryDate >= from & c.EntryDate < from.AddDays(-daysToAdd).AddDays(daysInWeek)).Select(c => c.TargetValue).Sum());
                 from = from.AddDays(daysInWeek);
                 result.Add(from);
                 // daysToAdd = daysInWeek;

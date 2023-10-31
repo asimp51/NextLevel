@@ -24,7 +24,17 @@
                         }
                     </select>                                      <input type="text" id="imgCalender">
                     *@
-                    <a href="#" id="aFilterBy" class="screen single-selector"><span>All KPIs</span><svg viewBox="0 -4 16 16"><path d="M1.8,0c0.2,0,0.4,0.1,0.6,0.2L7.2,5l4.7-4.7c0.3-0.3,0.9-0.3,1.2,0c0.2,0.2,0.2,0.4,0.2,0.6s-0.1,0.4-0.2,0.6L7.8,6.8c-0.3,0.3-0.9,0.3-1.2,0L1.2,1.5c-0.3-0.3-0.3-0.9,0-1.2C1.4,0.1,1.6,0,1.8,0z"></path></svg></a>
+                                @Html.ListBox("kpiCategory", (IEnumerable<SelectListItem>)ViewBag.KPIWithCategory, new { @class = "form-control" })
+
+                        @* <select id="example-templates-button" multiple="multiple" tabindex="-1">
+                            <option value="1">Option 1</option>
+                            <option value="2">Option 2</option>
+                            <option value="3">Option 3</option>
+                            <option value="4">Option 4</option>
+                            <option value="5">Option 5</option>
+                            <option value="6">Option 6</option>
+                        </select> *@
+                    
                     <a id="imgCalender" href="#" class="calendar-button date-button screen" style=""><svg viewBox="0 0 24 24" class="init"><path d="M21,4h-2v2h-3V4H9v2H6V4H4L3,5v16l1,1h17l1-1V5L21,4z M20,20H5V8h15V20z" xmlns="http://www.w3.org/2000/svg"></path><rect x="7" y="2" width="1" height="3" xmlns="http://www.w3.org/2000/svg"></rect><rect x="17" y="2" width="1" height="3" xmlns="http://www.w3.org/2000/svg"></rect></svg></a>
                     <div class="ui-single-selector" style="display: none; min-width: 0px; top: 18px; left: 0px;" data-selector="true"><ul class="ui-widget-content"><li class="ui-corner-all">All KPIs</li><li class="ui-corner-all">Default</li></ul></div>
                 </th>
@@ -72,16 +82,16 @@
 </div>
 
 <div class="kpi-entries-scroll" style="">
-    <table class="kpi-entry">
+    <table class="kpi-entry" id="dataTR">
         <tbody id="tbKPIEntries" class="ui-sortable" style="">
             @foreach(var itm in Model.Entries)
             {
                <input type="hidden" id="targetValue" value="@itm.TargetValue" />
 
-               <tr data-kpi-id="@itm.Id" class="">
+               <tr data-kpi-id="@itm.Id" id="K@(itm.Id)" class="">
                 <td title="The id number is used for your excel imports and is unique to the KPI" class="kpi-id">
-                    @itm.Id
-                </td>
+@*                     @itm.Id
+ *@                </td>
                 <td title="Drag the icon to change the order of your KPIs" class="icon">
                     <img src="~/Images/kpi.png" class="kpi-icon" style="cursor: move;">
                 </td>
@@ -145,34 +155,35 @@
 
                             else if (Model.frequency == "2")
                             {
+                                const int daysInWeek = 7;
                                 int days = 0;
                                 if(Model.startOfWeek==7)
                                 {
-                                    days = date.DayOfWeek - DayOfWeek.Sunday ;
+                                    days = (daysInWeek - (int)DayOfWeek.Sunday + (int)date.DayOfWeek) % daysInWeek;
                                 }
                                 else if (Model.startOfWeek == 1)
                                 {
-                                    days = date.DayOfWeek - DayOfWeek.Monday;
+                                    days = (daysInWeek - (int)DayOfWeek.Monday + (int)date.DayOfWeek) % daysInWeek;
                                 }
                                 else
                                 {
-                                    days = date.DayOfWeek - DayOfWeek.Saturday;
+                                    days = (daysInWeek - (int)DayOfWeek.Saturday + (int)date.DayOfWeek) % daysInWeek;
 
                                 }
-                                @if (itm.KPIEntries != null && itm.KPIEntries.Where(c => c.EntryDate >= date.AddDays(-days) && c.EntryDate < date).Count() > 0)
+                                @if (itm.KPIEntries != null && itm.KPIEntries.Where(c => c.EntryDate >= date.AddDays(-days) && c.EntryDate < date.AddDays(-days).AddDays(daysInWeek)).Count() > 0)
                                 {
-                                    <input type="number" data-freq="@itm.Frequency" data-kpiId="@itm.Id" data-date="@Model.entryDates[i]" value="@itm.KPIEntries.Where(c => c.EntryDate >= date.AddDays(-days) && c.EntryDate < date).FirstOrDefault().DataValue" autocomplete="off" maxlength="15" class="actual">
+                                    <input type="number" data-freq="@itm.Frequency" data-kpiId="@itm.Id" data-date="@Model.entryDates[i]" value="@itm.KPIEntries.Where(c => c.EntryDate >= date.AddDays(-days) && c.EntryDate < date.AddDays(-days).AddDays(daysInWeek)).FirstOrDefault().DataValue" autocomplete="off" maxlength="15" class="actual">
 
                                     <!---->
-                                    if (itm.TargetValue != null && @itm.KPIEntries.Where(c => c.EntryDate >= date.AddDays(-days) && c.EntryDate < date).FirstOrDefault().TargetValue == null)
+                                    if (itm.TargetValue != null && @itm.KPIEntries.Where(c => c.EntryDate >= date.AddDays(-days) && c.EntryDate < date.AddDays(-days).AddDays(daysInWeek)).FirstOrDefault().TargetValue == null)
                                     {
                                         <input type="number" data-freq="@itm.Frequency" data-kpiId="@itm.Id" data-date="@Model.entryDates[i]" value="@itm.TargetValue" maxlength="15" autocomplete="off" class="target" style="margin-top: 5px;">
 
                                     }
-                                    else if (itm.TargetValue != null && @itm.KPIEntries.Where(c => c.EntryDate >= date.AddDays(-days) && c.EntryDate < date).FirstOrDefault().TargetValue != null)
+                                    else if (itm.TargetValue != null && @itm.KPIEntries.Where(c => c.EntryDate >= date.AddDays(-days) && c.EntryDate < date.AddDays(-days).AddDays(daysInWeek)).FirstOrDefault().TargetValue != null)
 
                                     {
-                                        <input type="number" data-freq="@itm.Frequency" data-kpiId="@itm.Id" data-date="@Model.entryDates[i]" value="@itm.KPIEntries.Where(c => c.EntryDate >= date.AddDays(-days) && c.EntryDate < date).FirstOrDefault().TargetValue" maxlength="15" autocomplete="off" class="target" style="margin-top: 5px;">
+                                        <input type="number" data-freq="@itm.Frequency" data-kpiId="@itm.Id" data-date="@Model.entryDates[i]" value="@itm.KPIEntries.Where(c => c.EntryDate >= date.AddDays(-days) && c.EntryDate < date.AddDays(-days).AddDays(daysInWeek)).FirstOrDefault().TargetValue" maxlength="15" autocomplete="off" class="target" style="margin-top: 5px;">
 
                                     }
 
@@ -371,7 +382,36 @@
         </tbody>
     </table>
 </div>
+<script>
+    $('#kpiCategory').multiselect({
+          buttonContainer : '<div id="aFilterBy" class="screen single-selector" /><svg viewBox="0 -4 16 16"><path d="M1.8,0c0.2,0,0.4,0.1,0.6,0.2L7.2,5l4.7-4.7c0.3-0.3,0.9-0.3,1.2,0c0.2,0.2,0.2,0.4,0.2,0.6s-0.1,0.4-0.2,0.6L7.8,6.8c-0.3,0.3-0.9,0.3-1.2,0L1.2,1.5c-0.3-0.3-0.3-0.9,0-1.2C1.4,0.1,1.6,0,1.8,0z"></path></svg>',
+          buttonClass: '',
+           onChange: function(option, checked, select) {
+               debugger;
+               if(checked)
+               {
+               $("#dataTR > tbody").each(function () {
+                   if(option.val()!= $(this).find('tr').attr('data-kpi-id'))
+                   {
+                       $("#K"+$(this).find('tr').attr('data-kpi-id')).addClass("d-none");
+                   }
+               });
+           }
+           else
+           {
+                $("#dataTR > tbody").each(function () {
+                       $("#K"+$(this).find('tr').attr('data-kpi-id')).removeClass("d-none");
+               });
+           }
+               // alert(option.val());
+            },
+            templates: {
+                button: '<span class="multiselect dropdown-toggle" data-toggle="dropdown">All KPIs </span> '
+            },
+                        enableClickableOptGroups: true
 
+      });
+</script>
 @*<a id="aSaveEntries" class="button-green sprite screen" style="position: relative; top: 181px; left: 808.828px;">
     <span>
         Save

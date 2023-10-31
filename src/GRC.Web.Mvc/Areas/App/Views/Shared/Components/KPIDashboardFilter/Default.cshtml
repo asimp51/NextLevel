@@ -535,7 +535,7 @@
             </div>
             *@
             </div>
-            <div id="chat@(Model.WidgetId)" class="chat-container">
+@*             <div id="chat@(Model.WidgetId)" class="chat-container">
                 <span class="chat-list-open-close"><i class="fal fa-cog"></i></span>
 
                 <div class="chat-list-body custom-scroll">
@@ -566,8 +566,8 @@
                     </div>
                     </div>
                     </div>
-                    </div> *@
-                        <div class="card">
+                    </div> 
+                         <div class="card">
                             <div class="card-header">
                                 <a href="javascript:void(0);" class="card-title px-3 py-2 collapsed  " data-toggle="collapse" data-target="#js_demo_accordion-7b@(
                             Model.WidgetId
@@ -620,13 +620,13 @@
                                     </div>
                                 </div>
                             </div>
-                        </div>
+                        </div> 
                     </div>
 
                 </div>
 
             </div>
-
+ *@
 
         </div>
     }
@@ -910,7 +910,7 @@ else
             GetChart(code[1],$("#"+id).val());
 
         }
-        else if (code[0] == "Fdl" || code[0] == "Sdl") {
+        else if (code[0] == "Fdl" || code[0] == "Sdl" || code[0] == "Bfv") {
             GetChart(code[1], $("#chartType").val())
         }
         else

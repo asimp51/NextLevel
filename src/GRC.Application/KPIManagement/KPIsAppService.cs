@@ -268,22 +268,23 @@ namespace GRC.KPIManagement
             DateTime date = DateTime.ParseExact(input.EntryDate, "yyyy-MM-dd", CultureInfo.InvariantCulture);
             if(input.Frequency=="W")
             {
+                const int daysInWeek = 7;
                 int days = 0;
                 if (input.StartDayOfWeek == 7)
                 {
-                    days = date.DayOfWeek - DayOfWeek.Sunday;
+                    days = (daysInWeek - (int)DayOfWeek.Sunday + (int)date.DayOfWeek) % daysInWeek;
                 }
                 else if (input.StartDayOfWeek == 1)
                 {
-                    days = date.DayOfWeek - DayOfWeek.Monday;
+                    days = (daysInWeek - (int)DayOfWeek.Monday + (int)date.DayOfWeek) % daysInWeek;
                 }
                 else
                 {
-                    days = date.DayOfWeek - DayOfWeek.Saturday;
+                    days = (daysInWeek - (int)DayOfWeek.Saturday + (int)date.DayOfWeek) % daysInWeek;
 
                 }
 
-                kpientry = await _kpiEntryRepository.FirstOrDefaultAsync(c => c.EntryDate >= date.AddDays(-days) && c.EntryDate < date && c.Frequency == input.Frequency);
+                kpientry = await _kpiEntryRepository.FirstOrDefaultAsync(c => c.EntryDate >= date.AddDays(-days) && c.EntryDate < date.AddDays(-days).AddDays(daysInWeek) && c.Frequency == input.Frequency);
 
             }
             else if(input.Frequency == "M")
@@ -333,22 +334,23 @@ namespace GRC.KPIManagement
             DateTime date = DateTime.ParseExact(input.EntryDate, "yyyy-MM-dd", CultureInfo.InvariantCulture);
             if (input.Frequency == "W")
             {
+                const int daysInWeek = 7;
                 int days = 0;
                 if (input.StartDayOfWeek == 7)
                 {
-                    days = date.DayOfWeek - DayOfWeek.Sunday;
+                    days = (daysInWeek - (int)DayOfWeek.Sunday + (int)date.DayOfWeek) % daysInWeek;
                 }
                 else if (input.StartDayOfWeek == 1)
                 {
-                    days = date.DayOfWeek - DayOfWeek.Monday;
+                    days = (daysInWeek - (int)DayOfWeek.Monday + (int)date.DayOfWeek) % daysInWeek;
                 }
                 else
                 {
-                    days = date.DayOfWeek - DayOfWeek.Saturday;
+                    days = (daysInWeek - (int)DayOfWeek.Saturday + (int)date.DayOfWeek) % daysInWeek;
 
                 }
 
-                kpientry = await _kpiEntryRepository.FirstOrDefaultAsync(c => c.EntryDate >= date.AddDays(-days) && c.EntryDate < date && c.Frequency == input.Frequency);
+                kpientry = await _kpiEntryRepository.FirstOrDefaultAsync(c => c.EntryDate >= date.AddDays(-days) && c.EntryDate < date.AddDays(-days).AddDays(daysInWeek) && c.Frequency == input.Frequency);
 
             }
             else if (input.Frequency == "M")
@@ -569,6 +571,34 @@ namespace GRC.KPIManagement
 
 
         }
+
+        public async Task<IEnumerable<SelectListItem>> KPIWithCategory(string frequency)
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0),
+                new  SqlParameter("@frequency", frequency)
+
+            };
+            var data = await _storeProcedureRepository.GetStoreProcedureService("GetAllKPIWithCategory", parameters);
+            var selectListGroups = data
+                  .Select(i => i.Category)
+                  .Distinct()
+                  .ToDictionary(i => i,
+                      i => new SelectListGroup
+                      {
+                          Name = i
+                      });
+            return data
+                       .Select(kpi => new SelectListItem
+                       {
+                           Value = kpi.Id.ToString(),
+                           Text = kpi == null || kpi.KPI == null ? "" : kpi.KPI.ToString(),
+                           Group = selectListGroups[kpi.Category],
+                       });
+
+
+        }
+
         public async Task<FileDto> GetKPIsToExcel(GetAllKPIsForExcelInput input)
         {
 

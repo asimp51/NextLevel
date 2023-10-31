@@ -101,9 +101,16 @@
 			<div class="row mt-3">
 				<div class="col-md-3">
 					<div class="form-group">
-						<label class="form-label" for="KPI_Frequency">@L("Frequency")</label>
-						@Html.DropDownList("frequency", new SelectList(Model.FrequencyList, "Value", "Text", (Model.IsEditMode ? Model.KPI.Frequency.ToString() : "")), new { @class = "form-control" })
-
+						<label class="form-label" for="KPI_Frequency">@L("Frequency") *</label>
+						@if(Model.IsEditMode)
+						{
+							<input type="text" class="form-control" readonly id="frequency" name="frequency" value="@(Model.KPI.Frequency == 1 ? "Daily" : Model.KPI.Frequency == 2 ? "Weekly" : Model.KPI.Frequency == 3 ? "Monthly" : Model.KPI.Frequency == 4 ? "Quarterly" : "Yearly")" />
+							
+						}
+						else
+						{
+						@Html.DropDownList("frequency", new SelectList(Model.FrequencyList, "Value", "Text", (Model.IsEditMode ? Model.KPI.Frequency.ToString() : "")), new { @class = "form-control" ,@required="required" })
+						}
 					</div>
 				</div>
 				<div class="col-md-3">

@@ -32,11 +32,11 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.KPIData
         {
 
             //var getKPIForViewDto = await _kpIsAppService.GetAllKPIData(Freq);
-
+          //  int Freq = (data.frequency == "D" ? 1 : data.frequency == "W" ? 2 : data.frequency == "M" ? 3 : data.frequency == "Q" ? 4 : 5);
             //var model = new KPIViewModel()
             //{
             //    KPIList = getKPIForViewDto,
-            //    KPICategoryList = await _kpIsAppService.GetAllKPICategoryForTableDropdown(),
+            ViewBag.KPIWithCategory = await _kpIsAppService.KPIWithCategory(data.frequency);
 
             //};
             return View(data);

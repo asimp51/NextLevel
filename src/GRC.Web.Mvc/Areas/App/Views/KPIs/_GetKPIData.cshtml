@@ -6,12 +6,13 @@
 @model List<KPIDto>
 @{
     int i = 1;
+   var modal=  @Model.GroupBy(x => x.Frequency).Select(y => y.First());
+
 }
 
 
 <ul class="nav nav-tabs" id="FreqUl" role="tablist">
-  
-    @foreach(var itm in Model)
+    @foreach (var itm in modal)
     {
         var count = Model.Where(c => c.Frequency == itm.Frequency).Count();
         if(i==1 && count > 0)

@@ -33,6 +33,7 @@ namespace GRC.KPIManagement
         Task<List<KPIOrganizationUnitLookupTableDto>> GetAllKPITableDropdown();
 
         Task<IEnumerable<SelectListItem>> UserListWithDepartment();
+        Task<IEnumerable<SelectListItem>> KPIWithCategory(string frequency);
 
-	}
+    }
 }
