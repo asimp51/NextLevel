@@ -1241,6 +1241,11 @@ namespace GRC.Authorization
 
             var administration = pages.CreateChildPermission(AppPermissions.Pages_Administration, L("Administration"));
 
+            //var recordPermissions = administration.CreateChildPermission(AppPermissions.Pages_Administration_RecordPermissions, L("RecordPermissions"));
+            //recordPermissions.CreateChildPermission(AppPermissions.Pages_Administration_RecordPermissions_Create, L("CreateNewRecordPermission"));
+            //recordPermissions.CreateChildPermission(AppPermissions.Pages_Administration_RecordPermissions_Edit, L("EditRecordPermission"));
+            //recordPermissions.CreateChildPermission(AppPermissions.Pages_Administration_RecordPermissions_Delete, L("DeleteRecordPermission"));
+
             //var riskTypeExamples = administration.CreateChildPermission(AppPermissions.Pages_Administration_RiskTypeExamples, L("RiskTypeExamples"));
             //riskTypeExamples.CreateChildPermission(AppPermissions.Pages_Administration_RiskTypeExamples_Create, L("CreateNewRiskTypeExample"));
             //riskTypeExamples.CreateChildPermission(AppPermissions.Pages_Administration_RiskTypeExamples_Edit, L("EditRiskTypeExample"));

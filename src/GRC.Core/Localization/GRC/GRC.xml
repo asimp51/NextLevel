@@ -1,6 +1,23 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="GRC.RiskManagement.ProjectRisk">ProjectRisk</text>
+  <texts>    <text name="RecordPermission">Record permission</text>
+    <text name="GRC.Common.RecordPermission">RecordPermission</text>
+    <text name="NotView">Not view</text>
+    <text name="NotEdit">Not edit</text>
+    <text name="Create">Create</text>
+    <text name="NotCreate">Not create</text>
+    <text name="NotDelete">Not delete</text>
+    <text name="NotifiedUsers">Notified users</text>
+    <text name="Filled">Filled</text>
+    <text name="NotFilled">Not filled</text>
+    <text name="Edited">Edited</text>
+    <text name="NotEdited">Not edited</text>
+    <text name="RecordPermissionsHeaderInfo">Record permissions header info</text>
+    <text name="CreateNewRecordPermission">Create new record permission</text>
+    <text name="EditRecordPermission">Edit record permission</text>
+    <text name="DeleteRecordPermission">Delete record permission</text>
+    <text name="RecordPermissions">Record permissions</text>
+    <text name="GRC.RiskManagement.ProjectRisk">ProjectRisk</text>
     <text name="ProjectRisksHeaderInfo">Project risks header info</text>
     <text name="CreateNewProjectRisk">Create new project risk</text>
     <text name="EditProjectRisk">Edit project risk</text>

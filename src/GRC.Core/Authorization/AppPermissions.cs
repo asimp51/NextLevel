@@ -6,6 +6,11 @@
     /// </summary>
     public static class AppPermissions
     {
+        //public const string Pages_Administration_RecordPermissions = "Pages.Administration.RecordPermissions";
+        //public const string Pages_Administration_RecordPermissions_Create = "Pages.Administration.RecordPermissions.Create";
+        //public const string Pages_Administration_RecordPermissions_Edit = "Pages.Administration.RecordPermissions.Edit";
+        //public const string Pages_Administration_RecordPermissions_Delete = "Pages.Administration.RecordPermissions.Delete";
+
         public const string Pages_ProjectRisks = "Pages.ProjectRisks";
         public const string Pages_ProjectRisks_Create = "Pages.ProjectRisks.Create";
         public const string Pages_ProjectRisks_Edit = "Pages.ProjectRisks.Edit";
