@@ -13,11 +13,14 @@
         });
 		
 		
+        var modalId;
 
         this.init = function (modalManager) {
             _modalManager = modalManager;
 
-			var modal = _modalManager.getModal();
+            var modal = _modalManager.getModal();
+            modalId = _modalManager.getModalId();
+
             modal.find('.date-picker').datetimepicker({
                 locale: abp.localization.currentLanguage.name,
                 format: 'L'
@@ -25,7 +28,91 @@
 
             _$recordPermissionInformationForm = _modalManager.getModal().find('form[name=RecordPermissionInformationsForm]');
             _$recordPermissionInformationForm.validate();
+
+            $('#kt_repeater_1').repeater({
+                initEmpty: false,
+
+                defaultValues: {
+                    'text-input': 'foo'
+                },
+                isFirstItemUndeletable: true,
+
+                show: function () {
+
+                    $(this).slideDown();
+                    $(this).find(".appId").attr("id", "")
+
+                    modal.find('.select-employee').each(function (index) {
+                        debugger;
+                        $(this).removeAttr('id');
+                        if ($(this).attr("type") != "hidden") {
+                            $(this).select2({
+                                placeholder: "select user",
+                                allowClear: true,
+                                dropdownParent: $('#' + modalId),
+                                templateResult: formatState,
+                                templateSelection: formatState
+                            });
+                        }
+                    });
+
+                },
+
+                hide: function (deleteElement) {
+                    if (confirm('Are you sure you want to delete this element?')) {
+                        $(this).slideUp(deleteElement);
+                    }
+                },
+                //  isFirstItemUndeletable: true
+
+                ready: function (setIndexes) {
+                    modal.find('.select-employee').each(function (index) {
+                        $(this).removeAttr('id');
+                        if ($(this).attr("type") != "hidden") {
+                            $(this).select2({
+                                placeholder: "select user",
+                                allowClear: true,
+                                dropdownParent: $('#' + modalId),
+                                templateResult: formatState,
+                                templateSelection: formatState
+                            });
+                        }
+
+                    });
+                }
+
+            });
+
+            
         };
+
+        function formatState(state) {
+            if (!state.id) {
+                return state.text;
+            }
+            var profileId = (state.element.title == "" ? null : state.element.title)
+            var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + state.id + "&profilePictureId=" + profileId;
+
+            var $state = $(
+                '<span><img src="' + profilePicture + '" class="profile-image-sm rounded-circle" /> ' + state.text + '</span>'
+            );
+            return $state;
+
+        }
+        placeholder: "Select a state"
+
+        $(".select-employee").select2({
+            templateResult: formatState,
+            templateSelection: formatState
+
+        });
+        //$(".select-employee2").select2({
+        //    templateResult: formatState,
+        //    templateSelection: formatState,
+        //    placeholder: "Notified Users"
+
+        //});
+
 
 		          $('#OpenUserLookupTableButton').click(function () {
 

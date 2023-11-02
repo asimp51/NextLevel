@@ -9,29 +9,104 @@
 <div class="modal-body">
         <div id="RecordPermissionInformationsTab">
             <form name="RecordPermissionInformationsForm" role="form" novalidate class="form-validation">
-
+            <input  id="RecordPermission_RecordId" value="@Model.RecordPermission.RecordId?.ToString(CultureInfo.InvariantCulture)" type="hidden" name="recordId" />
+            <input id="RecordPermission_ModuleId" value="@Model.RecordPermission.ModuleId.ToString(CultureInfo.InvariantCulture)" type="hidden" name="moduleId" />
                 @if (Model.IsEditMode)
                 {
                     <input type="hidden" name="id" value="@Model.RecordPermission.Id" />
                 }
+			<div id="kt_repeater_1">
 
-				            
+				<div data-repeater-list="Repeated" class="repeat">
+
+			   <div class="mt-3" data-repeater-item="">
+
+				<div class="row mt-3">
+					<div class="col-md-4">
 						<div class="form-group">
+							<label for="userId">👩🏻&zwj;💻 @L("AssignedTo")</label>
+
+							@Html.DropDownListFor(c=>c.RecordPermission.UserId,(IEnumerable<SelectListItem>)Model.RecordPermissionUserList , @L("SelectAUser") , new { @class = "form-control select-employee", @required = "required" ,@id = "userId" })
+
+						</div>
+					</div>
+					<div class="col-md-2 mt-5">
+						<div class="custom-control custom-checkbox">
+							<input type="checkbox" class="custom-control-input" value="true" name="view" id="RecordPermission_View" @Html.Raw(Model.RecordPermission.View ?"checked=\"checked\"":"") />
+							<label class="custom-control-label" for="RecordPermission_View">👁️‍🗨️ View</label>
+						</div>
+
+
+					</div>
+					<div class="col-md-2 mt-5">
+						<div class="custom-control custom-checkbox">
+							<input type="checkbox" class="custom-control-input" value="true" name="edit" id="RecordPermission_Edit" @Html.Raw(Model.RecordPermission.Edit ?"checked=\"checked\"":"") />
+							<label class="custom-control-label" for="RecordPermission_Edit">🖉 Edit</label>
+						</div>
+
+
+					</div>
+					<div class="col-md-2 mt-5">
+						<div class="custom-control custom-checkbox">
+							<input type="checkbox" class="custom-control-input" value="true" name="delete" id="RecordPermission_Delete" @Html.Raw(Model.RecordPermission.Delete ?"checked=\"checked\"":"") />
+							<label class="custom-control-label" for="RecordPermission_Delete">🗑️ Delete</label>
+						</div>
+
+
+
+					</div>
+				</div>
+				<div class="row mt-3">
+					<div class="col-md-9">
+						<div class="form-group">
+@* 							@Html.ListBoxFor(c=>c.RecordPermission.NotifiedUsers,(IEnumerable<SelectListItem>)Model.RecordPermissionUserList  , new { @class = "form-control select-employee" ,  @required = "required",@id = "notifiedUsers" })
+ *@
+						</div>
+					</div>
+					<div class="col-md-3 mt-3">
+						<div class="frame-wrap">
+							<div class="custom-control custom-checkbox custom-control-inline">
+								<input type="checkbox" class="custom-control-input" value="true" name="filled" id="RecordPermission_Filled" @Html.Raw(Model.RecordPermission.Filled ?"checked=\"checked\"":"") />
+								<label class="custom-control-label form-label" for="RecordPermission_Filled">@L("Filled")</label>
+							</div>
+							<div class="custom-control custom-checkbox custom-control-inline">
+								<input type="checkbox" class="custom-control-input" value="true" name="edited" id="RecordPermission_Edited" @Html.Raw(Model.RecordPermission.Edited ?"checked=\"checked\"":"") />
+								<label class="custom-control-label form-label" for="RecordPermission_Edited">@L("Edited")</label>
+							</div>
+
+						</div>
+
+
+
+					</div>
+
+				</div>
+				<hr />
+					</div>
+
+				</div>
+
+				<div class="row mt-3">
+					<div class="col-lg-4">
+						<a data-repeater-create="" href="javascript:void(0);" class="btn btn-outline-primary btn-xs btn-icon rounded-circle waves-effect waves-themed">
+							<i class="fas fa-plus"></i>
+						</a>
+						@* <div data-repeater-create="" class="deletebutton btn btn-primary">
+							<i class="la la-plus"></i>Add New
+						</div> *@
+					</div>
+				</div>
+
+			</div>
+				            
+					@* 	<div class="form-group">
 							<label for="userId">@L("User")</label>
 							@Html.DropDownList("userId", new SelectList(Model.RecordPermissionUserList,"Id","DisplayName", (Model.IsEditMode ? Model.RecordPermission.UserId.ToString() : "")),@L("SelectAUser"), new { @class = "form-control"  , @required="required" })
 						</div>
 
                 
 				
-								<div class="form-group">
-									<label for="RecordPermission_RecordId">@L("RecordId")</label>
-									<input class="form-control m-input" id="RecordPermission_RecordId" value="@Model.RecordPermission.RecordId?.ToString(CultureInfo.InvariantCulture)" type="number" name="recordId"  />
-								</div>
-					
-								<div class="form-group">
-									<label for="RecordPermission_ModuleId">@L("ModuleId")</label>
-									<input class="form-control m-input" id="RecordPermission_ModuleId" value="@Model.RecordPermission.ModuleId.ToString(CultureInfo.InvariantCulture)" type="number" name="moduleId"  />
-								</div>
+							
 					
 								<div class="m-checkbox-list">
 									<label for="RecordPermission_View" class="kt-checkbox">
@@ -84,7 +159,7 @@
 										@L("Edited")
 										<span></span>
 									</label>
-								</div>
+								</div> *@
 					
                 
 

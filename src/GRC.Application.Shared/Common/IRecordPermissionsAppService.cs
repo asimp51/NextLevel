@@ -5,6 +5,7 @@ using Abp.Application.Services.Dto;
 using GRC.Common.Dtos;
 using GRC.Dto;
 using System.Collections.Generic;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GRC.Common
 {
@@ -17,8 +18,9 @@ namespace GRC.Common
         Task<GetRecordPermissionForEditOutput> GetRecordPermissionForEdit(EntityDto input);
 
         Task CreateOrEdit(CreateOrEditRecordPermissionDto input);
+		Task<IEnumerable<SelectListItem>> UserListWithDepartment();
 
-        Task Delete(EntityDto input);
+		Task Delete(EntityDto input);
 
         Task<FileDto> GetRecordPermissionsToExcel(GetAllRecordPermissionsForExcelInput input);
 

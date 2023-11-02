@@ -28,7 +28,11 @@
             modalClass: 'CreateOrEditFormEntryModal'
         });
 
-
+        var _permissionRecordModal = new app.XLModalManager({
+            viewUrl: abp.appPath + 'App/RecordPermissions/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/RecordPermissions/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditRecordPermissionModal'
+        });
 
         var getDateFilter = function (element) {
             if (element.data("DateTimePicker").date() == null) {
@@ -110,6 +114,7 @@
                                        <li><a id="' + full.formBuilder.id + '" class="FillTheForm"><i class="fas fa-file-alt mr-2"></i>' + app.localize('FillTheForm') + '</a></li>\
                                        <li style=display:'+ (_permissions.edit ? 'block' : 'none') + '><a id="' + full.formBuilder.id + '" class="EditFormBuilder"><i class="fas fa-edit mr-2"></i>' + app.localize('Edit') + '</a></li>\
                                       <li style=display:'+ (_permissions.edit ? 'block' : 'none') + '><a id="' + full.formBuilder.id + '" class="CloneFormBuilder"><i class="fas fa-clone mr-2"></i>' + app.localize('TemplateClone') + '</a></li>\
+                                      <li style=display:'+ (_permissions.edit ? 'block' : 'none') + '><a id="' + full.formBuilder.id + '" class="Permission"><i class="fas fa-user-lock mr-2"></i>' + app.localize('RecordRights') + '</a></li>\
                                       <li style=display:'+ ((full.formBuilder.count == 0 && _permissions.delete) ? 'block' : 'none') + '><a  class="DeleteFormBuilder" id=' + full.formBuilder.id + '><i class="fas fa-trash-alt pr-2"></i>' + app.localize('Delete') + '</a></li>\
                                         </ul >\
                                     <button class="btn1 btn-xs dropdown-toggle dropdown-toggle-split waves-effect waves-themed" data-toggle="dropdown" aria-haspopup="false" aria-expanded="false">\
@@ -199,9 +204,13 @@
 
 
                 },
-
                 {
                     targets: 1,
+                    data: "formBuilder.autoCode",
+                    name: "autoCode"
+                },
+                {
+                    targets: 2,
                     data: "formBuilder.formName",
                     name: "formName",
                     render: function (userName, type, row, meta) {
@@ -211,28 +220,28 @@
                     }
                 },
                 {
-                    targets: 2,
+                    targets: 3,
                     data: "formBuilder.formDescription",
                     name: "formDescription"
                 },
 
-                {
-                    targets: 3,
-                    data: "formBuilder.isApproved",
-                    name: "isApproved",
-                    render: function (userName, type, row, meta) {
-                        if (row.formBuilder.isApproved == 2) {
-                            return '<span class="label kt-badge kt-badge--success kt-badge--inline">' + app.localize('Yes') + '</span>';
+                //{
+                //    targets: 4,
+                //    data: "formBuilder.isApproved",
+                //    name: "isApproved",
+                //    render: function (userName, type, row, meta) {
+                //        if (row.formBuilder.isApproved == 2) {
+                //            return '<span class="label kt-badge kt-badge--success kt-badge--inline">' + app.localize('Yes') + '</span>';
 
-                        }
-                        else {
-                            return '<span class="label kt-badge kt-badge--danger kt-badge--inline">' + app.localize('No') + '</span>';
+                //        }
+                //        else {
+                //            return '<span class="label kt-badge kt-badge--danger kt-badge--inline">' + app.localize('No') + '</span>';
 
-                        }
+                //        }
 
-                        //return moment(creationTime).format('L LT');
-                    }
-                },
+                //        //return moment(creationTime).format('L LT');
+                //    }
+                //},
                 {
                     targets: 4,
                     data: "organizationUnitDisplayName",
@@ -277,7 +286,10 @@
 
             _createOrEditObjective.open({ id: Id })
         });
-
+        $(document).on("click", '.Permission', function () {
+            debugger
+            _permissionRecordModal.open({ RecordId: this.id, ModuleId: 14 });
+        });
         $(document).on("click", '.FillTheForm', function () {
             debugger
             _fillFormBuilderModal.open({ id: this.id });

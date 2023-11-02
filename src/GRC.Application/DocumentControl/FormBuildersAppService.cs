@@ -68,7 +68,7 @@ namespace GRC.DocumentControl
 
                                select new
                                {
-
+                                   o.AutoCode,
                                    o.FormName,
                                    o.FormDescription,
                                    o.IsApproved,
@@ -89,7 +89,7 @@ namespace GRC.DocumentControl
                 {
                     FormBuilder = new FormBuilderDto
                     {
-
+                        AutoCode=o.AutoCode,
 						FormName = o.FormName,
 						FormDescription = o.FormDescription,
                         IsApproved = o.IsApproved,

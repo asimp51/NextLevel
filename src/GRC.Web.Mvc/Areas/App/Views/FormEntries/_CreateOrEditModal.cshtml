@@ -141,7 +141,54 @@
             </form>
 
         </div>
+    <div class="panel-content py-2 rounded-bottom border-faded border-left-0 border-right-0 border-bottom-0 text-muted d-flex">
+        @if (Model.FormEntry.LastModifierUserId == null)
+        {
+            <span class="mr-2">
+                @L("CreatedBy") :
+
+            </span>
+
+            var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + Model.FormEntry.CreatorUserId;
+
+            <img src="@profilePicture" alt="me" class="profile-image-sm rounded-circle" />
+
+        }
+        else
+        {
+            <span class="mr-2">
+                @L("LastModifiedBy") :
+
+            </span>
+
+            var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + Model.FormEntry.LastModifierUserId;
+
+            <img src="@profilePicture" alt="me" class="profile-image-sm rounded-circle" />
+        }
+        @if (Model.FormEntry.LastModificationTime == null)
+        {
+            <span class=" ml-auto mr-2">
+                @L("CreationTime")
+            </span>
+
+            <span>@Model.FormEntry.CreationTime.ToLocalTime()</span>
+
+
+        }
+        else
+        {
+            <span class=" ml-auto mr-2">
+                @L("LastModificationTime")
+            </span>
+            <span>@Model.FormEntry.LastModificationTime.Value.ToLocalTime()</span>
+
+
+        }
+
+    </div>
+
 </div>
+
 @if (Model.IsView)
 {
     @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")

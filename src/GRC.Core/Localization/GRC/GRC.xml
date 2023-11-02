@@ -1286,6 +1286,7 @@
     <text name="Restore">Restore</text>
     <text name="AutoInherit">Auto (Infinite)</text>
     <text name="Inactive">Inactive</text>
+    <text name="AutoID">Auto ID</text>
     <text name="AskZaki"> Ask 'Zaki'</text>
 
     <text name="EditRetention">Edit Retention</text>
@@ -4058,6 +4059,7 @@
     <text name="TaskTracker">Task Tracker</text>
 
     <text name="DayCount">Day count</text>
+    <text name="RecordRights">Record Rights</text>
     <text name="DataVisualization">Data Visualization</text>
     <text name="LastModificationTime">Last Modified On</text>
     <text name="PaymentId">Payment id</text>

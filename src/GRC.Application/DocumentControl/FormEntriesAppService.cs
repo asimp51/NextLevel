@@ -139,7 +139,7 @@ namespace GRC.DocumentControl
             return output;
         }
 
-        public async Task<int> CreateOrEdit(CreateOrEditFormEntryDto input)
+        public async Task<int> CreateOrEdit(CreateOrEditFormEntryDto1 input)
         {
             if (input.Id == null)
             {
@@ -152,7 +152,7 @@ namespace GRC.DocumentControl
             }
         }
 
-        protected virtual async Task<int> Create(CreateOrEditFormEntryDto input)
+        protected virtual async Task<int> Create(CreateOrEditFormEntryDto1 input)
         {
             var formEntry = ObjectMapper.Map<FormEntry>(input);
 
@@ -165,7 +165,7 @@ namespace GRC.DocumentControl
 
         }
 
-        protected virtual async Task Update(CreateOrEditFormEntryDto input)
+        protected virtual async Task Update(CreateOrEditFormEntryDto1 input)
         {
             var formEntry = await _formEntryRepository.FirstOrDefaultAsync((int)input.Id);
             ObjectMapper.Map(input, formEntry);

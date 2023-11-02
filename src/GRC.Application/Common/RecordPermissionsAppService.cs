@@ -17,6 +17,9 @@ using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Abp.UI;
 using GRC.Storage;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.Data.SqlClient;
+using GRC.StoreProcedure;
 
 namespace GRC.Common
 {
@@ -25,14 +28,17 @@ namespace GRC.Common
         private readonly IRepository<RecordPermission> _recordPermissionRepository;
         private readonly IRecordPermissionsExcelExporter _recordPermissionsExcelExporter;
         private readonly IRepository<User, long> _lookup_userRepository;
+		private readonly IStoreProcedureRepository _storeProcedureRepository;
 
-        public RecordPermissionsAppService(IRepository<RecordPermission> recordPermissionRepository, IRecordPermissionsExcelExporter recordPermissionsExcelExporter, IRepository<User, long> lookup_userRepository)
+		public RecordPermissionsAppService(IStoreProcedureRepository storeProcedureRepository,IRepository<RecordPermission> recordPermissionRepository, IRecordPermissionsExcelExporter recordPermissionsExcelExporter, IRepository<User, long> lookup_userRepository)
         {
             _recordPermissionRepository = recordPermissionRepository;
             _recordPermissionsExcelExporter = recordPermissionsExcelExporter;
             _lookup_userRepository = lookup_userRepository;
+            _storeProcedureRepository = storeProcedureRepository;
 
-        }
+
+		}
 
         public async Task<PagedResultDto<GetRecordPermissionForViewDto>> GetAll(GetAllRecordPermissionsInput input)
         {
@@ -155,7 +161,34 @@ namespace GRC.Common
             }
         }
 
-        protected virtual async Task Create(CreateOrEditRecordPermissionDto input)
+
+		public async Task<IEnumerable<SelectListItem>> UserListWithDepartment()
+		{
+			var parameters = new SqlParameter[] {
+				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+			};
+			var data = await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters);
+			var selectListGroups = data
+				  .Select(i => i.Department)
+				  .Distinct()
+				  .ToDictionary(i => i,
+					  i => new SelectListGroup
+					  {
+						  Name = i
+					  });
+			return data
+					   .Select(user => new SelectListItem
+					   {
+						   Value = user.Id.ToString(),
+						   Text = user == null || user.FullName == null ? "" : user.FullName.ToString(),
+						   Group = selectListGroups[user.Department],
+					   });
+
+
+		}
+
+
+		protected virtual async Task Create(CreateOrEditRecordPermissionDto input)
         {
             var recordPermission = ObjectMapper.Map<RecordPermission>(input);
 

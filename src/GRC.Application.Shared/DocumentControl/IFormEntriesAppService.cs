@@ -17,7 +17,7 @@ namespace GRC.DocumentControl
         Task<GetFormEntryForEditOutput> GetFormEntryForEdit(EntityDto input);
         Task<List<FormFileDto>> GetAllFormFiles(int? id);
 
-		Task<int> CreateOrEdit(CreateOrEditFormEntryDto input);
+		Task<int> CreateOrEdit(CreateOrEditFormEntryDto1 input);
 
         Task Delete(EntityDto input);
 

@@ -53,7 +53,7 @@ namespace GRC.Web.Areas.App.Controllers
             {
                 RecordPermission = getRecordPermissionForEditOutput.RecordPermission,
                 UserName = getRecordPermissionForEditOutput.UserName,
-                RecordPermissionUserList = await _recordPermissionsAppService.GetAllUserForTableDropdown(),
+                RecordPermissionUserList = await _recordPermissionsAppService.UserListWithDepartment(),
 
             };
 
