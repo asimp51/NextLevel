@@ -48,7 +48,6 @@
                         if ($(this).attr("type") != "hidden") {
                             $(this).select2({
                                 placeholder: "select user",
-                                allowClear: true,
                                 dropdownParent: $('#' + modalId),
                                 templateResult: formatState,
                                 templateSelection: formatState
@@ -71,7 +70,6 @@
                         if ($(this).attr("type") != "hidden") {
                             $(this).select2({
                                 placeholder: "select user",
-                                allowClear: true,
                                 dropdownParent: $('#' + modalId),
                                 templateResult: formatState,
                                 templateSelection: formatState

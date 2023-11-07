@@ -74,25 +74,172 @@
 </div>
 
 <div class="modal-body" id="slimtest3">
-   
+   <div class="row">
+                  
+                            <div class="col-lg-7 sortable-grid ui-sortable">
+                                <div id="panel-2" class="border" data-panel-fullscreen="false" role="widget">
+                                   
+                                    <div class="panel-container show" role="content">
+                                        <div class="loader"><i class="fal fa-spinner-third fa-spin-4x fs-xxl"></i></div>
+                                        <div class="panel-content p-0">
+                        <div class="row mt-5" style="padding-left: 10px;padding-right: 10px;">
+                            <div class="col-sm-3 col-xl-3 mb-3">
+                                <div style="padding:1.6rem" class="border rounded overflow-hidden position-relative mb-g">
+                                    <div class="">
+                                        <h3 class="display-4 d-block l-h-n m-0 fw-500">
+                                            @Model.Risks[0].RiskActivities.Count
+                                            <small class="m-0 l-h-n">@L("TotalActivities")</small>
+                                        </h3>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-3 col-xl-3 mb-3">
+                                <div style="padding:1.6rem" class="border rounded overflow-hidden position-relative  mb-g">
+                                    <div class="">
+                                        <h3 class="display-4 d-block l-h-n m-0 fw-500">
+                                            @Model.Risks[0].RiskActivities.Select(c => c.RiskHazards.Count).Sum()
+                                            <small class="m-0 l-h-n">@L("TotalHazards")</small>
+                                        </h3>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-3 col-xl-3 mb-3">
+                                <div style="padding:1.6rem" class="border rounded overflow-hidden position-relative  mb-g">
+                                    <div class="">
+                                        <h3 class="display-4 d-block l-h-n m-0 fw-500">
+                                            @Model.Risks[0].RiskActivities.Select(c => c.RiskHazards.Select(c=>c.RiskControls.Count()).Sum()).Sum()
+                                            <small class="m-0 l-h-n">@L("TotalControls")</small>
+                                        </h3>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-3 col-xl-3 mb-3">
+                                <div style="padding:1.6rem" class="border rounded overflow-hidden position-relative  mb-g">
+                                    <div class="">
+                                        <h3 class="display-4 d-block l-h-n m-0 fw-500">
+                                            @await Component.InvokeAsync(typeof(AppTodoViewComponent), new { Hazard = Model.Risks[0].Id, IsDashboard = true })
+                                            <small class="m-0 l-h-n">@L("TotalTasks")</small>
+                                        </h3>
+                                    </div>
+                                </div>
+                            </div>
 
-       @*  <div class="row">
-            <div class="col-sm-12">
-                <div class="d-flex align-items-center mb-5">
-                    <h2 class="keep-print-font fw-500 mb-0 text-primary flex-1 position-relative">
-                        @Model.LoginInformations.Tenant.Name
+                        </div>
 
-                        <img id="barcode" alt="" class="position-absolute pos-top pos-right height-3 mt-1 hidden-md-down" src="@Model.GetLogoUrl(ApplicationPath,"")">
-                    </h2>
-                </div>
-                <h3 class="fw-300 display-4 fw-500 color-primary-600 keep-print-font pt-4 l-h-n m-0">
-                    Risk Report Summary
-                </h3>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                            </div>
+                            <div class="col-lg-5 sortable-grid ui-sortable">
+                                <div id="panel-4" class="border" role="widget">
+                                 
+                                    <div class="panel-container show" role="content"><div class="loader"><i class="fal fa-spinner-third fa-spin-4x fs-xxl"></i></div>
+                                       
+                                        <div class="panel-content">
+                        <div class="row" style="padding-right:70px">
+                            <div class="col-md-4">
+                                <div id="gaugeArea1"></div>
+                                <script type="module">
+                                      import * as GaugeChart from 'https://unpkg.com/gauge-chart@next/dist/bundle.mjs'
 
-            </div>
-        </div> *@
-        <div class="row">
-            <div class="col-sm-3 d-flex">
+                                      let element = document.querySelector('#gaugeArea1')
+
+                                      // Properties of the gauge
+                                      let gaugeOptions = {
+                                      hasNeedle: true,
+                                      needleColor: 'black',
+                                      needleUpdateSpeed: 2000,
+                                      // arcPadding: 6,
+                                      // arcPaddingColor: '#f7f9fa',
+                                            arcColors: ['#51e203','#f6b709','#f10909'],
+                                      arcDelimiters: [33,66],
+                                    //  rangeLabel: ['Low', 'High'],
+                                      //centralLabel: 'Risk',
+                                      arcOverEffect:true,
+                                      arcLabels:['Highly Effective','Effective','Partially Effective',]
+                                      }
+
+                                      // Drawing and updating the chart
+                                      GaugeChart.gaugeChart(element, 300, gaugeOptions).updateNeedle(50)
+                                </script>
+
+                            </div>
+
+                            <div class="col-md-4">
+                                <div id="gaugeArea3"></div>
+                                <script type="module">
+                                    import * as GaugeChart from 'https://unpkg.com/gauge-chart@next/dist/bundle.mjs'
+
+                                    let element = document.querySelector('#gaugeArea3')
+
+                                    // Properties of the gauge
+                                    let gaugeOptions = {
+                                    hasNeedle: true,
+                                    needleColor: 'black',
+                                    needleUpdateSpeed: 2000,
+                                    // arcPadding: 6,
+                                    // arcPaddingColor: '#f7f9fa',
+                                    arcColors: ['#07deed','#51e203','#f7ef08','#f6b709','#f10909'],
+                                    arcDelimiters: [20,40,60,80],
+                                    rangeLabel: ['Low', 'High'],
+                                    //centralLabel: 'Risk',
+                                    arcOverEffect:true,
+                                    arcLabels:['Low','Low-Medium','Medium','Medium-High','High']
+                                    }
+
+                                    // Drawing and updating the chart
+                                    GaugeChart.gaugeChart(element, 300, gaugeOptions).updateNeedle(90)
+                                </script>
+
+                            </div>
+                            <div class="col-md-4">
+                                <div id="gaugeArea2"></div>
+                                <script type="module">
+                                    import * as GaugeChart from 'https://unpkg.com/gauge-chart@next/dist/bundle.mjs'
+
+                                    let element = document.querySelector('#gaugeArea2')
+
+                                    // Properties of the gauge
+                                    let gaugeOptions = {
+                                    hasNeedle: true,
+                                    needleColor: 'black',
+                                    needleUpdateSpeed: 2000,
+                                    // arcPadding: 6,
+                                    // arcPaddingColor: '#f7f9fa',
+                                    arcColors: ['#07deed','#51e203','#f7ef08','#f6b709','#f10909'],
+                                    arcDelimiters: [20,40,60,80],
+                                    rangeLabel: ['Low', 'High'],
+                                    //centralLabel: 'Risk',
+                                    arcOverEffect:true,
+                                    arcLabels:['Low','Low-Medium','Medium','Medium-High','High']
+                                    }
+
+                                    // Drawing and updating the chart
+                                    GaugeChart.gaugeChart(element, 300, gaugeOptions).updateNeedle(30)
+                                </script>
+
+                            </div>
+                        </div>
+
+                                        </div>
+                                    </div>
+                                </div>
+                             
+                                
+                            </div>
+                        </div>
+
+    <div class="row mt-3">
+
+        <div class="col-lg-8 sortable-grid ui-sortable">
+            <div id="panel-2" class="" data-panel-fullscreen="false" role="widget">
+
+                <div class="panel-container show" role="content">
+                    <div class="loader"><i class="fal fa-spinner-third fa-spin-4x fs-xxl"></i></div>
+                    <div class="panel-content p-0">
+                        <div class="row">
+            <div class="col-lg-3 d-flex">
                 <div class="table-responsive">
 
                         <table class="table border table-clean table-sm align-self-end">
@@ -135,147 +282,78 @@
                         </table>
                 </div>
             </div>
-            <div class="col-sm-2"></div>
-                        <div class="col-sm-7">
-                            <div class="row">
-                            <div class="col-sm-2 col-xl-3 mb-3">
-                                <div style="padding:1.6rem" class="border rounded overflow-hidden position-relative mb-g">
-                                    <div class="">
-                                        <h3 class="display-4 d-block l-h-n m-0 fw-500">
-                                            @Model.Risks[0].RiskActivities.Count
-                                            <small class="m-0 l-h-n">@L("TotalActivities")</small>
-                                        </h3>
-                                    </div>
-                                </div>
-                            </div>
-                               <div class="col-sm-2 col-xl-3 mb-3">
-                                <div style="padding:1.6rem" class="border rounded overflow-hidden position-relative  mb-g">
-                                    <div class="">
-                                        <h3 class="display-4 d-block l-h-n m-0 fw-500">
-                                            @Model.Risks[0].RiskActivities.Select(c => c.RiskHazards.Count).Sum()
-                                                <small class="m-0 l-h-n">@L("TotalHazards")</small>
-                                        </h3>
-                                    </div>
-                                </div>
-                            </div>
-                               <div class="col-sm-2 col-xl-3 mb-3">
-                                <div style="padding:1.6rem" class="border rounded overflow-hidden position-relative  mb-g">
-                                    <div class="">
-                                        <h3 class="display-4 d-block l-h-n m-0 fw-500">
-                                            @Model.Risks[0].RiskActivities.Select(c => c.RiskHazards.Select(c=>c.RiskControls.Count()).Sum()).Sum()
-                                                <small class="m-0 l-h-n">@L("TotalControls")</small>
-                                        </h3>
-                                    </div>
-                                </div>
-                            </div>
-                <div class="col-sm-2 col-xl-3 mb-3">
-                    <div style="padding:1.6rem" class="border rounded overflow-hidden position-relative  mb-g">
-                        <div class="">
-                            <h3 class="display-4 d-block l-h-n m-0 fw-500">
-                            @await Component.InvokeAsync(typeof(AppTodoViewComponent), new { Hazard = Model.Risks[0].Id, IsDashboard = true })
-                                <small class="m-0 l-h-n">@L("TotalTasks")</small>
-                            </h3>
-                        </div>
-                    </div>
-                </div>
-
-              </div>
+                        <div class="col-lg-9">
+                                        @await Component.InvokeAsync(typeof(RiskByRiskTypeViewComponent), new { RiskId = @Model.Risks[0].Id, IsChart = true })
 
             </div>
 
         </div>
+                    </div>
+                </div>
+            </div>
+                        <div id="panel-3" class="mt-3" data-panel-fullscreen="false" role="widget">
+
+                <div class="panel-container show" role="content">
+                    <div class="loader"><i class="fal fa-spinner-third fa-spin-4x fs-xxl"></i></div>
+                    <div class="panel-content p-0">
+                        <div class="row">
+            <div class="col-lg-12">
+                            @await Component.InvokeAsync(typeof(TodoStatsViewComponent), new { RiskId = @Model.Risks[0].Id, IsFavorite = true })
+
+            </div>
+                      
+
+        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        <div class="col-lg-4 sortable-grid ui-sortable">
+            <div id="panel-4" class="border" role="widget">
+
+                <div class="panel-container show" role="content">
+                    <div class="loader"><i class="fal fa-spinner-third fa-spin-4x fs-xxl"></i></div>
+
+                    <div class="panel-content">
+                        <div class="row">
+                              <div class="col-lg-4">
+                @await Component.InvokeAsync(typeof(RiskMatrixToolViewComponent), new { id = @Model.Risks[0].RiskMatrixToolId, RiskId = @Model.Risks[0].Id, IsHeatMap = true, IsReset = true, IsTool = false })
+
+            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+        </div>
+    </div>
+
+
+       @*  <div class="row">
+            <div class="col-sm-12">
+                <div class="d-flex align-items-center mb-5">
+                    <h2 class="keep-print-font fw-500 mb-0 text-primary flex-1 position-relative">
+                        @Model.LoginInformations.Tenant.Name
+
+                        <img id="barcode" alt="" class="position-absolute pos-top pos-right height-3 mt-1 hidden-md-down" src="@Model.GetLogoUrl(ApplicationPath,"")">
+                    </h2>
+                </div>
+                <h3 class="fw-300 display-4 fw-500 color-primary-600 keep-print-font pt-4 l-h-n m-0">
+                    Risk Report Summary
+                </h3>
+
+            </div>
+        </div> *@
+        
         <div class="row">
              <div class="col-sm-4">
                              <div class="table-responsive">
-                @await Component.InvokeAsync(typeof(RiskMatrixToolViewComponent), new { id = @Model.Risks[0].RiskMatrixToolId, RiskId = @Model.Risks[0].Id, IsHeatMap = true, IsReset = true, IsTool = false })
 
            </div>
             </div>
                 <div class="col-sm-6">
-                   <div class="row">
-                       <div class="col-md-4">
-                            <div id="gaugeArea1"></div>
-                             <script type="module">
-                    import * as GaugeChart from 'https://unpkg.com/gauge-chart@next/dist/bundle.mjs'
-
-                    let element = document.querySelector('#gaugeArea1')
-
-                    // Properties of the gauge
-                    let gaugeOptions = {
-                    hasNeedle: true,
-                    needleColor: 'black',
-                    needleUpdateSpeed: 2000,
-                    // arcPadding: 6,
-                    // arcPaddingColor: '#f7f9fa',
-                          arcColors: ['#51e203','#f6b709','#f10909'],
-                    arcDelimiters: [33,66],
-                  //  rangeLabel: ['Low', 'High'],
-                    //centralLabel: 'Risk',
-                    arcOverEffect:true,
-                    arcLabels:['Highly Effective','Effective','Partially Effective',]
-                    }
-
-                    // Drawing and updating the chart
-                    GaugeChart.gaugeChart(element, 300, gaugeOptions).updateNeedle(50)
-                </script>
-            
-                       </div>
-
-                       <div class="col-md-4">
-                            <div id="gaugeArea3"></div>
-                             <script type="module">
-                    import * as GaugeChart from 'https://unpkg.com/gauge-chart@next/dist/bundle.mjs'
-
-                    let element = document.querySelector('#gaugeArea3')
-
-                    // Properties of the gauge
-                    let gaugeOptions = {
-                    hasNeedle: true,
-                    needleColor: 'black',
-                    needleUpdateSpeed: 2000,
-                    // arcPadding: 6,
-                    // arcPaddingColor: '#f7f9fa',
-                    arcColors: ['#07deed','#51e203','#f7ef08','#f6b709','#f10909'],
-                    arcDelimiters: [20,40,60,80],
-                    rangeLabel: ['Low', 'High'],
-                    //centralLabel: 'Risk',
-                    arcOverEffect:true,
-                    arcLabels:['Low','Low-Medium','Medium','Medium-High','High']
-                    }
-
-                    // Drawing and updating the chart
-                    GaugeChart.gaugeChart(element, 300, gaugeOptions).updateNeedle(90)
-                </script>
-            
-                       </div>
-                       <div class="col-md-4">
-                            <div id="gaugeArea2"></div>
-                             <script type="module">
-                    import * as GaugeChart from 'https://unpkg.com/gauge-chart@next/dist/bundle.mjs'
-
-                    let element = document.querySelector('#gaugeArea2')
-
-                    // Properties of the gauge
-                    let gaugeOptions = {
-                    hasNeedle: true,
-                    needleColor: 'black',
-                    needleUpdateSpeed: 2000,
-                    // arcPadding: 6,
-                    // arcPaddingColor: '#f7f9fa',
-                    arcColors: ['#07deed','#51e203','#f7ef08','#f6b709','#f10909'],
-                    arcDelimiters: [20,40,60,80],
-                    rangeLabel: ['Low', 'High'],
-                    //centralLabel: 'Risk',
-                    arcOverEffect:true,
-                    arcLabels:['Low','Low-Medium','Medium','Medium-High','High']
-                    }
-
-                    // Drawing and updating the chart
-                    GaugeChart.gaugeChart(element, 300, gaugeOptions).updateNeedle(30)
-                </script>
-            
-                       </div>
-                   </div>
                      
                         
         </div>
@@ -285,7 +363,6 @@
         </div>
         <div class="row mt-3">
             <div class="col-md-12">
-            @await Component.InvokeAsync(typeof(TodoStatsViewComponent), new { RiskId = @Model.Risks[0].Id, IsFavorite = true })
 
            
             </div>
@@ -300,7 +377,6 @@
         </div>
         <div class="row mt-3">
             <div class="col-md-12">
-            @await Component.InvokeAsync(typeof(RiskByRiskTypeViewComponent), new { RiskId = @Model.Risks[0].Id, IsChart = true })
 
             </div>
         </div>
