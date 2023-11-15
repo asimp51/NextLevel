@@ -128,7 +128,19 @@
         });
 		
 
+//        var select_button_text = $('#SelectQButton option:selected')
+//            .toArray().map(item => item.text);
+//        Output: ["text1", "text2"]
 
+//        var select_button_text = $('#SelectQButton option:selected')
+//            .toArray().map(item => item.value);
+//        Output: ["value1", "value2"]
+
+//If you use.join()
+
+//        var select_button_text = $('#SelectQButton option:selected')
+//            .toArray().map(item => item.text).join();
+//        Output: text1, text2, text3
         this.save = function () {
             if (!_$recordPermissionInformationForm.valid()) {
                 return;
@@ -141,9 +153,16 @@
             
 
             var recordPermission = _$recordPermissionInformationForm.serializeFormToObject();
-            
-            
-            
+            var Permissions = [];
+            $.each($("input[name='Permissions']:checked"), function () {
+                Permissions.push($(this).attr('id'));
+            });
+            recordPermission.Permissions = Permissions
+            recordPermission.ViewUsers = $('#viewUsers option:selected').toArray().map(item => item.value).join();
+            recordPermission.EditUsers = $('#viewUsers option:selected').toArray().map(item => item.value).join();
+            recordPermission.DeleteUsers = $('#viewUsers option:selected').toArray().map(item => item.value).join();
+            recordPermission.FillUsers = $('#viewUsers option:selected').toArray().map(item => item.value).join();
+
 			
 			 _modalManager.setBusy(true);
 			 _recordPermissionsService.createOrEdit(

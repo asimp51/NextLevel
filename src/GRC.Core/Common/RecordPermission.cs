@@ -4,6 +4,7 @@ using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Abp.Domain.Entities.Auditing;
 using Abp.Domain.Entities;
+using Abp.Authorization;
 
 namespace GRC.Common
 {
@@ -16,24 +17,14 @@ namespace GRC.Common
 
         public virtual int ModuleId { get; set; }
 
-        public virtual bool View { get; set; }
-
-        public virtual bool Edit { get; set; }
-
-        public virtual bool Create { get; set; }
-
-        public virtual bool Delete { get; set; }
-
+       
         public virtual string NotifiedUsers { get; set; }
 
-        public virtual bool Filled { get; set; }
 
-        public virtual bool Edited { get; set; }
+        public virtual long PermissionId { get; set; }
 
-        public virtual long UserId { get; set; }
-
-        [ForeignKey("UserId")]
-        public User UserFk { get; set; }
+        [ForeignKey("PermissionId")]
+        public PermissionSetting PermissionFk { get; set; }
 
     }
 }

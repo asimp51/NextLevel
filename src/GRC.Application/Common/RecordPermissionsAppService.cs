@@ -20,6 +20,7 @@ using GRC.Storage;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Data.SqlClient;
 using GRC.StoreProcedure;
+using Abp.Authorization.Users;
 
 namespace GRC.Common
 {
@@ -29,14 +30,14 @@ namespace GRC.Common
         private readonly IRecordPermissionsExcelExporter _recordPermissionsExcelExporter;
         private readonly IRepository<User, long> _lookup_userRepository;
 		private readonly IStoreProcedureRepository _storeProcedureRepository;
-
-		public RecordPermissionsAppService(IStoreProcedureRepository storeProcedureRepository,IRepository<RecordPermission> recordPermissionRepository, IRecordPermissionsExcelExporter recordPermissionsExcelExporter, IRepository<User, long> lookup_userRepository)
+        private readonly IPermissionManager _permissionManager;
+		public RecordPermissionsAppService(IPermissionManager permissionManager,IStoreProcedureRepository storeProcedureRepository,IRepository<RecordPermission> recordPermissionRepository, IRecordPermissionsExcelExporter recordPermissionsExcelExporter, IRepository<User, long> lookup_userRepository)
         {
             _recordPermissionRepository = recordPermissionRepository;
             _recordPermissionsExcelExporter = recordPermissionsExcelExporter;
             _lookup_userRepository = lookup_userRepository;
             _storeProcedureRepository = storeProcedureRepository;
-
+            _permissionManager = permissionManager;
 
 		}
 
@@ -44,43 +45,24 @@ namespace GRC.Common
         {
 
             var filteredRecordPermissions = _recordPermissionRepository.GetAll()
-                        .Include(e => e.UserFk)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.NotifiedUsers.Contains(input.Filter))
                         .WhereIf(input.MinRecordIdFilter != null, e => e.RecordId >= input.MinRecordIdFilter)
                         .WhereIf(input.MaxRecordIdFilter != null, e => e.RecordId <= input.MaxRecordIdFilter)
-                        .WhereIf(input.MinModuleIdFilter != null, e => e.ModuleId >= input.MinModuleIdFilter)
-                        .WhereIf(input.MaxModuleIdFilter != null, e => e.ModuleId <= input.MaxModuleIdFilter)
-                        .WhereIf(input.ViewFilter.HasValue && input.ViewFilter > -1, e => (input.ViewFilter == 1 && e.View) || (input.ViewFilter == 0 && !e.View))
-                        .WhereIf(input.EditFilter.HasValue && input.EditFilter > -1, e => (input.EditFilter == 1 && e.Edit) || (input.EditFilter == 0 && !e.Edit))
-                        .WhereIf(input.CreateFilter.HasValue && input.CreateFilter > -1, e => (input.CreateFilter == 1 && e.Create) || (input.CreateFilter == 0 && !e.Create))
-                        .WhereIf(input.DeleteFilter.HasValue && input.DeleteFilter > -1, e => (input.DeleteFilter == 1 && e.Delete) || (input.DeleteFilter == 0 && !e.Delete))
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.NotifiedUsersFilter), e => e.NotifiedUsers == input.NotifiedUsersFilter)
-                        .WhereIf(input.FilledFilter.HasValue && input.FilledFilter > -1, e => (input.FilledFilter == 1 && e.Filled) || (input.FilledFilter == 0 && !e.Filled))
-                        .WhereIf(input.EditedFilter.HasValue && input.EditedFilter > -1, e => (input.EditedFilter == 1 && e.Edited) || (input.EditedFilter == 0 && !e.Edited))
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.UserFk != null && e.UserFk.Name == input.UserNameFilter);
+                        .WhereIf(input.MinModuleIdFilter != null, e => e.ModuleId >= input.MinModuleIdFilter);
 
             var pagedAndFilteredRecordPermissions = filteredRecordPermissions
                 .OrderBy(input.Sorting ?? "id asc")
                 .PageBy(input);
 
             var recordPermissions = from o in pagedAndFilteredRecordPermissions
-                                    join o1 in _lookup_userRepository.GetAll() on o.UserId equals o1.Id into j1
-                                    from s1 in j1.DefaultIfEmpty()
-
+                                    
                                     select new
                                     {
 
                                         o.RecordId,
                                         o.ModuleId,
-                                        o.View,
-                                        o.Edit,
-                                        o.Create,
-                                        o.Delete,
                                         o.NotifiedUsers,
-                                        o.Filled,
-                                        o.Edited,
                                         Id = o.Id,
-                                        UserName = s1 == null || s1.Name == null ? "" : s1.Name.ToString()
                                     };
 
             var totalCount = await filteredRecordPermissions.CountAsync();
@@ -97,16 +79,9 @@ namespace GRC.Common
 
                         RecordId = o.RecordId,
                         ModuleId = o.ModuleId,
-                        View = o.View,
-                        Edit = o.Edit,
-                        Create = o.Create,
-                        Delete = o.Delete,
                         NotifiedUsers = o.NotifiedUsers,
-                        Filled = o.Filled,
-                        Edited = o.Edited,
                         Id = o.Id,
                     },
-                    UserName = o.UserName
                 };
 
                 results.Add(res);
@@ -140,11 +115,7 @@ namespace GRC.Common
 
             var output = new GetRecordPermissionForEditOutput { RecordPermission = ObjectMapper.Map<CreateOrEditRecordPermissionDto>(recordPermission) };
 
-            if (output.RecordPermission.UserId != null)
-            {
-                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.RecordPermission.UserId);
-                output.UserName = _lookupUser?.Name?.ToString();
-            }
+            
 
             return output;
         }
@@ -190,14 +161,59 @@ namespace GRC.Common
 
 		protected virtual async Task Create(CreateOrEditRecordPermissionDto input)
         {
-            var recordPermission = ObjectMapper.Map<RecordPermission>(input);
-
-            if (AbpSession.TenantId != null)
+            foreach(var p in input.Permissions)
             {
-                recordPermission.TenantId = (int?)AbpSession.TenantId;
-            }
+                if(p== "Pages.FormBuilders.View")
+                {
+                    if(input.ViewUsers !=null)
+                    {
+                        var Vu = input.ViewUsers.Split(",");
+                        foreach (var v in Vu)
+                        {
+                            var vuser = await UserManager.GetUserByIdAsync(Convert.ToInt64(v));
+							var vgrantedPermissions = await UserManager.GetGrantedPermissionsAsync(vuser);
+							var permission = _permissionManager.GetPermission(p);
+       //                     input.PermissionId = permission.id;
+							var recordPermission = ObjectMapper.Map<RecordPermission>(input);
 
-            await _recordPermissionRepository.InsertAsync(recordPermission);
+							if (AbpSession.TenantId != null)
+							{
+								recordPermission.TenantId = (int?)AbpSession.TenantId;
+							}
+
+							await _recordPermissionRepository.InsertAsync(recordPermission);
+						}
+					}
+                    
+                }
+               else if(p == "Pages.FormBuilders.Edit")
+                {
+
+                }
+				else if (p == "Pages.FormBuilders.Delete")
+				{
+
+				}
+				else if (p == "Pages.FormBuilders.Fill")
+				{
+
+				}
+
+			}
+			//var user = await UserManager.GetUserByIdAsync(input.Id);
+			//var permissions = PermissionManager.GetAllPermissions();
+			//var grantedPermissions = await UserManager.GetGrantedPermissionsAsync(user);
+		//	await UserManager.SetGrantedPermissionsAsync(user, grantedPermissions)
+
+
+			//var recordPermission = ObjectMapper.Map<RecordPermission>(input);
+
+   //         if (AbpSession.TenantId != null)
+   //         {
+   //             recordPermission.TenantId = (int?)AbpSession.TenantId;
+   //         }
+
+   //         await _recordPermissionRepository.InsertAsync(recordPermission);
 
         }
 
@@ -208,7 +224,18 @@ namespace GRC.Common
 
         }
 
-        public async Task Delete(EntityDto input)
+
+		private void CheckPermissionsToUpdate(User user, IEnumerable<Permission> permissions)
+		{
+			if (user.Name == AbpUserBase.AdminUserName &&
+				(!permissions.Any(p => p.Name == AppPermissions.Pages_Administration_Roles_Edit) ||
+				!permissions.Any(p => p.Name == AppPermissions.Pages_Administration_Users_ChangePermissions)))
+			{
+				throw new UserFriendlyException(L("YouCannotRemoveUserRolePermissionsFromAdminUser"));
+			}
+		}
+
+		public async Task Delete(EntityDto input)
         {
             await _recordPermissionRepository.DeleteAsync(input.Id);
         }
@@ -217,41 +244,23 @@ namespace GRC.Common
         {
 
             var filteredRecordPermissions = _recordPermissionRepository.GetAll()
-                        .Include(e => e.UserFk)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.NotifiedUsers.Contains(input.Filter))
                         .WhereIf(input.MinRecordIdFilter != null, e => e.RecordId >= input.MinRecordIdFilter)
                         .WhereIf(input.MaxRecordIdFilter != null, e => e.RecordId <= input.MaxRecordIdFilter)
                         .WhereIf(input.MinModuleIdFilter != null, e => e.ModuleId >= input.MinModuleIdFilter)
-                        .WhereIf(input.MaxModuleIdFilter != null, e => e.ModuleId <= input.MaxModuleIdFilter)
-                        .WhereIf(input.ViewFilter.HasValue && input.ViewFilter > -1, e => (input.ViewFilter == 1 && e.View) || (input.ViewFilter == 0 && !e.View))
-                        .WhereIf(input.EditFilter.HasValue && input.EditFilter > -1, e => (input.EditFilter == 1 && e.Edit) || (input.EditFilter == 0 && !e.Edit))
-                        .WhereIf(input.CreateFilter.HasValue && input.CreateFilter > -1, e => (input.CreateFilter == 1 && e.Create) || (input.CreateFilter == 0 && !e.Create))
-                        .WhereIf(input.DeleteFilter.HasValue && input.DeleteFilter > -1, e => (input.DeleteFilter == 1 && e.Delete) || (input.DeleteFilter == 0 && !e.Delete))
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.NotifiedUsersFilter), e => e.NotifiedUsers == input.NotifiedUsersFilter)
-                        .WhereIf(input.FilledFilter.HasValue && input.FilledFilter > -1, e => (input.FilledFilter == 1 && e.Filled) || (input.FilledFilter == 0 && !e.Filled))
-                        .WhereIf(input.EditedFilter.HasValue && input.EditedFilter > -1, e => (input.EditedFilter == 1 && e.Edited) || (input.EditedFilter == 0 && !e.Edited))
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.UserFk != null && e.UserFk.Name == input.UserNameFilter);
-
+                        .WhereIf(input.MaxModuleIdFilter != null, e => e.ModuleId <= input.MaxModuleIdFilter);
+                       
             var query = (from o in filteredRecordPermissions
-                         join o1 in _lookup_userRepository.GetAll() on o.UserId equals o1.Id into j1
-                         from s1 in j1.DefaultIfEmpty()
-
+                         
                          select new GetRecordPermissionForViewDto()
                          {
                              RecordPermission = new RecordPermissionDto
                              {
                                  RecordId = o.RecordId,
                                  ModuleId = o.ModuleId,
-                                 View = o.View,
-                                 Edit = o.Edit,
-                                 Create = o.Create,
-                                 Delete = o.Delete,
                                  NotifiedUsers = o.NotifiedUsers,
-                                 Filled = o.Filled,
-                                 Edited = o.Edited,
                                  Id = o.Id
                              },
-                             UserName = s1 == null || s1.Name == null ? "" : s1.Name.ToString()
                          });
 
             var recordPermissionListDtos = await query.ToListAsync();

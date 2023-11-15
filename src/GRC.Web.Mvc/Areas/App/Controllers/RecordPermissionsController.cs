@@ -9,6 +9,7 @@ using GRC.Common;
 using GRC.Common.Dtos;
 using Abp.Application.Services.Dto;
 using Abp.Extensions;
+using System.Data;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -33,10 +34,10 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         }
 
-        public async Task<PartialViewResult> CreateOrEditModal(int? id)
+        public async Task<PartialViewResult> CreateOrEditModal(int? id,int? RecordId,int? ModuleId)
         {
             GetRecordPermissionForEditOutput getRecordPermissionForEditOutput;
-
+           
             if (id.HasValue)
             {
                 getRecordPermissionForEditOutput = await _recordPermissionsAppService.GetRecordPermissionForEdit(new EntityDto { Id = (int)id });
@@ -45,7 +46,11 @@ namespace GRC.Web.Areas.App.Controllers
             {
                 getRecordPermissionForEditOutput = new GetRecordPermissionForEditOutput
                 {
-                    RecordPermission = new CreateOrEditRecordPermissionDto()
+                    RecordPermission = new CreateOrEditRecordPermissionDto
+                    {
+                        RecordId= RecordId,
+                        ModuleId= ModuleId
+					}
                 };
             }
 

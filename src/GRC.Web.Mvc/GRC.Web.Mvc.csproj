@@ -1936,6 +1936,7 @@
     <PackageReference Include="DinkToPdf" Version="1.0.8" />
     <PackageReference Include="ExcelDataReader" Version="3.6.0" />
     <PackageReference Include="ExcelDataReader.DataSet" Version="3.6.0" />
+    <PackageReference Include="Flee" Version="2.0.0" />
     <PackageReference Include="HtmlRenderer.PdfSharp" Version="1.5.1-beta1" />
     <PackageReference Include="Ical.Net" Version="4.2.0" />
     <PackageReference Include="Json.Net" Version="1.0.33" />
@@ -1947,6 +1948,7 @@
     <PackageReference Include="Microsoft.Office.Interop.Excel" Version="15.0.4795.1000" />
     <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="3.1.5" />
     <PackageReference Include="morelinq" Version="3.3.2" />
+    <PackageReference Include="NCalcSync" Version="3.8.0" />
     <PackageReference Include="NetOffice.Core" Version="1.7.4.11" />
     <PackageReference Include="OpenAI" Version="1.7.2" />
     <PackageReference Include="OpenXmlPowerTools-NetStandard" Version="4.4.21" />

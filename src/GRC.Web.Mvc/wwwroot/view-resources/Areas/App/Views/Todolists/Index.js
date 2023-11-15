@@ -45,7 +45,7 @@
                 url: abp.appPath + 'App/Todolists/UpdateTodoVC',
                 dataType: "html",
                 // contentType: "application/json; charset=utf-8",
-                data: { TaskId: data.TaskId,ModuleId:10},
+                data: { TaskId: data.TaskId, ModuleId: data.ModuleId },
                 success: function (data) {
                     debugger;
                     $("#taskManagement").html("");
@@ -110,76 +110,76 @@
 
 
         function formatState1(state) {
-                if (!state.id) {
-                    return state.text;
-                }
-                var profileId;
-                if (state.id == 1) {
-                     profileId = '<span>🆕 ' + state.text + '</span>'
+            if (!state.id) {
+                return state.text;
+            }
+            var profileId;
+            if (state.id == 1) {
+                profileId = '<span>🆕 ' + state.text + '</span>'
 
-                }
-                else if (state.id == 2) {
-                    profileId = '<span>🏃‍ ' + state.text + '</span>'
+            }
+            else if (state.id == 2) {
+                profileId = '<span>🏃‍ ' + state.text + '</span>'
 
-                }
-                else if (state.id == 3) {
-                    profileId = '<span>🚩 ' + state.text + '</span>'
+            }
+            else if (state.id == 3) {
+                profileId = '<span>🚩 ' + state.text + '</span>'
 
-                }
-                else if (state.id == 4) {
-                    profileId = '<span>✅  ' + state.text + '</span>'
-
-                }
-                
-                var $state = $(
-                    profileId
-                );
-                return $state;
+            }
+            else if (state.id == 4) {
+                profileId = '<span>✅  ' + state.text + '</span>'
 
             }
 
-            $("#status").select2({
-                templateResult: formatState1,
-                templateSelection: formatState1,
+            var $state = $(
+                profileId
+            );
+            return $state;
 
-            });
+        }
 
-            function formatState2(state) {
-                if (!state.id) {
-                    return state.text;
-                }
-                debugger;
-                var profileId;
-                if (state.id == 1) {
-                    profileId = '<span><i style="color: rgb(216, 216, 216)" class="fas fa-flag mr-1"></i> ' + state.text + '</span>'
+        $("#status").select2({
+            templateResult: formatState1,
+            templateSelection: formatState1,
 
-                }
-                else if (state.id == 2) {
-                    profileId = '<span> <i style="color: rgb(111, 221, 255)" class="fas fa-flag mr-1"></i>' + state.text + '</span>'
+        });
 
-                }
-                else if (state.id == 3) {
-                    profileId = '<span> <i style="color: rgb(255, 204, 0)" class="fas fa-flag mr-1"></i>' + state.text + '</span>'
+        function formatState2(state) {
+            if (!state.id) {
+                return state.text;
+            }
+            debugger;
+            var profileId;
+            if (state.id == 1) {
+                profileId = '<span><i style="color: rgb(216, 216, 216)" class="fas fa-flag mr-1"></i> ' + state.text + '</span>'
 
-                }
-                else if (state.id == 4) {
-                    profileId = '<span> <i style="color: rgb(245, 0, 0)" class="fas fa-flag mr-1"></i>' + state.text + '</span>'
+            }
+            else if (state.id == 2) {
+                profileId = '<span> <i style="color: rgb(111, 221, 255)" class="fas fa-flag mr-1"></i>' + state.text + '</span>'
 
-                }
-               
-               
+            }
+            else if (state.id == 3) {
+                profileId = '<span> <i style="color: rgb(255, 204, 0)" class="fas fa-flag mr-1"></i>' + state.text + '</span>'
 
-                var $state = $(
-                    profileId
-                );
-                return $state;
+            }
+            else if (state.id == 4) {
+                profileId = '<span> <i style="color: rgb(245, 0, 0)" class="fas fa-flag mr-1"></i>' + state.text + '</span>'
 
             }
 
-            $("#priority").select2({
-                templateResult: formatState2,
-                templateSelection: formatState2,
-            });
+
+
+            var $state = $(
+                profileId
+            );
+            return $state;
+
+        }
+
+        $("#priority").select2({
+            templateResult: formatState2,
+            templateSelection: formatState2,
+        });
         var dataTable = _$todolistsTable.DataTable({
             paging: true,
             serverSide: true,
@@ -320,7 +320,7 @@
                     traditional: true,
                     async: false,
                     // contentType: "application/json; charset=utf-8",
-                    data: { MyTask:  true },
+                    data: { MyTask: true },
                     success: function (data) {
                         debugger;
                         abp.ui.clearBusy();
@@ -439,7 +439,7 @@
                                 }).done(function (data) {
                                     abp.notify.success(app.localize('SavedSuccessfully'));
                                     debugger;
-                                    abp.event.trigger('app.UpdateTodoVC', { TaskId: id });
+                                    abp.event.trigger('app.UpdateTodoVC', { TaskId: id, ModuleId: 10 });
                                     abp.event.trigger('app.UpdateKanbanBoard');
 
                                 }).always(function () {
@@ -661,7 +661,7 @@
                                 }).done(function (data) {
                                     abp.notify.success(app.localize('SavedSuccessfully'));
                                     debugger;
-                                    abp.event.trigger('app.UpdateTodoVC', { TaskId: id });
+                                    abp.event.trigger('app.UpdateTodoVC', { TaskId: id, ModuleId: 10 });
                                     abp.event.trigger('app.UpdateKanbanBoard');
 
                                 }).always(function () {
@@ -887,7 +887,7 @@
                             }).done(function (data) {
                                 abp.notify.success(app.localize('SavedSuccessfully'));
                                 debugger;
-                                abp.event.trigger('app.UpdateTodoVC', { TaskId: id });
+                                abp.event.trigger('app.UpdateTodoVC', { TaskId: id, ModuleId: 10 });
                                 abp.event.trigger('app.UpdateKanbanBoard');
 
                             }).always(function () {
@@ -1059,20 +1059,20 @@
             );
         }
 
-       
+
         $(document).on("click", ".deletedata", function (e) {
             debugger;
             var data = parseInt($(this).attr('data-creator'))
             if (data == abp.session.userId)
-            deleteTodolist(this.id)
+                deleteTodolist(this.id)
         });
         $(document).on("click", ".editdata", function (e) {
 
             var data = parseInt($(this).attr('data-creator'))
             var data1 = parseInt($(this).attr('data-userid'))
 
-               if (data == abp.session.userId || data1 == abp.session.userId)
-                   _createOrEditModal.open({ id: this.id });
+            if (data == abp.session.userId || data1 == abp.session.userId)
+                _createOrEditModal.open({ id: this.id });
 
         });
 
@@ -1117,16 +1117,15 @@
             getTodolists();
         });
 
-        
-                $('#isCompleted').on('change', function (e) {
-            if($(this).is(":checked")) {
-             $("#status").val(4);
 
-        }
-        else
-        {
-            $("#status").val($("#oldStatus").val())
-        }
+        $('#isCompleted').on('change', function (e) {
+            if ($(this).is(":checked")) {
+                $("#status").val(4);
+
+            }
+            else {
+                $("#status").val($("#oldStatus").val())
+            }
         });
         $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
             var target = $(e.target).attr("href") // activated tab
@@ -1191,7 +1190,7 @@ var KTKanbanBoardDemo = function () {
             success: function (data) {
                 debugger;
                 abp.ui.clearBusy();
-               
+
                 // var array = JSON.parse(@Newtonsoft.Json.JsonConvert.SerializeObject('+data+')'.replace(/&quot;/g, "\""));
 
                 //  Kdata = JSON.parse(data.result);
@@ -1303,7 +1302,7 @@ var KTKanbanBoardDemo = function () {
                 if (targetId == "5") {
                     kanban.drake.cancel(true);
                 }
-              else  if (data == abp.session.userId)
+                else if (data == abp.session.userId)
                     if (source === target) {
                         kanban.drake.cancel(true);
                     }
@@ -1314,7 +1313,7 @@ var KTKanbanBoardDemo = function () {
                         }).done(function (data) {
                             abp.notify.success(app.localize('SavedSuccessfully'));
                             debugger;
-                            abp.event.trigger('app.UpdateTodoVC', { TaskId: id });
+                            abp.event.trigger('app.UpdateTodoVC', { TaskId: id, ModuleId: 10 });
                             abp.event.trigger('app.UpdateKanbanBoard');
 
 
@@ -1333,7 +1332,7 @@ var KTKanbanBoardDemo = function () {
                 // when a board stops dragging
             },
             boards: Kdata
-           
+
         });
         //$('.kanban-drag').slimScroll({
         //    position: 'right',
@@ -1416,8 +1415,8 @@ var KTKanbanBoardDemo = function () {
         }
 
 
-        
-      
+
+
 
     }
 
@@ -1427,7 +1426,7 @@ var KTKanbanBoardDemo = function () {
             element = '#kt_docs_jkanban_fixed_height';
             kanbanEl = document.querySelector(element);
             _demo4();
-            
+
 
             debugger;
             //alert(kanban.getBoardElements(2));

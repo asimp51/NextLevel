@@ -9,23 +9,14 @@ namespace GRC.Common.Dtos
 
         public int? RecordId { get; set; }
 
-        public int ModuleId { get; set; }
+        public int? ModuleId { get; set; }
+		public string[] Permissions { get; set; }
+		public string ViewUsers { get; set; }
+		public string EditUsers { get; set; }
+		public string DeleteUsers { get; set; }
+        public string FillUsers { get; set; }
+		public  long PermissionId { get; set; }
 
-        public bool View { get; set; }
 
-        public bool Edit { get; set; }
-
-        public bool Create { get; set; }
-
-        public bool Delete { get; set; }
-
-        public string NotifiedUsers { get; set; }
-
-        public bool Filled { get; set; }
-
-        public bool Edited { get; set; }
-
-        public long UserId { get; set; }
-
-    }
+	}
 }

@@ -50,8 +50,9 @@ namespace GRC.Web.Areas.App.Controllers
 			{
 				FilterText = ""
 			};
-
-			return View(model);
+            //DataTable dt = new DataTable();
+            //var v = dt.Compute("3 * (2+4)", "");
+            return View(model);
 		}
 
 		[AbpMvcAuthorize(AppPermissions.Pages_FormBuilders_Create, AppPermissions.Pages_FormBuilders_Edit)]

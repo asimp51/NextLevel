@@ -69,8 +69,10 @@ namespace GRC.Authorization
             formBuilders.CreateChildPermission(AppPermissions.Pages_FormBuilders_Create, L("CreateNewFormBuilder"));
             formBuilders.CreateChildPermission(AppPermissions.Pages_FormBuilders_Edit, L("EditFormBuilder"));
             formBuilders.CreateChildPermission(AppPermissions.Pages_FormBuilders_Delete, L("DeleteFormBuilder"));
+            formBuilders.CreateChildPermission(AppPermissions.Pages_FormBuilders_Fill, L("FillFormBuilder"));
+			formBuilders.CreateChildPermission(AppPermissions.Pages_FormBuilders_View, L("ViewFormBuilder"));
 
-            var riskCategories = pages.CreateChildPermission(AppPermissions.Pages_RiskCategories, L("RiskCategories"));
+			var riskCategories = pages.CreateChildPermission(AppPermissions.Pages_RiskCategories, L("RiskCategories"));
             riskCategories.CreateChildPermission(AppPermissions.Pages_RiskCategories_Create, L("CreateNewRiskCategory"));
             riskCategories.CreateChildPermission(AppPermissions.Pages_RiskCategories_Edit, L("EditRiskCategory"));
             riskCategories.CreateChildPermission(AppPermissions.Pages_RiskCategories_Delete, L("DeleteRiskCategory"));

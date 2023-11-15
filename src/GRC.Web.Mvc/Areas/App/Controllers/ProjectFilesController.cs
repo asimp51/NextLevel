@@ -100,7 +100,7 @@ namespace GRC.Web.Areas.App.Controllers
                 stream.Write(bytes, 0, bytes.Length);
                 //Uri siteUri = new Uri("http://www.contoso.com/");
 
-                string url = "https://nextlevel.thinkprox.com/Clients/" + $"{tenant}/{getProjectFileForEditOutput.ProjectFile.FileName}";
+                string url = "https://mynextlevel.online/Clients/" + $"{tenant}/{getProjectFileForEditOutput.ProjectFile.FileName}";
                 return View(model: url);
             }
             else

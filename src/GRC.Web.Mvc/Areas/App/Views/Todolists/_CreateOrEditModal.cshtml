@@ -262,7 +262,7 @@
                                     </div>*@
                                 <div class="panel-container show" role="content">
 
-                                    @await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = @Model.Todolist.Id, ModuleId = Model.Todolist.ModuleId })
+                                    @await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = @Model.Todolist.MasterRecordId, ModuleId = Model.Todolist.ModuleId })
 
 
                                 </div>
