@@ -1928,6 +1928,7 @@
     <PackageReference Include="Abp.Castle.Log4Net" Version="5.9.0" />
     <PackageReference Include="AspNetCore.HealthChecks.UI" Version="3.1.0" />
     <PackageReference Include="Azure.Storage.Blobs" Version="12.15.0" />
+    <PackageReference Include="BuildBundlerMinifier" Version="3.2.449" />
     <PackageReference Include="ChartJSCore" Version="3.10.1" />
     <PackageReference Include="ChilkatDnCore" Version="9.5.0.88" />
     <PackageReference Include="ChilkatNativeLib" Version="9.5.0.88" />
@@ -1947,6 +1948,7 @@
     <PackageReference Include="Microsoft.AspNetCore.Session" Version="2.2.0" />
     <PackageReference Include="Microsoft.Office.Interop.Excel" Version="15.0.4795.1000" />
     <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="3.1.5" />
+    <PackageReference Include="Microsoft.Web.LibraryManager.Build" Version="2.1.175" />
     <PackageReference Include="morelinq" Version="3.3.2" />
     <PackageReference Include="NCalcSync" Version="3.8.0" />
     <PackageReference Include="NetOffice.Core" Version="1.7.4.11" />

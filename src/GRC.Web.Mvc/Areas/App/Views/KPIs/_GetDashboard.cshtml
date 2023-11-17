@@ -685,7 +685,13 @@
         debugger;
         event.stopImmediatePropagation()
         var widgetId = this.id;
+        if(widgetId=="Widgets_KPI_StackedKPIStats" ||widgetId=="Widgets_KPI_MultipleKPIStats" ||widgetId=="Widgets_KPI_RAGColumnStats" ||widgetId=="Widgets_KPI_PieMultipleKPIStats" ||widgetId=="Widgets_KPI_GaugeWithTargetStats" ||widgetId=="Widgets_KPI_GaugeWithGoalStats" ||widgetId=="Widgets_KPI_RAGGaugeStats")
+        {
+                        abp.notify.info(app.localize('Thisisunderdevelopment'));
 
+        }
+        else
+        {
         _dashboardCustomizationService.addWidget({
             widgetId: widgetId,
             dashboardName: $('#DashboardName').val(),
@@ -700,6 +706,7 @@
         }).always(function () {
 
         });
+        }
 
     });
 

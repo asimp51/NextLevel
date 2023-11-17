@@ -18,10 +18,13 @@
     <div class="@(await GetContainerClass())">
         <div class="card card-custom gutter-b">
             <div class="card-body">
-                @(Html.DevExpress().WebDocumentViewer("DocumentViewer")
+                @(Html.DevExpress().ReportDesigner("reportDesigner")
+    .Height("1000px")
+        .Bind(new SampleReport()))
+              @*   @(Html.DevExpress().WebDocumentViewer("DocumentViewer")
                     .Height("1000px")
                     .Bind(new SampleReport())
-                    )
+                    ) *@
             </div>
         </div>
     </div>

@@ -17,14 +17,8 @@ namespace GRC.Common
 
         public virtual int ModuleId { get; set; }
 
-       
-        public virtual string NotifiedUsers { get; set; }
+        public virtual string PermissioName { get; set; }
 
-
-        public virtual long PermissionId { get; set; }
-
-        [ForeignKey("PermissionId")]
-        public PermissionSetting PermissionFk { get; set; }
 
     }
 }

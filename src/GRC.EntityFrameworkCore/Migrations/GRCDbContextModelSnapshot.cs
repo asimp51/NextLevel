@@ -3152,11 +3152,8 @@ namespace GRC.Migrations
                     b.Property<int>("ModuleId")
                         .HasColumnType("int");
 
-                    b.Property<string>("NotifiedUsers")
+                    b.Property<string>("PermissioName")
                         .HasColumnType("nvarchar(max)");
-
-                    b.Property<long>("PermissionId")
-                        .HasColumnType("bigint");
 
                     b.Property<int?>("RecordId")
                         .HasColumnType("int");
@@ -3165,8 +3162,6 @@ namespace GRC.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("PermissionId");
 
                     b.HasIndex("TenantId");
 
@@ -15560,15 +15555,6 @@ namespace GRC.Migrations
                     b.HasOne("GRC.LookUps.TblTeam", "TblTeamFk")
                         .WithMany()
                         .HasForeignKey("TblTeamId");
-                });
-
-            modelBuilder.Entity("GRC.Common.RecordPermission", b =>
-                {
-                    b.HasOne("Abp.Authorization.PermissionSetting", "PermissionFk")
-                        .WithMany()
-                        .HasForeignKey("PermissionId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
                 });
 
             modelBuilder.Entity("GRC.DocumentControl.DocumentActivity", b =>

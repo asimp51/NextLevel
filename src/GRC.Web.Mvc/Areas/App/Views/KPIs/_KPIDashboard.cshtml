@@ -5,7 +5,7 @@
     decimal P2 = 0;
     decimal NP = 0;
 }
-@if (Model.ChartType = "Widgets_KPI_SingleKPIStats")
+@if (Model.ChartType == "Widgets_KPI_SingleKPIStats")
 {
     <div class="kpi-view-item" style="min-height: 285px;">
         <div id="dkvOptions" class=""><b>@Model.FirstDate[0].ToString("dd MMM yyyy") - @Model.FirstDate[1].ToString("dd MMM yyyy")&nbsp;&nbsp;&nbsp;@(Model.Series.Count > 1 ? (Model.SecondDate[0].ToString("dd MMM yyyy") + " - " + Model.SecondDate[1].ToString("dd MMM yyyy")) : "")</b><div style="clear:both;"></div></div>
@@ -130,7 +130,7 @@
         </div>
     </div>
 }
-else if (Model.ChartType = "Widgets_KPI_GaugeWithTargetStats")
+else if (Model.ChartType == "Widgets_KPI_GaugeWithTargetStats")
 {
     <div id="gaugeArea"></div>
                     <script type="module">
@@ -158,7 +158,7 @@ else if (Model.ChartType = "Widgets_KPI_GaugeWithTargetStats")
                 </script>
 
 }
-else if (Model.ChartType = "Widgets_KPI_GaugeWithGoalStats")
+else if (Model.ChartType == "Widgets_KPI_GaugeWithGoalStats")
 {
     <div id="gaugeArea"></div>
                     <script type="module">

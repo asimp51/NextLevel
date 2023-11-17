@@ -29,18 +29,17 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.KPIDashboardFilter
         {
             GetKPIDashboardFilterForEditOutput getKPIDashboardFilterForEditOutput;
             getKPIDashboardFilterForEditOutput = await _kpiDashboardFiltersAppService.GetKPIDashboardFilterForEdit(widgetId);
-            //if (getKPIDashboardFilterForEditOutput.KPIDashboardFilter == null)
-            //{
-            //    getKPIDashboardFilterForEditOutput.KPIDashboardFilter.FirstStartDate = DateTime.Now.AddDays(-6);
-            //    getKPIDashboardFilterForEditOutput.KPIDashboardFilter.FirstEndDate = DateTime.Now;
-            //}
+            if (getKPIDashboardFilterForEditOutput.KPIDashboardFilter != null)
+            {
+                chartType = (getKPIDashboardFilterForEditOutput.KPIDashboardFilter.ChartType == 1 ? "Widgets_KPI_ColumnStats" : getKPIDashboardFilterForEditOutput.KPIDashboardFilter.ChartType == 2 ? "Widgets_KPI_LineStats" : getKPIDashboardFilterForEditOutput.KPIDashboardFilter.ChartType == 3 ? "3" : "4");
+            }
             var viewModel = new CreateOrEditKPIModalViewModel()
             {
                 KPIlistUserList = await _kpIsAppService.UserListWithDepartment(),
                 KPIList = await _kpIsAppService.GetAllKPITableDropdown(),
                 WidgetId= widgetId,
-                ChartTypes=chartType,
-                FilterType=filterType,
+                ChartTypes= chartType,
+                FilterType =filterType,
                 KPIDashboardFilter= getKPIDashboardFilterForEditOutput.KPIDashboardFilter
             };
             return View(viewModel);

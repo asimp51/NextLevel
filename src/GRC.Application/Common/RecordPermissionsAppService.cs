@@ -21,6 +21,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Data.SqlClient;
 using GRC.StoreProcedure;
 using Abp.Authorization.Users;
+using PayPalCheckoutSdk.Orders;
 
 namespace GRC.Common
 {
@@ -45,7 +46,6 @@ namespace GRC.Common
         {
 
             var filteredRecordPermissions = _recordPermissionRepository.GetAll()
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.NotifiedUsers.Contains(input.Filter))
                         .WhereIf(input.MinRecordIdFilter != null, e => e.RecordId >= input.MinRecordIdFilter)
                         .WhereIf(input.MaxRecordIdFilter != null, e => e.RecordId <= input.MaxRecordIdFilter)
                         .WhereIf(input.MinModuleIdFilter != null, e => e.ModuleId >= input.MinModuleIdFilter);
@@ -61,7 +61,6 @@ namespace GRC.Common
 
                                         o.RecordId,
                                         o.ModuleId,
-                                        o.NotifiedUsers,
                                         Id = o.Id,
                                     };
 
@@ -79,7 +78,6 @@ namespace GRC.Common
 
                         RecordId = o.RecordId,
                         ModuleId = o.ModuleId,
-                        NotifiedUsers = o.NotifiedUsers,
                         Id = o.Id,
                     },
                 };
@@ -170,12 +168,23 @@ namespace GRC.Common
                         var Vu = input.ViewUsers.Split(",");
                         foreach (var v in Vu)
                         {
-                            var vuser = await UserManager.GetUserByIdAsync(Convert.ToInt64(v));
-							var vgrantedPermissions = await UserManager.GetGrantedPermissionsAsync(vuser);
-							var permission = _permissionManager.GetPermission(p);
-       //                     input.PermissionId = permission.id;
-							var recordPermission = ObjectMapper.Map<RecordPermission>(input);
 
+							var vuser = await UserManager.GetUserByIdAsync(Convert.ToInt64(v));
+							var vgrantedPermissions = await UserManager.GetGrantedPermissionsAsync(vuser);
+							CheckPermissionsToUpdate(vuser, vgrantedPermissions);
+							var IsGranted =await UserManager.IsGrantedAsync(vuser.Id, p);
+                            if(!IsGranted)
+                            {
+								var permission = _permissionManager.GetPermission(p);
+                                await UserManager.GrantPermissionAsync(vuser, permission);
+
+							}
+							
+							
+
+							//input.PermissionId = permission.id;
+							var recordPermission = ObjectMapper.Map<RecordPermission>(input);
+                            recordPermission.PermissioName = p;
 							if (AbpSession.TenantId != null)
 							{
 								recordPermission.TenantId = (int?)AbpSession.TenantId;
@@ -188,15 +197,93 @@ namespace GRC.Common
                 }
                else if(p == "Pages.FormBuilders.Edit")
                 {
+					var Eu = input.ViewUsers.Split(",");
+					foreach (var v in Eu)
+					{
 
-                }
+						var vuser = await UserManager.GetUserByIdAsync(Convert.ToInt64(v));
+						var vgrantedPermissions = await UserManager.GetGrantedPermissionsAsync(vuser);
+						CheckPermissionsToUpdate(vuser, vgrantedPermissions);
+						var IsGranted = await UserManager.IsGrantedAsync(vuser.Id, p);
+						if (!IsGranted)
+						{
+							var permission = _permissionManager.GetPermission(p);
+							await UserManager.GrantPermissionAsync(vuser, permission);
+
+						}
+
+
+
+						//input.PermissionId = permission.id;
+						var recordPermission = ObjectMapper.Map<RecordPermission>(input);
+						recordPermission.PermissioName = p;
+						if (AbpSession.TenantId != null)
+						{
+							recordPermission.TenantId = (int?)AbpSession.TenantId;
+						}
+
+						await _recordPermissionRepository.InsertAsync(recordPermission);
+					}
+				}
 				else if (p == "Pages.FormBuilders.Delete")
 				{
+					var Du = input.ViewUsers.Split(",");
+					foreach (var v in Du)
+					{
 
+						var vuser = await UserManager.GetUserByIdAsync(Convert.ToInt64(v));
+						var vgrantedPermissions = await UserManager.GetGrantedPermissionsAsync(vuser);
+						CheckPermissionsToUpdate(vuser, vgrantedPermissions);
+						var IsGranted = await UserManager.IsGrantedAsync(vuser.Id, p);
+						if (!IsGranted)
+						{
+							var permission = _permissionManager.GetPermission(p);
+							await UserManager.GrantPermissionAsync(vuser, permission);
+
+						}
+
+
+
+						//input.PermissionId = permission.id;
+						var recordPermission = ObjectMapper.Map<RecordPermission>(input);
+						recordPermission.PermissioName = p;
+						if (AbpSession.TenantId != null)
+						{
+							recordPermission.TenantId = (int?)AbpSession.TenantId;
+						}
+
+						await _recordPermissionRepository.InsertAsync(recordPermission);
+					}
 				}
 				else if (p == "Pages.FormBuilders.Fill")
 				{
+					var Fu = input.ViewUsers.Split(",");
+					foreach (var v in Fu)
+					{
 
+						var vuser = await UserManager.GetUserByIdAsync(Convert.ToInt64(v));
+						var vgrantedPermissions = await UserManager.GetGrantedPermissionsAsync(vuser);
+						CheckPermissionsToUpdate(vuser, vgrantedPermissions);
+						var IsGranted = await UserManager.IsGrantedAsync(vuser.Id, p);
+						if (!IsGranted)
+						{
+							var permission = _permissionManager.GetPermission(p);
+							await UserManager.GrantPermissionAsync(vuser, permission);
+
+						}
+
+
+
+						//input.PermissionId = permission.id;
+						var recordPermission = ObjectMapper.Map<RecordPermission>(input);
+						recordPermission.PermissioName = p;
+						if (AbpSession.TenantId != null)
+						{
+							recordPermission.TenantId = (int?)AbpSession.TenantId;
+						}
+
+						await _recordPermissionRepository.InsertAsync(recordPermission);
+					}
 				}
 
 			}
@@ -244,7 +331,6 @@ namespace GRC.Common
         {
 
             var filteredRecordPermissions = _recordPermissionRepository.GetAll()
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.NotifiedUsers.Contains(input.Filter))
                         .WhereIf(input.MinRecordIdFilter != null, e => e.RecordId >= input.MinRecordIdFilter)
                         .WhereIf(input.MaxRecordIdFilter != null, e => e.RecordId <= input.MaxRecordIdFilter)
                         .WhereIf(input.MinModuleIdFilter != null, e => e.ModuleId >= input.MinModuleIdFilter)
@@ -258,7 +344,6 @@ namespace GRC.Common
                              {
                                  RecordId = o.RecordId,
                                  ModuleId = o.ModuleId,
-                                 NotifiedUsers = o.NotifiedUsers,
                                  Id = o.Id
                              },
                          });

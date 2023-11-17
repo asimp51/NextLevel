@@ -110,7 +110,7 @@
                         return '\
                 	<div class="input-group-append">\
                                            <ul class="dropdown-menu">\
-                                       <li><a id="' + full.formBuilder.id + '" class="ViewFormBuilder"><i class="far fa-eye mr-2"></i>' + app.localize('View') + '</a></li>\
+                                       <li><a id="' + full.formBuilder.id + '" class="ViewFormBuilder"><i class="fas fa-eye mr-2"></i>' + app.localize('View') + '</a></li>\
                                        <li><a id="' + full.formBuilder.id + '" class="FillTheForm"><i class="fas fa-file-alt mr-2"></i>' + app.localize('FillTheForm') + '</a></li>\
                                        <li style=display:'+ (_permissions.edit ? 'block' : 'none') + '><a id="' + full.formBuilder.id + '" class="EditFormBuilder"><i class="fas fa-edit mr-2"></i>' + app.localize('Edit') + '</a></li>\
                                       <li style=display:'+ (_permissions.edit ? 'block' : 'none') + '><a id="' + full.formBuilder.id + '" class="CloneFormBuilder"><i class="fas fa-clone mr-2"></i>' + app.localize('TemplateClone') + '</a></li>\
