@@ -6,6 +6,11 @@
     /// </summary>
     public static class AppPermissions
     {
+        //public const string Pages_KPIRisks = "Pages.KPIRisks";
+        //public const string Pages_KPIRisks_Create = "Pages.KPIRisks.Create";
+        //public const string Pages_KPIRisks_Edit = "Pages.KPIRisks.Edit";
+        //public const string Pages_KPIRisks_Delete = "Pages.KPIRisks.Delete";
+
         //public const string Pages_Administration_RecordPermissions = "Pages.Administration.RecordPermissions";
         //public const string Pages_Administration_RecordPermissions_Create = "Pages.Administration.RecordPermissions.Create";
         //public const string Pages_Administration_RecordPermissions_Edit = "Pages.Administration.RecordPermissions.Edit";
@@ -51,9 +56,9 @@
         public const string Pages_FormBuilders_Edit = "Pages.FormBuilders.Edit";
         public const string Pages_FormBuilders_Delete = "Pages.FormBuilders.Delete";
         public const string Pages_FormBuilders_Fill = "Pages.FormBuilders.Fill";
-		public const string Pages_FormBuilders_View = "Pages.FormBuilders.View";
+        public const string Pages_FormBuilders_View = "Pages.FormBuilders.View";
 
-		public const string Pages_Administration_KPIs = "Pages.Administration.KPIs";
+        public const string Pages_Administration_KPIs = "Pages.Administration.KPIs";
         public const string Pages_Administration_KPIs_Create = "Pages.Administration.KPIs.Create";
         public const string Pages_Administration_KPIs_Edit = "Pages.Administration.KPIs.Edit";
         public const string Pages_Administration_KPIs_Delete = "Pages.Administration.KPIs.Delete";

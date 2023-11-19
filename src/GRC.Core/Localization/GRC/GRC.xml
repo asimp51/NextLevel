@@ -1,6 +1,14 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="RecordPermission">Record permission</text>
+  <texts>    <text name="KPIRisk">K p i risk</text>
+    <text name="GRC.Common.KPIRisk">KPIRisk</text>
+    <text name="KPIRisksHeaderInfo">K p i risks header info</text>
+    <text name="CreateNewKPIRisk">Create new k p i risk</text>
+    <text name="EditKPIRisk">Edit k p i risk</text>
+    <text name="DeleteKPIRisk">Delete k p i risk</text>
+    <text name="KPIRisks">K p i risks</text>
+    <text name="SelectARisk">Select a risk</text>
+    <text name="RecordPermission">Record permission</text>
     <text name="GRC.Common.RecordPermission">RecordPermission</text>
     <text name="NotView">Not view</text>
     <text name="NotEdit">Not edit</text>
@@ -101,6 +109,7 @@
     <text name="FormFiles">Form files</text>
     <text name="Category">Category</text>
     <text name="NoKpiSelected">No KPI selected</text>
+    <text name="SelectKPIs">Select KPIs</text>
 
     <text name="Direction">Direction</text>
     <text name="AdvanceOptions">Advance options</text>

@@ -30,6 +30,11 @@ namespace GRC.Authorization
 
             var pages = context.GetPermissionOrNull(AppPermissions.Pages) ?? context.CreatePermission(AppPermissions.Pages, L("Pages"));
 
+            //var kpiRisks = pages.CreateChildPermission(AppPermissions.Pages_KPIRisks, L("KPIRisks"));
+            //kpiRisks.CreateChildPermission(AppPermissions.Pages_KPIRisks_Create, L("CreateNewKPIRisk"));
+            //kpiRisks.CreateChildPermission(AppPermissions.Pages_KPIRisks_Edit, L("EditKPIRisk"));
+            //kpiRisks.CreateChildPermission(AppPermissions.Pages_KPIRisks_Delete, L("DeleteKPIRisk"));
+
             //var projectRisks = pages.CreateChildPermission(AppPermissions.Pages_ProjectRisks, L("ProjectRisks"));
             //projectRisks.CreateChildPermission(AppPermissions.Pages_ProjectRisks_Create, L("CreateNewProjectRisk"));
             //projectRisks.CreateChildPermission(AppPermissions.Pages_ProjectRisks_Edit, L("EditProjectRisk"));
@@ -70,9 +75,9 @@ namespace GRC.Authorization
             formBuilders.CreateChildPermission(AppPermissions.Pages_FormBuilders_Edit, L("EditFormBuilder"));
             formBuilders.CreateChildPermission(AppPermissions.Pages_FormBuilders_Delete, L("DeleteFormBuilder"));
             formBuilders.CreateChildPermission(AppPermissions.Pages_FormBuilders_Fill, L("FillFormBuilder"));
-			formBuilders.CreateChildPermission(AppPermissions.Pages_FormBuilders_View, L("ViewFormBuilder"));
+            formBuilders.CreateChildPermission(AppPermissions.Pages_FormBuilders_View, L("ViewFormBuilder"));
 
-			var riskCategories = pages.CreateChildPermission(AppPermissions.Pages_RiskCategories, L("RiskCategories"));
+            var riskCategories = pages.CreateChildPermission(AppPermissions.Pages_RiskCategories, L("RiskCategories"));
             riskCategories.CreateChildPermission(AppPermissions.Pages_RiskCategories_Create, L("CreateNewRiskCategory"));
             riskCategories.CreateChildPermission(AppPermissions.Pages_RiskCategories_Edit, L("EditRiskCategory"));
             riskCategories.CreateChildPermission(AppPermissions.Pages_RiskCategories_Delete, L("DeleteRiskCategory"));

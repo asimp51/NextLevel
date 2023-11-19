@@ -1293,6 +1293,7 @@
     <None Include="Areas\App\Views\KPIs\_GetDashboard.cshtml" />
     <None Include="Areas\App\Views\KPIs\_GetKpi.cshtml" />
     <None Include="Areas\App\Views\KPIs\_GetKPIData.cshtml" />
+    <None Include="Areas\App\Views\KPIs\_LinkedKPIRiskModel.cshtml" />
     <None Include="Areas\App\Views\KPIs\_ViewKPIModal.cshtml" />
     <None Include="Areas\App\Views\Languages\Index.cshtml" />
     <None Include="Areas\App\Views\Languages\Texts.cshtml" />

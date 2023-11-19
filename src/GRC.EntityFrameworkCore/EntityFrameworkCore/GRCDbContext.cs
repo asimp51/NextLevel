@@ -63,6 +63,8 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<KPIRisk> KPIRisks { get; set; }
+
         public virtual DbSet<RecordPermission> RecordPermissions { get; set; }
 
         public virtual DbSet<ProjectRisk> ProjectRisks { get; set; }
@@ -752,10 +754,14 @@ namespace GRC.EntityFrameworkCore
         {
             base.OnModelCreating(modelBuilder);
 
-            modelBuilder.Entity<RecordPermission>(r =>
+            modelBuilder.Entity<KPIRisk>(k =>
             {
-                r.HasIndex(e => new { e.TenantId });
+                k.HasIndex(e => new { e.TenantId });
             });
+            modelBuilder.Entity<RecordPermission>(r =>
+                       {
+                           r.HasIndex(e => new { e.TenantId });
+                       });
             modelBuilder.Entity<ProjectRisk>(p =>
                        {
                            p.HasIndex(e => new { e.TenantId });

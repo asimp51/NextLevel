@@ -71,6 +71,34 @@ namespace GRC.Web.Areas.App.Controllers
 		[AbpMvcAuthorize(AppPermissions.Pages_Administration_KPIs_Create, AppPermissions.Pages_Administration_KPIs_Edit)]
         public async Task<PartialViewResult> CreateOrEditModal(int? id)
         {
+            //CalculationEngine engine = new CalculationEngine();
+            //ExpressionContext context = new ExpressionContext();
+            //VariableCollection variables = context.Variables;
+
+            //// Add some variables
+            //variables.Add("x", 100);
+            //variables.Add("y", 200);
+
+            //// Add an expression to the calculation engine as "a"
+            //engine.Add("a", "x * 2", context);
+
+            //// Add an expression to the engine as "b"
+            //engine.Add("b", "y + 100", context);
+
+            //// Add an expression at "c" that uses the results of "a" and "b"
+            //engine.Add("c", "a + b", context);
+
+            //// Get the value of "c"
+            //int result = engine.GetResult<int>("c");
+
+            //// Update a variable on the "a" expression            
+            //variables["x"] = 200;
+
+            //// Recalculate it
+            //engine.Recalculate("a");
+
+            //// Get the updated result
+            //result = engine.GetResult<int>("c");
             GetKPIForEditOutput getKPIForEditOutput;
 
             if (id.HasValue)
@@ -2156,6 +2184,23 @@ namespace GRC.Web.Areas.App.Controllers
             return await GetPartialView(GRCDashboardCustomizationConsts.DashboardNames.DefaultKPIDashboard);
 
         }
+
+        public PartialViewResult LinkedKPIRiskModel(int? RiskId)
+        {
+            ViewBag.RiskId = RiskId;
+            //var checkIC= (from ic in _internalAuditPlanChecklistRepository.GetAll()
+            //           where ic.InternalAuditPlanId == auditPlanid
+            //           select ic).FirstOrDefault();
+            //if (checkIC != null)
+            //{
+            //    return RedirectToAction("InternalAuditPlanChecklist", "InternalAuditPlans",new { auditPlanId= checkIC.InternalAuditPlanId, checklistId= checkIC.ChecklistId,isthere=true });
+            //}
+            //else
+            //{
+            return PartialView("_LinkedKPIRiskModel");
+            // }
+        }
+
 
     }
 

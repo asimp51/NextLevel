@@ -1,0 +1,47 @@
+﻿@using Abp.Json
+@using GRC.MultiTenancy
+@using GRC.Web.Areas.App.Models.Common.Modals
+
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("SelectKPIs")))
+
+@{
+    
+        <input type="hidden" id="kRiskId" value="@ViewBag.RiskId" />
+   
+}
+<input type="hidden" id="CheckK" value="" />
+
+<div class="modal-body">
+
+    <div>
+        <div style="margin-top: 10px;">
+            <table id="KPIsTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100">
+                <thead>
+                    <tr>
+                        <th><input name="select_all" type="checkbox"></th>
+                        <th>@L("KPIName")</th>
+                        <th>@L("Description")</th>
+                        <th>@L("Frequency")</th>
+                        <th>@L("Metric")</th>
+                        <th>@L("TargetValue")</th>
+                        <th>@L("OrganizationUnitDisplayName")</th>
+                        <th>@L("Responsibility")</th>
+                        <th>@L("CreatedBy")</th>
+                        <th>@L("CreationTime")</th>
+                        <th>@L("Category")</th>
+
+
+                    </tr>
+                </thead>
+            </table>
+        </div>
+
+    </div>
+
+</div>
+
+
+<div class="modal-footer">
+    <button type="button" class="btn btn-sm btn-success kpiSave"><i class="fa fa-save"></i> <span>@L("Save")</span></button>
+</div>

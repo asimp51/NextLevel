@@ -1,0 +1,50 @@
+{
+  "IsRegenerate": false,
+  "MenuPosition": "main",
+  "RelativeNamespace": "Common",
+  "EntityName": "KPIRisk",
+  "EntityNamePlural": "KPIRisks",
+  "TableName": "KPIRisks",
+  "PrimaryKeyType": "int",
+  "BaseClass": "FullAuditedEntity",
+  "EntityHistory": false,
+  "AutoMigration": true,
+  "UpdateDatabase": true,
+  "CreateUserInterface": true,
+  "CreateViewOnly": true,
+  "CreateExcelExport": true,
+  "IsNonModalCRUDPage": true,
+  "IsMasterDetailPage": false,
+  "PagePermission": {
+    "Host": true,
+    "Tenant": true
+  },
+  "Properties": [],
+  "NavigationProperties": [
+    {
+      "Namespace": "GRC.KPIManagement",
+      "ForeignEntityName": "KPI",
+      "IdType": "int",
+      "IsNullable": true,
+      "PropertyName": "KPIId",
+      "DisplayPropertyName": "KPIName",
+      "DuplicationNumber": 0,
+      "RelationType": "single",
+      "ViewType": "Dropdown"
+    },
+    {
+      "Namespace": "GRC.RiskManagement",
+      "ForeignEntityName": "Risk",
+      "IdType": "int",
+      "IsNullable": true,
+      "PropertyName": "RiskId",
+      "DisplayPropertyName": "Title",
+      "DuplicationNumber": 0,
+      "RelationType": "single",
+      "ViewType": "Dropdown"
+    }
+  ],
+  "NavigationPropertyOneToManyTables": [],
+  "EnumDefinitions": [],
+  "DbContext": null
+}

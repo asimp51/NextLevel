@@ -73,7 +73,7 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskRegister
                                  "<th rowspan='3'>" + @L("SRNo") + "</th>" +
                                  "<th rowspan='3'>" + @L("Project") + "</th>" +
                                  "<th  rowspan='3'>" + @L("Activities") + "</th>" +
-                                 "<th>" + @L("ActivityType") + "</th>" +
+                                 //"<th>" + @L("ActivityType") + "</th>" +
                                  "<th rowspan='3'>" + @L("Hazard") + "</th>" +
                                  "<th rowspan='3'>" + @L("RiskImpact") + "</th>" +
                                  "<th rowspan='3'>" + @L("RiskType") + "</th>" +
@@ -81,7 +81,7 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskRegister
                                  "<th rowspan='3'>" + @L("ExistingControl") + "</th>" +
                                  "<th rowspan='3'>" + @L("BaseRisk") + "</th>" +
                                  "<th rowspan='3'>" + @L("IsRiskAcceptable") + "</th>" +
-                                 "<th colspan=5 rowspan='2'>" + @L("FurtherControls") + "</th>" +
+                                 "<th colspan=5 rowspan='1'>" + @L("FurtherControls") + "</th>" +
                                  "<th rowspan='3'>" + @L("ResidualRisk") + "</th>" +
                                  "<th rowspan='3'>" + @L("IsRiskAcceptable") + "</th>" +
                                  "<th rowspan='3'>" + @L("ControlDocument") + "</th>" +
@@ -89,12 +89,12 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskRegister
 
 
                              "</tr> " +
-                             "<tr> " +
-                                 "<th>" + @L("R") + "</th> " +
+                             //"<tr> " +
+                             //    "<th>" + @L("R") + "</th> " +
 
-                             "</tr> " +
+                             //"</tr> " +
                              "<tr> " +
-                                " <th>" + @L("N") + "</th> " +
+                                //" <th>" + @L("N") + "</th> " +
                                 " <th>" + @L("Elimination") + "</th> " +
                                "  <th>" + @L("Substitution") + "</th> " +
                                "  <th>" + @L("Engineering") + "</th> " +
@@ -109,7 +109,7 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskRegister
                     {
 
                         html += "<tr>";
-                        html += "<td rowspan='" + model.Risks[j].RiskActivities.Select(x => x.RiskHazards.Count()).Sum() + "'>1</td>";
+                        html += "<td rowspan='" + model.Risks[j].RiskActivities.Select(x => x.RiskHazards.Count()).Sum() + "'>"+(j+1)+"</td>";
                         html += "<td rowspan='" + model.Risks[j].RiskActivities.Select(x => x.RiskHazards.Count()).Sum() + "'>" + itm.Title + "</td>";
 
 
@@ -123,7 +123,7 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskRegister
                             //if (i == 0)
                             //{
                             html += " <td rowspan='" + model.Risks[j].RiskActivities[i].RiskHazards.Count + "'>" + itm1.Activity + "</td>";
-                            html += "<td rowspan='" + model.Risks[j].RiskActivities[i].RiskHazards.Count + "'>" + (itm1.ActiviyType == 1 ? "R" : "NR") + "</td>";
+                            //html += "<td rowspan='" + model.Risks[j].RiskActivities[i].RiskHazards.Count + "'>" + (itm1.ActiviyType == 1 ? "R" : "NR") + "</td>";
 
                             // }
                             //else

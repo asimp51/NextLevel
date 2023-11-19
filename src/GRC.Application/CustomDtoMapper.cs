@@ -123,6 +123,8 @@ namespace GRC
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditKPIRiskDto, KPIRisk>().ReverseMap();
+            configuration.CreateMap<KPIRiskDto, KPIRisk>().ReverseMap();
             configuration.CreateMap<CreateOrEditRecordPermissionDto, RecordPermission>().ReverseMap();
             configuration.CreateMap<RecordPermissionDto, RecordPermission>().ReverseMap();
             configuration.CreateMap<CreateOrEditProjectRiskDto, ProjectRisk>().ReverseMap();

@@ -1449,6 +1449,8 @@
                                                                 @await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = @itm.Id, ModuleId = GRC.Status.ModuleStatusNames.ChatModuleName.Risk })
 
                                                                 <div class="modal-footer">
+                                            <button type="button" id="@itm.Id" class="btn btn-sm btn-danger KRI"> <span>@L("KRIs")</span></button>
+
                                            <button type="button" id="@itm.Id" class="btn btn-sm btn-danger report-incident"> <span>@L("ReportIncident")</span></button>
 </div>
                                                             </div>
@@ -2281,7 +2283,23 @@
                         }*@
             });
 
+    var _OpenKRIModal = new app.XLModalManager({
+            viewUrl: abp.appPath + 'App/KPIs/LinkedKPIRiskModel',
+             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/KPIs/_LinkedKPIRiskModel.js',
+            modalClass: 'OpenKRIModal'
+        });
 
+
+             $(document).on("click", ".KRI", function (e) {
+            abp.ui.setBusy();
+            debugger
+            var Id=this.id
+            e.stopImmediatePropagation();
+
+        _OpenKRIModal.open({ RiskId: Id, subject: $("#Hdesc" + Id).val() });
+                        @*if (localStorage.getItem("ControlsData") === null) {
+                        }*@
+            });
 
 
                var _OpenAIModal = new app.ModalManager({

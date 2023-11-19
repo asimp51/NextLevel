@@ -3121,6 +3121,54 @@ namespace GRC.Migrations
                     b.ToTable("ApplicationReminders");
                 });
 
+            modelBuilder.Entity("GRC.Common.KPIRisk", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("DeleterUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DeletionTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("KPIId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("LastModifierUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int?>("RiskId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("KPIId");
+
+                    b.HasIndex("RiskId");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("KPIRisks");
+                });
+
             modelBuilder.Entity("GRC.Common.RecordPermission", b =>
                 {
                     b.Property<int>("Id")
@@ -15555,6 +15603,17 @@ namespace GRC.Migrations
                     b.HasOne("GRC.LookUps.TblTeam", "TblTeamFk")
                         .WithMany()
                         .HasForeignKey("TblTeamId");
+                });
+
+            modelBuilder.Entity("GRC.Common.KPIRisk", b =>
+                {
+                    b.HasOne("GRC.KPIManagement.KPI", "KPIFk")
+                        .WithMany()
+                        .HasForeignKey("KPIId");
+
+                    b.HasOne("GRC.RiskManagement.RiskHazard", "RiskFk")
+                        .WithMany()
+                        .HasForeignKey("RiskId");
                 });
 
             modelBuilder.Entity("GRC.DocumentControl.DocumentActivity", b =>
