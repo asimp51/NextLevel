@@ -58,11 +58,8 @@
 
 </style>
 
-@*@section Scripts
-    {
-        <script abp-src="/view-resources/Areas/App/Views/Todolists/CreateOrEdit.js" asp-append-version="true"></script>
-    }*@
 
+  
 <div class="modal-header modal-header1">
     <div class="ribbon ribbon-clip ribbon-left">
         @if (Model.IsEditMode && Model.Todolist.DueDate.HasValue && Model.Todolist.Status!=4)
@@ -103,15 +100,80 @@
             </div>
         }
     </div>
-    <h3 class="modal-title">
+    <h3 class="modal-title" style="margin-left:150px">
 
         <span><b>@Html.Raw(L("TaskTracker"))</b></span>
     </h3>
+   @if (Model.IsEditMode)
+{
+    
+    <div id="gaugeArea" style="margin-top:20px;display: inline-block;"></div>
+    <div id="slider" style="-webkit-box-sizing: border-box;-moz-box-sizing: border-box;box-sizing: border-box;margin-top: 107px;zoom: 1;display: inline-block;height: 23px; margin: 100px -17px 0px -139px;width: 233px;height: 9px;">
+
+    </div>
+
+     <script type="module">
+                    import * as GaugeChart from 'https://unpkg.com/gauge-chart@next/dist/bundle.mjs'
+                    let gauge;
+                    let element = document.querySelector('#gaugeArea')
+
+                    // Properties of the gauge
+                    let gaugeOptions = {
+                    hasNeedle: true,
+                    needleColor: 'black',
+                    needleUpdateSpeed: 2000,
+                    // arcPadding: 6,
+                    // arcPaddingColor: '#f7f9fa',
+                    arcColors: ['rgb(255,84,84)','rgb(239,214,19)','rgb(61,204,91)'],
+                    arcDelimiters: ['33','66'],
+                    rangeLabel: ['0%','100%'],
+                    centralLabel: '40%',
+                    arcOverEffect:true,
+                    rangeLabelFontSize: 12,
+
+@*                     arcLabels:['33','66','100']
+ *@                    }
+
+                    // Drawing and updating the chart
+                    gauge = GaugeChart.gaugeChart(element, 150, gaugeOptions)
+                    gauge.updateNeedle(40);
+                     $("#slider").slider({
+                         value: 70,
+                         min: 0,
+                         max:100
+                                    });
+
+                                    $("#slider").on( "slidestop", function( event, ui ) {
+                                        debugger
+                                        gauge.removeGauge();
+                                            let gaugeOptions1 = {
+                    hasNeedle: true,
+                    needleColor: 'black',
+                    needleUpdateSpeed: 2000,
+                    // arcPadding: 6,
+                    // arcPaddingColor: '#f7f9fa',
+                    arcColors: ['rgb(255,84,84)','rgb(239,214,19)','rgb(61,204,91)'],
+                    arcDelimiters: ['33','66'],
+                    rangeLabel: ['0%','100%'],
+                    centralLabel: ui.value.toString().replace(/%22/g, '"') + "%",
+                    arcOverEffect:true,
+                    rangeLabelFontSize: 12,
+
+@*                     arcLabels:['33','66','100']
+ *@                    }
+                                        gauge = GaugeChart.gaugeChart(element, 150, gaugeOptions1);
+                                    // var option=    document.getElementById('input-centralLabel');
+                                  //   const optionVal = ui.value.replace(/%22/g, '"')
+                    gauge.updateNeedle(ui.value);
+                                    });
+
+                </script>
+            
+}
 
     <button type="button" class="close" data-dismiss="modal" aria-hidden="true">x</button>
 
 </div>
-
 <div class="modal-body mt-6">
     @if (@Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document)
     {
@@ -219,8 +281,45 @@
 
             </div>
         </div>
+          
+        
         @if (Model.IsEditMode)
         {
+            <section class="clock">
+                <div class="container">
+                    <div class="row">
+                        <div class="col-md-8 input-wrapper">
+                            <div class="input">
+                                <input type="number" id="num" class="form-control" min="0">
+                                <select id="measure" class="form-control">
+                                    <option value="0">Select Unit</option>
+                                    <option value="s">Seconds</option>
+                                    <option value="m">Minutes</option>
+                                    <option value="h">Hours</option>
+                                </select>
+                            </div>
+                            <div class="buttons-wrapper">
+                                <button class="btn" id="start-cronometer">Start Stopwatch</button>
+                                <button class="btn" id="start-countdown">Start Countdown</button>
+                            </div>
+                        </div>
+                        <div id="timer" class="col-12">
+                            <div class="clock-wrapper">
+                                <span class="hours">00</span>
+                                <span class="dots">:</span>
+                                <span class="minutes">00</span>
+                                <span class="dots">:</span>
+                                <span class="seconds">00</span>
+                            </div>
+                        </div>
+                        <div class="buttons-wrapper">
+                            <button class="btn" id="resume-timer">Resume Timer</button>
+                            <button class="btn" id="stop-timer">Stop Timer</button>
+                            <button class="btn" id="reset-timer">Reset Timer</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
             <div class="row">
                 <div class="col-lg-12">
                     <ul class="nav nav-pills" role="tablist">

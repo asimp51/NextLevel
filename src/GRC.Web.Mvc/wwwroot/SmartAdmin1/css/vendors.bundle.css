@@ -5489,13 +5489,18 @@ a.close.disabled{
     }
 }
 @media (min-width:992px){
-    .modal-lg,.modal-xl{
-        max-width:800px
+    .modal-lg, .modal-xl, .modal-xl1 {
+        max-width: 800px
     }
 }
 @media (min-width:1399px){
     .modal-xl{
         max-width:1140px
+    }
+}
+@media (min-width:1399px) {
+    .modal-xl1 {
+        max-width: 1250px
     }
 }
 .tooltip{

@@ -108,6 +108,7 @@
     <text name="DeleteFormFile">Delete form file</text>
     <text name="FormFiles">Form files</text>
     <text name="Category">Category</text>
+    <text name="LinkKPI/KRI">Link KPI / KRI</text>
     <text name="NoKpiSelected">No KPI selected</text>
     <text name="SelectKPIs">Select KPIs</text>
 
