@@ -104,7 +104,7 @@
 
         <span><b>@Html.Raw(L("TaskTracker"))</b></span>
     </h3>
-   @if (Model.IsEditMode)
+   @if (Model.IsEditMode || @Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document)
 {
     
     <div id="gaugeArea" style="margin-top:20px;display: inline-block;"></div>
@@ -127,7 +127,7 @@
                     arcColors: ['rgb(255,84,84)','rgb(239,214,19)','rgb(61,204,91)'],
                     arcDelimiters: ['33','66'],
                     rangeLabel: ['0%','100%'],
-                    centralLabel: '40%',
+                    centralLabel: '@Model.Todolist.Progress%',
                     arcOverEffect:true,
                     rangeLabelFontSize: 12,
 
@@ -136,9 +136,9 @@
 
                     // Drawing and updating the chart
                     gauge = GaugeChart.gaugeChart(element, 150, gaugeOptions)
-                    gauge.updateNeedle(40);
+                    gauge.updateNeedle(@Model.Todolist.Progress);
                      $("#slider").slider({
-                         value: 70,
+                         value: @Model.Todolist.Progress,
                          min: 0,
                          max:100
                                     });
@@ -165,6 +165,7 @@
                                     // var option=    document.getElementById('input-centralLabel');
                                   //   const optionVal = ui.value.replace(/%22/g, '"')
                     gauge.updateNeedle(ui.value);
+                                            $("#Progress").val(ui.value).trigger("change")
                                     });
 
                 </script>
@@ -188,6 +189,7 @@
                                 @if (Model.IsEditMode)
                                 {
                                     <input type="hidden" name="Id" id="Id" value="@Model.Todolist.Id" />
+                                    <input type="hidden" name="Progress" id="Progress" value="@Model.Todolist.Progress" />
 
                                 }
                                 <input type="hidden" name="ParentId" value="@Model.Todolist.ParentId" />

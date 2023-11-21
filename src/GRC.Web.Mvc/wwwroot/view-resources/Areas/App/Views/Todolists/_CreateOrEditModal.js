@@ -198,6 +198,17 @@
             });
 
         }
+
+
+        $(document).on("change", '#Progress', function () {
+            _todolistsService.updateProgress({
+                id:$("#Id").val(),
+                progress:this.value
+            }).done(function () {
+                
+            }).always(function () {
+            });
+        });
         //$(document).on("change", '#consent', function () {
         //    if (this.checked) {
         //        if (!_$todolistInformationForm.valid()) {

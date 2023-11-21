@@ -329,6 +329,14 @@ namespace GRC.MRM
 
         }
 
+        public async Task UpdateProgress(CreateOrEditTodolistDto input)
+        {
+            var todolist = await _todolistRepository.FirstOrDefaultAsync((int)input.Id);
+			 todolist.Progress = input.Progress;
+             await _todolistRepository.UpdateAsync(todolist);
+             await CurrentUnitOfWork.SaveChangesAsync();
+
+        }
 
 
         public async Task AddDocTask(CreateOrEditTodolistDto input)
