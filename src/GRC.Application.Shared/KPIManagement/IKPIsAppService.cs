@@ -12,6 +12,7 @@ namespace GRC.KPIManagement
     public interface IKPIsAppService : IApplicationService
     {
         Task<PagedResultDto<GetKPIForViewDto>> GetAll(GetAllKPIsInput input);
+        Task<PagedResultDto<GetKPIForViewDto>> GetAllRisk(GetAllKPIsInput input);
 
         Task<List<KPIDto>> GetAllKPI(int? categoryid);
         Task<GetKPIForViewDto> GetKPIForView(int id);

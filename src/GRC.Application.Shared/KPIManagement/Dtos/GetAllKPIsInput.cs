@@ -12,6 +12,8 @@ namespace GRC.KPIManagement.Dtos
         public string DescriptionFilter { get; set; }
 
         public int? MaxFrequencyFilter { get; set; }
+        public int? RiskId { get; set; }
+
         public int? MinFrequencyFilter { get; set; }
 
         public int? MaxMetricFilter { get; set; }

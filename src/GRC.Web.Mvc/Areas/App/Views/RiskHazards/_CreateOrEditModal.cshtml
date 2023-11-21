@@ -1453,12 +1453,39 @@
                                                                 @await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = @itm.Id, ModuleId = GRC.Status.ModuleStatusNames.ChatModuleName.Risk })
 
                                                                 <div class="modal-footer">
-                                            <button type="button" id="@itm.Id" class="btn btn-sm btn-danger KRI"> <span>@L("KRIs")</span></button>
 
                                            <button type="button" id="@itm.Id" class="btn btn-sm btn-danger report-incident"> <span>@L("ReportIncident")</span></button>
 </div>
                                                             </div>
                                                         </div>
+
+                                                    <div class="tab-pane fade" id="js_pill_border_icon-7@(itm.Id)" role="tabpanel">
+
+                                                        <a href="#" style="float:left;" id="@itm.Id" class="btn btn-primary btn-sm mr-3 KRI"><i class="fa fa-plus"></i> @L("LinkKPI/KRI")</a>
+
+
+                                                        <table id="KPIsTable@(itm.Id)" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th>@L("KPIName")</th>
+                                                                    <th>@L("Description")</th>
+                                                                    <th>@L("Frequency")</th>
+                                                                    <th>@L("Metric")</th>
+                                                                    <th>@L("TargetValue")</th>
+                                                                    <th>@L("OrganizationUnitDisplayName")</th>
+                                                                    <th>@L("Responsibility")</th>
+                                                                    <th>@L("CreatedBy")</th>
+                                                                    <th>@L("CreationTime")</th>
+                                                                    <th>@L("Category")</th>
+                                                                     <th>@L("Actions")</th>
+
+
+                                                                </tr>
+                                                            </thead>
+                                                        </table>
+                                                    </div>
+
+                                                    
                                                     </div>
 
                                                 </form>
@@ -1794,6 +1821,344 @@
                                             }
                                         ]
                                     });
+
+                                    var _$kpIsTable = $('#KPIsTable' + @itm.Id);
+                                    var _kpIsService = abp.services.app.kPIs;
+                                  
+
+                                    abp.event.on('app.createOrEditKPIlist@(itm.Id)', function () {
+                                        debugger;
+                                                                            getKPIlists@(itm.Id)();
+                                    });
+
+                                    function getKPIlists@(itm.Id)() {
+                                        debugger;
+
+                                                                            dataTable1@(itm.Id).ajax.reload();
+                                    }
+
+
+                                    debugger
+                                    var dataTable1@(itm.Id) = _$kpIsTable.DataTable({
+                                        paging: true,
+                                        serverSide: true,
+                                        processing: false,
+                                        bFilter: false,
+                                        pageLength: 10,
+                                        order: [[0, 'asc']],
+                                        listAction: {
+                                            ajaxFunction: _kpIsService.getAllRisk,
+                                            inputFilter: function () {
+                                                return {
+                                                    filter: $('#KPIsTableFilter').val(),
+                                                    riskId: @itm.Id,
+                                                    kPINameFilter: $('#KPINameFilterId').val(),
+                                                    descriptionFilter: $('#DescriptionFilterId').val(),
+                                                    minFrequencyFilter: $('#MinFrequencyFilterId').val(),
+                                                    maxFrequencyFilter: $('#MaxFrequencyFilterId').val(),
+                                                    minMetricFilter: $('#MinMetricFilterId').val(),
+                                                    maxMetricFilter: $('#MaxMetricFilterId').val(),
+                                                    minVisualizationFilter: $('#MinVisualizationFilterId').val(),
+                                                    maxVisualizationFilter: $('#MaxVisualizationFilterId').val(),
+                                                    minStartValueFilter: $('#MinStartValueFilterId').val(),
+                                                    maxStartValueFilter: $('#MaxStartValueFilterId').val(),
+                                                    minTargetValueFilter: $('#MinTargetValueFilterId').val(),
+                                                    maxTargetValueFilter: $('#MaxTargetValueFilterId').val(),
+                                                    minThresholdsStartFilter: $('#MinThresholdsStartFilterId').val(),
+                                                    maxThresholdsStartFilter: $('#MaxThresholdsStartFilterId').val(),
+                                                    minThresholdsEndFilter: $('#MinThresholdsEndFilterId').val(),
+                                                    maxThresholdsEndFilter: $('#MaxThresholdsEndFilterId').val(),
+                                                    organizationUnitDisplayNameFilter: $('#OrganizationUnitDisplayNameFilterId').val()
+                                                };
+                                            }
+                                        },
+                                                                       
+                                        columnDefs: [
+
+                                            {
+                                                //   width: 120,
+                                                targets: 10,
+                                                data: null,
+                                                orderable: false,
+                                                autoWidth: false,
+                                                defaultContent: '',
+                                                render: function (data, type, full, meta) {
+                                                    return '\
+                                                        <div class="input-group-append">\
+                                                                               <ul class="dropdown-menu">\
+                                                                           <li display="'+ _permissions.edit + '"><a id="' + full.kpi.id + '" class="EditKPIButton"><i class="fas fa-edit pr-2"></i>' + app.localize('Edit') + '</a></li>\
+                                                                            </ul >\
+                                                                        <button class="btn1 btn-xs dropdown-toggle dropdown-toggle-split waves-effect waves-themed" data-toggle="dropdown" aria-haspopup="false" aria-expanded="false">\
+                                                                        <i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>\
+                                                                           </button></div >\
+                                                    ';
+                                                },
+                                            },
+
+                                            {
+                                                targets: 0,
+                                                data: "kpi.kpiName",
+                                                name: "kpiName"
+                                            },
+                                            {
+                                                targets: 1,
+                                                data: "kpi.description",
+                                                name: "description"
+                                            },
+                                            {
+                                                targets: 2,
+                                                data: "kpi.frequency",
+                                                name: "frequency",
+                                                render: (data, type, row, meta) => {
+                                                    var Type = {
+                                                        1:
+                                                        {
+                                                            'title': 'Daily',
+                                                            'class': 'label kt-badge kt-badge--warning kt-badge--inline'
+                                                        },
+                                                        2:
+                                                        {
+                                                            'title': 'Weekly',
+                                                            'class': 'label kt-badge kt-badge--success kt-badge--inline'
+                                                        },
+                                                        3:
+                                                        {
+                                                            'title': 'Monthly',
+                                                            'class': 'label kt-badge kt-badge--danger kt-badge--inline'
+                                                        },
+                                                        4:
+                                                        {
+                                                            'title': 'Quarterly',
+                                                            'class': 'label kt-badge kt-badge--info kt-badge--inline'
+                                                        },
+                                                        5:
+                                                        {
+                                                            'title': 'Yearly',
+                                                            'class': 'label kt-badge kt-badge--dark kt-badge--inline'
+                                                        },
+
+
+
+                                                    };
+
+                                                    return '<span class="' + Type[data].class + '">' + Type[data].title + '</span>';
+
+
+                                                }
+                                            },
+                                            {
+                                                targets: 3,
+                                                data: "kpi.metric",
+                                                name: "metric",
+                                                render: (data, type, row, meta) => {
+                                                    var Metric = {
+                                                        1:
+                                                        {
+                                                            'title': '%',
+                                                            //	'class': 'label kt-badge kt-badge--warning kt-badge--inline'
+                                                        },
+                                                        2:
+                                                        {
+                                                            'title': '$',
+                                                            //	'class': 'label kt-badge kt-badge--success kt-badge--inline'
+                                                        },
+                                                        3:
+                                                        {
+                                                            'title': '€',
+                                                            //	'class': 'label kt-badge kt-badge--danger kt-badge--inline'
+                                                        },
+                                                        4:
+                                                        {
+                                                            'title': '£',
+                                                            //	'class': 'label kt-badge kt-badge--info kt-badge--inline'
+                                                        },
+                                                        5:
+                                                        {
+                                                            'title': '¥',
+                                                            //	'class': 'label kt-badge kt-badge--warning kt-badge--inline'
+                                                        },
+                                                        6:
+                                                        {
+                                                            'title': 'USD',
+                                                            //	'class': 'label kt-badge kt-badge--success kt-badge--inline'
+                                                        },
+                                                        7:
+                                                        {
+                                                            'title': 'EUR',
+                                                            //	'class': 'label kt-badge kt-badge--danger kt-badge--inline'
+                                                        },
+                                                        8:
+                                                        {
+                                                            'title': 'GBP',
+                                                            //	'class': 'label kt-badge kt-badge--info kt-badge--inline'
+                                                        },
+                                                        9:
+                                                        {
+                                                            'title': 'dollars',
+                                                            //	'class': 'label kt-badge kt-badge--warning kt-badge--inline'
+                                                        },
+                                                        10:
+                                                        {
+                                                            'title': 'euros',
+                                                            //	'class': 'label kt-badge kt-badge--success kt-badge--inline'
+                                                        },
+                                                        11:
+                                                        {
+                                                            'title': 'pounds',
+                                                            //	'class': 'label kt-badge kt-badge--danger kt-badge--inline'
+                                                        },
+                                                        12:
+                                                        {
+                                                            'title': 'answers',
+                                                            //	'class': 'label kt-badge kt-badge--info kt-badge--inline'
+                                                        },
+                                                        13:
+                                                        {
+                                                            'title': 'articles',
+                                                            //	'class': 'label kt-badge kt-badge--warning kt-badge--inline'
+                                                        },
+                                                        14:
+                                                        {
+                                                            'title': 'clients',
+                                                            //	'class': 'label kt-badge kt-badge--success kt-badge--inline'
+                                                        },
+                                                        15:
+                                                        {
+                                                            'title': 'items',
+                                                            //	'class': 'label kt-badge kt-badge--danger kt-badge--inline'
+                                                        },
+                                                        16:
+                                                        {
+                                                            'title': 'meetings#',
+                                                            //	'class': 'label kt-badge kt-badge--info kt-badge--inline'
+                                                        },
+                                                        17:
+                                                        {
+                                                            'title': 'NPS',
+                                                            //	'class': 'label kt-badge kt-badge--warning kt-badge--inline'
+                                                        },
+                                                        18:
+                                                        {
+                                                            'title': 'people',
+                                                            //	'class': 'label kt-badge kt-badge--success kt-badge--inline'
+                                                        },
+                                                        19:
+                                                        {
+                                                            'title': 'persons',
+                                                            //	'class': 'label kt-badge kt-badge--danger kt-badge--inline'
+                                                        },
+                                                        20:
+                                                        {
+                                                            'title': 'posts',
+                                                            //	'class': 'label kt-badge kt-badge--info kt-badge--inline'
+                                                        },
+                                                        21:
+                                                        {
+                                                            'title': 'projects',
+                                                            //	'class': 'label kt-badge kt-badge--warning kt-badge--inline'
+                                                        },
+                                                        22:
+                                                        {
+                                                            'title': 'signups',
+                                                            //	'class': 'label kt-badge kt-badge--success kt-badge--inline'
+                                                        },
+                                                        23:
+                                                        {
+                                                            'title': 'trials',
+                                                            //	'class': 'label kt-badge kt-badge--danger kt-badge--inline'
+                                                        },
+                                                        24:
+                                                        {
+                                                            'title': 'visitors',
+                                                            //'class': 'label kt-badge kt-badge--info kt-badge--inline'
+                                                        },
+                                                        25:
+                                                        {
+                                                            'title': 'Other',
+                                                            //	'class': 'label kt-badge kt-badge--info kt-badge--inline'
+                                                        },
+
+                                                    }
+                                                    if (Metric[data].title == "Other") {
+                                                        return row.kpi.metricName;
+                                                    }
+                                                    return '<span class="' + Metric[data].class + '">' + Metric[data].title + '</span>';
+                                                }
+                                            },
+                                          
+                                            {
+                                                targets: 4,
+                                                data: "kpi.targetValue",
+                                                name: "targetValue"
+                                            },
+
+                                            {
+                                                targets: 5,
+                                                data: "organizationUnitDisplayName",
+                                                name: "organizationUnitFk.displayName"
+                                            },
+                                            {
+                                                targets: 6,
+                                                data: "userName3",
+                                                name: "userName3",
+                                                render: function (userName2, type, row, meta) {
+                                                    var $container = $("<span/>");
+                                                    var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.kpi.assignedTo;
+
+                                                    if (profilePicture) {
+                                                        var $link = $("<a/>").attr("href", profilePicture).attr("target", "_blank");
+                                                        var $img = $("<img/>")
+                                                            .addClass("profile-image-sm rounded-circle mr-2")
+                                                            .attr("src", profilePicture);
+
+                                                        $link.append($img);
+                                                        $container.append($link);
+                                                    }
+
+                                                    $container.append(userName2);
+                                                    return $container[0].outerHTML;
+                                                }
+                                            },
+                                            {
+                                                targets: 7,
+                                                data: "userName3",
+                                                name: "userName3",
+                                                render: function (userName2, type, row, meta) {
+                                                    var $container = $("<span/>");
+                                                    var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.kpi.creatorUserId;
+
+                                                    if (profilePicture) {
+                                                        var $link = $("<a/>").attr("href", profilePicture).attr("target", "_blank");
+                                                        var $img = $("<img/>")
+                                                            .addClass("profile-image-sm rounded-circle mr-2")
+                                                            .attr("src", profilePicture);
+
+                                                        $link.append($img);
+                                                        $container.append($link);
+                                                    }
+
+                                                    $container.append(userName2);
+                                                    return $container[0].outerHTML;
+                                                }
+                                            },
+                                            {
+                                                targets: 8,
+                                                data: "kpi.creationTime",
+                                                render: function (creationTime) {
+                                                    return moment.utc(creationTime).local().format('L');
+
+                                                    //return moment(creationTime).format('L LT');
+                                                }
+                                            },
+                                            {
+                                                targets: 9,
+                                                data: "categoryName",
+                                                name: "kPICategoryFk.name",
+                                                visible: false
+                                            },
+                                        ]
+                                    });
+
 
 
                                     $(document).on("click", ".custom-control-input", function (e) {
