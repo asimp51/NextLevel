@@ -104,7 +104,7 @@
 
         <span><b>@Html.Raw(L("TaskTracker"))</b></span>
     </h3>
-   @if (Model.IsEditMode || @Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document)
+   @if (Model.IsEditMode && @Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document)
 {
     
     <div id="gaugeArea" style="margin-top:20px;display: inline-block;"></div>

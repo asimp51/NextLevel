@@ -19,7 +19,7 @@ namespace GRC.MRM.Dtos
 		public virtual int? Priority { get; set; }
 
 
-		public int Progress { get; set; }
+		public int? Progress { get; set; }
 		public int? Status { get; set; }
 
 		public bool IsCompleted { get; set; }

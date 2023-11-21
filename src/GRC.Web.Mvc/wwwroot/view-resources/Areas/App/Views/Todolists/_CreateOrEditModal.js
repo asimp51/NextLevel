@@ -205,7 +205,8 @@
                 id:$("#Id").val(),
                 progress:this.value
             }).done(function () {
-                
+                abp.event.trigger('app.UpdateKanbanBoard');
+
             }).always(function () {
             });
         });
