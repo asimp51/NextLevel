@@ -147,8 +147,8 @@
                                                 <ul class="nav nav-pills" role="tablist">
                                                     <li class="nav-item"><a class="nav-link active" data-toggle="tab" id="js1@(itm.Id)" href="#js_pill_border_icon-1@(itm.Id)">@L("General")</a></li>
                                                     <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js2@(itm.Id)" href="#js_pill_border_icon-2@(itm.Id)">@L("InherentRiskAssessment")</a></li>
-                                                    <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js3@(itm.Id)" href="#js_pill_border_icon-3@(itm.Id)">@L("RiskMitigationandResidualRisk")</a></li>
-                                                    <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js4@(itm.Id)" href="#js_pill_border_icon-4@(itm.Id)">@L("ContingencyPlanning")</a></li>
+                                                <li class="nav-item"><a class="nav-link @(itm.IsBaseRiskAcceptable==1 ? "disabled" : "")" data-toggle="tab" id="js3@(itm.Id)" href="#js_pill_border_icon-3@(itm.Id)">@L("RiskMitigationandResidualRisk")</a></li>
+                                                <li class="nav-item"><a class="nav-link @((itm.IsBaseRiskAcceptable==1 || itm.IsContigencyPlan==2) ? "disabled" : "")" data-toggle="tab" id="js4@(itm.Id)" href="#js_pill_border_icon-4@(itm.Id)">@L("ContingencyPlanning")</a></li>
                                                     <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js5@(itm.Id)" href="#js_pill_border_icon-5@(itm.Id)">@L("TaskManagement")</a></li>
                                                     <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js6@(itm.Id)" href="#js_pill_border_icon-6@(itm.Id)">@L("Communication")</a></li>
                                                     <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js7@(itm.Id)" href="#js_pill_border_icon-7@(itm.Id)">@L("LinkKPI/KRI")</a></li>
@@ -2357,6 +2357,7 @@
                                         debugger;
                                         if (this.value == "2") {
                                             $("#js3" + riskId).removeClass("disabled");
+                                         //   if ($("#CP2" + riskId).val() != 2)
                                             $("#js4" + riskId).removeClass("disabled");
 
                                         }
