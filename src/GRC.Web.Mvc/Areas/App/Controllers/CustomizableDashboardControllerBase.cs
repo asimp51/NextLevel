@@ -7,6 +7,8 @@ using System.Linq;
 using System.Threading.Tasks;
 using GRC.Web.DashboardCustomization;
 using System.Collections.Generic;
+using GRC.DashboardCustomization.Definitions;
+using DevExpress.DataAccess.Native;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -51,35 +53,46 @@ namespace GRC.Web.Areas.App.Controllers
 
         protected async Task<ActionResult> GetView(string dashboardName)
         {
-            var dashboardDefinition = DashboardCustomizationAppService.GetDashboardDefinition(
-                new GetDashboardInput
-                {
-                    DashboardName = dashboardName,
-                    Application = GRCDashboardCustomizationConsts.Applications.Mvc
-                }
-            );
-
-            var userDashboard = await DashboardCustomizationAppService.GetUserDashboard(new GetDashboardInput
-                {
-                    DashboardName = dashboardName,
-                    Application = GRCDashboardCustomizationConsts.Applications.Mvc
-                }
-            );
-
-            // Show only view defined widgets
-            foreach (var userDashboardPage in userDashboard.Pages)
+            if (dashboardName == "NoDashboard")
             {
-                userDashboardPage.Widgets = userDashboardPage.Widgets
-                    .Where(w => DashboardViewConfiguration.WidgetViewDefinitions.ContainsKey(w.WidgetId)).ToList();
-            }
-
-            dashboardDefinition.Widgets = dashboardDefinition.Widgets.Where(dw => userDashboard.Pages.Any(p => p.Widgets.Select(w => w.WidgetId).Contains(dw.Id))).ToList();
-
-            return View("~/Areas/App/Views/Shared/Components/CustomizableDashboard/Index.cshtml",
+                return View("~/Areas/App/Views/Shared/Components/CustomizableDashboard/Index.cshtml",
                 new CustomizableDashboardViewModel(
-                    dashboardDefinition,
-                    userDashboard, null)
+                        null,
+                        null, null, true)
+                    );
+            }
+            else
+            {
+                var dashboardDefinition = DashboardCustomizationAppService.GetDashboardDefinition(
+                    new GetDashboardInput
+                    {
+                        DashboardName = dashboardName,
+                        Application = GRCDashboardCustomizationConsts.Applications.Mvc
+                    }
                 );
+
+                var userDashboard = await DashboardCustomizationAppService.GetUserDashboard(new GetDashboardInput
+                {
+                    DashboardName = dashboardName,
+                    Application = GRCDashboardCustomizationConsts.Applications.Mvc
+                }
+                );
+
+                // Show only view defined widgets
+                foreach (var userDashboardPage in userDashboard.Pages)
+                {
+                    userDashboardPage.Widgets = userDashboardPage.Widgets
+                        .Where(w => DashboardViewConfiguration.WidgetViewDefinitions.ContainsKey(w.WidgetId)).ToList();
+                }
+
+                dashboardDefinition.Widgets = dashboardDefinition.Widgets.Where(dw => userDashboard.Pages.Any(p => p.Widgets.Select(w => w.WidgetId).Contains(dw.Id))).ToList();
+
+                return View("~/Areas/App/Views/Shared/Components/CustomizableDashboard/Index.cshtml",
+                    new CustomizableDashboardViewModel(
+                        dashboardDefinition,
+                        userDashboard, null, false)
+                    );
+            }
         }
 
 
@@ -134,7 +147,7 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("_GetDashboard",
                 new CustomizableDashboardViewModel(
                     dashboardDefinition,
-                    userDashboard, filteredWidgetsByPermission)
+                    userDashboard, filteredWidgetsByPermission,false)
                 );
         }
 

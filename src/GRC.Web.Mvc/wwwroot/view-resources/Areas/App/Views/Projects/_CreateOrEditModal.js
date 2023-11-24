@@ -29,7 +29,7 @@
                 var AllDays=[0,1,2,3,4,5,6]
                 $('input:checkbox[name="WorkingDays"]:checked').each(function () {
 
-                    WorkingDays.push((this.value == "Monday" ? 1 : this.value == "Tuesday" ? 2 : this.value == "Wednesday" ? 3 : this.value == "Thursday" ? 4 : this.value == "Friday" ? 5 : this.value == "Saturday" ? 6 : 0));
+                    WorkingDays.push((this.id == "Monday" ? 1 : this.id == "Tuesday" ? 2 : this.id == "Wednesday" ? 3 : this.id == "Thursday" ? 4 : this.id == "Friday" ? 5 : this.id == "Saturday" ? 6 : 0));
 
                 });
                 debugger;
@@ -77,7 +77,7 @@
                 var AllDays = [0, 1, 2, 3, 4, 5, 6]
                 $('input:checkbox[name="WorkingDays"]:checked').each(function () {
 
-                    WorkingDays.push((this.value == "Monday" ? 1 : this.value == "Tuesday" ? 2 : this.value == "Wednesday" ? 3 : this.value == "Thursday" ? 4 : this.value == "Friday" ? 5 : this.value == "Saturday" ? 6 : 0));
+                    WorkingDays.push((this.id == "Monday" ? 1 : this.id == "Tuesday" ? 2 : this.id == "Wednesday" ? 3 : this.id == "Thursday" ? 4 : this.id == "Friday" ? 5 : this.id == "Saturday" ? 6 : 0));
 
                 });
                 debugger;
@@ -523,15 +523,7 @@
                 .parent()
                 .addClass($.support.fileInput ? undefined : 'disabled');
 
-            abp.event.on('app.closeIconModal', function () {
-                _createOrEditModalI.close();
-            });
-
-            var _createOrEditModalI = new app.XLModalManager({
-                viewUrl: abp.appPath + 'App/Projects/SelectIcon',
-                scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Projects/Icon.js',
-                modalClass: 'SelectIcon'
-            });
+            
 
             _$projectInformationForm = _modalManager.getModal().find('form[name=ProjectInformationsForm]');
             _$projectInformationForm.validate();
@@ -616,7 +608,7 @@
             $('input:checkbox[name="WorkingDays"]:checked').each(function () {
 
                 WorkingDays.push(this.value);
-                WorkingDays1.push((this.value == "Monday" ? 1 : this.value == "Tuesday" ? 2 : this.value == "Wednesday" ? 3 : this.value == "Thursday" ? 4 : this.value == "Friday" ? 5 : this.value == "Saturday" ? 6 : 0));
+                WorkingDays1.push((this.id == "Monday" ? 1 : this.id == "Tuesday" ? 2 : this.id == "Wednesday" ? 3 : this.id == "Thursday" ? 4 : this.id == "Friday" ? 5 : this.id == "Saturday" ? 6 : 0));
 
             });
             if (WorkingDays1.length > 0) {
@@ -890,6 +882,16 @@
 
             }
 
+        });
+
+        abp.event.on('app.closeIconModal', function () {
+            _createOrEditModalI.close();
+        });
+
+        var _createOrEditModalI = new app.XLModalManager({
+            viewUrl: abp.appPath + 'App/Projects/SelectIcon',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Projects/Icon.js',
+            modalClass: 'SelectIcon'
         });
         $(document).on("click", ".geticon", function (e) {
 

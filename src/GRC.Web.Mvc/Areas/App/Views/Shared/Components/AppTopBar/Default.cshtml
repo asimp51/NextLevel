@@ -27,6 +27,8 @@
         </a>
     </div>
     <!-- DOC: nav menu layout change shortcut -->
+    @if (Model.LoginInformations.User.ActivateLogin)
+    {
     <div class="hidden-md-down dropdown-icon-menu position-relative">
         <a href="#" class="header-btn btn js-waves-off" data-action="toggle" data-class="nav-function-hidden" title="Hide Navigation">
             <i class="ni ni-menu"></i>
@@ -50,6 +52,7 @@
             <i class="ni ni-menu"></i>
         </a>
     </div>
+    }
     @*<div class="search">
         <form class="app-forms hidden-xs-down" role="search" action="page_search.html" autocomplete="off">
             <input type="text" id="search-field" placeholder="Search for anything" class="form-control" tabindex="1">

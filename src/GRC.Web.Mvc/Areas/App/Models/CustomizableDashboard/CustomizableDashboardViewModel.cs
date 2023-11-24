@@ -11,15 +11,17 @@ namespace GRC.Web.Areas.App.Models.CustomizableDashboard
         public Dashboard UserDashboard { get; }
 
         public List<WidgetOutput> Widgets { get; set; }
+        public bool IsUser { get; set; }
 
 
         public CustomizableDashboardViewModel(
             DashboardOutput dashboardOutput,
-            Dashboard userDashboard, List<WidgetOutput> widgets)
+            Dashboard userDashboard, List<WidgetOutput> widgets, bool isUser)
         {
             DashboardOutput = dashboardOutput;
             UserDashboard = userDashboard;
             Widgets = widgets;
+            IsUser = isUser;
         }
     }
 }

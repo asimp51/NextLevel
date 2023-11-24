@@ -47,8 +47,8 @@ namespace GRC.Sessions
                 }
             };
 
-            var uiCustomizer = await _uiThemeCustomizerFactory.GetCurrentUiCustomizer();
-            output.Theme = await uiCustomizer.GetUiSettings();
+           // var uiCustomizer = await _uiThemeCustomizerFactory.GetCurrentUiCustomizer();
+          //  output.Theme = await uiCustomizer.GetUiSettings();
 
             if (AbpSession.TenantId.HasValue)
             {

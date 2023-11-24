@@ -18,48 +18,48 @@
 }
 
 
+@if (Model.LoginInformations.User.ActivateLogin)
+{
+    <aside class="page-sidebar">
+        <div class="page-logo">
+            <a href="#" class="page-logo-link press-scale-down d-flex align-items-center position-relative" data-toggle="modal" data-target="#modal-shortcut">
+                <img alt="Logo" src="@Model.GetLogoUrl(ApplicationPath,"")" aria-roledescription="logo">
+                <span class="page-logo-text mr-1">@Model.GetProductNameWithEdition()</span>
+                <span class="position-absolute text-white opacity-50 small pos-top pos-right mr-2 mt-n2"></span>
+                <i class="fal fa-angle-down d-inline-block ml-1 fs-lg color-primary-300"></i>
+            </a>
+        </div>
+        <!-- BEGIN PRIMARY NAVIGATION -->
+        @await Component.InvokeAsync(typeof(AppMenuViewComponent), new { currentPageName = ViewBag.CurrentPageName, isLeftMenuUsed = true })
 
-<aside class="page-sidebar">
-    <div class="page-logo">
-        <a href="#" class="page-logo-link press-scale-down d-flex align-items-center position-relative" data-toggle="modal" data-target="#modal-shortcut">
-            <img alt="Logo" src="@Model.GetLogoUrl(ApplicationPath,"")" aria-roledescription="logo">
-            <span class="page-logo-text mr-1">@Model.GetProductNameWithEdition()</span>
-            <span class="position-absolute text-white opacity-50 small pos-top pos-right mr-2 mt-n2"></span>
-            <i class="fal fa-angle-down d-inline-block ml-1 fs-lg color-primary-300"></i>
-        </a>
-    </div>
-    <!-- BEGIN PRIMARY NAVIGATION -->
-    @await Component.InvokeAsync(typeof(AppMenuViewComponent), new { currentPageName = ViewBag.CurrentPageName, isLeftMenuUsed = true })
+        <!-- END PRIMARY NAVIGATION -->
 
-    <!-- END PRIMARY NAVIGATION -->
-
-    <!-- NAV FOOTER -->
-    <div class="nav-footer shadow-top">
-        <a href="#" onclick="return false;" data-action="toggle" data-class="nav-function-minify" class="hidden-md-down">
-            <i class="ni ni-chevron-right"></i>
-            <i class="ni ni-chevron-right"></i>
-        </a>
-        <ul class="list-table m-auto nav-footer-buttons">
-            <li>
-                <a href="javascript:void(0);" data-toggle="tooltip" data-placement="top" title="" data-original-title="Chat logs">
-                    <i class="fal fa-comments"></i>
-                </a>
-            </li>
-            <li>
-                <a href="javascript:void(0);" data-toggle="tooltip" data-placement="top" title="" data-original-title="Support Chat">
-                    <i class="fal fa-life-ring"></i>
-                </a>
-            </li>
-            <li>
-                <a href="javascript:void(0);" data-toggle="tooltip" data-placement="top" title="" data-original-title="Make a call">
-                    <i class="fal fa-phone"></i>
-                </a>
-            </li>
-        </ul>
-    </div> <!-- END NAV FOOTER -->
-</aside>
-
-
+        <!-- NAV FOOTER -->
+        <div class="nav-footer shadow-top">
+            <a href="#" onclick="return false;" data-action="toggle" data-class="nav-function-minify" class="hidden-md-down">
+                <i class="ni ni-chevron-right"></i>
+                <i class="ni ni-chevron-right"></i>
+            </a>
+            <ul class="list-table m-auto nav-footer-buttons">
+                <li>
+                    <a href="javascript:void(0);" data-toggle="tooltip" data-placement="top" title="" data-original-title="Chat logs">
+                        <i class="fal fa-comments"></i>
+                    </a>
+                </li>
+                <li>
+                    <a href="javascript:void(0);" data-toggle="tooltip" data-placement="top" title="" data-original-title="Support Chat">
+                        <i class="fal fa-life-ring"></i>
+                    </a>
+                </li>
+                <li>
+                    <a href="javascript:void(0);" data-toggle="tooltip" data-placement="top" title="" data-original-title="Make a call">
+                        <i class="fal fa-phone"></i>
+                    </a>
+                </li>
+            </ul>
+        </div> <!-- END NAV FOOTER -->
+    </aside>
+}
 
 
 

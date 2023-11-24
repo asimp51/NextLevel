@@ -1922,8 +1922,8 @@
                         '<div class="col-md-12"> ' +
                         '<form class="form-horizontal"> ' +
                         '<div class="form-group"> ' +
-                        '<label class="form-label" for="name">Matrix name</label> ' +
-                        '<input id="name" name="name" type="search" placeholder="Matrix name"  class="form-control input-md"> ' +
+                        '<label class="form-label" for="name">Matrix name *</label> ' +
+                        '<input id="name" name="name" type="search" required placeholder="Matrix name"  class="form-control input-md"> ' +
 
                         '</div> ' +
                         '</div>' +
@@ -1942,7 +1942,7 @@
                             className: 'btn-success',
                             callback: function () {
                                 var name = $('#name').val();
-
+                                if (name != "") { 
                                 $("#RiskMatrix_Name").val(name)
                                 $("#RiskMatrix_IsDefault").val(true)
 
@@ -1950,6 +1950,11 @@
                                 save(function () {
                                     abp.event.trigger('app.createOrEditRiskMatrixModalSaved');
                                 });
+                            }
+                            else{
+                                    abp.notify.info("Name is required");
+
+                            }
                             }
                         }
                     }
@@ -1982,14 +1987,19 @@
                             className: 'btn-success',
                             callback: function () {
                                 var name = $('#name').val();
+                                if (name != "") {
+                                    $("#RiskMatrix_Name").val(name)
+                                    $("#RiskMatrix_IsDefault").val(true)
 
-                                $("#RiskMatrix_Name").val(name)
-                                $("#RiskMatrix_IsDefault").val(false)
 
+                                    save(function () {
+                                        abp.event.trigger('app.createOrEditRiskMatrixModalSaved');
+                                    });
+                                }
+                                else {
+                                    abp.notify.info("Name is required");
 
-                                save(function () {
-                                    abp.event.trigger('app.createOrEditRiskMatrixModalSaved');
-                                });
+                                }
                             }
                         }
                     }

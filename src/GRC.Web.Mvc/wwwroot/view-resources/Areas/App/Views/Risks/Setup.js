@@ -374,7 +374,7 @@
             return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
         }
 
-        var dataTable = _$riskMatrixesTable.DataTable({
+        var dataTable2 = _$riskMatrixesTable.DataTable({
             paging: true,
             serverSide: true,
             processing: true,
@@ -493,7 +493,7 @@
         });
 
         function getRiskMatrixes() {
-            dataTable.ajax.reload();
+            dataTable2.ajax.reload();
         }
 
         $(document).on('change', "input[name='IsDefault1']", function (event, state) {
@@ -635,7 +635,7 @@
             return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
         }
 
-        var dataTable = _$riskChangeReasonsTable.DataTable({
+        var dataTable3 = _$riskChangeReasonsTable.DataTable({
             paging: true,
             serverSide: true,
             processing: true,
@@ -699,7 +699,7 @@
         });
 
         function getRiskChangeReasons() {
-            dataTable.ajax.reload();
+            dataTable3.ajax.reload();
         }
 
         function deleteRiskChangeReason(riskChangeReason) {

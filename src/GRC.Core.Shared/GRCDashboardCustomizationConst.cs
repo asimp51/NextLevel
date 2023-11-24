@@ -94,6 +94,7 @@
         {
             public const string DefaultTenantDashboard = "TenantDashboard";
             public const string DefaultKPIDashboard = "KPIDashboard";
+            public const string NoTenantDashboard = "NoDashboard";
 
             public const string DefaultHostDashboard = "HostDashboard";
         }

@@ -41,7 +41,7 @@ namespace GRC.Authorization.Users
                 return;
             }
 
-            var currentUserCount = await _userRepository.CountAsync();
+            var currentUserCount = await _userRepository.CountAsync(c=>c.ActivateLogin==false);
             if (currentUserCount >= maxNonUserCount)
             {
                 throw new UserFriendlyException(L("MaximumNonUserCount_Error_Message"), L("MaximumNonUserCount_Error_Detail", maxNonUserCount));

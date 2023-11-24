@@ -31,7 +31,7 @@ namespace GRC.Web.Areas.App.Controllers
             }
             else
             {
-                return await GetView(GRCDashboardCustomizationConsts.DashboardNames.DefaultTenantDashboard);
+                return await GetView(GRCDashboardCustomizationConsts.DashboardNames.NoTenantDashboard);
 
             }
         }

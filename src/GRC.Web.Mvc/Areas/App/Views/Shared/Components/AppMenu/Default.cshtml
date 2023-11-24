@@ -7,7 +7,7 @@
 @using Abp.Extensions
 @model MenuViewModel
 @{
-    var theme = await GetTheme();
+ //   var theme = await GetTheme();
     var orderedMenuItems = Model.Menu.Items.OrderByCustom().ToList();
 }
 

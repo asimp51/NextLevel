@@ -200,7 +200,8 @@
         }
 
 
-        $(document).on("change", '#Progress', function () {
+        $(document).on("change", '#Progress', function (e) {
+            e.stopImmediatePropagation();
             _todolistsService.updateProgress({
                 id:$("#Id").val(),
                 progress:this.value

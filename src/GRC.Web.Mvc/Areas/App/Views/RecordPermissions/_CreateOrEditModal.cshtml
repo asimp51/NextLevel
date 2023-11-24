@@ -26,7 +26,7 @@
                         </tr>
                         <tr>
 							<td class="text-nowrap fw-medium">
-								@Html.ListBoxFor(c=>c.RecordPermission.ViewUsers,(IEnumerable<SelectListItem>)Model.RecordPermissionUserList  , new { @class = "form-control select-employee" ,  @required = "required",@id = "viewUsers" })
+								@Html.ListBoxFor(c=>c.RecordPermission.ViewUsers,(IEnumerable<SelectListItem>)Model.RecordPermissionUserList  , new { @class = "form-control select-employee" ,@id = "viewUsers" })
 								</td>
                             <td>
                                 <div class="d-flex">
@@ -57,7 +57,7 @@
                         </tr>
  *@                        <tr>
                             <td class="text-nowrap fw-medium">
-								@Html.ListBoxFor(c=>c.RecordPermission.EditUsers,(IEnumerable<SelectListItem>)Model.RecordPermissionUserList  , new { @class = "form-control select-employee" ,  @required = "required",@id = "editUsers" })
+								@Html.ListBoxFor(c=>c.RecordPermission.EditUsers,(IEnumerable<SelectListItem>)Model.RecordPermissionUserList  , new { @class = "form-control select-employee" ,@id = "editUsers" })
 
 							</td>
                             <td>
@@ -73,7 +73,7 @@
                         </tr>
                         <tr>
                             <td class="text-nowrap fw-medium">
-								@Html.ListBoxFor(c=>c.RecordPermission.DeleteUsers,(IEnumerable<SelectListItem>)Model.RecordPermissionUserList  , new { @class = "form-control select-employee" ,  @required = "required",@id = "deleteUsers" })
+								@Html.ListBoxFor(c=>c.RecordPermission.DeleteUsers,(IEnumerable<SelectListItem>)Model.RecordPermissionUserList  , new { @class = "form-control select-employee" ,@id = "deleteUsers" })
 
 							</td>
                             <td>
@@ -89,7 +89,7 @@
                         </tr>
 						<tr>
 							<td class="text-nowrap fw-medium">
-								@Html.ListBoxFor(c=>c.RecordPermission.FillUsers,(IEnumerable<SelectListItem>)Model.RecordPermissionUserList  , new { @class = "form-control select-employee" ,  @required = "required",@id = "fillUsers" })
+								@Html.ListBoxFor(c=>c.RecordPermission.FillUsers,(IEnumerable<SelectListItem>)Model.RecordPermissionUserList  , new { @class = "form-control select-employee" ,@id = "fillUsers" })
 
 							</td>
 							<td>
