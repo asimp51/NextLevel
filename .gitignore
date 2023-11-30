@@ -136,3 +136,4 @@ src/GRC.Web.Public/wwwroot/view-resources/**/*.min.*
 src/GRC.Web.Public/wwwroot/Common/**/*.min.*
 src/GRC.Web.Public/node_modules
 /AspNetZeroRadTool/AspNetZeroRadTool.dll
+/src/GRC.Web.Mvc/wwwroot/Clients/PPMDC
