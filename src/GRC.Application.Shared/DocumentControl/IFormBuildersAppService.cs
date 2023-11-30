@@ -11,6 +11,9 @@ namespace GRC.DocumentControl
     public interface IFormBuildersAppService : IApplicationService
     {
         Task<PagedResultDto<GetFormBuilderForViewDto>> GetAll(GetAllFormBuildersInput input);
+        Task<List<GetFormBuilderForViewDto>> GetAllByCategory(int Id);
+
+        Task<List<RecordGroupTypeDto>> GetAllByRecordGroup();
 
         Task<GetFormBuilderForViewDto> GetFormBuilderForView(int id);
 

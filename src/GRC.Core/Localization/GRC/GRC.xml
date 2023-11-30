@@ -100,6 +100,8 @@
     <text name="DeleteRecordGroupType">Delete record group type</text>
     <text name="RecordGroupTypes">Record group types</text>
     <text name="FormFile">Form file</text>
+    <text name="StartTimer">Start Timer</text>
+    <text name="StartCountdown">Start Countdown</text>
     <text name="GRC.DocumentControl.FormFile">FormFile</text>
     <text name="ContentType">Content type</text>
     <text name="FormFilesHeaderInfo">Form files header info</text>
@@ -1253,6 +1255,10 @@
     <text name="REVIEWAPPROVALWORKFLOW">Review &#38; Approval Workflow</text>
     <text name="RIGHTSADMINISTRATION">Rights Administration</text>
     <text name="ViewRights">View Rights</text>
+    <text name="EditRights">Edit Rights</text>
+    <text name="FillRights">Fill Rights</text>
+    <text name="DeleteRights">Delete Rights</text>
+
     <text name="ViewAndChangeRights">View And Change Rights</text>
 
     <text name="RCAProposedBy">Root cause, MOC and CA proposed by</text>

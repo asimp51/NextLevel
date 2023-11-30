@@ -11,6 +11,8 @@ namespace GRC.Common.Dtos
 
         public int? ModuleId { get; set; }
 		public string[] Permissions { get; set; }
+		public string Users { get; set; }
+
 		public string ViewUsers { get; set; }
 		public string EditUsers { get; set; }
 		public string DeleteUsers { get; set; }

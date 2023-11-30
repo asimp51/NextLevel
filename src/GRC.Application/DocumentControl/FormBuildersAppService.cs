@@ -18,6 +18,8 @@ using Microsoft.EntityFrameworkCore;
 using Abp.UI;
 using GRC.Storage;
 using GRC.Authorization.Users;
+using GRC.Common;
+using System.Reflection;
 
 namespace GRC.DocumentControl
 {
@@ -30,7 +32,9 @@ namespace GRC.DocumentControl
         private readonly IRepository<RecordGroupType> _recordGroupTypeRepository;
 		private readonly IRepository<FormEntry> _formEntryRepository;
 		private readonly IRepository<FormFile> _formFileRepository;
-		public FormBuildersAppService(IRepository<FormFile> formFileRepository,IRepository<FormEntry> formEntryRepository,IRepository<RecordGroupType> recordGroupTypeRepository,IRepository<FormBuilder> formBuilderRepository, IFormBuildersExcelExporter formBuildersExcelExporter, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository)
+        private readonly IRepository<RecordPermission> _recordPermissionRepository;
+
+        public FormBuildersAppService(IRepository<RecordPermission> recordPermissionRepository,IRepository<FormFile> formFileRepository,IRepository<FormEntry> formEntryRepository,IRepository<RecordGroupType> recordGroupTypeRepository,IRepository<FormBuilder> formBuilderRepository, IFormBuildersExcelExporter formBuildersExcelExporter, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository)
         {
             _formBuilderRepository = formBuilderRepository;
             _formBuildersExcelExporter = formBuildersExcelExporter;
@@ -38,8 +42,17 @@ namespace GRC.DocumentControl
             _recordGroupTypeRepository = recordGroupTypeRepository;
             _formEntryRepository = formEntryRepository;
             _formFileRepository = formFileRepository;
+            _recordPermissionRepository = recordPermissionRepository;
 
-		}
+        }
+
+        public async Task<List<RecordGroupTypeDto>> GetAllByRecordGroup()
+        {
+            var recordGroup = ObjectMapper.Map<List<RecordGroupTypeDto>>(_recordGroupTypeRepository.GetAll());
+
+
+            return recordGroup;
+        }
 
         public async Task<PagedResultDto<GetFormBuilderForViewDto>> GetAll(GetAllFormBuildersInput input)
         {
@@ -107,6 +120,160 @@ namespace GRC.DocumentControl
                 totalCount,
                 results
             );
+
+        }
+
+        public async Task<PagedResultDto<GetFormBuilderForViewDto>> GetAllRecordPermission(GetAllFormBuildersInput input)
+        {
+
+            var filteredFormBuilders =(from fb in _formBuilderRepository.GetAll()
+                        .Include(e => e.OrganizationUnitFk)
+                        .Include(e => e.FormEntries)
+                        join rp in _recordPermissionRepository.GetAll() on  fb.Id equals rp.RecordId into gj
+                        from subpet in gj.DefaultIfEmpty()
+                         where subpet.ModuleId== 14 && subpet.UserId==AbpSession.UserId && subpet.PermissioName == AppPermissions.Pages_FormBuilders_Fill 
+                        select new{
+                            fb.AutoCode,
+                            fb.FormName,
+                            fb.FormDescription,
+                            fb.IsApproved,
+                            fb.Id,
+                            fb.OrganizationUnitId,
+                            fb.RecordGroupTypeId,
+                            subpet.PermissioName
+
+
+                        }).AsQueryable();
+                          var pagedAndFilteredFormBuilders = filteredFormBuilders
+                .OrderBy(input.Sorting ?? "id asc")
+                .PageBy(input);
+
+            var formBuilders = from o in pagedAndFilteredFormBuilders
+                               join o1 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o1.Id into j1
+                               from s1 in j1.DefaultIfEmpty()
+
+                               join o2 in _recordGroupTypeRepository.GetAll() on o.RecordGroupTypeId equals o2.Id into j2
+                               from s2 in j2.DefaultIfEmpty()
+
+                               select new
+                               {
+                                   o.AutoCode,
+                                   o.FormName,
+                                   o.FormDescription,
+                                   o.IsApproved,
+                                   Id = o.Id,
+                                   OrganizationUnitDisplayName = s1 == null || s1.DisplayName == null ? "" : s1.DisplayName.ToString(),
+                                   RecordGroupName = s2 == null || s2.Name == null ? "" : s2.Name.ToString(),
+                                   PermissionName = o.PermissioName
+                               };
+
+            var totalCount = await filteredFormBuilders.CountAsync();
+
+            var dbList = await formBuilders.ToListAsync();
+            var results = new List<GetFormBuilderForViewDto>();
+
+            foreach (var o in dbList)
+            {
+                var res = new GetFormBuilderForViewDto()
+                {
+                    FormBuilder = new FormBuilderDto
+                    {
+                        AutoCode = o.AutoCode,
+                        FormName = o.FormName,
+                        FormDescription = o.FormDescription,
+                        IsApproved = o.IsApproved,
+                        Id = o.Id,
+                    },
+                    OrganizationUnitDisplayName = o.OrganizationUnitDisplayName,
+                    RecordGroupName = o.RecordGroupName,
+                    PermissionName=o.PermissionName
+                };
+
+                results.Add(res);
+            }
+
+            return new PagedResultDto<GetFormBuilderForViewDto>(
+                totalCount,
+                results
+            );
+
+        }
+
+        public async Task<List<GetFormBuilderForViewDto>> GetAllByCategory(int Id)
+        {
+
+            var filteredFormBuilders = (from fb in _formBuilderRepository.GetAll()
+                        .Include(e => e.OrganizationUnitFk)
+                        .Include(e => e.FormEntries)
+                          join rp in _recordPermissionRepository.GetAll() on fb.Id equals rp.RecordId into gj
+                          from subpet in gj.DefaultIfEmpty()
+                                        select new
+                                        {
+                                            fb.AutoCode,
+                                            fb.FormName,
+                                            fb.FormDescription,
+                                            fb.IsApproved,
+                                            fb.Id,
+                                            fb.OrganizationUnitId,
+                                            fb.RecordGroupTypeId,
+                                            subpet.PermissioName,
+                                            subpet.ModuleId,
+                                            subpet.UserId,
+                                           Count= fb.FormEntries.Count(),
+
+                                        }).AsQueryable();
+
+            var pagedAndFilteredFormBuilders = filteredFormBuilders;
+                
+            var formBuilders = from o in pagedAndFilteredFormBuilders
+                               join o1 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o1.Id into j1
+                               from s1 in j1.DefaultIfEmpty()
+
+                               join o2 in _recordGroupTypeRepository.GetAll() on o.RecordGroupTypeId equals o2.Id into j2
+                               from s2 in j2.DefaultIfEmpty()
+
+                               where o.RecordGroupTypeId == Id && o.ModuleId==14 
+                               select new
+                               {
+                                   o.AutoCode,
+                                   o.FormName,
+                                   o.FormDescription,
+                                   o.IsApproved,
+                                   Id = o.Id,
+                                   o.PermissioName,
+                                   o.UserId,
+                                   OrganizationUnitDisplayName = s1 == null || s1.DisplayName == null ? "" : s1.DisplayName.ToString(),
+                                   entryCount = o.Count,
+                                   RecordGroupName = s2 == null || s2.Name == null ? "" : s2.Name.ToString(),
+                               };
+
+
+            var dbList = await formBuilders.ToListAsync();
+            var results = new List<GetFormBuilderForViewDto>();
+
+            foreach (var o in dbList)
+            {
+                var res = new GetFormBuilderForViewDto()
+                {
+                    FormBuilder = new FormBuilderDto
+                    {
+                        AutoCode = o.AutoCode,
+                        FormName = o.FormName,
+                        FormDescription = o.FormDescription,
+                        IsApproved = o.IsApproved,
+                        Id = o.Id,
+                        Count = o.entryCount
+                    },
+                    OrganizationUnitDisplayName = o.OrganizationUnitDisplayName,
+                    RecordGroupName = o.RecordGroupName,
+                    PermissionName = o.PermissioName,
+                    UserId=o.UserId
+                };
+
+                results.Add(res);
+            }
+            return  results.ToList();
+           
 
         }
 

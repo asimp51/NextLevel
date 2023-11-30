@@ -239,8 +239,16 @@
                                             <div class="col-md-6 mb-3">
                                                 <label class="form-label" for="ManagementReview_StartTime">@L("AssignedTo")</label>
 @*                                                 @Html.DropDownList("assignedTo", new SelectList(Model.TodolistUserList, "Value", "Text", (Model.IsEditMode ? Model.Todolist.AssignedTo.ToString() : ""), "Group.Name"), @L("SelectAUser"), new { @class = "form-control select2-employee",@required = "required" })
- *@                                                 @Html.DropDownListFor(c=>c.Todolist.AssignedTo,(IEnumerable<SelectListItem>)Model.TodolistUserList /* new SelectList(Model.RiskOwner, "Value", "Text", (Model.IsEditMode ? Model.Risk.ApprovalId.ToString() : ""), "Group.Name"),*/, @L("SelectAUser") , new { @class = "form-control select2-employee", @required = "required" ,@id = "assignedTo" })
+ *@                                                @if(AbpSession.UserId== Model.Todolist.AssignedTo)
+                                                {
+                                                    <input type="hidden" id="assignedTo" name="assignedTo" value="@Model.Todolist.AssignedTo" />
+							                         <input type="text" class="form-control" readonly  value="@Model.UserName" />
 
+                                                }
+                                                else
+                                                {
+                                                @Html.DropDownListFor(c=>c.Todolist.AssignedTo,(IEnumerable<SelectListItem>)Model.TodolistUserList /* new SelectList(Model.RiskOwner, "Value", "Text", (Model.IsEditMode ? Model.Risk.ApprovalId.ToString() : ""), "Group.Name"),*/, @L("SelectAUser") , new { @class = "form-control select2-employee", @required = "required" ,@id = "assignedTo" })
+                                                }
                                             </div>
 
                                         </div>
@@ -301,8 +309,8 @@
                                 </select>
                             </div>
                             <div class="buttons-wrapper">
-                                <button class="btn" id="start-cronometer">Start Stopwatch</button>
-                                <button class="btn" id="start-countdown">Start Countdown</button>
+                                <button class="btn" id="start-cronometer">@L("StartTimer")</button>
+                                <button class="btn" id="start-countdown">@L("StartCountdown")</button>
                             </div>
                         </div>
                         <div id="timer" class="col-12">
@@ -420,7 +428,7 @@
                                     <input type="hidden" id="status" name="status" value="@Model.Todolist.Status" />
                                     <input type="hidden" id="oldStatus" value="@Model.Todolist.Status" />
 
-                                    <input type="hidden" name="assignedTo" value="@Model.Todolist.AssignedTo" />
+                                    <input type="hidden" name="assignedTo" id="assignedTo" value="@Model.Todolist.AssignedTo" />
                                     <div class="form-row">
                                         <div class="col-md-6 mb-3">
                                             <a asp-controller="ProjectFiles" asp-action="ViewFile" asp-route-id="@Model.Todolist.MasterRecordId" target="_blank">

@@ -33,8 +33,8 @@
 
                     <div class="form-group internaluser" style="display:none">
                         <label for="userId">@L("WhoInjured")</label>
-                        @Html.DropDownList("userId", new SelectList(Model.IncidentInjuryUserList, "Id", "FullName", (Model.IsEditMode ? Model.IncidentInjury.UserId.ToString() : "")), @L("SelectAUser"), new { @class = "form-control select2-employee" })
-                    </div>
+@*                         @Html.DropDownList("userId", new SelectList(Model.IncidentInjuryUserList, "Id", "FullName", (Model.IsEditMode ? Model.IncidentInjury.UserId.ToString() : "")), @L("SelectAUser"), new { @class = "form-control select2-employee" })
+ *@                    </div>
                     @*<div class="form-group">
                         <label for="IncidentInjury_EmployeeName">@L("InjuredName")</label>
                         <input class="form-control" id="IncidentInjury_EmployeeName" value="@Model.IncidentInjury.EmployeeName" type="text" name="employeeName" />

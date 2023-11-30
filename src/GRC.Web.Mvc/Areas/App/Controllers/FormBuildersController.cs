@@ -16,6 +16,8 @@ using GRC.WorkManagement;
 using Microsoft.AspNetCore.Http;
 using System.IO;
 using Abp.Domain.Repositories;
+using DocumentFormat.OpenXml.Office2010.Excel;
+using System.Collections.Generic;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -34,17 +36,30 @@ namespace GRC.Web.Areas.App.Controllers
 			_formFileRepository = formFileRepository;
 		}
 
-        public ActionResult Index()
+        public async Task<ActionResult> Index()
         {
-            var model = new FormBuildersViewModel
-            {
-                FilterText = ""
-            };
+            //var model = new FormBuildersViewModel
+            //{
+            //    FilterText = ""
+            //};
 
-            return View(model);
+            var getAllRecordGroupDto = await _formBuildersAppService.GetAllByRecordGroup();
+        
+            return View(getAllRecordGroupDto);
         }
 
-		public ActionResult Setup()
+        public async Task<PartialViewResult> GetFormBuilder(int rgId)
+        {
+            //var model = new FormBuildersViewModel
+            //{
+            //    FilterText = ""
+            //};
+
+            var getAllRecordGroupDto = await _formBuildersAppService.GetAllByCategory(rgId);
+
+            return PartialView("_FileExplorer", getAllRecordGroupDto);
+        }
+        public ActionResult Setup()
 		{
 			var model = new FormBuildersViewModel
 			{

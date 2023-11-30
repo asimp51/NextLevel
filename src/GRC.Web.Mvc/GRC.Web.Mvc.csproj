@@ -1027,6 +1027,7 @@
     <None Include="Areas\App\Views\FormBuilders\Setup.cshtml" />
     <None Include="Areas\App\Views\FormBuilders\ViewFormBuilder.cshtml" />
     <None Include="Areas\App\Views\FormBuilders\_CreateOrEditModal.cshtml" />
+    <None Include="Areas\App\Views\FormBuilders\_FileExplorer.cshtml" />
     <None Include="Areas\App\Views\FormBuilders\_FillformBuilderModal.cshtml" />
     <None Include="Areas\App\Views\FormBuilders\_GetFilledForm.cshtml" />
     <None Include="Areas\App\Views\FormBuilders\_ViewFormBuilderModal.cshtml" />

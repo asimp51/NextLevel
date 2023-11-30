@@ -330,17 +330,23 @@
             
 
             var recordPermission = _$recordPermissionInformationForm.serializeFormToObject();
-            var Permissions = [];
-            $.each($("input[name='Permissions']:checked"), function () {
-                Permissions.push($(this).attr('id'));
-            });
-            recordPermission.Permissions = Permissions
+            //var Permissions = [];
+            //$.each($("input[name='Permissions']:checked"), function () {
+            //    Permissions.push($(this).attr('id'));
+            //});
+            //recordPermission.Permissions = Permissions
+            //recordPermission.ViewUsers = $('#viewUsers option:selected').toArray().map(item => item.value).join();
+            //recordPermission.EditUsers = $('#editUsers option:selected').toArray().map(item => item.value).join();
+            //recordPermission.DeleteUsers = $('#deleteUsers option:selected').toArray().map(item => item.value).join();
+            //recordPermission.FillUsers = $('#fillUsers option:selected').toArray().map(item => item.value).join();
+            debugger;
             recordPermission.ViewUsers = $('#viewUsers option:selected').toArray().map(item => item.value).join();
-            recordPermission.EditUsers = $('#viewUsers option:selected').toArray().map(item => item.value).join();
-            recordPermission.DeleteUsers = $('#viewUsers option:selected').toArray().map(item => item.value).join();
-            recordPermission.FillUsers = $('#viewUsers option:selected').toArray().map(item => item.value).join();
+            recordPermission.EditUsers = $('#editUsers option:selected').toArray().map(item => item.value).join();
+            recordPermission.DeleteUsers = $('#deleteUsers option:selected').toArray().map(item => item.value).join();
+            recordPermission.FillUsers = $('#fillUsers option:selected').toArray().map(item => item.value).join();
 
-			
+            recordPermission.Users = recordPermission.FillUsers + "," + recordPermission.ViewUsers + "," + recordPermission.EditUsers + "," + recordPermission.DeleteUsers;
+
 			 _modalManager.setBusy(true);
 			 _recordPermissionsService.createOrEdit(
 				recordPermission

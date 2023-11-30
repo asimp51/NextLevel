@@ -104,7 +104,7 @@
 						<label class="form-label" for="KPI_Frequency">@L("Frequency") *</label>
 						@if(Model.IsEditMode)
 						{
-							<input type="hidden" class="form-control" readonly id="frequency" name="frequency" value="@(Model.KPI.Frequency == 1 ? 1 : Model.KPI.Frequency == 2 ? 2 : Model.KPI.Frequency == 3 ? 3 : Model.KPI.Frequency == 4 ? 4 : 5)" />
+							<input type="hidden" id="frequency" name="frequency" value="@(Model.KPI.Frequency == 1 ? 1 : Model.KPI.Frequency == 2 ? 2 : Model.KPI.Frequency == 3 ? 3 : Model.KPI.Frequency == 4 ? 4 : 5)" />
 							<input type="text" class="form-control" readonly  value="@(Model.KPI.Frequency == 1 ? "Daily" : Model.KPI.Frequency == 2 ? "Weekly" : Model.KPI.Frequency == 3 ? "Monthly" : Model.KPI.Frequency == 4 ? "Quarterly" : "Yearly")" />
 
 						}

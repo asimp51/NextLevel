@@ -6,6 +6,7 @@ namespace GRC.DocumentControl.Dtos
     public class FormBuilderDto : EntityDto
     {
         public string FormName { get; set; }
+
         public virtual string AutoCode { get; set; }
 
         public string FormDescription { get; set; }

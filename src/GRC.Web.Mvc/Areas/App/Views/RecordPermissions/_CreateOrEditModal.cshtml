@@ -24,11 +24,42 @@
 							<td class="text-nowrap fw-medium">Record Access <i class="fas fa-info-circle" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Allows a record access to the users" data-bs-original-title="Allows a record access to the users"></i></td>
                             
                         </tr>
+						<tr>
+							<td>
+
+									<div class="form-group">
+										<label class="form-label" for="ManagementReview_StartTime">@L("FillRights")</label>
+
+										@Html.ListBoxFor(c=>c.RecordPermission.FillUsers,(IEnumerable<SelectListItem>)Model.RecordPermissionUserList  , new { @class = "form-control select-employee" ,@id = "fillUsers" })
+
+
+									</div>
+							
+							</td>
+							@* 							<td>
+							<div class="d-flex">
+							<div class="custom-control custom-checkbox me-3 me-lg-5">
+							<input class="custom-control-input" type="checkbox" name="Permissions" id="Pages.FormBuilders.Fill">
+							<label class="custom-control-label" for="Pages.FormBuilders.Fill">Fill</label>
+
+							</div>
+
+							</div>
+							</td>
+							*@
+						</tr>
+
                         <tr>
-							<td class="text-nowrap fw-medium">
-								@Html.ListBoxFor(c=>c.RecordPermission.ViewUsers,(IEnumerable<SelectListItem>)Model.RecordPermissionUserList  , new { @class = "form-control select-employee" ,@id = "viewUsers" })
+							<td>
+								<div class="form-group">
+									<label class="form-label" for="ManagementReview_StartTime">@L("ViewRights")</label>
+
+									@Html.ListBoxFor(c=>c.RecordPermission.ViewUsers,(IEnumerable<SelectListItem>)Model.RecordPermissionUserList  , new { @class = "form-control select-employee" ,@id = "viewUsers" })
+
+
+								</div>
 								</td>
-                            <td>
+@*                             <td>
                                 <div class="d-flex">
 									<div class="custom-control custom-checkbox me-3 me-lg-5">
 										<input class="custom-control-input" type="checkbox" name="Permissions" id="Pages.FormBuilders.View">
@@ -38,7 +69,7 @@
                                     
                                 </div>
                             </td>
-                        </tr>
+ *@                        </tr>
 @*                         <tr>
                             <td class="text-nowrap fw-medium">
 								@Html.ListBoxFor(c=>c.RecordPermission.Users,(IEnumerable<SelectListItem>)Model.RecordPermissionUserList  , new { @class = "form-control select-employee" ,  @required = "required",@id = "notifiedUsers" })
@@ -56,11 +87,17 @@
                             </td>
                         </tr>
  *@                        <tr>
-                            <td class="text-nowrap fw-medium">
-								@Html.ListBoxFor(c=>c.RecordPermission.EditUsers,(IEnumerable<SelectListItem>)Model.RecordPermissionUserList  , new { @class = "form-control select-employee" ,@id = "editUsers" })
+                            <td>
+								<div class="form-group">
+									<label class="form-label" for="ManagementReview_StartTime">@L("EditRights")</label>
+
+									@Html.ListBoxFor(c=>c.RecordPermission.EditUsers,(IEnumerable<SelectListItem>)Model.RecordPermissionUserList  , new { @class = "form-control select-employee" ,@id = "editUsers" })
+
+
+								</div>
 
 							</td>
-                            <td>
+                         @*    <td>
                                 <div class="d-flex">
 									<div class="custom-control custom-checkbox me-3 me-lg-5">
 										<input class="custom-control-input" type="checkbox" name="Permissions" id="Pages.FormBuilders.Edit">
@@ -69,14 +106,20 @@
                                     </div>
                                     
                                 </div>
-                            </td>
+                            </td> *@
                         </tr>
                         <tr>
-                            <td class="text-nowrap fw-medium">
-								@Html.ListBoxFor(c=>c.RecordPermission.DeleteUsers,(IEnumerable<SelectListItem>)Model.RecordPermissionUserList  , new { @class = "form-control select-employee" ,@id = "deleteUsers" })
+                            <td>
+								<div class="form-group">
+									<label class="form-label" for="ManagementReview_StartTime">@L("DeleteRights")</label>
+
+									@Html.ListBoxFor(c=>c.RecordPermission.DeleteUsers,(IEnumerable<SelectListItem>)Model.RecordPermissionUserList  , new { @class = "form-control select-employee" ,@id = "deleteUsers" })
+
+
+								</div>
 
 							</td>
-                            <td>
+@*                             <td>
                                 <div class="d-flex">
 									<div class="custom-control custom-checkbox me-3 me-lg-5">
 										<input class="custom-control-input" type="checkbox" name="Permissions" id="Pages.FormBuilders.Delete">
@@ -86,23 +129,7 @@
                                     
                                 </div>
                             </td>
-                        </tr>
-						<tr>
-							<td class="text-nowrap fw-medium">
-								@Html.ListBoxFor(c=>c.RecordPermission.FillUsers,(IEnumerable<SelectListItem>)Model.RecordPermissionUserList  , new { @class = "form-control select-employee" ,@id = "fillUsers" })
-
-							</td>
-							<td>
-								<div class="d-flex">
-									<div class="custom-control custom-checkbox me-3 me-lg-5">
-										<input class="custom-control-input" type="checkbox" name="Permissions" id="Pages.FormBuilders.Fill">
-										<label class="custom-control-label" for="Pages.FormBuilders.Fill">Fill</label>
-
-									</div>
-
-								</div>
-							</td>
-						</tr>
+ *@                        </tr>
 
                     </tbody>
                 </table>

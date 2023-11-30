@@ -321,9 +321,9 @@
                         minMediaTypeIdFilter: $('#MinMediaTypeIdFilterId').val(),
                         maxMediaTypeIdFilter: $('#MaxMediaTypeIdFilterId').val(),
                         disposalMethodDisposalMethodNameFilter: $('#DisposalMethodDisposalMethodNameFilterId').val(),
-                        documentTypeDocumentTypeNameFilter: $('#documentTypeId1').val(),
-                        documentCategoryDocumentCategoryNameFilter: $('#documentCategoryId1').val(),
-                        organizationUnitDisplayNameFilter: $('#departmentId1').val(),
+                        documentTypeDocumentTypeNameFilter: $('#documentTypeId').val(),
+                        documentCategoryDocumentCategoryNameFilter: $('#documentCategoryId').val(),
+                        organizationUnitDisplayNameFilter: $('#departmentId').val(),
                         userNameFilter: $('#UserNameFilterId').val(),
                         userName2Filter: $('#UserName2FilterId').val()
                     };
@@ -575,9 +575,9 @@
                         minMediaTypeIdFilter: $('#MinMediaTypeIdFilterId').val(),
                         maxMediaTypeIdFilter: $('#MaxMediaTypeIdFilterId').val(),
                         disposalMethodDisposalMethodNameFilter: $('#DisposalMethodDisposalMethodNameFilterId').val(),
-                        documentTypeDocumentTypeNameFilter: $('#documentTypeId').val(),
-                        documentCategoryDocumentCategoryNameFilter: $('#documentCategoryId').val(),
-                        organizationUnitDisplayNameFilter: $('#departmentId').val(),
+                        documentTypeDocumentTypeNameFilter: $('#documentTypeId1').val(),
+                        documentCategoryDocumentCategoryNameFilter: $('#documentCategoryId1').val(),
+                        organizationUnitDisplayNameFilter: $('#departmentId1').val(),
                         userNameFilter: $('#UserNameFilterId').val(),
                         userName2Filter: $('#UserName2FilterId').val()
                     };

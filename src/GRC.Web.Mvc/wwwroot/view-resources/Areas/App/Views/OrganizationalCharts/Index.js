@@ -53,9 +53,11 @@
 
             var totalPDFPages = Math.ceil(HTML_Height / PDF_Height) - 1;
 
-
+            debugger
             html2canvas(document.querySelector(".google-visualization-orgchart-table"), {
-                allowTaint: true,
+                allowTaint: false,
+                foreignObjectRendering: false,
+                scale: 2,
                 taintTest: false,
             }).then(function (canvas) {
                 canvas.getContext('2d');
@@ -65,6 +67,8 @@
 
                 var imgData = canvas.toDataURL("image/jpeg");
                 var pdf = new jsPDF('p', 'pt', [PDF_Width, PDF_Height]);
+                pdf.setFillColor(245);
+                pdf.rect(0, 0, 210, 700, "F");
                 pdf.addImage(imgData, 'JPG', top_left_margin, top_left_margin, canvas_image_width, canvas_image_height);
 
 

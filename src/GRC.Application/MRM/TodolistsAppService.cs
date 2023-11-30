@@ -156,7 +156,7 @@ namespace GRC.MRM
 		    if (output.Todolist.AssignedTo != null)
             {
                 var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.Todolist.AssignedTo);
-                output.UserName = _lookupUser?.Name?.ToString();
+                output.UserName = _lookupUser?.FullName?.ToString();
             }
 			
             return output;
@@ -202,6 +202,8 @@ namespace GRC.MRM
 				{
 					input.Status = 4;
 				}
+				if (input.Status == 4)
+					input.Progress = 100;
                 var todolist = await _todolistRepository.FirstOrDefaultAsync((int)input.Id);
                 ObjectMapper.Map(input, todolist);
 				await CurrentUnitOfWork.SaveChangesAsync();
@@ -292,7 +294,9 @@ namespace GRC.MRM
                else if (input.Status == 4)
 				{
 					todolist.IsCompleted = true;
-					await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), todolist.Title + " (This task is completed)", NotificationSeverity.Info);
+					todolist.Progress = 100;
+
+                    await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), todolist.Title + " (This task is completed)", NotificationSeverity.Info);
 
 				}
                 //await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), todolist.Title + " (This task is completed)", NotificationSeverity.Info);
@@ -333,7 +337,15 @@ namespace GRC.MRM
         {
             var todolist = await _todolistRepository.FirstOrDefaultAsync((int)input.Id);
 			 todolist.Progress = input.Progress;
-             await _todolistRepository.UpdateAsync(todolist);
+			if(input.Progress==100)
+			{
+				todolist.IsCompleted = true;
+				todolist.Status = 4;
+                var user = await UserManager.GetUserByIdAsync(todolist.CreatorUserId.Value);
+                 await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), todolist.Title + " (This task is completed)", NotificationSeverity.Info);
+
+            }
+              await _todolistRepository.UpdateAsync(todolist);
              await CurrentUnitOfWork.SaveChangesAsync();
 
         }

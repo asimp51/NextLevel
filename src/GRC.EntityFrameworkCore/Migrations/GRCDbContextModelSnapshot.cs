@@ -3209,9 +3209,14 @@ namespace GRC.Migrations
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
 
+                    b.Property<long?>("UserId")
+                        .HasColumnType("bigint");
+
                     b.HasKey("Id");
 
                     b.HasIndex("TenantId");
+
+                    b.HasIndex("UserId");
 
                     b.ToTable("RecordPermissions");
                 });
@@ -15614,6 +15619,13 @@ namespace GRC.Migrations
                     b.HasOne("GRC.RiskManagement.RiskHazard", "RiskFk")
                         .WithMany()
                         .HasForeignKey("RiskId");
+                });
+
+            modelBuilder.Entity("GRC.Common.RecordPermission", b =>
+                {
+                    b.HasOne("GRC.Authorization.Users.User", "UserFk")
+                        .WithMany()
+                        .HasForeignKey("UserId");
                 });
 
             modelBuilder.Entity("GRC.DocumentControl.DocumentActivity", b =>
