@@ -59,6 +59,18 @@ namespace GRC.Web.Areas.App.Controllers
 
             return PartialView("_FileExplorer", getAllRecordGroupDto);
         }
+
+        public async Task<PartialViewResult> GetRecords(int fbId)
+        {
+            //var model = new FormBuildersViewModel
+            //{
+            //    FilterText = ""
+            //};
+
+            var getAllRecordGroupDto = await _formBuildersAppService.GetAllByCategory(fbId);
+
+            return PartialView("_Record", getAllRecordGroupDto);
+        }
         public ActionResult Setup()
 		{
 			var model = new FormBuildersViewModel
@@ -234,9 +246,10 @@ namespace GRC.Web.Areas.App.Controllers
 
 		public async Task<PartialViewResult> GetFilledForm(int id)
         {
+            var getProjectFileForEditOutput = await _formBuildersAppService.GetAllRecords(id);
 
             ViewBag.FormBuilderId = id;
-            return PartialView("_GetFilledForm");
+            return PartialView("_GetFilledForm" , getProjectFileForEditOutput);
         }
         public async Task<IActionResult> DownloadFile(int id)
         {

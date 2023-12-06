@@ -49,6 +49,7 @@
 </div>
 
 <input type="hidden" id="categoryId" value="@Model.FirstOrDefault().Id" />
+<input type="hidden" id="fbId" value="=" />
 
 <div class="row">
     <div class="col-lg-12">
@@ -63,23 +64,22 @@
                                 <div class="panel-content">
 
                                     <!-- datatable start -->
-
-                    <table id="FormBuildersTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100">
+                    @*     <table id="FormBuildersTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100">
                         <thead>
                             <tr>
                                 <th width="20px"></th>
                                 <th>@L("AutoID")</th>
                                 <th>@L("Name")</th>
                                 <th>@L("Description")</th>
-@*                                  <th>@L("Approved")</th>
- *@                                <th>@L("OrganizationUnitDisplayName")</th>
+                                  <th>@L("Approved")</th>
+                               <th>@L("OrganizationUnitDisplayName")</th>
                                 <th>@L("RecordGroup")</th>
 
                                 <th>@L("Actions")</th>
 
                             </tr>
                         </thead>
-                    </table>
+                    </table> *@ 
                                     <!-- datatable end -->
                                 </div>
                             </div>
@@ -113,8 +113,8 @@
                                     @if(i==1)
                                     {
                                                                                     <li class="active">
-                                                                                        <a class="nk-fmg-menu-item" href="#">
-<em class="fas fa-folder-open"></em>                                                                                            <span class="nk-fmg-menu-text">@itm.Name</span>
+                                                                                        <a class="nk-fmg-menu-item" href="#" id="@itm.Id">
+<em class="fas fa-folder-open"></em>                                                                                            <span class="nk-fmg-menu-text ml-2">@itm.Name</span>
                                                                                         </a>
                                                                                     </li>
                                                                                     i++;
@@ -122,9 +122,9 @@
                                      else
                                         {
                                            <li>
-                                    <a class="nk-fmg-menu-item" href="#">
+                                                                                        <a class="nk-fmg-menu-item" href="#" id="@itm.Id">
                                         <em class="fas fa-folder"></em>
-                                                                                            <span class="nk-fmg-menu-text">@itm.Name</span>
+                                                                                            <span class="nk-fmg-menu-text ml-2">@itm.Name</span>
                                     </a>
                                   </li>                                          
                                          }

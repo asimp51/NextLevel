@@ -722,8 +722,8 @@ namespace GRC.Web.Areas.App.Controllers
             string testresult = string.Empty;
 
             //Create an instance of the OpenAIClient
-           var api = new OpenAIClient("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", null);
-            OpenAIAPI apiai = new OpenAIAPI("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"); // shorthand
+           var api = new OpenAIClient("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", null);
+            OpenAIAPI apiai = new OpenAIAPI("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"); // shorthand
 
             //Check the value of the id parameter
             if (id == 1)

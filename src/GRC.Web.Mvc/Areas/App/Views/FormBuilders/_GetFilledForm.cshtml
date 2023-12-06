@@ -1,6 +1,87 @@
-﻿
+﻿@using GRC.DocumentControl.Dtos
+@model List<FormEntryDto>
+
 <input type="hidden" id="formBuilderId" value="@ViewBag.FormBuilderId" />
-<table id="FormEntriesTable" class="display table table-striped table-bordered table-hover dt-responsive nowrap">
+@if(Model.Count>0)
+{
+@foreach(var itm in Model)
+{
+                    <div class="nk-file-item nk-file">
+                        <div class="nk-file-info">
+                            <div class="nk-file-title">
+                                <div class="nk-file-icon">
+                                    <a class="nk-file-icon-link" href="#">
+                                        <span class="nk-file-icon-type">
+                                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72">
+                                                <g>
+                                                    <path d="M49,61H23a5.0147,5.0147,0,0,1-5-5V16a5.0147,5.0147,0,0,1,5-5H40.9091L54,22.1111V56A5.0147,5.0147,0,0,1,49,61Z" style="fill:#e3edfc"></path>
+                                                    <path d="M54,22.1111H44.1818a3.3034,3.3034,0,0,1-3.2727-3.3333V11s1.8409.2083,6.9545,4.5833C52.8409,20.0972,54,22.1111,54,22.1111Z" style="fill:#b7d0ea"></path>
+                                                    <path d="M19.03,59A4.9835,4.9835,0,0,0,23,61H49a4.9835,4.9835,0,0,0,3.97-2Z" style="fill:#c4dbf2"></path>
+                                                    <rect x="27" y="31" width="18" height="2" rx="1" ry="1" style="fill:#599def"></rect>
+                                                    <rect x="27" y="36" width="18" height="2" rx="1" ry="1" style="fill:#599def"></rect>
+                                                    <rect x="27" y="41" width="18" height="2" rx="1" ry="1" style="fill:#599def"></rect>
+                                                    <rect x="27" y="46" width="12" height="2" rx="1" ry="1" style="fill:#599def"></rect>
+                                                </g>
+                                            </svg>
+                                        </span>
+                                    </a>
+                                </div>
+                                <div class="nk-file-name">
+                                    <div class="nk-file-name-text">
+                                        <a href="#" class="title" id="@itm.Id">@itm.FormName</a>
+                                        <div class="asterisk">
+                                            <a href="#">
+                                                <em class="asterisk-off icon ni ni-star"></em>
+                                                <em class="asterisk-on icon ni ni-star-fill"></em>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <ul class="nk-file-desc">
+                                <li class="date"><img class="profile-image-sm rounded-circle" src="/Profile/GetProfilePictureByUser?userId=@itm.CreatorUserId"></li>
+                                <li class="size">@itm.CreationTime.ToString("dd/MM/yyyy HH:mm")</li>
+                            </ul>
+                        </div>
+                              <div class="nk-file-actions">
+                                <div class="dropdown">
+                                    <a href="" class="dropdown-toggle btn btn-sm btn-icon btn-trigger" data-toggle="dropdown" aria-expanded="false"><em class="icon mi ni-more-h"></em></a>
+                                    <div class="dropdown-menu dropdown-menu-end">
+                                        <ul class="link-list-plain no-bdr">
+                                            <li>
+                                                <a href="#" class="view" id="@itm.Id">
+                                                    <em class="icon mi ni-eye"></em>
+                                                    <span>@L("View")</span>
+                                                </a>
+                                            </li>
+
+
+                                            <li>
+                                                <a href="#" class="edit" id="@itm.Id" >
+                                                    <em class="icon mi ni-edit"></em>
+                                                    <span>@L("Edit")</span>
+                                                </a>
+                                            </li>
+                                       
+                                            <li>
+                            <a href="#" class="delete" id="@itm.Id">
+                                                    <em class="icon mi ni-trash"></em>
+                                                    <span>@L("Delete")</span>
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+
+                    </div>
+    }
+}
+else
+{
+    <h3>No Record Found</h3>
+}
+@* <table id="FormEntriesTable" class="display table table-striped table-bordered table-hover dt-responsive nowrap">
     <thead>
         <tr>
             <th>@L("Name")</th>
@@ -9,7 +90,7 @@
             <th>@L("Actions")</th>
         </tr>
     </thead>
-</table>
+</table> *@
 <script>
      var _$formEntriesTable = $('#FormEntriesTable');
         var _formEntriesService = abp.services.app.formEntries;
@@ -20,7 +101,21 @@
                     modalClass: 'CreateOrEditFormEntryModal'
                 });
                
+                 $(document).on("click", '.view', function () {
+            debugger
+                            _createOrEditModal.open({ id: this.id , IsView:true});                                
+        });
 
+         $(document).on("click", '.edit', function () {
+            debugger
+                           _createOrEditModal.open({ id: this.id });
+        });
+
+        
+         $(document).on("click", '.delete', function () {
+            debugger
+                                deleteFormEntry(this.id);
+        });
                         var dataTable = _$formEntriesTable.DataTable({
             paging: true,
             serverSide: true,
@@ -123,7 +218,7 @@
                 function (isConfirmed) {
                     if (isConfirmed) {
                         _formEntriesService.delete({
-                            id: formEntry.id
+                            id: formEntry
                         }).done(function () {
                             getFormEntries(true);
                             abp.event.trigger('app.createOrEditFormBuilderModalSaved');

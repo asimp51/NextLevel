@@ -264,6 +264,7 @@
             var todolist = _$todolistInformationForm.serializeFormToObject();
             todolist.assignedTo = $("#assignedTo").val()
             var ModuleId = $('#ModuleId').val();
+            var Id = $('#Id').val();
             _modalManager.setBusy(true);
             _todolistsService.createOrEdit(
                 todolist
@@ -271,6 +272,7 @@
                 abp.notify.info(app.localize('SavedSuccessfully'));
                 _modalManager.close();
                 debugger;
+                $("#status").val("")
                 abp.event.trigger('app.UpdateKanbanBoard');
                 abp.event.trigger('app.createOrEditTodoModalSaved');
                 if ($('#ModuleId').val()=="3")

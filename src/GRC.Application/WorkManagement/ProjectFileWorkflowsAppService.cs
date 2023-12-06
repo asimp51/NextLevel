@@ -353,16 +353,17 @@ new ApprovalDetails { Message = projectFile.FileName + " need your approval", Us
 				await CurrentUnitOfWork.SaveChangesAsync();
 				if (projectFile.FlowType == 1 && projectFile.ProjectFileWorkflows.Any(c => c.Status != null) && projectFile.ProjectFileWorkflows.All(c => c.Status == 1))
 				{
-                    var pfc = _lookup_projectFileRepository.GetAll().Where(c => c.CurrentFile == true).FirstOrDefault();
-                    if (pfc != null && projectFile.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.MOC)
-                    {
-                        pfc.CurrentFile = false;
-                        if (pfc.ResolutionStatus == 2)
-                            pfc.ResolutionStatus = 5;
-                        pfc.ActiveFile = false;
-                        await _lookup_projectFileRepository.UpdateAsync(pfc);
-                        await CurrentUnitOfWork.SaveChangesAsync();
-                    }
+                    // this is commented because it cause problem to make status obsolete. check this to make obsolete the file once the new file effected date reached or retention date with background job
+                    //var pfc = _lookup_projectFileRepository.GetAll().Where(c => c.CurrentFile == true).FirstOrDefault();
+                    //if (pfc != null && projectFile.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.MOC)
+                    //{
+                    //    pfc.CurrentFile = false;
+                    //    if (pfc.ResolutionStatus == 2)
+                    //        pfc.ResolutionStatus = 5;
+                    //    pfc.ActiveFile = false;
+                    //    await _lookup_projectFileRepository.UpdateAsync(pfc);
+                    //    await CurrentUnitOfWork.SaveChangesAsync();
+                    //}
                     projectFile.ResolutionStatus = 2;
 					projectFile.IsApproved = true;
                     if (projectFile.ModuleId != (int?)GRC.Status.ModuleStatusNames.ChatModuleName.MOC)

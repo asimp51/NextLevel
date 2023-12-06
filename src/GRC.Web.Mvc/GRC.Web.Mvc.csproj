@@ -1030,6 +1030,7 @@
     <None Include="Areas\App\Views\FormBuilders\_FileExplorer.cshtml" />
     <None Include="Areas\App\Views\FormBuilders\_FillformBuilderModal.cshtml" />
     <None Include="Areas\App\Views\FormBuilders\_GetFilledForm.cshtml" />
+    <None Include="Areas\App\Views\FormBuilders\_Records.cshtml" />
     <None Include="Areas\App\Views\FormBuilders\_ViewFormBuilderModal.cshtml" />
     <None Include="Areas\App\Views\FormEntries\Index.cshtml" />
     <None Include="Areas\App\Views\FormEntries\_CreateOrEditModal.cshtml" />
@@ -1043,9 +1044,9 @@
     <None Include="Areas\App\Views\HazardResponsibilities\Index.cshtml" />
     <None Include="Areas\App\Views\HazardResponsibilities\ViewHazardResponsibility.cshtml" />
     <None Include="Areas\App\Views\HostSettings\Index.cshtml" />
-    <None Include="Areas\App\Views\HSECategories\Index.cshtml" />
-    <None Include="Areas\App\Views\HSECategories\_CreateOrEditModal.cshtml" />
-    <None Include="Areas\App\Views\HSECategories\_ViewHSECategoryModal.cshtml" />
+    <None Include="Areas\App\Views\IncidendSubCosts\HSECategories\Index.cshtml" />
+    <None Include="Areas\App\Views\IncidendSubCosts\HSECategories\_CreateOrEditModal.cshtml" />
+    <None Include="Areas\App\Views\IncidendSubCosts\HSECategories\_ViewHSECategoryModal.cshtml" />
     <None Include="Areas\App\Views\HSEMains\Components\HSEReport\Default.cshtml" />
     <None Include="Areas\App\Views\HSEMains\Components\HSEStats\Default.cshtml" />
     <None Include="Areas\App\Views\HSEMains\CreateOrEdit.cshtml" />
@@ -1929,6 +1930,9 @@
   <ItemGroup>
     <PackageReference Include="Abp.Castle.Log4Net" Version="5.9.0" />
     <PackageReference Include="AspNetCore.HealthChecks.UI" Version="3.1.0" />
+    <PackageReference Include="AWSSDK.Extensions.NETCore.Setup" Version="3.7.300" />
+    <PackageReference Include="AWSSDK.S3" Version="3.7.304.1" />
+    <PackageReference Include="Azure.AI.OpenAI" Version="1.0.0-beta.9" />
     <PackageReference Include="Azure.Storage.Blobs" Version="12.15.0" />
     <PackageReference Include="BuildBundlerMinifier" Version="3.2.449" />
     <PackageReference Include="ChartJSCore" Version="3.10.1" />
@@ -1966,7 +1970,10 @@
     <PackageReference Include="Syncfusion.XlsIORenderer.Net.Core" Version="21.2.3" />
     <PackageReference Include="System.CodeDom" Version="5.0.0" />
     <PackageReference Include="System.Data.OleDb" Version="5.0.0" />
+    <PackageReference Include="System.Diagnostics.DiagnosticSource" Version="6.0.0" />
+    <PackageReference Include="System.Net.Http" Version="4.3.4" />
     <PackageReference Include="WebEssentials.AspNetCore.PWA" Version="1.0.65" />
+    <PackageReference Include="WindowsAzure.Storage" Version="9.3.3" />
   </ItemGroup>
 
   <ItemGroup>

@@ -623,7 +623,7 @@ html body a {
 
 html body a:hover {
 	color: #967bbd;
-	text-decoration: underline
+	/* text-decoration: underline; */
 }
 
 .header-icon {

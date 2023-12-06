@@ -14,6 +14,8 @@ namespace GRC.DocumentControl
         Task<List<GetFormBuilderForViewDto>> GetAllByCategory(int Id);
 
         Task<List<RecordGroupTypeDto>> GetAllByRecordGroup();
+        Task<List<FormEntryDto>> GetAllRecords(int Id);
+
 
         Task<GetFormBuilderForViewDto> GetFormBuilderForView(int id);
 

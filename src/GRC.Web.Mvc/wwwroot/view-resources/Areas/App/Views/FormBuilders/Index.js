@@ -49,6 +49,8 @@
         }
         var collapsedGroups = {};
 
+        checkTab();
+
         var dataTable = _$formBuildersTable.DataTable({
             paging: true,
             serverSide: true,
@@ -307,7 +309,7 @@
                 function (isConfirmed) {
                     if (isConfirmed) {
                         _formBuildersService.createOrEdit({
-                            id: data.record.formBuilder.id,
+                            id: this.id,
                             isClone: true
                         }).done(function () {
                             abp.event.trigger('app.createOrEditFormBuilderModalSaved');
@@ -326,6 +328,32 @@
         $(document).on("click", '.EditFormBuilder', function () {
             debugger
             window.location = "/App/FormBuilders/CreateOrEdit/" + this.id;
+        });
+        $(document).on("click", '.nk-file-icon-link', function () {
+            debugger
+            $("#fbId").val(this.id);
+            $(".fa-3x").find("i").attr("class", "fas fa-box")
+            $(".fa-3x").find("i").css("color", "#666")
+
+            $(this).find("i").attr("class", "fas fa-box-open")
+            $(this).find("i").css("color", "#1DD1A1")
+
+
+            checkTab1()
+        });
+
+        $(document).on("click", '.nk-fmg-menu-item', function () {
+            debugger;
+            $("#categoryId").val(this.id);
+            $("ul.nk-fmg-menu").find("li").find("em").attr("class", "fas fa-folder")
+            $("ul.nk-fmg-menu").find("li").removeClass("active")
+
+            $(this).parent("li").addClass("active")
+            $(this).find("em").attr("class", "fas fa-folder-open")
+            $("#fbId").val("");
+            $("#FillTemplate").html("");
+
+            checkTab()
         });
 
 
@@ -380,6 +408,51 @@
                     }
                 }
             );
+        }
+        function checkTab() {
+            var categoryId = $("#categoryId").val();
+
+
+            $.ajax({
+                url: abp.appPath + "App/FormBuilders/GetFormBuilder",
+                type: 'POST',
+                datatype: 'html',
+                data: { rgId: categoryId },
+                success: function (data) {
+                    abp.ui.clearBusy();
+
+                    $(".nk-fmg-body-content").html("");
+                    $(".nk-fmg-body-content").html(data);
+                    debugger;
+                    checkTab1();
+
+                }
+
+            });
+
+        }
+
+        function checkTab1() {
+            var fbId = $("#fbId").val();
+
+
+            $.ajax({
+                url: abp.appPath + "App/FormBuilders/GetFilledForm",
+                type: 'POST',
+                datatype: 'html',
+                async: true,
+                data: { id: fbId },
+                success: function (data) {
+                    abp.ui.clearBusy();
+
+                    $("#FillTemplate").html("");
+                    $("#FillTemplate").html(data);
+
+
+                }
+
+            });
+
         }
 
         $('#ShowAdvancedFiltersSpan').click(function () {

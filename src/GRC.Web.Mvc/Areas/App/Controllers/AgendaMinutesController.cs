@@ -97,7 +97,7 @@ namespace GRC.Web.Areas.App.Controllers
         [HttpPost]
         public async Task<JsonResult> GetAIData(string Notes,bool IsGrammer)
         {
-            var api = new OpenAIClient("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", null);
+            var api = new OpenAIClient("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", null);
 
             if (IsGrammer)
             

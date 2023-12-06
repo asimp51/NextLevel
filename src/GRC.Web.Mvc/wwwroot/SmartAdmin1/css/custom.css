@@ -28404,7 +28404,7 @@ li {
 
     .link-list-plain a .icon {
         font-size: 1.125rem;
-        width: 1.75rem;
+        /* width: 1.75rem; */
         opacity: 0.8;
         color: #6576ff;
     }

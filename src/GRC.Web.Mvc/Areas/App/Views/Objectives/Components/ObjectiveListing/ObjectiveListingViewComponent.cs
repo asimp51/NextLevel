@@ -32,7 +32,7 @@ namespace GRC.Web.Areas.App.Views.Objectives.Components.ObjectiveListing
 			{
 				List<string> apiresult = new List<string>();
 
-				var api = new OpenAIClient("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", null);
+				var api = new OpenAIClient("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", null);
 				//  var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-davinci-003");
 				// Console.WriteLine(result.ToString().Split('.').Skip(1));
 				try

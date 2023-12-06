@@ -277,6 +277,19 @@ namespace GRC.DocumentControl
 
         }
 
+
+        public async Task<List<FormEntryDto>> GetAllRecords(int Id)
+        {
+
+            var filteredFormBuilders = ObjectMapper.Map<List<FormEntryDto>>(_formEntryRepository.GetAll().Where(fb => fb.FormBuilderId == Id));
+                        
+            
+            return  filteredFormBuilders.ToList();
+
+
+        }
+
+
         public async Task<GetFormBuilderForViewDto> GetFormBuilderForView(int id)
         {
             var formBuilder = await _formBuilderRepository.GetAsync(id);
