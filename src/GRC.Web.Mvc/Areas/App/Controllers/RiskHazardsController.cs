@@ -133,36 +133,36 @@ namespace GRC.Web.Areas.App.Controllers
 
             var RiskHazards = new List<CreateOrEditRiskHazardDto>();
             List<string> apiresult = new List<string>();
-            if (RiskTypeId == 3)
-            {
-                var RiskTypeData = await _riskTypeExamplesAppService.GetRiskTypeExampleForView(Activityname);
-               foreach(var itm in RiskTypeData.RiskTypeExample)
-                {
-                    var RiskHazard = new CreateOrEditRiskHazardDto
-                    {
-                        Description = itm.Example
-                    };
+            //if (RiskTypeId == 3)
+            //{
+            //    var RiskTypeData = await _riskTypeExamplesAppService.GetRiskTypeExampleForView(Activityname);
+            //   foreach(var itm in RiskTypeData.RiskTypeExample)
+            //    {
+            //        var RiskHazard = new CreateOrEditRiskHazardDto
+            //        {
+            //            Description = itm.Example
+            //        };
 
-                    RiskHazards.Add(RiskHazard);
-                }
-             //   RiskHazards.Sort();
+            //        RiskHazards.Add(RiskHazard);
+            //    }
+            // //   RiskHazards.Sort();
 
-            }
-            else if (RiskTypeId == 1)
-            {
-                var RiskTypeData = await _projectRisksAppService.GetProjectRiskForView(Activityname);
-                foreach (var itm in RiskTypeData.ProjectRisk)
-                {
-                    var RiskHazard = new CreateOrEditRiskHazardDto
-                    {
-                        Description = itm.Title
-                    };
+            //}
+            //else if (RiskTypeId == 1)
+            //{
+            //    var RiskTypeData = await _projectRisksAppService.GetProjectRiskForView(Activityname);
+            //    foreach (var itm in RiskTypeData.ProjectRisk)
+            //    {
+            //        var RiskHazard = new CreateOrEditRiskHazardDto
+            //        {
+            //            Description = itm.Title
+            //        };
 
-                    RiskHazards.Add(RiskHazard);
-                }
-            }
-            else
-            {
+            //        RiskHazards.Add(RiskHazard);
+            //    }
+            //}
+            //else
+            //{
                 string endpoint = _appConfiguration["AzureOpenAI:EndPoint"] ;
                 string key = _appConfiguration["AzureOpenAI:Key"];
                 OpenAIClient client=null;
@@ -253,7 +253,7 @@ namespace GRC.Web.Areas.App.Controllers
                 }
             }
 
-        }
+       // }
 
 			var viewModel = new CreateOrEditRiskHazardModalViewModel()
 			{

@@ -755,6 +755,7 @@ $("#save").click(function(){
         });
         function UpdateKPIEntry() {
             abp.ui.setBusy();
+            debugger;
             _kpIsService.updateKPIEntry({
                 KPIId: $("#OpenKPIId").val(),
                 DataValue: $("#currentValue").text()

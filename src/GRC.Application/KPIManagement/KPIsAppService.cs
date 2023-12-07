@@ -373,29 +373,29 @@ namespace GRC.KPIManagement
 
                 }
 
-                kpientry = await _kpiEntryRepository.FirstOrDefaultAsync(c => c.EntryDate >= date.AddDays(-days) && c.EntryDate < date.AddDays(-days).AddDays(daysInWeek) && c.Frequency == input.Frequency);
+                kpientry = await _kpiEntryRepository.FirstOrDefaultAsync(c => c.EntryDate >= date.AddDays(-days) && c.EntryDate < date.AddDays(-days).AddDays(daysInWeek) && c.Frequency == input.Frequency && c.KPIId==input.KPIId);
 
             }
             else if(input.Frequency == "M")
             {
-                kpientry = await _kpiEntryRepository.FirstOrDefaultAsync(c => c.EntryDate.Month == date.Month && c.EntryDate.Year == date.Year && c.Frequency == input.Frequency);
+                kpientry = await _kpiEntryRepository.FirstOrDefaultAsync(c => c.EntryDate.Month == date.Month && c.EntryDate.Year == date.Year && c.Frequency == input.Frequency && c.KPIId == input.KPIId);
 
             }
             else if (input.Frequency == "Q")
             {
                 var start = getStartOfFinancialQtr(date, (int)input.FinancialYearMonth);
                 var end = start.AddMonths(3).AddDays(-1);
-                kpientry = await _kpiEntryRepository.FirstOrDefaultAsync(c => (c.EntryDate >= start && c.EntryDate <= end) && c.EntryDate.Year == date.Year && c.Frequency == input.Frequency);
+                kpientry = await _kpiEntryRepository.FirstOrDefaultAsync(c => (c.EntryDate >= start && c.EntryDate <= end) && c.EntryDate.Year == date.Year && c.Frequency == input.Frequency && c.KPIId == input.KPIId);
 
             }
             else if(input.Frequency == "Y")
                 {
-                kpientry = await _kpiEntryRepository.FirstOrDefaultAsync(c => c.EntryDate.Year == date.Year && c.Frequency == input.Frequency);
+                kpientry = await _kpiEntryRepository.FirstOrDefaultAsync(c => c.EntryDate.Year == date.Year && c.Frequency == input.Frequency && c.KPIId == input.KPIId);
 
             }
             else
             {
-                kpientry = await _kpiEntryRepository.FirstOrDefaultAsync(c => c.EntryDate == date && c.Frequency == input.Frequency);
+                kpientry = await _kpiEntryRepository.FirstOrDefaultAsync(c => c.EntryDate == date && c.Frequency == input.Frequency && c.KPIId == input.KPIId);
 
             }
             if (kpientry != null)
@@ -439,12 +439,12 @@ namespace GRC.KPIManagement
 
                 }
 
-                kpientry = await _kpiEntryRepository.FirstOrDefaultAsync(c => c.EntryDate >= date.AddDays(-days) && c.EntryDate < date.AddDays(-days).AddDays(daysInWeek) && c.Frequency == input.Frequency);
+                kpientry = await _kpiEntryRepository.FirstOrDefaultAsync(c => c.EntryDate >= date.AddDays(-days) && c.EntryDate < date.AddDays(-days).AddDays(daysInWeek) && c.Frequency == input.Frequency && c.KPIId == input.KPIId);
 
             }
             else if (input.Frequency == "M")
             {
-                kpientry = await _kpiEntryRepository.FirstOrDefaultAsync(c => c.EntryDate.Month == date.Month && c.EntryDate.Year == date.Year && c.Frequency == input.Frequency);
+                kpientry = await _kpiEntryRepository.FirstOrDefaultAsync(c => c.EntryDate.Month == date.Month && c.EntryDate.Year == date.Year && c.Frequency == input.Frequency && c.KPIId == input.KPIId);
 
             }
             else if (input.Frequency == "Q")
@@ -452,17 +452,17 @@ namespace GRC.KPIManagement
                 var start = getStartOfFinancialQtr(date, (int)input.FinancialYearMonth);
                 var end = start.AddMonths(3).AddDays(-1);
 
-                kpientry = await _kpiEntryRepository.FirstOrDefaultAsync(c => (c.EntryDate >= start && c.EntryDate <= end) && c.EntryDate.Year == date.Year && c.Frequency == input.Frequency);
+                kpientry = await _kpiEntryRepository.FirstOrDefaultAsync(c => (c.EntryDate >= start && c.EntryDate <= end) && c.EntryDate.Year == date.Year && c.Frequency == input.Frequency && c.KPIId == input.KPIId);
 
             }
             else if (input.Frequency == "Y")
             {
-                kpientry = await _kpiEntryRepository.FirstOrDefaultAsync(c => c.EntryDate.Year == date.Year && c.Frequency == input.Frequency);
+                kpientry = await _kpiEntryRepository.FirstOrDefaultAsync(c => c.EntryDate.Year == date.Year && c.Frequency == input.Frequency && c.KPIId == input.KPIId);
 
             }
             else
             {
-                kpientry = await _kpiEntryRepository.FirstOrDefaultAsync(c => c.EntryDate == date && c.Frequency == input.Frequency);
+                kpientry = await _kpiEntryRepository.FirstOrDefaultAsync(c => c.EntryDate == date && c.Frequency == input.Frequency && c.KPIId == input.KPIId);
 
             }
             if (kpientry != null)
