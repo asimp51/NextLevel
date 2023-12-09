@@ -183,7 +183,7 @@ namespace GRC.Web.Areas.App.Controllers
                    new ChatMessage(ChatRole.System, "You are the worlds' best risk consultant who is familiar with all risk assessment models and methodologies."),
                     new ChatMessage(ChatRole.User, "Identify the most critical / top risks related to " + Activityname + ". Provide your response in a list format. Do not write anything before and after your answer, However your answer should be comprehensive and concise. Limit the list to 8 items maximum."),
                 },
-                    MaxTokens = 1000,
+                    MaxTokens = 300,
                     Temperature = (float)0.7,
 
                     NucleusSamplingFactor = (float)0.95,
