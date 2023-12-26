@@ -64,7 +64,7 @@
                 Pending
             </div>
         }
-        else if (Model.ProjectFile.ResolutionStatus == 2 && Model.ProjectFile.CurrentFile == true)
+        else if (Model.ProjectFile.ResolutionStatus == 2 && Model.ProjectFile.CurrentFile == true && (Model.ProjectFile.DueDate != null && Model.ProjectFile.DueDate >= DateTime.Now))
         {
             <div class="ribbon-target">
 
@@ -283,7 +283,7 @@
                                                         {
                                                         <span class="label kt-badge kt-badge--warning kt-badge--inline">Pending</span>
                                                         }
-                                                         else if (itm.ResolutionStatus == 2 && itm.CurrentFile==true)
+                                                         else if (itm.ResolutionStatus == 2 && itm.CurrentFile==true && (itm.DueDate != null && itm.DueDate >= DateTime.Now))
                                                         {
                                                         <span class="label kt-badge kt-badge--success kt-badge--inline">Current</span>
                                                         }
@@ -513,12 +513,21 @@
                                                 <tr>
                                                     <td>
                                                         @if (itm.ResolutionStatus == 1)
-                                                        {<span class='status-ball yellow' title='pending'></span>}
+                                                        {
+                                                            <span class='status-ball yellow' title='pending'></span>
+                                                        }
                                                         else if (itm.ResolutionStatus == 2)
                                                         {
-                                                            <span class='status-ball green' title='Approved'></span>}
+                                                            <span class='status-ball green' title='Current'></span>
+                                                        }
                                                         else if (itm.ResolutionStatus == 3)
-                                                        {<span class='status-ball red' title='Rejected'></span>}
+                                                        {
+                                                            <span class='status-ball red' title='Rejected'></span>
+                                                        }
+                                                        else if (itm.ResolutionStatus == 5)
+                                                        {
+                                                            <span class='status-ball dark' title='Obsolete'></span>
+                                                        }
                                                         @itm.DocumentName
 
                                                     </td>
@@ -531,7 +540,7 @@
                                                         {
                                                         <span class="label kt-badge kt-badge--warning kt-badge--inline">Pending</span>
                                                         }
-                                                         else if (itm.ResolutionStatus == 2 && itm.CurrentFile==true)
+                                                        else if (itm.ResolutionStatus == 2 && itm.CurrentFile == true && (itm.DueDate != null && itm.DueDate >= DateTime.Now))
                                                         {
                                                         <span class="label kt-badge kt-badge--success kt-badge--inline">Current</span>
                                                         }

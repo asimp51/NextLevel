@@ -364,6 +364,26 @@
             }
         });
 
+        $('.secretShowButton').click(function () {
+            var itemId = $(this).data("id");
+            var item = $("#" + itemId);
+            if (item) {
+                if (item[0].type === "password") {
+                    item[0].type = "text";
+
+                    $(this).find("i").removeClass("fa-eye");
+                    $(this).find("i").addClass("fa-eye-slash");
+                    $(this).find("span").text(app.localize("Hide"))
+                } else {
+                    item[0].type = "password";
+
+                    $(this).find("i").removeClass("fa-eye-slash");
+                    $(this).find("i").addClass("fa-eye");
+                    $(this).find("span").text(app.localize("Show"))
+                }
+            }
+        });
+
         function initializeOpenIdConnectClaimsMappings() {
             _openIdConnectClaimsManager.init({
                 containerId: "claimsMappingsContainer",
@@ -405,6 +425,17 @@
                 $("#ExternalLoginMicrosoftSettingsForm .collapse").collapse("show");
             }            
         });
+
+        $('#Setting_FileStorage_UseHostSettings').change(function () {
+            if ($(this).prop("checked")) {
+                $("#Setting_FileStorage_ClientId").val("");
+                $("#Setting_FileStorage_ClientSecret").val("");
+                $("#FileStorageSettingsForm .collapse").collapse("hide");
+            } else {
+                $("#FileStorageSettingsForm .collapse").collapse("show");
+            }
+        });
+
 
         $('#Setting_Twitter_UseHostSettings').change(function () {
             if($(this).prop("checked")){

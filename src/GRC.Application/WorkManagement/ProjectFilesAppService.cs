@@ -31,6 +31,7 @@ using GRC.MOC;
 using GRC.MOC.Dtos;
 using GRC.HSE;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Abp.Domain.Uow;
 
 namespace GRC.WorkManagement
 {
@@ -74,6 +75,10 @@ namespace GRC.WorkManagement
 
         public async Task<PagedResultDto<GetProjectFileForViewDto>> GetAll(GetAllProjectFilesInput input)
         {
+            //using (CurrentUnitOfWork.se(AbpDataFilters.))
+            //{
+            //    var phones = _projectFileRepository.GetAllList(c=>c.TenantId==2 );
+            //}
 
             var filteredProjectFiles = _projectFileRepository.GetAll()
                         .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.ContentType.Contains(input.Filter) || e.FileExtension.Contains(input.Filter) || e.FileName.Contains(input.Filter))
@@ -323,8 +328,8 @@ namespace GRC.WorkManagement
         public async Task<GetProjectFileForViewDto> GetProjectFileForView(int id)
         {
 
-            var projectFile = _projectFileRepository.GetAll()
-                .Include(c => c.ProjectFileWorkflows).ThenInclude(c => c.UserFk).Where(c => (c.ActiveFile == true && c.Id == id) || (c.ActiveFile==false && c.Id == id && c.IsApproved == false && c.ApprovalDate != null) || (c.ActiveFile == true  && c.ParentId == id && c.IsApproved == true && c.ApprovalDate!=null) || (c.ActiveFile == true && c.ParentId == id && c.IsApproved == false && c.ApprovalDate == null)).FirstOrDefault() ?? _projectFileRepository.GetAll()
+            var projectFile = _projectFileRepository.GetAll() //|| (c.ActiveFile==false && c.Id == id && c.IsApproved == false && c.ApprovalDate != null)
+                .Include(c => c.ProjectFileWorkflows).ThenInclude(c => c.UserFk).Where(c => (c.ActiveFile == true && c.Id == id)  || (c.ActiveFile == true  && c.ParentId == id && c.IsApproved == true && c.ApprovalDate!=null) || (c.ActiveFile == true && c.ParentId == id && c.IsApproved == false && c.ApprovalDate == null)).FirstOrDefault() ?? _projectFileRepository.GetAll()
                 .Include(c => c.ProjectFileWorkflows).ThenInclude(c => c.UserFk).Where(c => c.Id == id).FirstOrDefault();
 
             var output = new GetProjectFileForViewDto { ProjectFile = ObjectMapper.Map<ProjectFileDto>(projectFile), ProjectFiles = ObjectMapper.Map<List<ProjectFileDto>>(_projectFileRepository.GetAll().Include(c => c.ProjectFileWorkflows).ThenInclude(c => c.UserFk).Where(c => c.DocumentName == projectFile.DocumentName && c.OldProjectId==projectFile.OldProjectId && (c.Id !=projectFile.Id && c.FileName != projectFile.FileName)).ToList()) };

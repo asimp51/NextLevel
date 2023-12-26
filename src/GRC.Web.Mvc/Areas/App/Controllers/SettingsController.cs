@@ -65,6 +65,10 @@ namespace GRC.Web.Areas.App.Controllers
             ViewBag.TenantCustomCssId = tenant.CustomCssId;
             ViewBag.FinancialYearMonth = tenant.FinancialYearMonth;
             ViewBag.StartDayOfWeek = tenant.StartDayOfWeek;
+            ViewBag.FileStorageProvider = tenant.FileStorageProvider;
+            ViewBag.FileStorageSpace = tenant.FileStorageSpace;
+            ViewBag.ClientKeyId = tenant.ClientKeyId;
+            ViewBag.ClientKeySecret = tenant.ClientKeySecret;
 
             var model = new SettingsViewModel
             {

@@ -25,6 +25,7 @@ using GRC.Authorization.Users;
 using GRC.MRM.Dtos;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using GRC.Authorization.Users.Dto;
+using Abp.Domain.Uow;
 
 namespace GRC.RiskManagement
 {
@@ -57,8 +58,12 @@ namespace GRC.RiskManagement
 
 		 public async Task<PagedResultDto<GetRiskForViewDto>> GetAll(GetAllRisksInput input)
          {
-			
-			var filteredRisks = _riskRepository.GetAll()
+			//int?[] ids = { 2,4};
+   //         using (CurrentUnitOfWork.DisableFilter(AbpDataFilters.MayHaveTenant))
+   //         {
+   //             var phones = _riskRepository.GetAllList(c=> ids.Contains(c.TenantId));
+   //         }
+            var filteredRisks = _riskRepository.GetAll()
 						.Include( e => e.OrganizationUnitFk)
 						.Include(e => e.UserFk)
 						.Include(e=>e.RiskActivities)

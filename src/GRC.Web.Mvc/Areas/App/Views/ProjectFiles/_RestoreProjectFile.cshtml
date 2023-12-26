@@ -161,8 +161,8 @@
                                                         {
                                                         <span class="label kt-badge kt-badge--warning kt-badge--inline">Pending</span>
                                                         }
-                                                         else if (itm.ResolutionStatus == 2 && itm.CurrentFile==true)
-                                                        {
+                                            else if (itm.ResolutionStatus == 2 && itm.CurrentFile == true && (itm.DueDate != null && itm.DueDate >= DateTime.Now))
+                                            {
                                                         <span class="label kt-badge kt-badge--success kt-badge--inline">Current</span>
                                                         }
                                                         else if (itm.ResolutionStatus == 2)
@@ -406,7 +406,7 @@
                                                         {
                                                         <span class="label kt-badge kt-badge--warning kt-badge--inline">Pending</span>
                                                         }
-                                                         else if (itm.ResolutionStatus == 2 && itm.CurrentFile==true)
+                                                         else if (itm.ResolutionStatus == 2 && itm.CurrentFile==true && (itm.DueDate != null && itm.DueDate >= DateTime.Now))
                                                         {
                                                         <span class="label kt-badge kt-badge--success kt-badge--inline">Current</span>
                                                         }
@@ -550,7 +550,7 @@
                     $(".statusdiv").html('<div class="ribbon-target"><span class="ribbon-inner bg-warning"></span>Pending</div>')
     </script>
 }
-else if(Model.ProjectFile.ResolutionStatus==2 && Model.ProjectFile.CurrentFile==true)
+else if(Model.ProjectFile.ResolutionStatus==2 && Model.ProjectFile.CurrentFile==true && (Model.ProjectFile.DueDate != null && Model.ProjectFile.DueDate >= DateTime.Now))
 {
         <script>
                     $(".statusdiv").html('<div class="ribbon-target"><span class="ribbon-inner bg-success"></span>Current</div>')

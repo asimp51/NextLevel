@@ -64,7 +64,7 @@
                 Pending
             </div>
         }
-        else if (Model.ProjectFile.ResolutionStatus == 2 && Model.ProjectFile.CurrentFile == true)
+        else if (Model.ProjectFile.ResolutionStatus == 2 && Model.ProjectFile.CurrentFile == true && (Model.ProjectFile.DueDate != null && Model.ProjectFile.DueDate >= DateTime.Now))
         {
             <div class="ribbon-target">
 

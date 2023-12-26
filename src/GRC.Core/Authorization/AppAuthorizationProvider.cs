@@ -1248,6 +1248,11 @@ namespace GRC.Authorization
 
             var administration = pages.CreateChildPermission(AppPermissions.Pages_Administration, L("Administration"));
 
+            var sectors = administration.CreateChildPermission(AppPermissions.Pages_Administration_Sectors, L("Sectors"), multiTenancySides: MultiTenancySides.Host);
+            sectors.CreateChildPermission(AppPermissions.Pages_Administration_Sectors_Create, L("CreateNewSector"), multiTenancySides: MultiTenancySides.Host);
+            sectors.CreateChildPermission(AppPermissions.Pages_Administration_Sectors_Edit, L("EditSector"), multiTenancySides: MultiTenancySides.Host);
+            sectors.CreateChildPermission(AppPermissions.Pages_Administration_Sectors_Delete, L("DeleteSector"), multiTenancySides: MultiTenancySides.Host);
+
             //var recordPermissions = administration.CreateChildPermission(AppPermissions.Pages_Administration_RecordPermissions, L("RecordPermissions"));
             //recordPermissions.CreateChildPermission(AppPermissions.Pages_Administration_RecordPermissions_Create, L("CreateNewRecordPermission"));
             //recordPermissions.CreateChildPermission(AppPermissions.Pages_Administration_RecordPermissions_Edit, L("EditRecordPermission"));

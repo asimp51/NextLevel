@@ -565,6 +565,7 @@
 
         public static class Host
         {
+            public const string Sectors = "Administration.Common.Sectors";
             public const string Tenants = "Tenants";
             public const string Editions = "Editions";
             public const string Maintenance = "Administration.Maintenance";

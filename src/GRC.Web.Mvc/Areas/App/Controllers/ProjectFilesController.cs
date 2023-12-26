@@ -37,6 +37,7 @@ namespace GRC.Web.Areas.App.Controllers
 
         public ActionResult Index()
         {
+
             var model = new ProjectFilesViewModel
 			{
 				FilterText = ""
@@ -207,6 +208,7 @@ namespace GRC.Web.Areas.App.Controllers
         }
         public async Task<PartialViewResult> ProjectFileApprovalModal(int id)
         {
+            // for the rejeted document view send the status from the frontend and use condition in Appserivces
             var getProjectFileForViewDto = await _projectFilesAppService.GetProjectFileForView(id);
 
             var model = new ProjectFileViewModel()

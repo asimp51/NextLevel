@@ -1,6 +1,13 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="KPIRisk">K p i risk</text>
+  <texts>    <text name="Sector">Sector</text>
+    <text name="GRC.Common.Sector">Sector</text>
+    <text name="SectorsHeaderInfo">Sectors header info</text>
+    <text name="CreateNewSector">Create new sector</text>
+    <text name="EditSector">Edit sector</text>
+    <text name="DeleteSector">Delete sector</text>
+    <text name="Sectors">Sectors</text>
+    <text name="KPIRisk">K p i risk</text>
     <text name="GRC.Common.KPIRisk">KPIRisk</text>
     <text name="KPIRisksHeaderInfo">K p i risks header info</text>
     <text name="CreateNewKPIRisk">Create new k p i risk</text>
@@ -1258,6 +1265,7 @@
     <text name="EditRights">Edit Rights</text>
     <text name="FillRights">Fill Rights</text>
     <text name="DeleteRights">Delete Rights</text>
+    <text name="FileStorageSettings">File Storage Settings</text>
 
     <text name="ViewAndChangeRights">View And Change Rights</text>
 

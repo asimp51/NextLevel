@@ -15,6 +15,7 @@ namespace GRC.Configuration.Tenants.Dto
         public TenantUserManagementSettingsEditDto UserManagement { get; set; }
 
         public TenantEmailSettingsEditDto Email { get; set; }
+        public FileStorageSettingsEditDto FileStorage { get; set; }
 
         public LdapSettingsEditDto Ldap { get; set; }
 

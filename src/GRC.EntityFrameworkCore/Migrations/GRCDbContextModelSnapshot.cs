@@ -3221,6 +3221,45 @@ namespace GRC.Migrations
                     b.ToTable("RecordPermissions");
                 });
 
+            modelBuilder.Entity("GRC.Common.Sector", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("DeleterUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DeletionTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("LastModifierUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Title")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Sectors");
+                });
+
             modelBuilder.Entity("GRC.DocumentControl.DisposalMethod", b =>
                 {
                     b.Property<int>("Id")
@@ -11559,6 +11598,12 @@ namespace GRC.Migrations
                     b.Property<string>("BusinessPlanFilePath")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("ClientKeyId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ClientKeySecret")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("ConnectionString")
                         .HasColumnType("nvarchar(1024)")
                         .HasMaxLength(1024);
@@ -11580,6 +11625,12 @@ namespace GRC.Migrations
 
                     b.Property<int?>("EditionId")
                         .HasColumnType("int");
+
+                    b.Property<int?>("FileStorageProvider")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("FileStorageSpace")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<int?>("FinancialYearMonth")
                         .HasColumnType("int");

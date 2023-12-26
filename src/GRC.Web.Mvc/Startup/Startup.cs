@@ -67,6 +67,8 @@ using DevExpress.AspNetCore;
 using DevExpress.XtraReports.Web.Extensions;
 using DevExpress.AspNetCore.Reporting;
 using Amazon.S3;
+using DevExpress.XtraReports.Web.WebDocumentViewer;
+using GRC.Web.Areas.App.Services;
 
 namespace GRC.Web.Startup
 {
@@ -103,6 +105,18 @@ namespace GRC.Web.Startup
 
             services.AddSingleton(typeof(IConverter), new SynchronizedConverter(new PdfTools()));
             services.AddDevExpressControls();
+            services.AddScoped<ReportStorageWebExtension, CustomReportStorageWebExtension>();
+            services.AddTransient<IWebDocumentViewerReportResolver, CustomWebDocumentViewerReportResolver>();
+            services.ConfigureReportingServices(configurator => {
+                configurator.ConfigureReportDesigner(designerConfigurator => {
+                    designerConfigurator.RegisterDataSourceWizardConfigFileConnectionStringsProvider();
+                    designerConfigurator.RegisterObjectDataSourceWizardTypeProvider<ObjectDataSourceWizardCustomTypeProvider>();
+                    designerConfigurator.RegisterObjectDataSourceConstructorFilterService<CustomObjectDataSourceConstructorFilterService>();
+                });
+                configurator.ConfigureWebDocumentViewer(viewerConfigurator => {
+                    viewerConfigurator.UseCachedReportSourceBuilder();
+                });
+            });
             //  services.AddScoped<ReportStorageWebExtension, CustomReportStorageWebExtension>();
             //services.ConfigureReportingServices(configurator => {
             //    configurator.ConfigureReportDesigner(designerConfigurator => {
@@ -238,9 +252,9 @@ namespace GRC.Web.Startup
                 }).AddSwaggerGenNewtonsoftSupport();
             }
             services.AddHttpContextAccessor();
-            //services.AddDefaultAWSOptions(_appConfiguration.GetAWSOptions());
-            //services.AddAWSService<IAmazonS3>();
-            //services.AddSingleton<AzureBlobService>();
+            services.AddDefaultAWSOptions(_appConfiguration.GetAWSOptions());
+            services.AddAWSService<IAmazonS3>();
+     //       services.AddSingleton<AzureBlobService>();
             //Recaptcha
             services.AddreCAPTCHAV3(x =>
             {
@@ -365,7 +379,12 @@ namespace GRC.Web.Startup
             app.UseCookiePolicy();
             // ELSA
             //app.UseHttpActivities();
-
+            var reportingLogger = loggerFactory.CreateLogger("DXReporting");
+            DevExpress.XtraReports.Web.ClientControls.LoggerService.Initialize((exception, message) => {
+                var logMessage = $"[{DateTime.Now}]: Exception occurred. Message: '{message}'. Exception Details:\r\n{exception}";
+                reportingLogger.LogError(logMessage);
+            });
+            DevExpress.XtraReports.Configuration.Settings.Default.UserDesignerOptions.DataBindingMode = DevExpress.XtraReports.UI.DataBindingMode.Expressions;
             app.UseDevExpressControls();
             app.UseRouting();
 

@@ -35,5 +35,12 @@ namespace GRC.Configuration.Tenants.Dto
         new SelectListItem { Value = "7", Text = "Sunday" },
 
     };
+
+        public List<SelectListItem> FileStorageCategory { get; private set; } = new List<SelectListItem>
+    {
+        new SelectListItem { Value = "1", Text = "Azure" },
+        new SelectListItem { Value = "2", Text = "AWS" },
+
+    };
     }
 }

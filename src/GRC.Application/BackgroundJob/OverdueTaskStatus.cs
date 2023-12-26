@@ -5,6 +5,7 @@ using Abp.Threading.BackgroundWorkers;
 using Abp.Threading.Timers;
 using Abp.Timing;
 using GRC.MRM;
+using GRC.WorkManagement;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -16,11 +17,13 @@ namespace GRC.BackgroundJob
     public class OverdueTaskStatus : PeriodicBackgroundWorkerBase, ITransientDependency
     {
         private readonly IRepository<Todolist> _todolistRepository;
+        private readonly IRepository<ProjectFile> _projectFileRepository;
 
-        public OverdueTaskStatus(AbpTimer timer, IRepository<Todolist> todolistRepository)
+        public OverdueTaskStatus(AbpTimer timer, IRepository<Todolist> todolistRepository, IRepository<ProjectFile> projectFileRepository)
             : base(timer)
         {
             _todolistRepository = todolistRepository;
+            _projectFileRepository = projectFileRepository;
             Timer.Period = 3600000; //5000 for 5 seconds (good for tests, but normally will be more)
         }
 
@@ -30,17 +33,24 @@ namespace GRC.BackgroundJob
             using (CurrentUnitOfWork.DisableFilter(AbpDataFilters.MayHaveTenant))
             {
 
-                var inactiveTiers = _todolistRepository.GetAllList(u =>u.DueDate < DateTime.Now);
+                var TaskStatus = _todolistRepository.GetAllList(u => u.DueDate < DateTime.Now);
 
-                foreach (var inactiveTier in inactiveTiers)
+                foreach (var status in TaskStatus)
                 {
-                    inactiveTier.Status = 5;
-                    
-                    Logger.Info(inactiveTier + " task status is overdue.");
+                    status.Status = 5;
+
+                    Logger.Info(status + " task status is overdue.");
 
                 }
+                var DocStatus = _projectFileRepository.GetAllList(u => u.DueDate < DateTime.Now || u.RetentionDate < DateTime.Now);
 
-              
+                foreach (var status in DocStatus)
+                {
+                    status.ResolutionStatus = 5;
+
+                    Logger.Info(status + " task status is Obselete.");
+
+                }
                 CurrentUnitOfWork.SaveChanges();
             }
         }

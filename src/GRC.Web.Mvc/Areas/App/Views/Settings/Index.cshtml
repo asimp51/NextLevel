@@ -122,6 +122,11 @@
                                 </a>
                             </li>
                         }
+                          <li class="nav-item">
+                            <a href="#FileStorageTab" aria-expanded="true" class="nav-link" data-toggle="tab" role="tab">
+                                @L("FileStorageSettings")
+                            </a>
+                        </li>
                     </ul>
 
                     <div class="tab-content">
@@ -770,6 +775,44 @@
                                                               
                             </div>
                         }
+
+                         <div class="tab-pane" id="FileStorageTab">
+                            <form id="FileStorageSettingsForm" class="kt-form">
+                                                                            <div class="accordion">
+                         <input id="Setting_FileStorage_FileStorageSpace" type="hidden" class="form-control" name="FileStorageSpace" value="@ViewBag.FileStorageSpace">
+
+                                                <h5>File Storage</h5>
+                                                 <label for="Setting_FileStorage_UseHostSettings" class="kt-checkbox">
+                                        <input id="Setting_FileStorage_UseHostSettings" type="checkbox" name="FileStorage_UseHostSettings" value="true"
+                                        @(string.IsNullOrWhiteSpace(@ViewBag.ClientKeyId) ? "checked=\"checked\"" : "")>
+                                                    @L("UseHostSettings")
+                                                    <span></span>
+                                                </label>
+                                                <div class="collapse @(string.IsNullOrWhiteSpace(@ViewBag.ClientKeyId) ? "" : "show")">
+                                                       <div class="form-group">
+                                        <label for="TaxVatNo">@L("Startofyourfinancialyear")</label>
+                                            @Html.DropDownList("fileStorageCategory", new SelectList(Model.Settings.Billing.FileStorageCategory,"Value", "Text", @ViewBag.FileStorageProvider), new { @class = "form-control status-input" })
+                                    </div>
+                                                    <div class="form-group">
+                                                        <label for="Setting_FileStorage_ClientId">@L("ClientId")*</label>
+                                            <input id="Setting_FileStorage_ClientId" type="text" class="form-control" name="ClientId" value="@ViewBag.ClientKeyId">
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <label for="Setting_FileStorage_ClientSecret">@L("ClientSecret")*</label>
+                                                        <div class="input-group">
+                                                            <input id="Setting_FileStorage_ClientSecret" type="password" class="form-control" name="ClientSecret" value="@ViewBag.ClientKeySecret">
+                                                            <div class="input-group-append">
+                                                                <button class="btn btn-primary secretShowButton" type="button" data-id="Setting_FileStorage_ClientSecret"><i class="far fa-eye text-white"></i> <span> @L("Show")</span></button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                
+                                </form>
+                            </div>
+
                     </div>
                 </div>
             </div>

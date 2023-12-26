@@ -6,6 +6,11 @@
     /// </summary>
     public static class AppPermissions
     {
+        public const string Pages_Administration_Sectors = "Pages.Administration.Sectors";
+        public const string Pages_Administration_Sectors_Create = "Pages.Administration.Sectors.Create";
+        public const string Pages_Administration_Sectors_Edit = "Pages.Administration.Sectors.Edit";
+        public const string Pages_Administration_Sectors_Delete = "Pages.Administration.Sectors.Delete";
+
         //public const string Pages_KPIRisks = "Pages.KPIRisks";
         //public const string Pages_KPIRisks_Create = "Pages.KPIRisks.Create";
         //public const string Pages_KPIRisks_Edit = "Pages.KPIRisks.Edit";

@@ -1,8 +1,10 @@
 ﻿using System;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 using Abp.MultiTenancy;
 using Abp.Timing;
 using GRC.Authorization.Users;
+using GRC.Common;
 using GRC.Editions;
 using GRC.MultiTenancy.Payments;
 
@@ -23,6 +25,14 @@ namespace GRC.MultiTenancy
         public int? FinancialYearMonth { get; set; }
         public int? StartDayOfWeek { get; set; }
 
+        public virtual int? FileStorageProvider { get; set; }
+        public virtual decimal? FileStorageSpace { get; set; }
+        public virtual int? SectorId { get; set; }
+
+        [ForeignKey("SectorId")]
+        public Sector SectorFk { get; set; }
+        public virtual string ClientKeyId { get; set; }
+        public virtual string ClientKeySecret { get; set; }
 
         [MaxLength(MaxDescriptionLength)]
         public virtual string Vision { get; set; }

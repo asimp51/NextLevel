@@ -1,0 +1,15 @@
+﻿using DevExpress.XtraReports.UI;
+using System.Collections.Generic;
+using System;
+
+namespace GRC.Web.Areas.App.PredefinedReports
+{
+    public static class ReportsFactory
+    {
+        public static Dictionary<string, Func<XtraReport>> Reports = new Dictionary<string, Func<XtraReport>>()
+        {
+            ["EmployeeReport"] = () => new PredefinedReports.EmployeeReport()
+        };
+    }
+
+}

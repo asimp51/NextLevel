@@ -62,7 +62,7 @@ namespace GRC.Configuration.Tenants
                 Billing = await GetBillingSettingsAsync(),
                 OtherSettings = await GetOtherSettingsAsync(),
                 Email = await GetEmailSettingsAsync(),
-                ExternalLoginProviderSettings = await GetExternalLoginProviderSettings()
+                ExternalLoginProviderSettings = await GetExternalLoginProviderSettings(),
             };
 
             if (!_multiTenancyConfig.IsEnabled || Clock.SupportsMultipleTimezone)
@@ -122,6 +122,36 @@ namespace GRC.Configuration.Tenants
                 SmtpUseDefaultCredentials = await SettingManager.GetSettingValueForTenantAsync<bool>(EmailSettingNames.Smtp.UseDefaultCredentials, AbpSession.GetTenantId())
             };
         }
+
+        //private async Task<TenantFileStorageSettingsEditDto> GetFileStorageSettingsAsync()
+        //{
+        //    var useHostDefaultEmailSettings = await SettingManager.GetSettingValueForTenantAsync<bool>(AppSettings.FileStorage.UseHostDefaultFileStorageSettings, AbpSession.GetTenantId());
+
+        //    if (useHostDefaultEmailSettings)
+        //    {
+        //        return new TenantFileStorageSettingsEditDto
+        //        {
+        //            UseHostDefaultFileStorageSettings = true
+        //        };
+        //    }
+
+        //    var ClientKey = await SettingManager.GetSettingValueForTenantAsync(EmailSettingNames.Smtp.Password, AbpSession.GetTenantId());
+
+        //    return new TenantEmailSettingsEditDto
+        //    {
+        //        UseHostDefaultEmailSettings = false,
+        //        DefaultFromAddress = await SettingManager.GetSettingValueForTenantAsync(EmailSettingNames.DefaultFromAddress, AbpSession.GetTenantId()),
+        //        DefaultFromDisplayName = await SettingManager.GetSettingValueForTenantAsync(EmailSettingNames.DefaultFromDisplayName, AbpSession.GetTenantId()),
+        //        SmtpHost = await SettingManager.GetSettingValueForTenantAsync(EmailSettingNames.Smtp.Host, AbpSession.GetTenantId()),
+        //        SmtpPort = await SettingManager.GetSettingValueForTenantAsync<int>(EmailSettingNames.Smtp.Port, AbpSession.GetTenantId()),
+        //        SmtpUserName = await SettingManager.GetSettingValueForTenantAsync(EmailSettingNames.Smtp.UserName, AbpSession.GetTenantId()),
+        //        SmtpPassword = SimpleStringCipher.Instance.Decrypt(smtpPassword),
+        //        SmtpDomain = await SettingManager.GetSettingValueForTenantAsync(EmailSettingNames.Smtp.Domain, AbpSession.GetTenantId()),
+        //        SmtpEnableSsl = await SettingManager.GetSettingValueForTenantAsync<bool>(EmailSettingNames.Smtp.EnableSsl, AbpSession.GetTenantId()),
+        //        SmtpUseDefaultCredentials = await SettingManager.GetSettingValueForTenantAsync<bool>(EmailSettingNames.Smtp.UseDefaultCredentials, AbpSession.GetTenantId())
+        //    };
+        //}
+
 
         private async Task<GeneralSettingsEditDto> GetGeneralSettingsAsync()
         {
@@ -304,6 +334,42 @@ namespace GRC.Configuration.Tenants
                     : wsFederationMappedClaims.FromJsonString<List<JsonClaimMapDto>>()
             };
         }
+
+        //private async Task<FileStorageSettingsEditDto> GetFileStorageProviderSettings()
+        //{
+        //    var azure = await SettingManager.GetSettingValueForTenantAsync(AppSettings.FileStorageProvider.Tenant.Azure, AbpSession.GetTenantId());
+        //    var aws = await SettingManager.GetSettingValueForTenantAsync(AppSettings.FileStorageProvider.Tenant.AWS, AbpSession.GetTenantId());
+
+        //    return new FileStorageSettingsEditDto
+        //    {
+        //        Provider = facebookSettings.IsNullOrWhiteSpace()
+        //            ? new FacebookExternalLoginProviderSettings()
+        //            : facebookSettings.FromJsonString<FacebookExternalLoginProviderSettings>(),
+        //        Google = googleSettings.IsNullOrWhiteSpace()
+        //            ? new GoogleExternalLoginProviderSettings()
+        //            : googleSettings.FromJsonString<GoogleExternalLoginProviderSettings>(),
+        //        Twitter = twitterSettings.IsNullOrWhiteSpace()
+        //            ? new TwitterExternalLoginProviderSettings()
+        //            : twitterSettings.FromJsonString<TwitterExternalLoginProviderSettings>(),
+        //        Microsoft = microsoftSettings.IsNullOrWhiteSpace()
+        //            ? new MicrosoftExternalLoginProviderSettings()
+        //            : microsoftSettings.FromJsonString<MicrosoftExternalLoginProviderSettings>(),
+
+        //        OpenIdConnect = openIdConnectSettings.IsNullOrWhiteSpace()
+        //            ? new OpenIdConnectExternalLoginProviderSettings()
+        //            : openIdConnectSettings.FromJsonString<OpenIdConnectExternalLoginProviderSettings>(),
+        //        OpenIdConnectClaimsMapping = openIdConnectMappedClaims.IsNullOrWhiteSpace()
+        //            ? new List<JsonClaimMapDto>()
+        //            : openIdConnectMappedClaims.FromJsonString<List<JsonClaimMapDto>>(),
+
+        //        WsFederation = wsFederationSettings.IsNullOrWhiteSpace()
+        //            ? new WsFederationExternalLoginProviderSettings()
+        //            : wsFederationSettings.FromJsonString<WsFederationExternalLoginProviderSettings>(),
+        //        WsFederationClaimsMapping = wsFederationMappedClaims.IsNullOrWhiteSpace()
+        //            ? new List<JsonClaimMapDto>()
+        //            : wsFederationMappedClaims.FromJsonString<List<JsonClaimMapDto>>()
+        //    };
+        //}
 
         #endregion
 
@@ -640,6 +706,29 @@ namespace GRC.Configuration.Tenants
             
             ExternalLoginOptionsCacheManager.ClearCache();
         }
+
+        //private async Task UpdateFileStorageSettingsAsync(TenantFileStorageSettingsEditDto input)
+        //{
+           
+
+        //    var useHostDefaultFileStorageSettings = _multiTenancyConfig.IsEnabled && input.UseHostDefaultFileStorageSettings;
+
+        //    if (useHostDefaultFileStorageSettings)
+        //    {
+        //        var clientSecret = await SettingManager.GetSettingValueForApplicationAsync(EmailSettingNames.Smtp.Password);
+
+        //        input = new TenantFileStorageSettingsEditDto
+        //        {
+        //            UseHostDefaultFileStorageSettings = true,
+        //            ClientId = await SettingManager.GetSettingValueForApplicationAsync(EmailSettingNames.Smtp.UserName),
+        //            ClientSecret = SimpleStringCipher.Instance.Decrypt(clientSecret),
+        //        };
+        //    }
+
+        //    await SettingManager.ChangeSettingForTenantAsync(AbpSession.GetTenantId(), AppSettings.FileStorage.UseHostDefaultFileStorageSettings, useHostDefaultFileStorageSettings.ToString().ToLowerInvariant());
+        //    await SettingManager.ChangeSettingForTenantAsync(AbpSession.GetTenantId(), EmailSettingNames.Smtp.UserName, input.SmtpUserName);
+        //    await SettingManager.ChangeSettingForTenantAsync(AbpSession.GetTenantId(), EmailSettingNames.Smtp.Password, SimpleStringCipher.Instance.Encrypt(input.SmtpPassword));
+        //}
 
         #endregion
 

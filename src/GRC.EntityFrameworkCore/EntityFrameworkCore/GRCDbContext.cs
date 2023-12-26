@@ -63,6 +63,8 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<Sector> Sectors { get; set; }
+
         public virtual DbSet<KPIRisk> KPIRisks { get; set; }
 
         public virtual DbSet<RecordPermission> RecordPermissions { get; set; }

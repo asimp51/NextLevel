@@ -101,6 +101,20 @@
             public const string UseHostDefaultEmailSettings = "App.Email.UseHostDefaultEmailSettings";
         }
 
+        public static class FileStorage
+        {
+            public const string UseHostDefaultFileStorageSettings = "App.FileStorage.UseHostDefaultFileStorageSettings";
+
+
+        }
+
+        public static class FileStorageCredentials
+        {
+            public const string UseHostDefaultFileStorageSettings = "App.FileStorage.UseHostDefaultFileStorageSettings";
+
+
+        }
+
         public static class Recaptcha
         {
             public const string SiteKey = "Recaptcha.SiteKey";
@@ -131,5 +145,24 @@
                 public const string WsFederation = "ExternalLoginProvider.WsFederation.Tenant";
             }
         }
+
+
+        public static class FileStorageProvider
+        {
+
+            public static class Host
+            {
+                public const string Azure = "FileStorageProvider.Azure";
+                public const string AWS = "FileStorageProvider.AWS";
+                
+            }
+
+            public static class Tenant
+            {
+                public const string Azure = "FileStorageProvider.Azure.Tenant";
+                public const string AWS = "FileStorageProvider.AWS.Tenant";
+            }
+        }
+
     }
 }
