@@ -10,9 +10,9 @@ namespace GRC.LookUps
     public class TblTeam : CreationAuditedEntity , IMayHaveTenant
     {
 			public int? TenantId { get; set; }
-			
+        public int? LocationId { get; set; }
 
-		public virtual string TeamName { get; set; }
+        public virtual string TeamName { get; set; }
 		
 
     }

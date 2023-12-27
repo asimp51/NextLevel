@@ -123,6 +123,8 @@ namespace GRC
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditLocationDto, Location>().ReverseMap();
+            configuration.CreateMap<LocationDto, Location>().ReverseMap();
             configuration.CreateMap<CreateOrEditSectorDto, Sector>().ReverseMap();
             configuration.CreateMap<SectorDto, Sector>().ReverseMap();
             configuration.CreateMap<CreateOrEditKPIRiskDto, KPIRisk>().ReverseMap();

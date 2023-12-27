@@ -17,6 +17,7 @@ namespace GRC.Web.Areas.App.Startup
 
             menu
                 .AddItem(new MenuItemDefinition(AppPageNames.Host.Dashboard, L("Dashboard"), url: "App/HostDashboard", icon: "fas fa-chart-line", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_Host_Dashboard)))
+               
                          //.AddItem(new MenuItemDefinition(
                          //        AppPageNames.Common.KPIRisks,
                          //        L("KPIRisks"),
@@ -47,18 +48,12 @@ namespace GRC.Web.Areas.App.Startup
                          .AddItem(new MenuItemDefinition(AppPageNames.Tenant.Dashboard, L("Dashboard"), url: "App/TenantDashboard", icon: "fas fa-chart-line", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Tenant_Dashboard)))
                          .AddItem(new MenuItemDefinition(AppPageNames.Common.MyApprovals, L("MyApprovals"), url: "App/ProjectFiles", icon: "fas fa-file-signature"))
                          .AddItem(new MenuItemDefinition(AppPageNames.Common.Administration, L("Administration"), icon: "fas fa-abacus")
+                         .AddItem(new MenuItemDefinition(AppPageNames.Common.Locations,L("Locations"),url: "App/Locations", icon: "fas fa-location-circle", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Locations)))
                          .AddItem(new MenuItemDefinition(AppPageNames.Common.LTDesignations, L("LTDesignations"), url: "App/LTDesignations", icon: "fas fa-user-tie", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_LTDesignations)))
                          .AddItem(new MenuItemDefinition(AppPageNames.Common.OrganizationUnits, L("OrganizationUnits"), url: "App/OrganizationUnits", icon: "fas fa-folder-tree", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_OrganizationUnits)))
                          .AddItem(new MenuItemDefinition(AppPageNames.Common.Roles, L("Roles"), url: "App/Roles", icon: "fas fa-suitcase", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_Roles)))
                           .AddItem(new MenuItemDefinition(AppPageNames.Common.Users, L("Users"), url: "App/Users", icon: "fas fa-users", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_Users)))
-                .AddItem(new MenuItemDefinition(
-                        AppPageNames.Host.Sectors,
-                        L("Sectors"),
-                        url: "App/Sectors",
-                        icon: "flaticon-more",
-                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_Sectors)
-                    )
-                )
+                          .AddItem(new MenuItemDefinition(AppPageNames.Host.Sectors, L("Sectors"),url: "App/Sectors", icon: "fas fa-sliders-h", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_Sectors)))
                          //.AddItem(new MenuItemDefinition(
                          //        AppPageNames.Common.RecordPermissions,
                          //        L("RecordPermissions"),

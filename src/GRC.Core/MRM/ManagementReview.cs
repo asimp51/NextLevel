@@ -13,6 +13,8 @@ namespace GRC.MRM
     public class ManagementReview : FullAuditedEntity , IMayHaveTenant, IMayHaveOrganizationUnit
 	{
 			public int? TenantId { get; set; }
+        public int? LocationId { get; set; }
+
         [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
         public virtual string AutoCode { get; set; }
 

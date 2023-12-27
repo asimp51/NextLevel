@@ -14,9 +14,8 @@ namespace GRC.Common
     public class ApplicationComments : FullAuditedEntity , IMayHaveTenant
     {
 			public int? TenantId { get; set; }
-			
 
-		public virtual string Comment { get; set; }
+        public virtual string Comment { get; set; }
 		
 		public virtual int MasterRecordId { get; set; }
 		

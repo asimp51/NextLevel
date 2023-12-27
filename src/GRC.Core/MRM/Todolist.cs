@@ -18,6 +18,7 @@ namespace GRC.MRM
     public class Todolist : FullAuditedEntity , IMayHaveTenant
     {
 			public int? TenantId { get; set; }
+        public int? LocationId { get; set; }
 
         public virtual int? ParentId { get; set; }
 

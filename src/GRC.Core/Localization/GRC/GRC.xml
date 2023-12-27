@@ -1,6 +1,12 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="Sector">Sector</text>
+  <texts>    <text name="GRC.LookUps.Location">Location</text>
+    <text name="LocationsHeaderInfo">Locations header info</text>
+    <text name="CreateNewLocation">Create new location</text>
+    <text name="EditLocation">Edit location</text>
+    <text name="DeleteLocation">Delete location</text>
+    <text name="Locations">Locations</text>
+    <text name="Sector">Sector</text>
     <text name="GRC.Common.Sector">Sector</text>
     <text name="SectorsHeaderInfo">Sectors header info</text>
     <text name="CreateNewSector">Create new sector</text>

@@ -9,7 +9,7 @@ namespace GRC.Authorization.Roles
     public class Role : AbpRole<User>
     {
         //Can add application specific role properties here
-
+        public int? LocationId { get; set; }
         public Role()
         {
             

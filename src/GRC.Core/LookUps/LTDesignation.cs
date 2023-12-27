@@ -17,7 +17,7 @@ namespace GRC.LookUps
     {
         public int? TenantId { get; set; }
 
-
+        public int? LocationId { get; set; }
         [Required]
         public virtual string DesignationTitle { get; set; }
         public virtual List<User> Users { get; set; }

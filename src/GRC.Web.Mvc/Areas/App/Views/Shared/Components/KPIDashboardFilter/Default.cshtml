@@ -329,7 +329,7 @@
 
             </div>
  *@
-
+<input type="hidden" id="Bfv-@(Model.WidgetId)" value="@(Model.KPIDashboardFilter==null ?"":Model.KPIDashboardFilter.Frequency.ToString())"/>
             </div>
         </div>
     }
@@ -627,7 +627,7 @@
 
             </div>
  *@
-
+            <input type="hidden" id="Bfv-@(Model.WidgetId)" value="@(Model.KPIDashboardFilter==null ?"":Model.KPIDashboardFilter.Frequency.ToString())" />
         </div>
     }
     else if (Model.FilterType == 5)

@@ -11,6 +11,7 @@ namespace GRC.CalibrationManagement
     public class Calibration : FullAuditedEntity , IMayHaveTenant
     {
 			public int? TenantId { get; set; }
+        public int? LocationId { get; set; }
 
         [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
         public virtual string AutoCode { get; set; }

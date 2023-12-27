@@ -1330,6 +1330,9 @@
     <None Include="Areas\App\Views\LinkedObjectives\CreateOrEdit.cshtml" />
     <None Include="Areas\App\Views\LinkedObjectives\Index.cshtml" />
     <None Include="Areas\App\Views\LinkedObjectives\ViewLinkedObjective.cshtml" />
+    <None Include="Areas\App\Views\Locations\Index.cshtml" />
+    <None Include="Areas\App\Views\Locations\_CreateOrEditModal.cshtml" />
+    <None Include="Areas\App\Views\Locations\_ViewLocationModal.cshtml" />
     <None Include="Areas\App\Views\LTAuditCriterias\CreateOrEdit.cshtml" />
     <None Include="Areas\App\Views\LTAuditCriterias\Index.cshtml" />
     <None Include="Areas\App\Views\LTAuditCriterias\ViewLTAuditCriteria.cshtml" />
@@ -1603,6 +1606,9 @@
     <None Include="Areas\App\Views\Risks\_Dashbaord.cshtml" />
     <None Include="Areas\App\Views\Risks\_LinkedProjectModal.cshtml" />
     <None Include="Areas\App\Views\SampleReport\Index.cshtml" />
+    <None Include="Areas\App\Views\Sectors\Index.cshtml" />
+    <None Include="Areas\App\Views\Sectors\_CreateOrEditModal.cshtml" />
+    <None Include="Areas\App\Views\Sectors\_ViewSectorModal.cshtml" />
     <None Include="Areas\App\Views\Shared\Components\RiskByRiskType\Default.cshtml" />
     <None Include="Areas\App\Views\Shared\Components\CustomizableDashboard\_KPIDashboard.cshtml" />
     <None Include="Areas\App\Views\Shared\Components\KPIDashboardFilter\Default.cshtml" />

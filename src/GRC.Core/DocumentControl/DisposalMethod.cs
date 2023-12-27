@@ -10,9 +10,9 @@ namespace GRC.DocumentControl
     public class DisposalMethod : FullAuditedEntity , IMayHaveTenant
     {
 			public int? TenantId { get; set; }
-			
+        public int? LocationId { get; set; }
 
-		public virtual string DisposalMethodName { get; set; }
+        public virtual string DisposalMethodName { get; set; }
 
         public virtual bool IsStatic { get; set; }
 

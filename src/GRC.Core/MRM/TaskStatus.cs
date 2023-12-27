@@ -11,9 +11,8 @@ namespace GRC.MRM
     public class TaskStatus : FullAuditedEntity , IMayHaveTenant
     {
 			public int? TenantId { get; set; }
-			
 
-		public virtual string TaskName { get; set; }
+        public virtual string TaskName { get; set; }
 		
 		public virtual string Color { get; set; }
 		public virtual string Icon { get; set; }

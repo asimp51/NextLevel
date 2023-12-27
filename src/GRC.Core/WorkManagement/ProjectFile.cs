@@ -14,8 +14,8 @@ namespace GRC.WorkManagement
     public class ProjectFile : FullAuditedEntity , IMayHaveTenant
     {
 		public int? TenantId { get; set; }
-
-		public virtual string DocumentCode { get; set; }
+        public int? LocationId { get; set; }
+        public virtual string DocumentCode { get; set; }
         [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
         public virtual string AutoCode { get; set; }
 

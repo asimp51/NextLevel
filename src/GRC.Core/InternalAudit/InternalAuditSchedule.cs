@@ -10,9 +10,9 @@ namespace GRC.InternalAudit
     public class InternalAuditSchedule : FullAuditedEntity , IMayHaveTenant
     {
 			public int? TenantId { get; set; }
-			
 
-		public virtual int AuditTypeId { get; set; }
+        public int? LocationId { get; set; }
+        public virtual int AuditTypeId { get; set; }
 		
 		[StringLength(InternalAuditScheduleConsts.MaxAuditLocationLength, MinimumLength = InternalAuditScheduleConsts.MinAuditLocationLength)]
 		public virtual string AuditLocation { get; set; }

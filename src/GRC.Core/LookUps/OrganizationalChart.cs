@@ -16,9 +16,9 @@ namespace GRC.LookUps
     public class OrganizationalChart : FullAuditedEntity , IMayHaveTenant
     {
 			public int? TenantId { get; set; }
-			
+        public int? LocationId { get; set; }
 
-		public virtual int? ParentId { get; set; }
+        public virtual int? ParentId { get; set; }
 		
 
 		public virtual long? UserId { get; set; }

@@ -10,6 +10,7 @@ namespace GRC.MOC
     public class TypeOfChange : FullAuditedEntity, IMayHaveTenant
     {
         public int? TenantId { get; set; }
+        public int? LocationId { get; set; }
 
         [Required]
         public virtual string Title { get; set; }

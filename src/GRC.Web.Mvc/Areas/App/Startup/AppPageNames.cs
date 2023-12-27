@@ -4,6 +4,7 @@
     {
         public static class Common
         {
+            public const string Locations = "LookUps.Locations";
             public const string KPIRisks = "Common.KPIRisks";
             public const string RecordPermissions = "Administration.Common.RecordPermissions";
             public const string ProjectRisks = "RiskManagement.ProjectRisks";

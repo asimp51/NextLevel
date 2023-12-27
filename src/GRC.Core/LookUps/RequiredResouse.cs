@@ -10,9 +10,9 @@ namespace GRC.LookUps
     public class RequiredResouse : FullAuditedEntity , IMayHaveTenant
     {
 			public int? TenantId { get; set; }
-			
 
-		public virtual string Title { get; set; }
+        public int? LocationId { get; set; }
+        public virtual string Title { get; set; }
 		
 		public virtual string Description { get; set; }
 		

@@ -61,7 +61,7 @@ namespace GRC.KPIManagement
         public virtual int? Aggregated { get; set; }
         public virtual int? IsCalculatedTarget { get; set; }
 
-        
+        public int? LocationId { get; set; }
 
         [ForeignKey("KPICategoryId")]
         public KPICategory KPICategoryFk { get; set; }

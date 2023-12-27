@@ -38,7 +38,6 @@ namespace GRC.KPIManagement
         public virtual bool ShowValue { get; set; }
 
         public virtual bool ShowCumulative { get; set; }
-
         public virtual bool Invert { get; set; }
 
     }

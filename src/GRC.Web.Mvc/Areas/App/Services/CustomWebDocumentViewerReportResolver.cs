@@ -75,7 +75,7 @@ namespace GRC.Web.Areas.App.Services
         {
             if (reportEntry.Contains("Parameter"))
             {
-                XtraReport report = new PredefinedReports.EmployeeReport();
+                XtraReport report = new Reports.SampleReport(); //new PredefinedReports.EmployeeReport();
                 DevExpress.XtraReports.Parameters.Parameter param =
                     new DevExpress.XtraReports.Parameters.Parameter()
                     {
@@ -89,7 +89,7 @@ namespace GRC.Web.Areas.App.Services
                 return report;
             }
             else
-                return new PredefinedReports.EmployeeReport();
+                return new Reports.SampleReport(); //new PredefinedReports.EmployeeReport();
         }
     }
 }

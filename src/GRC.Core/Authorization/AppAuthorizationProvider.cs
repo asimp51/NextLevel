@@ -30,6 +30,11 @@ namespace GRC.Authorization
 
             var pages = context.GetPermissionOrNull(AppPermissions.Pages) ?? context.CreatePermission(AppPermissions.Pages, L("Pages"));
 
+            var locations = pages.CreateChildPermission(AppPermissions.Pages_Locations, L("Locations"));
+            locations.CreateChildPermission(AppPermissions.Pages_Locations_Create, L("CreateNewLocation"));
+            locations.CreateChildPermission(AppPermissions.Pages_Locations_Edit, L("EditLocation"));
+            locations.CreateChildPermission(AppPermissions.Pages_Locations_Delete, L("DeleteLocation"));
+
             //var kpiRisks = pages.CreateChildPermission(AppPermissions.Pages_KPIRisks, L("KPIRisks"));
             //kpiRisks.CreateChildPermission(AppPermissions.Pages_KPIRisks_Create, L("CreateNewKPIRisk"));
             //kpiRisks.CreateChildPermission(AppPermissions.Pages_KPIRisks_Edit, L("EditKPIRisk"));

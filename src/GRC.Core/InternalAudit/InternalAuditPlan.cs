@@ -12,8 +12,7 @@ namespace GRC.InternalAudit
     {
 
 		public int? TenantId { get; set; }
-
-		public virtual int InternalAuditScheduleId { get; set; }
+        public virtual int InternalAuditScheduleId { get; set; }
 		
 		public virtual DateTime StartDate { get; set; }
 		public virtual DateTime? NotificationDate { get; set; }

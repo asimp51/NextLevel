@@ -10,6 +10,7 @@ namespace GRC.KPIManagement
     public class KPICategory : FullAuditedEntity, IMayHaveTenant
     {
         public int? TenantId { get; set; }
+        public int? LocationId { get; set; }
 
         [Required]
         public virtual string Name { get; set; }

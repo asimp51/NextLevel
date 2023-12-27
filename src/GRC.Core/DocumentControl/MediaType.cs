@@ -10,9 +10,9 @@ namespace GRC.DocumentControl
     public class MediaType : FullAuditedEntity , IMayHaveTenant
     {
 			public int? TenantId { get; set; }
-			
 
-		public virtual string MediaTypeName { get; set; }
+        public int? LocationId { get; set; }
+        public virtual string MediaTypeName { get; set; }
         public virtual bool IsStatic { get; set; }
 
 

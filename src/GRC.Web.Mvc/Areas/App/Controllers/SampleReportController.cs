@@ -1,4 +1,5 @@
-﻿using DocumentFormat.OpenXml.Office2010.Excel;
+﻿using DevExpress.XtraReports.UI;
+using DocumentFormat.OpenXml.Office2010.Excel;
 using GRC.RiskManagement;
 using GRC.Web.Areas.App.Models.Risks;
 using GRC.Web.Controllers;
@@ -22,6 +23,8 @@ namespace GRC.Web.Areas.App.Controllers
         }
         public async Task<ActionResult> Index()
         {
+            XtraReport myReport = new XtraReport();
+
             var data = new SampleReport();
             var Report = await _risksAppService.GetRiskReport(1);
             var model = new RiskViewModel()
@@ -30,7 +33,7 @@ namespace GRC.Web.Areas.App.Controllers
                 LoginInformations = await _sessionCache.GetCurrentLoginInformationsAsync(),
                 ToolName = Report.ToolName
             };
-            data.DataSource = model;
+            myReport.DataSource = model;
             return View(data);
         }
     }

@@ -13,9 +13,8 @@ namespace GRC.Common
     public class ApplicationReminder : FullAuditedEntity , IMayHaveTenant
     {
 			public int? TenantId { get; set; }
-			
 
-		public virtual DateTime ReminderDate { get; set; }
+        public virtual DateTime ReminderDate { get; set; }
 		
 		public virtual string Message { get; set; }
 		

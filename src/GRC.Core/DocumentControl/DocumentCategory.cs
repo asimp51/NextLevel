@@ -10,9 +10,9 @@ namespace GRC.DocumentControl
     public class DocumentCategory : FullAuditedEntity , IMayHaveTenant
     {
 			public int? TenantId { get; set; }
-			
+        public int? LocationId { get; set; }
 
-		public virtual string DocumentCategoryName { get; set; }
+        public virtual string DocumentCategoryName { get; set; }
 
         public virtual bool IsStatic { get; set; }
 

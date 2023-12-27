@@ -17,7 +17,7 @@ namespace GRC.MOC
     public class ManagementOfChange : FullAuditedEntity, IMayHaveTenant
     {
         public int? TenantId { get; set; }
-
+        public int? LocationId { get; set; }
         public virtual int? ChangeSource { get; set; }
 
         public virtual string Description { get; set; }

@@ -10,9 +10,9 @@ namespace GRC.LookUps
     public class ObjectiveLevel : FullAuditedEntity , IMayHaveTenant
     {
 			public int? TenantId { get; set; }
-			
 
-		public virtual string LevelName { get; set; }
+        public int? LocationId { get; set; }
+        public virtual string LevelName { get; set; }
         public virtual bool IsStatic { get; set; }
 
 

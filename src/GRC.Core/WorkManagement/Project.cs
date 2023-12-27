@@ -16,9 +16,9 @@ namespace GRC.WorkManagement
     public class Project : FullAuditedEntity , IMayHaveTenant
     {
 			public int? TenantId { get; set; }
-			
 
-		public virtual string Name { get; set; }
+        public int? LocationId { get; set; }
+        public virtual string Name { get; set; }
 		
 		public virtual string Description { get; set; }
 		

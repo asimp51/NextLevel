@@ -11,9 +11,9 @@ namespace GRC.LookUps
     public class LTAuditCriteria : FullAuditedEntity , IMayHaveTenant
     {
 			public int? TenantId { get; set; }
-			
+        public int? LocationId { get; set; }
 
-		[StringLength(LTAuditCriteriaConsts.MaxAuditCriteriaNameLength, MinimumLength = LTAuditCriteriaConsts.MinAuditCriteriaNameLength)]
+        [StringLength(LTAuditCriteriaConsts.MaxAuditCriteriaNameLength, MinimumLength = LTAuditCriteriaConsts.MinAuditCriteriaNameLength)]
 		public virtual string AuditCriteriaName { get; set; }
 		
 		public virtual int LTAuditTypeId { get; set; }

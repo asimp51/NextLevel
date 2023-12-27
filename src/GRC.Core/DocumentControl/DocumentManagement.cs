@@ -19,9 +19,9 @@ namespace GRC.DocumentControl
     public class DocumentManagement : FullAuditedEntity , IMayHaveTenant, IMayHaveOrganizationUnit
 	{
 			public int? TenantId { get; set; }
-			
 
-		public virtual string DocumentName { get; set; }
+        public int? LocationId { get; set; }
+        public virtual string DocumentName { get; set; }
 		public virtual string DocumentVersion { get; set; }
 
 

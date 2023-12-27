@@ -13,7 +13,7 @@ namespace GRC.DocumentControl
     public class FormBuilder : FullAuditedEntity, IMayHaveTenant
     {
         public int? TenantId { get; set; }
-
+        public int? LocationId { get; set; }
         [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
         public virtual string AutoCode { get; set; }
         public virtual string FormName { get; set; }

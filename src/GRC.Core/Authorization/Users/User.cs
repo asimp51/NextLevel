@@ -34,7 +34,7 @@ namespace GRC.Authorization.Users
         public virtual string AutoCode { get; set; }
         public string ContactMobileNo { get; set; }
         public string ContactOfficeNo { get; set; }
-
+        public int? LocationId { get; set; }
         public int? Sex { get; set; }
 
         public virtual int? DesignationId { get; set; }

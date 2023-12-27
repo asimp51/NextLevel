@@ -12,7 +12,6 @@ namespace GRC.Common
     public class RecordPermission : FullAuditedEntity, IMayHaveTenant
     {
         public int? TenantId { get; set; }
-
         public virtual int? RecordId { get; set; }
 
         public virtual int ModuleId { get; set; }

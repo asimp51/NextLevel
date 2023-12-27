@@ -12,9 +12,9 @@ namespace GRC.InternalAudit
     public class ChecklistMaster : FullAuditedEntity , IMayHaveTenant
     {
 			public int? TenantId { get; set; }
-			
 
-		public virtual string MainClauseTitle { get; set; }
+        public int? LocationId { get; set; }
+        public virtual string MainClauseTitle { get; set; }
 		
 		public virtual int ManagementSystemTypeId { get; set; }
 		

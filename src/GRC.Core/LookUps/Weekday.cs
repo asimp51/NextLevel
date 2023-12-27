@@ -11,9 +11,9 @@ namespace GRC.LookUps
     public class Weekday : FullAuditedEntity , IMayHaveTenant
     {
 			public int? TenantId { get; set; }
-			
 
-		public virtual string DayName { get; set; }
+        public int? LocationId { get; set; }
+        public virtual string DayName { get; set; }
 		public virtual int DayCode { get; set; }
 
 

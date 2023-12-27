@@ -10,9 +10,9 @@ namespace GRC.LookUps
     public class LTAuditType : FullAuditedEntity , IMayHaveTenant
     {
 			public int? TenantId { get; set; }
-			
 
-		[StringLength(LTAuditTypeConsts.MaxAuditTypeNameLength, MinimumLength = LTAuditTypeConsts.MinAuditTypeNameLength)]
+        public int? LocationId { get; set; }
+        [StringLength(LTAuditTypeConsts.MaxAuditTypeNameLength, MinimumLength = LTAuditTypeConsts.MinAuditTypeNameLength)]
 		public virtual string AuditTypeName { get; set; }
 		
 
