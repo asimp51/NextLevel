@@ -15,7 +15,7 @@ namespace GRC.KPIManagement.Dtos
 
         public string UserList { get; set; }
 
-        public int? ChartType { get; set; }
+        public string ChartType { get; set; }
 
         public int? Frequency { get; set; }
 

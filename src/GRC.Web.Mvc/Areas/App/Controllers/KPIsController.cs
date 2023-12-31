@@ -479,7 +479,7 @@ namespace GRC.Web.Areas.App.Controllers
             getKPIForEditOutput = await _kpIsAppService.GetKPIForChart(FKid[0].Value);
 
             // var Qdate = new DateTime(DateTime.Now.Year,(int)tenant.FinancialYearMonth, 1);
-            if (ChartType == "1" || ChartType == "Widgets_KPI_ColumnStats" || ChartType == "2" || ChartType == "Widgets_KPI_LineStats" || ChartType == "3" || ChartType == "4")
+            if (ChartType == "1" || ChartType == "Widgets_KPI_ColumnStats" || ChartType == "2" || ChartType == "Widgets_KPI_LineStats" || ChartType == "Widgets_KPI_AreaStats" || ChartType == "Widgets_KPI_BarStats")
             { 
             if (SKid != null)
             {
@@ -509,12 +509,12 @@ namespace GRC.Web.Areas.App.Controllers
                         var serie = new Serie1();
                     serie.Name = getKPIForEditOutput.KPI.KPIName;
                     serie.Data = data.Select(c => (object)c.DataValue).ToList();
-                    serie.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "3" ? "area" : "bar");
+                    serie.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "Widgets_KPI_AreaStats" ? "area" : "bar");
 
                     var serie2 = new Serie1();
                     serie2.Name = getKPIForEditOutput1.KPI.KPIName;
                     serie2.Data = data1.Select(c => (object)c.DataValue).ToList();
-                    serie2.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "3" ? "area" : "bar");
+                    serie2.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "Widgets_KPI_AreaStats" ? "area" : "bar");
 
                     series.Add(serie);
                     series.Add(serie2);
@@ -567,13 +567,13 @@ namespace GRC.Web.Areas.App.Controllers
                         }
                         serie.Name = getKPIForEditOutput.KPI.KPIName;
                     serie.Data = WdatesData.Item2.ToList();
-                    serie.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "3" ? "area" : "bar");
+                    serie.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "Widgets_KPI_AreaStats" ? "area" : "bar");
 
                     series.Add(serie);
 
                     serie2.Name = getKPIForEditOutput1.KPI.KPIName;
                     serie2.Data = WdatesData1.Item2.ToList();
-                    serie2.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "3" ? "area" : "bar");
+                    serie2.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "Widgets_KPI_AreaStats" ? "area" : "bar");
                     series.Add(serie2);
 
                     if (getKPIForEditOutput.KPI.TargetValue != null)
@@ -625,13 +625,13 @@ namespace GRC.Web.Areas.App.Controllers
 
                         serie.Name = getKPIForEditOutput.KPI.KPIName;
                     serie.Data = WdatesData.Item2.ToList();
-                    serie.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "3" ? "area" : "bar");
+                    serie.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "Widgets_KPI_AreaStats" ? "area" : "bar");
 
                     series.Add(serie);
 
                     serie2.Name = getKPIForEditOutput1.KPI.KPIName;
                     serie2.Data = WdatesData1.Item2.ToList();
-                    serie2.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "3" ? "area" : "bar");
+                    serie2.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "Widgets_KPI_AreaStats" ? "area" : "bar");
 
                     series.Add(serie2);
                     if (getKPIForEditOutput.KPI.TargetValue != null)
@@ -683,13 +683,13 @@ namespace GRC.Web.Areas.App.Controllers
 
                         serie.Name = getKPIForEditOutput.KPI.KPIName;
                     serie.Data = WdatesData.Item2.ToList();
-                    serie.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "3" ? "area" : "bar");
+                    serie.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "Widgets_KPI_AreaStats" ? "area" : "bar");
 
                     series.Add(serie);
 
                     serie2.Name = getKPIForEditOutput1.KPI.KPIName;
                     serie2.Data = WdatesData1.Item2.ToList();
-                    serie2.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "3" ? "area" : "bar");
+                    serie2.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "Widgets_KPI_AreaStats" ? "area" : "bar");
 
                     series.Add(serie2);
                     if (getKPIForEditOutput.KPI.TargetValue != null)
@@ -743,13 +743,13 @@ namespace GRC.Web.Areas.App.Controllers
 
                         serie.Name = getKPIForEditOutput.KPI.KPIName;
                     serie.Data = WdatesData.Item2.ToList();
-                    serie.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "3" ? "area" : "bar");
+                    serie.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "Widgets_KPI_AreaStats" ? "area" : "bar");
 
                     series.Add(serie);
 
                     serie2.Name = getKPIForEditOutput1.KPI.KPIName;
                     serie2.Data = WdatesData1.Item2.ToList();
-                    serie2.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "3" ? "area" : "bar");
+                    serie2.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "Widgets_KPI_AreaStats" ? "area" : "bar");
 
                     series.Add(serie2);
                     if (getKPIForEditOutput.KPI.TargetValue != null)
@@ -798,7 +798,7 @@ namespace GRC.Web.Areas.App.Controllers
                     var serie = new Serie1();
                     serie.Name = getKPIForEditOutput.KPI.KPIName;
                     serie.Data = data.Select(c => (object)c.DataValue).ToList();
-                    serie.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "3" ? "area" : "bar");
+                    serie.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "Widgets_KPI_AreaStats" ? "area" : "bar");
 
                     series.Add(serie);
                         if (getKPIForEditOutput.KPI.TargetValue != null)
@@ -820,7 +820,7 @@ namespace GRC.Web.Areas.App.Controllers
                             var serie2 = new Serie1();
                             serie2.Name = getKPIForEditOutput.KPI.KPIName;
                             serie2.Data = data1.Select(c => (object)c.DataValue).ToList();
-                            serie2.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "3" ? "area" : "bar");
+                            serie2.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "Widgets_KPI_AreaStats" ? "area" : "bar");
 
                             series.Add(serie2);
                             if (getKPIForEditOutput.KPI.TargetValue != null)
@@ -856,7 +856,7 @@ namespace GRC.Web.Areas.App.Controllers
 
                         serie.Name = getKPIForEditOutput.KPI.KPIName;
                         serie.Data = WdatesData.Item2.ToList();
-                        serie.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "3" ? "area" : "bar");
+                        serie.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "Widgets_KPI_AreaStats" ? "area" : "bar");
 
                         series.Add(serie);
                         if (getKPIForEditOutput.KPI.TargetValue != null)
@@ -874,7 +874,7 @@ namespace GRC.Web.Areas.App.Controllers
                                 WdatesData1 = GetWeekdayInRangeWithData(date1[0], date1[1], (tenant.StartDayOfWeek == 1 ? DayOfWeek.Monday : tenant.StartDayOfWeek == 6 ? DayOfWeek.Saturday : DayOfWeek.Sunday), getKPIForEditOutput.KPI.KPIEntries);
                                 serie2.Name = getKPIForEditOutput.KPI.KPIName;
                                 serie2.Data = WdatesData1.Item2.ToList();
-                                serie2.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "3" ? "area" : "bar");
+                                serie2.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "Widgets_KPI_AreaStats" ? "area" : "bar");
                                 series.Add(serie2);
                                 if (getKPIForEditOutput.KPI.TargetValue != null)
                                 {
@@ -914,7 +914,7 @@ namespace GRC.Web.Areas.App.Controllers
 
                         serie.Name = getKPIForEditOutput.KPI.KPIName;
                         serie.Data = WdatesData.Item2.ToList();
-                        serie.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "3" ? "area" : "bar");
+                        serie.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "Widgets_KPI_AreaStats" ? "area" : "bar");
 
                         series.Add(serie);
                         if (getKPIForEditOutput.KPI.TargetValue != null)
@@ -931,7 +931,7 @@ namespace GRC.Web.Areas.App.Controllers
                                 WdatesData1 = GetMonthsBetweenData(date1[0], date1[1], getKPIForEditOutput.KPI.KPIEntries);
                                 serie2.Name = getKPIForEditOutput.KPI.KPIName;
                                 serie2.Data = WdatesData1.Item2.ToList();
-                                serie2.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "3" ? "area" : "bar");
+                                serie2.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "Widgets_KPI_AreaStats" ? "area" : "bar");
 
                                 series.Add(serie2);
                                 if (getKPIForEditOutput.KPI.TargetValue != null)
@@ -990,7 +990,7 @@ namespace GRC.Web.Areas.App.Controllers
 
                         serie.Name = getKPIForEditOutput.KPI.KPIName;
                         serie.Data = WdatesData.Item2.ToList();
-                        serie.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "3" ? "area" : "bar");
+                        serie.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "Widgets_KPI_AreaStats" ? "area" : "bar");
 
                         series.Add(serie);
                         if (getKPIForEditOutput.KPI.TargetValue != null)
@@ -1007,7 +1007,7 @@ namespace GRC.Web.Areas.App.Controllers
                                 WdatesData1 = GetStartOfFinancialQtrData(date1[1], (int)tenant.FinancialYearMonth, getKPIForEditOutput.KPI.KPIEntries);
                                 serie2.Name = getKPIForEditOutput.KPI.KPIName;
                                 serie2.Data = WdatesData1.Item2.ToList();
-                                serie2.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "3" ? "area" : "bar");
+                                serie2.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "Widgets_KPI_AreaStats" ? "area" : "bar");
 
                                 series.Add(serie2);
                                 if (getKPIForEditOutput.KPI.TargetValue != null)
@@ -1066,7 +1066,7 @@ namespace GRC.Web.Areas.App.Controllers
 
                         serie.Name = getKPIForEditOutput.KPI.KPIName;
                         serie.Data = WdatesData.Item2.ToList();
-                        serie.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "3" ? "area" : "bar");
+                        serie.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "Widgets_KPI_AreaStats" ? "area" : "bar");
 
                         series.Add(serie);
                         if (getKPIForEditOutput.KPI.TargetValue != null)
@@ -1083,7 +1083,7 @@ namespace GRC.Web.Areas.App.Controllers
                                 WdatesData1 = GetAllYearsData(date1[0], date1[1], getKPIForEditOutput.KPI.KPIEntries);
                                 serie2.Name = getKPIForEditOutput.KPI.KPIName;
                                 serie2.Data = WdatesData1.Item2.ToList();
-                                serie2.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "3" ? "area" : "bar");
+                                serie2.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "Widgets_KPI_AreaStats" ? "area" : "bar");
 
                                 series.Add(serie2);
                                 if (getKPIForEditOutput.KPI.TargetValue != null)
@@ -1373,7 +1373,7 @@ namespace GRC.Web.Areas.App.Controllers
                     var serie = new Serie1();
                     serie.Name = getKPIForEditOutput.KPI.KPIName;
                     serie.Data = data.Select(c => (object)c.DataValue).ToList();
-                    serie.Type = ((ChartType == "1" || ChartType== "Widgets_KPI_SingleColumnKPIStats" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "3" ? "area" : "bar");
+                    serie.Type = ((ChartType == "1" || ChartType== "Widgets_KPI_SingleColumnKPIStats" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "Widgets_KPI_AreaStats" ? "area" : "bar");
 
                     series.Add(serie);
                     if (getKPIForEditOutput.KPI.TargetValue != null)
@@ -1395,7 +1395,7 @@ namespace GRC.Web.Areas.App.Controllers
                         var serie2 = new Serie1();
                         serie2.Name = getKPIForEditOutput.KPI.KPIName;
                         serie2.Data = data1.Select(c => (object)c.DataValue).ToList();
-                        serie2.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_SingleColumnKPIStats" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "3" ? "area" : "bar");
+                        serie2.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_SingleColumnKPIStats" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "Widgets_KPI_AreaStats" ? "area" : "bar");
 
                         series.Add(serie2);
                         if (getKPIForEditOutput.KPI.TargetValue != null)
@@ -1431,7 +1431,7 @@ namespace GRC.Web.Areas.App.Controllers
 
                         serie.Name = getKPIForEditOutput.KPI.KPIName;
                         serie.Data = WdatesData.Item2.ToList();
-                        serie.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_SingleColumnKPIStats" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "3" ? "area" : "bar");
+                        serie.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_SingleColumnKPIStats" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "Widgets_KPI_AreaStats" ? "area" : "bar");
 
                         series.Add(serie);
                         if (getKPIForEditOutput.KPI.TargetValue != null)
@@ -1449,7 +1449,7 @@ namespace GRC.Web.Areas.App.Controllers
                             WdatesData1 = GetWeekdayInRangeWithData(date1[0], date1[1], (tenant.StartDayOfWeek == 1 ? DayOfWeek.Monday : tenant.StartDayOfWeek == 6 ? DayOfWeek.Saturday : DayOfWeek.Sunday), getKPIForEditOutput.KPI.KPIEntries);
                             serie2.Name = getKPIForEditOutput.KPI.KPIName;
                             serie2.Data = WdatesData1.Item2.ToList();
-                            serie2.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_SingleColumnKPIStats" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "3" ? "area" : "bar");
+                            serie2.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_SingleColumnKPIStats" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "Widgets_KPI_AreaStats" ? "area" : "bar");
                             series.Add(serie2);
                             if (getKPIForEditOutput.KPI.TargetValue != null)
                             {
@@ -1489,7 +1489,7 @@ namespace GRC.Web.Areas.App.Controllers
 
                         serie.Name = getKPIForEditOutput.KPI.KPIName;
                         serie.Data = WdatesData.Item2.ToList();
-                        serie.Type = ((ChartType == "1" || ChartType== "Widgets_KPI_SingleColumnKPIStats" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "3" ? "area" : "bar");
+                        serie.Type = ((ChartType == "1" || ChartType== "Widgets_KPI_SingleColumnKPIStats" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "Widgets_KPI_AreaStats" ? "area" : "bar");
 
                         series.Add(serie);
                         if (getKPIForEditOutput.KPI.TargetValue != null)
@@ -1506,7 +1506,7 @@ namespace GRC.Web.Areas.App.Controllers
                             WdatesData1 = GetMonthsBetweenData(date1[0], date1[1], getKPIForEditOutput.KPI.KPIEntries);
                             serie2.Name = getKPIForEditOutput.KPI.KPIName;
                             serie2.Data = WdatesData1.Item2.ToList();
-                            serie2.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_SingleColumnKPIStats" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "3" ? "area" : "bar");
+                            serie2.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_SingleColumnKPIStats" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "Widgets_KPI_AreaStats" ? "area" : "bar");
 
                             series.Add(serie2);
                             if (getKPIForEditOutput.KPI.TargetValue != null)
@@ -1565,7 +1565,7 @@ namespace GRC.Web.Areas.App.Controllers
 
                         serie.Name = getKPIForEditOutput.KPI.KPIName;
                         serie.Data = WdatesData.Item2.ToList();
-                        serie.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_SingleColumnKPIStats" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "3" ? "area" : "bar");
+                        serie.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_SingleColumnKPIStats" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "Widgets_KPI_AreaStats" ? "area" : "bar");
 
                         series.Add(serie);
                         if (getKPIForEditOutput.KPI.TargetValue != null)
@@ -1582,7 +1582,7 @@ namespace GRC.Web.Areas.App.Controllers
                             WdatesData1 = GetStartOfFinancialQtrData(date1[1], (int)tenant.FinancialYearMonth, getKPIForEditOutput.KPI.KPIEntries);
                             serie2.Name = getKPIForEditOutput.KPI.KPIName;
                             serie2.Data = WdatesData1.Item2.ToList();
-                            serie2.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_SingleColumnKPIStats" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "3" ? "area" : "bar");
+                            serie2.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_SingleColumnKPIStats" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "Widgets_KPI_AreaStats" ? "area" : "bar");
 
                             series.Add(serie2);
                             if (getKPIForEditOutput.KPI.TargetValue != null)
@@ -1641,7 +1641,7 @@ namespace GRC.Web.Areas.App.Controllers
 
                         serie.Name = getKPIForEditOutput.KPI.KPIName;
                         serie.Data = WdatesData.Item2.ToList();
-                        serie.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "3" ? "area" : "bar");
+                        serie.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "Widgets_KPI_AreaStats" ? "area" : "bar");
 
                         series.Add(serie);
                         if (getKPIForEditOutput.KPI.TargetValue != null)
@@ -1658,7 +1658,7 @@ namespace GRC.Web.Areas.App.Controllers
                             WdatesData1 = GetAllYearsData(date1[0], date1[1], getKPIForEditOutput.KPI.KPIEntries);
                             serie2.Name = getKPIForEditOutput.KPI.KPIName;
                             serie2.Data = WdatesData1.Item2.ToList();
-                            serie2.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "3" ? "area" : "bar");
+                            serie2.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "Widgets_KPI_AreaStats" ? "area" : "bar");
 
                             series.Add(serie2);
                             if (getKPIForEditOutput.KPI.TargetValue != null)
@@ -1719,7 +1719,7 @@ namespace GRC.Web.Areas.App.Controllers
                     var serie = new Serie1();
                     serie.Name = getKPIForEditOutput.KPI.KPIName;
                     serie.Data = data.Select(c => (object)c.DataValue).ToList();
-                    serie.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_TrendStats" || ChartType == "Widgets_KPI_SingleColumnKPIStats" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "3" ? "area" : "bar");
+                    serie.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_TrendStats" || ChartType == "Widgets_KPI_SingleColumnKPIStats" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "Widgets_KPI_AreaStats" ? "area" : "bar");
 
                     series.Add(serie);
                     if (getKPIForEditOutput.KPI.TargetValue != null)
@@ -1740,7 +1740,7 @@ namespace GRC.Web.Areas.App.Controllers
                     var serie2 = new Serie1();
                     serie2.Name = getKPIForEditOutput.KPI.KPIName;
                     serie2.Data = data1.Select(c => (object)c.DataValue).ToList();
-                    serie2.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_TrendStats" || ChartType == "Widgets_KPI_SingleColumnKPIStats" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "3" ? "area" : "bar");
+                    serie2.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_TrendStats" || ChartType == "Widgets_KPI_SingleColumnKPIStats" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "Widgets_KPI_AreaStats" ? "area" : "bar");
 
                     series.Add(serie2);
 
@@ -1764,7 +1764,7 @@ namespace GRC.Web.Areas.App.Controllers
 
                         serie.Name = getKPIForEditOutput.KPI.KPIName;
                         serie.Data = WdatesData.Item2.ToList();
-                        serie.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_TrendStats" || ChartType == "Widgets_KPI_SingleColumnKPIStats" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "3" ? "area" : "bar");
+                        serie.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_TrendStats" || ChartType == "Widgets_KPI_SingleColumnKPIStats" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "Widgets_KPI_AreaStats" ? "area" : "bar");
 
                         series.Add(serie);
                        var  WdatesData2 = GetWeekdayInRangeWithData(date[0], date[1], (tenant.StartDayOfWeek == 1 ? DayOfWeek.Monday : tenant.StartDayOfWeek == 6 ? DayOfWeek.Saturday : DayOfWeek.Sunday), getKPIForEditOutput.KPI.KPIEntries);
@@ -1782,7 +1782,7 @@ namespace GRC.Web.Areas.App.Controllers
                             WdatesData1 = GetWeekdayInRangeWithData(date[0], date[1], (tenant.StartDayOfWeek == 1 ? DayOfWeek.Monday : tenant.StartDayOfWeek == 6 ? DayOfWeek.Saturday : DayOfWeek.Sunday), getKPIForEditOutput.KPI.KPIEntries.Where(c=>c.DataValue < c.TargetValue));
                             serie2.Name = getKPIForEditOutput.KPI.KPIName;
                             serie2.Data = WdatesData1.Item2.ToList();
-                            serie2.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_TrendStats" || ChartType == "Widgets_KPI_SingleColumnKPIStats" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "3" ? "area" : "bar");
+                            serie2.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_TrendStats" || ChartType == "Widgets_KPI_SingleColumnKPIStats" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "Widgets_KPI_AreaStats" ? "area" : "bar");
                             series.Add(serie2);
 
                         
@@ -1813,7 +1813,7 @@ namespace GRC.Web.Areas.App.Controllers
 
                         serie.Name = getKPIForEditOutput.KPI.KPIName;
                         serie.Data = WdatesData.Item2.ToList();
-                        serie.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_TrendStats" || ChartType == "Widgets_KPI_SingleColumnKPIStats" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "3" ? "area" : "bar");
+                        serie.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_TrendStats" || ChartType == "Widgets_KPI_SingleColumnKPIStats" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "Widgets_KPI_AreaStats" ? "area" : "bar");
 
                         series.Add(serie);
                        var WdatesData2 = GetMonthsBetweenData(date[0], date[1], getKPIForEditOutput.KPI.KPIEntries);
@@ -1831,7 +1831,7 @@ namespace GRC.Web.Areas.App.Controllers
                             WdatesData1 = GetMonthsBetweenData(date[0], date[1], getKPIForEditOutput.KPI.KPIEntries.Where(c => c.DataValue < c.TargetValue));
                             serie2.Name = getKPIForEditOutput.KPI.KPIName;
                             serie2.Data = WdatesData1.Item2.ToList();
-                            serie2.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_TrendStats" || ChartType == "Widgets_KPI_SingleColumnKPIStats" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "3" ? "area" : "bar");
+                            serie2.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_TrendStats" || ChartType == "Widgets_KPI_SingleColumnKPIStats" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "Widgets_KPI_AreaStats" ? "area" : "bar");
 
                         series.Add(serie2);
                         
@@ -1862,7 +1862,7 @@ namespace GRC.Web.Areas.App.Controllers
 
                         serie.Name = getKPIForEditOutput.KPI.KPIName;
                         serie.Data = WdatesData.Item2.ToList();
-                        serie.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_TrendStats" || ChartType == "Widgets_KPI_SingleColumnKPIStats" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "3" ? "area" : "bar");
+                        serie.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_TrendStats" || ChartType == "Widgets_KPI_SingleColumnKPIStats" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "Widgets_KPI_AreaStats" ? "area" : "bar");
 
                         series.Add(serie);
                        var WdatesData2 = GetStartOfFinancialQtrData(date[1], (int)tenant.FinancialYearMonth, getKPIForEditOutput.KPI.KPIEntries);
@@ -1880,7 +1880,7 @@ namespace GRC.Web.Areas.App.Controllers
                             WdatesData1 = GetStartOfFinancialQtrData(date[1], (int)tenant.FinancialYearMonth, getKPIForEditOutput.KPI.KPIEntries.Where(c=>c.DataValue < c.TargetValue));
                             serie2.Name = getKPIForEditOutput.KPI.KPIName;
                             serie2.Data = WdatesData1.Item2.ToList();
-                            serie2.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_TrendStats" || ChartType == "Widgets_KPI_SingleColumnKPIStats" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "3" ? "area" : "bar");
+                            serie2.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_TrendStats" || ChartType == "Widgets_KPI_SingleColumnKPIStats" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "Widgets_KPI_AreaStats" ? "area" : "bar");
 
                             series.Add(serie2);
                         
@@ -1911,7 +1911,7 @@ namespace GRC.Web.Areas.App.Controllers
 
                         serie.Name = getKPIForEditOutput.KPI.KPIName;
                         serie.Data = WdatesData.Item2.ToList();
-                    serie.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_TrendStats" || ChartType == "Widgets_KPI_SingleColumnKPIStats" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "3" ? "area" : "bar");
+                    serie.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_TrendStats" || ChartType == "Widgets_KPI_SingleColumnKPIStats" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "Widgets_KPI_AreaStats" ? "area" : "bar");
 
                         series.Add(serie);
                        var WdatesData2 = GetAllYearsData(date[0], date[1], getKPIForEditOutput.KPI.KPIEntries);
@@ -1929,7 +1929,7 @@ namespace GRC.Web.Areas.App.Controllers
                             WdatesData1 = GetAllYearsData(date[0], date[1], getKPIForEditOutput.KPI.KPIEntries);
                             serie2.Name = getKPIForEditOutput.KPI.KPIName;
                             serie2.Data = WdatesData1.Item2.ToList();
-                        serie2.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_TrendStats" || ChartType == "Widgets_KPI_SingleColumnKPIStats" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "3" ? "area" : "bar");
+                        serie2.Type = ((ChartType == "1" || ChartType == "Widgets_KPI_TrendStats" || ChartType == "Widgets_KPI_SingleColumnKPIStats" || ChartType == "Widgets_KPI_ColumnStats") ? "column" : (ChartType == "2" || ChartType == "Widgets_KPI_LineStats") ? "line" : ChartType == "Widgets_KPI_AreaStats" ? "area" : "bar");
 
                         series.Add(serie2);
                         

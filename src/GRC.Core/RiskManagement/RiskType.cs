@@ -44,6 +44,7 @@ namespace GRC.RiskManagement
         public virtual DateTime? PublishDate { get; set; }
         public virtual bool IsPublish { get; set; }
         public List<RiskAppetite> RiskAppetites { get; set; } = new List<RiskAppetite>();
+        public List<RiskTypeExample> RiskTypeExamples { get; set; } = new List<RiskTypeExample>();
 
 
     }

@@ -23,7 +23,7 @@ namespace GRC.KPIManagement
 
         public virtual string UserList { get; set; }
 
-        public virtual int? ChartType { get; set; }
+        public virtual string ChartType { get; set; }
 
         public virtual int? Frequency { get; set; }
 

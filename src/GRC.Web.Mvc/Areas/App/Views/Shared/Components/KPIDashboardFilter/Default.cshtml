@@ -330,7 +330,9 @@
             </div>
  *@
 <input type="hidden" id="Bfv-@(Model.WidgetId)" value="@(Model.KPIDashboardFilter==null ?"":Model.KPIDashboardFilter.Frequency.ToString())"/>
-            </div>
+           <input type="hidden" id="Ctv-@(Model.WidgetId)" value="@(Model.KPIDashboardFilter==null ?Model.ChartTypes.ToString():Model.KPIDashboardFilter.ChartType.ToString())"/>
+
+</div>
         </div>
     }
     else if (Model.FilterType == 3)
@@ -628,6 +630,8 @@
             </div>
  *@
             <input type="hidden" id="Bfv-@(Model.WidgetId)" value="@(Model.KPIDashboardFilter==null ?"":Model.KPIDashboardFilter.Frequency.ToString())" />
+                  <input type="hidden" id="Ctv-@(Model.WidgetId)" value="@(Model.KPIDashboardFilter==null ?Model.ChartTypes:Model.KPIDashboardFilter.ChartType.ToString())"/>
+
         </div>
     }
     else if (Model.FilterType == 5)
@@ -931,7 +935,7 @@ else
                 Frequency: $("#Bfv-" + WidgetId).val(),
                 ByUsers: $("#Bu-" + WidgetId).val()
             };
-        if (ChartId=="Widgets_KPI_TrendStats" || ChartId == "Widgets_KPI_SingleColumnKPIStats" || ChartId == 4 || ChartId == 3 || ChartId == 2 || ChartId == "Widgets_KPI_PieSingleKPIStats" || ChartId == "Widgets_KPI_LineStats" || ChartId == 1 || ChartId == "Widgets_KPI_ColumnStats") {
+        if (ChartId=="Widgets_KPI_TrendStats" || ChartId == "Widgets_KPI_SingleColumnKPIStats" || ChartId == "Widgets_KPI_BarStats" || ChartId == "Widgets_KPI_AreaStats" || ChartId == "Widgets_KPI_LineStats" || ChartId == "Widgets_KPI_PieSingleKPIStats" || ChartId == "Widgets_KPI_LineStats" || ChartId == 1 || ChartId == "Widgets_KPI_ColumnStats") {
             $.getJSON(abp.appPath + "App/KPIs/GetChartData/", data)
                 .done(function (data) {
 
@@ -1031,7 +1035,7 @@ else
 
                     }
 
-                    else if (data.result.chartType == 3) {
+                    else if (data.result.chartType == "Widgets_KPI_AreaStats") {
 
                         var optionsWidgetId = {
                             chart: {
@@ -1079,7 +1083,7 @@ else
 
                     }
 
-                    else if (data.result.chartType == 4) {
+                else if (data.result.chartType == "Widgets_KPI_BarStats") {
 
                         var optionsWidgetId = {
                             chart: {

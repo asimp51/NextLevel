@@ -9593,8 +9593,8 @@ namespace GRC.Migrations
                         .HasColumnType("int")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
-                    b.Property<int?>("ChartType")
-                        .HasColumnType("int");
+                    b.Property<string>("ChartType")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("datetime2");
@@ -16881,7 +16881,7 @@ namespace GRC.Migrations
             modelBuilder.Entity("GRC.RiskManagement.RiskTypeExample", b =>
                 {
                     b.HasOne("GRC.RiskManagement.RiskType", "RiskTypeFk")
-                        .WithMany()
+                        .WithMany("RiskTypeExamples")
                         .HasForeignKey("RiskTypeId");
                 });
 

@@ -86,27 +86,27 @@ namespace GRC.Web.Areas.App.Controllers
 
 				if (id.HasValue){
 					getCorrectiveActionForEditOutput = await _correctiveActionsAppService.GetCorrectiveActionForEdit(new EntityDto { Id = (int) id });
-                if (getCorrectiveActionForEditOutput.CorrectiveAction.CorrectionActionTakekBy != null)
+                if (getCorrectiveActionForEditOutput.CorrectiveAction.CorrectionActionTakekBy != null && getCorrectiveActionForEditOutput.CorrectiveAction.CorrectionActionTakekBy != "")
                 {
                     getCorrectiveActionForEditOutput.CorrectiveAction.CorrectionActionTakekByList = getCorrectiveActionForEditOutput.CorrectiveAction.CorrectionActionTakekBy.Split(',').Select(long.Parse).ToArray();
                 }
-                if (getCorrectiveActionForEditOutput.CorrectiveAction.ReviewAndVerficationUsers != null)
+                if (getCorrectiveActionForEditOutput.CorrectiveAction.ReviewAndVerficationUsers != null && getCorrectiveActionForEditOutput.CorrectiveAction.ReviewAndVerficationUsers != "")
                 {
                     getCorrectiveActionForEditOutput.CorrectiveAction.ReviewAndVerficationUserList = getCorrectiveActionForEditOutput.CorrectiveAction.ReviewAndVerficationUsers.Split(',').Select(long.Parse).ToArray();
                 }
-                if (getCorrectiveActionForEditOutput.CorrectiveAction.ReviewAndApprovedBy != null)
+                if (getCorrectiveActionForEditOutput.CorrectiveAction.ReviewAndApprovedBy != null && getCorrectiveActionForEditOutput.CorrectiveAction.ReviewAndApprovedBy != "")
                 {
                     getCorrectiveActionForEditOutput.CorrectiveAction.ReviewAndApprovedByList = getCorrectiveActionForEditOutput.CorrectiveAction.ReviewAndApprovedBy.Split(',').Select(long.Parse).ToArray();
                 }
-                if (getCorrectiveActionForEditOutput.CorrectiveAction.ChangesCommunicated != null)
+                if (getCorrectiveActionForEditOutput.CorrectiveAction.ChangesCommunicated != null && getCorrectiveActionForEditOutput.CorrectiveAction.ChangesCommunicated != "")
                 {
                     getCorrectiveActionForEditOutput.CorrectiveAction.ChangesCommunicatedList = getCorrectiveActionForEditOutput.CorrectiveAction.ChangesCommunicated.Split(',').Select(long.Parse).ToArray();
                 }
-                if (getCorrectiveActionForEditOutput.CorrectiveAction.CorrectiveActionImplementedUsers != null)
+                if (getCorrectiveActionForEditOutput.CorrectiveAction.CorrectiveActionImplementedUsers != null && getCorrectiveActionForEditOutput.CorrectiveAction.CorrectiveActionImplementedUsers != "")
                 {
                     getCorrectiveActionForEditOutput.CorrectiveAction.CorrectiveActionImplementedUserList = getCorrectiveActionForEditOutput.CorrectiveAction.CorrectiveActionImplementedUsers.Split(',').Select(long.Parse).ToArray();
                 }
-                if (getCorrectiveActionForEditOutput.CorrectiveAction.ActionVerfiedUsers != null)
+                if (getCorrectiveActionForEditOutput.CorrectiveAction.ActionVerfiedUsers != null && getCorrectiveActionForEditOutput.CorrectiveAction.ActionVerfiedUsers != "")
                 {
                     getCorrectiveActionForEditOutput.CorrectiveAction.ActionVerfiedUsersList = getCorrectiveActionForEditOutput.CorrectiveAction.ActionVerfiedUsers.Split(',').Select(long.Parse).ToArray();
                 }

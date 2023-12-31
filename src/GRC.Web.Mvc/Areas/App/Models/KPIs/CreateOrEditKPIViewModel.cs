@@ -70,10 +70,10 @@ namespace GRC.Web.Areas.App.Models.KPIs
     };
         public List<SelectListItem> ChartType { get; private set; } = new List<SelectListItem>
     {
-        new SelectListItem { Value = "1", Text = "Column graph" },
-        new SelectListItem { Value = "2", Text = "Line graph" },
-        new SelectListItem { Value = "3", Text = "Area graph" },
-        new SelectListItem { Value = "4", Text = "Bar graph" },
+        new SelectListItem { Value = "Widgets_KPI_ColumnStats", Text = "Column graph" },
+        new SelectListItem { Value = "Widgets_KPI_LineStats", Text = "Line graph" },
+        new SelectListItem { Value = "Widgets_KPI_AreaStats", Text = "Area graph" },
+        new SelectListItem { Value = "Widgets_KPI_BarStats", Text = "Bar graph" },
 
 
     };

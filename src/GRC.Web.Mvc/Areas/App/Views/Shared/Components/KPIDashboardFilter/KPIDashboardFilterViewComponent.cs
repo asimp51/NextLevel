@@ -31,7 +31,7 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.KPIDashboardFilter
             getKPIDashboardFilterForEditOutput = await _kpiDashboardFiltersAppService.GetKPIDashboardFilterForEdit(widgetId);
             if (getKPIDashboardFilterForEditOutput.KPIDashboardFilter != null)
             {
-                chartType = (getKPIDashboardFilterForEditOutput.KPIDashboardFilter.ChartType == 1 ? "Widgets_KPI_ColumnStats" : getKPIDashboardFilterForEditOutput.KPIDashboardFilter.ChartType == 2 ? "Widgets_KPI_LineStats" : getKPIDashboardFilterForEditOutput.KPIDashboardFilter.ChartType == 3 ? "3" : "4");
+                chartType = getKPIDashboardFilterForEditOutput.KPIDashboardFilter.ChartType;
             }
             var viewModel = new CreateOrEditKPIModalViewModel()
             {
