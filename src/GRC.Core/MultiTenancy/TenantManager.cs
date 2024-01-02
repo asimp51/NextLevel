@@ -78,7 +78,7 @@ namespace GRC.MultiTenancy
             _subscribableEditionRepository = subscribableEditionRepository;
         }
 
-        public async Task<int> CreateWithAdminUserAsync(
+        public async Task<Tenant> CreateWithAdminUserAsync(
             string tenancyName,
             string name,
             string adminPassword,
@@ -94,7 +94,7 @@ namespace GRC.MultiTenancy
         {
             int newTenantId;
             long newAdminId;
-
+            Tenant tenant;
             await CheckEditionAsync(editionId, isInTrialPeriod);
 
             if (isInTrialPeriod && !subscriptionEndDate.HasValue)
@@ -105,7 +105,7 @@ namespace GRC.MultiTenancy
             using (var uow = _unitOfWorkManager.Begin(TransactionScopeOption.RequiresNew))
             {
                 //Create tenant
-                var tenant = new Tenant(tenancyName, name)
+                 tenant = new Tenant(tenancyName, name)
                 {
                     IsActive = isActive,
                     EditionId = editionId,
@@ -197,7 +197,7 @@ namespace GRC.MultiTenancy
                 }
             }
 
-            return newTenantId;
+            return tenant;
         }
 
         public async Task CheckEditionAsync(int? editionId, bool isInTrialPeriod)

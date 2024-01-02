@@ -24,6 +24,14 @@ using System.Linq;
 using System.Threading.Tasks;
 using GRC.MultiTenancy.Payments;
 using GRC.Migrations.Seed;
+using GRC.EntityFrameworkCore;
+using Abp.Dependency;
+using Abp.Domain.Uow;
+using Abp.MultiTenancy;
+using Microsoft.EntityFrameworkCore;
+using System.Transactions;
+using Abp.EntityFrameworkCore.Uow;
+using GRC.Migrations.Seed.Tenants;
 
 namespace GRC.MultiTenancy
 {
@@ -59,6 +67,7 @@ namespace GRC.MultiTenancy
             AppUrlService = NullAppUrlService.Instance;
         }
 
+       
         public async Task<RegisterTenantOutput> RegisterTenant(RegisterTenantInput input)
         {
             if (input.EditionId.HasValue)
@@ -114,9 +123,11 @@ namespace GRC.MultiTenancy
                     AppUrlService.CreateEmailActivationUrlFormat(input.TenancyName)
                 );
 
-                var tenant = await TenantManager.GetByIdAsync(tenantId);
+                var tenant = await TenantManager.GetByIdAsync(tenantId.Id);
                 await _appNotifier.NewTenantRegisteredAsync(tenant);
-                //SeedHelper.
+
+               
+
                 return new RegisterTenantOutput
                 {
                     TenantId = tenant.Id,
@@ -285,5 +296,9 @@ namespace GRC.MultiTenancy
                     break;
             }
         }
+
+
+
+
     }
 }

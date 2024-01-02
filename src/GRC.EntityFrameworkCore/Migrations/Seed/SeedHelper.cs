@@ -18,6 +18,8 @@ namespace GRC.Migrations.Seed
             WithDbContext<GRCDbContext>(iocResolver, SeedHostDb);
         }
 
+       
+
         public static void SeedHostDb(GRCDbContext context)
         {
             context.SuppressAutoSetTenantId = true;
@@ -30,15 +32,16 @@ namespace GRC.Migrations.Seed
             new TenantRoleAndUserBuilder(context, 1).Create();
         }
 
+        public static void SeedTenantDb(IIocResolver iocResolver)
+        {
+            WithDbContext<GRCDbContext>(iocResolver, SeedTenantDb);
+        }
         public static void SeedTenantDb(GRCDbContext context)
         {
+            context.SuppressAutoSetTenantId = true;
 
-            
-            //Default tenant seed (in host database).
-            new DefaultTenantBuilder(context).Create();
-            new TenantRoleAndUserBuilder(context, 1).Create();
+            new TenantSetupBuilder(context).Create();
         }
-
 
         private static void WithDbContext<TDbContext>(IIocResolver iocResolver, Action<TDbContext> contextAction)
             where TDbContext : DbContext

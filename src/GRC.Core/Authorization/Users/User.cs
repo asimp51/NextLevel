@@ -78,6 +78,7 @@ namespace GRC.Authorization.Users
                 Name = AdminUserName,
                 Surname = AdminUserName,
                 EmailAddress = emailAddress,
+                ActivateLogin=true,
                 Roles = new List<UserRole>(),
                 OrganizationUnits = new List<UserOrganizationUnit>()
             };

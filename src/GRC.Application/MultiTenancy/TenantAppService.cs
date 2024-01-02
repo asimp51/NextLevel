@@ -17,6 +17,10 @@ using GRC.Authorization;
 using GRC.Editions.Dto;
 using GRC.MultiTenancy.Dto;
 using GRC.Url;
+using GRC.Migrations.Seed.Tenants;
+using Abp.Zero.EntityFrameworkCore;
+using GRC.EntityFrameworkCore;
+using GRC.Migrations.Seed;
 
 namespace GRC.MultiTenancy
 {
@@ -25,11 +29,14 @@ namespace GRC.MultiTenancy
     {
         public IAppUrlService AppUrlService { get; set; }
         public IEventBus EventBus { get; set; }
+        private readonly AbpZeroDbMigrator<GRCDbContext> _migrator;
 
-        public TenantAppService()
+        public TenantAppService(AbpZeroDbMigrator migrator)
         {
             AppUrlService = NullAppUrlService.Instance;
             EventBus = NullEventBus.Instance;
+            _migrator = migrator;
+
         }
 
         public async Task<PagedResultDto<TenantListDto>> GetTenants(GetTenantsInput input)
@@ -56,7 +63,7 @@ namespace GRC.MultiTenancy
         [UnitOfWork(IsDisabled = true)]
         public async Task CreateTenant(CreateTenantInput input)
         {
-            await TenantManager.CreateWithAdminUserAsync(input.TenancyName,
+          var tenant=  await TenantManager.CreateWithAdminUserAsync(input.TenancyName,
                 input.Name,
                 input.AdminPassword,
                 input.AdminEmailAddress,
@@ -69,6 +76,11 @@ namespace GRC.MultiTenancy
                 input.IsInTrialPeriod,
                 AppUrlService.CreateEmailActivationUrlFormat(input.TenancyName)
             );
+
+            // //SeedHelper
+            _migrator.CreateOrMigrateForHost(SeedHelper.SeedTenantDb);
+
+         //   _migrator.CreateOrMigrateForTenant(tenant, SeedHelper.SeedTenantDb);
         }
 
         [AbpAuthorize(AppPermissions.Pages_Tenants_Edit)]
