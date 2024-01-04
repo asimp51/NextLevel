@@ -36,6 +36,7 @@ using Abp.Runtime.Session;
 using Microsoft.Data.SqlClient;
 using GRC.StoreProcedure;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using GRC.HSE;
 
 namespace GRC.MRM
 {
@@ -601,8 +602,14 @@ namespace GRC.MRM
 			ObjectMapper.Map(input, managementReview);
 
 			await _managementReviewParticipantRepository.HardDeleteAsync(x => x.ManagementReviewId == input.Id);
+            var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
+            var mailMessage = new StringBuilder();
 
-			if (input.Participant != null)
+            var Username = _userManager.FindByIdAsync(AbpSession.GetUserId().ToString()).Result.FullName;
+
+            mailMessage = await _userEmailer.RepalceBody(input.TemplateMRM, AbpSession.TenantId);
+
+            if (input.Participant != null)
 			{
 				foreach (var itm in input.Participant)
 				{
@@ -614,8 +621,27 @@ namespace GRC.MRM
 					ManagementReviewParticipant.ManagementReviewId = (int)input.Id;
 					ManagementReviewParticipant.ParticipantId = itm;
 					await _managementReviewParticipantRepository.InsertAsync(ManagementReviewParticipant);
-				}
-			}
+                 
+                        Attendee attendee = new Attendee();
+                        var user = await UserManager.GetUserByIdAsync(itm);
+                        //await _userEmailer.(
+                        await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A meeting has been Renotified", NotificationSeverity.Info);
+                        MailMessage mail = new MailMessage
+                        {
+                            Subject = "Meeting Minutes",
+                            Body = mailMessage.ToString(),
+                            IsBodyHtml = true,
+                            To = { user.EmailAddress },
+                            From = new MailAddress(usermain.EmailAddress)
+                        };
+
+
+
+                        await _emailSender.SendAsync(mail);
+                   
+
+                }
+            }
 
 
 			await _managementReviewAgendaRepository.HardDeleteAsync(x => x.ManagementReviewId == input.Id);
@@ -642,7 +668,10 @@ namespace GRC.MRM
                                      where mp.ManagementReviewId == id
                                      select mp).ToList();
             var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
+            var mailMessage = new StringBuilder();
 
+
+            mailMessage = await _userEmailer.RepalceBody(managementReview.TemplateMRM, AbpSession.TenantId);
             foreach (var itm in memberparticipent)
             {
                 Attendee attendee = new Attendee();
@@ -651,8 +680,8 @@ namespace GRC.MRM
                 await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A meeting has been Renotified", NotificationSeverity.Info);
                 MailMessage mail = new MailMessage
                 {
-                    Subject = "Meeting Notification",
-                    Body = "This meeting is renotified",
+                    Subject = managementReview.Objective +" Notification",
+                    Body = mailMessage.ToString(),
                     IsBodyHtml = true,
                     To = { user.EmailAddress },
                     From = new MailAddress(usermain.EmailAddress)

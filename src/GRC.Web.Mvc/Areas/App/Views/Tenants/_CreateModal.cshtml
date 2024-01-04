@@ -19,7 +19,10 @@
             <label for="Name">@L("Name")</label>
             <input id="Name" type="text" name="Name" class="form-control" required maxlength="@Tenant.MaxNameLength">
         </div>
-
+        <div class="form-group no-hint">
+            <label for="Sector">@L("Sector")</label>
+            @Html.DropDownList("SectorId", new SelectList(Model.SectorList, "Id", "DisplayName"), new { @class = "form-control priority-input", @required = "required" })
+        </div>
         <div class="kt-checkbox-list">
             <label class="kt-checkbox">
                 <input id="CreateTenant_UseHostDb" type="checkbox" name="UseHostDb" value="true" checked="checked">

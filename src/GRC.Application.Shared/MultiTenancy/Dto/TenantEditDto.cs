@@ -1,8 +1,10 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using Abp.Application.Services.Dto;
 using Abp.Auditing;
 using Abp.MultiTenancy;
+using GRC.RiskManagement.Dtos;
 
 namespace GRC.MultiTenancy.Dto
 {
@@ -17,6 +19,10 @@ namespace GRC.MultiTenancy.Dto
         [Required]
         [StringLength(TenantConsts.MaxNameLength)]
         public string Name { get; set; }
+
+        public virtual int? SectorId { get; set; }
+
+        public List<RiskHazardRiskTypeLookupTableDto> SectorList { get; set; }
 
         [DisableAuditing]
         public string ConnectionString { get; set; }

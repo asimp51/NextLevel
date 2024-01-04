@@ -3,7 +3,7 @@
         var _managementReviewsService = abp.services.app.managementReviews;
         var _$managementReviewInformationForm = $('form[name=ManagementReviewInformationsForm]');
         _$managementReviewInformationForm.validate();
-       
+
         this.init = function (modalManager) {
             _modalManager = modalManager;
 
@@ -13,19 +13,23 @@
                 format: 'L'
             });
             debugger;
-            
+
             $('#saveBtn').click(function () {
-              
+
+                _modalManager.setBusy(true);
 
                 setTimeout(save(function (data) {
                     window.location = "/App/ManagementReviews";
 
                     //    window.location = "/App/ManagementReviews/CreateOrEdit?id=" + data;
                 }), 10000);
+
+                _modalManager.setBusy(false);
+
             });
-         
+
             // Set the element with which we will work
-          
+
         };
 
         $('#OpenUserLookupTableButton').click(function () {
@@ -41,104 +45,104 @@
         var instance = $('.sigPad').signaturePad({
             drawOnly: true,
             validateFields: true,
-             // The class applied to the new error Html element
-            errorClass : 'error',
-             // The error message displayed on invalid submission
-            errorMessage : 'Please enter your name',
-             // The error message displayed when drawOnly and no signature is drawn
-            errorMessageDraw : 'Please sign the document',
+            // The class applied to the new error Html element
+            errorClass: 'error',
+            // The error message displayed on invalid submission
+            errorMessage: 'Please enter your name',
+            // The error message displayed when drawOnly and no signature is drawn
+            errorMessageDraw: 'Please sign the document',
 
             // executed before the form is validated
             onBeforeValidate: function (context, settings) {
                 //  do something
             },
 
-  // executed when the form is invalid
-  onFormError: function (errors, context, settings) {
+            // executed when the form is invalid
+            onFormError: function (errors, context, settings) {
                 //  do something
             },
 
-  // executed every time the user draws a new segment in their signature
-  onDraw: function () {
+            // executed every time the user draws a new segment in their signature
+            onDraw: function () {
                 //  do something
             },
 
-  // executed whenever the user completes their drawing segment
-  onDrawEnd: function () {
+            // executed whenever the user completes their drawing segment
+            onDrawEnd: function () {
                 //  do something
             },
 
 
 
 
-       //     // What action should be highlighted first: typeIt or drawIt
-       //     defaultAction: 'typeIt',
+            //     // What action should be highlighted first: typeIt or drawIt
+            //     defaultAction: 'typeIt',
 
-       //     // Initialize canvas for signature display only; ignore buttons and inputs
-       //     displayOnly: false,
+            //     // Initialize canvas for signature display only; ignore buttons and inputs
+            //     displayOnly: false,
 
-       //     // Whether the to allow a typed signature or not
-       //     drawOnly: false,
+            //     // Whether the to allow a typed signature or not
+            //     drawOnly: false,
 
-       //     // Selector for selecting the canvas element
-       //     canvas: 'canvas,'
+            //     // Selector for selecting the canvas element
+            //     canvas: 'canvas,'
 
-       //// Parts of the signature form that require Javascript (hidden by default)
-       //     sig: '.sig',
+            //// Parts of the signature form that require Javascript (hidden by default)
+            //     sig: '.sig',
 
-       //     // The TypeIt/DrawIt navigation (hidden by default)
-       //     sigNav: '.sigNav',
+            //     // The TypeIt/DrawIt navigation (hidden by default)
+            //     sigNav: '.sigNav',
 
-       //     // The colour fill for the background of the canvas; or transparent
-       //     bgColour: '#ffffff',
+            //     // The colour fill for the background of the canvas; or transparent
+            //     bgColour: '#ffffff',
 
-       //     // Colour of the drawing ink
-       //     penColour: '#145394',
+            //     // Colour of the drawing ink
+            //     penColour: '#145394',
 
-       //     // Thickness of the pen
-       //     penWidth: 2,
+            //     // Thickness of the pen
+            //     penWidth: 2,
 
-       //     // Determines how the end points of each line are drawn (values: 'butt', 'round', 'square')
-       //     penCap: 'round',
+            //     // Determines how the end points of each line are drawn (values: 'butt', 'round', 'square')
+            //     penCap: 'round',
 
-       //     // Colour of the signature line
-       //     lineColour: '#ccc',
+            //     // Colour of the signature line
+            //     lineColour: '#ccc',
 
-       //     // Thickness of the signature line
-       //     lineWidth: 2,
+            //     // Thickness of the signature line
+            //     lineWidth: 2,
 
-       //     // Margin on right and left of signature line
-       //     lineMargin: 5,
+            //     // Margin on right and left of signature line
+            //     lineMargin: 5,
 
-       //     // Distance to draw the line from the top
-       //     lineTop: 35,
+            //     // Distance to draw the line from the top
+            //     lineTop: 35,
 
-       //     // The input field for typing a name
-       //     name: '.name',
+            //     // The input field for typing a name
+            //     name: '.name',
 
-       //     // The Html element to accept the printed name
-       //     typed: '.typed',
+            //     // The Html element to accept the printed name
+            //     typed: '.typed',
 
-       //     // Button for clearing the canvas
-       //     clear: '.clearButton',
+            //     // Button for clearing the canvas
+            //     clear: '.clearButton',
 
-       //     // Button to trigger name typing actions (current by default)
-       //     typeIt: '.typeIt a',
+            //     // Button to trigger name typing actions (current by default)
+            //     typeIt: '.typeIt a',
 
-       //     // Button to trigger name drawing actions
-       //     drawIt: '.drawIt a',
+            //     // Button to trigger name drawing actions
+            //     drawIt: '.drawIt a',
 
-       //     // The description for TypeIt actions
-       //     typeItDesc: '.typeItDesc',
+            //     // The description for TypeIt actions
+            //     typeItDesc: '.typeItDesc',
 
-       //     // The description for DrawIt actions (hidden by default)
-       //     drawItDesc: '.drawItDesc',
+            //     // The description for DrawIt actions (hidden by default)
+            //     drawItDesc: '.drawItDesc',
 
-       //     // The hidden input field for remembering line coordinates
-       //     output: '.output',
+            //     // The hidden input field for remembering line coordinates
+            //     output: '.output',
 
-       //     // The class used to mark items as being currently active
-       //     currentClass: 'current',
+            //     // The class used to mark items as being currently active
+            //     currentClass: 'current',
 
             // Whether the name, draw fields should be vali<a href="https://www.jqueryscript.net/time-clock/">date</a>d
             validateFields: true,
@@ -168,19 +172,19 @@
             $('.sigPad').signaturePad({
                 displayOnly: true
             }).regenerate(sig);
-            
-          //  $('#templateMRM').text($("div.templateMRM").html());
+
+            //  $('#templateMRM').text($("div.templateMRM").html());
 
             var managementReview = _$managementReviewInformationForm.serializeFormToObject();
-         //   var Participant = [];// $('#MemberedAuditCriteria').find('option').map(function () { return this.value }).get().join(", ");
+            //   var Participant = [];// $('#MemberedAuditCriteria').find('option').map(function () { return this.value }).get().join(", ");
             managementReview.TemplateMRM = $('#tempMRM').html();
 
             //$("#Participant :selected").each(function () {
             //    Participant.push(this.value);
             //});
             //debugger;
-            //managementReview.Participant = Participant,
-                Agenda = [];
+            managementReview.Participant = $("#Participant").val();
+            Agenda = [];
             for (i in managementReview.Repeated) {
                 var json = {};
                 json["Id"] = managementReview.Repeated[i].AgendaId || '0';
@@ -194,7 +198,7 @@
                 //managementReview.Department = $("#Department").val(),
                 //managementReview.MeetingType = $("#MeetingType").val(),
 
-                abp.ui.setBusy();
+                _modalManager.setBusy(true);
             _managementReviewsService.createOrEdit(
                 managementReview
             ).done(function (data) {
@@ -209,7 +213,7 @@
                     successCallback(data);
                 }
             }).always(function () {
-                abp.ui.clearBusy();
+                _modalManager.setBusy(false);
             });
         };
 

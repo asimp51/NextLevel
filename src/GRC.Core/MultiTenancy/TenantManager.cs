@@ -22,6 +22,7 @@ using Abp.Localization;
 using Abp.Runtime.Session;
 using Abp.UI;
 using GRC.MultiTenancy.Payments;
+using GRC.Common;
 
 namespace GRC.MultiTenancy
 {
@@ -78,9 +79,10 @@ namespace GRC.MultiTenancy
             _subscribableEditionRepository = subscribableEditionRepository;
         }
 
-        public async Task<Tenant> CreateWithAdminUserAsync(
+        public async Task<int> CreateWithAdminUserAsync(
             string tenancyName,
             string name,
+            int? SectorId,
             string adminPassword,
             string adminEmailAddress,
             string connectionString,
@@ -94,7 +96,7 @@ namespace GRC.MultiTenancy
         {
             int newTenantId;
             long newAdminId;
-            Tenant tenant;
+
             await CheckEditionAsync(editionId, isInTrialPeriod);
 
             if (isInTrialPeriod && !subscriptionEndDate.HasValue)
@@ -105,7 +107,7 @@ namespace GRC.MultiTenancy
             using (var uow = _unitOfWorkManager.Begin(TransactionScopeOption.RequiresNew))
             {
                 //Create tenant
-                 tenant = new Tenant(tenancyName, name)
+                var tenant = new Tenant(tenancyName, name)
                 {
                     IsActive = isActive,
                     EditionId = editionId,
@@ -113,6 +115,7 @@ namespace GRC.MultiTenancy
                     IsInTrialPeriod = isInTrialPeriod,
                     FinancialYearMonth=1,
                     StartDayOfWeek=1,
+                    SectorId= SectorId,
                     ConnectionString = connectionString.IsNullOrWhiteSpace() ? null : SimpleStringCipher.Instance.Encrypt(connectionString)
                 };
 
@@ -197,7 +200,7 @@ namespace GRC.MultiTenancy
                 }
             }
 
-            return tenant;
+            return newTenantId;
         }
 
         public async Task CheckEditionAsync(int? editionId, bool isInTrialPeriod)

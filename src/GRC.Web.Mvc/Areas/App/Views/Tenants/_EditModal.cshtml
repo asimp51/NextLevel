@@ -17,7 +17,10 @@
             <label for="Name">@L("Name")</label>
             <input id="Name" type="text" name="Name" value="@Model.Tenant.Name" class="form-control edited" required maxlength="@Tenant.MaxNameLength">
         </div>
-
+        <div class="form-group no-hint">
+            <label for="Sector">@L("Sector")</label>
+            @Html.DropDownList("SectorId", new SelectList(Model.SectorList, "Id", "DisplayName", Model.Tenant.SectorId.ToString()), new { @class = "form-control priority-input", @required = "required" })
+        </div>
         @if (!Model.Tenant.ConnectionString.IsNullOrEmpty())
         {
             <div class="form-group">

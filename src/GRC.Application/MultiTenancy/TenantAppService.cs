@@ -63,8 +63,9 @@ namespace GRC.MultiTenancy
         [UnitOfWork(IsDisabled = true)]
         public async Task CreateTenant(CreateTenantInput input)
         {
-          var tenant=  await TenantManager.CreateWithAdminUserAsync(input.TenancyName,
+           await TenantManager.CreateWithAdminUserAsync(input.TenancyName,
                 input.Name,
+                input.SectorId,
                 input.AdminPassword,
                 input.AdminEmailAddress,
                 input.ConnectionString,
@@ -78,7 +79,7 @@ namespace GRC.MultiTenancy
             );
 
             // //SeedHelper
-            _migrator.CreateOrMigrateForHost(SeedHelper.SeedTenantDb);
+            _migrator.CreateOrMigrateForHost(SeedHelper.SeedHostDb);
 
          //   _migrator.CreateOrMigrateForTenant(tenant, SeedHelper.SeedTenantDb);
         }

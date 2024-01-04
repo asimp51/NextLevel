@@ -12,6 +12,8 @@ using Abp.Extensions;
 using System.Collections.Generic;
 using Abp.Domain.Repositories;
 using System.Linq;
+using Azure.AI.OpenAI;
+using Azure;
 using System.Linq.Dynamic.Core;
 using Syncfusion.EJ2.PdfViewer;
 using System.IO;
@@ -61,6 +63,8 @@ using System.Threading;
 using static DevExpress.Xpo.Helpers.CannotLoadObjectsHelper;
 using OpenAI_API.Chat;
 using OpenAI_API.Models;
+using GRC.Configuration;
+using Microsoft.Extensions.Configuration;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -85,9 +89,9 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IRepository<ProjectFileWorkflow> _projectFileWorkflowRepository;
         private readonly IRepository<OrganizationUnit, long> _lookup_organizationUnitRepository;
         private readonly IRepository<Project> _projectRepository;
+        private readonly IConfigurationRoot _appConfiguration;
 
-
-        public DocumentManagementsController(IRepository<Project> projectRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<ProjectFileWorkflow> projectFileWorkflowRepository, IProjectFilesAppService projectFilesAppService, IConverter converter, IProjectsAppService projectsAppService, IRepository<ProjectFile> projectFileRepository, IRepository<Todolist> todolistRepository, TenantManager tenantManager, UserManager userManager, IHostEnvironment env, IRepository<DocumentChangeRight> documentChangeRightRepository, IRepository<DocumentViewRight> documentViewRightRepository, IRepository<DocumentManagementReviewer> documentManagementReviewerRepository, IRepository<MediaType> mediaTypeRepository, IRepository<DocumentFlowLine> documentFlowLineRepository, IDocumentManagementsAppService documentManagementsAppService)
+        public DocumentManagementsController(IAppConfigurationAccessor configurationAccessor,IRepository<Project> projectRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<ProjectFileWorkflow> projectFileWorkflowRepository, IProjectFilesAppService projectFilesAppService, IConverter converter, IProjectsAppService projectsAppService, IRepository<ProjectFile> projectFileRepository, IRepository<Todolist> todolistRepository, TenantManager tenantManager, UserManager userManager, IHostEnvironment env, IRepository<DocumentChangeRight> documentChangeRightRepository, IRepository<DocumentViewRight> documentViewRightRepository, IRepository<DocumentManagementReviewer> documentManagementReviewerRepository, IRepository<MediaType> mediaTypeRepository, IRepository<DocumentFlowLine> documentFlowLineRepository, IDocumentManagementsAppService documentManagementsAppService)
         {
             _projectRepository = projectRepository;
             _lookup_organizationUnitRepository = lookup_organizationUnitRepository;
@@ -106,6 +110,8 @@ namespace GRC.Web.Areas.App.Controllers
             _converter = converter;
             _projectFilesAppService = projectFilesAppService;
             _projectFileWorkflowRepository = projectFileWorkflowRepository;
+            _appConfiguration = configurationAccessor.Configuration;
+
         }
 
         public async Task<ActionResult> Index()
@@ -722,14 +728,14 @@ namespace GRC.Web.Areas.App.Controllers
             string testresult = string.Empty;
 
             //Create an instance of the OpenAIClient
-           var api = new OpenAIClient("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", null);
-            OpenAIAPI apiai = new OpenAIAPI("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"); // shorthand
+            var api = new OpenAIClient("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", null);
+            OpenAIAPI apiai = new OpenAIAPI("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"); // shorthand
 
             //Check the value of the id parameter
             if (id == 1)
             {
-              
-           
+
+
 
                 var result = await apiai.Chat.CreateChatCompletionAsync(new ChatRequest()
                 {
@@ -746,16 +752,16 @@ namespace GRC.Web.Areas.App.Controllers
             //Check if the id parameter is equal to 5
             else if (id == 5)
             {
-                
-var result = await apiai.Chat.CreateChatCompletionAsync(new ChatRequest()
-{
-    Model = Model.ChatGPTTurbo,
-    Temperature = 0.7,
-    MaxTokens = 1875,
-    Messages = new ChatMessage[] {
+
+                var result = await apiai.Chat.CreateChatCompletionAsync(new ChatRequest()
+                {
+                    Model = Model.ChatGPTTurbo,
+                    Temperature = 0.7,
+                    MaxTokens = 1875,
+                    Messages = new ChatMessage[] {
             new ChatMessage(ChatMessageRole.User, "You are a documentation specialist who specializes in writing concise and comprehensive Standard Operating Procedures (SOP's). You have been tasked to write a standard operating procedure for '" + Activityname + "'. Provide your answer in a HTML with the SOP title and following sections (1) Purpose and Scope (2) responsibility (3) Procedure (4) Related Records. Do not add any additional comments or notes at the end of the answer. Start your answer with a related title in Bold.")
         }
-});
+                });
 
                 return Json(result.Choices[0].Message);
 

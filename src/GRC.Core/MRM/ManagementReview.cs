@@ -43,8 +43,9 @@ namespace GRC.MRM
 		public virtual int? Status { get; set; }
 		public virtual string StatusName { get; set; }
 
+        public virtual string TemplateMRM { get; set; }
 
-		public virtual int ReminderTime { get; set; }
+        public virtual int ReminderTime { get; set; }
 		
 
 		public virtual int MeetingTypeId { get; set; }

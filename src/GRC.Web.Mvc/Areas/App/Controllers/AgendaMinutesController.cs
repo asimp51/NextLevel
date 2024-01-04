@@ -1,5 +1,7 @@
 ﻿using Abp.AspNetCore.Mvc.Authorization;
 using Abp.Domain.Repositories;
+using Azure.AI.OpenAI;
+using Azure;
 using GRC.Authorization;
 using GRC.Authorization.Users;
 using GRC.MRM;
@@ -7,7 +9,6 @@ using GRC.MRM.Dtos;
 using GRC.Web.Areas.App.Models.AgendaMinutes;
 using GRC.Web.Controllers;
 using Microsoft.AspNetCore.Mvc;
-using OpenAI;
 using OpenXmlPowerTools;
 using Syncfusion.XlsIO.Implementation;
 using System;
@@ -16,6 +17,8 @@ using System.Linq;
 using System.Linq.Dynamic.Core;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Configuration;
+using GRC.Configuration;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -26,13 +29,16 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IRepository<AgendaMinute> _agendaMinuteRepository;
         private readonly IRepository<AgendaTask> _agendaTaskRepository;
         private readonly IRepository<User, long> _userRepository;
+        private readonly IConfigurationRoot _appConfiguration;
 
-        public AgendaMinutesController(IRepository<User, long> userRepository, IRepository<AgendaTask> agendaTaskRepository, IRepository<AgendaMinute> agendaMinuteRepository, IAgendaMinutesAppService agendaMinutesAppService)
+        public AgendaMinutesController(IAppConfigurationAccessor configurationAccessor,IRepository<User, long> userRepository, IRepository<AgendaTask> agendaTaskRepository, IRepository<AgendaMinute> agendaMinuteRepository, IAgendaMinutesAppService agendaMinutesAppService)
         {
             _agendaMinutesAppService = agendaMinutesAppService;
             _agendaMinuteRepository = agendaMinuteRepository;
             _agendaTaskRepository = agendaTaskRepository;
             _userRepository = userRepository;
+            _appConfiguration = configurationAccessor.Configuration;
+
         }
 
         public ActionResult Index()
@@ -97,64 +103,82 @@ namespace GRC.Web.Areas.App.Controllers
         [HttpPost]
         public async Task<JsonResult> GetAIData(string Notes,bool IsGrammer)
         {
-            var api = new OpenAIClient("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", null);
+            //var api = new OpenAIClient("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", null);
+            string endpoint = _appConfiguration["AzureOpenAI:EndPoint"];
+            string key = _appConfiguration["AzureOpenAI:Key"];
+            OpenAIClient client = null;
 
+            try
+            {
+                client = new OpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
+            }
+            catch (Exception ex)
+            {
+
+            }
             if (IsGrammer)
             
                  
                 {
                 //Try to get the engine details from the API
-                try
-                {
-                    var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-davinci-003");
+            
+                    //var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-davinci-003");
 
                     //Create a completion using the API
-                    var result = await api.CompletionEndpoint.CreateCompletionAsync("Fix all spelling and grammatical errors and rewrite the following in more professional manner: " + StripHTML(Notes), engine: model, temperature: 0.7, max_tokens: 2875, frequencyPenalty: 0, presencePenalty: 0);
+                    // var result = await api.CompletionEndpoint.CreateCompletionAsync("Fix all spelling and grammatical errors and rewrite the following in more professional manner: " + StripHTML(Notes), engine: model, temperature: 0.7, max_tokens: 2875, frequencyPenalty: 0, presencePenalty: 0);
                     //Return the result as a JSON string
-                    return Json(result.Completions[0].Text);
-
-                }
-                //Catch any exceptions
-                catch (Exception ex)
+                    var chatCompletionsOptions = new ChatCompletionsOptions()
+                    {
+                        DeploymentName = "MyNextLevelAIDeployment", //This must match the custom deployment name you chose for your model
+                        Messages =
                 {
+                   //new ChatMessage(ChatRole.System, "You are the worlds' best risk consultant who is familiar with all risk assessment models and methodologies."),
+                    new ChatMessage(ChatRole.User, "Fix all spelling and grammatical errors and rewrite the following in more professional manner: " + StripHTML(Notes)),
+                },
+                        MaxTokens = 300,
+                        Temperature = (float)0.7,
 
-                    //Get the engine details from the API
-                    var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-curie-001");
+                        NucleusSamplingFactor = (float)0.95,
+                        FrequencyPenalty = 0,
+                        PresencePenalty = 0,
+                    };
 
-                    //Create a completion using the API
-                    var result = await api.CompletionEndpoint.CreateCompletionAsync("Fix all spelling and grammatical errors and rewrite the following in more professional manner: " + StripHTML(Notes), engine: model, temperature: 0.7, max_tokens: 2875, frequencyPenalty: 0, presencePenalty: 0);
-                    //Return the result as a JSON string
-                    return Json(result.Completions[0].Text);
+                    Response<ChatCompletions> response = client.GetChatCompletions(chatCompletionsOptions);
+                    var result = response.Value.Choices[0].Message.Content;
+                    return Json(result);
 
-                }
 
             }
             else
             {
-                //Try to get the engine details from the API
-                try
+               
+                    //var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-davinci-003");
+
+                    ////Create a completion using the API
+                    //var result = await api.CompletionEndpoint.CreateCompletionAsync("Fix the Grammatical errors in the following:: " + StripHTML(Notes), engine: model, temperature: 0.7, max_tokens: 2875, frequencyPenalty: 0, presencePenalty: 0);
+                    ////Return the result as a JSON string
+                    var chatCompletionsOptions = new ChatCompletionsOptions()
+                    {
+                        DeploymentName = "MyNextLevelAIDeployment", //This must match the custom deployment name you chose for your model
+                        Messages =
                 {
-                    var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-davinci-003");
+                   //new ChatMessage(ChatRole.System, "You are the worlds' best risk consultant who is familiar with all risk assessment models and methodologies."),
+                    new ChatMessage(ChatRole.User, "Fix the Grammatical errors in the following:: " + StripHTML(Notes)),
+                },
+                        MaxTokens = 300,
+                        Temperature = (float)0.7,
 
-                    //Create a completion using the API
-                    var result = await api.CompletionEndpoint.CreateCompletionAsync("Fix the Grammatical errors in the following:: " + StripHTML(Notes), engine: model, temperature: 0.7, max_tokens: 2875, frequencyPenalty: 0, presencePenalty: 0);
-                    //Return the result as a JSON string
-                    return Json(result.Completions[0].Text);
+                        NucleusSamplingFactor = (float)0.95,
+                        FrequencyPenalty = 0,
+                        PresencePenalty = 0,
+                    };
 
-                }
-                //Catch any exceptions
-                catch (Exception ex)
-                {
+                    Response<ChatCompletions> response = client.GetChatCompletions(chatCompletionsOptions);
+                    var result = response.Value.Choices[0].Message.Content;
+                    return Json(result);
 
-                    //Get the engine details from the API
-                    var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-curie-001");
-
-                    //Create a completion using the API
-                    var result = await api.CompletionEndpoint.CreateCompletionAsync("Fix the Grammatical errors in the following:: " + StripHTML(Notes), engine: model, temperature: 0.7, max_tokens: 2875, frequencyPenalty: 0, presencePenalty: 0);
-                    //Return the result as a JSON string
-                    return Json(result.Completions[0].Text);
-
-                }
+                
+              
 
             }
         }

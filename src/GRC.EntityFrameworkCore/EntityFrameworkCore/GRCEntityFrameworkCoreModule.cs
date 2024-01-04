@@ -71,7 +71,7 @@ namespace GRC.EntityFrameworkCore
                 if (!SkipDbSeed && scope.Resolve<DatabaseCheckHelper>().Exist(configurationAccessor.Configuration["ConnectionStrings:Default"]))
                 {
                     SeedHelper.SeedHostDb(IocManager);
-                    SeedHelper.SeedTenantDb(IocManager);
+                   // SeedHelper.SeedTenantDb(IocManager);
 
                 }
             }

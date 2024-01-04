@@ -10954,6 +10954,9 @@ namespace GRC.Migrations
                     b.Property<string>("StatusName")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("TemplateMRM")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
 

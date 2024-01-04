@@ -111,6 +111,7 @@ namespace GRC.MultiTenancy
                 var tenantId = await _tenantManager.CreateWithAdminUserAsync(
                     input.TenancyName,
                     input.Name,
+                    input.SectorId,
                     input.AdminPassword,
                     input.AdminEmailAddress,
                     null,
@@ -123,7 +124,7 @@ namespace GRC.MultiTenancy
                     AppUrlService.CreateEmailActivationUrlFormat(input.TenancyName)
                 );
 
-                var tenant = await TenantManager.GetByIdAsync(tenantId.Id);
+                var tenant = await TenantManager.GetByIdAsync(tenantId);
                 await _appNotifier.NewTenantRegisteredAsync(tenant);
 
                

@@ -22,11 +22,16 @@ using GRC.Authorization.Users.Dto;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Newtonsoft.Json;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using OpenAI;
 using GRC.MOC.Dtos;
 using static GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditStats.AuditStatsViewComponent;
 using GRC.RiskManagement.Dtos;
 using GRC.Web.Areas.App.Models.RiskHazards;
+using Azure.AI.OpenAI;
+using Azure;
+using DevExpress.Data.WizardFramework;
+using System.Diagnostics;
+using Microsoft.Extensions.Configuration;
+using GRC.Configuration;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -37,55 +42,58 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly ICorrectiveActionsAppService _correctiveActionsAppService;
         private readonly ICorrectiveActionFilesAppService _correctiveActionFilesAppService;
         private readonly IProposedActionCommunicatesAppService _proposedActionCommunicatesAppService;
-		private readonly IRCAProposedPersonsAppService _rcaProposedPersonsAppService;
-		private readonly UserManager _userManager;
-		private readonly TenantManager _tenantManager;
-		private readonly IHostEnvironment _env;
+        private readonly IRCAProposedPersonsAppService _rcaProposedPersonsAppService;
+        private readonly UserManager _userManager;
+        private readonly TenantManager _tenantManager;
+        private readonly IHostEnvironment _env;
         private readonly IRepository<InternalAuditPlan> _internalAuditPlanRepository;
         private readonly IRepository<AuditFinding> _auditFindingRepository;
         private readonly IRepository<CorrectiveActionFile> _correctiveActionFileRepository;
+        private readonly IConfigurationRoot _appConfiguration;
 
-        public CorrectiveActionsController(IRepository<CorrectiveActionFile> correctiveActionFileRepository,IRepository<AuditFinding> auditFindingRepository,IRepository<InternalAuditPlan> internalAuditPlanRepository,ICorrectiveActionFilesAppService correctiveActionFilesAppService,TenantManager tenantManager, UserManager userManager, IHostEnvironment env, IRCAProposedPersonsAppService rcaProposedPersonsAppService,IProposedActionCommunicatesAppService proposedActionCommunicatesAppService,ICorrectiveActionsAppService correctiveActionsAppService)
+        public CorrectiveActionsController(IAppConfigurationAccessor configurationAccessor, IRepository<CorrectiveActionFile> correctiveActionFileRepository, IRepository<AuditFinding> auditFindingRepository, IRepository<InternalAuditPlan> internalAuditPlanRepository, ICorrectiveActionFilesAppService correctiveActionFilesAppService, TenantManager tenantManager, UserManager userManager, IHostEnvironment env, IRCAProposedPersonsAppService rcaProposedPersonsAppService, IProposedActionCommunicatesAppService proposedActionCommunicatesAppService, ICorrectiveActionsAppService correctiveActionsAppService)
         {
             _correctiveActionsAppService = correctiveActionsAppService;
-			_proposedActionCommunicatesAppService = proposedActionCommunicatesAppService;
-			_rcaProposedPersonsAppService = rcaProposedPersonsAppService;
-			_env = env;
+            _proposedActionCommunicatesAppService = proposedActionCommunicatesAppService;
+            _rcaProposedPersonsAppService = rcaProposedPersonsAppService;
+            _env = env;
             _internalAuditPlanRepository = internalAuditPlanRepository;
             _userManager = userManager;
-			_tenantManager = tenantManager;
+            _tenantManager = tenantManager;
             _correctiveActionFilesAppService = correctiveActionFilesAppService;
             _auditFindingRepository = auditFindingRepository;
             _correctiveActionFileRepository = correctiveActionFileRepository;
+            _appConfiguration = configurationAccessor.Configuration;
+
         }
 
         public ActionResult Index()
         {
             var model = new CorrectiveActionsViewModel
-			{
-				FilterText = ""
-			};
+            {
+                FilterText = ""
+            };
 
             return View(model);
         }
 
-		public ActionResult Setup()
-		{
+        public ActionResult Setup()
+        {
 
-			var model = new CorrectiveActionsViewModel
-			{
-				FilterText = ""
-			};
+            var model = new CorrectiveActionsViewModel
+            {
+                FilterText = ""
+            };
 
-			return View(model);
-		}
-		[AbpMvcAuthorize(AppPermissions.Pages_CorrectiveActions_Create, AppPermissions.Pages_CorrectiveActions_Edit)]
-			public async Task<ActionResult> CreateOrEdit(int? id)
-			{
-				GetCorrectiveActionForEditOutput getCorrectiveActionForEditOutput;
+            return View(model);
+        }
+        [AbpMvcAuthorize(AppPermissions.Pages_CorrectiveActions_Create, AppPermissions.Pages_CorrectiveActions_Edit)]
+        public async Task<ActionResult> CreateOrEdit(int? id)
+        {
+            GetCorrectiveActionForEditOutput getCorrectiveActionForEditOutput;
 
-				if (id.HasValue){
-					getCorrectiveActionForEditOutput = await _correctiveActionsAppService.GetCorrectiveActionForEdit(new EntityDto { Id = (int) id });
+            if (id.HasValue) {
+                getCorrectiveActionForEditOutput = await _correctiveActionsAppService.GetCorrectiveActionForEdit(new EntityDto { Id = (int)id });
                 if (getCorrectiveActionForEditOutput.CorrectiveAction.CorrectionActionTakekBy != null && getCorrectiveActionForEditOutput.CorrectiveAction.CorrectionActionTakekBy != "")
                 {
                     getCorrectiveActionForEditOutput.CorrectiveAction.CorrectionActionTakekByList = getCorrectiveActionForEditOutput.CorrectiveAction.CorrectionActionTakekBy.Split(',').Select(long.Parse).ToArray();
@@ -111,27 +119,27 @@ namespace GRC.Web.Areas.App.Controllers
                     getCorrectiveActionForEditOutput.CorrectiveAction.ActionVerfiedUsersList = getCorrectiveActionForEditOutput.CorrectiveAction.ActionVerfiedUsers.Split(',').Select(long.Parse).ToArray();
                 }
             }
-				else {
+            else {
                 getCorrectiveActionForEditOutput = new GetCorrectiveActionForEditOutput {
                     CorrectiveAction = new CreateOrEditCorrectiveActionDto
                     {
                         Status = (int?)Status.ModuleStatusNames.CAR.WaitingForApproval
-                        }
-					};
-				//getCorrectiveActionForEditOutput.CorrectiveAction.ProductionDate = DateTime.Now;
-				//getCorrectiveActionForEditOutput.CorrectiveAction.DateOfService = DateTime.Now;
-				//getCorrectiveActionForEditOutput.CorrectiveAction.DateofProduct = DateTime.Now;
-				//getCorrectiveActionForEditOutput.CorrectiveAction.CorrectionDueDate = DateTime.Now;
-				//getCorrectiveActionForEditOutput.CorrectiveAction.CorrectionVerificationDueDate = DateTime.Now;
-				//getCorrectiveActionForEditOutput.CorrectiveAction.InvestigationDueDate = DateTime.Now;
-				//getCorrectiveActionForEditOutput.CorrectiveAction.ReviewAndApproveDate = DateTime.Now;
-				//getCorrectiveActionForEditOutput.CorrectiveAction.CorrectiveDate = DateTime.Now;
-				//getCorrectiveActionForEditOutput.CorrectiveAction.ReviewAndVerificationDate = DateTime.Now;
-				//getCorrectiveActionForEditOutput.CorrectiveAction.CorrectionImplementationDate = DateTime.Now;
-				//getCorrectiveActionForEditOutput.CorrectiveAction.ReviewAndVerficationDate = DateTime.Now;
-				//getCorrectiveActionForEditOutput.CorrectiveAction.RCADate = DateTime.Now;
-				//getCorrectiveActionForEditOutput.CorrectiveAction.CorrectiveActionDate = DateTime.Now;
-				}
+                    }
+                };
+                //getCorrectiveActionForEditOutput.CorrectiveAction.ProductionDate = DateTime.Now;
+                //getCorrectiveActionForEditOutput.CorrectiveAction.DateOfService = DateTime.Now;
+                //getCorrectiveActionForEditOutput.CorrectiveAction.DateofProduct = DateTime.Now;
+                //getCorrectiveActionForEditOutput.CorrectiveAction.CorrectionDueDate = DateTime.Now;
+                //getCorrectiveActionForEditOutput.CorrectiveAction.CorrectionVerificationDueDate = DateTime.Now;
+                //getCorrectiveActionForEditOutput.CorrectiveAction.InvestigationDueDate = DateTime.Now;
+                //getCorrectiveActionForEditOutput.CorrectiveAction.ReviewAndApproveDate = DateTime.Now;
+                //getCorrectiveActionForEditOutput.CorrectiveAction.CorrectiveDate = DateTime.Now;
+                //getCorrectiveActionForEditOutput.CorrectiveAction.ReviewAndVerificationDate = DateTime.Now;
+                //getCorrectiveActionForEditOutput.CorrectiveAction.CorrectionImplementationDate = DateTime.Now;
+                //getCorrectiveActionForEditOutput.CorrectiveAction.ReviewAndVerficationDate = DateTime.Now;
+                //getCorrectiveActionForEditOutput.CorrectiveAction.RCADate = DateTime.Now;
+                //getCorrectiveActionForEditOutput.CorrectiveAction.CorrectiveActionDate = DateTime.Now;
+            }
 
             var viewModel = new CreateOrEditCorrectiveActionViewModel()
             {
@@ -162,29 +170,29 @@ namespace GRC.Web.Areas.App.Controllers
                 CorrectiveActionOrganizationUnitList = await _correctiveActionsAppService.GetAllOrganizationUnitForTableDropdown(),
                 CorrectiveActionDocumentManagementList = await _correctiveActionsAppService.GetAllDocumentManagementForTableDropdown(),
                 CorrectiveActionUserWithoutDepartmentList = await _correctiveActionsAppService.GetAllUserWithoutForTableDropdown(),
-                CorrectiveActionUserList = await _correctiveActionsAppService.GetAllUserForTableDropdown(),                
-				};
-           
+                CorrectiveActionUserList = await _correctiveActionsAppService.GetAllUserForTableDropdown(),
+            };
+
 
             return View(viewModel);
-			}
+        }
 
 
-        public async Task<PartialViewResult> CreateOrEditModal(int? id,string subject)
+        public async Task<PartialViewResult> CreateOrEditModal(int? id, string subject)
         {
             GetCorrectiveActionForEditOutput getCorrectiveActionForEditOutput;
-          
-                getCorrectiveActionForEditOutput = await _correctiveActionsAppService.GetCorrectiveActionForEditRisk(new EntityDto { Id = (int)id });
-              if(getCorrectiveActionForEditOutput.CorrectiveAction == null)
-            { 
+
+            getCorrectiveActionForEditOutput = await _correctiveActionsAppService.GetCorrectiveActionForEditRisk(new EntityDto { Id = (int)id });
+            if (getCorrectiveActionForEditOutput.CorrectiveAction == null)
+            {
                 getCorrectiveActionForEditOutput = new GetCorrectiveActionForEditOutput
                 {
                     CorrectiveAction = new CreateOrEditCorrectiveActionDto
                     {
                         Status = (int?)Status.ModuleStatusNames.CAR.WaitingForApproval,
                         NCSubject = subject,
-                        ModuleId= (int?)Status.ModuleStatusNames.ChatModuleName.Risk,
-                        MasterRecordId=id,
+                        ModuleId = (int?)Status.ModuleStatusNames.ChatModuleName.Risk,
+                        MasterRecordId = id,
                         NCCategoryId = 13
                     }
                 };
@@ -221,8 +229,8 @@ namespace GRC.Web.Areas.App.Controllers
                 CorrectiveActionDocumentManagementList = await _correctiveActionsAppService.GetAllDocumentManagementForTableDropdown(),
                 CorrectiveActionUserWithoutDepartmentList = await _correctiveActionsAppService.GetAllUserWithoutForTableDropdown(),
                 CorrectiveActionUserList = await _correctiveActionsAppService.GetAllUserForTableDropdown(),
-                MasterRecordId=id,
-                ModuleId=(int)GRC.Status.ModuleStatusNames.ChatModuleName.Risk
+                MasterRecordId = id,
+                ModuleId = (int)GRC.Status.ModuleStatusNames.ChatModuleName.Risk
             };
             return PartialView("_CreateOrEditModal", viewModel);
         }
@@ -230,52 +238,52 @@ namespace GRC.Web.Areas.App.Controllers
 
         public async Task<ActionResult> ViewCorrectiveAction(int id)
         {
-			var getCorrectiveActionForViewDto = await _correctiveActionsAppService.GetCorrectiveActionForView(id);
+            var getCorrectiveActionForViewDto = await _correctiveActionsAppService.GetCorrectiveActionForView(id);
 
             var model = new CorrectiveActionViewModel()
             {
                 CorrectiveAction = getCorrectiveActionForViewDto.CorrectiveAction
-                , NCSourceName = getCorrectiveActionForViewDto.NCSourceName 
+                , NCSourceName = getCorrectiveActionForViewDto.NCSourceName
 
-                , InternalAuditScheduleAuditPurpose = getCorrectiveActionForViewDto.InternalAuditScheduleAuditPurpose 
+                , InternalAuditScheduleAuditPurpose = getCorrectiveActionForViewDto.InternalAuditScheduleAuditPurpose
 
-                , OrganizationUnitDisplayName = getCorrectiveActionForViewDto.OrganizationUnitDisplayName 
+                , OrganizationUnitDisplayName = getCorrectiveActionForViewDto.OrganizationUnitDisplayName
 
-                , DocumentManagementDocumentName = getCorrectiveActionForViewDto.DocumentManagementDocumentName 
+                , DocumentManagementDocumentName = getCorrectiveActionForViewDto.DocumentManagementDocumentName
 
-                , OrganizationUnitDisplayName2 = getCorrectiveActionForViewDto.OrganizationUnitDisplayName2 
+                , OrganizationUnitDisplayName2 = getCorrectiveActionForViewDto.OrganizationUnitDisplayName2
 
-                , UserName = getCorrectiveActionForViewDto.UserName 
+                , UserName = getCorrectiveActionForViewDto.UserName
 
-                , OrganizationUnitDisplayName3 = getCorrectiveActionForViewDto.OrganizationUnitDisplayName3 
+                , OrganizationUnitDisplayName3 = getCorrectiveActionForViewDto.OrganizationUnitDisplayName3
 
-                , UserName2 = getCorrectiveActionForViewDto.UserName2 
+                , UserName2 = getCorrectiveActionForViewDto.UserName2
 
-                , UserName3 = getCorrectiveActionForViewDto.UserName3 
+                , UserName3 = getCorrectiveActionForViewDto.UserName3
 
-                , UserName4 = getCorrectiveActionForViewDto.UserName4 
+                , UserName4 = getCorrectiveActionForViewDto.UserName4
 
-                , UserName5 = getCorrectiveActionForViewDto.UserName5 
+                , UserName5 = getCorrectiveActionForViewDto.UserName5
 
-                , UserName6 = getCorrectiveActionForViewDto.UserName6 
+                , UserName6 = getCorrectiveActionForViewDto.UserName6
 
-                , UserName7 = getCorrectiveActionForViewDto.UserName7 
+                , UserName7 = getCorrectiveActionForViewDto.UserName7
 
-                , UserName8 = getCorrectiveActionForViewDto.UserName8 
+                , UserName8 = getCorrectiveActionForViewDto.UserName8
 
-                , UserName9 = getCorrectiveActionForViewDto.UserName9 
+                , UserName9 = getCorrectiveActionForViewDto.UserName9
 
-                , UserName10 = getCorrectiveActionForViewDto.UserName10 
+                , UserName10 = getCorrectiveActionForViewDto.UserName10
 
-                , UserName11 = getCorrectiveActionForViewDto.UserName11 
+                , UserName11 = getCorrectiveActionForViewDto.UserName11
 
-                , UserName12 = getCorrectiveActionForViewDto.UserName12 
+                , UserName12 = getCorrectiveActionForViewDto.UserName12
 
-                , UserName13 = getCorrectiveActionForViewDto.UserName13 
+                , UserName13 = getCorrectiveActionForViewDto.UserName13
 
-                , UserName14 = getCorrectiveActionForViewDto.UserName14 
+                , UserName14 = getCorrectiveActionForViewDto.UserName14
 
-                , OrganizationUnitDisplayName4 = getCorrectiveActionForViewDto.OrganizationUnitDisplayName4 
+                , OrganizationUnitDisplayName4 = getCorrectiveActionForViewDto.OrganizationUnitDisplayName4
 
             };
 
@@ -304,48 +312,79 @@ namespace GRC.Web.Areas.App.Controllers
             List<string> apiresult = new List<string>();
             List<string> data = new List<string>();
 
-            var api = new OpenAIClient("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", null);
-            //  var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-davinci-003");
-            // Console.WriteLine(result.ToString().Split('.').Skip(1));
+            string endpoint = _appConfiguration["AzureOpenAI:EndPoint"];
+            string key = _appConfiguration["AzureOpenAI:Key"];
+            OpenAIClient client = null;
+
             try
             {
-                var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-davinci-003");
-                var result = await api.CompletionEndpoint.CreateCompletionAsync("Can you list 10 possible causes of the following problem : " + CAname, engine: model, temperature: 0.7, max_tokens: 1875, frequencyPenalty: 0, presencePenalty: 0);
-                if (result != null)
-                {
-                    try
-                    {
-                        apiresult = result.ToString().Split('.').Skip(1).Where(c => char.IsDigit(c, c.Length - 1)).Select(s => s.Substring(0, s.IndexOf("\n"))).ToList();
-                    }
-                    catch (Exception ex)
-                    {
-                        apiresult = result.ToString().Split('.').Skip(1).ToList();
-
-                    }
-                }
+                client = new OpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
             }
             catch (Exception ex)
             {
 
-                var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-curie-001");
-
-                var result = await api.CompletionEndpoint.CreateCompletionAsync("Can you list 10 possible causes of the following problem  : " + CAname, engine: model, temperature: 0.7, max_tokens: 1875, frequencyPenalty: 0, presencePenalty: 0);
-                apiresult = result.ToString().Split('.').Skip(1).Where(c => char.IsDigit(c, c.Length - 1)).Select(s => s.Substring(0, s.IndexOf("\n"))).ToList();
-
             }
-            int i = 1;
-            foreach (var itm in apiresult)
+            var chatCompletionsOptions = new ChatCompletionsOptions()
             {
-                if (!itm.Contains("\n") && itm != "")
+                DeploymentName = "MyNextLevelAIDeployment", //This must match the custom deployment name you chose for your model
+                Messages =
                 {
-                    data.Add(i + "-" + itm);
-                    i++;
+                   //new ChatMessage(ChatRole.System, "You are the worlds' best risk consultant who is familiar with all risk assessment models and methodologies."),
+                    new ChatMessage(ChatRole.User, "Can you only list 10 possible causes of the following problem in lisitng : " + CAname),
+                },
+                MaxTokens = 300,
+                Temperature = (float)0.7,
 
-                }
-                
-            }
+                NucleusSamplingFactor = (float)0.95,
+                FrequencyPenalty = 0,
+                PresencePenalty = 0,
+            };
 
+            Response<ChatCompletions> response = client.GetChatCompletions(chatCompletionsOptions);
+            var result = response.Value.Choices[0].Message.Content;
+            data = result.Split("\n").ToList();
 
+            //var api = new OpenAIClient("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", null);
+            ////  var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-davinci-003");
+            //// Console.WriteLine(result.ToString().Split('.').Skip(1));
+            //try
+            //{
+            //    var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-davinci-003");
+            //    var result = await api.CompletionEndpoint.CreateCompletionAsync("Can you list 10 possible causes of the following problem : " + CAname, engine: model, temperature: 0.7, max_tokens: 1875, frequencyPenalty: 0, presencePenalty: 0);
+            //    if (result != null)
+            //    {
+            //        try
+            //        {
+            //            apiresult = result.ToString().Split('.').Skip(1).Where(c => char.IsDigit(c, c.Length - 1)).Select(s => s.Substring(0, s.IndexOf("\n"))).ToList();
+            //        }
+            //        catch (Exception ex)
+            //        {
+            //            apiresult = result.ToString().Split('.').Skip(1).ToList();
+
+            //        }
+            //    }
+            //}
+            //catch (Exception ex)
+            //{
+
+            //    var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-curie-001");
+
+            //    var result = await api.CompletionEndpoint.CreateCompletionAsync("Can you list 10 possible causes of the following problem  : " + CAname, engine: model, temperature: 0.7, max_tokens: 1875, frequencyPenalty: 0, presencePenalty: 0);
+            //    apiresult = result.ToString().Split('.').Skip(1).Where(c => char.IsDigit(c, c.Length - 1)).Select(s => s.Substring(0, s.IndexOf("\n"))).ToList();
+
+            //}
+            //int i = 1;
+            //foreach (var itm in apiresult)
+            //{
+            //    if (!itm.Contains("\n") && itm != "")
+            //    {
+            //        data.Add(itm);
+
+            //    }
+
+            //}
+
+            data.RemoveAll(s => s == "" || s== " ");
 
 
             return PartialView("_GetSuggestions", data);

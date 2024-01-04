@@ -34,6 +34,8 @@ namespace GRC.MultiTenancy.Dto
 
         public bool SendActivationEmail { get; set; }
 
+        public virtual int? SectorId { get; set; }
+
         public int? EditionId { get; set; }
 
         public bool IsActive { get; set; }

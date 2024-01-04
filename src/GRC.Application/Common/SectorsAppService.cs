@@ -15,6 +15,7 @@ using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Abp.UI;
 using GRC.Storage;
+using GRC.RiskManagement.Dtos;
 
 namespace GRC.Common
 {
@@ -30,7 +31,15 @@ namespace GRC.Common
             _sectorsExcelExporter = sectorsExcelExporter;
 
         }
-
+        public async Task<List<RiskHazardRiskTypeLookupTableDto>> GetAllSector()
+        {
+            return await _sectorRepository.GetAll()
+                .Select(analyticReport => new RiskHazardRiskTypeLookupTableDto
+                {
+                    Id = analyticReport.Id,
+                    DisplayName = analyticReport == null || analyticReport.Title == null ? "" : analyticReport.Title.ToString()
+                }).ToListAsync();
+        }
         public async Task<PagedResultDto<GetSectorForViewDto>> GetAll(GetAllSectorsInput input)
         {
 

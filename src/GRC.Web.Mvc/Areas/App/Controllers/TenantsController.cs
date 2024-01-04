@@ -11,6 +11,7 @@ using GRC.MultiTenancy;
 using GRC.Security;
 using GRC.Web.Areas.App.Models.Tenants;
 using GRC.Web.Controllers;
+using DocumentFormat.OpenXml.Office2010.PowerPoint;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -23,19 +24,22 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly TenantManager _tenantManager;
         private readonly IEditionAppService _editionAppService;
         private readonly IPasswordComplexitySettingStore _passwordComplexitySettingStore;
+        private readonly ISectorsAppService _sectorsAppService;
 
         public TenantsController(
             ITenantAppService tenantAppService,
             TenantManager tenantManager,
             IEditionAppService editionAppService,
             ICommonLookupAppService commonLookupAppService,
-            IPasswordComplexitySettingStore passwordComplexitySettingStore)
+            IPasswordComplexitySettingStore passwordComplexitySettingStore,
+            ISectorsAppService sectorsAppService)
         {
             _tenantAppService = tenantAppService;
             _tenantManager = tenantManager;
             _editionAppService = editionAppService;
             _commonLookupAppService = commonLookupAppService;
             _passwordComplexitySettingStore = passwordComplexitySettingStore;
+            _sectorsAppService = sectorsAppService;
         }
 
         public async Task<ActionResult> Index()
@@ -67,7 +71,9 @@ namespace GRC.Web.Areas.App.Controllers
 
             var viewModel = new CreateTenantViewModel(editionItems)
             {
-                PasswordComplexitySetting = await _passwordComplexitySettingStore.GetSettingsAsync()
+                PasswordComplexitySetting = await _passwordComplexitySettingStore.GetSettingsAsync(),
+                SectorList = await _sectorsAppService.GetAllSector()
+
             };
 
             return PartialView("_CreateModal", viewModel);
@@ -78,7 +84,8 @@ namespace GRC.Web.Areas.App.Controllers
         {
             var tenantEditDto = await _tenantAppService.GetTenantForEdit(new EntityDto(id));
             var editionItems = await _editionAppService.GetEditionComboboxItems(tenantEditDto.EditionId);
-            var viewModel = new EditTenantViewModel(tenantEditDto, editionItems);
+            var SectorList = await _sectorsAppService.GetAllSector();
+            var viewModel = new EditTenantViewModel(SectorList,tenantEditDto, editionItems);
 
             return PartialView("_EditModal", viewModel);
         }

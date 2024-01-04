@@ -255,9 +255,9 @@
                         hide: function (deleteElement) {
                             debugger;
 
-                            if (confirm('Are you sure you want to delete this element?')) {
-                                $(this).slideUp(deleteElement);
-                            }
+                            // if (confirm('Are you sure you want to delete this element?')) {
+                            $(this).slideUp(deleteElement);
+                            //    }
                             var repeaterItems = $(".repeat").find('span[id="increment"]').length;
 
                             for (let i = 0; i < repeaterItems; i++) {
@@ -449,9 +449,9 @@
                         },
 
                         hide: function (deleteElement) {
-                            if (confirm('Are you sure you want to delete this element?')) {
-                                $(this).slideUp(deleteElement);
-                            }
+                            //  if (confirm('Are you sure you want to delete this element?')) {
+                            $(this).slideUp(deleteElement);
+                            //   }
                             var repeaterItems = $(".repeat").find('span[id="increment"]').length;
 
                             for (let i = 0; i < repeaterItems; i++) {
@@ -613,7 +613,7 @@
             //    Participant.push(this.value);
             //});
             managementReview.TemplateMRM = $('.templateMRM').html(),
-                //  managementReview.Participant = Participant,
+                managementReview.Participant = $('#Participant').val(),
                 Agenda = [];
             for (i in managementReview.Repeated) {
                 var json = {};

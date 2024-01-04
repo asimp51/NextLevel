@@ -1,5 +1,7 @@
 ﻿using System.Collections.Generic;
+using System.Threading.Tasks;
 using GRC.Editions.Dto;
+using GRC.RiskManagement.Dtos;
 using GRC.Security;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
@@ -15,7 +17,8 @@ namespace GRC.Web.Areas.App.Models.Tenants
         {
             EditionItems = editionItems;
         }
+        public List<RiskHazardRiskTypeLookupTableDto> SectorList { get; set; }
 
-        
+
     }
 }

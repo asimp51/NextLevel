@@ -16,6 +16,7 @@ namespace GRC.MultiTenancy.Dto
         [Required]
         [StringLength(AbpUserBase.MaxNameLength)]
         public string Name { get; set; }
+        public virtual int? SectorId { get; set; }
 
         [Required]
         [EmailAddress]

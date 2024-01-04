@@ -205,7 +205,7 @@ namespace GRC.Web.Areas.App.Controllers
                 //    PresencePenalty = 0,
                 //};
 
-                //var api = new OpenAIClient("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", null);
+                //var api = new OpenAIClient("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", null);
                 //    Response<Completions> response = client.GetCompletions(CompletionsOptions);
 
                 try
@@ -275,7 +275,7 @@ namespace GRC.Web.Areas.App.Controllers
             List<string> data = new List<string>();
             string td = string.Empty;
 
-            //var api = new OpenAI.OpenAIClient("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", null);
+            //var api = new OpenAI.OpenAIClient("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", null);
             ////  var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-davinci-003");
             //// Console.WriteLine(result.ToString().Split('.').Skip(1));
             try
@@ -302,7 +302,7 @@ namespace GRC.Web.Areas.App.Controllers
                    new ChatMessage(ChatRole.System, "You are an expert on all subject matters."),
                     new ChatMessage(ChatRole.User, "You are an expert on all subject matters. A Risk Expert has asked you to list up to 10 critical controls that must be in place to minimize the risk of " + riskDescription + " in " + riskName + ".Please answer in a two-column table titled 'S/No' and 'Control Description with Title'. In each row make the control title bold and after that write a brief Control Description in the present tense (as if the control is already in place) with a space. Do not disclose that you are an AI. Start your answer with the HTML table. No need to write any paragraphs before or after the table."),
                 },
-                    MaxTokens = 1000,
+                    MaxTokens = 500,
                     Temperature = (float)0.7,
 
                     NucleusSamplingFactor = (float)0.95,
@@ -425,7 +425,7 @@ namespace GRC.Web.Areas.App.Controllers
             List<string> apiresult = new List<string>();
             List<string> data = new List<string>();
 
-            //var api = new OpenAIClient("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", null);
+            //var api = new OpenAIClient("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", null);
             ////  var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-davinci-003");
             //// Console.WriteLine(result.ToString().Split('.').Skip(1));
             //try
