@@ -1,25 +1,37 @@
-﻿using DevExpress.XtraReports.UI;
+﻿using Abp.Application.Services.Dto;
+using DevExpress.ReportServer.ServiceModel.DataContracts;
+using DevExpress.XtraReports.UI;
 using DevExpress.XtraReports.Web.Extensions;
+using DocumentFormat.OpenXml.Office2010.Excel;
+using GRC.Common;
+using GRC.Common.Dtos;
 using GRC.Web.Areas.App.PredefinedReports;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 
 namespace GRC.Web.Areas.App.Services
 {
+    [IgnoreAntiforgeryToken]
     public class CustomReportStorageWebExtension : ReportStorageWebExtension
     {
         readonly string ReportDirectory;
         const string FileExtension = ".repx";
-        public CustomReportStorageWebExtension(IWebHostEnvironment env)
+        private readonly IReportsAppService _reportsAppService;
+
+        public CustomReportStorageWebExtension(IReportsAppService reportsAppService,IWebHostEnvironment env)
         {
             ReportDirectory = Path.Combine(env.ContentRootPath, "Reports");
             if (!Directory.Exists(ReportDirectory))
             {
                 Directory.CreateDirectory(ReportDirectory);
             }
+            _reportsAppService = reportsAppService;
+
         }
 
         private bool IsWithinReportsFolder(string url, string folder)
@@ -47,29 +59,45 @@ namespace GRC.Web.Areas.App.Services
             return Path.GetFileName(url) == url;
         }
 
-        public override byte[] GetData(string url)
+        public override async Task<byte[]> GetDataAsync(string url)
         {
+            var data= url.Split(',');
+            GetReportForEditOutput getReportForEditOutput;
+
+            if (data!=null)
+            {
+                getReportForEditOutput = await _reportsAppService.GetReportForEdit(new EntityDto { Id = Convert.ToInt32(data[0]) });
+                if (getReportForEditOutput != null)
+                {
+                    return getReportForEditOutput.Report.ReportLayout;
+
+                }
+                else
+                {
+                    try
+                    {
+                        if (Directory.EnumerateFiles(ReportDirectory).Select(Path.GetFileNameWithoutExtension).Contains(url))
+                        {
+                            return File.ReadAllBytes(Path.Combine(ReportDirectory, url + FileExtension));
+                        }
+                        if (ReportsFactory.Reports.ContainsKey(url))
+                        {
+                            using (MemoryStream ms = new MemoryStream())
+                            {
+                                ReportsFactory.Reports[url]().SaveLayoutToXml(ms);
+                                return ms.ToArray();
+                            }
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        throw new DevExpress.XtraReports.Web.ClientControls.FaultException("Could not get report data.", ex);
+                    }
+
+                }
+            }
             // Returns report layout data stored in a Report Storage using the specified URL. 
             // This method is called only for valid URLs after the IsValidUrl method is called.
-            try
-            {
-                if (Directory.EnumerateFiles(ReportDirectory).Select(Path.GetFileNameWithoutExtension).Contains(url))
-                {
-                    return File.ReadAllBytes(Path.Combine(ReportDirectory, url + FileExtension));
-                }
-                if (ReportsFactory.Reports.ContainsKey(url))
-                {
-                    using (MemoryStream ms = new MemoryStream())
-                    {
-                        ReportsFactory.Reports[url]().SaveLayoutToXml(ms);
-                        return ms.ToArray();
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                throw new DevExpress.XtraReports.Web.ClientControls.FaultException("Could not get report data.", ex);
-            }
             throw new DevExpress.XtraReports.Web.ClientControls.FaultException(string.Format("Could not find report '{0}'.", url));
         }
 

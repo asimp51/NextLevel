@@ -1,0 +1,64 @@
+﻿
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.TrainingRegisters
+@model TrainingRegisterViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("Details")))
+
+<div class="modal-body">
+    <div id="TrainingRegisterInformationsTab">
+        
+        <div class="row">
+            <div class="col-6 mb-3">
+                <h6>@L("Type") :</h6>
+                @Model.TrainingRegister.Type
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("TrainerInfo") :</h6>
+                @Model.TrainingRegister.TrainerInfo
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("StartDate") :</h6>
+                @Model.TrainingRegister.StartDate
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("EndDate") :</h6>
+                @Model.TrainingRegister.EndDate
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("Location") :</h6>
+                @Model.TrainingRegister.Location
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("Expiry") :</h6>
+                @Model.TrainingRegister.Expiry
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("RenewalFrequency") :</h6>
+                @Model.TrainingRegister.RenewalFrequency
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("Notes") :</h6>
+                @Model.TrainingRegister.Notes
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("BookingDate") :</h6>
+                @Model.TrainingRegister.BookingDate
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("TrainingProvider") :</h6>
+                @Model.TrainingRegister.TrainingProvider
+            </div>
+
+            <div class="col-6 mb-3">
+                <h6>(@L("Training")) @L("Title") :</h6>
+                @Model.TrainingTitle
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
+

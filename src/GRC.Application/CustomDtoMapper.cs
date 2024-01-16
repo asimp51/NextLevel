@@ -1,4 +1,6 @@
-﻿using GRC.KPIManagement.Dtos;
+﻿using GRC.TrainingManagement.Dtos;
+using GRC.TrainingManagement;
+using GRC.KPIManagement.Dtos;
 using GRC.KPIManagement;
 using GRC.WorkManagement.Dtos;
 using GRC.WorkManagement;
@@ -123,6 +125,18 @@ namespace GRC
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditTrainingRegisterDto, TrainingRegister>().ReverseMap();
+            configuration.CreateMap<TrainingRegisterDto, TrainingRegister>().ReverseMap();
+            configuration.CreateMap<CreateOrEditSkillSetTrainingDto, SkillSetTraining>().ReverseMap();
+            configuration.CreateMap<SkillSetTrainingDto, SkillSetTraining>().ReverseMap();
+            configuration.CreateMap<CreateOrEditSkillSetRoleDto, SkillSetRole>().ReverseMap();
+            configuration.CreateMap<SkillSetRoleDto, SkillSetRole>().ReverseMap();
+            configuration.CreateMap<CreateOrEditSkillSetDto, SkillSet>().ReverseMap();
+            configuration.CreateMap<SkillSetDto, SkillSet>().ReverseMap();
+            configuration.CreateMap<CreateOrEditTrainingDto, Training>().ReverseMap();
+            configuration.CreateMap<TrainingDto, Training>().ReverseMap();
+            configuration.CreateMap<CreateOrEditReportDto, Report>().ReverseMap();
+            configuration.CreateMap<ReportDto, Report>().ReverseMap();
             configuration.CreateMap<CreateOrEditLocationDto, Location>().ReverseMap();
             configuration.CreateMap<LocationDto, Location>().ReverseMap();
             configuration.CreateMap<CreateOrEditSectorDto, Sector>().ReverseMap();

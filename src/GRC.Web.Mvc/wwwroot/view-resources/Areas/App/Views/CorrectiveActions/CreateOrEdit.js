@@ -15,6 +15,8 @@
     $(function () {
         var _correctiveActionsService = abp.services.app.correctiveActions;
         var _$applicationCommentsesTable = $('#Attachement');
+        var _correctiveActionFilesService = abp.services.app.correctiveActionFiles;
+        var _$correctiveActionFilesTable = $('#CorrectiveActionFilesTable');
 
         var _$correctiveActionInformationForm = $('form[name=CorrectiveActionInformationsForm]');
         _$correctiveActionInformationForm.validate();
@@ -491,11 +493,11 @@
         $('input:radio[name="reviewAndApproveStatus"]').on('change', function (e) {
             var id = this.value;
             if (id == 1) {
-                $("#ReviewAndApprovedDescription").hide();
+                $("#ReviewAndApprovedDescriptionDiv").hide();
 
             }
             else {
-                $("#ReviewAndApprovedDescription").show();
+                $("#ReviewAndApprovedDescriptionDiv").show();
 
             }
 
@@ -506,7 +508,7 @@
             serverSide: true,
             processing: true,
             listAction: {
-                ajaxFunction: _applicationCommentsesService.getAll,
+                ajaxFunction: _correctiveActionFilesService.getAll,
                 inputFilter: function () {
                     return {
                         filter: $('#ApplicationCommentsesTableFilter').val(),
@@ -528,7 +530,7 @@
             },
             columnDefs: [
                 {
-                    targets: 0,
+                    targets: 2,
                     data: null,
                     orderable: false,
                     defaultContent: '',
@@ -536,20 +538,29 @@
                         cssClass: '',
                         text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
                         items: [
-                            {
-                                text: app.localize('Details'),
+                            //{
+                            //    text: app.localize('Details'),
 
-                                action: function (data) {
-                                    debugger
-                                    _viewProjectFileModal.open({ id: data.record.applicationComments.masterRecordId });
+                            //    action: function (data) {
+                            //        debugger
+                            //  //      _viewProjectFileModal.open({ id: data.record.applicationComments.masterRecordId });
 
-                                }
-                            },
+                            //    }
+                            //},
                             {
                                 text: app.localize('Download'),
 
                                 action: function (data) {
                                     DownloadFile(data);
+                                }
+                            },
+                            {
+                                text: app.localize('Delete'),
+                                visible: function () {
+                                    //  return _permissions.delete;
+                                },
+                                action: function (data) {
+                                    //  deleteProject(data.record.project);
                                 }
                             }]
                     }
@@ -563,26 +574,123 @@
                     //            .append($("<i/>").addClass("fas fa-download"))
                     //    ).click(function () {
                     //            debugger
-                    //            DownloadFile($(this).data());
+                    //           DownloadFile($(this).data());
                     //        })
                     //}
                 },
                 {
-                    targets: 1,
-                    data: "applicationComments.fileName",
+                    targets: 0,
+                    data: "correctiveActionFile.fileName",
                     name: "fileName"
                 },
                 {
-                    targets: 2,
-                    data: "applicationComments.creationTime",
-                    render: function (creationTime) {
-                        return moment(creationTime).format('L LT');
+                    targets: 1,
+                    data: "correctiveActionFile.status",
+                    render: (data, type, row, meta) => {
+                        var Type = {
+                            1:
+                            {
+                                'title': 'Open',
+                                'class': 'label kt-badge kt-badge--warning kt-badge--inline'
+                            },
+                            2:
+                            {
+                                'title': 'Approved',
+                                'class': 'label kt-badge kt-badge--success kt-badge--inline'
+                            },
+                            3:
+                            {
+                                'title': 'Rejected',
+                                'class': 'label kt-badge kt-badge--danger kt-badge--inline'
+                            },
+                            4:
+                            {
+                                'title': 'Contianment',
+                                'class': 'label kt-badge kt-badge--secondary kt-badge--inline'
+                            },
+                            5:
+                            {
+                                'title': 'Containment Verfication',
+                                'class': 'label kt-badge kt-badge--warning kt-badge--inline'
+                            },
+                            6:
+                            {
+                                'title': 'Investigation',
+                                'class': 'label kt-badge kt-badge--success kt-badge--inline'
+                            },
+                            7:
+                            {
+                                'title': 'Proposed corrective action',
+                                'class': 'label kt-badge kt-badge--danger kt-badge--inline'
+                            },
+                            8:
+                            {
+                                'title': 'Default',
+                                'class': 'label kt-badge kt-badge--secondary kt-badge--inline'
+                            },
+                            9:
+                            {
+                                'title': 'Corrective action implementation',
+                                'class': 'label kt-badge kt-badge--warning kt-badge--inline'
+                            },
+                            10:
+                            {
+                                'title': 'Approved',
+                                'class': 'label kt-badge kt-badge--success kt-badge--inline'
+                            },
+                            11:
+                            {
+                                'title': 'Verification',
+                                'class': 'label kt-badge kt-badge--danger kt-badge--inline'
+                            },
+                            12:
+                            {
+                                'title': 'Closed',
+                                'class': 'label kt-badge kt-badge--secondary kt-badge--inline'
+                            },
+
+                        };
+                        if (typeof Type[data] === 'undefined') {
+                            return '';
+                        }
+                        return '<span class="' + Type[data].class + '">' + Type[data].title + '</span>';
+
+
                     }
+
                 },
 
             ]
         });
 
+        function DownloadFile(data) {
+            debugger;
+            var xhr = new XMLHttpRequest();
+            xhr.open("GET", abp.appPath + "App/CorrectiveActions/DownloadFile/?id=" + data.record.correctiveActionFile.id, true);
+            xhr.responseType = "blob";
+            xhr.onload = function (e) {
+                if (this.status == 200) {
+                    var blob = this.response;
+
+                    /* Get filename from Content-Disposition header */
+                    var filename = "";
+                    var disposition = xhr.getResponseHeader('Content-Disposition');
+                    if (disposition && disposition.indexOf('attachment') !== -1) {
+                        var filenameRegex = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/;
+                        var matches = filenameRegex.exec(disposition);
+                        if (matches != null && matches[1]) filename = matches[1].replace(/['"]/g, '');
+                    }
+
+                    // This does the trick
+                    var a = document.createElement('a');
+                    a.href = window.URL.createObjectURL(blob);
+                    a.download = filename;
+                    a.dispatchEvent(new MouseEvent('click'));
+                }
+            }
+            xhr.send();
+
+        };
 
 
         var _CorrectiveActionncSourceLookupTableModal = new app.ModalManager({
@@ -985,122 +1093,132 @@
 
         };
 
-        //$("#CorrectiveActionInformationsForm").submit(function (e) {
-        //    e.preventDefault();
-        //    e.stopImmediatePropagation();
-        //    debugger;
-        //    if (!_$correctiveActionInformationForm.valid()) {
-        //        return;
-        //    }
+        $("#CorrectiveActionInformationsForm").submit(function (e) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            debugger;
+            if (!_$correctiveActionInformationForm.valid()) {
+                return;
+            }
 
-        //    if ($("#Status").val() == "1" && $("#id").val() == "" && $("#mySig1").html() == "") {
-        //        abp.notify.warn(app.localize('Signatureismissed'));
-        //        return;
-
-
-        //    }
-        //    else if ($("#Status").val() == "1" && $("#id").val() != "" && $("#mySig2").html() == "") {
-        //        abp.notify.warn(app.localize('Signatureismissed'));
-        //        return;
+            if ($("#Status").val() == "1" && $("#id").val() == "" && $("#mySig1").html() == "") {
+                abp.notify.warn(app.localize('Signatureismissed'));
+                return;
 
 
-        //    }
-        //    else if ($("#Status").val() == "2" && $("#id").val() != "" && $("#mySig3").html() == "") {
-        //        abp.notify.warn(app.localize('Signatureismissed'));
-        //        return;
+            }
+            else if ($("#Status").val() == "1" && $("#id").val() != "" && $("#mySig2").html() == "") {
+                abp.notify.warn(app.localize('Signatureismissed'));
+                return;
 
 
-        //    }
-        //    if ($("#rcaMethod").val() == "1" || $("#rcaMethod").val() == "2") {
-        //        html2canvas(document.querySelector("#WhysTables")).then(canvas => {
-        //            var base64 = canvas.toDataURL();
-        //            // alert(base64)
-        //        });
-        //    }
-        //    debugger;
-        //    abp.ui.setBusy();
-
-        //    let Form = new FormData($('form[name=CorrectiveActionInformationsForm]')[0]);
-
-        //    //dropzones.forEach(dropzone => {
-        //    //    let { paramName } = dropzone.options
-        //    //    dropzone.files.forEach((file, i) => {
-        //    //        debugger;
-
-        //    //        Form.append(paramName + '[' + i + ']', file)
-        //    //    })
-        //    //})
+            }
+            else if ($("#Status").val() == "2" && $("#id").val() != "" && $("#mySig3").html() == "") {
+                abp.notify.warn(app.localize('Signatureismissed'));
+                return;
 
 
-        //    $.ajax({
-        //        method: 'POST',
-        //        url: abp.appPath + "App/CorrectiveActions/AddFile",
-        //        datatype: 'Json',
-        //        data: Form,
-        //        processData: false,
-        //        contentType: false,
+            }
+            if ($("#rcaMethod").val() == "1" || $("#rcaMethod").val() == "2") {
+                html2canvas(document.querySelector("#WhysTables")).then(canvas => {
+                    var base64 = canvas.toDataURL();
+                    // alert(base64)
+                });
+            }
+            debugger;
+            abp.ui.setBusy();
 
-        //    }).done(function () {
-        //        debugger;
+            let Form = new FormData($('form[name=CorrectiveActionInformationsForm]')[0]);
 
-        //        abp.notify.info(app.localize('SavedSuccessfully'));
-        //    }).always(function () {
-        //        abp.ui.clearBusy();
-        //    });
+            dropzones.forEach(dropzone => {
+                let { paramName } = dropzone.options
+                dropzone.files.forEach((file, i) => {
+                    debugger;
 
-        //    //var options = {
-        //    //    //beforeSerialize: function ($form, options) {
+                    Form.append(paramName + '[' + i + ']', file)
+                })
+            })
+            debugger;
+            Form.append('CorrectionActionTakekBy', $('#CorrectionActionTakekBy').val() == undefined ? "" : $('#CorrectionActionTakekBy').val()),
+                Form.append('ReviewAndVerficationUsers', $('#ReviewAndVerficationUsers').val() == undefined ? "" : $('#ReviewAndVerficationUsers').val()),
+                Form.append('ChangesCommunicated', $('#ChangesCommunicated').val() == undefined ? "" : $('#ChangesCommunicated').val()),
+                Form.append('RCAUsers', $('#RCAUsers').val() == undefined ? "" : $('#RCAUsers').val()),
+                Form.append('CorrectiveActionImplementedUsers', $('#CorrectiveActionImplementedUsers').val() == undefined ? "" : $('#CorrectiveActionImplementedUsers').val()),
+                Form.append('ActionVerfiedUsers', $('#ActionVerfiedUsers').val() == undefined ? "" : $('#ActionVerfiedUsers').val()),
 
-        //    //    //},
-        //    //    beforeSubmit: function (formData, jqForm, options) {
-        //    //        // formData is an array; here we use $.param to convert it to a string to display it 
-        //    //        // but the form plugin does this for you automatically when it submits the data 
-        //    //        debugger;
 
-        //    //        var queryString = $.param(formData);
+                $.ajax({
+                    method: 'POST',
+                    url: abp.appPath + "App/CorrectiveActions/AddFile",
+                    datatype: 'Json',
+                    data: Form,
+                    processData: false,
+                    contentType: false,
 
-        //    //        // jqForm is a jQuery object encapsulating the form element.  To access the 
-        //    //        // DOM element for the form do this: 
-        //    //        // var formElement = jqForm[0]; 
-        //    //        alert('About to submit: \n\n' + queryString);
+                }).done(function () {
+                    debugger;
 
-        //    //        //$.each(documentManagement, function (key, el) {
-        //    //        //    formData.append(key, el);
-        //    //        //});
+                    abp.notify.info(app.localize('SavedSuccessfully'));
+                    window.location = "/App/CorrectiveActions";
 
-        //    //        //var documentManagement = _$documentManagementInformationForm.serializeFormToObject();
-        //    //        //$.each(documentManagement, function (key, el) {
-        //    //        //    formData.append(key, el);
-        //    //        //});
+                }).always(function () {
+                    abp.ui.clearBusy();
 
-        //    //        // here we could return false to prevent the form from being submitted; 
-        //    //        // returning anything other than false will allow the form submit to continue 
-        //    //        return true;
-        //    //    },  // pre-submit callback 
-        //    //    data: { obj: documentManagement, Form: Form },
-        //    //    datatype: 'Json',
-        //    //    success: function (responseText, statusText, xhr, $form) {
-        //    //        // for normal html responses, the first argument to the success callback 
-        //    //        // is the XMLHttpRequest object's responseText property 
+                });
 
-        //    //        // if the ajaxSubmit method was passed an Options Object with the dataType 
-        //    //        // property set to 'xml' then the first argument to the success callback 
-        //    //        // is the XMLHttpRequest object's responseXML property 
+            //var options = {
+            //    //beforeSerialize: function ($form, options) {
 
-        //    //        // if the ajaxSubmit method was passed an Options Object with the dataType 
-        //    //        // property set to 'json' then the first argument to the success callback 
-        //    //        // is the json data object returned by the server 
+            //    //},
+            //    beforeSubmit: function (formData, jqForm, options) {
+            //        // formData is an array; here we use $.param to convert it to a string to display it 
+            //        // but the form plugin does this for you automatically when it submits the data 
+            //        debugger;
 
-        //    //        abp.notify.info(app.localize('SavedSuccessfully'));
-        //    //    }  
-        //    //     }; 
-        //    //    // wrap it in a jQuery object and then invoke ajaxSubmit
-        //    //$(this).ajaxSubmit(options);
+            //        var queryString = $.param(formData);
 
-        //    // !!! Important !!!
-        //    // always return false to prevent standard browser submit and page navigation
-        //    return false;
-        //});
+            //        // jqForm is a jQuery object encapsulating the form element.  To access the 
+            //        // DOM element for the form do this: 
+            //        // var formElement = jqForm[0]; 
+            //        alert('About to submit: \n\n' + queryString);
+
+            //        //$.each(documentManagement, function (key, el) {
+            //        //    formData.append(key, el);
+            //        //});
+
+            //        //var documentManagement = _$documentManagementInformationForm.serializeFormToObject();
+            //        //$.each(documentManagement, function (key, el) {
+            //        //    formData.append(key, el);
+            //        //});
+
+            //        // here we could return false to prevent the form from being submitted; 
+            //        // returning anything other than false will allow the form submit to continue 
+            //        return true;
+            //    },  // pre-submit callback 
+            //    data: { obj: documentManagement, Form: Form },
+            //    datatype: 'Json',
+            //    success: function (responseText, statusText, xhr, $form) {
+            //        // for normal html responses, the first argument to the success callback 
+            //        // is the XMLHttpRequest object's responseText property 
+
+            //        // if the ajaxSubmit method was passed an Options Object with the dataType 
+            //        // property set to 'xml' then the first argument to the success callback 
+            //        // is the XMLHttpRequest object's responseXML property 
+
+            //        // if the ajaxSubmit method was passed an Options Object with the dataType 
+            //        // property set to 'json' then the first argument to the success callback 
+            //        // is the json data object returned by the server 
+
+            //        abp.notify.info(app.localize('SavedSuccessfully'));
+            //    }  
+            //     }; 
+            //    // wrap it in a jQuery object and then invoke ajaxSubmit
+            //$(this).ajaxSubmit(options);
+
+            // !!! Important !!!
+            // always return false to prevent standard browser submit and page navigation
+            return false;
+        });
 
         $('.downloadRCA').click(function () {
             html2canvas(document.querySelector("#WhysTables"), {

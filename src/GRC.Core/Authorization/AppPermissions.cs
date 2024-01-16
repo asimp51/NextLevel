@@ -6,6 +6,36 @@
     /// </summary>
     public static class AppPermissions
     {
+        //public const string Pages_TrainingRegisters = "Pages.TrainingRegisters";
+        //public const string Pages_TrainingRegisters_Create = "Pages.TrainingRegisters.Create";
+        //public const string Pages_TrainingRegisters_Edit = "Pages.TrainingRegisters.Edit";
+        //public const string Pages_TrainingRegisters_Delete = "Pages.TrainingRegisters.Delete";
+
+        //public const string Pages_SkillSetTrainings = "Pages.SkillSetTrainings";
+        //public const string Pages_SkillSetTrainings_Create = "Pages.SkillSetTrainings.Create";
+        //public const string Pages_SkillSetTrainings_Edit = "Pages.SkillSetTrainings.Edit";
+        //public const string Pages_SkillSetTrainings_Delete = "Pages.SkillSetTrainings.Delete";
+
+        //public const string Pages_SkillSetRoles = "Pages.SkillSetRoles";
+        //public const string Pages_SkillSetRoles_Create = "Pages.SkillSetRoles.Create";
+        //public const string Pages_SkillSetRoles_Edit = "Pages.SkillSetRoles.Edit";
+        //public const string Pages_SkillSetRoles_Delete = "Pages.SkillSetRoles.Delete";
+
+        public const string Pages_SkillSets = "Pages.SkillSets";
+        public const string Pages_SkillSets_Create = "Pages.SkillSets.Create";
+        public const string Pages_SkillSets_Edit = "Pages.SkillSets.Edit";
+        public const string Pages_SkillSets_Delete = "Pages.SkillSets.Delete";
+
+        public const string Pages_Trainings = "Pages.Trainings";
+        public const string Pages_Trainings_Create = "Pages.Trainings.Create";
+        public const string Pages_Trainings_Edit = "Pages.Trainings.Edit";
+        public const string Pages_Trainings_Delete = "Pages.Trainings.Delete";
+
+        //public const string Pages_Administration_Reports = "Pages.Administration.Reports";
+        //public const string Pages_Administration_Reports_Create = "Pages.Administration.Reports.Create";
+        //public const string Pages_Administration_Reports_Edit = "Pages.Administration.Reports.Edit";
+        //public const string Pages_Administration_Reports_Delete = "Pages.Administration.Reports.Delete";
+
         public const string Pages_Locations = "Pages.Locations";
         public const string Pages_Locations_Create = "Pages.Locations.Create";
         public const string Pages_Locations_Edit = "Pages.Locations.Edit";

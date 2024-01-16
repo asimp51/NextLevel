@@ -11,8 +11,8 @@ using Abp.Organizations;
 namespace GRC.WorkManagement
 {
 	[Table("ProjectFiles")]
-    public class ProjectFile : FullAuditedEntity , IMayHaveTenant
-    {
+    public class ProjectFile : FullAuditedEntity , IMayHaveTenant, IMayHaveOrganizationUnit
+	{
 		public int? TenantId { get; set; }
         public int? LocationId { get; set; }
         public virtual string DocumentCode { get; set; }
@@ -45,7 +45,7 @@ namespace GRC.WorkManagement
 
 		public virtual long? OrganizationUnitId { get; set; }
 
-		[ForeignKey("DepartmentId")]
+		[ForeignKey("OrganizationUnitId")]
 		public OrganizationUnit OrganizationUnitFk { get; set; }
 
 		public virtual DateTime? ApprovalDate { get; set; }

@@ -1,0 +1,76 @@
+﻿using System;
+using System.Threading.Tasks;
+using Abp.AspNetCore.Mvc.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using GRC.Web.Areas.App.Models.SkillSets;
+using GRC.Web.Controllers;
+using GRC.Authorization;
+using GRC.TrainingManagement;
+using GRC.TrainingManagement.Dtos;
+using Abp.Application.Services.Dto;
+using Abp.Extensions;
+
+namespace GRC.Web.Areas.App.Controllers
+{
+    [Area("App")]
+    [AbpMvcAuthorize(AppPermissions.Pages_SkillSets)]
+    public class SkillSetsController : GRCControllerBase
+    {
+        private readonly ISkillSetsAppService _skillSetsAppService;
+
+        public SkillSetsController(ISkillSetsAppService skillSetsAppService)
+        {
+            _skillSetsAppService = skillSetsAppService;
+
+        }
+
+        public ActionResult Index()
+        {
+            var model = new SkillSetsViewModel
+            {
+                FilterText = ""
+            };
+
+            return View(model);
+        }
+
+        [AbpMvcAuthorize(AppPermissions.Pages_SkillSets_Create, AppPermissions.Pages_SkillSets_Edit)]
+        public async Task<PartialViewResult> CreateOrEditModal(int? id)
+        {
+            GetSkillSetForEditOutput getSkillSetForEditOutput;
+
+            if (id.HasValue)
+            {
+                getSkillSetForEditOutput = await _skillSetsAppService.GetSkillSetForEdit(new EntityDto { Id = (int)id });
+            }
+            else
+            {
+                getSkillSetForEditOutput = new GetSkillSetForEditOutput
+                {
+                    SkillSet = new CreateOrEditSkillSetDto()
+                };
+            }
+
+            var viewModel = new CreateOrEditSkillSetModalViewModel()
+            {
+                SkillSet = getSkillSetForEditOutput.SkillSet,
+
+            };
+
+            return PartialView("_CreateOrEditModal", viewModel);
+        }
+
+        public async Task<PartialViewResult> ViewSkillSetModal(int id)
+        {
+            var getSkillSetForViewDto = await _skillSetsAppService.GetSkillSetForView(id);
+
+            var model = new SkillSetViewModel()
+            {
+                SkillSet = getSkillSetForViewDto.SkillSet
+            };
+
+            return PartialView("_ViewSkillSetModal", model);
+        }
+
+    }
+}

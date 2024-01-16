@@ -1,0 +1,66 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.SkillSets
+@model CreateOrEditSkillSetModalViewModel
+@using Abp.Extensions
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditSkillSet")) : L("CreateNewSkillSet")))
+
+<div class="modal-body">
+        <div id="SkillSetInformationsTab">
+            <form name="SkillSetInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.SkillSet.Id" />
+                }
+
+				
+                <div class="row">
+					<div class="col-md-12">
+                    <div class="form-group">
+                        <label for="SkillSet_Title">@L("Title")</label>
+                        <input class="form-control" id="SkillSet_Title" value="@Model.SkillSet.Title" type="text" name="title" required />
+                    </div>
+
+                    </div>
+            </div>
+
+
+                <div class="row mt-2">
+                <div class="col-md-6">
+                    <label for="SkillSet_Target">@L("TrainTo")</label>
+
+                    <div class="frame-wrap">
+                        <div class="custom-control custom-radio custom-control-inline">
+                            <input type="radio" class="custom-control-input" id="defaultInline1Radio" name="trainTo">
+                            <label class="custom-control-label" for="defaultInline1Radio">Company</label>
+                        </div>
+                        <div class="custom-control custom-radio custom-control-inline">
+                            <input type="radio" class="custom-control-input" id="defaultInline2Radio" name="trainTo">
+                            <label class="custom-control-label" for="defaultInline2Radio">By Role</label>
+                        </div>
+                        <div class="custom-control custom-radio custom-control-inline">
+                            <input type="radio" class="custom-control-input" id="defaultInline4Radio" name="trainTo">
+                            <label class="custom-control-label" for="defaultInline4Radio">By Department</label>
+                        </div>
+                     
+                    </div>
+                </div>
+                <div class="col-md-4">
+@*                  @Html.DropDownListFor(c=>c.CorrectiveAction.CorrectionVerificationUserID,(IEnumerable<SelectListItem>)Model.CorrectiveActionUserList , @L("SelectAUser") , new { @class = "form-control select2-employee" ,@id = "correctionVerificationUserID" })
+ *@
+                </div>
+                    <div class="col-md-1"> <div class="form-group">
+                    <label for="SkillSet_Target">@L("Target")</label>
+                    <input class="form-control m-input" id="SkillSet_Target" value="@Model.SkillSet.Target.ToString(CultureInfo.InvariantCulture)" type="number" name="target" />
+                </div></div>
+
+               
+				</div>
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

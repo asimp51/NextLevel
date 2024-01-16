@@ -23,6 +23,7 @@ using DevExpress.AspNetCore.Reporting.QueryBuilder;
 using DevExpress.AspNetCore.Reporting.ReportDesigner;
 using DevExpress.AspNetCore.Reporting.WebDocumentViewer;
 using GRC.Web.Areas.App;
+using GRC.Web.Areas.App.Services;
 
 namespace GRC.Web.Startup
 {
@@ -44,9 +45,13 @@ namespace GRC.Web.Startup
             Configuration.Modules.AspNetZero().LicenseCode = _appConfiguration["AbpZeroLicenseCode"];
          //   Configuration.Modules.AbpWebCommon().SendAllExceptionsToClients = true;
             Configuration.Navigation.Providers.Add<AppNavigationProvider>();
-            //IocManager.Register(typeof(WebDocumentViewerController), DependencyLifeStyle.Transient);
-            //IocManager.Register(typeof(QueryBuilderController), DependencyLifeStyle.Transient);
-            //IocManager.Register(typeof(ReportDesignerController), DependencyLifeStyle.Transient);
+         //   IocManager.Register(typeof(WebDocumentViewerController), DependencyLifeStyle.Transient);
+            IocManager.Register(typeof(CustomQueryBuilderController), DependencyLifeStyle.Transient);
+            IocManager.Register(typeof(CustomReportDesignerController), DependencyLifeStyle.Transient);
+          //  IocManager.Register(typeof(CustomWebDocumentViewerReportResolver), DependencyLifeStyle.Transient);
+          //  IocManager.Register(typeof(CustomObjectDataSourceConstructorFilterService), DependencyLifeStyle.Transient);
+           // IocManager.Register(typeof(CustomReportStorageWebExtension), DependencyLifeStyle.Transient);
+          //  IocManager.Register(typeof(ObjectDataSourceWizardCustomTypeProvider), DependencyLifeStyle.Transient);
             IocManager.Register(typeof(CustomWebDocumentViewerController), DependencyLifeStyle.Transient);
 
             // ELSA AutoMapper

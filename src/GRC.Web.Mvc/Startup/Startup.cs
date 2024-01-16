@@ -69,6 +69,8 @@ using DevExpress.AspNetCore.Reporting;
 using Amazon.S3;
 using DevExpress.XtraReports.Web.WebDocumentViewer;
 using GRC.Web.Areas.App.Services;
+using DevExpress.XtraReports.Web.ReportDesigner.Services;
+using GRC.Web.Areas.App.DataSources;
 
 namespace GRC.Web.Startup
 {
@@ -102,15 +104,18 @@ namespace GRC.Web.Startup
             Syncfusion.Licensing.SyncfusionLicenseProvider.RegisterLicense(licenseKey: _appConfiguration["Syncfusion:LicenseKey"].ToString());
             var context = new CustomAssemblyLoadContext();
             context.LoadUnmanagedLibrary(Path.Combine(Directory.GetCurrentDirectory(), "libwkhtmltox.dll"));
+            services.AddTransient<MeetingDataSource>();
 
             services.AddSingleton(typeof(IConverter), new SynchronizedConverter(new PdfTools()));
             services.AddDevExpressControls();
             services.AddScoped<ReportStorageWebExtension, CustomReportStorageWebExtension>();
-            services.AddTransient<IWebDocumentViewerReportResolver, CustomWebDocumentViewerReportResolver>();
+            services.AddScoped<IObjectDataSourceInjector, ObjectDataSourceInjector>();
+            services.AddScoped<IWebDocumentViewerReportResolver, CustomWebDocumentViewerReportResolver>();
+            services.AddScoped<PreviewReportCustomizationService, CustomPreviewReportCustomizationService>();
             services.ConfigureReportingServices(configurator => {
                 configurator.ConfigureReportDesigner(designerConfigurator => {
                     designerConfigurator.RegisterDataSourceWizardConfigFileConnectionStringsProvider();
-                    designerConfigurator.RegisterObjectDataSourceWizardTypeProvider<ObjectDataSourceWizardCustomTypeProvider>();
+                    designerConfigurator.RegisterObjectDataSourceWizardTypeProvider<ObjectDataSourceWizardTypeProvider>();
                     designerConfigurator.RegisterObjectDataSourceConstructorFilterService<CustomObjectDataSourceConstructorFilterService>();
                 });
                 configurator.ConfigureWebDocumentViewer(viewerConfigurator => {

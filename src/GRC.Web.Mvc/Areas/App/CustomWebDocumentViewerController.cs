@@ -19,15 +19,15 @@ namespace GRC.Web.Areas.App
         public CustomWebDocumentViewerController(IWebDocumentViewerMvcControllerService controllerService) : base(controllerService) { }
     }
 
-	[IgnoreAntiforgeryToken]
-	public class CustomReportDesignerController : ReportDesignerController
+    [IgnoreAntiforgeryToken]
+    public class CustomReportDesignerController : ReportDesignerController
 	{
 		public CustomReportDesignerController(IReportDesignerMvcControllerService controllerService)
 			: base(controllerService) { }
 	}
 
-	[IgnoreAntiforgeryToken]
-	public class CustomQueryBuilderController : QueryBuilderController
+    [IgnoreAntiforgeryToken]
+    public class CustomQueryBuilderController : QueryBuilderController
 	{
 		public CustomQueryBuilderController(IQueryBuilderMvcControllerService controllerService)
 			: base(controllerService) { }

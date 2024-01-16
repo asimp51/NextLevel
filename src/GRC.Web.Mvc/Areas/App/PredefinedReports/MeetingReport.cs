@@ -4,11 +4,11 @@ using System.Collections;
 using System.ComponentModel;
 using System.Drawing;
 
-namespace GRC.Web.Reports
+namespace GRC.Web.Areas.App.PredefinedReports
 {
-    public partial class SampleReport : DevExpress.XtraReports.UI.XtraReport
+    public partial class MeetingReport : DevExpress.XtraReports.UI.XtraReport
     {
-        public SampleReport()
+        public MeetingReport()
         {
             InitializeComponent();
         }

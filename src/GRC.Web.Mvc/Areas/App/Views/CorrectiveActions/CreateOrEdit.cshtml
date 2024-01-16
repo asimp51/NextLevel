@@ -535,7 +535,53 @@
 
                                     </div>
                                 </div>
+                                 @if ((Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.WaitingForApproval)&& !Model.IsEditMode)
+                                 {
+                                <div class="row">
+                                    <div class="col-md-12">
 
+                                        <div class="card border mb-g">
+                                            <!-- notice the additions of utility paddings and display properties on .card-header -->
+                                            <!--<div class="card-header bg-primary-700 py-2 pr-2 d-flex align-items-center flex-wrap">-->
+                                            <!-- we wrap header title inside a span tag with utility padding -->
+                                            <!--<div class="card-title">
+                                                    <i class="fal fa-file-alt"></i>
+                                                    Attach Evidence
+                                                </div>
+
+                                            </div>-->
+                                            <div class="card-body">
+
+                                                @*<div class="panel-tag">
+                                                Please Describe
+                                                </div>*@
+                                                <label class="form-label"> @L("UploadEvidence") </label>
+
+                                                <div class="row">
+                                                    <div class="col-md-12">
+                                                        <div class="dropzone needsclick cardrop" id="myDropzone">
+                                                            <div class="dz-message needsclick">
+                                                                <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
+                                                                <span class="text-uppercase">Drop files here or click to upload.</span>
+                                                                <br>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+
+                                                </div>
+
+
+
+                                            </div>
+                                        </div>
+
+                                    </div>
+
+
+                                </div>
+
+                                }
 @*                                <div class="row">
                                     <div class="col-md-2">
                                         @if (Model.IsEditMode && Model.CorrectiveAction.Status >= (int?)GRC.Status.ModuleStatusNames.CAR.WaitingForApproval)
@@ -867,28 +913,29 @@
                                                         </div>
                                                     </div>
                                                 </div>
+                                                @if ((Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.Containment) && Model.IsEditMode)
+                                                {
+                                                    <div class="row mt-2 mb-2">
+                                                        <div class="col-md-12">
+                                                            <label class="form-label"> @L("UploadEvidence") </label>
 
-                                                <div class="row mt-2 mb-2">
-                                                    <div class="col-md-12">
-                                                        <label class="form-label"> @L("UploadEvidence") </label>
-
-                                                        <div class="row">
-                                                            <div class="col-md-12">
-                                                                <div class="dropzone needsclick cardrop" id="myDropzone3">
-                                                                    <div class="dz-message needsclick">
-                                                                        <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
-                                                                        <span class="text-uppercase">Drop files here or click to upload.</span>
-                                                                        <br>
+                                                            <div class="row">
+                                                                <div class="col-md-12">
+                                                                    <div class="dropzone needsclick cardrop" id="myDropzone3">
+                                                                        <div class="dz-message needsclick">
+                                                                            <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
+                                                                            <span class="text-uppercase">Drop files here or click to upload.</span>
+                                                                            <br>
+                                                                        </div>
                                                                     </div>
                                                                 </div>
+
+
                                                             </div>
-
-
                                                         </div>
                                                     </div>
-                                                </div>
-
-                                                  <input type="hidden" value="@Model.CorrectiveAction.CorrectionActionTakekById" name="correctionActionTakekById" />
+                                                }
+                                                <input type="hidden" value="@Model.CorrectiveAction.CorrectionActionTakekById" name="correctionActionTakekById" />
                                                     <input type="hidden" value="@Model.CorrectiveAction.CorrectionActionTakekByLastModifiedTime" name="correctionActionTakekByLastModifiedTime" />
 
                                                                                         <div class="panel-content py-2 rounded-bottom border-faded border-left-0 border-right-0 border-bottom-0 text-muted d-flex">
@@ -998,21 +1045,22 @@
                                                     </div>
 
                                                 </div>
-
-                                                <div class="row">
-                                                    <div class="col-md-12">
-                                                        <div class="dropzone needsclick cardrop" id="myDropzone2">
-                                                            <div class="dz-message needsclick">
-                                                                <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
-                                                                <span class="text-uppercase">Drop files here or click to upload.</span>
-                                                                <br>
+                                                @if ((Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.ContainmentVerification) && Model.IsEditMode)
+                                                {
+                                                    <div class="row">
+                                                        <div class="col-md-12">
+                                                            <div class="dropzone needsclick cardrop" id="myDropzone2">
+                                                                <div class="dz-message needsclick">
+                                                                    <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
+                                                                    <span class="text-uppercase">Drop files here or click to upload.</span>
+                                                                    <br>
+                                                                </div>
                                                             </div>
                                                         </div>
+
+
                                                     </div>
-
-
-                                                </div>
-
+                                                }
 
                                                   <input type="hidden" value="@Model.CorrectiveAction.ReviewAndVerficationUserId" name="reviewAndVerficationUserId"/>
                                                     <input type="hidden" value="@Model.CorrectiveAction.ReviewAndVerficationLastModifiedDate" name="reviewAndVerficationLastModifiedDate" />
@@ -1274,7 +1322,14 @@
                                     </div>
                                 </div>
                                 <div class="row mb-3 mt-4">
-                                    <div class="col-md-12">
+                                                    <div class="col-md-3">
+                                                        <div class="form-group">
+                                                            <label for="CorrectiveAction_StaffSelection">@L("CommunicationMethod")</label>
+                                                            @Html.DropDownList("staffSelection", new SelectList(Model.Staff, "Value", "Text", (Model.IsEditMode ? Model.CorrectiveAction.StaffSelection.ToString() : "")), @L("SelectAStaffSelectioMethod"), new { @class = "form-control select2-multiple" })
+
+                                                        </div>
+                                                    </div>
+                                    <div class="col-md-9">
                                         <div class="form-group">
                                             <label for="CorrectiveAction_StaffSelection">@L("CommunicatedTo")</label>
 
@@ -1287,14 +1342,8 @@
 
                                 </div>
                                 <div class="row mb-3">
-                                    <div class="col-md-3">
-                                        <div class="form-group">
-                                            <label for="CorrectiveAction_StaffSelection">@L("CommunicationMethod")</label>
-                                            @Html.DropDownList("staffSelection", new SelectList(Model.Staff, "Value", "Text", (Model.IsEditMode ? Model.CorrectiveAction.StaffSelection.ToString() : "")), @L("SelectAStaffSelectioMethod"), new { @class = "form-control select2-multiple" })
-
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6">
+                                    
+                                    <div class="col-md-9">
                                         <div class="form-group">
                                             <label for="CorrectiveAction_StaffSelection">@L("RCAProposedBy")</label>
 @*                                          @Html.DropDownList("RCAUsers", new MultiSelectList(Model.CorrectiveActionUserList, "Value", "Text",Model.CorrectiveAction.RCAUserList, "Group.Name"), @L("SelectAUser"), new { @class = "form-control select2-employee",@multiple="multiple" })
@@ -1400,7 +1449,7 @@
                                                 </div>
 
                                                 
-                                                                                                <div class="row mt-2 mb-2">
+                                                             <div class="row mt-2 mb-2">
                                                     <div class="col-md-9">
 
 
@@ -1419,6 +1468,7 @@
                                                     </div>
                                                 </div>
 
+                                                
                                              <input type="hidden" value="@Model.CorrectiveAction.ReviewAndApprovedById" name="reviewAndApprovedById"/>
                                                     <input type="hidden" value="@Model.CorrectiveAction.ReviewAndApprovedLastModifiedTime" name="reviewAndApprovedLastModifiedTime" />
 
@@ -1603,7 +1653,7 @@
                                                     </div>
                                                 </div>
 
-                                                <div class="row mb-3 ml-1">
+                                                <div class="row ml-1">
                                                     <div class="frame-wrap">
                                                         <div class="demo">
                                                             <div class="custom-control custom-radio">
@@ -1636,7 +1686,25 @@
                                                     </div>
 
                                                 </div>
-                                                 <input type="hidden" value="@Model.CorrectiveAction.ReviewAndVerficationUserId" name="reviewAndVerficationUserId"/>
+                                                @if (Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.CorrectiveActionImplementation)
+                                                {
+                                                    <label class="form-label"> @L("UploadEvidence") </label>
+
+                                                    <div class="row">
+                                                        <div class="col-md-12">
+                                                            <div class="dropzone needsclick cardrop" id="myDropzone">
+                                                                <div class="dz-message needsclick">
+                                                                    <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
+                                                                    <span class="text-uppercase">Drop files here or click to upload.</span>
+                                                                    <br>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+
+                                                    </div>
+                                                }
+                                                <input type="hidden" value="@Model.CorrectiveAction.ReviewAndVerficationUserId" name="reviewAndVerficationUserId"/>
                                                     <input type="hidden" value="@Model.CorrectiveAction.ReviewAndVerficationLastModifiedDate" name="reviewAndVerficationLastModifiedDate" />
 
                                                                                         <div class="panel-content py-2 rounded-bottom border-faded border-left-0 border-right-0 border-bottom-0 text-muted d-flex">
@@ -1750,9 +1818,10 @@
                                                         <table id="Attachement" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 table-responsive-sm table-responsive-ms table-responsive-lg table-responsive-xl">
                                                             <thead>
                                                                 <tr>
-                                                                    <th></th>
                                                                     <th>@L("FileName")</th>
-                                                                    <th>@L("Time")</th>
+                                                                    <th>@L("Status")</th>
+                                                                    <th>@L("Action")</th>
+
                                                                 </tr>
                                                             </thead>
                                                         </table>
@@ -1805,7 +1874,7 @@
 )
             {
                 <div>
-                    <button class="btn btn-primary float-right ml-auto waves-effect waves-themed mb-3" id="saveBtn" type="button">@L("SaveAndNotify")</button>
+                    <button class="btn btn-primary float-right ml-auto waves-effect waves-themed mb-3" type="submit" @* id="saveBtn" *@ >@L("SaveAndNotify")</button>
                 </div>
             }
         </form>

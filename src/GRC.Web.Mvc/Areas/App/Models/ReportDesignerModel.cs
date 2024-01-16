@@ -6,4 +6,10 @@ namespace GRC.Web.Areas.App.Models
     {
         public Dictionary<string, object> DataSources { get; set; }
     }
+
+    public class ReportModel
+    {
+        public string Id { get; set; }
+        public string Title { get; set; }
+    }
 }

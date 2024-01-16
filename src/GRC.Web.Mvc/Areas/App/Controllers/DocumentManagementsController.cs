@@ -51,7 +51,6 @@ using DinkToPdf.Contracts;
 using GRC.WorkManagement.Dtos;
 using GRC.Web.Areas.App.Models.ProjectFiles;
 using GRC.Web.Areas.App.Models.Projects;
-using OpenAI;
 using Abp.Organizations;
 using static SkiaSharp.HarfBuzz.SKShaper;
 using DocumentFormat.OpenXml.Drawing.Diagrams;
@@ -61,8 +60,6 @@ using OpenAI_API;
 using static IdentityServer4.Models.IdentityResources;
 using System.Threading;
 using static DevExpress.Xpo.Helpers.CannotLoadObjectsHelper;
-using OpenAI_API.Chat;
-using OpenAI_API.Models;
 using GRC.Configuration;
 using Microsoft.Extensions.Configuration;
 
@@ -727,59 +724,122 @@ namespace GRC.Web.Areas.App.Controllers
             List<string> data = new List<string>();
             string testresult = string.Empty;
 
-            //Create an instance of the OpenAIClient
-            var api = new OpenAIClient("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", null);
-            OpenAIAPI apiai = new OpenAIAPI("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"); // shorthand
+            ////Create an instance of the OpenAIClient
+            //var api = new OpenAIClient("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", null);
+            //OpenAIAPI apiai = new OpenAIAPI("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"); // shorthand
+            string endpoint = _appConfiguration["AzureOpenAI:EndPoint"];
+            string key = _appConfiguration["AzureOpenAI:Key"];
+            OpenAIClient client = null;
 
+            try
+            {
+                client = new OpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
+            }
+            catch (Exception ex)
+            {
+
+            }
             //Check the value of the id parameter
             if (id == 1)
             {
 
 
 
-                var result = await apiai.Chat.CreateChatCompletionAsync(new ChatRequest()
-                {
-                    Model = Model.ChatGPTTurbo,
-                    Temperature = 0.7,
-                    MaxTokens = 1875,
-                    Messages = new ChatMessage[] {
-            new ChatMessage(ChatMessageRole.User, "You are a Process Safety Specialist knowing everything about safety in every industry. You have been tasked to write Safety instructions for '" + Activityname + "'. Provide your answer in a HTML list format. Do not add any additional comments or notes at the end of the answer. Start your answer with a related title in Bold.")
-        }
-                });
+                //        var result = await apiai.Chat.CreateChatCompletionAsync(new ChatRequest()
+                //        {
+                //            Model = Model.ChatGPTTurbo,
+                //            Temperature = 0.7,
+                //            MaxTokens = 1875,
+                //            Messages = new ChatMessage[] {
+                //    new ChatMessage(ChatMessageRole.User, "You are a Process Safety Specialist knowing everything about safety in every industry. You have been tasked to write Safety instructions for '" + Activityname + "'. Provide your answer in a HTML list format. Do not add any additional comments or notes at the end of the answer. Start your answer with a related title in Bold.")
+                //}
+                //        });
 
-                return Json(result.Choices[0].Message);
+                var chatCompletionsOptions = new ChatCompletionsOptions()
+                {
+                    DeploymentName = "MyNextLevelAIDeployment", //This must match the custom deployment name you chose for your model
+                    Messages =
+                {
+                   new ChatMessage(ChatRole.System, "You are a Process Safety Specialist knowing everything about safety in every industry."),
+                    new ChatMessage(ChatRole.User, "You have been tasked to write Safety instructions for '" + Activityname + "'. Provide your answer in a HTML list format. Do not add any additional comments or notes at the end of the answer. Start your answer with a related title in Bold."),
+                },
+                    MaxTokens = 600,
+                    Temperature = (float)0.7,
+
+                    NucleusSamplingFactor = (float)0.95,
+                    FrequencyPenalty = 0,
+                    PresencePenalty = 0,
+                };
+
+                Response<ChatCompletions> response = client.GetChatCompletions(chatCompletionsOptions);
+                var result = response.Value.Choices[0].Message.Content;
+                return Json(result);
             }
             //Check if the id parameter is equal to 5
             else if (id == 5)
             {
 
-                var result = await apiai.Chat.CreateChatCompletionAsync(new ChatRequest()
+                //        var result = await apiai.Chat.CreateChatCompletionAsync(new ChatRequest()
+                //        {
+                //            Model = Model.ChatGPTTurbo,
+                //            Temperature = 0.7,
+                //            MaxTokens = 1875,
+                //            Messages = new ChatMessage[] {
+                //    new ChatMessage(ChatMessageRole.User, "You are a documentation specialist who specializes in writing concise and comprehensive Standard Operating Procedures (SOP's). You have been tasked to write a standard operating procedure for '" + Activityname + "'. Provide your answer in a HTML with the SOP title and following sections (1) Purpose and Scope (2) responsibility (3) Procedure (4) Related Records. Do not add any additional comments or notes at the end of the answer. Start your answer with a related title in Bold.")
+                //}
+                //        });
+                var chatCompletionsOptions = new ChatCompletionsOptions()
                 {
-                    Model = Model.ChatGPTTurbo,
-                    Temperature = 0.7,
-                    MaxTokens = 1875,
-                    Messages = new ChatMessage[] {
-            new ChatMessage(ChatMessageRole.User, "You are a documentation specialist who specializes in writing concise and comprehensive Standard Operating Procedures (SOP's). You have been tasked to write a standard operating procedure for '" + Activityname + "'. Provide your answer in a HTML with the SOP title and following sections (1) Purpose and Scope (2) responsibility (3) Procedure (4) Related Records. Do not add any additional comments or notes at the end of the answer. Start your answer with a related title in Bold.")
-        }
-                });
+                    DeploymentName = "MyNextLevelAIDeployment", //This must match the custom deployment name you chose for your model
+                    Messages =
+                {
+                    new ChatMessage(ChatRole.System, "You are the worlds' best risk consultant who is familiar with all risk assessment models and methodologies.You are a documentation specialist who specializes in writing concise and comprehensive Standard Operating Procedures (SOP's)."),
+                    new ChatMessage(ChatRole.User, "You have been tasked to write a standard operating procedure for '" + Activityname + "'. Provide your answer in a HTML with the SOP title and following sections (1) Purpose and Scope (2) responsibility (3) Procedure (4) Related Records. Do not add any additional comments or notes at the end of the answer. Start your answer with a related title in Bold."),
+                },
+                    MaxTokens = 600,
+                    Temperature = (float)0.7,
 
-                return Json(result.Choices[0].Message);
+                    NucleusSamplingFactor = (float)0.95,
+                    FrequencyPenalty = 0,
+                    PresencePenalty = 0,
+                };
+
+                Response<ChatCompletions> response = client.GetChatCompletions(chatCompletionsOptions);
+                var result = response.Value.Choices[0].Message.Content;
+                return Json(result);
 
             }
             //If the id parameter is not equal to 1 or 5
             else
             {
-                var result = await apiai.Chat.CreateChatCompletionAsync(new ChatRequest()
+                //        var result = await apiai.Chat.CreateChatCompletionAsync(new ChatRequest()
+                //        {
+                //            Model = Model.ChatGPTTurbo,
+                //            Temperature = 0.7,
+                //            MaxTokens = 1875,
+                //            Messages = new ChatMessage[] {
+                //    new ChatMessage(ChatMessageRole.User, "You are an operations consultant who knows everything about every industry in the world. You have been tasked to write Operational instructions for '" + Activityname + "'. Provide your answer in a HTML list format. Do not add any additional comments or notes at the end of the answer. Start your answer with a related title in Bold.")
+                //}
+                //        });
+                var chatCompletionsOptions = new ChatCompletionsOptions()
                 {
-                    Model = Model.ChatGPTTurbo,
-                    Temperature = 0.7,
-                    MaxTokens = 1875,
-                    Messages = new ChatMessage[] {
-            new ChatMessage(ChatMessageRole.User, "You are an operations consultant who knows everything about every industry in the world. You have been tasked to write Operational instructions for '" + Activityname + "'. Provide your answer in a HTML list format. Do not add any additional comments or notes at the end of the answer. Start your answer with a related title in Bold.")
-        }
-                });
+                    DeploymentName = "MyNextLevelAIDeployment", //This must match the custom deployment name you chose for your model
+                    Messages =
+                {
+                   new ChatMessage(ChatRole.System, "You are an operations consultant who knows everything about every industry in the world."),
+                    new ChatMessage(ChatRole.User, "You have been tasked to write Operational instructions for '" + Activityname + "'. Provide your answer in a HTML list format. Do not add any additional comments or notes at the end of the answer. Start your answer with a related title in Bold."),
+                },
+                    MaxTokens = 600,
+                    Temperature = (float)0.7,
 
-                return Json(result.Choices[0].Message);
+                    NucleusSamplingFactor = (float)0.95,
+                    FrequencyPenalty = 0,
+                    PresencePenalty = 0,
+                };
+
+                Response<ChatCompletions> response = client.GetChatCompletions(chatCompletionsOptions);
+                var result = response.Value.Choices[0].Message.Content;
+                return Json(result);
             }
 
         }

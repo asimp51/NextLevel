@@ -1,22 +1,60 @@
 ﻿using DevExpress.DataAccess.ObjectBinding;
 using DevExpress.XtraReports.UI;
+using DevExpress.XtraReports.Web.Extensions;
 using DevExpress.XtraReports.Web.WebDocumentViewer;
 using GRC.Web.Areas.App.DataSources;
+using Microsoft.AspNetCore.Mvc;
+using System.IO;
+using System;
 
 namespace GRC.Web.Areas.App.Services
 {
-    public class CustomWebDocumentViewerReportResolver : IWebDocumentViewerReportResolver
+    [AutoValidateAntiforgeryToken]
+    public class CustomWebDocumentViewerReportResolver : WebDocumentViewerOperationLogger, IWebDocumentViewerReportResolver 
     {
+        IObjectDataSourceInjector DataSourceInjector { get; }
+        ReportStorageWebExtension ReportStorageWebExtension { get; }
+
+        public CustomWebDocumentViewerReportResolver(ReportStorageWebExtension reportStorageWebExtension, IObjectDataSourceInjector dataSourceInjector)
+        {
+            DataSourceInjector = dataSourceInjector ?? throw new ArgumentNullException(nameof(dataSourceInjector));
+            ReportStorageWebExtension = reportStorageWebExtension ?? throw new ArgumentNullException(nameof(reportStorageWebExtension));
+        }
+
         public XtraReport Resolve(string reportEntry)
         {
-            if (reportEntry.StartsWith("EmployeeReport"))
+            var reportData = ReportStorageWebExtension.GetData(reportEntry);
+            if (reportData != null)
             {
-                XtraReport rep = CreateReport(reportEntry);
-                rep.DataSource = CreateObjectDataSource(reportEntry);
-                return rep;
+                using (MemoryStream ms = new MemoryStream(reportData))
+                {
+                    var report = XtraReport.FromStream(ms);
+                    DataSourceInjector.Process(report);
+                    return report;
+                }
             }
-            return new XtraReport();
+            else
+            {
+                if (reportEntry.StartsWith("EmployeeReport"))
+                {
+                    XtraReport rep = CreateReport(reportEntry);
+                    rep.DataSource = CreateObjectDataSource(reportEntry);
+                    return rep;
+                }
+                return new XtraReport();
+
+            }
         }
+        //public XtraReport Resolve(string reportEntry)
+        //{
+        //    if (reportEntry.StartsWith("EmployeeReport"))
+        //    {
+        //        XtraReport rep = CreateReport(reportEntry);
+        //        rep.DataSource = CreateObjectDataSource(reportEntry);
+        //        return rep;
+        //    }
+        //    return new XtraReport();
+        //}
 
         private object CreateObjectDataSource(string reportName)
         {
@@ -75,7 +113,7 @@ namespace GRC.Web.Areas.App.Services
         {
             if (reportEntry.Contains("Parameter"))
             {
-                XtraReport report = new Reports.SampleReport(); //new PredefinedReports.EmployeeReport();
+                XtraReport report = new PredefinedReports.SampleReport();
                 DevExpress.XtraReports.Parameters.Parameter param =
                     new DevExpress.XtraReports.Parameters.Parameter()
                     {
@@ -89,7 +127,7 @@ namespace GRC.Web.Areas.App.Services
                 return report;
             }
             else
-                return new Reports.SampleReport(); //new PredefinedReports.EmployeeReport();
+                return new PredefinedReports.SampleReport();
         }
     }
 }

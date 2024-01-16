@@ -37,14 +37,15 @@ namespace GRC.CAR
 
 		 public async Task<PagedResultDto<GetCorrectiveActionFileForViewDto>> GetAll(GetAllCorrectiveActionFilesInput input)
          {
-			
+
 			var filteredCorrectiveActionFiles = _correctiveActionFileRepository.GetAll()
-						.Include( e => e.CorrectiveActionFk)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.FilePath.Contains(input.Filter))
-						.WhereIf(!string.IsNullOrWhiteSpace(input.FilePathFilter),  e => e.FilePath == input.FilePathFilter)
-						.WhereIf(input.MinStatusFilter != null, e => e.Status >= input.MinStatusFilter)
-						.WhereIf(input.MaxStatusFilter != null, e => e.Status <= input.MaxStatusFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.CorrectiveActionNCSubjectFilter), e => e.CorrectiveActionFk != null && e.CorrectiveActionFk.NCSubject == input.CorrectiveActionNCSubjectFilter);
+						.Include(e => e.CorrectiveActionFk)
+				//		.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.FilePath.Contains(input.Filter))
+					//	.WhereIf(!string.IsNullOrWhiteSpace(input.FilePathFilter), e => e.FilePath == input.FilePathFilter)
+						//.WhereIf(input.MinStatusFilter != null, e => e.Status >= input.MinStatusFilter)
+//						.WhereIf(input.MaxStatusFilter != null, e => e.Status <= input.MaxStatusFilter)
+	//					.WhereIf(!string.IsNullOrWhiteSpace(input.CorrectiveActionNCSubjectFilter), e => e.CorrectiveActionFk != null && e.CorrectiveActionFk.NCSubject == input.CorrectiveActionNCSubjectFilter)
+						.Where(e => e.CorrectiveActionId == input.Id);
 
 			var pagedAndFilteredCorrectiveActionFiles = filteredCorrectiveActionFiles
                 .OrderBy(input.Sorting ?? "id asc")
@@ -57,9 +58,14 @@ namespace GRC.CAR
                          select new GetCorrectiveActionFileForViewDto() {
 							CorrectiveActionFile = new CorrectiveActionFileDto
 							{
-                                FilePath = o.FilePath,
+                                FileName = o.FileName,
+								Bytes=o.Bytes,
+								ContentType=o.ContentType,
+								FileSize=o.FileSize,
+								FileExtension=o.FileExtension,
                                 Status = o.Status,
                                 Id = o.Id
+								
 							},
                          	CorrectiveActionNCSubject = s1 == null || s1.NCSubject == null ? "" : s1.NCSubject.ToString()
 						};

@@ -1,0 +1,82 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.TrainingRegisters
+@model CreateOrEditTrainingRegisterModalViewModel
+@using Abp.Extensions
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditTrainingRegister")) : L("CreateNewTrainingRegister")))
+
+<div class="modal-body">
+        <div id="TrainingRegisterInformationsTab">
+            <form name="TrainingRegisterInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.TrainingRegister.Id" />
+                }
+
+				            
+						<div class="form-group">
+							<label for="trainingId">@L("Training")</label>
+							@Html.DropDownList("trainingId", new SelectList(Model.TrainingRegisterTrainingList,"Id","DisplayName", (Model.IsEditMode ? Model.TrainingRegister.TrainingId.ToString() : "")),@L("SelectATraining"), new { @class = "form-control"   })
+						</div>
+
+                
+				
+								<div class="form-group">
+									<label for="TrainingRegister_Type">@L("Type")</label>
+									<input class="form-control m-input" id="TrainingRegister_Type" value="@Model.TrainingRegister.Type?.ToString(CultureInfo.InvariantCulture)" type="number" name="type"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="TrainingRegister_TrainerInfo">@L("TrainerInfo")</label>
+									<input class="form-control" id="TrainingRegister_TrainerInfo" value="@Model.TrainingRegister.TrainerInfo" type="text" name="trainerInfo"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="TrainingRegister_StartDate">@L("StartDate")</label>
+									<input class="form-control m-input date-picker" id="TrainingRegister_StartDate" type="text" name="startDate" value="@Model.TrainingRegister.StartDate"/>
+								</div>
+					
+								<div class="form-group">
+									<label for="TrainingRegister_EndDate">@L("EndDate")</label>
+									<input class="form-control m-input date-picker" id="TrainingRegister_EndDate" type="text" name="endDate" value="@Model.TrainingRegister.EndDate"/>
+								</div>
+					
+								<div class="form-group">
+									<label for="TrainingRegister_Location">@L("Location")</label>
+									<input class="form-control" id="TrainingRegister_Location" value="@Model.TrainingRegister.Location" type="text" name="location"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="TrainingRegister_Expiry">@L("Expiry")</label>
+									<input class="form-control m-input date-picker" id="TrainingRegister_Expiry" type="text" name="expiry" value="@Model.TrainingRegister.Expiry"/>
+								</div>
+					
+								<div class="form-group">
+									<label for="TrainingRegister_RenewalFrequency">@L("RenewalFrequency")</label>
+									<input class="form-control" id="TrainingRegister_RenewalFrequency" value="@Model.TrainingRegister.RenewalFrequency" type="text" name="renewalFrequency"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="TrainingRegister_Notes">@L("Notes")</label>
+									<input class="form-control" id="TrainingRegister_Notes" value="@Model.TrainingRegister.Notes" type="text" name="notes"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="TrainingRegister_BookingDate">@L("BookingDate")</label>
+									<input class="form-control m-input date-picker" id="TrainingRegister_BookingDate" type="text" name="bookingDate" value="@Model.TrainingRegister.BookingDate"/>
+								</div>
+					
+								<div class="form-group">
+									<label for="TrainingRegister_TrainingProvider">@L("TrainingProvider")</label>
+									<input class="form-control" id="TrainingRegister_TrainingProvider" value="@Model.TrainingRegister.TrainingProvider" type="text" name="trainingProvider"     />
+								</div>
+					
+                
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

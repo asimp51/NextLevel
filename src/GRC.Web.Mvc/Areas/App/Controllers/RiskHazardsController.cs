@@ -302,7 +302,7 @@ namespace GRC.Web.Areas.App.Controllers
                    new ChatMessage(ChatRole.System, "You are an expert on all subject matters."),
                     new ChatMessage(ChatRole.User, "You are an expert on all subject matters. A Risk Expert has asked you to list up to 10 critical controls that must be in place to minimize the risk of " + riskDescription + " in " + riskName + ".Please answer in a two-column table titled 'S/No' and 'Control Description with Title'. In each row make the control title bold and after that write a brief Control Description in the present tense (as if the control is already in place) with a space. Do not disclose that you are an AI. Start your answer with the HTML table. No need to write any paragraphs before or after the table."),
                 },
-                    MaxTokens = 500,
+                    MaxTokens = 300,
                     Temperature = (float)0.7,
 
                     NucleusSamplingFactor = (float)0.95,
@@ -486,7 +486,7 @@ namespace GRC.Web.Areas.App.Controllers
                    new ChatMessage(ChatRole.System, "You are a risk specialist with vast knowledge and experience in business contingency planning."),
                     new ChatMessage(ChatRole.User, "Make a contingency plan that has to be followed in the event of " + Hazard + " from " + Activity + " process/activity. Provide your answer in list format. Do not provide any additional information before or after your response except for a title \"Contingency Plan\""),
                 },
-                MaxTokens = 1000,
+                MaxTokens = 300,
                 Temperature = (float)0.7,
 
                 NucleusSamplingFactor = (float)0.95,

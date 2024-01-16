@@ -4,6 +4,14 @@
     {
         public static class Common
         {
+            public const string TrainingRegisters = "TrainingManagement.TrainingRegisters";
+            public const string SkillSetTrainings = "TrainingManagement.SkillSetTrainings";
+            public const string SkillSetRoles = "TrainingManagement.SkillSetRoles";
+            public const string SkillSets = "TrainingManagement.SkillSets";
+            public const string Trainings = "TrainingManagement.Trainings";
+            public const string TrainingsSetup = "TrainingsSetup";
+
+            public const string Reports = "Administration.Common.Reports";
             public const string Locations = "LookUps.Locations";
             public const string KPIRisks = "Common.KPIRisks";
             public const string RecordPermissions = "Administration.Common.RecordPermissions";

@@ -253,15 +253,15 @@ namespace GRC.Common
               _onlineClientManager.GetAllByUserId(receiver),
               UserComment
               );
-                        //var senderTenancyName = sender.TenantId.HasValue ?
+                        var senderTenancyName = string.Empty;//sender.TenantId.HasValue ?
                         //       _tenantCache.Get(sender.TenantId.Value).TenancyName :
                         //       null;
-                        //await _userEmailer.TryToSendCommentMessageMail(
-                        //      _userManager.GetUser(receiver),
-                        //      _userManager.GetUser(sender).UserName,
-                        //      senderTenancyName,
-                        //      applicationComments
-                        //  );
+                        await _userEmailer.TryToSendCommentMessageMail(
+                              _userManager.GetUser(receiver),
+                              _userManager.GetUser(sender).UserName,
+                              senderTenancyName,
+                              applicationComments
+                          );
                     } 
                 }
 
@@ -284,9 +284,9 @@ namespace GRC.Common
                   _onlineClientManager.GetAllByUserId(receiver),
                   UserComment
                   );
-                            var senderTenancyName = sender.TenantId.HasValue ?
-                                   _tenantCache.Get(sender.TenantId.Value).TenancyName :
-                                   null;
+                            var senderTenancyName = string.Empty; ;//sender.TenantId.HasValue ?
+                                                         //       _tenantCache.Get(sender.TenantId.Value).TenancyName :
+                                                         //       null;
                             await _userEmailer.TryToSendCommentMessageMail(
                                   _userManager.GetUser(receiver),
                                   _userManager.GetUser(sender).UserName,
@@ -353,9 +353,9 @@ namespace GRC.Common
                       _onlineClientManager.GetAllByUserId(receiver),
                       UserComment
                       );
-                                var senderTenancyName = sender.TenantId.HasValue ?
-                                       _tenantCache.Get(sender.TenantId.Value).TenancyName :
-                                       null;
+                                var senderTenancyName = string.Empty; ;//sender.TenantId.HasValue ?
+                                                             //       _tenantCache.Get(sender.TenantId.Value).TenancyName :
+                                                             //       null;
                                 await _userEmailer.TryToSendCommentMessageMail(
                                       _userManager.GetUser(receiver),
                                       _userManager.GetUser(sender).UserName,
@@ -434,9 +434,9 @@ namespace GRC.Common
                       _onlineClientManager.GetAllByUserId(receiver),
                       UserComment
                       );
-                                var senderTenancyName = sender.TenantId.HasValue ?
-                                       _tenantCache.Get(sender.TenantId.Value).TenancyName :
-                                       null;
+                                var senderTenancyName = string.Empty; ;//sender.TenantId.HasValue ?
+                                                             //       _tenantCache.Get(sender.TenantId.Value).TenancyName :
+                                                             //       null;
                                 await _userEmailer.TryToSendCommentMessageMail(
                                       _userManager.GetUser(receiver),
                                       _userManager.GetUser(sender).UserName,
@@ -515,9 +515,9 @@ namespace GRC.Common
                       _onlineClientManager.GetAllByUserId(receiver),
                       UserComment
                       );
-                                var senderTenancyName = sender.TenantId.HasValue ?
-                                       _tenantCache.Get(sender.TenantId.Value).TenancyName :
-                                       null;
+                                var senderTenancyName = string.Empty; ;//sender.TenantId.HasValue ?
+                                                             //       _tenantCache.Get(sender.TenantId.Value).TenancyName :
+                                                             //       null;
                                 await _userEmailer.TryToSendCommentMessageMail(
                                       _userManager.GetUser(receiver),
                                       _userManager.GetUser(sender).UserName,
@@ -596,9 +596,9 @@ namespace GRC.Common
                       _onlineClientManager.GetAllByUserId(receiver),
                       UserComment
                       );
-                                var senderTenancyName = sender.TenantId.HasValue ?
-                                       _tenantCache.Get(sender.TenantId.Value).TenancyName :
-                                       null;
+                                var senderTenancyName = string.Empty; ;//sender.TenantId.HasValue ?
+                                                             //       _tenantCache.Get(sender.TenantId.Value).TenancyName :
+                                                             //       null;
                                 await _userEmailer.TryToSendCommentMessageMail(
                                       _userManager.GetUser(receiver),
                                       _userManager.GetUser(sender).UserName,
@@ -677,9 +677,9 @@ namespace GRC.Common
                       _onlineClientManager.GetAllByUserId(receiver),
                       UserComment
                       );
-                                var senderTenancyName = sender.TenantId.HasValue ?
-                                       _tenantCache.Get(sender.TenantId.Value).TenancyName :
-                                       null;
+                                var senderTenancyName = string.Empty; ;//sender.TenantId.HasValue ?
+                                                             //       _tenantCache.Get(sender.TenantId.Value).TenancyName :
+                                                             //       null;
                                 await _userEmailer.TryToSendCommentMessageMail(
                                       _userManager.GetUser(receiver),
                                       _userManager.GetUser(sender).UserName,

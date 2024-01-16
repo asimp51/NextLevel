@@ -1,0 +1,50 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.SkillSetTrainings
+@model CreateOrEditSkillSetTrainingModalViewModel
+@using Abp.Extensions
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditSkillSetTraining")) : L("CreateNewSkillSetTraining")))
+
+<div class="modal-body">
+        <div id="SkillSetTrainingInformationsTab">
+            <form name="SkillSetTrainingInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.SkillSetTraining.Id" />
+                }
+
+				            
+						<div class="form-group">
+							<label for="skillSetId">@L("SkillSet")</label>
+							@Html.DropDownList("skillSetId", new SelectList(Model.SkillSetTrainingSkillSetList,"Id","DisplayName", (Model.IsEditMode ? Model.SkillSetTraining.SkillSetId.ToString() : "")),@L("SelectASkillSet"), new { @class = "form-control"   })
+						</div>
+            
+						<div class="form-group">
+							<label for="trainingId">@L("Training")</label>
+							@Html.DropDownList("trainingId", new SelectList(Model.SkillSetTrainingTrainingList,"Id","DisplayName", (Model.IsEditMode ? Model.SkillSetTraining.TrainingId.ToString() : "")),@L("SelectATraining"), new { @class = "form-control"   })
+						</div>
+
+                
+				
+								<div class="m-checkbox-list">
+									<label for="SkillSetTraining_IsRequired" class="kt-checkbox">
+										<input id="SkillSetTraining_IsRequired" type="checkbox" name="isRequired" value="true" @Html.Raw(Model.SkillSetTraining.IsRequired ?"checked=\"checked\"":"") />
+										@L("IsRequired")
+										<span></span>
+									</label>
+								</div>
+					
+								<div class="form-group">
+									<label for="SkillSetTraining_ExpiryDate">@L("ExpiryDate")</label>
+									<input class="form-control m-input date-picker" id="SkillSetTraining_ExpiryDate" type="text" name="expiryDate" value="@Model.SkillSetTraining.ExpiryDate"/>
+								</div>
+					
+                
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

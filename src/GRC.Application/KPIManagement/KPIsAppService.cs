@@ -28,6 +28,7 @@ using Abp.Runtime.Session;
 using GRC.MOC;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using GRC.Common;
+using Abp.Domain.Uow;
 
 namespace GRC.KPIManagement
 {
@@ -43,8 +44,9 @@ namespace GRC.KPIManagement
 
         private readonly IKPIsExcelExporter _kpIsExcelExporter;
         private readonly IRepository<OrganizationUnit, long> _lookup_organizationUnitRepository;
+        private readonly IUnitOfWorkManager _unitOfWorkManager;
 
-        public KPIsAppService(IRepository<KPIRisk> kpiRiskRepository,IRepository<KPICategory> kpiCategoryRepository,IRepository<User, long> lookup_userRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<KPIEntry> kpiEntryRepository,IRepository<KPI> kpiRepository, IKPIsExcelExporter kpIsExcelExporter, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository)
+        public KPIsAppService(IUnitOfWorkManager unitOfWorkManager, IRepository<KPIRisk> kpiRiskRepository,IRepository<KPICategory> kpiCategoryRepository,IRepository<User, long> lookup_userRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<KPIEntry> kpiEntryRepository,IRepository<KPI> kpiRepository, IKPIsExcelExporter kpIsExcelExporter, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository)
         {
             _kpiRepository = kpiRepository;
             _kpIsExcelExporter = kpIsExcelExporter;
@@ -54,102 +56,207 @@ namespace GRC.KPIManagement
             _lookup_userRepository = lookup_userRepository;
             _kpiCategoryRepository = kpiCategoryRepository;
             _kpiRiskRepository = kpiRiskRepository;
+            _unitOfWorkManager = unitOfWorkManager;
+
         }
 
         public async Task<PagedResultDto<GetKPIForViewDto>> GetAll(GetAllKPIsInput input)
         {
-
-            var filteredKPIs = _kpiRepository.GetAll()
-                        .Include(e => e.OrganizationUnitFk)
-                        .Include(e=>e.AssignedToFk)
-                        .Include(c=>c.KPICategoryFk)
-                        .Include(e=>e.KPIEntries)
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.KPIName.Contains(input.Filter) || e.Description.Contains(input.Filter))
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.KPINameFilter), e => e.KPIName == input.KPINameFilter)
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter)
-                        .WhereIf(input.MinFrequencyFilter != null, e => e.Frequency >= input.MinFrequencyFilter)
-                        .WhereIf(input.MaxFrequencyFilter != null, e => e.Frequency <= input.MaxFrequencyFilter)
-                        .WhereIf(input.MinMetricFilter != null, e => e.Metric >= input.MinMetricFilter)
-                        .WhereIf(input.MaxMetricFilter != null, e => e.Metric <= input.MaxMetricFilter)
-                        .WhereIf(input.MinVisualizationFilter != null, e => e.Visualization >= input.MinVisualizationFilter)
-                        .WhereIf(input.MaxVisualizationFilter != null, e => e.Visualization <= input.MaxVisualizationFilter)
-                        .WhereIf(input.MinStartValueFilter != null, e => e.StartValue >= input.MinStartValueFilter)
-                        .WhereIf(input.MaxStartValueFilter != null, e => e.StartValue <= input.MaxStartValueFilter)
-                        .WhereIf(input.MinTargetValueFilter != null, e => e.TargetValue >= input.MinTargetValueFilter)
-                        .WhereIf(input.MaxTargetValueFilter != null, e => e.TargetValue <= input.MaxTargetValueFilter)
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter);
-
-            var pagedAndFilteredKPIs = filteredKPIs
-                .OrderBy(input.Sorting ?? "id asc")
-                .PageBy(input);
-
-            var kpIs = from o in pagedAndFilteredKPIs
-                       join o1 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o1.Id into j1
-                       from s1 in j1.DefaultIfEmpty()
-					   join o2 in _lookup_userRepository.GetAll() on o.AssignedTo equals o2.Id into j2
-					   from s2 in j2.DefaultIfEmpty()
-					   join o3 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o3.Id into j3
-					   from s3 in j3.DefaultIfEmpty()
-                       join o4 in _kpiCategoryRepository.GetAll() on o.KPICategoryId equals o4.Id into j4
-                       from s4 in j4.DefaultIfEmpty()
-                       select new
-                       {
-
-                           o.KPIName,
-                           o.Description,
-                           o.Frequency,
-                           o.Metric,
-                           o.MetricName,
-                           o.Visualization,
-                           o.StartValue,
-                           o.TargetValue,
-                           Id = o.Id,
-                           CategoryName = s4 == null || s4.Name == null ? "" : s4.Name.ToString(),
-                           OrganizationUnitDisplayName = s1 == null || s1.DisplayName == null ? "" : s1.DisplayName.ToString(),
-                           Fullname = s2 == null || s2.FullName == null ? "" : s2.FullName.ToString(),
-                           o.CreationTime,
-                           o.CreatorUserId,
-                           o.AssignedTo,
-                           CreatorName =s3.FullName
-					   };
-
-            var totalCount = await filteredKPIs.CountAsync();
-
-            var dbList = await kpIs.ToListAsync();
-            var results = new List<GetKPIForViewDto>();
-
-            foreach (var o in dbList)
+            if (await UserManager.IsInRoleAsync(await UserManager.FindByIdAsync(AbpSession.UserId.ToString()), "Admin"))
             {
-                var res = new GetKPIForViewDto()
+                using (_unitOfWorkManager.Current.DisableFilter("MayHaveOrganizationUnit"))
                 {
-                    KPI = new KPIDto
+                    var filteredKPIs = _kpiRepository.GetAll()
+                           .Include(e => e.OrganizationUnitFk)
+                           .Include(e => e.AssignedToFk)
+                           .Include(c => c.KPICategoryFk)
+                           .Include(e => e.KPIEntries)
+                           .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.KPIName.Contains(input.Filter) || e.Description.Contains(input.Filter))
+                           .WhereIf(!string.IsNullOrWhiteSpace(input.KPINameFilter), e => e.KPIName == input.KPINameFilter)
+                           .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter)
+                           .WhereIf(input.MinFrequencyFilter != null, e => e.Frequency >= input.MinFrequencyFilter)
+                           .WhereIf(input.MaxFrequencyFilter != null, e => e.Frequency <= input.MaxFrequencyFilter)
+                           .WhereIf(input.MinMetricFilter != null, e => e.Metric >= input.MinMetricFilter)
+                           .WhereIf(input.MaxMetricFilter != null, e => e.Metric <= input.MaxMetricFilter)
+                           .WhereIf(input.MinVisualizationFilter != null, e => e.Visualization >= input.MinVisualizationFilter)
+                           .WhereIf(input.MaxVisualizationFilter != null, e => e.Visualization <= input.MaxVisualizationFilter)
+                           .WhereIf(input.MinStartValueFilter != null, e => e.StartValue >= input.MinStartValueFilter)
+                           .WhereIf(input.MaxStartValueFilter != null, e => e.StartValue <= input.MaxStartValueFilter)
+                           .WhereIf(input.MinTargetValueFilter != null, e => e.TargetValue >= input.MinTargetValueFilter)
+                           .WhereIf(input.MaxTargetValueFilter != null, e => e.TargetValue <= input.MaxTargetValueFilter)
+                           .WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter);
+
+                    var pagedAndFilteredKPIs = filteredKPIs
+                        .OrderBy(input.Sorting ?? "id asc")
+                        .PageBy(input);
+
+                    var kpIs = from o in pagedAndFilteredKPIs
+                               join o1 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o1.Id into j1
+                               from s1 in j1.DefaultIfEmpty()
+                               join o2 in _lookup_userRepository.GetAll() on o.AssignedTo equals o2.Id into j2
+                               from s2 in j2.DefaultIfEmpty()
+                               join o3 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o3.Id into j3
+                               from s3 in j3.DefaultIfEmpty()
+                               join o4 in _kpiCategoryRepository.GetAll() on o.KPICategoryId equals o4.Id into j4
+                               from s4 in j4.DefaultIfEmpty()
+                               select new
+                               {
+
+                                   o.KPIName,
+                                   o.Description,
+                                   o.Frequency,
+                                   o.Metric,
+                                   o.MetricName,
+                                   o.Visualization,
+                                   o.StartValue,
+                                   o.TargetValue,
+                                   Id = o.Id,
+                                   CategoryName = s4 == null || s4.Name == null ? "" : s4.Name.ToString(),
+                                   OrganizationUnitDisplayName = s1 == null || s1.DisplayName == null ? "" : s1.DisplayName.ToString(),
+                                   Fullname = s2 == null || s2.FullName == null ? "" : s2.FullName.ToString(),
+                                   o.CreationTime,
+                                   o.CreatorUserId,
+                                   o.AssignedTo,
+                                   CreatorName = s3.FullName
+                               };
+
+                    var totalCount = await filteredKPIs.CountAsync();
+
+                    var dbList = await kpIs.ToListAsync();
+                    var results = new List<GetKPIForViewDto>();
+
+                    foreach (var o in dbList)
                     {
+                        var res = new GetKPIForViewDto()
+                        {
+                            KPI = new KPIDto
+                            {
 
-                        KPIName = o.KPIName,
-                        Description = o.Description,
-                        Frequency = o.Frequency,
-                        Metric = o.Metric,
-                        Visualization = o.Visualization,
-                        StartValue = o.StartValue,
-                        TargetValue = o.TargetValue,
-                        Id = o.Id,
-                        CreationTime = o.CreationTime,
-                        CreatorUserId = o.CreatorUserId,
-                        AssignedTo=o.AssignedTo,
-						MetricName=o.MetricName
-					},
-                    OrganizationUnitDisplayName = o.OrganizationUnitDisplayName,
-                    CategoryName=o.CategoryName,
-                    FullName=o.Fullname
-                };
+                                KPIName = o.KPIName,
+                                Description = o.Description,
+                                Frequency = o.Frequency,
+                                Metric = o.Metric,
+                                Visualization = o.Visualization,
+                                StartValue = o.StartValue,
+                                TargetValue = o.TargetValue,
+                                Id = o.Id,
+                                CreationTime = o.CreationTime,
+                                CreatorUserId = o.CreatorUserId,
+                                AssignedTo = o.AssignedTo,
+                                MetricName = o.MetricName
+                            },
+                            OrganizationUnitDisplayName = o.OrganizationUnitDisplayName,
+                            CategoryName = o.CategoryName,
+                            FullName = o.Fullname
+                        };
 
-                results.Add(res);
+                        results.Add(res);
+                    }
+
+                    return new PagedResultDto<GetKPIForViewDto>(
+                        totalCount,
+                        results
+                    );
+
+                }
+            }
+            else
+            {
+                var filteredKPIs = _kpiRepository.GetAll()
+                           .Include(e => e.OrganizationUnitFk)
+                           .Include(e => e.AssignedToFk)
+                           .Include(c => c.KPICategoryFk)
+                           .Include(e => e.KPIEntries)
+                           .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.KPIName.Contains(input.Filter) || e.Description.Contains(input.Filter))
+                           .WhereIf(!string.IsNullOrWhiteSpace(input.KPINameFilter), e => e.KPIName == input.KPINameFilter)
+                           .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter)
+                           .WhereIf(input.MinFrequencyFilter != null, e => e.Frequency >= input.MinFrequencyFilter)
+                           .WhereIf(input.MaxFrequencyFilter != null, e => e.Frequency <= input.MaxFrequencyFilter)
+                           .WhereIf(input.MinMetricFilter != null, e => e.Metric >= input.MinMetricFilter)
+                           .WhereIf(input.MaxMetricFilter != null, e => e.Metric <= input.MaxMetricFilter)
+                           .WhereIf(input.MinVisualizationFilter != null, e => e.Visualization >= input.MinVisualizationFilter)
+                           .WhereIf(input.MaxVisualizationFilter != null, e => e.Visualization <= input.MaxVisualizationFilter)
+                           .WhereIf(input.MinStartValueFilter != null, e => e.StartValue >= input.MinStartValueFilter)
+                           .WhereIf(input.MaxStartValueFilter != null, e => e.StartValue <= input.MaxStartValueFilter)
+                           .WhereIf(input.MinTargetValueFilter != null, e => e.TargetValue >= input.MinTargetValueFilter)
+                           .WhereIf(input.MaxTargetValueFilter != null, e => e.TargetValue <= input.MaxTargetValueFilter)
+                           .WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter);
+
+                var pagedAndFilteredKPIs = filteredKPIs
+                    .OrderBy(input.Sorting ?? "id asc")
+                    .PageBy(input);
+
+                var kpIs = from o in pagedAndFilteredKPIs
+                           join o1 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o1.Id into j1
+                           from s1 in j1.DefaultIfEmpty()
+                           join o2 in _lookup_userRepository.GetAll() on o.AssignedTo equals o2.Id into j2
+                           from s2 in j2.DefaultIfEmpty()
+                           join o3 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o3.Id into j3
+                           from s3 in j3.DefaultIfEmpty()
+                           join o4 in _kpiCategoryRepository.GetAll() on o.KPICategoryId equals o4.Id into j4
+                           from s4 in j4.DefaultIfEmpty()
+                           select new
+                           {
+
+                               o.KPIName,
+                               o.Description,
+                               o.Frequency,
+                               o.Metric,
+                               o.MetricName,
+                               o.Visualization,
+                               o.StartValue,
+                               o.TargetValue,
+                               Id = o.Id,
+                               CategoryName = s4 == null || s4.Name == null ? "" : s4.Name.ToString(),
+                               OrganizationUnitDisplayName = s1 == null || s1.DisplayName == null ? "" : s1.DisplayName.ToString(),
+                               Fullname = s2 == null || s2.FullName == null ? "" : s2.FullName.ToString(),
+                               o.CreationTime,
+                               o.CreatorUserId,
+                               o.AssignedTo,
+                               CreatorName = s3.FullName
+                           };
+
+                var totalCount = await filteredKPIs.CountAsync();
+
+                var dbList = await kpIs.ToListAsync();
+                var results = new List<GetKPIForViewDto>();
+
+                foreach (var o in dbList)
+                {
+                    var res = new GetKPIForViewDto()
+                    {
+                        KPI = new KPIDto
+                        {
+
+                            KPIName = o.KPIName,
+                            Description = o.Description,
+                            Frequency = o.Frequency,
+                            Metric = o.Metric,
+                            Visualization = o.Visualization,
+                            StartValue = o.StartValue,
+                            TargetValue = o.TargetValue,
+                            Id = o.Id,
+                            CreationTime = o.CreationTime,
+                            CreatorUserId = o.CreatorUserId,
+                            AssignedTo = o.AssignedTo,
+                            MetricName = o.MetricName
+                        },
+                        OrganizationUnitDisplayName = o.OrganizationUnitDisplayName,
+                        CategoryName = o.CategoryName,
+                        FullName = o.Fullname
+                    };
+
+                    results.Add(res);
+                }
+
+                return new PagedResultDto<GetKPIForViewDto>(
+                    totalCount,
+                    results
+                );
+
+
             }
 
-            return new PagedResultDto<GetKPIForViewDto>(
-                totalCount,
-                results
-            );
 
         }
 

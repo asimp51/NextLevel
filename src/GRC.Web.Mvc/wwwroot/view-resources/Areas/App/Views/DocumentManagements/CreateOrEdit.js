@@ -897,7 +897,7 @@
                     //   $("#InstructionR").val(response.result)
                     //  CKEDITOR.instances['editor'].setData("")
 
-                    CKEDITOR.instances['editor'].setData(response.result.content)
+                    CKEDITOR.instances['editor'].setData(response.result)
                     //  CKEDITOR.instances.editor.setData("")
                     //   CKEDITOR.instances.editor.setData(response.result)
 

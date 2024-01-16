@@ -32,6 +32,8 @@ using DevExpress.Data.WizardFramework;
 using System.Diagnostics;
 using Microsoft.Extensions.Configuration;
 using GRC.Configuration;
+using Abp.IO.Extensions;
+using Abp.UI;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -435,10 +437,64 @@ namespace GRC.Web.Areas.App.Controllers
         public async Task<ActionResult> AddFile(CreateOrEditCorrectiveActionDto obj)
         {
 
-          var id=  await _correctiveActionsAppService.CreateOrEdit(obj);
+            var id = await _correctiveActionsAppService.CreateOrEdit(obj);
 
 
-          
+            ////////////////////// AjaxBased ///////////////////////////////
+           // var Username = _userManager.FindByIdAsync(AbpSession.GetUserId().ToString()).Result.FullName;
+
+            //string tenant = "Next Level";
+
+            //if (AbpSession.TenantId != null)
+            //{
+            //    tenant = _tenantManager.GetByIdAsync(AbpSession.GetTenantId()).Result.TenancyName;
+            //}
+
+            //string filePath = string.Empty;
+            //string DirPath = "/Clients/" + tenant + "/CAR/" + id + "/";
+            //string DirPathWithFileName = string.Empty;
+            //string fileName = string.Empty;
+            //string fileExt = string.Empty;
+            //var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant, "CAR\\" + id);
+
+            if (Request.Form.Files.Count > 0)
+            {
+                for (int i = 0; i < Request.Form.Files.Count; i++)
+                {
+                    var file = Request.Form.Files[i];
+                    var uniqueFileName = GetUniqueFileName(file.FileName);
+
+                    //Check input
+                    if (file == null)
+                    {
+                        throw new UserFriendlyException(L("File_Empty_Error"));
+                    }
+
+                    if (file.Length > 10000000) //10MB
+                    {
+                        throw new UserFriendlyException(L("File_SizeLimit_Error"));
+                    }
+
+                    byte[] fileBytes;
+                    using (var stream = file.OpenReadStream())
+                    {
+                        fileBytes = stream.GetAllBytes();
+                        //long fileSizeibKbs = fileSizeibBytes / 1024;
+                        //long fileSizeibMbs = fileSizeibBytes / (1024 * 1024);
+                    }
+                      CorrectiveActionFile CorectiveFile = new CorrectiveActionFile();
+                    CorectiveFile.CorrectiveActionId = (int)id;
+                    CorectiveFile.StatusName = obj.StatusName;
+                    CorectiveFile.Status = obj.Status;
+                    CorectiveFile.FileName = uniqueFileName;
+                    CorectiveFile.FileExtension = Path.GetExtension(file.FileName);
+                    CorectiveFile.Bytes = fileBytes;
+                    CorectiveFile.ContentType = file.ContentType;
+                    CorectiveFile.FileSize = file.Length;
+                    await _correctiveActionFileRepository.InsertAsync(CorectiveFile);
+                    await CurrentUnitOfWork.SaveChangesAsync();
+                }
+            }
 
             return Json(true);
         }
@@ -667,7 +723,13 @@ namespace GRC.Web.Areas.App.Controllers
 			}
 			return PartialView("_CARCategoryByDepartmentChart");
         }
+        public async Task<IActionResult> DownloadFile(int id)
+        {
+            var getProjectFileForEditOutput = await _correctiveActionFilesAppService.GetCorrectiveActionFileForView((int)id);
 
+            byte[] bytes = getProjectFileForEditOutput.CorrectiveActionFile.Bytes;
+            return File(bytes, getProjectFileForEditOutput.CorrectiveActionFile.ContentType, getProjectFileForEditOutput.CorrectiveActionFile.FileName);
+        }
 
         public static object[] ApexDataYTD(dynamic chartdata, string Key)
         {

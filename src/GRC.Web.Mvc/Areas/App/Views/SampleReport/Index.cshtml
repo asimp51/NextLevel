@@ -1,5 +1,5 @@
 ﻿@using DevExpress.AspNetCore
-@using GRC.Web.Reports;
+@using GRC.Web.Areas.App.PredefinedReports;
 
 @section Styles
 {
@@ -21,18 +21,18 @@
             <div class="card-body">
             @*     @(Html.DevExpress().ReportDesigner("reportDesigner")
     .Height("1000px")
-        .Bind(new SampleReport()))
+                .Bind(new SampleReport()))*@
                 @(Html.DevExpress().WebDocumentViewer("DocumentViewer")
                     .Height("1000px")
               //  .MobileMode(true)
-                    .Bind(new SampleReport())
-                    ) *@
-                @{
+                    .Bind(new MeetingReport())
+                ) 
+               @*  @{
                     var viewerRender = Html.DevExpress().WebDocumentViewer("DocumentViewer")
                     .Height("1000px")
                     .Bind("EmployeeReportParameter");
                     @viewerRender.RenderHtml()
-                }
+                } *@
             </div>
         </div>
     </div>

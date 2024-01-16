@@ -51,11 +51,12 @@ namespace GRC.EntityFrameworkCore
              Configuration.EntityHistory.Selectors.Add("GRCEntities", EntityHistoryHelper.TrackedTypes);
              Configuration.CustomConfigProviders.Add(new EntityHistoryConfigProvider(Configuration));
 
-            //Configuration.UnitOfWork.RegisterFilter("MayHaveOrganizationUnit", true);
+            Configuration.UnitOfWork.RegisterFilter("MayHaveOrganizationUnit", true);
+			//Configuration.UnitOfWork.RegisterFilter("MayHaveLocation", true);
 
-        }
+		}
 
-        public override void Initialize()
+		public override void Initialize()
         {
             IocManager.RegisterAssemblyByConvention(typeof(GRCEntityFrameworkCoreModule).GetAssembly());
             DapperExtensions.DapperExtensions.SetMappingAssemblies(new List<Assembly> { typeof(GRCEntityFrameworkCoreModule).GetAssembly() });

@@ -1,4 +1,5 @@
-﻿using GRC.KPIManagement;
+﻿using GRC.TrainingManagement;
+using GRC.KPIManagement;
 using GRC.WorkManagement;
 using GRC.Analytics;
 using GRC.Inpection;
@@ -63,6 +64,18 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<TrainingRegister> TrainingRegisters { get; set; }
+
+        public virtual DbSet<SkillSetTraining> SkillSetTrainings { get; set; }
+
+        public virtual DbSet<SkillSetRole> SkillSetRoles { get; set; }
+
+        public virtual DbSet<SkillSet> SkillSets { get; set; }
+
+        public virtual DbSet<Training> Trainings { get; set; }
+
+        public virtual DbSet<Report> Reports { get; set; }
+
         public virtual DbSet<Location> Locations { get; set; }
 
         public virtual DbSet<Sector> Sectors { get; set; }
@@ -121,52 +134,71 @@ namespace GRC.EntityFrameworkCore
 
         public virtual DbSet<RiskControl> RiskControls { get; set; }
 
-        //public IPrincipalAccessor PrincipalAccessor { get; set; }
+        public IPrincipalAccessor PrincipalAccessor { get; set; }
 
-        //protected virtual int? CurrentOUId => GetCurrentUsersOuIdOrNull();
+        protected virtual int? CurrentOUId => GetCurrentUsersOuIdOrNull();
+		//protected virtual int? CurrentLocId => GetCurrentUsersLocIdOrNull();
 
-        public GRCDbContext(DbContextOptions<GRCDbContext> options)
+		public GRCDbContext(DbContextOptions<GRCDbContext> options)
             : base(options)
         {
 
         }
 
-        //protected virtual int? GetCurrentUsersOuIdOrNull()
-        //{
-        //    var userOuClaim = PrincipalAccessor.Principal?.Claims.FirstOrDefault(c => c.Type == "Application_OrganizationUnitId");
-        //    if (string.IsNullOrEmpty(userOuClaim?.Value))
-        //    {
-        //        return null;
-        //    }
+        protected virtual int? GetCurrentUsersOuIdOrNull()
+        {
+            var userOuClaim = PrincipalAccessor.Principal?.Claims.FirstOrDefault(c => c.Type == "Application_OrganizationUnitId");
+            if (string.IsNullOrEmpty(userOuClaim?.Value))
+            {
+                return null;
+            }
 
-        //    return Convert.ToInt32(userOuClaim.Value);
+            return Convert.ToInt32(userOuClaim.Value);
+        }
+
+        //protected virtual int? GetCurrentUsersLocIdOrNull()
+        //{
+        //	var userLocClaim = PrincipalAccessor.Principal?.Claims.FirstOrDefault(c => c.Type == "Application_LocationId");
+        //	if (string.IsNullOrEmpty(userLocClaim?.Value))
+        //	{
+        //		return null;
+        //	}
+
+        //	return Convert.ToInt32(userLocClaim.Value);
         //}
 
-        //protected override bool ShouldFilterEntity<TEntity>(IMutableEntityType entityType)
-        //{
-        //    if (typeof(IMayHaveOrganizationUnit).IsAssignableFrom(typeof(TEntity)))
-        //    {
-        //        return true;
-        //    }
 
-        //    return base.ShouldFilterEntity<TEntity>(entityType);
-        //}
+        protected override bool ShouldFilterEntity<TEntity>(IMutableEntityType entityType)
+        {
+            if (typeof(IMayHaveOrganizationUnit).IsAssignableFrom(typeof(TEntity)))
+            {
+                return true;
+            }
 
-        //protected override Expression<Func<TEntity, bool>> CreateFilterExpression<TEntity>()
-        //{
-        //    var expression = base.CreateFilterExpression<TEntity>();
+            return base.ShouldFilterEntity<TEntity>(entityType);
+        }
 
-        //    if (typeof(IMayHaveOrganizationUnit).IsAssignableFrom(typeof(TEntity)))
-        //    {
-        //        Expression<Func<TEntity, bool>> mayHaveOUFilter = e => ((IMayHaveOrganizationUnit)e).OrganizationUnitId == CurrentOUId || (((IMayHaveOrganizationUnit)e).OrganizationUnitId == CurrentOUId) == IsOUFilterEnabled;
-        //        expression = expression == null ? mayHaveOUFilter : CombineExpressions(expression, mayHaveOUFilter);
-        //    }
+        protected override Expression<Func<TEntity, bool>> CreateFilterExpression<TEntity>()
+        {
+            var expression = base.CreateFilterExpression<TEntity>();
 
-        //    return expression;
-        //}
-        //protected virtual bool IsOUFilterEnabled => CurrentUnitOfWorkProvider?.Current?.IsFilterEnabled("MayHaveOrganizationUnit") == true;
+            if (typeof(IMayHaveOrganizationUnit).IsAssignableFrom(typeof(TEntity)))
+            {
+                Expression<Func<TEntity, bool>> mayHaveOUFilter = e => ((IMayHaveOrganizationUnit)e).OrganizationUnitId == CurrentOUId || (((IMayHaveOrganizationUnit)e).OrganizationUnitId == CurrentOUId) == IsOUFilterEnabled;
+                expression = expression == null ? mayHaveOUFilter : CombineExpressions(expression, mayHaveOUFilter);
+            }
+			//if (typeof(IMayHaveLocation).IsAssignableFrom(typeof(TEntity)))
+			//{
+			//	Expression<Func<TEntity, bool>> mayHaveLOCFilter = e => ((IMayHaveLocation)e).LocationId == CurrentLocId || (((IMayHaveLocation)e).LocationId == CurrentLocId) == IsLOCFilterEnabled;
+			//	expression = expression == null ? mayHaveLOCFilter : CombineExpressions(expression, mayHaveLOCFilter);
+			//}
 
-        public virtual DbSet<IncidentFile> IncidentFiles { get; set; }
+			return expression;
+        }
+        protected virtual bool IsOUFilterEnabled => CurrentUnitOfWorkProvider?.Current?.IsFilterEnabled("MayHaveOrganizationUnit") == true;
+		//protected virtual bool IsLOCFilterEnabled => CurrentUnitOfWorkProvider?.Current?.IsFilterEnabled("MayHaveLocation") == true;
+
+		public virtual DbSet<IncidentFile> IncidentFiles { get; set; }
 
         public virtual DbSet<RiskMatrix> RiskMatrixes { get; set; }
 
@@ -758,10 +790,46 @@ namespace GRC.EntityFrameworkCore
         {
             base.OnModelCreating(modelBuilder);
 
-            modelBuilder.Entity<Location>(l =>
+            modelBuilder.Entity<SkillSetTraining>(s =>
             {
-                l.HasIndex(e => new { e.TenantId });
+                s.HasIndex(e => new { e.TenantId });
             });
+            modelBuilder.Entity<SkillSetRole>(s =>
+                       {
+                           s.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<SkillSet>(s =>
+                       {
+                           s.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TrainingRegister>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<SkillSetTraining>(s =>
+                       {
+                           s.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<SkillSetRole>(s =>
+                       {
+                           s.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<SkillSet>(s =>
+                       {
+                           s.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<Training>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<Report>(r =>
+                       {
+                           r.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<Location>(l =>
+                       {
+                           l.HasIndex(e => new { e.TenantId });
+                       });
             modelBuilder.Entity<KPIRisk>(k =>
                        {
                            k.HasIndex(e => new { e.TenantId });

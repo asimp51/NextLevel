@@ -1693,6 +1693,9 @@
     <None Include="Areas\App\Views\Shared\Components\Syncfusion\Script\Default.cshtml" />
     <None Include="Areas\App\Views\Shared\Components\Syncfusion\Style\Default.cshtml" />
     <None Include="Areas\App\Views\Shared\Components\UserSignature\Default.cshtml" />
+    <None Include="Areas\App\Views\SkillSets\Index.cshtml" />
+    <None Include="Areas\App\Views\SkillSets\_CreateOrEditModal.cshtml" />
+    <None Include="Areas\App\Views\SkillSets\_ViewSkillSetModal.cshtml" />
     <None Include="Areas\App\Views\SubscriptionManagement\Index.cshtml" />
     <None Include="Areas\App\Views\SuggestedChanges\Index.cshtml" />
     <None Include="Areas\App\Views\SuggestedChanges\_CreateOrEditModal.cshtml" />
@@ -1742,6 +1745,10 @@
     <None Include="Areas\App\Views\TodoStatuses\Index.cshtml" />
     <None Include="Areas\App\Views\TodoStatuses\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\TodoStatuses\_ViewTodoStatusModal.cshtml" />
+    <None Include="Areas\App\Views\Trainings\Index.cshtml" />
+    <None Include="Areas\App\Views\Trainings\Setup.cshtml" />
+    <None Include="Areas\App\Views\Trainings\_CreateOrEditModal.cshtml" />
+    <None Include="Areas\App\Views\Trainings\_ViewTrainingModal.cshtml" />
     <None Include="Areas\App\Views\TypeOfChanges\CreateOrEdit.cshtml" />
     <None Include="Areas\App\Views\TypeOfChanges\Index.cshtml" />
     <None Include="Areas\App\Views\TypeOfChanges\ViewTypeOfChange.cshtml" />
@@ -1987,6 +1994,7 @@
   <ItemGroup>
     <Folder Include="App_Data\" />
     <Folder Include="Areas\App\Views\Risks\Components\" />
+    <Folder Include="Reports\" />
   </ItemGroup>
 
   <ItemGroup>

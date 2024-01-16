@@ -3233,6 +3233,55 @@ namespace GRC.Migrations
                     b.ToTable("RecordPermissions");
                 });
 
+            modelBuilder.Entity("GRC.Common.Report", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("DeleterUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DeletionTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("LastModifierUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<byte[]>("ReportLayout")
+                        .HasColumnType("varbinary(max)");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long?>("UserId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Reports");
+                });
+
             modelBuilder.Entity("GRC.Common.Sector", b =>
                 {
                     b.Property<int>("Id")
@@ -14733,6 +14782,246 @@ namespace GRC.Migrations
                     b.ToTable("Testers");
                 });
 
+            modelBuilder.Entity("GRC.TrainingManagement.SkillSet", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("DeleterUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DeletionTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("LastModifierUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("Target")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("TrainTo")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("SkillSets");
+                });
+
+            modelBuilder.Entity("GRC.TrainingManagement.SkillSetRole", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("DeleterUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DeletionTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("LTDesignationId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("LastModifierUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int?>("RoleId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SkillSetId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.Property<long?>("UserId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LTDesignationId");
+
+                    b.HasIndex("RoleId");
+
+                    b.HasIndex("SkillSetId");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("SkillSetRoles");
+                });
+
+            modelBuilder.Entity("GRC.TrainingManagement.SkillSetTraining", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<DateTime?>("ExpiryDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsRequired")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("SkillSetId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TrainingId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SkillSetId");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("TrainingId");
+
+                    b.ToTable("SkillSetTrainings");
+                });
+
+            modelBuilder.Entity("GRC.TrainingManagement.Training", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<string>("AutoCode")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("DeleterUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DeletionTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("LastModifierUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("Trainings");
+                });
+
+            modelBuilder.Entity("GRC.TrainingManagement.TrainingRegister", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<DateTime?>("BookingDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("EndDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("Expiry")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Location")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RenewalFrequency")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("StartDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TrainerInfo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("TrainingId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TrainingProvider")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("Type")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("TrainingId");
+
+                    b.ToTable("TrainingRegisters");
+                });
+
             modelBuilder.Entity("GRC.WorkManagement.CalenderEvent", b =>
                 {
                     b.Property<int>("Id")
@@ -15052,9 +15341,6 @@ namespace GRC.Migrations
                     b.Property<DateTime?>("DeletionTime")
                         .HasColumnType("datetime2");
 
-                    b.Property<long?>("DepartmentId")
-                        .HasColumnType("bigint");
-
                     b.Property<int?>("DisposalMethodId")
                         .HasColumnType("int");
 
@@ -15198,13 +15484,13 @@ namespace GRC.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("DepartmentId");
-
                     b.HasIndex("DisposalMethodId");
 
                     b.HasIndex("DocumentCategoryId");
 
                     b.HasIndex("DocumentTypeId");
+
+                    b.HasIndex("OrganizationUnitId");
 
                     b.HasIndex("ParentId");
 
@@ -15827,6 +16113,13 @@ namespace GRC.Migrations
                 });
 
             modelBuilder.Entity("GRC.Common.RecordPermission", b =>
+                {
+                    b.HasOne("GRC.Authorization.Users.User", "UserFk")
+                        .WithMany()
+                        .HasForeignKey("UserId");
+                });
+
+            modelBuilder.Entity("GRC.Common.Report", b =>
                 {
                     b.HasOne("GRC.Authorization.Users.User", "UserFk")
                         .WithMany()
@@ -16888,6 +17181,45 @@ namespace GRC.Migrations
                         .HasForeignKey("RiskTypeId");
                 });
 
+            modelBuilder.Entity("GRC.TrainingManagement.SkillSetRole", b =>
+                {
+                    b.HasOne("GRC.LookUps.LTDesignation", "LTDesignationFk")
+                        .WithMany()
+                        .HasForeignKey("LTDesignationId");
+
+                    b.HasOne("GRC.Authorization.Roles.Role", "RoleFk")
+                        .WithMany()
+                        .HasForeignKey("RoleId");
+
+                    b.HasOne("GRC.TrainingManagement.SkillSet", "SkillSetFk")
+                        .WithMany()
+                        .HasForeignKey("SkillSetId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("GRC.Authorization.Users.User", "UserFk")
+                        .WithMany()
+                        .HasForeignKey("UserId");
+                });
+
+            modelBuilder.Entity("GRC.TrainingManagement.SkillSetTraining", b =>
+                {
+                    b.HasOne("GRC.TrainingManagement.SkillSet", "SkillSetFk")
+                        .WithMany()
+                        .HasForeignKey("SkillSetId");
+
+                    b.HasOne("GRC.TrainingManagement.Training", "TrainingFk")
+                        .WithMany()
+                        .HasForeignKey("TrainingId");
+                });
+
+            modelBuilder.Entity("GRC.TrainingManagement.TrainingRegister", b =>
+                {
+                    b.HasOne("GRC.TrainingManagement.Training", "TrainingFk")
+                        .WithMany()
+                        .HasForeignKey("TrainingId");
+                });
+
             modelBuilder.Entity("GRC.WorkManagement.CalenderEvent", b =>
                 {
                     b.HasOne("GRC.WorkManagement.Project", "ProjectFk")
@@ -16928,10 +17260,6 @@ namespace GRC.Migrations
 
             modelBuilder.Entity("GRC.WorkManagement.ProjectFile", b =>
                 {
-                    b.HasOne("Abp.Organizations.OrganizationUnit", "OrganizationUnitFk")
-                        .WithMany()
-                        .HasForeignKey("DepartmentId");
-
                     b.HasOne("GRC.DocumentControl.DisposalMethod", "DisposalMethodFk")
                         .WithMany()
                         .HasForeignKey("DisposalMethodId");
@@ -16943,6 +17271,10 @@ namespace GRC.Migrations
                     b.HasOne("GRC.DocumentControl.DocumentType", "DocumentTypeFk")
                         .WithMany()
                         .HasForeignKey("DocumentTypeId");
+
+                    b.HasOne("Abp.Organizations.OrganizationUnit", "OrganizationUnitFk")
+                        .WithMany()
+                        .HasForeignKey("OrganizationUnitId");
 
                     b.HasOne("GRC.WorkManagement.ProjectFile", "Parent")
                         .WithMany()

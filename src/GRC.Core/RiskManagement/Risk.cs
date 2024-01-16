@@ -6,11 +6,12 @@ using Abp.Domain.Entities.Auditing;
 using Abp.Domain.Entities;
 using System.Collections.Generic;
 using GRC.Authorization.Users;
+using GRC.LookUps;
 
 namespace GRC.RiskManagement
 {
 	[Table("Risks")]
-    public class Risk : FullAuditedEntity , IMayHaveTenant, IMayHaveOrganizationUnit
+    public class Risk : FullAuditedEntity , IMayHaveTenant, IMayHaveOrganizationUnit, IMayHaveLocation
 	{
 			public int? TenantId { get; set; }
         public int? LocationId { get; set; }

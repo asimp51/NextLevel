@@ -25,8 +25,9 @@ namespace GRC.Authorization.Users
         {
             var claim = await base.CreateAsync(user);
             claim.Identities.First().AddClaim(new Claim("Application_OrganizationUnitId", user.OrganizationUnitId.HasValue ? user.OrganizationUnitId.Value.ToString() : ""));
+			//claim.Identities.First().AddClaim(new Claim("Application_LocationId", user.LocationId.HasValue ? user.LocationId.Value.ToString() : ""));
 
-            return claim;
+			return claim;
         }
     }
 }

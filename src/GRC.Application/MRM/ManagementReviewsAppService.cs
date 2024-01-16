@@ -37,6 +37,9 @@ using Microsoft.Data.SqlClient;
 using GRC.StoreProcedure;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using GRC.HSE;
+using Abp.Domain.Uow;
+using GRC.Authorization.Users.Dto;
+using GRC.DocumentControl.Dtos;
 
 namespace GRC.MRM
 {
@@ -61,10 +64,11 @@ namespace GRC.MRM
 		private readonly TenantManager _tenantManager;
 		private readonly IHostEnvironment _env;
         private readonly IRepository<User, long> _lookup_userRepository;
+        private readonly IUnitOfWorkManager _unitOfWorkManager;
 
         private readonly IStoreProcedureRepository _storeProcedureRepository;
 
-		public ManagementReviewsAppService(IRepository<User, long> lookup_userRepository,IStoreProcedureRepository storeProcedureRepository,IHostEnvironment env,TenantManager tenantManager,IEmailSender emailSender,UserManager userManager,IAppNotifier appNotifier,IUserEmailer userEmailer,IRepository<OrganizationUnit, long> organizationUnitRepository, IRepository<ManagementSystemType> managementSystemTypeRepository, IRepository<AgendaTask> agendaTaskRepository, IRepository<ManagementReviewParticipant> managementReviewParticipantRepository, IRepository<ManagementReviewAgenda> managementReviewAgendaRepository, IRepository<AgendaMinute> agendaMinuteRepository, IRepository<ManagementReview> managementReviewRepository, IManagementReviewsExcelExporter managementReviewsExcelExporter, IRepository<LTMeetingType, int> lookup_ltMeetingTypeRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<LTMonitoringFrequency, int> lookup_ltMonitoringFrequencyRepository)
+		public ManagementReviewsAppService(IUnitOfWorkManager unitOfWorkManager, IRepository<User, long> lookup_userRepository,IStoreProcedureRepository storeProcedureRepository,IHostEnvironment env,TenantManager tenantManager,IEmailSender emailSender,UserManager userManager,IAppNotifier appNotifier,IUserEmailer userEmailer,IRepository<OrganizationUnit, long> organizationUnitRepository, IRepository<ManagementSystemType> managementSystemTypeRepository, IRepository<AgendaTask> agendaTaskRepository, IRepository<ManagementReviewParticipant> managementReviewParticipantRepository, IRepository<ManagementReviewAgenda> managementReviewAgendaRepository, IRepository<AgendaMinute> agendaMinuteRepository, IRepository<ManagementReview> managementReviewRepository, IManagementReviewsExcelExporter managementReviewsExcelExporter, IRepository<LTMeetingType, int> lookup_ltMeetingTypeRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<LTMonitoringFrequency, int> lookup_ltMonitoringFrequencyRepository)
 		{
 			_managementReviewRepository = managementReviewRepository;
 			_lookup_ltMeetingTypeRepository = lookup_ltMeetingTypeRepository;
@@ -86,86 +90,173 @@ namespace GRC.MRM
 			_lookup_userRepository = lookup_userRepository;
             _tenantManager = tenantManager;
 			_storeProcedureRepository = storeProcedureRepository;
-		}
+            _unitOfWorkManager = unitOfWorkManager;
 
-		public async Task<PagedResultDto<GetManagementReviewForViewDto>> GetAll(GetAllManagementReviewsInput input)
+        }
+
+        public async Task<PagedResultDto<GetManagementReviewForViewDto>> GetAll(GetAllManagementReviewsInput input)
 		{
+            if (await UserManager.IsInRoleAsync(await UserManager.FindByIdAsync(AbpSession.UserId.ToString()), "Admin"))
+            {
+                using (_unitOfWorkManager.Current.DisableFilter("MayHaveOrganizationUnit"))
+                {
+                    var filteredManagementReviews = _managementReviewRepository.GetAll();
+                    //.Include(e => e.MeetingTypeFk)
+                    //.Include(e => e.OrganizationUnitFk)
+                    //.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.MeetingLocation.Contains(input.Filter))
+                    //.WhereIf(input.MinStartTimeFilter != null, e => e.StartTime >= input.MinStartTimeFilter)
+                    //.WhereIf(input.MaxStartTimeFilter != null, e => e.StartTime <= input.MaxStartTimeFilter)
+                    //.WhereIf(!string.IsNullOrWhiteSpace(input.MeetingLocationFilter), e => e.MeetingLocation == input.MeetingLocationFilter)
+                    //.WhereIf(input.MinEndTimeFilter != null, e => e.EndTime >= input.MinEndTimeFilter)
+                    //.WhereIf(input.MaxEndTimeFilter != null, e => e.EndTime <= input.MaxEndTimeFilter)
+                    //.WhereIf(input.IsNotifyFilter > -1, e => (input.IsNotifyFilter == 1 && e.IsNotify) || (input.IsNotifyFilter == 0 && !e.IsNotify))
+                    //.WhereIf(input.IsCompletedFilter > -1, e => (input.IsCompletedFilter == 1 && e.IsCompleted) || (input.IsCompletedFilter == 0 && !e.IsCompleted))
+                    //.WhereIf(input.MinNotificationDateFilter != null, e => e.NotificationDate >= input.MinNotificationDateFilter)
+                    //.WhereIf(input.MaxNotificationDateFilter != null, e => e.NotificationDate <= input.MaxNotificationDateFilter)
+                    //.WhereIf(input.MinCompletedDateFilter != null, e => e.CompletedDate >= input.MinCompletedDateFilter)
+                    //.WhereIf(input.MaxCompletedDateFilter != null, e => e.CompletedDate <= input.MaxCompletedDateFilter)
+                    //.WhereIf(input.IsCommunicatedFilter > -1, e => (input.IsCommunicatedFilter == 1 && e.IsCommunicated) || (input.IsCommunicatedFilter == 0 && !e.IsCommunicated))
+                    //.WhereIf(input.MinProgressFilter != null, e => e.Progress >= input.MinProgressFilter)
+                    //.WhereIf(input.MaxProgressFilter != null, e => e.Progress <= input.MaxProgressFilter)
+                    //.WhereIf(input.MinStatusFilter != null, e => e.Status >= input.MinStatusFilter)
+                    //.WhereIf(input.MaxStatusFilter != null, e => e.Status <= input.MaxStatusFilter)
+                    //.WhereIf(input.MinReminderTimeFilter != null, e => e.ReminderTime >= input.MinReminderTimeFilter)
+                    //.WhereIf(input.MaxReminderTimeFilter != null, e => e.ReminderTime <= input.MaxReminderTimeFilter)
+                    //.WhereIf(!string.IsNullOrWhiteSpace(input.LTMeetingTypeMeetingTypeNameFilter), e => e.MeetingTypeFk != null && e.MeetingTypeFk.MeetingTypeName == input.LTMeetingTypeMeetingTypeNameFilter)
+                    //.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter);
 
-			var filteredManagementReviews = _managementReviewRepository.GetAll();
-						//.Include(e => e.MeetingTypeFk)
-						//.Include(e => e.OrganizationUnitFk)
-						//.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.MeetingLocation.Contains(input.Filter))
-						//.WhereIf(input.MinStartTimeFilter != null, e => e.StartTime >= input.MinStartTimeFilter)
-						//.WhereIf(input.MaxStartTimeFilter != null, e => e.StartTime <= input.MaxStartTimeFilter)
-						//.WhereIf(!string.IsNullOrWhiteSpace(input.MeetingLocationFilter), e => e.MeetingLocation == input.MeetingLocationFilter)
-						//.WhereIf(input.MinEndTimeFilter != null, e => e.EndTime >= input.MinEndTimeFilter)
-						//.WhereIf(input.MaxEndTimeFilter != null, e => e.EndTime <= input.MaxEndTimeFilter)
-						//.WhereIf(input.IsNotifyFilter > -1, e => (input.IsNotifyFilter == 1 && e.IsNotify) || (input.IsNotifyFilter == 0 && !e.IsNotify))
-						//.WhereIf(input.IsCompletedFilter > -1, e => (input.IsCompletedFilter == 1 && e.IsCompleted) || (input.IsCompletedFilter == 0 && !e.IsCompleted))
-						//.WhereIf(input.MinNotificationDateFilter != null, e => e.NotificationDate >= input.MinNotificationDateFilter)
-						//.WhereIf(input.MaxNotificationDateFilter != null, e => e.NotificationDate <= input.MaxNotificationDateFilter)
-						//.WhereIf(input.MinCompletedDateFilter != null, e => e.CompletedDate >= input.MinCompletedDateFilter)
-						//.WhereIf(input.MaxCompletedDateFilter != null, e => e.CompletedDate <= input.MaxCompletedDateFilter)
-						//.WhereIf(input.IsCommunicatedFilter > -1, e => (input.IsCommunicatedFilter == 1 && e.IsCommunicated) || (input.IsCommunicatedFilter == 0 && !e.IsCommunicated))
-						//.WhereIf(input.MinProgressFilter != null, e => e.Progress >= input.MinProgressFilter)
-						//.WhereIf(input.MaxProgressFilter != null, e => e.Progress <= input.MaxProgressFilter)
-						//.WhereIf(input.MinStatusFilter != null, e => e.Status >= input.MinStatusFilter)
-						//.WhereIf(input.MaxStatusFilter != null, e => e.Status <= input.MaxStatusFilter)
-						//.WhereIf(input.MinReminderTimeFilter != null, e => e.ReminderTime >= input.MinReminderTimeFilter)
-						//.WhereIf(input.MaxReminderTimeFilter != null, e => e.ReminderTime <= input.MaxReminderTimeFilter)
-						//.WhereIf(!string.IsNullOrWhiteSpace(input.LTMeetingTypeMeetingTypeNameFilter), e => e.MeetingTypeFk != null && e.MeetingTypeFk.MeetingTypeName == input.LTMeetingTypeMeetingTypeNameFilter)
-						//.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter);
+                    var pagedAndFilteredManagementReviews = filteredManagementReviews
+                        .OrderBy(input.Sorting ?? "id asc")
+                        .PageBy(input);
 
-			var pagedAndFilteredManagementReviews = filteredManagementReviews
-				.OrderBy(input.Sorting ?? "id asc")
-				.PageBy(input);
+                    var managementReviews = from o in pagedAndFilteredManagementReviews
+                                            join o1 in _lookup_ltMeetingTypeRepository.GetAll() on o.MeetingTypeId equals o1.Id into j1
+                                            from s1 in j1.DefaultIfEmpty()
 
-			var managementReviews = from o in pagedAndFilteredManagementReviews
-									join o1 in _lookup_ltMeetingTypeRepository.GetAll() on o.MeetingTypeId equals o1.Id into j1
-									from s1 in j1.DefaultIfEmpty()
+                                            join o2 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o2.Id into j2
+                                            from s2 in j2.DefaultIfEmpty()
 
-									join o2 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o2.Id into j2
-									from s2 in j2.DefaultIfEmpty()
+                                            join o3 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o3.Id into j3
+                                            from s3 in j3.DefaultIfEmpty()
 
-                                    join o3 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o3.Id into j3
-                                    from s3 in j3.DefaultIfEmpty()
+                                            select new GetManagementReviewForViewDto()
+                                            {
+                                                ManagementReview = new ManagementReviewDto
+                                                {
 
-                                    select new GetManagementReviewForViewDto()
-									{
-										ManagementReview = new ManagementReviewDto
-										{
+                                                    AutoCode = o.AutoCode,
+                                                    Objective = o.Objective,
+                                                    StartTime = o.StartTime,
+                                                    MeetingLocation = o.MeetingLocation,
+                                                    EndTime = o.EndTime,
+                                                    IsNotify = o.IsNotify,
+                                                    IsCompleted = o.IsCompleted,
+                                                    NotificationDate = o.NotificationDate,
+                                                    CompletedDate = o.CompletedDate,
+                                                    IsCommunicated = o.IsCommunicated,
+                                                    Progress = o.Progress,
+                                                    Status = o.Status.Value,
+                                                    ReminderTime = o.ReminderTime,
+                                                    Id = o.Id,
+                                                    CreationTime = o.CreationTime,
+                                                    CreatorUserId = o.CreatorUserId,
 
-                                            AutoCode = o.AutoCode,
-											Objective =o.Objective,
-											StartTime = o.StartTime,
-											MeetingLocation = o.MeetingLocation,
-											EndTime = o.EndTime,
-											IsNotify = o.IsNotify,
-											IsCompleted = o.IsCompleted,
-											NotificationDate = o.NotificationDate,
-											CompletedDate = o.CompletedDate,
-											IsCommunicated = o.IsCommunicated,
-											Progress = o.Progress,
-											Status = o.Status.Value,
-											ReminderTime = o.ReminderTime,
-											Id = o.Id,
-											CreationTime = o.CreationTime,
-											CreatorUserId = o.CreatorUserId,
-											
-										},
-                                        UserName = s3 == null || s3.FullName == null ? "" : s3.FullName.ToString(),
+                                                },
+                                                UserName = s3 == null || s3.FullName == null ? "" : s3.FullName.ToString(),
 
-                                        LTMeetingTypeMeetingTypeName = s1 == null || s1.MeetingTypeName == null ? "" : s1.MeetingTypeName.ToString(),
-										OrganizationUnitDisplayName = s2 == null || s2.DisplayName == null ? "" : s2.DisplayName.ToString(),
-										//LTMonitoringFrequencyFrequencyName = s3 == null || s3.FrequencyName == null ? "" : s3.FrequencyName.ToString()
-									};
+                                                LTMeetingTypeMeetingTypeName = s1 == null || s1.MeetingTypeName == null ? "" : s1.MeetingTypeName.ToString(),
+                                                OrganizationUnitDisplayName = s2 == null || s2.DisplayName == null ? "" : s2.DisplayName.ToString(),
+                                                //LTMonitoringFrequencyFrequencyName = s3 == null || s3.FrequencyName == null ? "" : s3.FrequencyName.ToString()
+                                            };
 
-			var totalCount = await filteredManagementReviews.CountAsync();
+                    var totalCount = await filteredManagementReviews.CountAsync();
 
-			return new PagedResultDto<GetManagementReviewForViewDto>(
-				totalCount,
-				await managementReviews.ToListAsync()
-			);
+                    return new PagedResultDto<GetManagementReviewForViewDto>(
+                        totalCount,
+                        await managementReviews.ToListAsync()
+                    );
+                }
+            }
+            else
+            {
+                var filteredManagementReviews = _managementReviewRepository.GetAll();
+                //.Include(e => e.MeetingTypeFk)
+                //.Include(e => e.OrganizationUnitFk)
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.MeetingLocation.Contains(input.Filter))
+                //.WhereIf(input.MinStartTimeFilter != null, e => e.StartTime >= input.MinStartTimeFilter)
+                //.WhereIf(input.MaxStartTimeFilter != null, e => e.StartTime <= input.MaxStartTimeFilter)
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.MeetingLocationFilter), e => e.MeetingLocation == input.MeetingLocationFilter)
+                //.WhereIf(input.MinEndTimeFilter != null, e => e.EndTime >= input.MinEndTimeFilter)
+                //.WhereIf(input.MaxEndTimeFilter != null, e => e.EndTime <= input.MaxEndTimeFilter)
+                //.WhereIf(input.IsNotifyFilter > -1, e => (input.IsNotifyFilter == 1 && e.IsNotify) || (input.IsNotifyFilter == 0 && !e.IsNotify))
+                //.WhereIf(input.IsCompletedFilter > -1, e => (input.IsCompletedFilter == 1 && e.IsCompleted) || (input.IsCompletedFilter == 0 && !e.IsCompleted))
+                //.WhereIf(input.MinNotificationDateFilter != null, e => e.NotificationDate >= input.MinNotificationDateFilter)
+                //.WhereIf(input.MaxNotificationDateFilter != null, e => e.NotificationDate <= input.MaxNotificationDateFilter)
+                //.WhereIf(input.MinCompletedDateFilter != null, e => e.CompletedDate >= input.MinCompletedDateFilter)
+                //.WhereIf(input.MaxCompletedDateFilter != null, e => e.CompletedDate <= input.MaxCompletedDateFilter)
+                //.WhereIf(input.IsCommunicatedFilter > -1, e => (input.IsCommunicatedFilter == 1 && e.IsCommunicated) || (input.IsCommunicatedFilter == 0 && !e.IsCommunicated))
+                //.WhereIf(input.MinProgressFilter != null, e => e.Progress >= input.MinProgressFilter)
+                //.WhereIf(input.MaxProgressFilter != null, e => e.Progress <= input.MaxProgressFilter)
+                //.WhereIf(input.MinStatusFilter != null, e => e.Status >= input.MinStatusFilter)
+                //.WhereIf(input.MaxStatusFilter != null, e => e.Status <= input.MaxStatusFilter)
+                //.WhereIf(input.MinReminderTimeFilter != null, e => e.ReminderTime >= input.MinReminderTimeFilter)
+                //.WhereIf(input.MaxReminderTimeFilter != null, e => e.ReminderTime <= input.MaxReminderTimeFilter)
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.LTMeetingTypeMeetingTypeNameFilter), e => e.MeetingTypeFk != null && e.MeetingTypeFk.MeetingTypeName == input.LTMeetingTypeMeetingTypeNameFilter)
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter);
+
+                var pagedAndFilteredManagementReviews = filteredManagementReviews
+                    .OrderBy(input.Sorting ?? "id asc")
+                    .PageBy(input);
+
+                var managementReviews = from o in pagedAndFilteredManagementReviews
+                                        join o1 in _lookup_ltMeetingTypeRepository.GetAll() on o.MeetingTypeId equals o1.Id into j1
+                                        from s1 in j1.DefaultIfEmpty()
+
+                                        join o2 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o2.Id into j2
+                                        from s2 in j2.DefaultIfEmpty()
+
+                                        join o3 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o3.Id into j3
+                                        from s3 in j3.DefaultIfEmpty()
+
+                                        select new GetManagementReviewForViewDto()
+                                        {
+                                            ManagementReview = new ManagementReviewDto
+                                            {
+
+                                                AutoCode = o.AutoCode,
+                                                Objective = o.Objective,
+                                                StartTime = o.StartTime,
+                                                MeetingLocation = o.MeetingLocation,
+                                                EndTime = o.EndTime,
+                                                IsNotify = o.IsNotify,
+                                                IsCompleted = o.IsCompleted,
+                                                NotificationDate = o.NotificationDate,
+                                                CompletedDate = o.CompletedDate,
+                                                IsCommunicated = o.IsCommunicated,
+                                                Progress = o.Progress,
+                                                Status = o.Status.Value,
+                                                ReminderTime = o.ReminderTime,
+                                                Id = o.Id,
+                                                CreationTime = o.CreationTime,
+                                                CreatorUserId = o.CreatorUserId,
+
+                                            },
+                                            UserName = s3 == null || s3.FullName == null ? "" : s3.FullName.ToString(),
+
+                                            LTMeetingTypeMeetingTypeName = s1 == null || s1.MeetingTypeName == null ? "" : s1.MeetingTypeName.ToString(),
+                                            OrganizationUnitDisplayName = s2 == null || s2.DisplayName == null ? "" : s2.DisplayName.ToString(),
+                                            //LTMonitoringFrequencyFrequencyName = s3 == null || s3.FrequencyName == null ? "" : s3.FrequencyName.ToString()
+                                        };
+
+                var totalCount = await filteredManagementReviews.CountAsync();
+
+                return new PagedResultDto<GetManagementReviewForViewDto>(
+                    totalCount,
+                    await managementReviews.ToListAsync()
+                );
+
+            }
+           
 		}
 
 		public async Task<GetManagementReviewForViewDto> GetManagementReviewForView(int id)
