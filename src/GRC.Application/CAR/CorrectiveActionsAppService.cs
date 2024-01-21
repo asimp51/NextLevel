@@ -777,218 +777,444 @@ namespace GRC.CAR
 
         public async Task<PagedResultDto<GetCorrectiveActionForViewDto>> GetAllIncident(GetAllCorrectiveActionsInput input)
         {
+            //using (CurrentUnitOfWork.DisableFilter("PersonFilter", "personId", 42))
+            //{
+            //    var phones = _phoneRepository.GetAllList();
+            //    //...
+            //}
+            if (await UserManager.IsInRoleAsync(await UserManager.FindByIdAsync(AbpSession.UserId.ToString()), "Admin"))
+            {
+                using (_unitOfWorkManager.Current.DisableFilter("MayHaveOrganizationUnit"))
+                {
+                    var filteredCorrectiveActions = _correctiveActionRepository.GetAll()
+                           .Include(e => e.InternalAuditScheduleFk)
+                           .Include(e => e.ProductionOrganizationUnitFk)
+                           .Include(e => e.DocumentManagementFk)
+                           .Include(e => e.EquipmentOrganizationUnitFk)
+                           .Include(e => e.HRUserFk)
+                           .Include(e => e.NCOrganizationUnitFk)
+                           .Include(e => e.ReassignUserFk)
+                           .Include(e => e.CorrectionAssignedToFk)
+                           .Include(e => e.CorrectionVerificationUserFk)
+                           .Include(e => e.InvestigationUserFk)
+                           .Include(e => e.ReviewAndApproveUserFk)
+                           .Include(e => e.CorrectiveUserFk)
+                           .Include(e => e.ReviewAndVerificationUserFk)
+                           .Include(e => e.CorrectionActionTakekByFk)
+                           .Include(e => e.ReviewAndVerficationUserFk)
+                           .Include(e => e.ReviewAndApprovedByFk)
+                           .Include(e => e.CorrectiveActionByFk)
+                           .Include(e => e.SentbackUserFk)
+                           .Include(e => e.ActionVerfiedUserFk)
+                           .Include(e => e.OrganizationUnitFk)
+                           .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.CustomerName.Contains(input.Filter) || e.CustomerRepresentative.Contains(input.Filter) || e.CustomerContact.Contains(input.Filter) || e.CustomerEmail.Contains(input.Filter) || e.ProcessDescription.Contains(input.Filter) || e.ProcessLocation.Contains(input.Filter) || e.ProductDescription.Contains(input.Filter) || e.BatchNo.Contains(input.Filter) || e.DesignDescription.Contains(input.Filter) || e.DesignFileNo.Contains(input.Filter) || e.CurrentVersion.Contains(input.Filter) || e.ServiceDescription.Contains(input.Filter) || e.ServiceLocation.Contains(input.Filter) || e.ServiceCustomer.Contains(input.Filter) || e.FieldStaff.Contains(input.Filter) || e.LegalIssue.Contains(input.Filter) || e.ExternalAuthority.Contains(input.Filter) || e.Jurisdiction.Contains(input.Filter) || e.CaseId.Contains(input.Filter) || e.SupplierName.Contains(input.Filter) || e.SupplierContact.Contains(input.Filter) || e.SupplierLocation.Contains(input.Filter) || e.POId.Contains(input.Filter) || e.EquipmentName.Contains(input.Filter) || e.EquipmentId.Contains(input.Filter) || e.EquipmentLocation.Contains(input.Filter) || e.SupplierEmail.Contains(input.Filter) || e.NCSubject.Contains(input.Filter) || e.NCDescription.Contains(input.Filter) || e.NCSignature.Contains(input.Filter) || e.IsAcceptedReason.Contains(input.Filter) || e.MRSignature.Contains(input.Filter) || e.CorrectionDescription.Contains(input.Filter) || e.CorrectionSingature.Contains(input.Filter) || e.ReviewAndVerficationDescription.Contains(input.Filter) || e.ReviewAndVerficationSignature.Contains(input.Filter) || e.InvestigationDescription.Contains(input.Filter) || e.ConclusionReason.Contains(input.Filter) || e.CorrectiveDescription.Contains(input.Filter) || e.RCASignature.Contains(input.Filter) || e.ReviewAndApprovedSignature.Contains(input.Filter) || e.CorrectiveActionComments.Contains(input.Filter) || e.CorrectiveActionSignature.Contains(input.Filter) || e.ActionSignature.Contains(input.Filter))
+                           .Where(c => c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Risk);
 
-            var filteredCorrectiveActions = _correctiveActionRepository.GetAll()
-                        .Include(e => e.InternalAuditScheduleFk)
-                        .Include(e => e.ProductionOrganizationUnitFk)
-                        .Include(e => e.DocumentManagementFk)
-                        .Include(e => e.EquipmentOrganizationUnitFk)
-                        .Include(e => e.HRUserFk)
-                        .Include(e => e.NCOrganizationUnitFk)
-                        .Include(e => e.ReassignUserFk)
-                        .Include(e => e.CorrectionAssignedToFk)
-                        .Include(e => e.CorrectionVerificationUserFk)
-                        .Include(e => e.InvestigationUserFk)
-                        .Include(e => e.ReviewAndApproveUserFk)
-                        .Include(e => e.CorrectiveUserFk)
-                        .Include(e => e.ReviewAndVerificationUserFk)
-                        .Include(e => e.CorrectionActionTakekByFk)
-                        .Include(e => e.ReviewAndVerficationUserFk)
-                        .Include(e => e.ReviewAndApprovedByFk)
-                        .Include(e => e.CorrectiveActionByFk)
-                        .Include(e => e.SentbackUserFk)
-                        .Include(e => e.ActionVerfiedUserFk)
-                        .Include(e => e.OrganizationUnitFk)
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.CustomerName.Contains(input.Filter) || e.CustomerRepresentative.Contains(input.Filter) || e.CustomerContact.Contains(input.Filter) || e.CustomerEmail.Contains(input.Filter) || e.ProcessDescription.Contains(input.Filter) || e.ProcessLocation.Contains(input.Filter) || e.ProductDescription.Contains(input.Filter) || e.BatchNo.Contains(input.Filter) || e.DesignDescription.Contains(input.Filter) || e.DesignFileNo.Contains(input.Filter) || e.CurrentVersion.Contains(input.Filter) || e.ServiceDescription.Contains(input.Filter) || e.ServiceLocation.Contains(input.Filter) || e.ServiceCustomer.Contains(input.Filter) || e.FieldStaff.Contains(input.Filter) || e.LegalIssue.Contains(input.Filter) || e.ExternalAuthority.Contains(input.Filter) || e.Jurisdiction.Contains(input.Filter) || e.CaseId.Contains(input.Filter) || e.SupplierName.Contains(input.Filter) || e.SupplierContact.Contains(input.Filter) || e.SupplierLocation.Contains(input.Filter) || e.POId.Contains(input.Filter) || e.EquipmentName.Contains(input.Filter) || e.EquipmentId.Contains(input.Filter) || e.EquipmentLocation.Contains(input.Filter) || e.SupplierEmail.Contains(input.Filter) || e.NCSubject.Contains(input.Filter) || e.NCDescription.Contains(input.Filter) || e.NCSignature.Contains(input.Filter) || e.IsAcceptedReason.Contains(input.Filter) || e.MRSignature.Contains(input.Filter) || e.CorrectionDescription.Contains(input.Filter) || e.CorrectionSingature.Contains(input.Filter) || e.ReviewAndVerficationDescription.Contains(input.Filter) || e.ReviewAndVerficationSignature.Contains(input.Filter) || e.InvestigationDescription.Contains(input.Filter) || e.ConclusionReason.Contains(input.Filter) || e.CorrectiveDescription.Contains(input.Filter) || e.RCASignature.Contains(input.Filter) || e.ReviewAndApprovedSignature.Contains(input.Filter) || e.CorrectiveActionComments.Contains(input.Filter) || e.CorrectiveActionSignature.Contains(input.Filter) || e.ActionSignature.Contains(input.Filter))
-                        .Where(c => c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Risk);
-       
-            var pagedAndFilteredCorrectiveActions = filteredCorrectiveActions
-                .OrderBy(input.Sorting ?? "id asc")
-                .PageBy(input);
+                    var pagedAndFilteredCorrectiveActions = filteredCorrectiveActions
+                        .OrderBy(input.Sorting ?? "id asc")
+                        .PageBy(input);
 
-            var correctiveActions = from o in pagedAndFilteredCorrectiveActions
-                                        //join o1 in _lookup_ncSourceRepository.GetAll() on o.NCSourceId equals o1.Id into j1
-                                        //from s1 in j1.DefaultIfEmpty()
+                    var correctiveActions = from o in pagedAndFilteredCorrectiveActions
+                                                //join o1 in _lookup_ncSourceRepository.GetAll() on o.NCSourceId equals o1.Id into j1
+                                                //from s1 in j1.DefaultIfEmpty()
 
-                                    join o2 in _lookup_internalAuditScheduleRepository.GetAll() on o.InternalAuditScheduleId equals o2.Id into j2
-                                    from s2 in j2.DefaultIfEmpty()
+                                            join o2 in _lookup_internalAuditScheduleRepository.GetAll() on o.InternalAuditScheduleId equals o2.Id into j2
+                                            from s2 in j2.DefaultIfEmpty()
 
-                                    join o3 in _lookup_organizationUnitRepository.GetAll() on o.ProductionOrganizationUnitId equals o3.Id into j3
-                                    from s3 in j3.DefaultIfEmpty()
+                                            join o3 in _lookup_organizationUnitRepository.GetAll() on o.ProductionOrganizationUnitId equals o3.Id into j3
+                                            from s3 in j3.DefaultIfEmpty()
 
-                                    join o4 in _lookup_documentManagementRepository.GetAll() on o.DocumentManagementId equals o4.Id into j4
-                                    from s4 in j4.DefaultIfEmpty()
+                                            join o4 in _lookup_documentManagementRepository.GetAll() on o.DocumentManagementId equals o4.Id into j4
+                                            from s4 in j4.DefaultIfEmpty()
 
-                                    join o5 in _lookup_organizationUnitRepository.GetAll() on o.EquipmentOrganizationUnitId equals o5.Id into j5
-                                    from s5 in j5.DefaultIfEmpty()
+                                            join o5 in _lookup_organizationUnitRepository.GetAll() on o.EquipmentOrganizationUnitId equals o5.Id into j5
+                                            from s5 in j5.DefaultIfEmpty()
 
-                                    join o6 in _lookup_userRepository.GetAll() on o.HRUserId equals o6.Id into j6
-                                    from s6 in j6.DefaultIfEmpty()
+                                            join o6 in _lookup_userRepository.GetAll() on o.HRUserId equals o6.Id into j6
+                                            from s6 in j6.DefaultIfEmpty()
 
-                                    join o7 in _lookup_organizationUnitRepository.GetAll() on o.NCOrganizationUnitId equals o7.Id into j7
-                                    from s7 in j7.DefaultIfEmpty()
+                                            join o7 in _lookup_organizationUnitRepository.GetAll() on o.NCOrganizationUnitId equals o7.Id into j7
+                                            from s7 in j7.DefaultIfEmpty()
 
-                                    join o8 in _lookup_userRepository.GetAll() on o.ReassignUserId equals o8.Id into j8
-                                    from s8 in j8.DefaultIfEmpty()
+                                            join o8 in _lookup_userRepository.GetAll() on o.ReassignUserId equals o8.Id into j8
+                                            from s8 in j8.DefaultIfEmpty()
 
-                                    join o9 in _lookup_userRepository.GetAll() on o.CorrectionAssignedTo equals o9.Id into j9
-                                    from s9 in j9.DefaultIfEmpty()
+                                            join o9 in _lookup_userRepository.GetAll() on o.CorrectionAssignedTo equals o9.Id into j9
+                                            from s9 in j9.DefaultIfEmpty()
 
-                                    join o10 in _lookup_userRepository.GetAll() on o.CorrectionVerificationUserID equals o10.Id into j10
-                                    from s10 in j10.DefaultIfEmpty()
+                                            join o10 in _lookup_userRepository.GetAll() on o.CorrectionVerificationUserID equals o10.Id into j10
+                                            from s10 in j10.DefaultIfEmpty()
 
-                                    join o11 in _lookup_userRepository.GetAll() on o.InvestigationUserId equals o11.Id into j11
-                                    from s11 in j11.DefaultIfEmpty()
+                                            join o11 in _lookup_userRepository.GetAll() on o.InvestigationUserId equals o11.Id into j11
+                                            from s11 in j11.DefaultIfEmpty()
 
-                                    join o12 in _lookup_userRepository.GetAll() on o.ReviewAndApproveUserId equals o12.Id into j12
-                                    from s12 in j12.DefaultIfEmpty()
+                                            join o12 in _lookup_userRepository.GetAll() on o.ReviewAndApproveUserId equals o12.Id into j12
+                                            from s12 in j12.DefaultIfEmpty()
 
-                                    join o13 in _lookup_userRepository.GetAll() on o.CorrectiveUserId equals o13.Id into j13
-                                    from s13 in j13.DefaultIfEmpty()
+                                            join o13 in _lookup_userRepository.GetAll() on o.CorrectiveUserId equals o13.Id into j13
+                                            from s13 in j13.DefaultIfEmpty()
 
-                                    join o14 in _lookup_userRepository.GetAll() on o.ReviewAndVerificationUserId equals o14.Id into j14
-                                    from s14 in j14.DefaultIfEmpty()
+                                            join o14 in _lookup_userRepository.GetAll() on o.ReviewAndVerificationUserId equals o14.Id into j14
+                                            from s14 in j14.DefaultIfEmpty()
 
-                                    join o15 in _lookup_userRepository.GetAll() on o.CorrectionActionTakekById equals o15.Id into j15
-                                    from s15 in j15.DefaultIfEmpty()
+                                            join o15 in _lookup_userRepository.GetAll() on o.CorrectionActionTakekById equals o15.Id into j15
+                                            from s15 in j15.DefaultIfEmpty()
 
-                                    join o16 in _lookup_userRepository.GetAll() on o.ReviewAndVerficationUserId equals o16.Id into j16
-                                    from s16 in j16.DefaultIfEmpty()
+                                            join o16 in _lookup_userRepository.GetAll() on o.ReviewAndVerficationUserId equals o16.Id into j16
+                                            from s16 in j16.DefaultIfEmpty()
 
-                                    join o17 in _lookup_userRepository.GetAll() on o.ReviewAndApprovedById equals o17.Id into j17
-                                    from s17 in j17.DefaultIfEmpty()
+                                            join o17 in _lookup_userRepository.GetAll() on o.ReviewAndApprovedById equals o17.Id into j17
+                                            from s17 in j17.DefaultIfEmpty()
 
-                                    join o18 in _lookup_userRepository.GetAll() on o.CorrectiveActionById equals o18.Id into j18
-                                    from s18 in j18.DefaultIfEmpty()
+                                            join o18 in _lookup_userRepository.GetAll() on o.CorrectiveActionById equals o18.Id into j18
+                                            from s18 in j18.DefaultIfEmpty()
 
-                                    join o19 in _lookup_userRepository.GetAll() on o.SentbackUserId equals o19.Id into j19
-                                    from s19 in j19.DefaultIfEmpty()
+                                            join o19 in _lookup_userRepository.GetAll() on o.SentbackUserId equals o19.Id into j19
+                                            from s19 in j19.DefaultIfEmpty()
 
-                                    join o20 in _lookup_userRepository.GetAll() on o.ActionVerfiedUserId equals o20.Id into j20
-                                    from s20 in j20.DefaultIfEmpty()
+                                            join o20 in _lookup_userRepository.GetAll() on o.ActionVerfiedUserId equals o20.Id into j20
+                                            from s20 in j20.DefaultIfEmpty()
 
-                                    join o21 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o21.Id into j21
-                                    from s21 in j21.DefaultIfEmpty()
+                                            join o21 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o21.Id into j21
+                                            from s21 in j21.DefaultIfEmpty()
 
-                                    select new GetCorrectiveActionForViewDto()
-                                    {
-                                        CorrectiveAction = new CorrectiveActionDto
+                                            select new GetCorrectiveActionForViewDto()
+                                            {
+                                                CorrectiveAction = new CorrectiveActionDto
+                                                {
+                                                    AutoCode = o.AutoCode,
+                                                    NCCategoryId = o.NCCategoryId,
+                                                    CustomerName = o.CustomerName,
+                                                    CustomerId = o.CustomerId,
+                                                    CustomerRepresentative = o.CustomerRepresentative,
+                                                    CustomerContact = o.CustomerContact,
+                                                    CustomerEmail = o.CustomerEmail,
+                                                    ProcessDescription = o.ProcessDescription,
+                                                    ProcessLocation = o.ProcessLocation,
+                                                    ProductDescription = o.ProductDescription,
+                                                    BatchNo = o.BatchNo,
+                                                    ProductionDate = o.ProductionDate,
+                                                    DesignDescription = o.DesignDescription,
+                                                    DesignFileNo = o.DesignFileNo,
+                                                    CurrentVersion = o.CurrentVersion,
+                                                    ServiceDescription = o.ServiceDescription,
+                                                    ServiceLocation = o.ServiceLocation,
+                                                    ServiceCustomer = o.ServiceCustomer,
+                                                    DateOfService = o.DateOfService,
+                                                    FieldStaff = o.FieldStaff,
+                                                    LegalIssue = o.LegalIssue,
+                                                    ExternalAuthority = o.ExternalAuthority,
+                                                    Jurisdiction = o.Jurisdiction,
+                                                    CaseId = o.CaseId,
+                                                    SupplierName = o.SupplierName,
+                                                    SupplierId = o.SupplierId,
+                                                    SupplierContact = o.SupplierContact,
+                                                    SupplierLocation = o.SupplierLocation,
+                                                    POId = o.POId,
+                                                    DateofProduct = o.DateofProduct,
+                                                    EquipmentName = o.EquipmentName,
+                                                    EquipmentId = o.EquipmentId,
+                                                    EquipmentLocation = o.EquipmentLocation,
+                                                    EquipmentIssueType = o.EquipmentIssueType,
+                                                    HSEIssueType = o.HSEIssueType,
+                                                    HSEIssueSubType = o.HSEIssueSubType,
+                                                    EquipmentType = o.EquipmentType,
+                                                    SupplierEmail = o.SupplierEmail,
+                                                    NCSubject = o.NCSubject,
+                                                    NCDescription = o.NCDescription,
+                                                    NCSignature = o.NCSignature,
+                                                    IsAccepted = o.IsAccepted,
+                                                    IsAcceptedReason = o.IsAcceptedReason,
+                                                    IsReassign = o.IsReassign,
+                                                    MRSignature = o.MRSignature,
+                                                    CorrectionDueDate = o.CorrectionDueDate,
+                                                    CorrectionStatus = o.CorrectionStatus,
+                                                    CorrectionVerificationDueDate = o.CorrectionVerificationDueDate,
+                                                    CorrectionVerificationStatus = o.CorrectionVerificationStatus,
+                                                    InvestigationDueDate = o.InvestigationDueDate,
+                                                    InvestigationStatus = o.InvestigationStatus,
+                                                    ReviewAndApproveDate = o.ReviewAndApproveDate,
+                                                    ReviewAndApproveStatus = o.ReviewAndApproveStatus,
+                                                    CorrectiveDate = o.CorrectiveDate,
+                                                    CorrectiveStatus = o.CorrectiveStatus,
+                                                    ReviewAndVerificationDate = o.ReviewAndVerificationDate,
+                                                    ReviewAndVerificationStatus = o.ReviewAndVerificationStatus,
+                                                    CorrectionDescription = o.CorrectionDescription,
+                                                    CorrectionImplementationDate = o.CorrectionImplementationDate,
+                                                    CorrectionSingature = o.CorrectionSingature,
+                                                    ReviewAndVerficationDescription = o.ReviewAndVerficationDescription,
+                                                    ReviewAndVerficationDate = o.ReviewAndVerficationDate,
+                                                    ReviewAndVerficationSignature = o.ReviewAndVerficationSignature,
+                                                    InvestigationDescription = o.InvestigationDescription,
+                                                    RCAMethod = o.RCAMethod,
+                                                    IsConclusion = o.IsConclusion,
+                                                    ConclusionReason = o.ConclusionReason,
+                                                    CorrectiveDescription = o.CorrectiveDescription,
+                                                    IsProposedRequired = o.IsProposedRequired,
+                                                    RCADate = o.RCADate,
+                                                    RCASignature = o.RCASignature,
+                                                    IsReviewAndApproved = o.IsReviewAndApproved,
+                                                    ReviewAndApprovedSignature = o.ReviewAndApprovedSignature,
+                                                    CorrectiveActionId = o.CorrectiveActionId,
+                                                    CorrectiveActionComments = o.CorrectiveActionComments,
+                                                    CorrectiveActionSignature = o.CorrectiveActionSignature,
+                                                    CorrectiveActionDate = o.CorrectiveActionDate,
+                                                    IsRequired = o.IsRequired,
+                                                    IsConcerned = o.IsConcerned,
+                                                    IsNotified = o.IsNotified,
+                                                    IsEffective = o.IsEffective,
+                                                    ActionSignature = o.ActionSignature,
+                                                    Id = o.Id,
+                                                    Status = o.Status,
+                                                    CreationTime = o.CreationTime
+
+                                                },
+                                                InternalAuditScheduleAuditPurpose = s2 == null || s2.AuditPurpose == null ? "" : s2.AuditPurpose.ToString(),
+                                                OrganizationUnitDisplayName = s3 == null || s3.DisplayName == null ? "" : s3.DisplayName.ToString(),
+                                                DocumentManagementDocumentName = s4 == null || s4.DocumentName == null ? "" : s4.DocumentName.ToString(),
+                                                OrganizationUnitDisplayName2 = s5 == null || s5.DisplayName == null ? "" : s5.DisplayName.ToString(),
+                                                UserName = s6 == null || s6.Name == null ? "" : s6.Name.ToString(),
+                                                OrganizationUnitDisplayName3 = s7 == null || s7.DisplayName == null ? "" : s7.DisplayName.ToString(),
+                                                UserName2 = s8 == null || s8.Name == null ? "" : s8.Name.ToString(),
+                                                UserName3 = s9 == null || s9.Name == null ? "" : s9.Name.ToString(),
+                                                UserName4 = s10 == null || s10.Name == null ? "" : s10.Name.ToString(),
+                                                UserName5 = s11 == null || s11.Name == null ? "" : s11.Name.ToString(),
+                                                UserName6 = s12 == null || s12.Name == null ? "" : s12.Name.ToString(),
+                                                UserName7 = s13 == null || s13.Name == null ? "" : s13.Name.ToString(),
+                                                UserName8 = s14 == null || s14.Name == null ? "" : s14.Name.ToString(),
+                                                UserName9 = s15 == null || s15.Name == null ? "" : s15.Name.ToString(),
+                                                UserName10 = s16 == null || s16.Name == null ? "" : s16.Name.ToString(),
+                                                UserName11 = s17 == null || s17.Name == null ? "" : s17.Name.ToString(),
+                                                UserName12 = s18 == null || s18.Name == null ? "" : s18.Name.ToString(),
+                                                UserName13 = s19 == null || s19.Name == null ? "" : s19.Name.ToString(),
+                                                UserName14 = s20 == null || s20.Name == null ? "" : s20.Name.ToString(),
+                                                OrganizationUnitDisplayName4 = s21 == null || s21.DisplayName == null ? "" : s21.DisplayName.ToString()
+                                            };
+
+                    var totalCount = await filteredCorrectiveActions.CountAsync();
+
+                    return new PagedResultDto<GetCorrectiveActionForViewDto>(
+                        totalCount,
+                        await correctiveActions.ToListAsync()
+                    );
+                }
+            }
+            else
+            {
+                var filteredCorrectiveActions = _correctiveActionRepository.GetAll()
+                             .Include(e => e.InternalAuditScheduleFk)
+                             .Include(e => e.ProductionOrganizationUnitFk)
+                             .Include(e => e.DocumentManagementFk)
+                             .Include(e => e.EquipmentOrganizationUnitFk)
+                             .Include(e => e.HRUserFk)
+                             .Include(e => e.NCOrganizationUnitFk)
+                             .Include(e => e.ReassignUserFk)
+                             .Include(e => e.CorrectionAssignedToFk)
+                             .Include(e => e.CorrectionVerificationUserFk)
+                             .Include(e => e.InvestigationUserFk)
+                             .Include(e => e.ReviewAndApproveUserFk)
+                             .Include(e => e.CorrectiveUserFk)
+                             .Include(e => e.ReviewAndVerificationUserFk)
+                             .Include(e => e.CorrectionActionTakekByFk)
+                             .Include(e => e.ReviewAndVerficationUserFk)
+                             .Include(e => e.ReviewAndApprovedByFk)
+                             .Include(e => e.CorrectiveActionByFk)
+                             .Include(e => e.SentbackUserFk)
+                             .Include(e => e.ActionVerfiedUserFk)
+                             .Include(e => e.OrganizationUnitFk)
+                             .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.CustomerName.Contains(input.Filter) || e.CustomerRepresentative.Contains(input.Filter) || e.CustomerContact.Contains(input.Filter) || e.CustomerEmail.Contains(input.Filter) || e.ProcessDescription.Contains(input.Filter) || e.ProcessLocation.Contains(input.Filter) || e.ProductDescription.Contains(input.Filter) || e.BatchNo.Contains(input.Filter) || e.DesignDescription.Contains(input.Filter) || e.DesignFileNo.Contains(input.Filter) || e.CurrentVersion.Contains(input.Filter) || e.ServiceDescription.Contains(input.Filter) || e.ServiceLocation.Contains(input.Filter) || e.ServiceCustomer.Contains(input.Filter) || e.FieldStaff.Contains(input.Filter) || e.LegalIssue.Contains(input.Filter) || e.ExternalAuthority.Contains(input.Filter) || e.Jurisdiction.Contains(input.Filter) || e.CaseId.Contains(input.Filter) || e.SupplierName.Contains(input.Filter) || e.SupplierContact.Contains(input.Filter) || e.SupplierLocation.Contains(input.Filter) || e.POId.Contains(input.Filter) || e.EquipmentName.Contains(input.Filter) || e.EquipmentId.Contains(input.Filter) || e.EquipmentLocation.Contains(input.Filter) || e.SupplierEmail.Contains(input.Filter) || e.NCSubject.Contains(input.Filter) || e.NCDescription.Contains(input.Filter) || e.NCSignature.Contains(input.Filter) || e.IsAcceptedReason.Contains(input.Filter) || e.MRSignature.Contains(input.Filter) || e.CorrectionDescription.Contains(input.Filter) || e.CorrectionSingature.Contains(input.Filter) || e.ReviewAndVerficationDescription.Contains(input.Filter) || e.ReviewAndVerficationSignature.Contains(input.Filter) || e.InvestigationDescription.Contains(input.Filter) || e.ConclusionReason.Contains(input.Filter) || e.CorrectiveDescription.Contains(input.Filter) || e.RCASignature.Contains(input.Filter) || e.ReviewAndApprovedSignature.Contains(input.Filter) || e.CorrectiveActionComments.Contains(input.Filter) || e.CorrectiveActionSignature.Contains(input.Filter) || e.ActionSignature.Contains(input.Filter))
+                             .Where(c => c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Risk);
+
+                var pagedAndFilteredCorrectiveActions = filteredCorrectiveActions
+                    .OrderBy(input.Sorting ?? "id asc")
+                    .PageBy(input);
+
+                var correctiveActions = from o in pagedAndFilteredCorrectiveActions
+                                            //join o1 in _lookup_ncSourceRepository.GetAll() on o.NCSourceId equals o1.Id into j1
+                                            //from s1 in j1.DefaultIfEmpty()
+
+                                        join o2 in _lookup_internalAuditScheduleRepository.GetAll() on o.InternalAuditScheduleId equals o2.Id into j2
+                                        from s2 in j2.DefaultIfEmpty()
+
+                                        join o3 in _lookup_organizationUnitRepository.GetAll() on o.ProductionOrganizationUnitId equals o3.Id into j3
+                                        from s3 in j3.DefaultIfEmpty()
+
+                                        join o4 in _lookup_documentManagementRepository.GetAll() on o.DocumentManagementId equals o4.Id into j4
+                                        from s4 in j4.DefaultIfEmpty()
+
+                                        join o5 in _lookup_organizationUnitRepository.GetAll() on o.EquipmentOrganizationUnitId equals o5.Id into j5
+                                        from s5 in j5.DefaultIfEmpty()
+
+                                        join o6 in _lookup_userRepository.GetAll() on o.HRUserId equals o6.Id into j6
+                                        from s6 in j6.DefaultIfEmpty()
+
+                                        join o7 in _lookup_organizationUnitRepository.GetAll() on o.NCOrganizationUnitId equals o7.Id into j7
+                                        from s7 in j7.DefaultIfEmpty()
+
+                                        join o8 in _lookup_userRepository.GetAll() on o.ReassignUserId equals o8.Id into j8
+                                        from s8 in j8.DefaultIfEmpty()
+
+                                        join o9 in _lookup_userRepository.GetAll() on o.CorrectionAssignedTo equals o9.Id into j9
+                                        from s9 in j9.DefaultIfEmpty()
+
+                                        join o10 in _lookup_userRepository.GetAll() on o.CorrectionVerificationUserID equals o10.Id into j10
+                                        from s10 in j10.DefaultIfEmpty()
+
+                                        join o11 in _lookup_userRepository.GetAll() on o.InvestigationUserId equals o11.Id into j11
+                                        from s11 in j11.DefaultIfEmpty()
+
+                                        join o12 in _lookup_userRepository.GetAll() on o.ReviewAndApproveUserId equals o12.Id into j12
+                                        from s12 in j12.DefaultIfEmpty()
+
+                                        join o13 in _lookup_userRepository.GetAll() on o.CorrectiveUserId equals o13.Id into j13
+                                        from s13 in j13.DefaultIfEmpty()
+
+                                        join o14 in _lookup_userRepository.GetAll() on o.ReviewAndVerificationUserId equals o14.Id into j14
+                                        from s14 in j14.DefaultIfEmpty()
+
+                                        join o15 in _lookup_userRepository.GetAll() on o.CorrectionActionTakekById equals o15.Id into j15
+                                        from s15 in j15.DefaultIfEmpty()
+
+                                        join o16 in _lookup_userRepository.GetAll() on o.ReviewAndVerficationUserId equals o16.Id into j16
+                                        from s16 in j16.DefaultIfEmpty()
+
+                                        join o17 in _lookup_userRepository.GetAll() on o.ReviewAndApprovedById equals o17.Id into j17
+                                        from s17 in j17.DefaultIfEmpty()
+
+                                        join o18 in _lookup_userRepository.GetAll() on o.CorrectiveActionById equals o18.Id into j18
+                                        from s18 in j18.DefaultIfEmpty()
+
+                                        join o19 in _lookup_userRepository.GetAll() on o.SentbackUserId equals o19.Id into j19
+                                        from s19 in j19.DefaultIfEmpty()
+
+                                        join o20 in _lookup_userRepository.GetAll() on o.ActionVerfiedUserId equals o20.Id into j20
+                                        from s20 in j20.DefaultIfEmpty()
+
+                                        join o21 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o21.Id into j21
+                                        from s21 in j21.DefaultIfEmpty()
+
+                                        select new GetCorrectiveActionForViewDto()
                                         {
-                                            AutoCode = o.AutoCode,
-                                            NCCategoryId = o.NCCategoryId,
-                                            CustomerName = o.CustomerName,
-                                            CustomerId = o.CustomerId,
-                                            CustomerRepresentative = o.CustomerRepresentative,
-                                            CustomerContact = o.CustomerContact,
-                                            CustomerEmail = o.CustomerEmail,
-                                            ProcessDescription = o.ProcessDescription,
-                                            ProcessLocation = o.ProcessLocation,
-                                            ProductDescription = o.ProductDescription,
-                                            BatchNo = o.BatchNo,
-                                            ProductionDate = o.ProductionDate,
-                                            DesignDescription = o.DesignDescription,
-                                            DesignFileNo = o.DesignFileNo,
-                                            CurrentVersion = o.CurrentVersion,
-                                            ServiceDescription = o.ServiceDescription,
-                                            ServiceLocation = o.ServiceLocation,
-                                            ServiceCustomer = o.ServiceCustomer,
-                                            DateOfService = o.DateOfService,
-                                            FieldStaff = o.FieldStaff,
-                                            LegalIssue = o.LegalIssue,
-                                            ExternalAuthority = o.ExternalAuthority,
-                                            Jurisdiction = o.Jurisdiction,
-                                            CaseId = o.CaseId,
-                                            SupplierName = o.SupplierName,
-                                            SupplierId = o.SupplierId,
-                                            SupplierContact = o.SupplierContact,
-                                            SupplierLocation = o.SupplierLocation,
-                                            POId = o.POId,
-                                            DateofProduct = o.DateofProduct,
-                                            EquipmentName = o.EquipmentName,
-                                            EquipmentId = o.EquipmentId,
-                                            EquipmentLocation = o.EquipmentLocation,
-                                            EquipmentIssueType = o.EquipmentIssueType,
-                                            HSEIssueType = o.HSEIssueType,
-                                            HSEIssueSubType = o.HSEIssueSubType,
-                                            EquipmentType = o.EquipmentType,
-                                            SupplierEmail = o.SupplierEmail,
-                                            NCSubject = o.NCSubject,
-                                            NCDescription = o.NCDescription,
-                                            NCSignature = o.NCSignature,
-                                            IsAccepted = o.IsAccepted,
-                                            IsAcceptedReason = o.IsAcceptedReason,
-                                            IsReassign = o.IsReassign,
-                                            MRSignature = o.MRSignature,
-                                            CorrectionDueDate = o.CorrectionDueDate,
-                                            CorrectionStatus = o.CorrectionStatus,
-                                            CorrectionVerificationDueDate = o.CorrectionVerificationDueDate,
-                                            CorrectionVerificationStatus = o.CorrectionVerificationStatus,
-                                            InvestigationDueDate = o.InvestigationDueDate,
-                                            InvestigationStatus = o.InvestigationStatus,
-                                            ReviewAndApproveDate = o.ReviewAndApproveDate,
-                                            ReviewAndApproveStatus = o.ReviewAndApproveStatus,
-                                            CorrectiveDate = o.CorrectiveDate,
-                                            CorrectiveStatus = o.CorrectiveStatus,
-                                            ReviewAndVerificationDate = o.ReviewAndVerificationDate,
-                                            ReviewAndVerificationStatus = o.ReviewAndVerificationStatus,
-                                            CorrectionDescription = o.CorrectionDescription,
-                                            CorrectionImplementationDate = o.CorrectionImplementationDate,
-                                            CorrectionSingature = o.CorrectionSingature,
-                                            ReviewAndVerficationDescription = o.ReviewAndVerficationDescription,
-                                            ReviewAndVerficationDate = o.ReviewAndVerficationDate,
-                                            ReviewAndVerficationSignature = o.ReviewAndVerficationSignature,
-                                            InvestigationDescription = o.InvestigationDescription,
-                                            RCAMethod = o.RCAMethod,
-                                            IsConclusion = o.IsConclusion,
-                                            ConclusionReason = o.ConclusionReason,
-                                            CorrectiveDescription = o.CorrectiveDescription,
-                                            IsProposedRequired = o.IsProposedRequired,
-                                            RCADate = o.RCADate,
-                                            RCASignature = o.RCASignature,
-                                            IsReviewAndApproved = o.IsReviewAndApproved,
-                                            ReviewAndApprovedSignature = o.ReviewAndApprovedSignature,
-                                            CorrectiveActionId = o.CorrectiveActionId,
-                                            CorrectiveActionComments = o.CorrectiveActionComments,
-                                            CorrectiveActionSignature = o.CorrectiveActionSignature,
-                                            CorrectiveActionDate = o.CorrectiveActionDate,
-                                            IsRequired = o.IsRequired,
-                                            IsConcerned = o.IsConcerned,
-                                            IsNotified = o.IsNotified,
-                                            IsEffective = o.IsEffective,
-                                            ActionSignature = o.ActionSignature,
-                                            Id = o.Id,
-                                            Status = o.Status,
-                                            CreationTime = o.CreationTime
+                                            CorrectiveAction = new CorrectiveActionDto
+                                            {
+                                                AutoCode = o.AutoCode,
+                                                NCCategoryId = o.NCCategoryId,
+                                                CustomerName = o.CustomerName,
+                                                CustomerId = o.CustomerId,
+                                                CustomerRepresentative = o.CustomerRepresentative,
+                                                CustomerContact = o.CustomerContact,
+                                                CustomerEmail = o.CustomerEmail,
+                                                ProcessDescription = o.ProcessDescription,
+                                                ProcessLocation = o.ProcessLocation,
+                                                ProductDescription = o.ProductDescription,
+                                                BatchNo = o.BatchNo,
+                                                ProductionDate = o.ProductionDate,
+                                                DesignDescription = o.DesignDescription,
+                                                DesignFileNo = o.DesignFileNo,
+                                                CurrentVersion = o.CurrentVersion,
+                                                ServiceDescription = o.ServiceDescription,
+                                                ServiceLocation = o.ServiceLocation,
+                                                ServiceCustomer = o.ServiceCustomer,
+                                                DateOfService = o.DateOfService,
+                                                FieldStaff = o.FieldStaff,
+                                                LegalIssue = o.LegalIssue,
+                                                ExternalAuthority = o.ExternalAuthority,
+                                                Jurisdiction = o.Jurisdiction,
+                                                CaseId = o.CaseId,
+                                                SupplierName = o.SupplierName,
+                                                SupplierId = o.SupplierId,
+                                                SupplierContact = o.SupplierContact,
+                                                SupplierLocation = o.SupplierLocation,
+                                                POId = o.POId,
+                                                DateofProduct = o.DateofProduct,
+                                                EquipmentName = o.EquipmentName,
+                                                EquipmentId = o.EquipmentId,
+                                                EquipmentLocation = o.EquipmentLocation,
+                                                EquipmentIssueType = o.EquipmentIssueType,
+                                                HSEIssueType = o.HSEIssueType,
+                                                HSEIssueSubType = o.HSEIssueSubType,
+                                                EquipmentType = o.EquipmentType,
+                                                SupplierEmail = o.SupplierEmail,
+                                                NCSubject = o.NCSubject,
+                                                NCDescription = o.NCDescription,
+                                                NCSignature = o.NCSignature,
+                                                IsAccepted = o.IsAccepted,
+                                                IsAcceptedReason = o.IsAcceptedReason,
+                                                IsReassign = o.IsReassign,
+                                                MRSignature = o.MRSignature,
+                                                CorrectionDueDate = o.CorrectionDueDate,
+                                                CorrectionStatus = o.CorrectionStatus,
+                                                CorrectionVerificationDueDate = o.CorrectionVerificationDueDate,
+                                                CorrectionVerificationStatus = o.CorrectionVerificationStatus,
+                                                InvestigationDueDate = o.InvestigationDueDate,
+                                                InvestigationStatus = o.InvestigationStatus,
+                                                ReviewAndApproveDate = o.ReviewAndApproveDate,
+                                                ReviewAndApproveStatus = o.ReviewAndApproveStatus,
+                                                CorrectiveDate = o.CorrectiveDate,
+                                                CorrectiveStatus = o.CorrectiveStatus,
+                                                ReviewAndVerificationDate = o.ReviewAndVerificationDate,
+                                                ReviewAndVerificationStatus = o.ReviewAndVerificationStatus,
+                                                CorrectionDescription = o.CorrectionDescription,
+                                                CorrectionImplementationDate = o.CorrectionImplementationDate,
+                                                CorrectionSingature = o.CorrectionSingature,
+                                                ReviewAndVerficationDescription = o.ReviewAndVerficationDescription,
+                                                ReviewAndVerficationDate = o.ReviewAndVerficationDate,
+                                                ReviewAndVerficationSignature = o.ReviewAndVerficationSignature,
+                                                InvestigationDescription = o.InvestigationDescription,
+                                                RCAMethod = o.RCAMethod,
+                                                IsConclusion = o.IsConclusion,
+                                                ConclusionReason = o.ConclusionReason,
+                                                CorrectiveDescription = o.CorrectiveDescription,
+                                                IsProposedRequired = o.IsProposedRequired,
+                                                RCADate = o.RCADate,
+                                                RCASignature = o.RCASignature,
+                                                IsReviewAndApproved = o.IsReviewAndApproved,
+                                                ReviewAndApprovedSignature = o.ReviewAndApprovedSignature,
+                                                CorrectiveActionId = o.CorrectiveActionId,
+                                                CorrectiveActionComments = o.CorrectiveActionComments,
+                                                CorrectiveActionSignature = o.CorrectiveActionSignature,
+                                                CorrectiveActionDate = o.CorrectiveActionDate,
+                                                IsRequired = o.IsRequired,
+                                                IsConcerned = o.IsConcerned,
+                                                IsNotified = o.IsNotified,
+                                                IsEffective = o.IsEffective,
+                                                ActionSignature = o.ActionSignature,
+                                                Id = o.Id,
+                                                Status = o.Status,
+                                                CreationTime = o.CreationTime
 
-                                        },
-                                        InternalAuditScheduleAuditPurpose = s2 == null || s2.AuditPurpose == null ? "" : s2.AuditPurpose.ToString(),
-                                        OrganizationUnitDisplayName = s3 == null || s3.DisplayName == null ? "" : s3.DisplayName.ToString(),
-                                        DocumentManagementDocumentName = s4 == null || s4.DocumentName == null ? "" : s4.DocumentName.ToString(),
-                                        OrganizationUnitDisplayName2 = s5 == null || s5.DisplayName == null ? "" : s5.DisplayName.ToString(),
-                                        UserName = s6 == null || s6.Name == null ? "" : s6.Name.ToString(),
-                                        OrganizationUnitDisplayName3 = s7 == null || s7.DisplayName == null ? "" : s7.DisplayName.ToString(),
-                                        UserName2 = s8 == null || s8.Name == null ? "" : s8.Name.ToString(),
-                                        UserName3 = s9 == null || s9.Name == null ? "" : s9.Name.ToString(),
-                                        UserName4 = s10 == null || s10.Name == null ? "" : s10.Name.ToString(),
-                                        UserName5 = s11 == null || s11.Name == null ? "" : s11.Name.ToString(),
-                                        UserName6 = s12 == null || s12.Name == null ? "" : s12.Name.ToString(),
-                                        UserName7 = s13 == null || s13.Name == null ? "" : s13.Name.ToString(),
-                                        UserName8 = s14 == null || s14.Name == null ? "" : s14.Name.ToString(),
-                                        UserName9 = s15 == null || s15.Name == null ? "" : s15.Name.ToString(),
-                                        UserName10 = s16 == null || s16.Name == null ? "" : s16.Name.ToString(),
-                                        UserName11 = s17 == null || s17.Name == null ? "" : s17.Name.ToString(),
-                                        UserName12 = s18 == null || s18.Name == null ? "" : s18.Name.ToString(),
-                                        UserName13 = s19 == null || s19.Name == null ? "" : s19.Name.ToString(),
-                                        UserName14 = s20 == null || s20.Name == null ? "" : s20.Name.ToString(),
-                                        OrganizationUnitDisplayName4 = s21 == null || s21.DisplayName == null ? "" : s21.DisplayName.ToString()
-                                    };
+                                            },
+                                            InternalAuditScheduleAuditPurpose = s2 == null || s2.AuditPurpose == null ? "" : s2.AuditPurpose.ToString(),
+                                            OrganizationUnitDisplayName = s3 == null || s3.DisplayName == null ? "" : s3.DisplayName.ToString(),
+                                            DocumentManagementDocumentName = s4 == null || s4.DocumentName == null ? "" : s4.DocumentName.ToString(),
+                                            OrganizationUnitDisplayName2 = s5 == null || s5.DisplayName == null ? "" : s5.DisplayName.ToString(),
+                                            UserName = s6 == null || s6.Name == null ? "" : s6.Name.ToString(),
+                                            OrganizationUnitDisplayName3 = s7 == null || s7.DisplayName == null ? "" : s7.DisplayName.ToString(),
+                                            UserName2 = s8 == null || s8.Name == null ? "" : s8.Name.ToString(),
+                                            UserName3 = s9 == null || s9.Name == null ? "" : s9.Name.ToString(),
+                                            UserName4 = s10 == null || s10.Name == null ? "" : s10.Name.ToString(),
+                                            UserName5 = s11 == null || s11.Name == null ? "" : s11.Name.ToString(),
+                                            UserName6 = s12 == null || s12.Name == null ? "" : s12.Name.ToString(),
+                                            UserName7 = s13 == null || s13.Name == null ? "" : s13.Name.ToString(),
+                                            UserName8 = s14 == null || s14.Name == null ? "" : s14.Name.ToString(),
+                                            UserName9 = s15 == null || s15.Name == null ? "" : s15.Name.ToString(),
+                                            UserName10 = s16 == null || s16.Name == null ? "" : s16.Name.ToString(),
+                                            UserName11 = s17 == null || s17.Name == null ? "" : s17.Name.ToString(),
+                                            UserName12 = s18 == null || s18.Name == null ? "" : s18.Name.ToString(),
+                                            UserName13 = s19 == null || s19.Name == null ? "" : s19.Name.ToString(),
+                                            UserName14 = s20 == null || s20.Name == null ? "" : s20.Name.ToString(),
+                                            OrganizationUnitDisplayName4 = s21 == null || s21.DisplayName == null ? "" : s21.DisplayName.ToString()
+                                        };
 
-            var totalCount = await filteredCorrectiveActions.CountAsync();
+                var totalCount = await filteredCorrectiveActions.CountAsync();
 
-            return new PagedResultDto<GetCorrectiveActionForViewDto>(
-                totalCount,
-                await correctiveActions.ToListAsync()
-            );
+                return new PagedResultDto<GetCorrectiveActionForViewDto>(
+                    totalCount,
+                    await correctiveActions.ToListAsync()
+                );
+
+            }
+          
         }
 
         public async Task<GetCorrectiveActionForViewDto> GetCorrectiveActionForView(int id)
@@ -1129,158 +1355,12 @@ namespace GRC.CAR
 		 [AbpAuthorize(AppPermissions.Pages_CorrectiveActions_Edit)]
 		 public async Task<GetCorrectiveActionForEditOutput> GetCorrectiveActionForEdit(EntityDto input)
          {
-            var correctiveAction = await _correctiveActionRepository.FirstOrDefaultAsync(input.Id);
-           
-		    var output = new GetCorrectiveActionForEditOutput {CorrectiveAction = ObjectMapper.Map<CreateOrEditCorrectiveActionDto>(correctiveAction)};
-
-		    if (output.CorrectiveAction.NCSourceId != null)
+            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
             {
-                var _lookupNCSource = await _lookup_ncSourceRepository.FirstOrDefaultAsync((int)output.CorrectiveAction.NCSourceId);
-                output.NCSourceName = _lookupNCSource?.Name?.ToString();
-            }
+                var correctiveAction = await _correctiveActionRepository.FirstOrDefaultAsync(input.Id);
 
-		    if (output.CorrectiveAction.InternalAuditScheduleId != null)
-            {
-                var _lookupInternalAuditSchedule = await _lookup_internalAuditScheduleRepository.FirstOrDefaultAsync((int)output.CorrectiveAction.InternalAuditScheduleId);
-                output.InternalAuditScheduleAuditPurpose = _lookupInternalAuditSchedule?.AutoCode?.ToString();
-            }
+                var output = new GetCorrectiveActionForEditOutput { CorrectiveAction = ObjectMapper.Map<CreateOrEditCorrectiveActionDto>(correctiveAction) };
 
-		    if (output.CorrectiveAction.ProductionOrganizationUnitId != null)
-            {
-                var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.ProductionOrganizationUnitId);
-                output.OrganizationUnitDisplayName = _lookupOrganizationUnit?.DisplayName?.ToString();
-            }
-
-		    if (output.CorrectiveAction.DocumentManagementId != null)
-            {
-                var _lookupDocumentManagement = await _lookup_documentManagementRepository.FirstOrDefaultAsync((int)output.CorrectiveAction.DocumentManagementId);
-                output.DocumentManagementDocumentName = _lookupDocumentManagement?.DocumentName?.ToString();
-            }
-
-		    if (output.CorrectiveAction.EquipmentOrganizationUnitId != null)
-            {
-                var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.EquipmentOrganizationUnitId);
-                output.OrganizationUnitDisplayName2 = _lookupOrganizationUnit?.DisplayName?.ToString();
-            }
-
-		    if (output.CorrectiveAction.HRUserId != null)
-            {
-                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.HRUserId);
-                output.UserName = _lookupUser?.Name?.ToString();
-            }
-
-		    if (output.CorrectiveAction.NCOrganizationUnitId != null)
-            {
-                var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.NCOrganizationUnitId);
-                output.OrganizationUnitDisplayName3 = _lookupOrganizationUnit?.DisplayName?.ToString();
-            }
-
-		    if (output.CorrectiveAction.ReassignUserId != null)
-            {
-                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.ReassignUserId);
-                output.UserName2 = _lookupUser?.Name?.ToString();
-            }
-
-		    if (output.CorrectiveAction.CorrectionAssignedTo != null)
-            {
-                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.CorrectionAssignedTo);
-                output.UserName3 = _lookupUser?.Name?.ToString();
-            }
-
-		    if (output.CorrectiveAction.CorrectionVerificationUserID != null)
-            {
-                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.CorrectionVerificationUserID);
-                output.UserName4 = _lookupUser?.Name?.ToString();
-            }
-
-		    if (output.CorrectiveAction.InvestigationUserId != null)
-            {
-                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.InvestigationUserId);
-                output.UserName5 = _lookupUser?.Name?.ToString();
-            }
-
-		    if (output.CorrectiveAction.ReviewAndApproveUserId != null)
-            {
-                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.ReviewAndApproveUserId);
-                output.UserName6 = _lookupUser?.Name?.ToString();
-            }
-
-		    if (output.CorrectiveAction.CorrectiveUserId != null)
-            {
-                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.CorrectiveUserId);
-                output.UserName7 = _lookupUser?.Name?.ToString();
-            }
-
-		    if (output.CorrectiveAction.ReviewAndVerificationUserId != null)
-            {
-                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.ReviewAndVerificationUserId);
-                output.UserName8 = _lookupUser?.Name?.ToString();
-            }
-
-		    if (output.CorrectiveAction.CorrectionActionTakekById != null)
-            {
-                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.CorrectionActionTakekById);
-                output.UserName9 = _lookupUser?.Name?.ToString();
-            }
-
-		    if (output.CorrectiveAction.ReviewAndVerficationUserId != null)
-            {
-                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.ReviewAndVerficationUserId);
-                output.UserName10 = _lookupUser?.Name?.ToString();
-            }
-
-		    if (output.CorrectiveAction.ReviewAndApprovedById != null)
-            {
-                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.ReviewAndApprovedById);
-                output.UserName11 = _lookupUser?.Name?.ToString();
-            }
-
-		    if (output.CorrectiveAction.CorrectiveActionById != null)
-            {
-                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.CorrectiveActionById);
-                output.UserName12 = _lookupUser?.Name?.ToString();
-            }
-
-		    if (output.CorrectiveAction.SentbackUserId != null)
-            {
-                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.SentbackUserId);
-                output.UserName13 = _lookupUser?.Name?.ToString();
-            }
-
-		    if (output.CorrectiveAction.ActionVerfiedUserId != null)
-            {
-                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.ActionVerfiedUserId);
-                output.UserName14 = _lookupUser?.Name?.ToString();
-            }
-
-		    if (output.CorrectiveAction.OrganizationUnitId != null)
-            {
-                var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.OrganizationUnitId);
-                output.OrganizationUnitDisplayName4 = _lookupOrganizationUnit?.DisplayName?.ToString();
-            }
-            //if (output.CorrectiveAction.Status == (int?)Status.ModuleStatusNames.CAR.WaitingForApproval)
-            //{
-            //    var MR = (from u in _lookup_userRepository.GetAllList()
-            //              join ur in _userRoleRepository.GetAllList() on u.Id equals ur.UserId
-            //              join r in _roleRepository.GetAllList() on ur.RoleId equals r.Id
-            //              where r.Name == "Management Representative"
-            //              select u).FirstOrDefault();
-            //    if (MR != null)
-            //    {
-            //        output.CorrectiveAction.MRId = MR.Id;
-            //    }
-            //}
-            return output;
-         }
-
-        [AbpAuthorize(AppPermissions.Pages_CorrectiveActions_Edit)]
-        public async Task<GetCorrectiveActionForEditOutput> GetCorrectiveActionForEditRisk(EntityDto input)
-        {
-            var correctiveAction = await _correctiveActionRepository.FirstOrDefaultAsync(c=>c.MasterRecordId==input.Id && c.ModuleId==(int)GRC.Status.ModuleStatusNames.ChatModuleName.Risk);
-
-            var output = new GetCorrectiveActionForEditOutput { CorrectiveAction = ObjectMapper.Map<CreateOrEditCorrectiveActionDto>(correctiveAction) };
-            if (correctiveAction != null)
-            {
                 if (output.CorrectiveAction.NCSourceId != null)
                 {
                     var _lookupNCSource = await _lookup_ncSourceRepository.FirstOrDefaultAsync((int)output.CorrectiveAction.NCSourceId);
@@ -1406,8 +1486,162 @@ namespace GRC.CAR
                     var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.OrganizationUnitId);
                     output.OrganizationUnitDisplayName4 = _lookupOrganizationUnit?.DisplayName?.ToString();
                 }
+                //if (output.CorrectiveAction.Status == (int?)Status.ModuleStatusNames.CAR.WaitingForApproval)
+                //{
+                //    var MR = (from u in _lookup_userRepository.GetAllList()
+                //              join ur in _userRoleRepository.GetAllList() on u.Id equals ur.UserId
+                //              join r in _roleRepository.GetAllList() on ur.RoleId equals r.Id
+                //              where r.Name == "Management Representative"
+                //              select u).FirstOrDefault();
+                //    if (MR != null)
+                //    {
+                //        output.CorrectiveAction.MRId = MR.Id;
+                //    }
+                //}
+                return output;
             }
-            return output;
+          
+         }
+
+        [AbpAuthorize(AppPermissions.Pages_CorrectiveActions_Edit)]
+        public async Task<GetCorrectiveActionForEditOutput> GetCorrectiveActionForEditRisk(EntityDto input)
+        {
+            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
+            {
+                var correctiveAction = await _correctiveActionRepository.FirstOrDefaultAsync(c => c.MasterRecordId == input.Id && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Risk);
+
+                var output = new GetCorrectiveActionForEditOutput { CorrectiveAction = ObjectMapper.Map<CreateOrEditCorrectiveActionDto>(correctiveAction) };
+                if (correctiveAction != null)
+                {
+                    if (output.CorrectiveAction.NCSourceId != null)
+                    {
+                        var _lookupNCSource = await _lookup_ncSourceRepository.FirstOrDefaultAsync((int)output.CorrectiveAction.NCSourceId);
+                        output.NCSourceName = _lookupNCSource?.Name?.ToString();
+                    }
+
+                    if (output.CorrectiveAction.InternalAuditScheduleId != null)
+                    {
+                        var _lookupInternalAuditSchedule = await _lookup_internalAuditScheduleRepository.FirstOrDefaultAsync((int)output.CorrectiveAction.InternalAuditScheduleId);
+                        output.InternalAuditScheduleAuditPurpose = _lookupInternalAuditSchedule?.AutoCode?.ToString();
+                    }
+
+                    if (output.CorrectiveAction.ProductionOrganizationUnitId != null)
+                    {
+                        var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.ProductionOrganizationUnitId);
+                        output.OrganizationUnitDisplayName = _lookupOrganizationUnit?.DisplayName?.ToString();
+                    }
+
+                    if (output.CorrectiveAction.DocumentManagementId != null)
+                    {
+                        var _lookupDocumentManagement = await _lookup_documentManagementRepository.FirstOrDefaultAsync((int)output.CorrectiveAction.DocumentManagementId);
+                        output.DocumentManagementDocumentName = _lookupDocumentManagement?.DocumentName?.ToString();
+                    }
+
+                    if (output.CorrectiveAction.EquipmentOrganizationUnitId != null)
+                    {
+                        var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.EquipmentOrganizationUnitId);
+                        output.OrganizationUnitDisplayName2 = _lookupOrganizationUnit?.DisplayName?.ToString();
+                    }
+
+                    if (output.CorrectiveAction.HRUserId != null)
+                    {
+                        var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.HRUserId);
+                        output.UserName = _lookupUser?.Name?.ToString();
+                    }
+
+                    if (output.CorrectiveAction.NCOrganizationUnitId != null)
+                    {
+                        var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.NCOrganizationUnitId);
+                        output.OrganizationUnitDisplayName3 = _lookupOrganizationUnit?.DisplayName?.ToString();
+                    }
+
+                    if (output.CorrectiveAction.ReassignUserId != null)
+                    {
+                        var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.ReassignUserId);
+                        output.UserName2 = _lookupUser?.Name?.ToString();
+                    }
+
+                    if (output.CorrectiveAction.CorrectionAssignedTo != null)
+                    {
+                        var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.CorrectionAssignedTo);
+                        output.UserName3 = _lookupUser?.Name?.ToString();
+                    }
+
+                    if (output.CorrectiveAction.CorrectionVerificationUserID != null)
+                    {
+                        var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.CorrectionVerificationUserID);
+                        output.UserName4 = _lookupUser?.Name?.ToString();
+                    }
+
+                    if (output.CorrectiveAction.InvestigationUserId != null)
+                    {
+                        var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.InvestigationUserId);
+                        output.UserName5 = _lookupUser?.Name?.ToString();
+                    }
+
+                    if (output.CorrectiveAction.ReviewAndApproveUserId != null)
+                    {
+                        var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.ReviewAndApproveUserId);
+                        output.UserName6 = _lookupUser?.Name?.ToString();
+                    }
+
+                    if (output.CorrectiveAction.CorrectiveUserId != null)
+                    {
+                        var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.CorrectiveUserId);
+                        output.UserName7 = _lookupUser?.Name?.ToString();
+                    }
+
+                    if (output.CorrectiveAction.ReviewAndVerificationUserId != null)
+                    {
+                        var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.ReviewAndVerificationUserId);
+                        output.UserName8 = _lookupUser?.Name?.ToString();
+                    }
+
+                    if (output.CorrectiveAction.CorrectionActionTakekById != null)
+                    {
+                        var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.CorrectionActionTakekById);
+                        output.UserName9 = _lookupUser?.Name?.ToString();
+                    }
+
+                    if (output.CorrectiveAction.ReviewAndVerficationUserId != null)
+                    {
+                        var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.ReviewAndVerficationUserId);
+                        output.UserName10 = _lookupUser?.Name?.ToString();
+                    }
+
+                    if (output.CorrectiveAction.ReviewAndApprovedById != null)
+                    {
+                        var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.ReviewAndApprovedById);
+                        output.UserName11 = _lookupUser?.Name?.ToString();
+                    }
+
+                    if (output.CorrectiveAction.CorrectiveActionById != null)
+                    {
+                        var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.CorrectiveActionById);
+                        output.UserName12 = _lookupUser?.Name?.ToString();
+                    }
+
+                    if (output.CorrectiveAction.SentbackUserId != null)
+                    {
+                        var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.SentbackUserId);
+                        output.UserName13 = _lookupUser?.Name?.ToString();
+                    }
+
+                    if (output.CorrectiveAction.ActionVerfiedUserId != null)
+                    {
+                        var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.ActionVerfiedUserId);
+                        output.UserName14 = _lookupUser?.Name?.ToString();
+                    }
+
+                    if (output.CorrectiveAction.OrganizationUnitId != null)
+                    {
+                        var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.OrganizationUnitId);
+                        output.OrganizationUnitDisplayName4 = _lookupOrganizationUnit?.DisplayName?.ToString();
+                    }
+                }
+                return output;
+            }
+           
         }
 
 
@@ -1427,380 +1661,396 @@ namespace GRC.CAR
 		 [AbpAuthorize(AppPermissions.Pages_CorrectiveActions_Create)]
 		 protected virtual async Task<int> Create(CreateOrEditCorrectiveActionDto input)
          {
-            var correctiveAction = ObjectMapper.Map<CorrectiveAction>(input);
-
-			
-			if (AbpSession.TenantId != null)
-			{
-				correctiveAction.TenantId = (int?) AbpSession.TenantId;
-			}
-            var MR = (from u in _lookup_userRepository.GetAllList()
-                      join ur in _userRoleRepository.GetAllList() on u.Id equals ur.UserId
-                      join r in _roleRepository.GetAllList() on ur.RoleId equals r.Id
-                      where r.Name == "Management Representative"
-                      select u).FirstOrDefault();
-            var Id= await _correctiveActionRepository.InsertAndGetIdAsync(correctiveAction);
-            if (MR != null)
+            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
             {
-                var user = await UserManager.GetUserByIdAsync(MR.Id);
-                var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
-                await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A Corective action is created", NotificationSeverity.Info);
-                MailMessage mail = new MailMessage
+                var correctiveAction = ObjectMapper.Map<CorrectiveAction>(input);
+
+
+                if (AbpSession.TenantId != null)
                 {
-                    Subject = "A Corective action is created",
-                    Body = "Find the following Information",
-                    IsBodyHtml = true,
-                    To = { user.EmailAddress },
-                    From = new MailAddress(usermain.EmailAddress)
-                };
+                    correctiveAction.TenantId = (int?)AbpSession.TenantId;
+                }
+                var MR = (from u in _lookup_userRepository.GetAllList()
+                          join ur in _userRoleRepository.GetAllList() on u.Id equals ur.UserId
+                          join r in _roleRepository.GetAllList() on ur.RoleId equals r.Id
+                          where r.Name == "Management Representative"
+                          select u).FirstOrDefault();
+                var Id = await _correctiveActionRepository.InsertAndGetIdAsync(correctiveAction);
+                if (MR != null)
+                {
+                    var user = await UserManager.GetUserByIdAsync(MR.Id);
+                    var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
+                    await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A Corective action is created", NotificationSeverity.Info);
+                    MailMessage mail = new MailMessage
+                    {
+                        Subject = "A Corective action is created",
+                        Body = "Find the following Information",
+                        IsBodyHtml = true,
+                        To = { user.EmailAddress },
+                        From = new MailAddress(usermain.EmailAddress)
+                    };
 
 
 
-                await _emailSender.SendAsync(mail);
+                    await _emailSender.SendAsync(mail);
+                }
+
+
+                return Id;
             }
-
-
-            return Id;
+          
          }
 
 		 [AbpAuthorize(AppPermissions.Pages_CorrectiveActions_Edit)]
 		 protected virtual async Task<int> Update(CreateOrEditCorrectiveActionDto input)
          {
-            var correctiveAction = await _correctiveActionRepository.FirstOrDefaultAsync((int)input.Id);
-
-            if (input.IsAccepted == 2 &&  (input.Status==(int?)Status.ModuleStatusNames.CAR.WaitingForApproval || input.Status == (int?)Status.ModuleStatusNames.CAR.Reassigned))
+            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
             {
-                if (input.FindingId != null)
+                var correctiveAction = await _correctiveActionRepository.FirstOrDefaultAsync((int)input.Id);
+
+                if (input.IsAccepted == 2 && (input.Status == (int?)Status.ModuleStatusNames.CAR.WaitingForApproval || input.Status == (int?)Status.ModuleStatusNames.CAR.Reassigned))
                 {
-                    var finding = (from af in _auditFindingRepository.GetAll()
-                                   where af.Id == input.FindingId
-                                   select af).FirstOrDefault();
-                    finding.Status = (int?)Status.ModuleStatusNames.Finding.Close;
-                    await _auditFindingRepository.UpdateAsync(finding);
+                    if (input.FindingId != null)
+                    {
+                        var finding = (from af in _auditFindingRepository.GetAll()
+                                       where af.Id == input.FindingId
+                                       select af).FirstOrDefault();
+                        finding.Status = (int?)Status.ModuleStatusNames.Finding.Close;
+                        await _auditFindingRepository.UpdateAsync(finding);
+                    }
+                    if (input.Status == (int?)Status.ModuleStatusNames.CAR.WaitingForApproval)
+                    {
+                        input.MRId = AbpSession.UserId;
+                    }
+                    var user = await UserManager.GetUserByIdAsync(correctiveAction.CreatorUserId.Value);
+                    var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
+
+                    //await _userEmailer.(
+                    await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A Corective action is Rejected", NotificationSeverity.Info);
+                    correctiveAction.Status = (int?)Status.ModuleStatusNames.CAR.Rejected;
+                    //MailMessage mail = new MailMessage
+                    //{
+                    //    Subject = "A Corective action is Rejected",
+                    //    Body = "A Corective action is Rejected",
+                    //    IsBodyHtml = true,
+                    //    To = { user.EmailAddress },
+                    //    From = new MailAddress(usermain.EmailAddress)
+                    //};
+                    //await _emailSender.SendAsync(mail);
+
                 }
-                if (input.Status == (int?)Status.ModuleStatusNames.CAR.WaitingForApproval)
+                else if (input.IsAccepted == 1 && input.Status == (int?)Status.ModuleStatusNames.CAR.WaitingForApproval || input.IsAccepted == 1 && input.Status == (int?)Status.ModuleStatusNames.CAR.Reassigned)
                 {
-                    input.MRId = AbpSession.UserId;
-                }
-                var user = await UserManager.GetUserByIdAsync(correctiveAction.CreatorUserId.Value);
-                var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
-
-                //await _userEmailer.(
-                await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A Corective action is Rejected", NotificationSeverity.Info);
-                  correctiveAction.Status = (int?)Status.ModuleStatusNames.CAR.Rejected;
-                //MailMessage mail = new MailMessage
-                //{
-                //    Subject = "A Corective action is Rejected",
-                //    Body = "A Corective action is Rejected",
-                //    IsBodyHtml = true,
-                //    To = { user.EmailAddress },
-                //    From = new MailAddress(usermain.EmailAddress)
-                //};
-                //await _emailSender.SendAsync(mail);
-
-            }
-            else if(input.IsAccepted == 1 && input.Status == (int?)Status.ModuleStatusNames.CAR.WaitingForApproval || input.IsAccepted == 1 && input.Status == (int?)Status.ModuleStatusNames.CAR.Reassigned)
-            {
-                if (input.Status == (int?)Status.ModuleStatusNames.CAR.WaitingForApproval)
-                {
-                    input.MRSignature = AbpSession.UserId.Value.ToString();
-                }
-                input.Status = (int?)Status.ModuleStatusNames.CAR.ReviewedAndAssigned;
-                var user = await UserManager.GetUserByIdAsync(input.CorrectionAssignedTo.Value);
-                var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
-
-               await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A Corective action is Assigned", NotificationSeverity.Info);
-                //MailMessage mail = new MailMessage
-                //{
-                //    Subject = "A Corective action is Assigned",
-                //    Body = "A Corective action is Assigned",
-                //    IsBodyHtml = true,
-                //    To = { user.EmailAddress },
-                //    From = new MailAddress(usermain.EmailAddress)
-                //};
-                //await _emailSender.SendAsync(mail); 
-
-                //////////
-                var user1 = await UserManager.GetUserByIdAsync(input.CorrectionVerificationUserID.Value);
-                await _appNotifier.SendMessageAsync(user1.ToUserIdentifier(), "A Corective action is Assigned for verification ", NotificationSeverity.Info);
-
-                //MailMessage mail1 = new MailMessage
-                //{
-                //    Subject = "A Corective action is Assigned for verification",
-                //    Body = "A Corective action is Assignedfor verification",
-                //    IsBodyHtml = true,
-                //    To = { user1.EmailAddress },
-                //    From = new MailAddress(usermain.EmailAddress)
-                //};
-                //await _emailSender.SendAsync(mail1);
-
-                //////////
-                var user2 = await UserManager.GetUserByIdAsync(input.InvestigationUserId.Value);
-
-                //MailMessage mail2 = new MailMessage
-                //{
-                //    Subject = "A Corective action is Assigned for Investigation",
-                //    Body = "A Corective action is Assignedfor Investigation",
-                //    IsBodyHtml = true,
-                //    To = { user2.EmailAddress },
-                //    From = new MailAddress(usermain.EmailAddress)
-                //};
-                //await _emailSender.SendAsync(mail2);
-
-                await _appNotifier.SendMessageAsync(user2.ToUserIdentifier(), "A Corective action is Assigned for Investigation", NotificationSeverity.Info);
-              /////////////////////////
-                
-                var user3 = await UserManager.GetUserByIdAsync(input.ReviewAndApproveUserId.Value);
-                //MailMessage mail3 = new MailMessage
-                //{
-                //    Subject = "A Corective action is Assigned for Review",
-                //    Body = "A Corective action is Assigned for Review",
-                //    IsBodyHtml = true,
-                //    To = { user3.EmailAddress },
-                //    From = new MailAddress(usermain.EmailAddress)
-                //};
-                //await _emailSender.SendAsync(mail3);
-                await _appNotifier.SendMessageAsync(user3.ToUserIdentifier(), "A Corective action is Assigned for Review", NotificationSeverity.Info);
-              ///////////////////
-                
-                var user4 = await UserManager.GetUserByIdAsync(input.CorrectiveUserId.Value);
-                //MailMessage mail4 = new MailMessage
-                //{
-                //    Subject = "A Corective action is Assigned for Corrective Action",
-                //    Body = "A Corective action is Assigned for Corrective Action",
-                //    IsBodyHtml = true,
-                //    To = { user4.EmailAddress },
-                //    From = new MailAddress(usermain.EmailAddress)
-                //};
-                //await _emailSender.SendAsync(mail4); 
-                await _appNotifier.SendMessageAsync(user4.ToUserIdentifier(), "A Corective action is Assigned for Corrective Action", NotificationSeverity.Info);
-             //////////////////////////////
-                var user5 = await UserManager.GetUserByIdAsync(input.ReviewAndVerificationUserId.Value);
-                //MailMessage mail5 = new MailMessage
-                //{
-                //    Subject = "A Corective action is Assigned for Verification",
-                //    Body = "A Corective action is Assigned for Corrective Verification",
-                //    IsBodyHtml = true,
-                //    To = { user4.EmailAddress },
-                //    From = new MailAddress(usermain.EmailAddress)
-                //};
-                //await _emailSender.SendAsync(mail5);
-                await _appNotifier.SendMessageAsync(user5.ToUserIdentifier(), "A Corective action is Assigned for Corrective Verification", NotificationSeverity.Info);
-
-
-            }
-            else if(input.IsAccepted == 3 && input.Status == (int?)Status.ModuleStatusNames.CAR.WaitingForApproval)
-            {
-                if (input.Status == (int?)Status.ModuleStatusNames.CAR.WaitingForApproval)
-                {
-                    input.MRSignature = AbpSession.UserId.Value.ToString();
-                }
-                input.Status = (int?)Status.ModuleStatusNames.CAR.Reassigned;
-
-                var user = await UserManager.GetUserByIdAsync(input.ReassignUserId.Value);
-                var MR = (from u in _lookup_userRepository.GetAllList()
-                          join ur in _userRoleRepository.GetAllList() on u.Id equals ur.UserId
-                          join r in _roleRepository.GetAllList() on ur.RoleId equals r.Id
-                          where r.Name == "Management Representative"
-                          select u).FirstOrDefault(); await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A Corective action is Assigned", NotificationSeverity.Info);
-                //MailMessage mail = new MailMessage
-                //{
-                //    Subject = "A Corective action is Assigned",
-                //    Body = "A Corective action is Assigned",
-                //    IsBodyHtml = true,
-                //    To = { user.EmailAddress },
-                //    From = new MailAddress(MR.EmailAddress)
-                //};
-                //await _emailSender.SendAsync(mail);
-            }
-
-            else if (input.Status == (int?)Status.ModuleStatusNames.CAR.ReviewedAndAssigned && input.CorrectionActionTakekBy!=null)
-            {
-                input.Status = (int?)Status.ModuleStatusNames.CAR.Containment;
-               // input.CorrectionActionTakekBy = string.Join(",", input.CorrectionActionTakekByList);
-                input.CorrectionActionTakekByLastModifiedTime = DateTime.UtcNow;
-                input.CorrectionActionTakekById = AbpSession.UserId;
-                var user = await UserManager.GetUserByIdAsync(input.CorrectionVerificationUserID.Value);
-                var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
-
-                await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A Corective action is Assigned for containment verification", NotificationSeverity.Info);
-                //MailMessage mail = new MailMessage
-                //{
-                //    Subject = "A Corective action is Assigned for containment verification",
-                //    Body = "A Corective action is Assigned for containment verification",
-                //    IsBodyHtml = true,
-                //    To = { user.EmailAddress },
-                //    From = new MailAddress(usermain.EmailAddress)
-                //};
-                //await _emailSender.SendAsync(mail);
-            }
-            else if (input.Status == (int?)Status.ModuleStatusNames.CAR.Containment && input.ReviewAndVerficationUsers != null)
-            {
-                if(input.ReviewAndVerificationStatus==2)
-                {
+                    if (input.Status == (int?)Status.ModuleStatusNames.CAR.WaitingForApproval)
+                    {
+                        input.MRSignature = AbpSession.UserId.Value.ToString();
+                    }
                     input.Status = (int?)Status.ModuleStatusNames.CAR.ReviewedAndAssigned;
-
-                }
-                else
-                {
-                    input.Status = (int?)Status.ModuleStatusNames.CAR.ContainmentVerification;
-
-                }
-             //   input.ReviewAndVerficationUsers = string.Join(",", input.ReviewAndVerficationUsersList);
-                input.ReviewAndVerficationLastModifiedDate = DateTime.UtcNow;
-                input.ReviewAndVerficationUserId = AbpSession.UserId;
-                var user = await UserManager.GetUserByIdAsync(input.InvestigationUserId.Value);
-                var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
-
-                await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A Corective action is Assigned for Investigation", NotificationSeverity.Info);
-                //MailMessage mail = new MailMessage
-                //{
-                //    Subject = "A Corective action is Assigned for Investigation",
-                //    Body = "A Corective action is Assigned for Investigation",
-                //    IsBodyHtml = true,
-                //    To = { user.EmailAddress },
-                //    From = new MailAddress(usermain.EmailAddress)
-                //};
-                //await _emailSender.SendAsync(mail);
-            }
-            else if (input.Status == (int?)Status.ModuleStatusNames.CAR.ContainmentVerification && input.InvestigationUserId != null)
-            {
-                input.Status = (int?)Status.ModuleStatusNames.CAR.Investigation;
-                input.RCALastModifeidDate = DateTime.UtcNow;
-                input.RCAUser = AbpSession.UserId;
-                var user = await UserManager.GetUserByIdAsync(input.ReviewAndVerficationUserId.Value);
-                var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
-
-                await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A Corective action is Assigned for Review", NotificationSeverity.Info);
-                //MailMessage mail = new MailMessage
-                //{
-                //    Subject = "A Corective action is Assigned for Review",
-                //    Body = "A Corective action is Assigned for Review",
-                //    IsBodyHtml = true,
-                //    To = { user.EmailAddress },
-                //    From = new MailAddress(usermain.EmailAddress)
-                //};
-                //await _emailSender.SendAsync(mail);
-            }
-            else if (input.Status == (int?)Status.ModuleStatusNames.CAR.Investigation && input.ReviewAndApproveUserId != null)
-            {
-                input.Status = (int?)Status.ModuleStatusNames.CAR.ApprovalOfProposedAction;
-                input.ReviewAndApprovedLastModifiedTime = DateTime.UtcNow;
-                input.ReviewAndApprovedById = AbpSession.UserId;
-                var user = await UserManager.GetUserByIdAsync(input.StaffSelection.Value);
-                var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
-
-                await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A Corective action is Assigned for Corrective Action", NotificationSeverity.Info);
-                //MailMessage mail = new MailMessage
-                //{
-                //    Subject = "A Corective action is Assigned for Corrective Action",
-                //    Body = "A Corective action is Assigned for Corrective Action",
-                //    IsBodyHtml = true,
-                //    To = { user.EmailAddress },
-                //    From = new MailAddress(usermain.EmailAddress)
-                //};
-                //await _emailSender.SendAsync(mail);
-            }
-            else if (input.Status == (int?)Status.ModuleStatusNames.CAR.ProposedCorrectiveAction && input.StaffSelection != null)
-            {
-                input.Status = (int?)Status.ModuleStatusNames.CAR.ApprovalOfProposedAction;
-
-                var user = await UserManager.GetUserByIdAsync(input.CorrectiveUserId.Value);
-                var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
-
-                await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A Corective action is Assigned for Approval of Corrective Action", NotificationSeverity.Info);
-                //MailMessage mail = new MailMessage
-                //{
-                //    Subject = "A Corective action is Assigned for Approval of Corrective Action",
-                //    Body = "A Corective action is Assigned for Approval of Corrective Action",
-                //    IsBodyHtml = true,
-                //    To = { user.EmailAddress },
-                //    From = new MailAddress(usermain.EmailAddress)
-                //};
-                //await _emailSender.SendAsync(mail);
-            }
-
-            else if (input.Status == (int?)Status.ModuleStatusNames.CAR.ApprovalOfProposedAction && input.CorrectiveUserId != null)
-            {
-                input.Status = (int?)Status.ModuleStatusNames.CAR.CorrectiveActionImplementation;
-                input.ImplementationModifiedDate = DateTime.UtcNow;
-                input.CorrectiveActionImplementedBy = AbpSession.UserId;
-                var user = await UserManager.GetUserByIdAsync(input.CorrectiveUserId.Value);
-                var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
-
-                await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A Corective action is Assigned for Corrective Action", NotificationSeverity.Info);
-                //MailMessage mail = new MailMessage
-                //{
-                //    Subject = "A Corective action is Assigned for Corrective Action",
-                //    Body = "A Corective action is Assigned for Corrective Action",
-                //    IsBodyHtml = true,
-                //    To = { user.EmailAddress },
-                //    From = new MailAddress(usermain.EmailAddress)
-                //};
-                //await _emailSender.SendAsync(mail);
-            }
-            else if (input.Status == (int?)Status.ModuleStatusNames.CAR.CorrectiveActionImplementation && input.ReviewAndVerificationUserId != null)
-            {
-                if(input.IsEffective==1)
-                {
-                    var user = await UserManager.GetUserByIdAsync(input.CreatorUserId.Value);
+                    var user = await UserManager.GetUserByIdAsync(input.CorrectionAssignedTo.Value);
                     var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
-                    input.Status = (int?)Status.ModuleStatusNames.CAR.Closed;
-                    await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A Corective action is Closed", NotificationSeverity.Info);
+
+                    await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A Corective action is Assigned", NotificationSeverity.Info);
                     //MailMessage mail = new MailMessage
                     //{
-                    //    Subject = "A Corective action is Closed",
-                    //    Body = "A Corective action is Closed",
+                    //    Subject = "A Corective action is Assigned",
+                    //    Body = "A Corective action is Assigned",
+                    //    IsBodyHtml = true,
+                    //    To = { user.EmailAddress },
+                    //    From = new MailAddress(usermain.EmailAddress)
+                    //};
+                    //await _emailSender.SendAsync(mail); 
+
+                    //////////
+                    var user1 = await UserManager.GetUserByIdAsync(input.CorrectionVerificationUserID.Value);
+                    await _appNotifier.SendMessageAsync(user1.ToUserIdentifier(), "A Corective action is Assigned for verification ", NotificationSeverity.Info);
+
+                    //MailMessage mail1 = new MailMessage
+                    //{
+                    //    Subject = "A Corective action is Assigned for verification",
+                    //    Body = "A Corective action is Assignedfor verification",
+                    //    IsBodyHtml = true,
+                    //    To = { user1.EmailAddress },
+                    //    From = new MailAddress(usermain.EmailAddress)
+                    //};
+                    //await _emailSender.SendAsync(mail1);
+
+                    //////////
+                    var user2 = await UserManager.GetUserByIdAsync(input.InvestigationUserId.Value);
+
+                    //MailMessage mail2 = new MailMessage
+                    //{
+                    //    Subject = "A Corective action is Assigned for Investigation",
+                    //    Body = "A Corective action is Assignedfor Investigation",
+                    //    IsBodyHtml = true,
+                    //    To = { user2.EmailAddress },
+                    //    From = new MailAddress(usermain.EmailAddress)
+                    //};
+                    //await _emailSender.SendAsync(mail2);
+
+                    await _appNotifier.SendMessageAsync(user2.ToUserIdentifier(), "A Corective action is Assigned for Investigation", NotificationSeverity.Info);
+                    /////////////////////////
+
+                    var user3 = await UserManager.GetUserByIdAsync(input.ReviewAndApproveUserId.Value);
+                    //MailMessage mail3 = new MailMessage
+                    //{
+                    //    Subject = "A Corective action is Assigned for Review",
+                    //    Body = "A Corective action is Assigned for Review",
+                    //    IsBodyHtml = true,
+                    //    To = { user3.EmailAddress },
+                    //    From = new MailAddress(usermain.EmailAddress)
+                    //};
+                    //await _emailSender.SendAsync(mail3);
+                    await _appNotifier.SendMessageAsync(user3.ToUserIdentifier(), "A Corective action is Assigned for Review", NotificationSeverity.Info);
+                    ///////////////////
+
+                    var user4 = await UserManager.GetUserByIdAsync(input.CorrectiveUserId.Value);
+                    //MailMessage mail4 = new MailMessage
+                    //{
+                    //    Subject = "A Corective action is Assigned for Corrective Action",
+                    //    Body = "A Corective action is Assigned for Corrective Action",
+                    //    IsBodyHtml = true,
+                    //    To = { user4.EmailAddress },
+                    //    From = new MailAddress(usermain.EmailAddress)
+                    //};
+                    //await _emailSender.SendAsync(mail4); 
+                    await _appNotifier.SendMessageAsync(user4.ToUserIdentifier(), "A Corective action is Assigned for Corrective Action", NotificationSeverity.Info);
+                    //////////////////////////////
+                    var user5 = await UserManager.GetUserByIdAsync(input.ReviewAndVerificationUserId.Value);
+                    //MailMessage mail5 = new MailMessage
+                    //{
+                    //    Subject = "A Corective action is Assigned for Verification",
+                    //    Body = "A Corective action is Assigned for Corrective Verification",
+                    //    IsBodyHtml = true,
+                    //    To = { user4.EmailAddress },
+                    //    From = new MailAddress(usermain.EmailAddress)
+                    //};
+                    //await _emailSender.SendAsync(mail5);
+                    await _appNotifier.SendMessageAsync(user5.ToUserIdentifier(), "A Corective action is Assigned for Corrective Verification", NotificationSeverity.Info);
+
+
+                }
+                else if (input.IsAccepted == 3 && input.Status == (int?)Status.ModuleStatusNames.CAR.WaitingForApproval)
+                {
+                    if (input.Status == (int?)Status.ModuleStatusNames.CAR.WaitingForApproval)
+                    {
+                        input.MRSignature = AbpSession.UserId.Value.ToString();
+                    }
+                    input.Status = (int?)Status.ModuleStatusNames.CAR.Reassigned;
+
+                    var user = await UserManager.GetUserByIdAsync(input.ReassignUserId.Value);
+                    var MR = (from u in _lookup_userRepository.GetAllList()
+                              join ur in _userRoleRepository.GetAllList() on u.Id equals ur.UserId
+                              join r in _roleRepository.GetAllList() on ur.RoleId equals r.Id
+                              where r.Name == "Management Representative"
+                              select u).FirstOrDefault(); await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A Corective action is Assigned", NotificationSeverity.Info);
+                    //MailMessage mail = new MailMessage
+                    //{
+                    //    Subject = "A Corective action is Assigned",
+                    //    Body = "A Corective action is Assigned",
+                    //    IsBodyHtml = true,
+                    //    To = { user.EmailAddress },
+                    //    From = new MailAddress(MR.EmailAddress)
+                    //};
+                    //await _emailSender.SendAsync(mail);
+                }
+
+                else if (input.Status == (int?)Status.ModuleStatusNames.CAR.ReviewedAndAssigned && input.CorrectionActionTakekBy != null)
+                {
+                    input.Status = (int?)Status.ModuleStatusNames.CAR.Containment;
+                    // input.CorrectionActionTakekBy = string.Join(",", input.CorrectionActionTakekByList);
+                    input.CorrectionActionTakekByLastModifiedTime = DateTime.UtcNow;
+                    input.CorrectionActionTakekById = AbpSession.UserId;
+                    var user = await UserManager.GetUserByIdAsync(input.CorrectionVerificationUserID.Value);
+                    var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
+
+                    await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A Corective action is Assigned for containment verification", NotificationSeverity.Info);
+                    //MailMessage mail = new MailMessage
+                    //{
+                    //    Subject = "A Corective action is Assigned for containment verification",
+                    //    Body = "A Corective action is Assigned for containment verification",
                     //    IsBodyHtml = true,
                     //    To = { user.EmailAddress },
                     //    From = new MailAddress(usermain.EmailAddress)
                     //};
                     //await _emailSender.SendAsync(mail);
                 }
-                else
+                else if (input.Status == (int?)Status.ModuleStatusNames.CAR.Containment && input.ReviewAndVerficationUsers != null)
                 {
-                    
-                         var user = await UserManager.GetUserByIdAsync(input.ActionVerfiedUserId.Value);
+                    if (input.ReviewAndVerificationStatus == 2)
+                    {
+                        input.Status = (int?)Status.ModuleStatusNames.CAR.ReviewedAndAssigned;
+
+                    }
+                    else
+                    {
+                        input.Status = (int?)Status.ModuleStatusNames.CAR.ContainmentVerification;
+
+                    }
+                    //   input.ReviewAndVerficationUsers = string.Join(",", input.ReviewAndVerficationUsersList);
+                    input.ReviewAndVerficationLastModifiedDate = DateTime.UtcNow;
+                    input.ReviewAndVerficationUserId = AbpSession.UserId;
+                    var user = await UserManager.GetUserByIdAsync(input.InvestigationUserId.Value);
                     var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
-                    input.Status = (int?)Status.ModuleStatusNames.CAR.Closed;
-                    await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A Corective action is Not Effective", NotificationSeverity.Info);
+
+                    await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A Corective action is Assigned for Investigation", NotificationSeverity.Info);
                     //MailMessage mail = new MailMessage
                     //{
-                    //    Subject = "A Corective action is Not Effective",
-                    //    Body = "A Corective action is Not Effective",
+                    //    Subject = "A Corective action is Assigned for Investigation",
+                    //    Body = "A Corective action is Assigned for Investigation",
                     //    IsBodyHtml = true,
                     //    To = { user.EmailAddress },
                     //    From = new MailAddress(usermain.EmailAddress)
                     //};
                     //await _emailSender.SendAsync(mail);
                 }
-                input.ActionVerfiedLastModifiedDate = DateTime.UtcNow;
-                input.ActionVerfiedUserId = AbpSession.UserId;
-            }
-           
-            correctiveAction.CorrectionActionTakekBy = input.CorrectionActionTakekBy;
-            correctiveAction.ReviewAndVerficationUsers = input.ReviewAndVerficationUsers;
-            correctiveAction.ChangesCommunicated = input.ChangesCommunicated;
-            correctiveAction.RCAUsers = input.RCAUsers;
-            correctiveAction.CorrectiveActionImplementedUsers = input.CorrectiveActionImplementedUsers;
-            correctiveAction.ActionVerfiedUsers = input.ActionVerfiedUsers;
-            correctiveAction.ReviewAndApprovedBy = input.ReviewAndApprovedBy;
+                else if (input.Status == (int?)Status.ModuleStatusNames.CAR.ContainmentVerification && input.InvestigationUserId != null)
+                {
+                    input.Status = (int?)Status.ModuleStatusNames.CAR.Investigation;
+                    input.RCALastModifeidDate = DateTime.UtcNow;
+                    input.RCAUser = AbpSession.UserId;
+                    var user = await UserManager.GetUserByIdAsync(input.ReviewAndVerficationUserId.Value);
+                    var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
 
-            ObjectMapper.Map(input, correctiveAction);
-            return (int)input.Id;
+                    await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A Corective action is Assigned for Review", NotificationSeverity.Info);
+                    //MailMessage mail = new MailMessage
+                    //{
+                    //    Subject = "A Corective action is Assigned for Review",
+                    //    Body = "A Corective action is Assigned for Review",
+                    //    IsBodyHtml = true,
+                    //    To = { user.EmailAddress },
+                    //    From = new MailAddress(usermain.EmailAddress)
+                    //};
+                    //await _emailSender.SendAsync(mail);
+                }
+                else if (input.Status == (int?)Status.ModuleStatusNames.CAR.Investigation && input.ReviewAndApproveUserId != null)
+                {
+                    input.Status = (int?)Status.ModuleStatusNames.CAR.ApprovalOfProposedAction;
+                    input.ReviewAndApprovedLastModifiedTime = DateTime.UtcNow;
+                    input.ReviewAndApprovedById = AbpSession.UserId;
+                    var user = await UserManager.GetUserByIdAsync(input.StaffSelection.Value);
+                    var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
+
+                    await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A Corective action is Assigned for Corrective Action", NotificationSeverity.Info);
+                    //MailMessage mail = new MailMessage
+                    //{
+                    //    Subject = "A Corective action is Assigned for Corrective Action",
+                    //    Body = "A Corective action is Assigned for Corrective Action",
+                    //    IsBodyHtml = true,
+                    //    To = { user.EmailAddress },
+                    //    From = new MailAddress(usermain.EmailAddress)
+                    //};
+                    //await _emailSender.SendAsync(mail);
+                }
+                else if (input.Status == (int?)Status.ModuleStatusNames.CAR.ProposedCorrectiveAction && input.StaffSelection != null)
+                {
+                    input.Status = (int?)Status.ModuleStatusNames.CAR.ApprovalOfProposedAction;
+
+                    var user = await UserManager.GetUserByIdAsync(input.CorrectiveUserId.Value);
+                    var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
+
+                    await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A Corective action is Assigned for Approval of Corrective Action", NotificationSeverity.Info);
+                    //MailMessage mail = new MailMessage
+                    //{
+                    //    Subject = "A Corective action is Assigned for Approval of Corrective Action",
+                    //    Body = "A Corective action is Assigned for Approval of Corrective Action",
+                    //    IsBodyHtml = true,
+                    //    To = { user.EmailAddress },
+                    //    From = new MailAddress(usermain.EmailAddress)
+                    //};
+                    //await _emailSender.SendAsync(mail);
+                }
+
+                else if (input.Status == (int?)Status.ModuleStatusNames.CAR.ApprovalOfProposedAction && input.CorrectiveUserId != null)
+                {
+                    input.Status = (int?)Status.ModuleStatusNames.CAR.CorrectiveActionImplementation;
+                    input.ImplementationModifiedDate = DateTime.UtcNow;
+                    input.CorrectiveActionImplementedBy = AbpSession.UserId;
+                    var user = await UserManager.GetUserByIdAsync(input.CorrectiveUserId.Value);
+                    var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
+
+                    await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A Corective action is Assigned for Corrective Action", NotificationSeverity.Info);
+                    //MailMessage mail = new MailMessage
+                    //{
+                    //    Subject = "A Corective action is Assigned for Corrective Action",
+                    //    Body = "A Corective action is Assigned for Corrective Action",
+                    //    IsBodyHtml = true,
+                    //    To = { user.EmailAddress },
+                    //    From = new MailAddress(usermain.EmailAddress)
+                    //};
+                    //await _emailSender.SendAsync(mail);
+                }
+                else if (input.Status == (int?)Status.ModuleStatusNames.CAR.CorrectiveActionImplementation && input.ReviewAndVerificationUserId != null)
+                {
+                    if (input.IsEffective == 1)
+                    {
+                        var user = await UserManager.GetUserByIdAsync(input.CreatorUserId.Value);
+                        var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
+                        input.Status = (int?)Status.ModuleStatusNames.CAR.Closed;
+                        await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A Corective action is Closed", NotificationSeverity.Info);
+                        //MailMessage mail = new MailMessage
+                        //{
+                        //    Subject = "A Corective action is Closed",
+                        //    Body = "A Corective action is Closed",
+                        //    IsBodyHtml = true,
+                        //    To = { user.EmailAddress },
+                        //    From = new MailAddress(usermain.EmailAddress)
+                        //};
+                        //await _emailSender.SendAsync(mail);
+                    }
+                    else
+                    {
+
+                        var user = await UserManager.GetUserByIdAsync(input.ActionVerfiedUserId.Value);
+                        var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
+                        input.Status = (int?)Status.ModuleStatusNames.CAR.Closed;
+                        await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A Corective action is Not Effective", NotificationSeverity.Info);
+                        //MailMessage mail = new MailMessage
+                        //{
+                        //    Subject = "A Corective action is Not Effective",
+                        //    Body = "A Corective action is Not Effective",
+                        //    IsBodyHtml = true,
+                        //    To = { user.EmailAddress },
+                        //    From = new MailAddress(usermain.EmailAddress)
+                        //};
+                        //await _emailSender.SendAsync(mail);
+                    }
+                    input.ActionVerfiedLastModifiedDate = DateTime.UtcNow;
+                    input.ActionVerfiedUserId = AbpSession.UserId;
+                }
+
+                correctiveAction.CorrectionActionTakekBy = input.CorrectionActionTakekBy;
+                correctiveAction.ReviewAndVerficationUsers = input.ReviewAndVerficationUsers;
+                correctiveAction.ChangesCommunicated = input.ChangesCommunicated;
+                correctiveAction.RCAUsers = input.RCAUsers;
+                correctiveAction.CorrectiveActionImplementedUsers = input.CorrectiveActionImplementedUsers;
+                correctiveAction.ActionVerfiedUsers = input.ActionVerfiedUsers;
+                correctiveAction.ReviewAndApprovedBy = input.ReviewAndApprovedBy;
+
+                ObjectMapper.Map(input, correctiveAction);
+                return (int)input.Id;
+            }
+         
          }
 
         public async Task Delete(EntityDto input)
         {
-            await _correctiveActionRepository.DeleteAsync(input.Id);
+            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
+            {
+                await _correctiveActionRepository.DeleteAsync(input.Id);
+
+            }
         }
         [AbpAuthorize(AppPermissions.Pages_CorrectiveActions_Delete)]
          public async Task UpdateFive(CreateOrEditCorrectiveActionDto input)
          {
-            var correctiveAction = await _correctiveActionRepository.FirstOrDefaultAsync((int)input.Id);
-            correctiveAction.FiveId = input.FiveId;
-            correctiveAction.RCAMethod = input.RCAMethod;
-            await _correctiveActionRepository.UpdateAsync(correctiveAction);
+            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
+            {
+                var correctiveAction = await _correctiveActionRepository.FirstOrDefaultAsync((int)input.Id);
+                correctiveAction.FiveId = input.FiveId;
+                correctiveAction.RCAMethod = input.RCAMethod;
+                await _correctiveActionRepository.UpdateAsync(correctiveAction);
+            }
+           
          } 
 
 		public async Task<FileDto> GetCorrectiveActionsToExcel(GetAllCorrectiveActionsForExcelInput input)
@@ -2208,12 +2458,16 @@ namespace GRC.CAR
         }
         public async Task<List<CorrectiveActionUserLookupTableDto>> GetAllUserWithoutForTableDropdown()
         {
-            return await _lookup_userRepository.GetAll()
-                .Select(user => new CorrectiveActionUserLookupTableDto
-                {
-                    Id = user.Id,
-                    DisplayName = user == null || user.FullName == null ? "" : user.FullName.ToString()
-                }).ToListAsync();
+            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
+            {
+                return await _lookup_userRepository.GetAll()
+               .Select(user => new CorrectiveActionUserLookupTableDto
+               {
+                   Id = user.Id,
+                   DisplayName = user == null || user.FullName == null ? "" : user.FullName.ToString()
+               }).ToListAsync();
+            }
+           
         }
 
         public async Task<List<CorrectiveActionUserLookupTableDto>> GetAllFindingDropdown(int id)

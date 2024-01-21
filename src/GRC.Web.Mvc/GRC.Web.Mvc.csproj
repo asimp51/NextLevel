@@ -752,6 +752,7 @@
     <Compile Include="Areas\App\Views\Shared\Components\Syncfusion\Script\SyncfusionScriptViewComponent.cs" />
     <Compile Include="Areas\App\Views\Shared\Components\Syncfusion\Style\SyncfusionStyleViewComponent.cs" />
     <Compile Include="Areas\App\Views\Shared\Components\UserSignature\UserSignatureViewComponent.cs" />
+    <Compile Include="Areas\App\Views\SkillSets\Components\SkillsetTraining\SkillSetTrainingViewComponent.cs" />
     <Compile Include="Areas\App\Views\Todolists\Components\TodoReport\TodoReportViewComponent.cs" />
     <Compile Include="Areas\App\Views\Shared\Components\TodoStats\TodoStatsViewComponent.cs" />
   </ItemGroup>
@@ -1693,6 +1694,7 @@
     <None Include="Areas\App\Views\Shared\Components\Syncfusion\Script\Default.cshtml" />
     <None Include="Areas\App\Views\Shared\Components\Syncfusion\Style\Default.cshtml" />
     <None Include="Areas\App\Views\Shared\Components\UserSignature\Default.cshtml" />
+    <None Include="Areas\App\Views\SkillSets\Components\SkillsetTraining\Default.cshtml" />
     <None Include="Areas\App\Views\SkillSets\Index.cshtml" />
     <None Include="Areas\App\Views\SkillSets\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\SkillSets\_ViewSkillSetModal.cshtml" />
@@ -2041,6 +2043,9 @@
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
     </None>
     <None Update="Areas\App\Views\Shared\Components\KPIDashboardFilter\Default.cshtml">
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
+    <None Update="Areas\App\Views\SkillSets\Components\SkillsetTraining\Default.cshtml">
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
     </None>
   </ItemGroup>

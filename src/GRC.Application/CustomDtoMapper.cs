@@ -125,6 +125,8 @@ namespace GRC
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditSkillsetCategoryDto, SkillsetCategory>().ReverseMap();
+            configuration.CreateMap<SkillsetCategoryDto, SkillsetCategory>().ReverseMap();
             configuration.CreateMap<CreateOrEditTrainingRegisterDto, TrainingRegister>().ReverseMap();
             configuration.CreateMap<TrainingRegisterDto, TrainingRegister>().ReverseMap();
             configuration.CreateMap<CreateOrEditSkillSetTrainingDto, SkillSetTraining>().ReverseMap();

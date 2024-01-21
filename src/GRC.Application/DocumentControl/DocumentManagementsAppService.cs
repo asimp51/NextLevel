@@ -178,7 +178,7 @@ namespace GRC.DocumentControl
 												  Reviewers = ObjectMapper.Map<List<UserListDto>>(Reviewer),
 											  };
 
-					var totalCount = await filteredDocumentManagements.CountAsync();
+					var totalCount = await documentManagements.CountAsync();
 
 					return new PagedResultDto<GetDocumentManagementForViewDto>(
 						totalCount,
@@ -269,7 +269,7 @@ namespace GRC.DocumentControl
 											  Reviewers = ObjectMapper.Map<List<UserListDto>>(Reviewer),
 										  };
 
-				var totalCount = await filteredDocumentManagements.CountAsync();
+				var totalCount = await documentManagements.CountAsync();
 
 				return new PagedResultDto<GetDocumentManagementForViewDto>(
 					totalCount,
@@ -382,7 +382,7 @@ namespace GRC.DocumentControl
 
                                               };
 
-                    var totalCount = await filteredDocumentManagements.CountAsync();
+                    var totalCount = await documentManagements.CountAsync();
 
                     return new PagedResultDto<GetDocumentManagementForViewDto>(
                         totalCount,
@@ -485,7 +485,7 @@ namespace GRC.DocumentControl
 
                                           };
 
-                var totalCount = await filteredDocumentManagements.CountAsync();
+                var totalCount = await documentManagements.CountAsync();
 
                 return new PagedResultDto<GetDocumentManagementForViewDto>(
                     totalCount,
@@ -771,8 +771,12 @@ namespace GRC.DocumentControl
 		 [AbpAuthorize(AppPermissions.Pages_DocumentManagements_Delete)]
          public async Task Delete(EntityDto input)
          {
-            await _projectFileWorkflowRepository.DeleteAsync(c => c.ProjectFileId == input.Id);
-            await _projectFileRepository.DeleteAsync(input.Id);
+            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
+            {
+                await _projectFileWorkflowRepository.DeleteAsync(c => c.ProjectFileId == input.Id);
+                await _projectFileRepository.DeleteAsync(input.Id);
+            }
+           
          } 
 
 		public async Task<FileDto> GetDocumentManagementsToExcel(GetAllDocumentManagementsForExcelInput input)
@@ -847,10 +851,14 @@ namespace GRC.DocumentControl
 
         public async Task<int> GetProjectId(int? Id)
         {
-                    return (from o in _lookup_organizationUnitRepository.GetAll()
-                   join p in _lookup_projectRepository.GetAll()  on o.DisplayName equals p.Name
-                       where o.Id==Id
-                       select p.Id).FirstOrDefault();
+            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
+            {
+                return (from o in _lookup_organizationUnitRepository.GetAll()
+                        join p in _lookup_projectRepository.GetAll() on o.DisplayName equals p.Name
+                        where o.Id == Id
+                        select p.Id).FirstOrDefault();
+            }
+           
         }
         [AbpAuthorize(AppPermissions.Pages_DocumentManagements)]
 			public async Task<List<DocumentManagementDisposalMethodLookupTableDto>> GetAllDisposalMethodForTableDropdown()
@@ -899,12 +907,16 @@ namespace GRC.DocumentControl
 			[AbpAuthorize(AppPermissions.Pages_DocumentManagements)]
 			public async Task<List<DocumentManagementUserLookupTableDto>> GetAllUserForTableDropdown()
 			{
-				return await _lookup_userRepository.GetAll()
-					.Select(user => new DocumentManagementUserLookupTableDto
-					{
-						Id = user.Id,
-						DisplayName = user == null || user.FullName == null ? "" : user.FullName.ToString()
-					}).ToListAsync();
+            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
+            {
+                return await _lookup_userRepository.GetAll()
+                  .Select(user => new DocumentManagementUserLookupTableDto
+                  {
+                      Id = user.Id,
+                      DisplayName = user == null || user.FullName == null ? "" : user.FullName.ToString()
+                  }).ToListAsync();
+            }
+          
 			}
 
 
@@ -927,33 +939,41 @@ namespace GRC.DocumentControl
 
         public async Task<List<DocumentManagementUserLookupTableDto>> GetAllUserForDM(int Id)
         {
-            return (from u in await _lookup_userRepository.GetAllListAsync()
-                    join oc in await _todolistRepository.GetAllListAsync(c => c.MasterRecordId == Id && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document) on u.Id equals oc.AssignedTo into ps2
-                    from sub in ps2.DefaultIfEmpty()
-                    where u.Id != (sub == null ? 0 : sub.AssignedTo)
-                    select new DocumentManagementUserLookupTableDto
-                    {
-                        Id = u.Id,
-                        DisplayName = u.FullName
-                    }).ToList();
+            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
+            {
+                return (from u in await _lookup_userRepository.GetAllListAsync()
+                        join oc in await _todolistRepository.GetAllListAsync(c => c.MasterRecordId == Id && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document) on u.Id equals oc.AssignedTo into ps2
+                        from sub in ps2.DefaultIfEmpty()
+                        where u.Id != (sub == null ? 0 : sub.AssignedTo)
+                        select new DocumentManagementUserLookupTableDto
+                        {
+                            Id = u.Id,
+                            DisplayName = u.FullName
+                        }).ToList();
+
+            }
 
         }
 
         public async Task<List<DocumentManagementUserLookupTableDto>> GetSelectedUserForDM(int Id)
         {
-            return (from u in await _lookup_userRepository.GetAllListAsync()
+            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
+            {
+                return (from u in await _lookup_userRepository.GetAllListAsync()
 
-                    join oc in await _todolistRepository.GetAllListAsync() on u.Id equals oc.AssignedTo into ps2
-                    from sub in ps2.DefaultIfEmpty()
-                    where u.Id == (sub == null ? 0 : sub.AssignedTo) && sub.MasterRecordId == Id && sub.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document
+                        join oc in await _todolistRepository.GetAllListAsync() on u.Id equals oc.AssignedTo into ps2
+                        from sub in ps2.DefaultIfEmpty()
+                        where u.Id == (sub == null ? 0 : sub.AssignedTo) && sub.MasterRecordId == Id && sub.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document
 
-                    select new DocumentManagementUserLookupTableDto
-                    {
-                        Id = u.Id,
-                        DisplayName = u.FullName,
-                        Status = sub.Status,
-                        Date = sub.CreationTime
-                    }).ToList();
+                        select new DocumentManagementUserLookupTableDto
+                        {
+                            Id = u.Id,
+                            DisplayName = u.FullName,
+                            Status = sub.Status,
+                            Date = sub.CreationTime
+                        }).ToList();
+            }
+           
         }
         public async Task<IEnumerable<SelectListItem>> UserListWithDepartment()
         {
@@ -984,15 +1004,19 @@ namespace GRC.DocumentControl
         [AbpAuthorize(AppPermissions.Pages_DocumentManagements)]
         public async Task<List<DocumentManagementUserLookupTableDto>> GetAllDocumentControllerForTableDropdown()
         {
-            return await (from u in _lookup_userRepository.GetAll()
-                          join ur in _userRoleRepository.GetAll() on u.Id equals ur.UserId 
-                          join r in _roleRepository.GetAll() on ur.RoleId equals r.Id 
-                               where (r.Name == StaticRoleNames.Tenants.DocumentController)
-                               select new DocumentManagementUserLookupTableDto
-                               {
-                                   Id = u.Id,
-                                   DisplayName = u == null || u.FullName == null ? "" : u.FullName.ToString()
-                               }).ToListAsync();
+            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
+            {
+                return await (from u in _lookup_userRepository.GetAll()
+                              join ur in _userRoleRepository.GetAll() on u.Id equals ur.UserId
+                              join r in _roleRepository.GetAll() on ur.RoleId equals r.Id
+                              where (r.Name == StaticRoleNames.Tenants.DocumentController)
+                              select new DocumentManagementUserLookupTableDto
+                              {
+                                  Id = u.Id,
+                                  DisplayName = u == null || u.FullName == null ? "" : u.FullName.ToString()
+                              }).ToListAsync();
+            }
+          
              
         }
 

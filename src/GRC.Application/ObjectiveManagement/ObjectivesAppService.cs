@@ -259,35 +259,39 @@ namespace GRC.ObjectiveManagement
 		 [AbpAuthorize(AppPermissions.Pages_Objectives_Edit)]
 		 public async Task<GetObjectiveForEditOutput> GetObjectiveForEdit(EntityDto input)
          {
-            var objective = await _objectiveRepository.FirstOrDefaultAsync(input.Id);
-           
-		    var output = new GetObjectiveForEditOutput {Objective = ObjectMapper.Map<CreateOrEditObjectiveDto>(objective)};
-
-		    if (output.Objective.ObjectiveLevelId != null)
+            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
             {
-                var _lookupObjectiveLevel = await _lookup_objectiveLevelRepository.FirstOrDefaultAsync((int)output.Objective.ObjectiveLevelId);
-                output.ObjectiveLevelLevelName = _lookupObjectiveLevel?.LevelName?.ToString();
-            }
 
-		    if (output.Objective.OrganizationUnitId != null)
-            {
-                var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.Objective.OrganizationUnitId);
-                output.OrganizationUnitDisplayName = _lookupOrganizationUnit?.DisplayName?.ToString();
-            }
+                var objective = await _objectiveRepository.FirstOrDefaultAsync(input.Id);
 
-		    if (output.Objective.UserId != null)
-            {
-                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.Objective.UserId);
-                output.UserName = _lookupUser?.Name?.ToString();
-            }
+                var output = new GetObjectiveForEditOutput { Objective = ObjectMapper.Map<CreateOrEditObjectiveDto>(objective) };
 
-		    if (output.Objective.TeamId != null)
-            {
-                var _lookupTblTeam = await _lookup_tblTeamRepository.FirstOrDefaultAsync((int)output.Objective.TeamId);
-                output.TblTeamTeamName = _lookupTblTeam?.TeamName?.ToString();
+                if (output.Objective.ObjectiveLevelId != null)
+                {
+                    var _lookupObjectiveLevel = await _lookup_objectiveLevelRepository.FirstOrDefaultAsync((int)output.Objective.ObjectiveLevelId);
+                    output.ObjectiveLevelLevelName = _lookupObjectiveLevel?.LevelName?.ToString();
+                }
+
+                if (output.Objective.OrganizationUnitId != null)
+                {
+                    var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.Objective.OrganizationUnitId);
+                    output.OrganizationUnitDisplayName = _lookupOrganizationUnit?.DisplayName?.ToString();
+                }
+
+                if (output.Objective.UserId != null)
+                {
+                    var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.Objective.UserId);
+                    output.UserName = _lookupUser?.Name?.ToString();
+                }
+
+                if (output.Objective.TeamId != null)
+                {
+                    var _lookupTblTeam = await _lookup_tblTeamRepository.FirstOrDefaultAsync((int)output.Objective.TeamId);
+                    output.TblTeamTeamName = _lookupTblTeam?.TeamName?.ToString();
+                }
+
+                return output;
             }
-			
-            return output;
          }
 
 		 public async Task CreateOrEdit(CreateOrEditObjectiveDto input)
@@ -374,14 +378,21 @@ namespace GRC.ObjectiveManagement
 
         public async Task Update(ProgressObjectiveDto input)
         {
-            var objective = await _objectiveRepository.FirstOrDefaultAsync((int)input.Id);
-            objective.Progress = input.Progress;
-            await _objectiveRepository.InsertOrUpdateAsync(objective);
+            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
+            {
+
+                var objective = await _objectiveRepository.FirstOrDefaultAsync((int)input.Id);
+                objective.Progress = input.Progress;
+                await _objectiveRepository.InsertOrUpdateAsync(objective);
+            }
             //   ObjectMapper.Map(input, objective);
         }
 
         protected virtual async Task Update(CreateOrEditObjectiveDto input)
          {
+            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
+            {
+            
             var objective = await _objectiveRepository.FirstOrDefaultAsync((int)input.Id);
 
             ObjectMapper.Map(input, objective);
@@ -405,70 +416,79 @@ namespace GRC.ObjectiveManagement
                 }
             }
 
-            if (input.UNLinkedObjective != null)
-            {
-
-                foreach (var item in input.UNLinkedObjective)
+                if (input.UNLinkedObjective != null)
                 {
-                    await _linkedObjectiveRepository.DeleteAsync(c => c.ObjectiveId == input.Id && c.LinkedObjectiveType == 1);
 
-                    var UNLinkedObjective = new LinkedObjective();
-
-
-                    if (AbpSession.TenantId != null)
+                    foreach (var item in input.UNLinkedObjective)
                     {
-                        UNLinkedObjective.TenantId = (int?)AbpSession.TenantId;
-                    }
-                    UNLinkedObjective.LinkedObjectiveId = item;
-                    UNLinkedObjective.LinkedObjectiveType = 1;
-                    UNLinkedObjective.ObjectiveId = input.Id;
+                        await _linkedObjectiveRepository.DeleteAsync(c => c.ObjectiveId == input.Id && c.LinkedObjectiveType == 1);
 
-                    await _linkedObjectiveRepository.InsertAsync(UNLinkedObjective);
+                        var UNLinkedObjective = new LinkedObjective();
+
+
+                        if (AbpSession.TenantId != null)
+                        {
+                            UNLinkedObjective.TenantId = (int?)AbpSession.TenantId;
+                        }
+                        UNLinkedObjective.LinkedObjectiveId = item;
+                        UNLinkedObjective.LinkedObjectiveType = 1;
+                        UNLinkedObjective.ObjectiveId = input.Id;
+
+                        await _linkedObjectiveRepository.InsertAsync(UNLinkedObjective);
+                    }
+
                 }
             }
         }
 
 		public async Task<GetObjectiveForViewDto> LinkedObjective(int?[] id)
 		{
-			
-				var filteredRiskActivities = _objectiveRepository.GetAll()
-						.Where(e => id.Contains(e.Id));
+            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
+            {
 
-				var output = new GetObjectiveForViewDto { Objectives = ObjectMapper.Map<List<ObjectiveDto>>(filteredRiskActivities) };
-				return output;
-			
+                var filteredRiskActivities = _objectiveRepository.GetAll()
+                            .Where(e => id.Contains(e.Id));
+
+                var output = new GetObjectiveForViewDto { Objectives = ObjectMapper.Map<List<ObjectiveDto>>(filteredRiskActivities) };
+                return output;
+            }
 
 		}
 		public async Task<GetObjectiveForViewDto> GetObjective(int? id)
 		{
+            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
+            {
 
-			var filteredRiskActivities = (from o in _objectiveRepository.GetAll()
-										  join lo in _linkedObjectiveRepository.GetAll() on o.Id equals lo.LinkedObjectiveId
-										  where lo.ObjectiveId== id && lo.LinkedObjectiveType==2
-										  select new ObjectiveDto
-										  {
-											  Description = o.Description,
-											  Id = o.Id
-										  }).ToList();
-
-
-
-			var output = new GetObjectiveForViewDto { Objectives = filteredRiskActivities};
-			return output;
+                var filteredRiskActivities = (from o in _objectiveRepository.GetAll()
+                                              join lo in _linkedObjectiveRepository.GetAll() on o.Id equals lo.LinkedObjectiveId
+                                              where lo.ObjectiveId == id && lo.LinkedObjectiveType == 2
+                                              select new ObjectiveDto
+                                              {
+                                                  Description = o.Description,
+                                                  Id = o.Id
+                                              }).ToList();
 
 
+
+                var output = new GetObjectiveForViewDto { Objectives = filteredRiskActivities };
+                return output;
+
+            }
 		}
 
 		public async Task<GetObjectiveForViewDto> GetObjective()
 		{
+            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
+            {
 
-			var filteredRiskActivities = _objectiveRepository.GetAll().Include(c => c.KeyResults);
+                var filteredRiskActivities = _objectiveRepository.GetAll().Include(c => c.KeyResults);
 
 
 
 
-			var output = new GetObjectiveForViewDto { Objectives = ObjectMapper.Map<List<ObjectiveDto>>(filteredRiskActivities) };
-			return output;
+                var output = new GetObjectiveForViewDto { Objectives = ObjectMapper.Map<List<ObjectiveDto>>(filteredRiskActivities) };
+                return output;
+            }
 
 
 		}
@@ -492,7 +512,11 @@ namespace GRC.ObjectiveManagement
 		[AbpAuthorize(AppPermissions.Pages_Objectives_Delete)]
          public async Task Delete(EntityDto input)
          {
-            await _objectiveRepository.DeleteAsync(input.Id);
+            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
+            {
+
+                await _objectiveRepository.DeleteAsync(input.Id);
+            }
          } 
 
 		public async Task<FileDto> GetObjectivesToExcel(GetAllObjectivesForExcelInput input)
@@ -595,12 +619,16 @@ namespace GRC.ObjectiveManagement
 							
 			public async Task<List<ObjectiveUserLookupTableDto>> GetAllUserForTableDropdown()
 			{
-				return await _lookup_userRepository.GetAll()
-					.Select(user => new ObjectiveUserLookupTableDto
-					{
-						Id = user.Id,
-						DisplayName = user == null || user.FullName == null ? "" : user.FullName.ToString()
-					}).ToListAsync();
+            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
+            {
+
+                return await _lookup_userRepository.GetAll()
+                        .Select(user => new ObjectiveUserLookupTableDto
+                        {
+                            Id = user.Id,
+                            DisplayName = user == null || user.FullName == null ? "" : user.FullName.ToString()
+                        }).ToListAsync();
+            }
 			}
 
 		public async Task<IEnumerable<SelectListItem>> UserListWithDepartment()

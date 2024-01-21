@@ -4,6 +4,7 @@
 @using GRC.Web.Areas.App.Models.SkillSets
 @model CreateOrEditSkillSetModalViewModel
 @using Abp.Extensions
+@using GRC.Web.Areas.App.Views.SkillSets.Components.SkillSetTraining;
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditSkillSet")) : L("CreateNewSkillSet")))
 
 <div class="modal-body">
@@ -33,31 +34,59 @@
 
                     <div class="frame-wrap">
                         <div class="custom-control custom-radio custom-control-inline">
-                            <input type="radio" class="custom-control-input" id="defaultInline1Radio" name="trainTo">
+                            <input type="radio" class="custom-control-input" id="defaultInline1Radio" value="1" name="trainTo" @Html.Raw((Model.SkillSet.TrainTo == 1) ? "checked=\"checked\"" : "")>
                             <label class="custom-control-label" for="defaultInline1Radio">Company</label>
                         </div>
                         <div class="custom-control custom-radio custom-control-inline">
-                            <input type="radio" class="custom-control-input" id="defaultInline2Radio" name="trainTo">
+                            <input type="radio" class="custom-control-input" id="defaultInline2Radio" value="2" name="trainTo" @Html.Raw((Model.SkillSet.TrainTo == 2) ? "checked=\"checked\"" : "")>
                             <label class="custom-control-label" for="defaultInline2Radio">By Role</label>
                         </div>
                         <div class="custom-control custom-radio custom-control-inline">
-                            <input type="radio" class="custom-control-input" id="defaultInline4Radio" name="trainTo">
+                            <input type="radio" class="custom-control-input" id="defaultInline4Radio" value="3" name="trainTo" @Html.Raw((Model.SkillSet.TrainTo == 3) ? "checked=\"checked\"" : "")>
                             <label class="custom-control-label" for="defaultInline4Radio">By Department</label>
                         </div>
                      
                     </div>
                 </div>
-                <div class="col-md-4">
-@*                  @Html.DropDownListFor(c=>c.CorrectiveAction.CorrectionVerificationUserID,(IEnumerable<SelectListItem>)Model.CorrectiveActionUserList , @L("SelectAUser") , new { @class = "form-control select2-employee" ,@id = "correctionVerificationUserID" })
- *@
+                <div class="col-md-5 mt-4" id="role" @Html.Raw((Model.SkillSet.TrainTo == 2 && Model.IsEditMode) ? "" : "style=display:none")>
+                  
+                 @Html.ListBoxFor(c=>c.Users,(IEnumerable<SelectListItem>)Model.SkillSetUserListByRole  , new { @class = "form-control select2-employee", @multiple = "multiple" ,@id = "SkillSetRoleUserID" })
+
                 </div>
-                    <div class="col-md-1"> <div class="form-group">
+                <div class="col-md-5 mt-4" id="designation" @Html.Raw((Model.SkillSet.TrainTo == 3 && Model.IsEditMode) ? "" : "style=display:none")>
+                   
+                 
+                        @Html.ListBoxFor(c=>c.Users,(IEnumerable<SelectListItem>)Model.SkillSetUserListByDesignation  , new { @class = "form-control select2-employee",@multiple = "multiple" ,@id = "SkillSetDesignationUserID" })
+
+                </div>
+                <div class="col-md-5 mt-4" id="company" @Html.Raw((Model.SkillSet.TrainTo==1 && Model.IsEditMode) ? "" : "style=display:none" )>
+                 
+                        @Html.ListBoxFor(c=>c.Users,(IEnumerable<SelectListItem>)Model.SkillSetUserList  , new { @class = "form-control select2-employee", @multiple = "multiple" ,@id = "SkillSetUserID" })
+
+                </div>
+               <div class="col-md-1"> 
+                   <div class="form-group">
                     <label for="SkillSet_Target">@L("Target")</label>
                     <input class="form-control m-input" id="SkillSet_Target" value="@Model.SkillSet.Target.ToString(CultureInfo.InvariantCulture)" type="number" name="target" />
-                </div></div>
+                </div>
+                </div>
+            </div>
 
-               
-				</div>
+                <div class="row">
+                    <div class="col-md-12 mb-3">
+                        <div id="TrainingList">
+
+                            @{
+                                int? SkillSetId = (Model.IsEditMode ? Model.SkillSet.Id : 0);
+                            }
+                            @await Component.InvokeAsync(typeof(SkillSetTrainingViewComponent), new { SkillSetId = SkillSetId })
+
+                        </div>
+
+                    </div>
+                </div>
+
+
 
             </form>
         </div>

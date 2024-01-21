@@ -17,6 +17,7 @@ using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Abp.UI;
 using GRC.Storage;
+using GRC.RiskManagement.Dtos;
 
 namespace GRC.TrainingManagement
 {
@@ -139,6 +140,16 @@ namespace GRC.TrainingManagement
                 output.TrainingTitle = _lookupTraining?.Title?.ToString();
             }
 
+            return output;
+        }
+
+        public async Task<GetSkillSetTrainingForViewDto> GetSkillSetTraining(int? id)
+        {
+            var filteredRiskActivities = _skillSetTrainingRepository.GetAll()
+                .Where(e => e.SkillSetId == id);
+
+
+            var output = new GetSkillSetTrainingForViewDto { SkillSetTrainings = ObjectMapper.Map<List<SkillSetTrainingDto>>(filteredRiskActivities) };
             return output;
         }
 

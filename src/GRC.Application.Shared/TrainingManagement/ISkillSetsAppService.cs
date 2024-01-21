@@ -4,13 +4,19 @@ using Abp.Application.Services;
 using Abp.Application.Services.Dto;
 using GRC.TrainingManagement.Dtos;
 using GRC.Dto;
+using System.Collections.Generic;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GRC.TrainingManagement
 {
     public interface ISkillSetsAppService : IApplicationService
     {
         Task<PagedResultDto<GetSkillSetForViewDto>> GetAll(GetAllSkillSetsInput input);
+        Task<IEnumerable<SelectListItem>> UserListWithDesignation();
+        Task<IEnumerable<SelectListItem>> UserListWithRole();
+        Task<IEnumerable<SelectListItem>> UserList();
 
+        Task<List<long?>> GetAllUserForTableDropdown(int skillId);
         Task<GetSkillSetForViewDto> GetSkillSetForView(int id);
 
         Task<GetSkillSetForEditOutput> GetSkillSetForEdit(EntityDto input);

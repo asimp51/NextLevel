@@ -15,6 +15,9 @@ using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Abp.UI;
 using GRC.Storage;
+using GRC.StoreProcedure;
+using Microsoft.Data.SqlClient;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GRC.TrainingManagement
 {
@@ -23,12 +26,17 @@ namespace GRC.TrainingManagement
     {
         private readonly IRepository<SkillSet> _skillSetRepository;
         private readonly ISkillSetsExcelExporter _skillSetsExcelExporter;
+        private readonly IStoreProcedureRepository _storeProcedureRepository;
+        private readonly IRepository<SkillSetRole> _skillSetRoleRepository;
+        private readonly IRepository<SkillSetTraining> _skillSetTrainingRepository;
 
-        public SkillSetsAppService(IRepository<SkillSet> skillSetRepository, ISkillSetsExcelExporter skillSetsExcelExporter)
+        public SkillSetsAppService(IRepository<SkillSetTraining> skillSetTrainingRepository,IRepository<SkillSetRole> skillSetRoleRepository,IStoreProcedureRepository storeProcedureRepository, IRepository<SkillSet> skillSetRepository, ISkillSetsExcelExporter skillSetsExcelExporter)
         {
             _skillSetRepository = skillSetRepository;
             _skillSetsExcelExporter = skillSetsExcelExporter;
-
+            _storeProcedureRepository = storeProcedureRepository;
+            _skillSetRoleRepository = skillSetRoleRepository;
+            _skillSetTrainingRepository = skillSetTrainingRepository;
         }
 
         public async Task<PagedResultDto<GetSkillSetForViewDto>> GetAll(GetAllSkillSetsInput input)
@@ -143,6 +151,84 @@ namespace GRC.TrainingManagement
         {
             await _skillSetRepository.DeleteAsync(input.Id);
         }
+
+        public async Task<IEnumerable<SelectListItem>> UserListWithDesignation()
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
+            var data = await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDesignation", parameters);
+            var selectListGroups = data
+                  .Select(i => i.Designation)
+                  .Distinct()
+                  .ToDictionary(i => i,
+                      i => new SelectListGroup
+                      {
+                          Name = i
+                      });
+            return data
+                       .Select(user => new SelectListItem
+                       {
+                           Value = user.Id.ToString(),
+                           Text = user == null || user.FullName == null ? "" : user.FullName.ToString(),
+                           Group = selectListGroups[user.Designation],
+                           Disabled = !user.ActivateLogin
+                       });
+
+
+        }
+
+        public async Task<IEnumerable<SelectListItem>> UserListWithRole()
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
+            var data = await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithRole", parameters);
+            var selectListGroups = data
+                  .Select(i => i.Role)
+                  .Distinct()
+                  .ToDictionary(i => i,
+                      i => new SelectListGroup
+                      {
+                          Name = i
+                      });
+            return data
+                       .Select(user => new SelectListItem
+                       {
+                           Value = user.Id.ToString(),
+                           Text = user == null || user.FullName == null ? "" : user.FullName.ToString(),
+                           Group = selectListGroups[user.Role],
+                           Disabled = !user.ActivateLogin
+                       });
+
+
+        }
+
+        public async Task<IEnumerable<SelectListItem>> UserList()
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
+            var data = await _storeProcedureRepository.GetStoreProcedureService("GetAllUser", parameters);
+            return  data
+                       .Select(user => new SelectListItem
+                       {
+                           Value = user.Id.ToString(),
+                           Text = user == null || user.FullName == null ? "" : user.FullName.ToString(),
+                           Disabled = !user.ActivateLogin
+                       });
+
+
+        }
+
+        public async Task<List<long?>> GetAllUserForTableDropdown(int skillId)
+        {
+                return await (from ssr in _skillSetRoleRepository.GetAll()
+                    where ssr.SkillSetId== skillId
+               select ssr.UserId).ToListAsync();
+       
+        }
+
 
         public async Task<FileDto> GetSkillSetsToExcel(GetAllSkillSetsForExcelInput input)
         {

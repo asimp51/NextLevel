@@ -17,6 +17,12 @@ namespace GRC.TrainingManagement
         public virtual int Target { get; set; }
 
         public virtual int TrainTo { get; set; }
+        public virtual int CompetencyMatrixId { get; set; }
 
+
+        public virtual int? SkillsetCategoryId { get; set; }
+
+        [ForeignKey("SkillsetCategoryId")]
+        public SkillsetCategory SkillsetCategoryFk { get; set; }
     }
 }

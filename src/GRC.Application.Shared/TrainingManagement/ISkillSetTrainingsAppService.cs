@@ -17,6 +17,7 @@ namespace GRC.TrainingManagement
 
         Task<GetSkillSetTrainingForEditOutput> GetSkillSetTrainingForEdit(EntityDto input);
 
+        Task<GetSkillSetTrainingForViewDto> GetSkillSetTraining(int? id);
         Task CreateOrEdit(CreateOrEditSkillSetTrainingDto input);
 
         Task Delete(EntityDto input);

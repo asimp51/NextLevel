@@ -1,6 +1,13 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="ExpiryDate">Expiry date</text>
+  <texts>    <text name="SkillsetCategory">Skillset category</text>
+    <text name="GRC.TrainingManagement.SkillsetCategory">SkillsetCategory</text>
+    <text name="SkillsetCategoriesHeaderInfo">Skillset categories header info</text>
+    <text name="CreateNewSkillsetCategory">Create new skillset category</text>
+    <text name="EditSkillsetCategory">Edit skillset category</text>
+    <text name="DeleteSkillsetCategory">Delete skillset category</text>
+    <text name="SkillsetCategories">Skillset categories</text>
+    <text name="ExpiryDate">Expiry date</text>
     <text name="ExpiryDateRange">Expiry date range</text>
     <text name="SelectALTDesignation">Select a l t designation</text>
     <text name="TrainTo">Train to</text>

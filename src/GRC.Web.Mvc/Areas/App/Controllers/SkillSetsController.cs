@@ -54,6 +54,10 @@ namespace GRC.Web.Areas.App.Controllers
             var viewModel = new CreateOrEditSkillSetModalViewModel()
             {
                 SkillSet = getSkillSetForEditOutput.SkillSet,
+                SkillSetUserListByDesignation = await _skillSetsAppService.UserListWithDesignation(),
+                SkillSetUserListByRole = await _skillSetsAppService.UserListWithRole(),
+                SkillSetUserList = await _skillSetsAppService.UserList(),
+                Users= (getSkillSetForEditOutput.SkillSet.Id!=null ? await _skillSetsAppService.GetAllUserForTableDropdown(getSkillSetForEditOutput.SkillSet.Id.Value) : null)
 
             };
 

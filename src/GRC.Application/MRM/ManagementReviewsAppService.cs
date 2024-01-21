@@ -289,38 +289,46 @@ namespace GRC.MRM
 		[AbpAuthorize(AppPermissions.Pages_ManagementReviews_Edit)]
 		public async Task<GetManagementReviewForEditOutput> GetManagementReviewForEdit(EntityDto input)
 		{
-			var managementReview = await _managementReviewRepository.FirstOrDefaultAsync(input.Id);
+            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
+            {
+                var managementReview = await _managementReviewRepository.FirstOrDefaultAsync(input.Id);
 
-			var output = new GetManagementReviewForEditOutput { ManagementReview = ObjectMapper.Map<CreateOrEditManagementReviewDto>(managementReview) };
+                var output = new GetManagementReviewForEditOutput { ManagementReview = ObjectMapper.Map<CreateOrEditManagementReviewDto>(managementReview) };
 
-			if (output.ManagementReview.MeetingTypeId != null)
-			{
-				var _lookupLTMeetingType = await _lookup_ltMeetingTypeRepository.FirstOrDefaultAsync((int)output.ManagementReview.MeetingTypeId);
-				output.LTMeetingTypeMeetingTypeName = _lookupLTMeetingType?.MeetingTypeName?.ToString();
-			}
+                if (output.ManagementReview.MeetingTypeId != null)
+                {
+                    var _lookupLTMeetingType = await _lookup_ltMeetingTypeRepository.FirstOrDefaultAsync((int)output.ManagementReview.MeetingTypeId);
+                    output.LTMeetingTypeMeetingTypeName = _lookupLTMeetingType?.MeetingTypeName?.ToString();
+                }
 
-			if (output.ManagementReview.OrganizationUnitId != null)
-			{
-				var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.ManagementReview.OrganizationUnitId);
-				output.OrganizationUnitDisplayName = _lookupOrganizationUnit?.DisplayName?.ToString();
-			}
+                if (output.ManagementReview.OrganizationUnitId != null)
+                {
+                    var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.ManagementReview.OrganizationUnitId);
+                    output.OrganizationUnitDisplayName = _lookupOrganizationUnit?.DisplayName?.ToString();
+                }
 
-			//if (output.ManagementReview.MonitoringFrequencyId != null)
-			//{
-			//	var _lookupLTMonitoringFrequency = await _lookup_ltMonitoringFrequencyRepository.FirstOrDefaultAsync((int)output.ManagementReview.MonitoringFrequencyId);
-			//	output.LTMonitoringFrequencyFrequencyName = _lookupLTMonitoringFrequency?.FrequencyName?.ToString();
-			//}
+                //if (output.ManagementReview.MonitoringFrequencyId != null)
+                //{
+                //	var _lookupLTMonitoringFrequency = await _lookup_ltMonitoringFrequencyRepository.FirstOrDefaultAsync((int)output.ManagementReview.MonitoringFrequencyId);
+                //	output.LTMonitoringFrequencyFrequencyName = _lookupLTMonitoringFrequency?.FrequencyName?.ToString();
+                //}
 
-			return output;
+                return output;
+            }
+           
 		}
 
 		public async Task<GetManagementReviewAgendaForViewDto> GetChartDataWithDepatment(int id)
 		{
-			var managementReviewAgenda = await _managementReviewAgendaRepository.GetAsync(id);
+            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
+            {
+                var managementReviewAgenda = await _managementReviewAgendaRepository.GetAsync(id);
 
-			var output = new GetManagementReviewAgendaForViewDto { ManagementReviewAgenda = ObjectMapper.Map<ManagementReviewAgendaDto>(managementReviewAgenda) };
+                var output = new GetManagementReviewAgendaForViewDto { ManagementReviewAgenda = ObjectMapper.Map<ManagementReviewAgendaDto>(managementReviewAgenda) };
 
-			return output;
+                return output;
+            }
+           
 		}
 
 		//public async Task<object> GetChartDataWithStatus(EntityDto input)
@@ -515,193 +523,35 @@ namespace GRC.MRM
         [AbpAuthorize(AppPermissions.Pages_ManagementReviews_Create)]
 		protected virtual async Task<int> Create(CreateOrEditManagementReviewDto input)
 		{
-			input.StartTime = DateTime.ParseExact(input.StartTimeS, "dd/MM/yyyy hh:mm tt", CultureInfo.InvariantCulture);
-			input.EndTime = DateTime.ParseExact(input.EndTimeS, "dd/MM/yyyy hh:mm tt", CultureInfo.InvariantCulture);
-			input.IsNotify = true;
-			input.NotificationDate = DateTime.Now;
-			var managementReview = ObjectMapper.Map<ManagementReview>(input);
-
-
-			if (AbpSession.TenantId != null)
+			using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
 			{
-				managementReview.TenantId = (int?)AbpSession.TenantId;
-			}
 
-
-			var id = await _managementReviewRepository.InsertOrUpdateAndGetIdAsync(managementReview);
-
-			foreach (var itm in input.Agenda)
-			{
-				itm.ManagementReviewId = id;
-				var Agenda = ObjectMapper.Map<ManagementReviewAgenda>(itm);
-				if (AbpSession.TenantId != null)
-				{
-					Agenda.TenantId = (int?)AbpSession.TenantId;
-				}
-				await _managementReviewAgendaRepository.InsertOrUpdateAsync(Agenda);
-			}
-			List<Attendee> Attendees = new List<Attendee>();
-			foreach (var itm in input.Participant)
-			{
-				var ManagementReviewParticipant = new ManagementReviewParticipant();
-				if (AbpSession.TenantId != null)
-				{
-					ManagementReviewParticipant.TenantId = (int?)AbpSession.TenantId;
-				}
-				ManagementReviewParticipant.ManagementReviewId = id;
-				ManagementReviewParticipant.ParticipantId = itm;
-				await _managementReviewParticipantRepository.InsertAsync(ManagementReviewParticipant);
-				Attendee attendee = new Attendee();
-				var user = await UserManager.GetUserByIdAsync(itm);
-				//await _userEmailer.(
-				await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A meeting has been created", NotificationSeverity.Info);
-				attendee.AttendeeEmail = user.EmailAddress;
-				attendee.AttendeeName = user.FullName;
-				Attendees.Add(attendee);
-			}
-			var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
-			Attendee attendeemain = new Attendee();
-			attendeemain.AttendeeEmail = usermain.EmailAddress;
-			attendeemain.AttendeeName = usermain.FullName;
-			Attendees.Add(attendeemain);
-			var attendees = Attendees.Select(x => new Ical.Net.DataTypes.Attendee()
-			{
-				CommonName = x.AttendeeName,
-				ParticipationStatus = "REQ-PARTICIPANT",
-				Rsvp = true,
-				Value = new Uri($"mailto:{x.AttendeeEmail}")
-			}).ToList();
-
-			var e = new CalendarEvent
-			{
-				Summary = input.Objective,
-				Description = input.Objective,
-				Location = input.MeetingLocation,
-				// 15th of march 2021 12 o'clock.
-				Start = new CalDateTime(input.StartTime),
-				// Ends 3 hours later.
-				End = new CalDateTime(input.EndTime),
-				Organizer = new Organizer()
-				{
-					CommonName = "Nexel Level Meeting",
-					Value = new Uri($"mailto:{usermain.EmailAddress}")
-				},
-				Attendees = attendees,
-				Transparency = TransparencyType.Transparent,
-
-			};
-
-			var calendar = new Ical.Net.Calendar();
-			calendar.Method = "REQUEST";
-			calendar.ProductId = "-//Next Level";
-			calendar.AddProperty("X-WR-CALNAME", "Next Level Calendar");
-			calendar.Events.Add(e);
-
-			var serializer = new CalendarSerializer();
-			var serializedCalendar = serializer.SerializeToString(calendar);
-
-			var bytesCalendar = Encoding.ASCII.GetBytes(serializedCalendar);
-			//	string base64 = input.TemplateMRM.Split(',')[1];
-
-			//	byte[] bytes = Convert.FromBase64String(base64);
-			//	string base64 = input.TemplateMRM.Split(',')[1];
-			//	var plainTextBytes = System.Text.Encoding.UTF8.GetBytes(plainText);
-			//System.Convert.ToBase64String(plainTextBytes);
-			//var converter = new HtmlConverter();
-
-			//byte[] bytes = Convert.FromBase64String(input.TemplateMRM);//converter.FromHtmlString(input.TemplateMRM); 
-
-			var mailMessage = new StringBuilder();
-
-			var Username = _userManager.FindByIdAsync(AbpSession.GetUserId().ToString()).Result.FullName;
-
-			// string tenant = "Next Level";
-
-			//if (AbpSession.TenantId != null)
-			//{
-			//    tenant = _tenantManager.GetByIdAsync(AbpSession.GetTenantId()).Result.TenancyName;
-			//}
-
-			//string filePath = string.Empty;
-			//string DirPath = "/Clients/" + tenant + "/ManagementReview/" + input.Objective + "/";
-
-			//var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant, "ManagementReview\\" + input.Objective);
-			//filePath = Path.Combine(dir, "Meeting.png");
-
-			//if (!Directory.Exists(dir))
-			//{
-			//    Directory.CreateDirectory(dir);
-			//}
-			////  fileName = Path.GetFileNameWithoutExtension(file.FileName);
-			////  fileExt = Path.GetExtension(file.FileName);
-			//File.WriteAllBytes(filePath, bytes);
-
-
-			// mailMessage.AppendLine("<html><body><img src=\"cid:filename\"></body></html>");
-			mailMessage = await _userEmailer.RepalceBody(input.TemplateMRM, AbpSession.TenantId);
-			MemoryStream ms = new MemoryStream(bytesCalendar);
-			using (ms)
-			{
-				ms.Position = 0;
-				foreach (var itm in Attendees)
-				{
-					MailMessage mail = new MailMessage
-					{
-						Subject = "Meeting Notification",
-						Body = mailMessage.ToString(),
-						IsBodyHtml = true,
-						To = { itm.AttendeeEmail },
-						From = new MailAddress(usermain.EmailAddress)
-					};
-					//var emailBody = new BodyBuilder();
-					//emailBody.Attachments.Add("calendar.ics", ms);
-					System.Net.Mail.Attachment attach = new System.Net.Mail.Attachment(ms, "Meeting.ics");
-
-					mail.Attachments.Add(attach);
-
-					System.Net.Mime.ContentType contype = new System.Net.Mime.ContentType("text/calendar");
-					contype.Parameters.Add("charset", "utf-8");
-					contype.Parameters.Add("method", "REQUEST");
-					contype.Parameters.Add("name", "Meeting.ics");
-					AlternateView avCal = AlternateView.CreateAlternateViewFromString(serializedCalendar, contype);
-					//LinkedResource inline = new LinkedResource(filePath, MediaTypeNames.Image.Jpeg);
-					//inline.ContentId = "filename";
-					//avCal.LinkedResources.Add(inline);
-					mail.AlternateViews.Add(avCal);
-
-					await _emailSender.SendAsync(mail);
-				}
-
-
-
-			}
-			return id;
-
-		}
-
-		[AbpAuthorize(AppPermissions.Pages_ManagementReviews_Edit)]
-		protected virtual async Task<int> Update(CreateOrEditManagementReviewDto input)
-		{
-			var managementReview = await _managementReviewRepository.FirstOrDefaultAsync((int)input.Id);
-            input.StartTime = DateTime.ParseExact(input.StartTimeS, "dd/MM/yyyy hh:mm tt", CultureInfo.InvariantCulture);
-            input.EndTime = DateTime.ParseExact(input.EndTimeS, "dd/MM/yyyy hh:mm tt", CultureInfo.InvariantCulture);
-            if (input.IsCompleted)
-			{
+				input.StartTime = DateTime.ParseExact(input.StartTimeS, "dd/MM/yyyy hh:mm tt", CultureInfo.InvariantCulture);
+				input.EndTime = DateTime.ParseExact(input.EndTimeS, "dd/MM/yyyy hh:mm tt", CultureInfo.InvariantCulture);
+				input.IsNotify = true;
 				input.NotificationDate = DateTime.Now;
-				input.CompletedDate = DateTime.Now;
-			}
-			ObjectMapper.Map(input, managementReview);
+				var managementReview = ObjectMapper.Map<ManagementReview>(input);
 
-			await _managementReviewParticipantRepository.HardDeleteAsync(x => x.ManagementReviewId == input.Id);
-            var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
-            var mailMessage = new StringBuilder();
 
-            var Username = _userManager.FindByIdAsync(AbpSession.GetUserId().ToString()).Result.FullName;
+				if (AbpSession.TenantId != null)
+				{
+					managementReview.TenantId = (int?)AbpSession.TenantId;
+				}
 
-            mailMessage = await _userEmailer.RepalceBody(input.TemplateMRM, AbpSession.TenantId);
 
-            if (input.Participant != null)
-			{
+				var id = await _managementReviewRepository.InsertOrUpdateAndGetIdAsync(managementReview);
+
+				foreach (var itm in input.Agenda)
+				{
+					itm.ManagementReviewId = id;
+					var Agenda = ObjectMapper.Map<ManagementReviewAgenda>(itm);
+					if (AbpSession.TenantId != null)
+					{
+						Agenda.TenantId = (int?)AbpSession.TenantId;
+					}
+					await _managementReviewAgendaRepository.InsertOrUpdateAsync(Agenda);
+				}
+				List<Attendee> Attendees = new List<Attendee>();
 				foreach (var itm in input.Participant)
 				{
 					var ManagementReviewParticipant = new ManagementReviewParticipant();
@@ -709,143 +559,317 @@ namespace GRC.MRM
 					{
 						ManagementReviewParticipant.TenantId = (int?)AbpSession.TenantId;
 					}
-					ManagementReviewParticipant.ManagementReviewId = (int)input.Id;
+					ManagementReviewParticipant.ManagementReviewId = id;
 					ManagementReviewParticipant.ParticipantId = itm;
 					await _managementReviewParticipantRepository.InsertAsync(ManagementReviewParticipant);
-                 
-                        Attendee attendee = new Attendee();
-                        var user = await UserManager.GetUserByIdAsync(itm);
-                        //await _userEmailer.(
-                        await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A meeting has been Renotified", NotificationSeverity.Info);
-                        MailMessage mail = new MailMessage
-                        {
-                            Subject = "Meeting Minutes",
-                            Body = mailMessage.ToString(),
-                            IsBodyHtml = true,
-                            To = { user.EmailAddress },
-                            From = new MailAddress(usermain.EmailAddress)
-                        };
-
-
-
-                        await _emailSender.SendAsync(mail);
-                   
-
-                }
-            }
-
-
-			await _managementReviewAgendaRepository.HardDeleteAsync(x => x.ManagementReviewId == input.Id);
-
-			foreach (var itm in input.Agenda)
-			{
-				itm.ManagementReviewId = (int)input.Id;
-				var Agenda = ObjectMapper.Map<ManagementReviewAgenda>(itm);
-				if (AbpSession.TenantId != null)
-				{
-					Agenda.TenantId = (int?)AbpSession.TenantId;
+					Attendee attendee = new Attendee();
+					var user = await UserManager.GetUserByIdAsync(itm);
+					//await _userEmailer.(
+					await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A meeting has been created", NotificationSeverity.Info);
+					attendee.AttendeeEmail = user.EmailAddress;
+					attendee.AttendeeName = user.FullName;
+					Attendees.Add(attendee);
 				}
-				await _managementReviewAgendaRepository.InsertOrUpdateAsync(Agenda);
-			}
+				var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
+				Attendee attendeemain = new Attendee();
+				attendeemain.AttendeeEmail = usermain.EmailAddress;
+				attendeemain.AttendeeName = usermain.FullName;
+				Attendees.Add(attendeemain);
+				var attendees = Attendees.Select(x => new Ical.Net.DataTypes.Attendee()
+				{
+					CommonName = x.AttendeeName,
+					ParticipationStatus = "REQ-PARTICIPANT",
+					Rsvp = true,
+					Value = new Uri($"mailto:{x.AttendeeEmail}")
+				}).ToList();
 
-			return (int)input.Id;
+				var e = new CalendarEvent
+				{
+					Summary = input.Objective,
+					Description = input.Objective,
+					Location = input.MeetingLocation,
+					// 15th of march 2021 12 o'clock.
+					Start = new CalDateTime(input.StartTime),
+					// Ends 3 hours later.
+					End = new CalDateTime(input.EndTime),
+					Organizer = new Organizer()
+					{
+						CommonName = "Nexel Level Meeting",
+						Value = new Uri($"mailto:{usermain.EmailAddress}")
+					},
+					Attendees = attendees,
+					Transparency = TransparencyType.Transparent,
+
+				};
+
+				var calendar = new Ical.Net.Calendar();
+				calendar.Method = "REQUEST";
+				calendar.ProductId = "-//Next Level";
+				calendar.AddProperty("X-WR-CALNAME", "Next Level Calendar");
+				calendar.Events.Add(e);
+
+				var serializer = new CalendarSerializer();
+				var serializedCalendar = serializer.SerializeToString(calendar);
+
+				var bytesCalendar = Encoding.ASCII.GetBytes(serializedCalendar);
+				//	string base64 = input.TemplateMRM.Split(',')[1];
+
+				//	byte[] bytes = Convert.FromBase64String(base64);
+				//	string base64 = input.TemplateMRM.Split(',')[1];
+				//	var plainTextBytes = System.Text.Encoding.UTF8.GetBytes(plainText);
+				//System.Convert.ToBase64String(plainTextBytes);
+				//var converter = new HtmlConverter();
+
+				//byte[] bytes = Convert.FromBase64String(input.TemplateMRM);//converter.FromHtmlString(input.TemplateMRM); 
+
+				var mailMessage = new StringBuilder();
+
+				var Username = _userManager.FindByIdAsync(AbpSession.GetUserId().ToString()).Result.FullName;
+
+				// string tenant = "Next Level";
+
+				//if (AbpSession.TenantId != null)
+				//{
+				//    tenant = _tenantManager.GetByIdAsync(AbpSession.GetTenantId()).Result.TenancyName;
+				//}
+
+				//string filePath = string.Empty;
+				//string DirPath = "/Clients/" + tenant + "/ManagementReview/" + input.Objective + "/";
+
+				//var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant, "ManagementReview\\" + input.Objective);
+				//filePath = Path.Combine(dir, "Meeting.png");
+
+				//if (!Directory.Exists(dir))
+				//{
+				//    Directory.CreateDirectory(dir);
+				//}
+				////  fileName = Path.GetFileNameWithoutExtension(file.FileName);
+				////  fileExt = Path.GetExtension(file.FileName);
+				//File.WriteAllBytes(filePath, bytes);
+
+
+				// mailMessage.AppendLine("<html><body><img src=\"cid:filename\"></body></html>");
+				mailMessage = await _userEmailer.RepalceBody(input.TemplateMRM, AbpSession.TenantId);
+				MemoryStream ms = new MemoryStream(bytesCalendar);
+				using (ms)
+				{
+					ms.Position = 0;
+					foreach (var itm in Attendees)
+					{
+						MailMessage mail = new MailMessage
+						{
+							Subject = "Meeting Notification",
+							Body = mailMessage.ToString(),
+							IsBodyHtml = true,
+							To = { itm.AttendeeEmail },
+							From = new MailAddress(usermain.EmailAddress)
+						};
+						//var emailBody = new BodyBuilder();
+						//emailBody.Attachments.Add("calendar.ics", ms);
+						System.Net.Mail.Attachment attach = new System.Net.Mail.Attachment(ms, "Meeting.ics");
+
+						mail.Attachments.Add(attach);
+
+						System.Net.Mime.ContentType contype = new System.Net.Mime.ContentType("text/calendar");
+						contype.Parameters.Add("charset", "utf-8");
+						contype.Parameters.Add("method", "REQUEST");
+						contype.Parameters.Add("name", "Meeting.ics");
+						AlternateView avCal = AlternateView.CreateAlternateViewFromString(serializedCalendar, contype);
+						//LinkedResource inline = new LinkedResource(filePath, MediaTypeNames.Image.Jpeg);
+						//inline.ContentId = "filename";
+						//avCal.LinkedResources.Add(inline);
+						mail.AlternateViews.Add(avCal);
+
+						await _emailSender.SendAsync(mail);
+					}
+
+
+
+				}
+				return id;
+			}
+		}
+
+		[AbpAuthorize(AppPermissions.Pages_ManagementReviews_Edit)]
+		protected virtual async Task<int> Update(CreateOrEditManagementReviewDto input)
+		{
+			using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
+			{
+
+				var managementReview = await _managementReviewRepository.FirstOrDefaultAsync((int)input.Id);
+				input.StartTime = DateTime.ParseExact(input.StartTimeS, "dd/MM/yyyy hh:mm tt", CultureInfo.InvariantCulture);
+				input.EndTime = DateTime.ParseExact(input.EndTimeS, "dd/MM/yyyy hh:mm tt", CultureInfo.InvariantCulture);
+				if (input.IsCompleted)
+				{
+					input.NotificationDate = DateTime.Now;
+					input.CompletedDate = DateTime.Now;
+				}
+				ObjectMapper.Map(input, managementReview);
+
+				await _managementReviewParticipantRepository.HardDeleteAsync(x => x.ManagementReviewId == input.Id);
+				var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
+				var mailMessage = new StringBuilder();
+
+				var Username = _userManager.FindByIdAsync(AbpSession.GetUserId().ToString()).Result.FullName;
+
+				mailMessage = await _userEmailer.RepalceBody(input.TemplateMRM, AbpSession.TenantId);
+
+				if (input.Participant != null)
+				{
+					foreach (var itm in input.Participant)
+					{
+						var ManagementReviewParticipant = new ManagementReviewParticipant();
+						if (AbpSession.TenantId != null)
+						{
+							ManagementReviewParticipant.TenantId = (int?)AbpSession.TenantId;
+						}
+						ManagementReviewParticipant.ManagementReviewId = (int)input.Id;
+						ManagementReviewParticipant.ParticipantId = itm;
+						await _managementReviewParticipantRepository.InsertAsync(ManagementReviewParticipant);
+
+						Attendee attendee = new Attendee();
+						var user = await UserManager.GetUserByIdAsync(itm);
+						//await _userEmailer.(
+						await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A meeting has been Renotified", NotificationSeverity.Info);
+						MailMessage mail = new MailMessage
+						{
+							Subject = "Meeting Minutes",
+							Body = mailMessage.ToString(),
+							IsBodyHtml = true,
+							To = { user.EmailAddress },
+							From = new MailAddress(usermain.EmailAddress)
+						};
+
+
+
+						await _emailSender.SendAsync(mail);
+
+
+					}
+				}
+
+
+				await _managementReviewAgendaRepository.HardDeleteAsync(x => x.ManagementReviewId == input.Id);
+
+				foreach (var itm in input.Agenda)
+				{
+					itm.ManagementReviewId = (int)input.Id;
+					var Agenda = ObjectMapper.Map<ManagementReviewAgenda>(itm);
+					if (AbpSession.TenantId != null)
+					{
+						Agenda.TenantId = (int?)AbpSession.TenantId;
+					}
+					await _managementReviewAgendaRepository.InsertOrUpdateAsync(Agenda);
+				}
+
+				return (int)input.Id;
+			}
 		}
 
         public async Task Renotify(int id)
         {
-            var managementReview = await _managementReviewRepository.FirstOrDefaultAsync((int)id);
+			using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
+			{
 
-            var memberparticipent = (from mp in _managementReviewParticipantRepository.GetAll()
-                                     where mp.ManagementReviewId == id
-                                     select mp).ToList();
-            var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
-            var mailMessage = new StringBuilder();
+				var managementReview = await _managementReviewRepository.FirstOrDefaultAsync((int)id);
 
-
-            mailMessage = await _userEmailer.RepalceBody(managementReview.TemplateMRM, AbpSession.TenantId);
-            foreach (var itm in memberparticipent)
-            {
-                Attendee attendee = new Attendee();
-                var user = await UserManager.GetUserByIdAsync(itm.ParticipantId);
-                //await _userEmailer.(
-                await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A meeting has been Renotified", NotificationSeverity.Info);
-                MailMessage mail = new MailMessage
-                {
-                    Subject = managementReview.Objective +" Notification",
-                    Body = mailMessage.ToString(),
-                    IsBodyHtml = true,
-                    To = { user.EmailAddress },
-                    From = new MailAddress(usermain.EmailAddress)
-                };
+				var memberparticipent = (from mp in _managementReviewParticipantRepository.GetAll()
+										 where mp.ManagementReviewId == id
+										 select mp).ToList();
+				var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
+				var mailMessage = new StringBuilder();
 
 
-
-                await _emailSender.SendAsync(mail);
-            }
+				mailMessage = await _userEmailer.RepalceBody(managementReview.TemplateMRM, AbpSession.TenantId);
+				foreach (var itm in memberparticipent)
+				{
+					Attendee attendee = new Attendee();
+					var user = await UserManager.GetUserByIdAsync(itm.ParticipantId);
+					//await _userEmailer.(
+					await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A meeting has been Renotified", NotificationSeverity.Info);
+					MailMessage mail = new MailMessage
+					{
+						Subject = managementReview.Objective + " Notification",
+						Body = mailMessage.ToString(),
+						IsBodyHtml = true,
+						To = { user.EmailAddress },
+						From = new MailAddress(usermain.EmailAddress)
+					};
 
 
 
-			managementReview.NotificationDate = DateTime.Now;
-            await _managementReviewRepository.UpdateAsync(managementReview);
+					await _emailSender.SendAsync(mail);
+				}
 
+
+
+				managementReview.NotificationDate = DateTime.Now;
+				await _managementReviewRepository.UpdateAsync(managementReview);
+			}
         }
 
         public async Task<object> Update(EntityDto input)
         {
-           var managementReviewAgenda = await _managementReviewRepository.FirstOrDefaultAsync(input.Id);
-            var agenda = (from a in _managementReviewRepository.GetAll()
-								join a1 in _managementReviewAgendaRepository.GetAll() on a.Id equals a1.ManagementReviewId
-                                where a.Id == input.Id
-                                select a1).ToList();
-			int i = 0;
-			foreach(var itm in agenda)
-            {
-				var j = (from m in _agendaMinuteRepository.GetAll()
-					 where m.AgendaId == itm.Id
-					 select m).Count();
-				i = i + j;
-            }
+			using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
+			{
 
-            managementReviewAgenda.Progress = i * 100 / agenda.Count;
-            await _managementReviewRepository.UpdateAsync(managementReviewAgenda);
+				var managementReviewAgenda = await _managementReviewRepository.FirstOrDefaultAsync(input.Id);
+				var agenda = (from a in _managementReviewRepository.GetAll()
+							  join a1 in _managementReviewAgendaRepository.GetAll() on a.Id equals a1.ManagementReviewId
+							  where a.Id == input.Id
+							  select a1).ToList();
+				int i = 0;
+				foreach (var itm in agenda)
+				{
+					var j = (from m in _agendaMinuteRepository.GetAll()
+							 where m.AgendaId == itm.Id
+							 select m).Count();
+					i = i + j;
+				}
 
-            return managementReviewAgenda;
+				managementReviewAgenda.Progress = i * 100 / agenda.Count;
+				await _managementReviewRepository.UpdateAsync(managementReviewAgenda);
 
+				return managementReviewAgenda;
+			}
         }
 
         [AbpAuthorize(AppPermissions.Pages_ManagementReviews_Delete)]
 		public async Task Delete(EntityDto input)
 		{
-			var memberparticipent = (from mp in _managementReviewParticipantRepository.GetAll()
-									 where mp.ManagementReviewId == input.Id
-									 select mp).ToList();
-			var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
-
-			foreach (var itm in memberparticipent)
+			using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
 			{
-				Attendee attendee = new Attendee();
-				var user = await UserManager.GetUserByIdAsync(itm.ParticipantId);
-				//await _userEmailer.(
-				await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A meeting has been cancelled", NotificationSeverity.Info);
-				MailMessage mail = new MailMessage
+
+				var memberparticipent = (from mp in _managementReviewParticipantRepository.GetAll()
+										 where mp.ManagementReviewId == input.Id
+										 select mp).ToList();
+				var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
+
+				foreach (var itm in memberparticipent)
 				{
-					Subject = "Meeting Notification",
-					Body = "This meeting is cancelled",
-					IsBodyHtml = true,
-					To = { user.EmailAddress },
-					From = new MailAddress(usermain.EmailAddress)
-				};
+					Attendee attendee = new Attendee();
+					var user = await UserManager.GetUserByIdAsync(itm.ParticipantId);
+					//await _userEmailer.(
+					await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A meeting has been cancelled", NotificationSeverity.Info);
+					MailMessage mail = new MailMessage
+					{
+						Subject = "Meeting Notification",
+						Body = "This meeting is cancelled",
+						IsBodyHtml = true,
+						To = { user.EmailAddress },
+						From = new MailAddress(usermain.EmailAddress)
+					};
 
 
 
-				await _emailSender.SendAsync(mail);
+					await _emailSender.SendAsync(mail);
+				}
+
+
+
+
+				await _managementReviewRepository.DeleteAsync(input.Id);
 			}
-			
-		
-					
-
-					await _managementReviewRepository.DeleteAsync(input.Id);
-
 		}
 		[AbpAuthorize(AppPermissions.Pages_ManagementReviews)]
 		public async Task<List<ManagementReviewLTMeetingTypeLookupTableDto>> GetAllLTMeetingTypeForTableDropdown()

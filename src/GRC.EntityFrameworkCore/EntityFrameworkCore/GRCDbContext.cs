@@ -64,6 +64,8 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<SkillsetCategory> SkillsetCategories { get; set; }
+
         public virtual DbSet<TrainingRegister> TrainingRegisters { get; set; }
 
         public virtual DbSet<SkillSetTraining> SkillSetTrainings { get; set; }
@@ -137,9 +139,9 @@ namespace GRC.EntityFrameworkCore
         public IPrincipalAccessor PrincipalAccessor { get; set; }
 
         protected virtual int? CurrentOUId => GetCurrentUsersOuIdOrNull();
-		//protected virtual int? CurrentLocId => GetCurrentUsersLocIdOrNull();
+        //protected virtual int? CurrentLocId => GetCurrentUsersLocIdOrNull();
 
-		public GRCDbContext(DbContextOptions<GRCDbContext> options)
+        public GRCDbContext(DbContextOptions<GRCDbContext> options)
             : base(options)
         {
 
@@ -167,7 +169,6 @@ namespace GRC.EntityFrameworkCore
         //	return Convert.ToInt32(userLocClaim.Value);
         //}
 
-
         protected override bool ShouldFilterEntity<TEntity>(IMutableEntityType entityType)
         {
             if (typeof(IMayHaveOrganizationUnit).IsAssignableFrom(typeof(TEntity)))
@@ -187,18 +188,18 @@ namespace GRC.EntityFrameworkCore
                 Expression<Func<TEntity, bool>> mayHaveOUFilter = e => ((IMayHaveOrganizationUnit)e).OrganizationUnitId == CurrentOUId || (((IMayHaveOrganizationUnit)e).OrganizationUnitId == CurrentOUId) == IsOUFilterEnabled;
                 expression = expression == null ? mayHaveOUFilter : CombineExpressions(expression, mayHaveOUFilter);
             }
-			//if (typeof(IMayHaveLocation).IsAssignableFrom(typeof(TEntity)))
-			//{
-			//	Expression<Func<TEntity, bool>> mayHaveLOCFilter = e => ((IMayHaveLocation)e).LocationId == CurrentLocId || (((IMayHaveLocation)e).LocationId == CurrentLocId) == IsLOCFilterEnabled;
-			//	expression = expression == null ? mayHaveLOCFilter : CombineExpressions(expression, mayHaveLOCFilter);
-			//}
+            //if (typeof(IMayHaveLocation).IsAssignableFrom(typeof(TEntity)))
+            //{
+            //	Expression<Func<TEntity, bool>> mayHaveLOCFilter = e => ((IMayHaveLocation)e).LocationId == CurrentLocId || (((IMayHaveLocation)e).LocationId == CurrentLocId) == IsLOCFilterEnabled;
+            //	expression = expression == null ? mayHaveLOCFilter : CombineExpressions(expression, mayHaveLOCFilter);
+            //}
 
-			return expression;
+            return expression;
         }
         protected virtual bool IsOUFilterEnabled => CurrentUnitOfWorkProvider?.Current?.IsFilterEnabled("MayHaveOrganizationUnit") == true;
-		//protected virtual bool IsLOCFilterEnabled => CurrentUnitOfWorkProvider?.Current?.IsFilterEnabled("MayHaveLocation") == true;
+        //protected virtual bool IsLOCFilterEnabled => CurrentUnitOfWorkProvider?.Current?.IsFilterEnabled("MayHaveLocation") == true;
 
-		public virtual DbSet<IncidentFile> IncidentFiles { get; set; }
+        public virtual DbSet<IncidentFile> IncidentFiles { get; set; }
 
         public virtual DbSet<RiskMatrix> RiskMatrixes { get; set; }
 
@@ -790,10 +791,14 @@ namespace GRC.EntityFrameworkCore
         {
             base.OnModelCreating(modelBuilder);
 
-            modelBuilder.Entity<SkillSetTraining>(s =>
+            modelBuilder.Entity<SkillsetCategory>(s =>
             {
                 s.HasIndex(e => new { e.TenantId });
             });
+            modelBuilder.Entity<SkillSetTraining>(s =>
+                       {
+                           s.HasIndex(e => new { e.TenantId });
+                       });
             modelBuilder.Entity<SkillSetRole>(s =>
                        {
                            s.HasIndex(e => new { e.TenantId });

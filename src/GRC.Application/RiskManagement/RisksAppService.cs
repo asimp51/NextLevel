@@ -267,32 +267,40 @@ namespace GRC.RiskManagement
 		[AbpAuthorize(AppPermissions.Pages_Risks_Edit)]
 		 public async Task<GetRiskForEditOutput> GetRiskForEdit(EntityDto input)
          {
-            var risk = await _riskRepository.FirstOrDefaultAsync(input.Id);
-           
-		    var output = new GetRiskForEditOutput {Risk = ObjectMapper.Map<CreateOrEditRiskDto>(risk)};
+			using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
+			{
 
-		    if (output.Risk.OrganizationUnitId != null)
-            {
-                var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.Risk.OrganizationUnitId);
-                output.OrganizationUnitDisplayName = _lookupOrganizationUnit?.DisplayName?.ToString();
-            }
-			
-            return output;
+				var risk = await _riskRepository.FirstOrDefaultAsync(input.Id);
+
+				var output = new GetRiskForEditOutput { Risk = ObjectMapper.Map<CreateOrEditRiskDto>(risk) };
+
+				if (output.Risk.OrganizationUnitId != null)
+				{
+					var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.Risk.OrganizationUnitId);
+					output.OrganizationUnitDisplayName = _lookupOrganizationUnit?.DisplayName?.ToString();
+				}
+
+				return output;
+			}
          }
         [AbpAuthorize(AppPermissions.Pages_Risks_Edit)]
         public async Task<GetRiskForEditOutput> GetProjectRiskForEdit(EntityDto input)
         {
-            var risk = await _riskRepository.FirstOrDefaultAsync(c=>c.MasterRecordId==input.Id);
+			using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
+			{
 
-            var output = new GetRiskForEditOutput { Risk = ObjectMapper.Map<CreateOrEditRiskDto>(risk) };
+				var risk = await _riskRepository.FirstOrDefaultAsync(c => c.MasterRecordId == input.Id);
 
-            //if (output.Risk != null)
-            //{
-            //    var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.Risk.OrganizationUnitId);
-            //    output.OrganizationUnitDisplayName = _lookupOrganizationUnit?.DisplayName?.ToString();
-            //}
+				var output = new GetRiskForEditOutput { Risk = ObjectMapper.Map<CreateOrEditRiskDto>(risk) };
 
-            return output;
+				//if (output.Risk != null)
+				//{
+				//    var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.Risk.OrganizationUnitId);
+				//    output.OrganizationUnitDisplayName = _lookupOrganizationUnit?.DisplayName?.ToString();
+				//}
+
+				return output;
+			}
         }
 
         public async Task<object> CreateOrEdit(CreateOrEditRiskDto input)
@@ -316,55 +324,67 @@ namespace GRC.RiskManagement
 		[AbpAuthorize(AppPermissions.Pages_Risks_Create)]
 		 protected virtual async Task<int> Create(CreateOrEditRiskDto input)
          {
-            var risk = ObjectMapper.Map<Risk>(input);
-
-			
-			if (AbpSession.TenantId != null)
+			using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
 			{
-				risk.TenantId = (int?) AbpSession.TenantId;
-			}
+
+				var risk = ObjectMapper.Map<Risk>(input);
 
 
-			var id = await _riskRepository.InsertOrUpdateAndGetIdAsync(risk);
-
-			foreach (var itm in input.Activity)
-			{
-				var RiskActivity = ObjectMapper.Map<RiskActivity>(itm);
 				if (AbpSession.TenantId != null)
 				{
-					RiskActivity.TenantId = (int?)AbpSession.TenantId;
+					risk.TenantId = (int?)AbpSession.TenantId;
 				}
-				RiskActivity.RiskId = id;
 
 
-				await _riskActivityRepository.InsertOrUpdateAsync(RiskActivity);
+				var id = await _riskRepository.InsertOrUpdateAndGetIdAsync(risk);
+
+				foreach (var itm in input.Activity)
+				{
+					var RiskActivity = ObjectMapper.Map<RiskActivity>(itm);
+					if (AbpSession.TenantId != null)
+					{
+						RiskActivity.TenantId = (int?)AbpSession.TenantId;
+					}
+					RiskActivity.RiskId = id;
+
+
+					await _riskActivityRepository.InsertOrUpdateAsync(RiskActivity);
+				}
+				return id;
 			}
-			return id;
 		}
 
 		 [AbpAuthorize(AppPermissions.Pages_Risks_Edit)]
 		 protected virtual async Task Update(CreateOrEditRiskDto input)
          {
-            var risk = await _riskRepository.FirstOrDefaultAsync((int)input.Id);
-             ObjectMapper.Map(input, risk);
-			foreach (var itm in input.Activity)
+			using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
 			{
-				var RiskActivity = ObjectMapper.Map<RiskActivity>(itm);
-				if (AbpSession.TenantId != null)
+
+				var risk = await _riskRepository.FirstOrDefaultAsync((int)input.Id);
+				ObjectMapper.Map(input, risk);
+				foreach (var itm in input.Activity)
 				{
-					RiskActivity.TenantId = (int?)AbpSession.TenantId;
+					var RiskActivity = ObjectMapper.Map<RiskActivity>(itm);
+					if (AbpSession.TenantId != null)
+					{
+						RiskActivity.TenantId = (int?)AbpSession.TenantId;
+					}
+					RiskActivity.RiskId = input.Id;
+
+
+					await _riskActivityRepository.InsertOrUpdateAsync(RiskActivity);
 				}
-				RiskActivity.RiskId = input.Id;
-
-
-				await _riskActivityRepository.InsertOrUpdateAsync(RiskActivity);
 			}
 		}
 
 		 [AbpAuthorize(AppPermissions.Pages_Risks_Delete)]
          public async Task Delete(EntityDto input)
          {
-            await _riskRepository.DeleteAsync(input.Id);
+			using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
+			{
+
+				await _riskRepository.DeleteAsync(input.Id);
+			}
          }
 		public async Task<IEnumerable<SelectListItem>> UserListWithDepartment()
 		{
@@ -424,56 +444,63 @@ namespace GRC.RiskManagement
 		}
         public async Task<GetRiskForViewDto> GetRiskReport(int Id)
 		{
-			var filteredRiskActivities =await _riskRepository.GetAll()
-				        .Include(e=>e.UserFk)
-						.Include(e => e.OrganizationUnitFk).Include(e => e.RiskActivities)
-						.ThenInclude(e => e.RiskHazards).ThenInclude(e => e.RiskImpactFk).Include(e => e.RiskActivities)
-						.ThenInclude(e => e.RiskHazards).ThenInclude(e => e.RiskTypeFk).Include(e => e.RiskActivities)
-						.ThenInclude(e => e.RiskHazards).ThenInclude(e => e.RiskMitigations).Include(e => e.RiskActivities)
-					    .ThenInclude(e => e.RiskHazards).ThenInclude(e => e.RiskControls).Include(e => e.RiskActivities)
-						.ThenInclude(e => e.RiskHazards).ThenInclude(e => e.RiskHazardResponsibilties).ThenInclude(e => e.UserFk)
-						.Where(e => e.Id== Id).ToListAsync();
-			string toolname = (from a in filteredRiskActivities
-									 join o3 in _riskMatrixRepository.GetAll() on a.RiskMatrixToolId equals o3.Id into j3
-									 from s3 in j3.DefaultIfEmpty() 
-									 select s3.Name).FirstOrDefault();
+			using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
+			{
 
-			var output = new GetRiskForViewDto { Risks = ObjectMapper.Map<List<RiskDto>>(filteredRiskActivities),ToolName= toolname };
-			return output;
+				var filteredRiskActivities = await _riskRepository.GetAll()
+							.Include(e => e.UserFk)
+							.Include(e => e.OrganizationUnitFk).Include(e => e.RiskActivities)
+							.ThenInclude(e => e.RiskHazards).ThenInclude(e => e.RiskImpactFk).Include(e => e.RiskActivities)
+							.ThenInclude(e => e.RiskHazards).ThenInclude(e => e.RiskTypeFk).Include(e => e.RiskActivities)
+							.ThenInclude(e => e.RiskHazards).ThenInclude(e => e.RiskMitigations).Include(e => e.RiskActivities)
+							.ThenInclude(e => e.RiskHazards).ThenInclude(e => e.RiskControls).Include(e => e.RiskActivities)
+							.ThenInclude(e => e.RiskHazards).ThenInclude(e => e.RiskHazardResponsibilties).ThenInclude(e => e.UserFk)
+							.Where(e => e.Id == Id).ToListAsync();
+				string toolname = (from a in filteredRiskActivities
+								   join o3 in _riskMatrixRepository.GetAll() on a.RiskMatrixToolId equals o3.Id into j3
+								   from s3 in j3.DefaultIfEmpty()
+								   select s3.Name).FirstOrDefault();
+
+				var output = new GetRiskForViewDto { Risks = ObjectMapper.Map<List<RiskDto>>(filteredRiskActivities), ToolName = toolname };
+				return output;
+			}
 		}
 
 		public async Task <GetRiskForViewDto> RiskRegister(int[] id)
 		{
-			if (id.Count() == 0)
+			using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
 			{
-				var filteredRiskActivities = _riskRepository.GetAll()
-				         .Include(e => e.UserFk)
-						.Include(e => e.OrganizationUnitFk).Include(e => e.RiskActivities)
-						.ThenInclude(e => e.RiskHazards).ThenInclude(e => e.RiskImpactFk).Include(e => e.RiskActivities)
-						.ThenInclude(e => e.RiskHazards).ThenInclude(e => e.RiskTypeFk).Include(e => e.RiskActivities)
-						.ThenInclude(e => e.RiskHazards).ThenInclude(e => e.RiskMitigations).Include(e => e.RiskActivities)
-		                .ThenInclude(e => e.RiskHazards).ThenInclude(e => e.RiskControls).Include(e => e.RiskActivities)
-						.ThenInclude(e => e.RiskHazards).ThenInclude(e => e.RiskHazardResponsibilties).ThenInclude(e=>e.UserFk);
 
-				var output = new GetRiskForViewDto { Risks = ObjectMapper.Map<List<RiskDto>>(filteredRiskActivities)};
-				return output;
+				if (id.Count() == 0)
+				{
+					var filteredRiskActivities = _riskRepository.GetAll()
+							 .Include(e => e.UserFk)
+							.Include(e => e.OrganizationUnitFk).Include(e => e.RiskActivities)
+							.ThenInclude(e => e.RiskHazards).ThenInclude(e => e.RiskImpactFk).Include(e => e.RiskActivities)
+							.ThenInclude(e => e.RiskHazards).ThenInclude(e => e.RiskTypeFk).Include(e => e.RiskActivities)
+							.ThenInclude(e => e.RiskHazards).ThenInclude(e => e.RiskMitigations).Include(e => e.RiskActivities)
+							.ThenInclude(e => e.RiskHazards).ThenInclude(e => e.RiskControls).Include(e => e.RiskActivities)
+							.ThenInclude(e => e.RiskHazards).ThenInclude(e => e.RiskHazardResponsibilties).ThenInclude(e => e.UserFk);
+
+					var output = new GetRiskForViewDto { Risks = ObjectMapper.Map<List<RiskDto>>(filteredRiskActivities) };
+					return output;
+				}
+				else
+
+				{
+					var filteredRiskActivities = _riskRepository.GetAll()
+							.Include(e => e.OrganizationUnitFk).Include(e => e.RiskActivities)
+							.ThenInclude(e => e.RiskHazards).ThenInclude(e => e.RiskImpactFk).Include(e => e.RiskActivities)
+							.ThenInclude(e => e.RiskHazards).ThenInclude(e => e.RiskTypeFk).Include(e => e.RiskActivities)
+							.ThenInclude(e => e.RiskHazards).ThenInclude(e => e.RiskMitigations).Include(e => e.RiskActivities)
+							.ThenInclude(e => e.RiskHazards).ThenInclude(e => e.RiskControls).Include(e => e.RiskActivities)
+							.ThenInclude(e => e.RiskHazards).ThenInclude(e => e.RiskHazardResponsibilties).ThenInclude(e => e.UserFk)
+							.Where(e => id.Contains(e.Id));
+
+					var output = new GetRiskForViewDto { Risks = ObjectMapper.Map<List<RiskDto>>(filteredRiskActivities) };
+					return output;
+				}
 			}
-			else
-
-			{
-				var filteredRiskActivities = _riskRepository.GetAll()
-						.Include(e => e.OrganizationUnitFk).Include(e => e.RiskActivities)
-						.ThenInclude(e => e.RiskHazards).ThenInclude(e => e.RiskImpactFk).Include(e => e.RiskActivities)
-						.ThenInclude(e => e.RiskHazards).ThenInclude(e => e.RiskTypeFk).Include(e => e.RiskActivities)
-						.ThenInclude(e => e.RiskHazards).ThenInclude(e => e.RiskMitigations).Include(e => e.RiskActivities)
-						.ThenInclude(e => e.RiskHazards).ThenInclude(e => e.RiskControls).Include(e => e.RiskActivities)
-						.ThenInclude(e => e.RiskHazards).ThenInclude(e => e.RiskHazardResponsibilties).ThenInclude(e => e.UserFk)
-						.Where(e => id.Contains(e.Id));
-
-				var output = new GetRiskForViewDto { Risks = ObjectMapper.Map<List<RiskDto>>(filteredRiskActivities) };
-				return output;
-			}
-
 		}
 
 		public async Task<FileDto> GetRisksToExcel(GetAllRisksForExcelInput input)
