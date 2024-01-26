@@ -1,6 +1,20 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="SkillsetCategory">Skillset category</text>
+  <texts>    <text name="SkillsetCategory">Skillset Category</text>
+    <text name="SkillSetsHub">Skillsets Hub</text>
+    <text name="TrainingHub">Training Hub</text>
+    <text name="SkillsetDescription">Skillset Description</text>
+    <text name="Personnel">Personnel</text>
+     <text name="Mandatory">Mandatory</text>
+     <text name="TrainingCount">Training Count</text>
+
+    <text name="SkillsetLevel">Skillset Level</text>
+
+    <text name="IdentifyTrainings">Identify required trainings to support skillset</text>
+
+    <text name="RequiredBy">Required By</text>
+
+
     <text name="GRC.TrainingManagement.SkillsetCategory">SkillsetCategory</text>
     <text name="SkillsetCategoriesHeaderInfo">Skillset categories header info</text>
     <text name="CreateNewSkillsetCategory">Create new skillset category</text>

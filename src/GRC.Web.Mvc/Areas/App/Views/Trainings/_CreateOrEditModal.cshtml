@@ -27,6 +27,38 @@
 									<label for="Training_Description">@L("Description")</label>
 				<textarea class="form-control" id="Training_Description" name="description">@Model.Training.Description</textarea>
 								</div>
+              <div class="row">
+				  <div class="col-md-6">
+					<div class="form-group">
+						<label for="Training_Title">@L("TrainingProvider")</label>
+						<input class="form-control" id="Training_TrainingProvider" value="@Model.Training.TrainingProvider" type="text" name="trainingProvider" />
+					</div>
+				  </div>
+				<div class="col-md-6">
+                    <div class="form-group">
+                        <label class="form-label" for="name-f">@L("RenewalFrequency")</label>
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text text-success">
+                                    <i class="fas fa-calendar-times fs-xl"></i>
+                                </span>
+                            </div>
+                            @Html.DropDownList("expiryNo", new SelectList(Model.ExpiryNo, "Value", "Text", (Model.IsEditMode ? Model.Training.ExpiryNo.ToString() : "")), @L("SelectPlease"), new { @class = "custom-select", @required = "required" })
+
+                                                      <div class="input-group-append input-group-prepend">
+                                @* <span class="input-group-text">
+                                    <i class="fal fa-exchange fs-xl"></i>
+                                </span> *@
+                            </div>
+                            @Html.DropDownList("expiryFrequency", new SelectList(Model.Frequency, "Value", "Text", (Model.IsEditMode ? Model.Training.ExpiryFrequency.ToString() : "")), @L("SelectPlease"), new { @class = "custom-select", @required = "required" })
+
+                        </div>
+                        <span class="help-block">Some help content goes here</span>
+                    </div>
+				</div>
+
+			  </div>
+			
 					
                 
 

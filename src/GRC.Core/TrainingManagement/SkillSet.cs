@@ -3,6 +3,8 @@ using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Abp.Domain.Entities.Auditing;
 using Abp.Domain.Entities;
+using GRC.KPIManagement;
+using System.Collections.Generic;
 
 namespace GRC.TrainingManagement
 {
@@ -24,5 +26,10 @@ namespace GRC.TrainingManagement
 
         [ForeignKey("SkillsetCategoryId")]
         public SkillsetCategory SkillsetCategoryFk { get; set; }
+
+        public virtual List<SkillSetTraining> SkillSetTrainings { get; set; }
+        public virtual List<SkillSetRole> SkillSetRoles { get; set; }
+
+
     }
 }

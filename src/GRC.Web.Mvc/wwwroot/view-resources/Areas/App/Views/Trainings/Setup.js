@@ -64,7 +64,7 @@
 
                 {
                     //width: 120,
-                    targets: 2,
+                    targets: 6,
                     data: null,
                     orderable: false,
                     autoWidth: false,
@@ -112,6 +112,27 @@
                     data: "training.description",
                     name: "description"
                 },
+                {
+                    targets: 2,
+                    data: "training.trainingProvider",
+                    name: "trainingProvider"
+                },
+                {
+                    targets: 3,
+                    data: "training.roleCount",
+                    name: "description"
+                },
+                {
+                    targets: 4,
+                    data: "training.roleCount",
+                    name: "roleCount"
+                },
+                {
+                    targets: 5,
+                    data: "training.personnelCount",
+                    name: "personnelCount"
+                },
+                
             ]
         });
 

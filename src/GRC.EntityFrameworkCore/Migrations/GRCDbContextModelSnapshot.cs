@@ -11790,6 +11790,11 @@ namespace GRC.Migrations
                     b.Property<string>("ClientKeySecret")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(95)")
+                        .HasMaxLength(95);
+
                     b.Property<string>("ConnectionString")
                         .HasColumnType("nvarchar(1024)")
                         .HasMaxLength(1024);
@@ -11824,6 +11829,9 @@ namespace GRC.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsCompany")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
@@ -11851,6 +11859,9 @@ namespace GRC.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(128)")
                         .HasMaxLength(128);
+
+                    b.Property<int?>("ParentId")
+                        .HasColumnType("int");
 
                     b.Property<string>("QualityPolicy")
                         .HasColumnType("nvarchar(max)")
@@ -11892,6 +11903,8 @@ namespace GRC.Migrations
                     b.HasIndex("EditionId");
 
                     b.HasIndex("LastModifierUserId");
+
+                    b.HasIndex("ParentId");
 
                     b.HasIndex("SectorId");
 
@@ -14872,6 +14885,9 @@ namespace GRC.Migrations
                     b.Property<int?>("RoleId")
                         .HasColumnType("int");
 
+                    b.Property<string>("RoleName")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("SkillSetId")
                         .HasColumnType("int");
 
@@ -14906,8 +14922,8 @@ namespace GRC.Migrations
                     b.Property<DateTime?>("ExpiryDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<bool>("IsRequired")
-                        .HasColumnType("bit");
+                    b.Property<int>("IsRequired")
+                        .HasColumnType("int");
 
                     b.Property<int?>("SkillSetId")
                         .HasColumnType("int");
@@ -14999,6 +15015,12 @@ namespace GRC.Migrations
                     b.Property<string>("Description")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("ExpiryFrequency")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ExpiryNo")
+                        .HasColumnType("int");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
@@ -15013,6 +15035,9 @@ namespace GRC.Migrations
 
                     b.Property<string>("Title")
                         .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TrainingProvider")
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
@@ -17010,6 +17035,10 @@ namespace GRC.Migrations
                         .WithMany()
                         .HasForeignKey("LastModifierUserId");
 
+                    b.HasOne("GRC.MultiTenancy.Tenant", "Parent")
+                        .WithMany("Children")
+                        .HasForeignKey("ParentId");
+
                     b.HasOne("GRC.Common.Sector", "SectorFk")
                         .WithMany()
                         .HasForeignKey("SectorId");
@@ -17251,7 +17280,7 @@ namespace GRC.Migrations
                         .HasForeignKey("RoleId");
 
                     b.HasOne("GRC.TrainingManagement.SkillSet", "SkillSetFk")
-                        .WithMany()
+                        .WithMany("SkillSetRoles")
                         .HasForeignKey("SkillSetId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -17264,7 +17293,7 @@ namespace GRC.Migrations
             modelBuilder.Entity("GRC.TrainingManagement.SkillSetTraining", b =>
                 {
                     b.HasOne("GRC.TrainingManagement.SkillSet", "SkillSetFk")
-                        .WithMany()
+                        .WithMany("SkillSetTrainings")
                         .HasForeignKey("SkillSetId");
 
                     b.HasOne("GRC.TrainingManagement.Training", "TrainingFk")

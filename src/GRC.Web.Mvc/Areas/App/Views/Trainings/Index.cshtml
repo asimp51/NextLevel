@@ -9,7 +9,270 @@
 {
     <script abp-src="/view-resources/Areas/App/Views/Trainings/Index.js" asp-append-version="true"></script>
 }
-<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
+
+<div class="subheader">
+    <h1 class="subheader-title">
+        <i class="subheader-icon fal fa-wrench"></i>@L("SkillSetsHub") @*<span class="fw-300">@L("ItStartsWithUs")</span>*@
+    </h1>
+
+</div>
+<div class="row border">
+    <div class="col-lg-12">
+
+        <ul class="nav nav-tabs mt-3" role="tablist">
+            <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#tab_direction-1" role="tab" aria-selected="true">@L("Personnel")</a></li>
+            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-2" role="tab" aria-selected="false">@L("Roles")</a></li>
+         <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-3" role="tab" aria-selected="false">@L("Designation")</a></li>
+                <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-3" role="tab" aria-selected="false">@L("Department")</a></li>
+
+     </ul>
+        <div class="tab-content p-3">
+            <div class="tab-pane fade active show" id="tab_direction-1" role="tabpanel">
+                <div id="panel-2" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
+
+            <div class="panel-content">
+             @*    <div class="form-group row">
+                    <div class="col-md-4">
+                        <div class="input-group">
+                            <input type="text" id="SkillSetsTableFilter" class="form-control m-input" placeholder="@L("SearchWithThreeDot")" value="@Model.FilterText">
+                            <span class="input-group-btn">
+                                <button id="GetSkillSetsButton" class="btn btn-primary" type="submit"><i class="flaticon-search-1"></i></button>
+                            </span>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div id="AdvacedAuditFiltersArea" style="display: none" class="row mb-4">
+        <div class="col-md-12">
+			<div class="kt-separator kt-separator--border-dashed"></div>
+		</div>
+
+				<div class="col-md-3">
+					<div class="form-group">
+						<label for="TitleFilterId">@L("Title")</label>
+						<input type="text" class="form-control" name="titleFilter" id="TitleFilterId">
+					</div>
+                </div>
+			
+
+
+
+    </div> 
+    <div class="row my-4">
+        <div class="col-xl-12">
+            <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+            <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+        </div>
+    </div>*@
+
+
+                        <table id="PersonnelTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">
+                    <thead>
+            <tr>
+                
+					<th>@L("Name")</th>
+					<th>@L("Role")</th>
+					<th>@L("Department")</th>  
+                    <th>@L("Designation")</th>  
+                      <th>@L("Trainings")</th>
+                               
+@*                    <th>@L("Actions")</th>
+ *@
+            </tr>
+        </thead>
+                </table>
+
+                <!-- datatable end -->
+            </div>
+        </div>
+    </div>
+
+             <div class="tab-pane fade" id="tab_direction-2" role="tabpanel">
+                <div id="panel-1" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
+                       @* <div class="form-group row">
+                                    <div class="col-md-3">
+                                        <div class="input-group">
+                                            <input type="text" id="SkillsetCategoriesTableFilter" class="form-control m-input" placeholder="@L("SearchWithThreeDot")" value="@Model.FilterText">
+                                            <div class="input-group-btn">
+                                                <button id="GetSkillsetCategoriesButton" class="btn btn-default btn-primary" type="submit">
+                                                    <i class="fa fa-search"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            <!-- datatable start -->
+                           <div id="AdvacedAuditFiltersArea" style="display: none" class="row mb-4">
+                    <div class="col-md-12">
+						<div class="kt-separator kt-separator--border-dashed"></div>
+					</div>
+
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="TitleFilterId">@L("Title")</label>
+									<input type="text" class="form-control" name="titleFilter" id="TitleFilterId">
+								</div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="DescriptionFilterId">@L("Description")</label>
+									<input type="text" class="form-control" name="descriptionFilter" id="DescriptionFilterId">
+								</div>
+                            </div>
+
+
+
+                </div>
+                <div class="row my-4">
+                    <div class="col-xl-12">
+                        <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+                        <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+                    </div>
+                </div>
+                            @if (IsGranted(AppPermissions.Pages_SkillsetCategories_Create))
+                            {
+                                <button style="float:left" id="CreateNewSkillsetCategoryButton" class="btn btn-sm btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewSkillsetCategory")</button>
+                            } *@
+                            <table id="RoleTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">
+                                <thead>
+                                    <tr>
+					<th>@L("Role")</th>
+					<th>@L("Personnel")</th>  
+                      <th>@L("Trainings")</th>
+                                    </tr>
+                                </thead>
+                            </table>
+                </div>
+            </div>
+          
+                         <div class="tab-pane fade" id="tab_direction-3" role="tabpanel">
+                <div id="panel-1" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
+                       @* <div class="form-group row">
+                                    <div class="col-md-3">
+                                        <div class="input-group">
+                                            <input type="text" id="SkillsetCategoriesTableFilter" class="form-control m-input" placeholder="@L("SearchWithThreeDot")" value="@Model.FilterText">
+                                            <div class="input-group-btn">
+                                                <button id="GetSkillsetCategoriesButton" class="btn btn-default btn-primary" type="submit">
+                                                    <i class="fa fa-search"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            <!-- datatable start -->
+                           <div id="AdvacedAuditFiltersArea" style="display: none" class="row mb-4">
+                    <div class="col-md-12">
+						<div class="kt-separator kt-separator--border-dashed"></div>
+					</div>
+
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="TitleFilterId">@L("Title")</label>
+									<input type="text" class="form-control" name="titleFilter" id="TitleFilterId">
+								</div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="DescriptionFilterId">@L("Description")</label>
+									<input type="text" class="form-control" name="descriptionFilter" id="DescriptionFilterId">
+								</div>
+                            </div>
+
+
+
+                </div>
+                <div class="row my-4">
+                    <div class="col-xl-12">
+                        <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+                        <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+                    </div>
+                </div>
+                            @if (IsGranted(AppPermissions.Pages_SkillsetCategories_Create))
+                            {
+                                <button style="float:left" id="CreateNewSkillsetCategoryButton" class="btn btn-sm btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewSkillsetCategory")</button>
+                            } *@
+                            <table id="RoleTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">
+                                <thead>
+                                    <tr>
+					<th>@L("Designation")</th>
+					<th>@L("Personnel")</th>  
+                      <th>@L("Trainings")</th>
+                                    </tr>
+                                </thead>
+                            </table>
+                </div>
+            </div>
+
+
+          <div class="tab-pane fade" id="tab_direction-3" role="tabpanel">
+                <div id="panel-1" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
+                       @* <div class="form-group row">
+                                    <div class="col-md-3">
+                                        <div class="input-group">
+                                            <input type="text" id="SkillsetCategoriesTableFilter" class="form-control m-input" placeholder="@L("SearchWithThreeDot")" value="@Model.FilterText">
+                                            <div class="input-group-btn">
+                                                <button id="GetSkillsetCategoriesButton" class="btn btn-default btn-primary" type="submit">
+                                                    <i class="fa fa-search"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            <!-- datatable start -->
+                           <div id="AdvacedAuditFiltersArea" style="display: none" class="row mb-4">
+                    <div class="col-md-12">
+						<div class="kt-separator kt-separator--border-dashed"></div>
+					</div>
+
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="TitleFilterId">@L("Title")</label>
+									<input type="text" class="form-control" name="titleFilter" id="TitleFilterId">
+								</div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="DescriptionFilterId">@L("Description")</label>
+									<input type="text" class="form-control" name="descriptionFilter" id="DescriptionFilterId">
+								</div>
+                            </div>
+
+
+
+                </div>
+                <div class="row my-4">
+                    <div class="col-xl-12">
+                        <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+                        <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+                    </div>
+                </div>
+                            @if (IsGranted(AppPermissions.Pages_SkillsetCategories_Create))
+                            {
+                                <button style="float:left" id="CreateNewSkillsetCategoryButton" class="btn btn-sm btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewSkillsetCategory")</button>
+                            } *@
+                            <table id="RoleTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">
+                                <thead>
+                                    <tr>
+					<th>@L("OrgaizationUnit")</th>
+					<th>@L("Personnel")</th>  
+                      <th>@L("Trainings")</th>
+                                    </tr>
+                                </thead>
+                            </table>
+                </div>
+            </div>
+                    </div>
+
+        </div>
+    </div>
+
+
+
+@* <div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
 
 
                 <div class="kt-subheader kt-grid__item">
@@ -98,4 +361,4 @@
         </div>
     </div>
   </div>
-</div>
+</div> *@

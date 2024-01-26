@@ -13,7 +13,7 @@ namespace GRC.TrainingManagement
     {
         public int? TenantId { get; set; }
 
-        public virtual bool IsRequired { get; set; }
+        public virtual int IsRequired { get; set; }
 
         public virtual DateTime? ExpiryDate { get; set; }
 

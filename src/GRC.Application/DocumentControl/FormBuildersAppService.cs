@@ -62,7 +62,74 @@ namespace GRC.DocumentControl
         {
             if (await UserManager.IsInRoleAsync(await UserManager.FindByIdAsync(AbpSession.UserId.ToString()), "Admin"))
             {
-                using (_unitOfWorkManager.Current.DisableFilter("MayHaveOrganizationUnit"))
+                var filteredFormBuilders = _formBuilderRepository.GetAll()
+           .Include(e => e.OrganizationUnitFk)
+           .Include(e => e.FormEntries)
+           .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.FormName.Contains(input.Filter) || e.FormDescription.Contains(input.Filter) || e.JsonData.Contains(input.Filter))
+           .WhereIf(!string.IsNullOrWhiteSpace(input.NameFilter), e => e.FormName == input.NameFilter)
+           .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.FormDescription == input.DescriptionFilter)
+           .WhereIf(!string.IsNullOrWhiteSpace(input.JsonDataFilter), e => e.JsonData == input.JsonDataFilter)
+           .WhereIf(input.MinIsApprovedFilter != null, e => e.IsApproved >= input.MinIsApprovedFilter)
+           .WhereIf(input.MaxIsApprovedFilter != null, e => e.IsApproved <= input.MaxIsApprovedFilter)
+           .WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter);
+
+                var pagedAndFilteredFormBuilders = filteredFormBuilders
+                    .OrderBy(input.Sorting ?? "id asc")
+                    .PageBy(input);
+
+                var formBuilders = from o in pagedAndFilteredFormBuilders
+                                   join o1 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o1.Id into j1
+                                   from s1 in j1.DefaultIfEmpty()
+
+                                   join o2 in _recordGroupTypeRepository.GetAll() on o.RecordGroupTypeId equals o2.Id into j2
+                                   from s2 in j2.DefaultIfEmpty()
+
+                                   select new
+                                   {
+                                       o.AutoCode,
+                                       o.FormName,
+                                       o.FormDescription,
+                                       o.IsApproved,
+                                       Id = o.Id,
+                                       OrganizationUnitDisplayName = s1 == null || s1.DisplayName == null ? "" : s1.DisplayName.ToString(),
+                                       entryCount = o.FormEntries.Count(),
+                                       RecordGroupName = s2 == null || s2.Name == null ? "" : s2.Name.ToString(),
+                                   };
+
+                var totalCount = await filteredFormBuilders.CountAsync();
+
+                var dbList = await formBuilders.ToListAsync();
+                var results = new List<GetFormBuilderForViewDto>();
+
+                foreach (var o in dbList)
+                {
+                    var res = new GetFormBuilderForViewDto()
+                    {
+                        FormBuilder = new FormBuilderDto
+                        {
+                            AutoCode = o.AutoCode,
+                            FormName = o.FormName,
+                            FormDescription = o.FormDescription,
+                            IsApproved = o.IsApproved,
+                            Id = o.Id,
+                            Count = o.entryCount
+                        },
+                        OrganizationUnitDisplayName = o.OrganizationUnitDisplayName,
+                        RecordGroupName = o.RecordGroupName
+                    };
+
+                    results.Add(res);
+                }
+
+                return new PagedResultDto<GetFormBuilderForViewDto>(
+                    totalCount,
+                    results
+                );
+
+            }
+            else
+            {
+                using (_unitOfWorkManager.Current.EnableFilter("MayHaveOrganizationUnit"))
                 {
                     var filteredFormBuilders = _formBuilderRepository.GetAll()
                                 .Include(e => e.OrganizationUnitFk)
@@ -128,72 +195,7 @@ namespace GRC.DocumentControl
                         results
                     );
                 }
-            }
-            else
-            {
-                var filteredFormBuilders = _formBuilderRepository.GetAll()
-                           .Include(e => e.OrganizationUnitFk)
-                           .Include(e => e.FormEntries)
-                           .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.FormName.Contains(input.Filter) || e.FormDescription.Contains(input.Filter) || e.JsonData.Contains(input.Filter))
-                           .WhereIf(!string.IsNullOrWhiteSpace(input.NameFilter), e => e.FormName == input.NameFilter)
-                           .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.FormDescription == input.DescriptionFilter)
-                           .WhereIf(!string.IsNullOrWhiteSpace(input.JsonDataFilter), e => e.JsonData == input.JsonDataFilter)
-                           .WhereIf(input.MinIsApprovedFilter != null, e => e.IsApproved >= input.MinIsApprovedFilter)
-                           .WhereIf(input.MaxIsApprovedFilter != null, e => e.IsApproved <= input.MaxIsApprovedFilter)
-                           .WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter);
 
-                var pagedAndFilteredFormBuilders = filteredFormBuilders
-                    .OrderBy(input.Sorting ?? "id asc")
-                    .PageBy(input);
-
-                var formBuilders = from o in pagedAndFilteredFormBuilders
-                                   join o1 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o1.Id into j1
-                                   from s1 in j1.DefaultIfEmpty()
-
-                                   join o2 in _recordGroupTypeRepository.GetAll() on o.RecordGroupTypeId equals o2.Id into j2
-                                   from s2 in j2.DefaultIfEmpty()
-
-                                   select new
-                                   {
-                                       o.AutoCode,
-                                       o.FormName,
-                                       o.FormDescription,
-                                       o.IsApproved,
-                                       Id = o.Id,
-                                       OrganizationUnitDisplayName = s1 == null || s1.DisplayName == null ? "" : s1.DisplayName.ToString(),
-                                       entryCount = o.FormEntries.Count(),
-                                       RecordGroupName = s2 == null || s2.Name == null ? "" : s2.Name.ToString(),
-                                   };
-
-                var totalCount = await filteredFormBuilders.CountAsync();
-
-                var dbList = await formBuilders.ToListAsync();
-                var results = new List<GetFormBuilderForViewDto>();
-
-                foreach (var o in dbList)
-                {
-                    var res = new GetFormBuilderForViewDto()
-                    {
-                        FormBuilder = new FormBuilderDto
-                        {
-                            AutoCode = o.AutoCode,
-                            FormName = o.FormName,
-                            FormDescription = o.FormDescription,
-                            IsApproved = o.IsApproved,
-                            Id = o.Id,
-                            Count = o.entryCount
-                        },
-                        OrganizationUnitDisplayName = o.OrganizationUnitDisplayName,
-                        RecordGroupName = o.RecordGroupName
-                    };
-
-                    results.Add(res);
-                }
-
-                return new PagedResultDto<GetFormBuilderForViewDto>(
-                    totalCount,
-                    results
-                );
 
             }
            
@@ -202,8 +204,7 @@ namespace GRC.DocumentControl
 
         public async Task<PagedResultDto<GetFormBuilderForViewDto>> GetAllRecordPermission(GetAllFormBuildersInput input)
         {
-            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
-            {
+         
                 var filteredFormBuilders = (from fb in _formBuilderRepository.GetAll()
                         .Include(e => e.OrganizationUnitFk)
                         .Include(e => e.FormEntries)
@@ -275,15 +276,13 @@ namespace GRC.DocumentControl
                     totalCount,
                     results
                 );
-            }
-            
+                        
 
         }
 
         public async Task<List<GetFormBuilderForViewDto>> GetAllByCategory(int Id)
         {
-            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
-            {
+     
                 var filteredFormBuilders = (from fb in _formBuilderRepository.GetAll()
                        .Include(e => e.OrganizationUnitFk)
                        .Include(e => e.FormEntries)
@@ -355,7 +354,7 @@ namespace GRC.DocumentControl
                     results.Add(res);
                 }
                 return results.ToList();
-            }
+           
 
         }
 
@@ -390,8 +389,7 @@ namespace GRC.DocumentControl
         [AbpAuthorize(AppPermissions.Pages_FormBuilders_Edit)]
         public async Task<GetFormBuilderForEditOutput> GetFormBuilderForEdit(EntityDto input)
         {
-            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
-            {
+         
                 var formBuilder = await _formBuilderRepository.FirstOrDefaultAsync(input.Id);
 
                 var output = new GetFormBuilderForEditOutput { FormBuilder = ObjectMapper.Map<CreateOrEditFormBuilderDto>(formBuilder) };
@@ -403,7 +401,7 @@ namespace GRC.DocumentControl
                 }
 
                 return output;
-            }
+           
            
         }
 
@@ -440,25 +438,21 @@ namespace GRC.DocumentControl
         [AbpAuthorize(AppPermissions.Pages_FormBuilders_Edit)]
         protected virtual async Task Update(CreateOrEditFormBuilderDto input)
         {
-            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
-            {
+         
                 var formBuilder = await _formBuilderRepository.FirstOrDefaultAsync((int)input.Id);
                 ObjectMapper.Map(input, formBuilder);
-            }
-            
+           
 
         }
 
         [AbpAuthorize(AppPermissions.Pages_FormBuilders_Edit)]
         protected virtual async Task Clone(CreateOrEditFormBuilderDto input)
         {
-            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
-            {
+         
                 var formBuilder = await _formBuilderRepository.FirstOrDefaultAsync((int)input.Id);
                 formBuilder.Id = 0;
                 await _formBuilderRepository.InsertAsync(formBuilder);
-            }
-           
+                    
 
 
         }
@@ -466,11 +460,9 @@ namespace GRC.DocumentControl
         [AbpAuthorize(AppPermissions.Pages_FormBuilders_Delete)]
         public async Task Delete(EntityDto input)
         {
-            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
-            {
+            
                 await _formBuilderRepository.DeleteAsync(input.Id);
 
-            }
         }
 
         public async Task<FileDto> GetFormBuildersToExcel(GetAllFormBuildersForExcelInput input)

@@ -95,186 +95,188 @@ namespace GRC.DocumentControl
 		{
 			if (await UserManager.IsInRoleAsync(await UserManager.FindByIdAsync(AbpSession.UserId.ToString()), "Admin"))
 			{
-                using (_unitOfWorkManager.Current.DisableFilter("MayHaveOrganizationUnit"))
-                {
-					var filteredDocumentManagements = _projectFileRepository.GetAll()
-						 .Include(e => e.DisposalMethodFk)
-						 .Include(e => e.DocumentTypeFk)
-						 .Include(e => e.DocumentCategoryFk)
-						 .Include(e => e.OrganizationUnitFk)
-						 .Include(e => e.ProjectFileWorkflows)
-						 // .Include(e=>e.DocumentManagementReviewers)
-						 .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.DocumentName.Contains(input.Filter))
-						 .WhereIf(!string.IsNullOrWhiteSpace(input.DocumentNameFilter), e => e.DocumentName == input.DocumentNameFilter)
-						 .WhereIf(input.DocumentTypeDocumentTypeNameFilter != null, e => e.DocumentTypeId == input.DocumentTypeDocumentTypeNameFilter)
-						 .WhereIf(input.DocumentCategoryDocumentCategoryNameFilter != null, e => e.DocumentCategoryId == input.DocumentCategoryDocumentCategoryNameFilter)
-						 .WhereIf(input.OrganizationUnitDisplayNameFilter != null, e => e.OrganizationUnitId == input.OrganizationUnitDisplayNameFilter)
-						 .Where(c => c.IsApproved == false && c.CurrentFile == true && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document);
+                var filteredDocumentManagements = _projectFileRepository.GetAll()
+        .Include(e => e.DisposalMethodFk)
+        .Include(e => e.DocumentTypeFk)
+        .Include(e => e.DocumentCategoryFk)
+        .Include(e => e.OrganizationUnitFk)
+        .Include(e => e.ProjectFileWorkflows)
+        // .Include(e=>e.DocumentManagementReviewers)
+        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.DocumentName.Contains(input.Filter))
+        .WhereIf(!string.IsNullOrWhiteSpace(input.DocumentNameFilter), e => e.DocumentName == input.DocumentNameFilter)
+        .WhereIf(input.DocumentTypeDocumentTypeNameFilter != null, e => e.DocumentTypeId == input.DocumentTypeDocumentTypeNameFilter)
+        .WhereIf(input.DocumentCategoryDocumentCategoryNameFilter != null, e => e.DocumentCategoryId == input.DocumentCategoryDocumentCategoryNameFilter)
+        .WhereIf(input.OrganizationUnitDisplayNameFilter != null, e => e.OrganizationUnitId == input.OrganizationUnitDisplayNameFilter)
+        .Where(c => c.IsApproved == false && c.CurrentFile == true && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document);
 
 
-					var pagedAndFilteredDocumentManagements = filteredDocumentManagements
-						.OrderBy(input.Sorting ?? "id asc")
-						.PageBy(input);
+                var pagedAndFilteredDocumentManagements = filteredDocumentManagements
+                    .OrderBy(input.Sorting ?? "id asc")
+                    .PageBy(input);
 
-					var documentManagements = from o in pagedAndFilteredDocumentManagements
-											  join o1 in _lookup_disposalMethodRepository.GetAll() on o.DisposalMethodId equals o1.Id into j1
-											  from s1 in j1.DefaultIfEmpty()
+                var documentManagements = from o in pagedAndFilteredDocumentManagements
+                                          join o1 in _lookup_disposalMethodRepository.GetAll() on o.DisposalMethodId equals o1.Id into j1
+                                          from s1 in j1.DefaultIfEmpty()
 
-											  join o2 in _lookup_documentTypeRepository.GetAll() on o.DocumentTypeId equals o2.Id into j2
-											  from s2 in j2.DefaultIfEmpty()
+                                          join o2 in _lookup_documentTypeRepository.GetAll() on o.DocumentTypeId equals o2.Id into j2
+                                          from s2 in j2.DefaultIfEmpty()
 
 
-											  join o3 in _lookup_documentCategoryRepository.GetAll() on o.DocumentCategoryId equals o3.Id into j3
-											  from s3 in j3.DefaultIfEmpty()
+                                          join o3 in _lookup_documentCategoryRepository.GetAll() on o.DocumentCategoryId equals o3.Id into j3
+                                          from s3 in j3.DefaultIfEmpty()
 
-											  join o4 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o4.Id into j4
-											  from s4 in j4.DefaultIfEmpty()
+                                          join o4 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o4.Id into j4
+                                          from s4 in j4.DefaultIfEmpty()
 
 
 
-											  join o7 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o7.Id into j7
-											  from s7 in j7.DefaultIfEmpty()
+                                          join o7 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o7.Id into j7
+                                          from s7 in j7.DefaultIfEmpty()
 
-											  join o8 in _lookup_projectRepository.GetAll() on o.ProjectId equals o8.Id into j8
-											  from s8 in j8.DefaultIfEmpty()
-
-
-											  let Reviewer = (from pfw in _projectFileWorkflowRepository.GetAll()
-															  join o51 in _lookup_userRepository.GetAll() on pfw.UserId equals o51.Id
-															  where o.Id == pfw.ProjectFileId
-															  select o51).ToList()
-
-											  let Reviewers = (from pfw in _projectFileWorkflowRepository.GetAll()
-															   where o.Id == pfw.ProjectFileId
-															   select pfw.UserId).ToList()
+                                          join o8 in _lookup_projectRepository.GetAll() on o.ProjectId equals o8.Id into j8
+                                          from s8 in j8.DefaultIfEmpty()
 
 
-											  select new GetDocumentManagementForViewDto()
-											  {
-												  DocumentManagement = new DocumentManagementDto
-												  {
-													  CreatorUserId = o.CreatorUserId,
-													  CreationTime = o.CreationTime,
-													  DocumentName = o.DocumentName,
-													  DocumentCategoryId = o.DocumentCategoryId,
-													  DocumentTypeId = o.DocumentTypeId,
-													  DocumentVersion = o.Version,
-													  DocumentCode = o.DocumentCode,
-													  DocumentNo = o.DocumentNo,
-													  Id = o.Id,
-													  IsApproved = o.IsApproved,
-													  EffectiveDate = o.DueDate,
-													  ResolutionStatus = o.ResolutionStatus,
-												  },
-												  DisposalMethodDisposalMethodName = s1 == null || s1.DisposalMethodName == null ? "" : s1.DisposalMethodName.ToString(),
-												  DocumentTypeDocumentTypeName = s2 == null || s2.DocumentTypeName == null ? "" : s2.DocumentTypeName.ToString(),
-												  DocumentCategoryDocumentCategoryName = s3 == null || s3.DocumentCategoryName == null ? "" : s3.DocumentCategoryName.ToString(),
-												  OrganizationUnitDisplayName = s4 == null || s4.DisplayName == null ? "" : s4.DisplayName.ToString(),
+                                          let Reviewer = (from pfw in _projectFileWorkflowRepository.GetAll()
+                                                          join o51 in _lookup_userRepository.GetAll() on pfw.UserId equals o51.Id
+                                                          where o.Id == pfw.ProjectFileId
+                                                          select o51).ToList()
+
+                                          let Reviewers = (from pfw in _projectFileWorkflowRepository.GetAll()
+                                                           where o.Id == pfw.ProjectFileId
+                                                           select pfw.UserId).ToList()
 
 
-												  UserName3 = s7 == null || s7.FullName == null ? "" : s7.FullName.ToString(),
-												  DocumentReviewersName = string.Join(",", Reviewers),
-												  ReviewerIds = Reviewers,
-												  Reviewers = ObjectMapper.Map<List<UserListDto>>(Reviewer),
-											  };
+                                          select new GetDocumentManagementForViewDto()
+                                          {
+                                              DocumentManagement = new DocumentManagementDto
+                                              {
+                                                  CreatorUserId = o.CreatorUserId,
+                                                  CreationTime = o.CreationTime,
+                                                  DocumentName = o.DocumentName,
+                                                  DocumentCategoryId = o.DocumentCategoryId,
+                                                  DocumentTypeId = o.DocumentTypeId,
+                                                  DocumentVersion = o.Version,
+                                                  DocumentCode = o.DocumentCode,
+                                                  DocumentNo = o.DocumentNo,
+                                                  Id = o.Id,
+                                                  IsApproved = o.IsApproved,
+                                                  EffectiveDate = o.DueDate,
+                                                  ResolutionStatus = o.ResolutionStatus,
+                                              },
+                                              DisposalMethodDisposalMethodName = s1 == null || s1.DisposalMethodName == null ? "" : s1.DisposalMethodName.ToString(),
+                                              DocumentTypeDocumentTypeName = s2 == null || s2.DocumentTypeName == null ? "" : s2.DocumentTypeName.ToString(),
+                                              DocumentCategoryDocumentCategoryName = s3 == null || s3.DocumentCategoryName == null ? "" : s3.DocumentCategoryName.ToString(),
+                                              OrganizationUnitDisplayName = s4 == null || s4.DisplayName == null ? "" : s4.DisplayName.ToString(),
 
-					var totalCount = await documentManagements.CountAsync();
 
-					return new PagedResultDto<GetDocumentManagementForViewDto>(
-						totalCount,
-						await documentManagements.ToListAsync()
-					);
-				}
+                                              UserName3 = s7 == null || s7.FullName == null ? "" : s7.FullName.ToString(),
+                                              DocumentReviewersName = string.Join(",", Reviewers),
+                                              ReviewerIds = Reviewers,
+                                              Reviewers = ObjectMapper.Map<List<UserListDto>>(Reviewer),
+                                          };
+
+                var totalCount = await documentManagements.CountAsync();
+
+                return new PagedResultDto<GetDocumentManagementForViewDto>(
+                    totalCount,
+                    await documentManagements.ToListAsync()
+                );
+
             }
             else
             {
-				var filteredDocumentManagements = _projectFileRepository.GetAll()
-						.Include(e => e.DisposalMethodFk)
-						.Include(e => e.DocumentTypeFk)
-						.Include(e => e.DocumentCategoryFk)
-						.Include(e => e.OrganizationUnitFk)
-						.Include(e => e.ProjectFileWorkflows)
-						// .Include(e=>e.DocumentManagementReviewers)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.DocumentName.Contains(input.Filter))
-						.WhereIf(!string.IsNullOrWhiteSpace(input.DocumentNameFilter), e => e.DocumentName == input.DocumentNameFilter)
-						.WhereIf(input.DocumentTypeDocumentTypeNameFilter != null, e => e.DocumentTypeId == input.DocumentTypeDocumentTypeNameFilter)
-						.WhereIf(input.DocumentCategoryDocumentCategoryNameFilter != null, e => e.DocumentCategoryId == input.DocumentCategoryDocumentCategoryNameFilter)
-						.WhereIf(input.OrganizationUnitDisplayNameFilter != null, e => e.OrganizationUnitId == input.OrganizationUnitDisplayNameFilter)
-						.Where(c => c.IsApproved == false && c.CurrentFile == true && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document);
+                using (_unitOfWorkManager.Current.EnableFilter("MayHaveOrganizationUnit"))
+                {
+                    var filteredDocumentManagements = _projectFileRepository.GetAll()
+                         .Include(e => e.DisposalMethodFk)
+                         .Include(e => e.DocumentTypeFk)
+                         .Include(e => e.DocumentCategoryFk)
+                         .Include(e => e.OrganizationUnitFk)
+                         .Include(e => e.ProjectFileWorkflows)
+                         // .Include(e=>e.DocumentManagementReviewers)
+                         .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.DocumentName.Contains(input.Filter))
+                         .WhereIf(!string.IsNullOrWhiteSpace(input.DocumentNameFilter), e => e.DocumentName == input.DocumentNameFilter)
+                         .WhereIf(input.DocumentTypeDocumentTypeNameFilter != null, e => e.DocumentTypeId == input.DocumentTypeDocumentTypeNameFilter)
+                         .WhereIf(input.DocumentCategoryDocumentCategoryNameFilter != null, e => e.DocumentCategoryId == input.DocumentCategoryDocumentCategoryNameFilter)
+                         .WhereIf(input.OrganizationUnitDisplayNameFilter != null, e => e.OrganizationUnitId == input.OrganizationUnitDisplayNameFilter)
+                         .Where(c => c.IsApproved == false && c.CurrentFile == true && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document);
 
 
-				var pagedAndFilteredDocumentManagements = filteredDocumentManagements
-					.OrderBy(input.Sorting ?? "id asc")
-					.PageBy(input);
+                    var pagedAndFilteredDocumentManagements = filteredDocumentManagements
+                        .OrderBy(input.Sorting ?? "id asc")
+                        .PageBy(input);
 
-				var documentManagements = from o in pagedAndFilteredDocumentManagements
-										  join o1 in _lookup_disposalMethodRepository.GetAll() on o.DisposalMethodId equals o1.Id into j1
-										  from s1 in j1.DefaultIfEmpty()
+                    var documentManagements = from o in pagedAndFilteredDocumentManagements
+                                              join o1 in _lookup_disposalMethodRepository.GetAll() on o.DisposalMethodId equals o1.Id into j1
+                                              from s1 in j1.DefaultIfEmpty()
 
-										  join o2 in _lookup_documentTypeRepository.GetAll() on o.DocumentTypeId equals o2.Id into j2
-										  from s2 in j2.DefaultIfEmpty()
-
-
-										  join o3 in _lookup_documentCategoryRepository.GetAll() on o.DocumentCategoryId equals o3.Id into j3
-										  from s3 in j3.DefaultIfEmpty()
-
-										  join o4 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o4.Id into j4
-										  from s4 in j4.DefaultIfEmpty()
+                                              join o2 in _lookup_documentTypeRepository.GetAll() on o.DocumentTypeId equals o2.Id into j2
+                                              from s2 in j2.DefaultIfEmpty()
 
 
+                                              join o3 in _lookup_documentCategoryRepository.GetAll() on o.DocumentCategoryId equals o3.Id into j3
+                                              from s3 in j3.DefaultIfEmpty()
 
-										  join o7 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o7.Id into j7
-										  from s7 in j7.DefaultIfEmpty()
-
-										  join o8 in _lookup_projectRepository.GetAll() on o.ProjectId equals o8.Id into j8
-										  from s8 in j8.DefaultIfEmpty()
-
-
-										  let Reviewer = (from pfw in _projectFileWorkflowRepository.GetAll()
-														  join o51 in _lookup_userRepository.GetAll() on pfw.UserId equals o51.Id
-														  where o.Id == pfw.ProjectFileId
-														  select o51).ToList()
-
-										  let Reviewers = (from pfw in _projectFileWorkflowRepository.GetAll()
-														   where o.Id == pfw.ProjectFileId
-														   select pfw.UserId).ToList()
+                                              join o4 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o4.Id into j4
+                                              from s4 in j4.DefaultIfEmpty()
 
 
-										  select new GetDocumentManagementForViewDto()
-										  {
-											  DocumentManagement = new DocumentManagementDto
-											  {
-												  CreatorUserId = o.CreatorUserId,
-												  CreationTime = o.CreationTime,
-												  DocumentName = o.DocumentName,
-												  DocumentCategoryId = o.DocumentCategoryId,
-												  DocumentTypeId = o.DocumentTypeId,
-												  DocumentVersion = o.Version,
-												  DocumentCode = o.DocumentCode,
-												  DocumentNo = o.DocumentNo,
-												  Id = o.Id,
-												  IsApproved = o.IsApproved,
-												  EffectiveDate = o.DueDate,
-												  ResolutionStatus = o.ResolutionStatus,
-											  },
-											  DisposalMethodDisposalMethodName = s1 == null || s1.DisposalMethodName == null ? "" : s1.DisposalMethodName.ToString(),
-											  DocumentTypeDocumentTypeName = s2 == null || s2.DocumentTypeName == null ? "" : s2.DocumentTypeName.ToString(),
-											  DocumentCategoryDocumentCategoryName = s3 == null || s3.DocumentCategoryName == null ? "" : s3.DocumentCategoryName.ToString(),
-											  OrganizationUnitDisplayName = s4 == null || s4.DisplayName == null ? "" : s4.DisplayName.ToString(),
+
+                                              join o7 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o7.Id into j7
+                                              from s7 in j7.DefaultIfEmpty()
+
+                                              join o8 in _lookup_projectRepository.GetAll() on o.ProjectId equals o8.Id into j8
+                                              from s8 in j8.DefaultIfEmpty()
 
 
-											  UserName3 = s7 == null || s7.FullName == null ? "" : s7.FullName.ToString(),
-											  DocumentReviewersName = string.Join(",", Reviewers),
-											  ReviewerIds = Reviewers,
-											  Reviewers = ObjectMapper.Map<List<UserListDto>>(Reviewer),
-										  };
+                                              let Reviewer = (from pfw in _projectFileWorkflowRepository.GetAll()
+                                                              join o51 in _lookup_userRepository.GetAll() on pfw.UserId equals o51.Id
+                                                              where o.Id == pfw.ProjectFileId
+                                                              select o51).ToList()
 
-				var totalCount = await documentManagements.CountAsync();
+                                              let Reviewers = (from pfw in _projectFileWorkflowRepository.GetAll()
+                                                               where o.Id == pfw.ProjectFileId
+                                                               select pfw.UserId).ToList()
 
-				return new PagedResultDto<GetDocumentManagementForViewDto>(
-					totalCount,
-					await documentManagements.ToListAsync()
-				);
+
+                                              select new GetDocumentManagementForViewDto()
+                                              {
+                                                  DocumentManagement = new DocumentManagementDto
+                                                  {
+                                                      CreatorUserId = o.CreatorUserId,
+                                                      CreationTime = o.CreationTime,
+                                                      DocumentName = o.DocumentName,
+                                                      DocumentCategoryId = o.DocumentCategoryId,
+                                                      DocumentTypeId = o.DocumentTypeId,
+                                                      DocumentVersion = o.Version,
+                                                      DocumentCode = o.DocumentCode,
+                                                      DocumentNo = o.DocumentNo,
+                                                      Id = o.Id,
+                                                      IsApproved = o.IsApproved,
+                                                      EffectiveDate = o.DueDate,
+                                                      ResolutionStatus = o.ResolutionStatus,
+                                                  },
+                                                  DisposalMethodDisposalMethodName = s1 == null || s1.DisposalMethodName == null ? "" : s1.DisposalMethodName.ToString(),
+                                                  DocumentTypeDocumentTypeName = s2 == null || s2.DocumentTypeName == null ? "" : s2.DocumentTypeName.ToString(),
+                                                  DocumentCategoryDocumentCategoryName = s3 == null || s3.DocumentCategoryName == null ? "" : s3.DocumentCategoryName.ToString(),
+                                                  OrganizationUnitDisplayName = s4 == null || s4.DisplayName == null ? "" : s4.DisplayName.ToString(),
+
+
+                                                  UserName3 = s7 == null || s7.FullName == null ? "" : s7.FullName.ToString(),
+                                                  DocumentReviewersName = string.Join(",", Reviewers),
+                                                  ReviewerIds = Reviewers,
+                                                  Reviewers = ObjectMapper.Map<List<UserListDto>>(Reviewer),
+                                              };
+
+                    var totalCount = await documentManagements.CountAsync();
+
+                    return new PagedResultDto<GetDocumentManagementForViewDto>(
+                        totalCount,
+                        await documentManagements.ToListAsync()
+                    );
+                }
+
 
 			}
 
@@ -287,7 +289,110 @@ namespace GRC.DocumentControl
         {
             if (await UserManager.IsInRoleAsync(await UserManager.FindByIdAsync(AbpSession.UserId.ToString()), "Admin"))
             {
-                using (_unitOfWorkManager.Current.DisableFilter("MayHaveOrganizationUnit"))
+                var filteredDocumentManagements = _projectFileRepository.GetAll()
+           .Include(e => e.DisposalMethodFk)
+           .Include(e => e.DocumentTypeFk)
+           .Include(e => e.DocumentCategoryFk)
+           .Include(e => e.OrganizationUnitFk)
+           .Include(e => e.ProjectFileWorkflows)
+           // .Include(e=>e.DocumentManagementReviewers)
+           .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.DocumentName.Contains(input.Filter))
+           .WhereIf(!string.IsNullOrWhiteSpace(input.DocumentNameFilter), e => e.DocumentName == input.DocumentNameFilter)
+           .WhereIf(input.DocumentTypeDocumentTypeNameFilter != null, e => e.DocumentTypeId == input.DocumentTypeDocumentTypeNameFilter)
+           .WhereIf(input.DocumentCategoryDocumentCategoryNameFilter != null, e => e.DocumentCategoryId == input.DocumentCategoryDocumentCategoryNameFilter)
+           .WhereIf(input.OrganizationUnitDisplayNameFilter != null, e => e.OrganizationUnitId == input.OrganizationUnitDisplayNameFilter)
+           .Where(c => c.IsApproved == true && c.CurrentFile == true && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document);
+
+
+                var pagedAndFilteredDocumentManagements = filteredDocumentManagements
+                    .OrderBy(input.Sorting ?? "id asc")
+                    .PageBy(input);
+
+                var documentManagements = from o in pagedAndFilteredDocumentManagements
+                                          join o1 in _lookup_disposalMethodRepository.GetAll() on o.DisposalMethodId equals o1.Id into j1
+                                          from s1 in j1.DefaultIfEmpty()
+
+                                          join o2 in _lookup_documentTypeRepository.GetAll() on o.DocumentTypeId equals o2.Id into j2
+                                          from s2 in j2.DefaultIfEmpty()
+
+
+                                          join o3 in _lookup_documentCategoryRepository.GetAll() on o.DocumentCategoryId equals o3.Id into j3
+                                          from s3 in j3.DefaultIfEmpty()
+
+                                          join o4 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o4.Id into j4
+                                          from s4 in j4.DefaultIfEmpty()
+
+
+
+                                          join o7 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o7.Id into j7
+                                          from s7 in j7.DefaultIfEmpty()
+
+                                          join o8 in _lookup_projectRepository.GetAll() on o.ProjectId equals o8.Id into j8
+                                          from s8 in j8.DefaultIfEmpty()
+
+
+                                          let Reviewer = (from pfw in _projectFileWorkflowRepository.GetAll()
+                                                          join o51 in _lookup_userRepository.GetAll() on pfw.UserId equals o51.Id
+                                                          where o.Id == pfw.ProjectFileId
+                                                          select o51).ToList()
+
+                                          let Reviewers = (from pfw in _projectFileWorkflowRepository.GetAll()
+                                                           where o.Id == pfw.ProjectFileId
+                                                           select pfw.UserId).ToList()
+                                          let Circles = (from td in _todolistRepository.GetAll()
+                                                         where o.Id == td.MasterRecordId && td.ModuleId == 6
+                                                         select td.AssignedTo).ToList()
+                                          let MOC = (from moc in _managementOfChangeRepository.GetAll()
+                                                     where o.RecordId == moc.Id && o.ModuleId == 13
+                                                     select moc).ToList()
+
+                                          select new GetDocumentManagementForViewDto()
+                                          {
+                                              DocumentManagement = new DocumentManagementDto
+                                              {
+                                                  CreatorUserId = o.CreatorUserId,
+                                                  CreationTime = o.CreationTime,
+                                                  DocumentName = o.DocumentName,
+                                                  DocumentCategoryId = o.DocumentCategoryId,
+                                                  DocumentTypeId = o.DocumentTypeId,
+                                                  DocumentVersion = o.Version,
+                                                  DocumentCode = o.DocumentCode,
+                                                  DocumentNo = o.DocumentNo,
+                                                  Progress = o.Progress,
+                                                  Id = o.Id,
+                                                  IsApproved = o.IsApproved,
+                                                  EffectiveDate = o.DueDate,
+                                                  RecordId = o.RecordId,
+                                                  ParentId = o.ParentId,
+                                                  ModuleId = o.ModuleId,
+                                                  ResolutionStatus = o.ResolutionStatus
+                                              },
+                                              DisposalMethodDisposalMethodName = s1 == null || s1.DisposalMethodName == null ? "" : s1.DisposalMethodName.ToString(),
+                                              DocumentTypeDocumentTypeName = s2 == null || s2.DocumentTypeName == null ? "" : s2.DocumentTypeName.ToString(),
+                                              DocumentCategoryDocumentCategoryName = s3 == null || s3.DocumentCategoryName == null ? "" : s3.DocumentCategoryName.ToString(),
+                                              OrganizationUnitDisplayName = s4 == null || s4.DisplayName == null ? "" : s4.DisplayName.ToString(),
+
+
+                                              UserName3 = s7 == null || s7.FullName == null ? "" : s7.FullName.ToString(),
+                                              DocumentReviewersName = string.Join(",", Reviewers),
+                                              ReviewerIds = Reviewers,
+                                              DocumentCirclesName = string.Join(",", Circles),
+                                              Reviewers = ObjectMapper.Map<List<UserListDto>>(Reviewer),
+                                              ManagementOfChange = ObjectMapper.Map<List<ManagementOfChangeDto>>(MOC)
+
+                                          };
+
+                var totalCount = await documentManagements.CountAsync();
+
+                return new PagedResultDto<GetDocumentManagementForViewDto>(
+                    totalCount,
+                    await documentManagements.ToListAsync()
+                );
+
+            }
+            else
+            {
+                using (_unitOfWorkManager.Current.EnableFilter("MayHaveOrganizationUnit"))
                 {
                     var filteredDocumentManagements = _projectFileRepository.GetAll()
                         .Include(e => e.DisposalMethodFk)
@@ -389,108 +494,7 @@ namespace GRC.DocumentControl
                         await documentManagements.ToListAsync()
                     );
                 }
-            }
-            else
-            {
-                var filteredDocumentManagements = _projectFileRepository.GetAll()
-                           .Include(e => e.DisposalMethodFk)
-                           .Include(e => e.DocumentTypeFk)
-                           .Include(e => e.DocumentCategoryFk)
-                           .Include(e => e.OrganizationUnitFk)
-                           .Include(e => e.ProjectFileWorkflows)
-                           // .Include(e=>e.DocumentManagementReviewers)
-                           .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.DocumentName.Contains(input.Filter))
-                           .WhereIf(!string.IsNullOrWhiteSpace(input.DocumentNameFilter), e => e.DocumentName == input.DocumentNameFilter)
-                           .WhereIf(input.DocumentTypeDocumentTypeNameFilter != null, e => e.DocumentTypeId == input.DocumentTypeDocumentTypeNameFilter)
-                           .WhereIf(input.DocumentCategoryDocumentCategoryNameFilter != null, e => e.DocumentCategoryId == input.DocumentCategoryDocumentCategoryNameFilter)
-                           .WhereIf(input.OrganizationUnitDisplayNameFilter != null, e => e.OrganizationUnitId == input.OrganizationUnitDisplayNameFilter)
-                           .Where(c => c.IsApproved == true && c.CurrentFile == true && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document);
 
-
-                var pagedAndFilteredDocumentManagements = filteredDocumentManagements
-                    .OrderBy(input.Sorting ?? "id asc")
-                    .PageBy(input);
-
-                var documentManagements = from o in pagedAndFilteredDocumentManagements
-                                          join o1 in _lookup_disposalMethodRepository.GetAll() on o.DisposalMethodId equals o1.Id into j1
-                                          from s1 in j1.DefaultIfEmpty()
-
-                                          join o2 in _lookup_documentTypeRepository.GetAll() on o.DocumentTypeId equals o2.Id into j2
-                                          from s2 in j2.DefaultIfEmpty()
-
-
-                                          join o3 in _lookup_documentCategoryRepository.GetAll() on o.DocumentCategoryId equals o3.Id into j3
-                                          from s3 in j3.DefaultIfEmpty()
-
-                                          join o4 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o4.Id into j4
-                                          from s4 in j4.DefaultIfEmpty()
-
-
-
-                                          join o7 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o7.Id into j7
-                                          from s7 in j7.DefaultIfEmpty()
-
-                                          join o8 in _lookup_projectRepository.GetAll() on o.ProjectId equals o8.Id into j8
-                                          from s8 in j8.DefaultIfEmpty()
-
-
-                                          let Reviewer = (from pfw in _projectFileWorkflowRepository.GetAll()
-                                                          join o51 in _lookup_userRepository.GetAll() on pfw.UserId equals o51.Id
-                                                          where o.Id == pfw.ProjectFileId
-                                                          select o51).ToList()
-
-                                          let Reviewers = (from pfw in _projectFileWorkflowRepository.GetAll()
-                                                           where o.Id == pfw.ProjectFileId
-                                                           select pfw.UserId).ToList()
-                                          let Circles = (from td in _todolistRepository.GetAll()
-                                                         where o.Id == td.MasterRecordId && td.ModuleId == 6
-                                                         select td.AssignedTo).ToList()
-                                          let MOC = (from moc in _managementOfChangeRepository.GetAll()
-                                                     where o.RecordId == moc.Id && o.ModuleId == 13
-                                                     select moc).ToList()
-
-                                          select new GetDocumentManagementForViewDto()
-                                          {
-                                              DocumentManagement = new DocumentManagementDto
-                                              {
-                                                  CreatorUserId = o.CreatorUserId,
-                                                  CreationTime = o.CreationTime,
-                                                  DocumentName = o.DocumentName,
-                                                  DocumentCategoryId = o.DocumentCategoryId,
-                                                  DocumentTypeId = o.DocumentTypeId,
-                                                  DocumentVersion = o.Version,
-                                                  DocumentCode = o.DocumentCode,
-                                                  DocumentNo = o.DocumentNo,
-                                                  Progress = o.Progress,
-                                                  Id = o.Id,
-                                                  IsApproved = o.IsApproved,
-                                                  EffectiveDate = o.DueDate,
-                                                  RecordId = o.RecordId,
-                                                  ParentId = o.ParentId,
-                                                  ModuleId = o.ModuleId,
-                                                  ResolutionStatus = o.ResolutionStatus
-                                              },
-                                              DisposalMethodDisposalMethodName = s1 == null || s1.DisposalMethodName == null ? "" : s1.DisposalMethodName.ToString(),
-                                              DocumentTypeDocumentTypeName = s2 == null || s2.DocumentTypeName == null ? "" : s2.DocumentTypeName.ToString(),
-                                              DocumentCategoryDocumentCategoryName = s3 == null || s3.DocumentCategoryName == null ? "" : s3.DocumentCategoryName.ToString(),
-                                              OrganizationUnitDisplayName = s4 == null || s4.DisplayName == null ? "" : s4.DisplayName.ToString(),
-
-
-                                              UserName3 = s7 == null || s7.FullName == null ? "" : s7.FullName.ToString(),
-                                              DocumentReviewersName = string.Join(",", Reviewers),
-                                              ReviewerIds = Reviewers,
-                                              DocumentCirclesName = string.Join(",", Circles),
-                                              Reviewers = ObjectMapper.Map<List<UserListDto>>(Reviewer),
-                                              ManagementOfChange = ObjectMapper.Map<List<ManagementOfChangeDto>>(MOC)
-
-                                          };
-
-                var totalCount = await documentManagements.CountAsync();
-
-                return new PagedResultDto<GetDocumentManagementForViewDto>(
-                    totalCount,
-                    await documentManagements.ToListAsync()
-                );
 
             }
 
@@ -771,11 +775,10 @@ namespace GRC.DocumentControl
 		 [AbpAuthorize(AppPermissions.Pages_DocumentManagements_Delete)]
          public async Task Delete(EntityDto input)
          {
-            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
-            {
+         
                 await _projectFileWorkflowRepository.DeleteAsync(c => c.ProjectFileId == input.Id);
                 await _projectFileRepository.DeleteAsync(input.Id);
-            }
+            
            
          } 
 
@@ -851,13 +854,12 @@ namespace GRC.DocumentControl
 
         public async Task<int> GetProjectId(int? Id)
         {
-            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
-            {
+          
                 return (from o in _lookup_organizationUnitRepository.GetAll()
                         join p in _lookup_projectRepository.GetAll() on o.DisplayName equals p.Name
                         where o.Id == Id
                         select p.Id).FirstOrDefault();
-            }
+            
            
         }
         [AbpAuthorize(AppPermissions.Pages_DocumentManagements)]
@@ -907,15 +909,14 @@ namespace GRC.DocumentControl
 			[AbpAuthorize(AppPermissions.Pages_DocumentManagements)]
 			public async Task<List<DocumentManagementUserLookupTableDto>> GetAllUserForTableDropdown()
 			{
-            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
-            {
+            
                 return await _lookup_userRepository.GetAll()
                   .Select(user => new DocumentManagementUserLookupTableDto
                   {
                       Id = user.Id,
                       DisplayName = user == null || user.FullName == null ? "" : user.FullName.ToString()
                   }).ToListAsync();
-            }
+            
           
 			}
 
@@ -939,8 +940,7 @@ namespace GRC.DocumentControl
 
         public async Task<List<DocumentManagementUserLookupTableDto>> GetAllUserForDM(int Id)
         {
-            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
-            {
+            
                 return (from u in await _lookup_userRepository.GetAllListAsync()
                         join oc in await _todolistRepository.GetAllListAsync(c => c.MasterRecordId == Id && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document) on u.Id equals oc.AssignedTo into ps2
                         from sub in ps2.DefaultIfEmpty()
@@ -951,14 +951,13 @@ namespace GRC.DocumentControl
                             DisplayName = u.FullName
                         }).ToList();
 
-            }
+            
 
         }
 
         public async Task<List<DocumentManagementUserLookupTableDto>> GetSelectedUserForDM(int Id)
         {
-            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
-            {
+           
                 return (from u in await _lookup_userRepository.GetAllListAsync()
 
                         join oc in await _todolistRepository.GetAllListAsync() on u.Id equals oc.AssignedTo into ps2
@@ -972,7 +971,7 @@ namespace GRC.DocumentControl
                             Status = sub.Status,
                             Date = sub.CreationTime
                         }).ToList();
-            }
+            
            
         }
         public async Task<IEnumerable<SelectListItem>> UserListWithDepartment()
@@ -1004,8 +1003,7 @@ namespace GRC.DocumentControl
         [AbpAuthorize(AppPermissions.Pages_DocumentManagements)]
         public async Task<List<DocumentManagementUserLookupTableDto>> GetAllDocumentControllerForTableDropdown()
         {
-            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
-            {
+          
                 return await (from u in _lookup_userRepository.GetAll()
                               join ur in _userRoleRepository.GetAll() on u.Id equals ur.UserId
                               join r in _roleRepository.GetAll() on ur.RoleId equals r.Id
@@ -1015,8 +1013,7 @@ namespace GRC.DocumentControl
                                   Id = u.Id,
                                   DisplayName = u == null || u.FullName == null ? "" : u.FullName.ToString()
                               }).ToListAsync();
-            }
-          
+                     
              
         }
 

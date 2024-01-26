@@ -382,7 +382,6 @@
                             {
                                 text: app.localize('View'),
                                 visible: function (full) {
-                                    debugger;
                                     var rev = full.record.documentReviewersName.split(',');
                                     const toNumbers = rev.map((i) => Number(i));
                                     //if ((toNumbers.indexOf(abp.session.userId) > -1)) {
@@ -434,7 +433,7 @@
                                     if (full.record.documentManagement.isApproved == null && (($.inArray(abp.session.userId, toNumbers) != -1) || full.record.documentManagement.approver == abp.session.userId || full.record.documentManagement.author == abp.session.userId) && full.record.documentManagement.creatorUserId != abp.session.userId) {
                                         return false
                                     }
-                                    else if (full.record.documentManagement.creatorUserId == abp.session.userId) {
+                                    else if (full.record.documentManagement.creatorUserId == abp.session.userId || _permissions.delete==true) {
                                         return true
                                     }
                                     else {
@@ -442,6 +441,7 @@
                                     }
                                 },
                                 action: function (data) {
+                                    debugger;
                                     deleteDocumentManagement(data.record.documentManagement.id);
                                 }
                             }]

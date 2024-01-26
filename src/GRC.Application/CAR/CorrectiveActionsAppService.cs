@@ -80,7 +80,353 @@ namespace GRC.CAR
          {
             if (await UserManager.IsInRoleAsync(await UserManager.FindByIdAsync(AbpSession.UserId.ToString()), "Admin"))
             {
-                using (_unitOfWorkManager.Current.DisableFilter("MayHaveOrganizationUnit"))
+                var filteredCorrectiveActions = _correctiveActionRepository.GetAll()
+                            .Include(e => e.InternalAuditScheduleFk)
+                            .Include(e => e.ProductionOrganizationUnitFk)
+                            .Include(e => e.DocumentManagementFk)
+                            .Include(e => e.EquipmentOrganizationUnitFk)
+                            .Include(e => e.HRUserFk)
+                            .Include(e => e.NCOrganizationUnitFk)
+                            .Include(e => e.ReassignUserFk)
+                            .Include(e => e.CorrectionAssignedToFk)
+                            .Include(e => e.CorrectionVerificationUserFk)
+                            .Include(e => e.InvestigationUserFk)
+                            .Include(e => e.ReviewAndApproveUserFk)
+                            .Include(e => e.CorrectiveUserFk)
+                            .Include(e => e.ReviewAndVerificationUserFk)
+                            .Include(e => e.CorrectionActionTakekByFk)
+                            .Include(e => e.ReviewAndVerficationUserFk)
+                            .Include(e => e.ReviewAndApprovedByFk)
+                            .Include(e => e.CorrectiveActionByFk)
+                            .Include(e => e.SentbackUserFk)
+                            .Include(e => e.ActionVerfiedUserFk)
+                            .Include(e => e.OrganizationUnitFk)
+                            .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.CustomerName.Contains(input.Filter) || e.CustomerRepresentative.Contains(input.Filter) || e.CustomerContact.Contains(input.Filter) || e.CustomerEmail.Contains(input.Filter) || e.ProcessDescription.Contains(input.Filter) || e.ProcessLocation.Contains(input.Filter) || e.ProductDescription.Contains(input.Filter) || e.BatchNo.Contains(input.Filter) || e.DesignDescription.Contains(input.Filter) || e.DesignFileNo.Contains(input.Filter) || e.CurrentVersion.Contains(input.Filter) || e.ServiceDescription.Contains(input.Filter) || e.ServiceLocation.Contains(input.Filter) || e.ServiceCustomer.Contains(input.Filter) || e.FieldStaff.Contains(input.Filter) || e.LegalIssue.Contains(input.Filter) || e.ExternalAuthority.Contains(input.Filter) || e.Jurisdiction.Contains(input.Filter) || e.CaseId.Contains(input.Filter) || e.SupplierName.Contains(input.Filter) || e.SupplierContact.Contains(input.Filter) || e.SupplierLocation.Contains(input.Filter) || e.POId.Contains(input.Filter) || e.EquipmentName.Contains(input.Filter) || e.EquipmentId.Contains(input.Filter) || e.EquipmentLocation.Contains(input.Filter) || e.SupplierEmail.Contains(input.Filter) || e.NCSubject.Contains(input.Filter) || e.NCDescription.Contains(input.Filter) || e.NCSignature.Contains(input.Filter) || e.IsAcceptedReason.Contains(input.Filter) || e.MRSignature.Contains(input.Filter) || e.CorrectionDescription.Contains(input.Filter) || e.CorrectionSingature.Contains(input.Filter) || e.ReviewAndVerficationDescription.Contains(input.Filter) || e.ReviewAndVerficationSignature.Contains(input.Filter) || e.InvestigationDescription.Contains(input.Filter) || e.ConclusionReason.Contains(input.Filter) || e.CorrectiveDescription.Contains(input.Filter) || e.RCASignature.Contains(input.Filter) || e.ReviewAndApprovedSignature.Contains(input.Filter) || e.CorrectiveActionComments.Contains(input.Filter) || e.CorrectiveActionSignature.Contains(input.Filter) || e.ActionSignature.Contains(input.Filter));
+                //.WhereIf(input.MinNCCategoryIdFilter != null, e => e.NCCategoryId >= input.MinNCCategoryIdFilter)
+                //.WhereIf(input.MaxNCCategoryIdFilter != null, e => e.NCCategoryId <= input.MaxNCCategoryIdFilter)
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.CustomerNameFilter),  e => e.CustomerName == input.CustomerNameFilter)
+                //.WhereIf(input.MinCustomerIdFilter != null, e => e.CustomerId >= input.MinCustomerIdFilter)
+                //.WhereIf(input.MaxCustomerIdFilter != null, e => e.CustomerId <= input.MaxCustomerIdFilter)
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.CustomerRepresentativeFilter),  e => e.CustomerRepresentative == input.CustomerRepresentativeFilter)
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.CustomerContactFilter),  e => e.CustomerContact == input.CustomerContactFilter)
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.CustomerEmailFilter),  e => e.CustomerEmail == input.CustomerEmailFilter)
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.ProcessDescriptionFilter),  e => e.ProcessDescription == input.ProcessDescriptionFilter)
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.ProcessLocationFilter),  e => e.ProcessLocation == input.ProcessLocationFilter)
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.ProductDescriptionFilter),  e => e.ProductDescription == input.ProductDescriptionFilter)
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.BatchNoFilter),  e => e.BatchNo == input.BatchNoFilter)
+                //.WhereIf(input.MinProductionDateFilter != null, e => e.ProductionDate >= input.MinProductionDateFilter)
+                //.WhereIf(input.MaxProductionDateFilter != null, e => e.ProductionDate <= input.MaxProductionDateFilter)
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.DesignDescriptionFilter),  e => e.DesignDescription == input.DesignDescriptionFilter)
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.DesignFileNoFilter),  e => e.DesignFileNo == input.DesignFileNoFilter)
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.CurrentVersionFilter),  e => e.CurrentVersion == input.CurrentVersionFilter)
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.ServiceDescriptionFilter),  e => e.ServiceDescription == input.ServiceDescriptionFilter)
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.ServiceLocationFilter),  e => e.ServiceLocation == input.ServiceLocationFilter)
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.ServiceCustomerFilter),  e => e.ServiceCustomer == input.ServiceCustomerFilter)
+                //.WhereIf(input.MinDateOfServiceFilter != null, e => e.DateOfService >= input.MinDateOfServiceFilter)
+                //.WhereIf(input.MaxDateOfServiceFilter != null, e => e.DateOfService <= input.MaxDateOfServiceFilter)
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.FieldStaffFilter),  e => e.FieldStaff == input.FieldStaffFilter)
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.LegalIssueFilter),  e => e.LegalIssue == input.LegalIssueFilter)
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.ExternalAuthorityFilter),  e => e.ExternalAuthority == input.ExternalAuthorityFilter)
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.JurisdictionFilter),  e => e.Jurisdiction == input.JurisdictionFilter)
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.CaseIdFilter),  e => e.CaseId == input.CaseIdFilter)
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.SupplierNameFilter),  e => e.SupplierName == input.SupplierNameFilter)
+                //.WhereIf(input.MinSupplierIdFilter != null, e => e.SupplierId >= input.MinSupplierIdFilter)
+                //.WhereIf(input.MaxSupplierIdFilter != null, e => e.SupplierId <= input.MaxSupplierIdFilter)
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.SupplierContactFilter),  e => e.SupplierContact == input.SupplierContactFilter)
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.SupplierLocationFilter),  e => e.SupplierLocation == input.SupplierLocationFilter)
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.POIdFilter),  e => e.POId == input.POIdFilter)
+                //.WhereIf(input.MinDateofProductFilter != null, e => e.DateofProduct >= input.MinDateofProductFilter)
+                //.WhereIf(input.MaxDateofProductFilter != null, e => e.DateofProduct <= input.MaxDateofProductFilter)
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.EquipmentNameFilter),  e => e.EquipmentName == input.EquipmentNameFilter)
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.EquipmentIdFilter),  e => e.EquipmentId == input.EquipmentIdFilter)
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.EquipmentLocationFilter),  e => e.EquipmentLocation == input.EquipmentLocationFilter)
+                //.WhereIf(input.MinEquipmentIssueTypeFilter != null, e => e.EquipmentIssueType >= input.MinEquipmentIssueTypeFilter)
+                //.WhereIf(input.MaxEquipmentIssueTypeFilter != null, e => e.EquipmentIssueType <= input.MaxEquipmentIssueTypeFilter)
+                //.WhereIf(input.MinHSEIssueTypeFilter != null, e => e.HSEIssueType >= input.MinHSEIssueTypeFilter)
+                //.WhereIf(input.MaxHSEIssueTypeFilter != null, e => e.HSEIssueType <= input.MaxHSEIssueTypeFilter)
+                //.WhereIf(input.MinHSEIssueSubTypeFilter != null, e => e.HSEIssueSubType >= input.MinHSEIssueSubTypeFilter)
+                //.WhereIf(input.MaxHSEIssueSubTypeFilter != null, e => e.HSEIssueSubType <= input.MaxHSEIssueSubTypeFilter)
+                //.WhereIf(input.MinEquipmentTypeFilter != null, e => e.EquipmentType >= input.MinEquipmentTypeFilter)
+                //.WhereIf(input.MaxEquipmentTypeFilter != null, e => e.EquipmentType <= input.MaxEquipmentTypeFilter)
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.SupplierEmailFilter),  e => e.SupplierEmail == input.SupplierEmailFilter)
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.NCSubjectFilter),  e => e.NCSubject == input.NCSubjectFilter)
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.NCDescriptionFilter),  e => e.NCDescription == input.NCDescriptionFilter)
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.NCSignatureFilter),  e => e.NCSignature == input.NCSignatureFilter)
+                //.WhereIf(input.IsAcceptedFilter > -1,  e => (input.IsAcceptedFilter == 1 && e.IsAccepted) || (input.IsAcceptedFilter == 0 && !e.IsAccepted) )
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.IsAcceptedReasonFilter),  e => e.IsAcceptedReason == input.IsAcceptedReasonFilter)
+                //.WhereIf(input.IsReassignFilter > -1,  e => (input.IsReassignFilter == 1 && e.IsReassign) || (input.IsReassignFilter == 0 && !e.IsReassign) )
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.MRSignatureFilter),  e => e.MRSignature == input.MRSignatureFilter)
+                //.WhereIf(input.MinCorrectionDueDateFilter != null, e => e.CorrectionDueDate >= input.MinCorrectionDueDateFilter)
+                //.WhereIf(input.MaxCorrectionDueDateFilter != null, e => e.CorrectionDueDate <= input.MaxCorrectionDueDateFilter)
+                //.WhereIf(input.MinCorrectionStatusFilter != null, e => e.CorrectionStatus >= input.MinCorrectionStatusFilter)
+                //.WhereIf(input.MaxCorrectionStatusFilter != null, e => e.CorrectionStatus <= input.MaxCorrectionStatusFilter)
+                //.WhereIf(input.MinCorrectionVerificationDueDateFilter != null, e => e.CorrectionVerificationDueDate >= input.MinCorrectionVerificationDueDateFilter)
+                //.WhereIf(input.MaxCorrectionVerificationDueDateFilter != null, e => e.CorrectionVerificationDueDate <= input.MaxCorrectionVerificationDueDateFilter)
+                //.WhereIf(input.MinCorrectionVerificationStatusFilter != null, e => e.CorrectionVerificationStatus >= input.MinCorrectionVerificationStatusFilter)
+                //.WhereIf(input.MaxCorrectionVerificationStatusFilter != null, e => e.CorrectionVerificationStatus <= input.MaxCorrectionVerificationStatusFilter)
+                //.WhereIf(input.MinInvestigationDueDateFilter != null, e => e.InvestigationDueDate >= input.MinInvestigationDueDateFilter)
+                //.WhereIf(input.MaxInvestigationDueDateFilter != null, e => e.InvestigationDueDate <= input.MaxInvestigationDueDateFilter)
+                //.WhereIf(input.MinInvestigationStatusFilter != null, e => e.InvestigationStatus >= input.MinInvestigationStatusFilter)
+                //.WhereIf(input.MaxInvestigationStatusFilter != null, e => e.InvestigationStatus <= input.MaxInvestigationStatusFilter)
+                //.WhereIf(input.MinReviewAndApproveDateFilter != null, e => e.ReviewAndApproveDate >= input.MinReviewAndApproveDateFilter)
+                //.WhereIf(input.MaxReviewAndApproveDateFilter != null, e => e.ReviewAndApproveDate <= input.MaxReviewAndApproveDateFilter)
+                //.WhereIf(input.MinReviewAndApproveStatusFilter != null, e => e.ReviewAndApproveStatus >= input.MinReviewAndApproveStatusFilter)
+                //.WhereIf(input.MaxReviewAndApproveStatusFilter != null, e => e.ReviewAndApproveStatus <= input.MaxReviewAndApproveStatusFilter)
+                //.WhereIf(input.MinCorrectiveDateFilter != null, e => e.CorrectiveDate >= input.MinCorrectiveDateFilter)
+                //.WhereIf(input.MaxCorrectiveDateFilter != null, e => e.CorrectiveDate <= input.MaxCorrectiveDateFilter)
+                //.WhereIf(input.MinCorrectiveStatusFilter != null, e => e.CorrectiveStatus >= input.MinCorrectiveStatusFilter)
+                //.WhereIf(input.MaxCorrectiveStatusFilter != null, e => e.CorrectiveStatus <= input.MaxCorrectiveStatusFilter)
+                //.WhereIf(input.MinReviewAndVerificationDateFilter != null, e => e.ReviewAndVerificationDate >= input.MinReviewAndVerificationDateFilter)
+                //.WhereIf(input.MaxReviewAndVerificationDateFilter != null, e => e.ReviewAndVerificationDate <= input.MaxReviewAndVerificationDateFilter)
+                //.WhereIf(input.MinReviewAndVerificationStatusFilter != null, e => e.ReviewAndVerificationStatus >= input.MinReviewAndVerificationStatusFilter)
+                //.WhereIf(input.MaxReviewAndVerificationStatusFilter != null, e => e.ReviewAndVerificationStatus <= input.MaxReviewAndVerificationStatusFilter)
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.CorrectionDescriptionFilter),  e => e.CorrectionDescription == input.CorrectionDescriptionFilter)
+                //.WhereIf(input.MinCorrectionImplementationDateFilter != null, e => e.CorrectionImplementationDate >= input.MinCorrectionImplementationDateFilter)
+                //.WhereIf(input.MaxCorrectionImplementationDateFilter != null, e => e.CorrectionImplementationDate <= input.MaxCorrectionImplementationDateFilter)
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.CorrectionSingatureFilter),  e => e.CorrectionSingature == input.CorrectionSingatureFilter)
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.ReviewAndVerficationDescriptionFilter),  e => e.ReviewAndVerficationDescription == input.ReviewAndVerficationDescriptionFilter)
+                //.WhereIf(input.MinReviewAndVerficationDateFilter != null, e => e.ReviewAndVerficationDate >= input.MinReviewAndVerficationDateFilter)
+                //.WhereIf(input.MaxReviewAndVerficationDateFilter != null, e => e.ReviewAndVerficationDate <= input.MaxReviewAndVerficationDateFilter)
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.ReviewAndVerficationSignatureFilter),  e => e.ReviewAndVerficationSignature == input.ReviewAndVerficationSignatureFilter)
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.InvestigationDescriptionFilter),  e => e.InvestigationDescription == input.InvestigationDescriptionFilter)
+                //.WhereIf(input.MinRCAMethodFilter != null, e => e.RCAMethod >= input.MinRCAMethodFilter)
+                //.WhereIf(input.MaxRCAMethodFilter != null, e => e.RCAMethod <= input.MaxRCAMethodFilter)
+                //.WhereIf(input.IsConclusionFilter > -1,  e => (input.IsConclusionFilter == 1 && e.IsConclusion) || (input.IsConclusionFilter == 0 && !e.IsConclusion) )
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.ConclusionReasonFilter),  e => e.ConclusionReason == input.ConclusionReasonFilter)
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.CorrectiveDescriptionFilter),  e => e.CorrectiveDescription == input.CorrectiveDescriptionFilter)
+                //.WhereIf(input.IsProposedRequiredFilter > -1,  e => (input.IsProposedRequiredFilter == 1 && e.IsProposedRequired) || (input.IsProposedRequiredFilter == 0 && !e.IsProposedRequired) )
+                //.WhereIf(input.MinStaffSelectionFilter != null, e => e.StaffSelection >= input.MinStaffSelectionFilter)
+                //.WhereIf(input.MaxStaffSelectionFilter != null, e => e.StaffSelection <= input.MaxStaffSelectionFilter)
+                //.WhereIf(input.MinRCADateFilter != null, e => e.RCADate >= input.MinRCADateFilter)
+                //.WhereIf(input.MaxRCADateFilter != null, e => e.RCADate <= input.MaxRCADateFilter)
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.RCASignatureFilter),  e => e.RCASignature == input.RCASignatureFilter)
+                //.WhereIf(input.IsReviewAndApprovedFilter > -1,  e => (input.IsReviewAndApprovedFilter == 1 && e.IsReviewAndApproved) || (input.IsReviewAndApprovedFilter == 0 && !e.IsReviewAndApproved) )
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.ReviewAndApprovedSignatureFilter),  e => e.ReviewAndApprovedSignature == input.ReviewAndApprovedSignatureFilter)
+                //.WhereIf(input.MinCorrectiveActionIdFilter != null, e => e.CorrectiveActionId >= input.MinCorrectiveActionIdFilter)
+                //.WhereIf(input.MaxCorrectiveActionIdFilter != null, e => e.CorrectiveActionId <= input.MaxCorrectiveActionIdFilter)
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.CorrectiveActionCommentsFilter),  e => e.CorrectiveActionComments == input.CorrectiveActionCommentsFilter)
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.CorrectiveActionSignatureFilter),  e => e.CorrectiveActionSignature == input.CorrectiveActionSignatureFilter)
+                //.WhereIf(input.MinCorrectiveActionDateFilter != null, e => e.CorrectiveActionDate >= input.MinCorrectiveActionDateFilter)
+                //.WhereIf(input.MaxCorrectiveActionDateFilter != null, e => e.CorrectiveActionDate <= input.MaxCorrectiveActionDateFilter)
+                //.WhereIf(input.IsRequiredFilter > -1,  e => (input.IsRequiredFilter == 1 && e.IsRequired) || (input.IsRequiredFilter == 0 && !e.IsRequired) )
+                //.WhereIf(input.IsConcernedFilter > -1,  e => (input.IsConcernedFilter == 1 && e.IsConcerned) || (input.IsConcernedFilter == 0 && !e.IsConcerned) )
+                //.WhereIf(input.IsNotifiedFilter > -1,  e => (input.IsNotifiedFilter == 1 && e.IsNotified) || (input.IsNotifiedFilter == 0 && !e.IsNotified) )
+                //.WhereIf(input.IsEffectiveFilter > -1,  e => (input.IsEffectiveFilter == 1 && e.IsEffective) || (input.IsEffectiveFilter == 0 && !e.IsEffective) )
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.ActionSignatureFilter),  e => e.ActionSignature == input.ActionSignatureFilter)
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.NCSourceNameFilter), e => e.NCSourceFk != null && e.NCSourceFk.Name == input.NCSourceNameFilter)
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.InternalAuditScheduleAuditPurposeFilter), e => e.InternalAuditScheduleFk != null && e.InternalAuditScheduleFk.AuditPurpose == input.InternalAuditScheduleAuditPurposeFilter)
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.ProductionOrganizationUnitFk != null && e.ProductionOrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter)
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.DocumentManagementDocumentNameFilter), e => e.DocumentManagementFk != null && e.DocumentManagementFk.DocumentName == input.DocumentManagementDocumentNameFilter)
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayName2Filter), e => e.EquipmentOrganizationUnitFk != null && e.EquipmentOrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayName2Filter)
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.HRUserFk != null && e.HRUserFk.Name == input.UserNameFilter)
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayName3Filter), e => e.NCOrganizationUnitFk != null && e.NCOrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayName3Filter)
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.UserName2Filter), e => e.ReassignUserFk != null && e.ReassignUserFk.Name == input.UserName2Filter)
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.UserName3Filter), e => e.CorrectionAssignedToFk != null && e.CorrectionAssignedToFk.Name == input.UserName3Filter)
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.UserName4Filter), e => e.CorrectionVerificationUserFk != null && e.CorrectionVerificationUserFk.Name == input.UserName4Filter)
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.UserName5Filter), e => e.InvestigationUserFk != null && e.InvestigationUserFk.Name == input.UserName5Filter)
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.UserName6Filter), e => e.ReviewAndApproveUserFk != null && e.ReviewAndApproveUserFk.Name == input.UserName6Filter)
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.UserName7Filter), e => e.CorrectiveUserFk != null && e.CorrectiveUserFk.Name == input.UserName7Filter)
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.UserName8Filter), e => e.ReviewAndVerificationUserFk != null && e.ReviewAndVerificationUserFk.Name == input.UserName8Filter)
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.UserName9Filter), e => e.CorrectionActionTakekByFk != null && e.CorrectionActionTakekByFk.Name == input.UserName9Filter)
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.UserName10Filter), e => e.ReviewAndVerficationUserFk != null && e.ReviewAndVerficationUserFk.Name == input.UserName10Filter)
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.UserName11Filter), e => e.ReviewAndApprovedByFk != null && e.ReviewAndApprovedByFk.Name == input.UserName11Filter)
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.UserName12Filter), e => e.CorrectiveActionByFk != null && e.CorrectiveActionByFk.Name == input.UserName12Filter)
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.UserName13Filter), e => e.SentbackUserFk != null && e.SentbackUserFk.Name == input.UserName13Filter)
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.UserName14Filter), e => e.ActionVerfiedUserFk != null && e.ActionVerfiedUserFk.Name == input.UserName14Filter)
+                //.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayName4Filter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayName4Filter);
+
+                var pagedAndFilteredCorrectiveActions = filteredCorrectiveActions
+                    .OrderBy(input.Sorting ?? "id asc")
+                    .PageBy(input);
+
+                var correctiveActions = from o in pagedAndFilteredCorrectiveActions
+                                            //join o1 in _lookup_ncSourceRepository.GetAll() on o.NCSourceId equals o1.Id into j1
+                                            //from s1 in j1.DefaultIfEmpty()
+
+                                        join o2 in _lookup_internalAuditScheduleRepository.GetAll() on o.InternalAuditScheduleId equals o2.Id into j2
+                                        from s2 in j2.DefaultIfEmpty()
+
+                                        join o3 in _lookup_organizationUnitRepository.GetAll() on o.ProductionOrganizationUnitId equals o3.Id into j3
+                                        from s3 in j3.DefaultIfEmpty()
+
+                                        join o4 in _lookup_documentManagementRepository.GetAll() on o.DocumentManagementId equals o4.Id into j4
+                                        from s4 in j4.DefaultIfEmpty()
+
+                                        join o5 in _lookup_organizationUnitRepository.GetAll() on o.EquipmentOrganizationUnitId equals o5.Id into j5
+                                        from s5 in j5.DefaultIfEmpty()
+
+                                        join o6 in _lookup_userRepository.GetAll() on o.HRUserId equals o6.Id into j6
+                                        from s6 in j6.DefaultIfEmpty()
+
+                                        join o7 in _lookup_organizationUnitRepository.GetAll() on o.NCOrganizationUnitId equals o7.Id into j7
+                                        from s7 in j7.DefaultIfEmpty()
+
+                                        join o8 in _lookup_userRepository.GetAll() on o.ReassignUserId equals o8.Id into j8
+                                        from s8 in j8.DefaultIfEmpty()
+
+                                        join o9 in _lookup_userRepository.GetAll() on o.CorrectionAssignedTo equals o9.Id into j9
+                                        from s9 in j9.DefaultIfEmpty()
+
+                                        join o10 in _lookup_userRepository.GetAll() on o.CorrectionVerificationUserID equals o10.Id into j10
+                                        from s10 in j10.DefaultIfEmpty()
+
+                                        join o11 in _lookup_userRepository.GetAll() on o.InvestigationUserId equals o11.Id into j11
+                                        from s11 in j11.DefaultIfEmpty()
+
+                                        join o12 in _lookup_userRepository.GetAll() on o.ReviewAndApproveUserId equals o12.Id into j12
+                                        from s12 in j12.DefaultIfEmpty()
+
+                                        join o13 in _lookup_userRepository.GetAll() on o.CorrectiveUserId equals o13.Id into j13
+                                        from s13 in j13.DefaultIfEmpty()
+
+                                        join o14 in _lookup_userRepository.GetAll() on o.ReviewAndVerificationUserId equals o14.Id into j14
+                                        from s14 in j14.DefaultIfEmpty()
+
+                                        join o15 in _lookup_userRepository.GetAll() on o.CorrectionActionTakekById equals o15.Id into j15
+                                        from s15 in j15.DefaultIfEmpty()
+
+                                        join o16 in _lookup_userRepository.GetAll() on o.ReviewAndVerficationUserId equals o16.Id into j16
+                                        from s16 in j16.DefaultIfEmpty()
+
+                                        join o17 in _lookup_userRepository.GetAll() on o.ReviewAndApprovedById equals o17.Id into j17
+                                        from s17 in j17.DefaultIfEmpty()
+
+                                        join o18 in _lookup_userRepository.GetAll() on o.CorrectiveActionById equals o18.Id into j18
+                                        from s18 in j18.DefaultIfEmpty()
+
+                                        join o19 in _lookup_userRepository.GetAll() on o.SentbackUserId equals o19.Id into j19
+                                        from s19 in j19.DefaultIfEmpty()
+
+                                        join o20 in _lookup_userRepository.GetAll() on o.ActionVerfiedUserId equals o20.Id into j20
+                                        from s20 in j20.DefaultIfEmpty()
+
+                                        join o21 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o21.Id into j21
+                                        from s21 in j21.DefaultIfEmpty()
+
+                                        select new GetCorrectiveActionForViewDto()
+                                        {
+                                            CorrectiveAction = new CorrectiveActionDto
+                                            {
+                                                AutoCode = o.AutoCode,
+                                                NCCategoryId = o.NCCategoryId,
+                                                CustomerName = o.CustomerName,
+                                                CustomerId = o.CustomerId,
+                                                CustomerRepresentative = o.CustomerRepresentative,
+                                                CustomerContact = o.CustomerContact,
+                                                CustomerEmail = o.CustomerEmail,
+                                                ProcessDescription = o.ProcessDescription,
+                                                ProcessLocation = o.ProcessLocation,
+                                                ProductDescription = o.ProductDescription,
+                                                BatchNo = o.BatchNo,
+                                                ProductionDate = o.ProductionDate,
+                                                DesignDescription = o.DesignDescription,
+                                                DesignFileNo = o.DesignFileNo,
+                                                CurrentVersion = o.CurrentVersion,
+                                                ServiceDescription = o.ServiceDescription,
+                                                ServiceLocation = o.ServiceLocation,
+                                                ServiceCustomer = o.ServiceCustomer,
+                                                DateOfService = o.DateOfService,
+                                                FieldStaff = o.FieldStaff,
+                                                LegalIssue = o.LegalIssue,
+                                                ExternalAuthority = o.ExternalAuthority,
+                                                Jurisdiction = o.Jurisdiction,
+                                                CaseId = o.CaseId,
+                                                SupplierName = o.SupplierName,
+                                                SupplierId = o.SupplierId,
+                                                SupplierContact = o.SupplierContact,
+                                                SupplierLocation = o.SupplierLocation,
+                                                POId = o.POId,
+                                                DateofProduct = o.DateofProduct,
+                                                EquipmentName = o.EquipmentName,
+                                                EquipmentId = o.EquipmentId,
+                                                EquipmentLocation = o.EquipmentLocation,
+                                                EquipmentIssueType = o.EquipmentIssueType,
+                                                HSEIssueType = o.HSEIssueType,
+                                                HSEIssueSubType = o.HSEIssueSubType,
+                                                EquipmentType = o.EquipmentType,
+                                                SupplierEmail = o.SupplierEmail,
+                                                NCSubject = o.NCSubject,
+                                                NCDescription = o.NCDescription,
+                                                NCSignature = o.NCSignature,
+                                                IsAccepted = o.IsAccepted,
+                                                IsAcceptedReason = o.IsAcceptedReason,
+                                                IsReassign = o.IsReassign,
+                                                MRSignature = o.MRSignature,
+                                                CorrectionDueDate = o.CorrectionDueDate,
+                                                CorrectionStatus = o.CorrectionStatus,
+                                                CorrectionVerificationDueDate = o.CorrectionVerificationDueDate,
+                                                CorrectionVerificationStatus = o.CorrectionVerificationStatus,
+                                                InvestigationDueDate = o.InvestigationDueDate,
+                                                InvestigationStatus = o.InvestigationStatus,
+                                                ReviewAndApproveDate = o.ReviewAndApproveDate,
+                                                ReviewAndApproveStatus = o.ReviewAndApproveStatus,
+                                                CorrectiveDate = o.CorrectiveDate,
+                                                CorrectiveStatus = o.CorrectiveStatus,
+                                                ReviewAndVerificationDate = o.ReviewAndVerificationDate,
+                                                ReviewAndVerificationStatus = o.ReviewAndVerificationStatus,
+                                                CorrectionDescription = o.CorrectionDescription,
+                                                CorrectionImplementationDate = o.CorrectionImplementationDate,
+                                                CorrectionSingature = o.CorrectionSingature,
+                                                ReviewAndVerficationDescription = o.ReviewAndVerficationDescription,
+                                                ReviewAndVerficationDate = o.ReviewAndVerficationDate,
+                                                ReviewAndVerficationSignature = o.ReviewAndVerficationSignature,
+                                                InvestigationDescription = o.InvestigationDescription,
+                                                RCAMethod = o.RCAMethod,
+                                                IsConclusion = o.IsConclusion,
+                                                ConclusionReason = o.ConclusionReason,
+                                                CorrectiveDescription = o.CorrectiveDescription,
+                                                IsProposedRequired = o.IsProposedRequired,
+                                                RCADate = o.RCADate,
+                                                RCASignature = o.RCASignature,
+                                                IsReviewAndApproved = o.IsReviewAndApproved,
+                                                ReviewAndApprovedSignature = o.ReviewAndApprovedSignature,
+                                                CorrectiveActionId = o.CorrectiveActionId,
+                                                CorrectiveActionComments = o.CorrectiveActionComments,
+                                                CorrectiveActionSignature = o.CorrectiveActionSignature,
+                                                CorrectiveActionDate = o.CorrectiveActionDate,
+                                                IsRequired = o.IsRequired,
+                                                IsConcerned = o.IsConcerned,
+                                                IsNotified = o.IsNotified,
+                                                IsEffective = o.IsEffective,
+                                                ActionSignature = o.ActionSignature,
+                                                Id = o.Id,
+                                                Status = o.Status,
+                                                CreationTime = o.CreationTime
+
+                                            },
+                                            InternalAuditScheduleAuditPurpose = s2 == null || s2.AuditPurpose == null ? "" : s2.AuditPurpose.ToString(),
+                                            OrganizationUnitDisplayName = s3 == null || s3.DisplayName == null ? "" : s3.DisplayName.ToString(),
+                                            DocumentManagementDocumentName = s4 == null || s4.DocumentName == null ? "" : s4.DocumentName.ToString(),
+                                            OrganizationUnitDisplayName2 = s5 == null || s5.DisplayName == null ? "" : s5.DisplayName.ToString(),
+                                            UserName = s6 == null || s6.Name == null ? "" : s6.Name.ToString(),
+                                            OrganizationUnitDisplayName3 = s7 == null || s7.DisplayName == null ? "" : s7.DisplayName.ToString(),
+                                            UserName2 = s8 == null || s8.Name == null ? "" : s8.Name.ToString(),
+                                            UserName3 = s9 == null || s9.Name == null ? "" : s9.Name.ToString(),
+                                            UserName4 = s10 == null || s10.Name == null ? "" : s10.Name.ToString(),
+                                            UserName5 = s11 == null || s11.Name == null ? "" : s11.Name.ToString(),
+                                            UserName6 = s12 == null || s12.Name == null ? "" : s12.Name.ToString(),
+                                            UserName7 = s13 == null || s13.Name == null ? "" : s13.Name.ToString(),
+                                            UserName8 = s14 == null || s14.Name == null ? "" : s14.Name.ToString(),
+                                            UserName9 = s15 == null || s15.Name == null ? "" : s15.Name.ToString(),
+                                            UserName10 = s16 == null || s16.Name == null ? "" : s16.Name.ToString(),
+                                            UserName11 = s17 == null || s17.Name == null ? "" : s17.Name.ToString(),
+                                            UserName12 = s18 == null || s18.Name == null ? "" : s18.Name.ToString(),
+                                            UserName13 = s19 == null || s19.Name == null ? "" : s19.Name.ToString(),
+                                            UserName14 = s20 == null || s20.Name == null ? "" : s20.Name.ToString(),
+                                            OrganizationUnitDisplayName4 = s21 == null || s21.DisplayName == null ? "" : s21.DisplayName.ToString()
+                                        };
+
+                var totalCount = await filteredCorrectiveActions.CountAsync();
+
+                return new PagedResultDto<GetCorrectiveActionForViewDto>(
+                    totalCount,
+                    await correctiveActions.ToListAsync()
+                );
+            }
+            else
+            {
+                
+                using (_unitOfWorkManager.Current.EnableFilter("MayHaveOrganizationUnit"))
                 {
                     var filteredCorrectiveActions = _correctiveActionRepository.GetAll()
                                 .Include(e => e.InternalAuditScheduleFk)
@@ -425,163 +771,44 @@ namespace GRC.CAR
                         await correctiveActions.ToListAsync()
                     );
                 }
+
+
             }
-            else
+
+        }
+
+        public async Task<PagedResultDto<GetCorrectiveActionForViewDto>> GetAllIncident(GetAllCorrectiveActionsInput input)
+        {
+            //using (CurrentUnitOfWork.DisableFilter("PersonFilter", "personId", 42))
+            //{
+            //    var phones = _phoneRepository.GetAllList();
+            //    //...
+            //}
+            if (await UserManager.IsInRoleAsync(await UserManager.FindByIdAsync(AbpSession.UserId.ToString()), "Admin"))
             {
                 var filteredCorrectiveActions = _correctiveActionRepository.GetAll()
-                            .Include(e => e.InternalAuditScheduleFk)
-                            .Include(e => e.ProductionOrganizationUnitFk)
-                            .Include(e => e.DocumentManagementFk)
-                            .Include(e => e.EquipmentOrganizationUnitFk)
-                            .Include(e => e.HRUserFk)
-                            .Include(e => e.NCOrganizationUnitFk)
-                            .Include(e => e.ReassignUserFk)
-                            .Include(e => e.CorrectionAssignedToFk)
-                            .Include(e => e.CorrectionVerificationUserFk)
-                            .Include(e => e.InvestigationUserFk)
-                            .Include(e => e.ReviewAndApproveUserFk)
-                            .Include(e => e.CorrectiveUserFk)
-                            .Include(e => e.ReviewAndVerificationUserFk)
-                            .Include(e => e.CorrectionActionTakekByFk)
-                            .Include(e => e.ReviewAndVerficationUserFk)
-                            .Include(e => e.ReviewAndApprovedByFk)
-                            .Include(e => e.CorrectiveActionByFk)
-                            .Include(e => e.SentbackUserFk)
-                            .Include(e => e.ActionVerfiedUserFk)
-                            .Include(e => e.OrganizationUnitFk)
-                            .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.CustomerName.Contains(input.Filter) || e.CustomerRepresentative.Contains(input.Filter) || e.CustomerContact.Contains(input.Filter) || e.CustomerEmail.Contains(input.Filter) || e.ProcessDescription.Contains(input.Filter) || e.ProcessLocation.Contains(input.Filter) || e.ProductDescription.Contains(input.Filter) || e.BatchNo.Contains(input.Filter) || e.DesignDescription.Contains(input.Filter) || e.DesignFileNo.Contains(input.Filter) || e.CurrentVersion.Contains(input.Filter) || e.ServiceDescription.Contains(input.Filter) || e.ServiceLocation.Contains(input.Filter) || e.ServiceCustomer.Contains(input.Filter) || e.FieldStaff.Contains(input.Filter) || e.LegalIssue.Contains(input.Filter) || e.ExternalAuthority.Contains(input.Filter) || e.Jurisdiction.Contains(input.Filter) || e.CaseId.Contains(input.Filter) || e.SupplierName.Contains(input.Filter) || e.SupplierContact.Contains(input.Filter) || e.SupplierLocation.Contains(input.Filter) || e.POId.Contains(input.Filter) || e.EquipmentName.Contains(input.Filter) || e.EquipmentId.Contains(input.Filter) || e.EquipmentLocation.Contains(input.Filter) || e.SupplierEmail.Contains(input.Filter) || e.NCSubject.Contains(input.Filter) || e.NCDescription.Contains(input.Filter) || e.NCSignature.Contains(input.Filter) || e.IsAcceptedReason.Contains(input.Filter) || e.MRSignature.Contains(input.Filter) || e.CorrectionDescription.Contains(input.Filter) || e.CorrectionSingature.Contains(input.Filter) || e.ReviewAndVerficationDescription.Contains(input.Filter) || e.ReviewAndVerficationSignature.Contains(input.Filter) || e.InvestigationDescription.Contains(input.Filter) || e.ConclusionReason.Contains(input.Filter) || e.CorrectiveDescription.Contains(input.Filter) || e.RCASignature.Contains(input.Filter) || e.ReviewAndApprovedSignature.Contains(input.Filter) || e.CorrectiveActionComments.Contains(input.Filter) || e.CorrectiveActionSignature.Contains(input.Filter) || e.ActionSignature.Contains(input.Filter));
-                //.WhereIf(input.MinNCCategoryIdFilter != null, e => e.NCCategoryId >= input.MinNCCategoryIdFilter)
-                //.WhereIf(input.MaxNCCategoryIdFilter != null, e => e.NCCategoryId <= input.MaxNCCategoryIdFilter)
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.CustomerNameFilter),  e => e.CustomerName == input.CustomerNameFilter)
-                //.WhereIf(input.MinCustomerIdFilter != null, e => e.CustomerId >= input.MinCustomerIdFilter)
-                //.WhereIf(input.MaxCustomerIdFilter != null, e => e.CustomerId <= input.MaxCustomerIdFilter)
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.CustomerRepresentativeFilter),  e => e.CustomerRepresentative == input.CustomerRepresentativeFilter)
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.CustomerContactFilter),  e => e.CustomerContact == input.CustomerContactFilter)
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.CustomerEmailFilter),  e => e.CustomerEmail == input.CustomerEmailFilter)
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.ProcessDescriptionFilter),  e => e.ProcessDescription == input.ProcessDescriptionFilter)
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.ProcessLocationFilter),  e => e.ProcessLocation == input.ProcessLocationFilter)
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.ProductDescriptionFilter),  e => e.ProductDescription == input.ProductDescriptionFilter)
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.BatchNoFilter),  e => e.BatchNo == input.BatchNoFilter)
-                //.WhereIf(input.MinProductionDateFilter != null, e => e.ProductionDate >= input.MinProductionDateFilter)
-                //.WhereIf(input.MaxProductionDateFilter != null, e => e.ProductionDate <= input.MaxProductionDateFilter)
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.DesignDescriptionFilter),  e => e.DesignDescription == input.DesignDescriptionFilter)
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.DesignFileNoFilter),  e => e.DesignFileNo == input.DesignFileNoFilter)
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.CurrentVersionFilter),  e => e.CurrentVersion == input.CurrentVersionFilter)
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.ServiceDescriptionFilter),  e => e.ServiceDescription == input.ServiceDescriptionFilter)
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.ServiceLocationFilter),  e => e.ServiceLocation == input.ServiceLocationFilter)
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.ServiceCustomerFilter),  e => e.ServiceCustomer == input.ServiceCustomerFilter)
-                //.WhereIf(input.MinDateOfServiceFilter != null, e => e.DateOfService >= input.MinDateOfServiceFilter)
-                //.WhereIf(input.MaxDateOfServiceFilter != null, e => e.DateOfService <= input.MaxDateOfServiceFilter)
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.FieldStaffFilter),  e => e.FieldStaff == input.FieldStaffFilter)
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.LegalIssueFilter),  e => e.LegalIssue == input.LegalIssueFilter)
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.ExternalAuthorityFilter),  e => e.ExternalAuthority == input.ExternalAuthorityFilter)
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.JurisdictionFilter),  e => e.Jurisdiction == input.JurisdictionFilter)
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.CaseIdFilter),  e => e.CaseId == input.CaseIdFilter)
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.SupplierNameFilter),  e => e.SupplierName == input.SupplierNameFilter)
-                //.WhereIf(input.MinSupplierIdFilter != null, e => e.SupplierId >= input.MinSupplierIdFilter)
-                //.WhereIf(input.MaxSupplierIdFilter != null, e => e.SupplierId <= input.MaxSupplierIdFilter)
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.SupplierContactFilter),  e => e.SupplierContact == input.SupplierContactFilter)
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.SupplierLocationFilter),  e => e.SupplierLocation == input.SupplierLocationFilter)
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.POIdFilter),  e => e.POId == input.POIdFilter)
-                //.WhereIf(input.MinDateofProductFilter != null, e => e.DateofProduct >= input.MinDateofProductFilter)
-                //.WhereIf(input.MaxDateofProductFilter != null, e => e.DateofProduct <= input.MaxDateofProductFilter)
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.EquipmentNameFilter),  e => e.EquipmentName == input.EquipmentNameFilter)
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.EquipmentIdFilter),  e => e.EquipmentId == input.EquipmentIdFilter)
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.EquipmentLocationFilter),  e => e.EquipmentLocation == input.EquipmentLocationFilter)
-                //.WhereIf(input.MinEquipmentIssueTypeFilter != null, e => e.EquipmentIssueType >= input.MinEquipmentIssueTypeFilter)
-                //.WhereIf(input.MaxEquipmentIssueTypeFilter != null, e => e.EquipmentIssueType <= input.MaxEquipmentIssueTypeFilter)
-                //.WhereIf(input.MinHSEIssueTypeFilter != null, e => e.HSEIssueType >= input.MinHSEIssueTypeFilter)
-                //.WhereIf(input.MaxHSEIssueTypeFilter != null, e => e.HSEIssueType <= input.MaxHSEIssueTypeFilter)
-                //.WhereIf(input.MinHSEIssueSubTypeFilter != null, e => e.HSEIssueSubType >= input.MinHSEIssueSubTypeFilter)
-                //.WhereIf(input.MaxHSEIssueSubTypeFilter != null, e => e.HSEIssueSubType <= input.MaxHSEIssueSubTypeFilter)
-                //.WhereIf(input.MinEquipmentTypeFilter != null, e => e.EquipmentType >= input.MinEquipmentTypeFilter)
-                //.WhereIf(input.MaxEquipmentTypeFilter != null, e => e.EquipmentType <= input.MaxEquipmentTypeFilter)
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.SupplierEmailFilter),  e => e.SupplierEmail == input.SupplierEmailFilter)
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.NCSubjectFilter),  e => e.NCSubject == input.NCSubjectFilter)
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.NCDescriptionFilter),  e => e.NCDescription == input.NCDescriptionFilter)
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.NCSignatureFilter),  e => e.NCSignature == input.NCSignatureFilter)
-                //.WhereIf(input.IsAcceptedFilter > -1,  e => (input.IsAcceptedFilter == 1 && e.IsAccepted) || (input.IsAcceptedFilter == 0 && !e.IsAccepted) )
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.IsAcceptedReasonFilter),  e => e.IsAcceptedReason == input.IsAcceptedReasonFilter)
-                //.WhereIf(input.IsReassignFilter > -1,  e => (input.IsReassignFilter == 1 && e.IsReassign) || (input.IsReassignFilter == 0 && !e.IsReassign) )
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.MRSignatureFilter),  e => e.MRSignature == input.MRSignatureFilter)
-                //.WhereIf(input.MinCorrectionDueDateFilter != null, e => e.CorrectionDueDate >= input.MinCorrectionDueDateFilter)
-                //.WhereIf(input.MaxCorrectionDueDateFilter != null, e => e.CorrectionDueDate <= input.MaxCorrectionDueDateFilter)
-                //.WhereIf(input.MinCorrectionStatusFilter != null, e => e.CorrectionStatus >= input.MinCorrectionStatusFilter)
-                //.WhereIf(input.MaxCorrectionStatusFilter != null, e => e.CorrectionStatus <= input.MaxCorrectionStatusFilter)
-                //.WhereIf(input.MinCorrectionVerificationDueDateFilter != null, e => e.CorrectionVerificationDueDate >= input.MinCorrectionVerificationDueDateFilter)
-                //.WhereIf(input.MaxCorrectionVerificationDueDateFilter != null, e => e.CorrectionVerificationDueDate <= input.MaxCorrectionVerificationDueDateFilter)
-                //.WhereIf(input.MinCorrectionVerificationStatusFilter != null, e => e.CorrectionVerificationStatus >= input.MinCorrectionVerificationStatusFilter)
-                //.WhereIf(input.MaxCorrectionVerificationStatusFilter != null, e => e.CorrectionVerificationStatus <= input.MaxCorrectionVerificationStatusFilter)
-                //.WhereIf(input.MinInvestigationDueDateFilter != null, e => e.InvestigationDueDate >= input.MinInvestigationDueDateFilter)
-                //.WhereIf(input.MaxInvestigationDueDateFilter != null, e => e.InvestigationDueDate <= input.MaxInvestigationDueDateFilter)
-                //.WhereIf(input.MinInvestigationStatusFilter != null, e => e.InvestigationStatus >= input.MinInvestigationStatusFilter)
-                //.WhereIf(input.MaxInvestigationStatusFilter != null, e => e.InvestigationStatus <= input.MaxInvestigationStatusFilter)
-                //.WhereIf(input.MinReviewAndApproveDateFilter != null, e => e.ReviewAndApproveDate >= input.MinReviewAndApproveDateFilter)
-                //.WhereIf(input.MaxReviewAndApproveDateFilter != null, e => e.ReviewAndApproveDate <= input.MaxReviewAndApproveDateFilter)
-                //.WhereIf(input.MinReviewAndApproveStatusFilter != null, e => e.ReviewAndApproveStatus >= input.MinReviewAndApproveStatusFilter)
-                //.WhereIf(input.MaxReviewAndApproveStatusFilter != null, e => e.ReviewAndApproveStatus <= input.MaxReviewAndApproveStatusFilter)
-                //.WhereIf(input.MinCorrectiveDateFilter != null, e => e.CorrectiveDate >= input.MinCorrectiveDateFilter)
-                //.WhereIf(input.MaxCorrectiveDateFilter != null, e => e.CorrectiveDate <= input.MaxCorrectiveDateFilter)
-                //.WhereIf(input.MinCorrectiveStatusFilter != null, e => e.CorrectiveStatus >= input.MinCorrectiveStatusFilter)
-                //.WhereIf(input.MaxCorrectiveStatusFilter != null, e => e.CorrectiveStatus <= input.MaxCorrectiveStatusFilter)
-                //.WhereIf(input.MinReviewAndVerificationDateFilter != null, e => e.ReviewAndVerificationDate >= input.MinReviewAndVerificationDateFilter)
-                //.WhereIf(input.MaxReviewAndVerificationDateFilter != null, e => e.ReviewAndVerificationDate <= input.MaxReviewAndVerificationDateFilter)
-                //.WhereIf(input.MinReviewAndVerificationStatusFilter != null, e => e.ReviewAndVerificationStatus >= input.MinReviewAndVerificationStatusFilter)
-                //.WhereIf(input.MaxReviewAndVerificationStatusFilter != null, e => e.ReviewAndVerificationStatus <= input.MaxReviewAndVerificationStatusFilter)
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.CorrectionDescriptionFilter),  e => e.CorrectionDescription == input.CorrectionDescriptionFilter)
-                //.WhereIf(input.MinCorrectionImplementationDateFilter != null, e => e.CorrectionImplementationDate >= input.MinCorrectionImplementationDateFilter)
-                //.WhereIf(input.MaxCorrectionImplementationDateFilter != null, e => e.CorrectionImplementationDate <= input.MaxCorrectionImplementationDateFilter)
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.CorrectionSingatureFilter),  e => e.CorrectionSingature == input.CorrectionSingatureFilter)
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.ReviewAndVerficationDescriptionFilter),  e => e.ReviewAndVerficationDescription == input.ReviewAndVerficationDescriptionFilter)
-                //.WhereIf(input.MinReviewAndVerficationDateFilter != null, e => e.ReviewAndVerficationDate >= input.MinReviewAndVerficationDateFilter)
-                //.WhereIf(input.MaxReviewAndVerficationDateFilter != null, e => e.ReviewAndVerficationDate <= input.MaxReviewAndVerficationDateFilter)
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.ReviewAndVerficationSignatureFilter),  e => e.ReviewAndVerficationSignature == input.ReviewAndVerficationSignatureFilter)
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.InvestigationDescriptionFilter),  e => e.InvestigationDescription == input.InvestigationDescriptionFilter)
-                //.WhereIf(input.MinRCAMethodFilter != null, e => e.RCAMethod >= input.MinRCAMethodFilter)
-                //.WhereIf(input.MaxRCAMethodFilter != null, e => e.RCAMethod <= input.MaxRCAMethodFilter)
-                //.WhereIf(input.IsConclusionFilter > -1,  e => (input.IsConclusionFilter == 1 && e.IsConclusion) || (input.IsConclusionFilter == 0 && !e.IsConclusion) )
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.ConclusionReasonFilter),  e => e.ConclusionReason == input.ConclusionReasonFilter)
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.CorrectiveDescriptionFilter),  e => e.CorrectiveDescription == input.CorrectiveDescriptionFilter)
-                //.WhereIf(input.IsProposedRequiredFilter > -1,  e => (input.IsProposedRequiredFilter == 1 && e.IsProposedRequired) || (input.IsProposedRequiredFilter == 0 && !e.IsProposedRequired) )
-                //.WhereIf(input.MinStaffSelectionFilter != null, e => e.StaffSelection >= input.MinStaffSelectionFilter)
-                //.WhereIf(input.MaxStaffSelectionFilter != null, e => e.StaffSelection <= input.MaxStaffSelectionFilter)
-                //.WhereIf(input.MinRCADateFilter != null, e => e.RCADate >= input.MinRCADateFilter)
-                //.WhereIf(input.MaxRCADateFilter != null, e => e.RCADate <= input.MaxRCADateFilter)
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.RCASignatureFilter),  e => e.RCASignature == input.RCASignatureFilter)
-                //.WhereIf(input.IsReviewAndApprovedFilter > -1,  e => (input.IsReviewAndApprovedFilter == 1 && e.IsReviewAndApproved) || (input.IsReviewAndApprovedFilter == 0 && !e.IsReviewAndApproved) )
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.ReviewAndApprovedSignatureFilter),  e => e.ReviewAndApprovedSignature == input.ReviewAndApprovedSignatureFilter)
-                //.WhereIf(input.MinCorrectiveActionIdFilter != null, e => e.CorrectiveActionId >= input.MinCorrectiveActionIdFilter)
-                //.WhereIf(input.MaxCorrectiveActionIdFilter != null, e => e.CorrectiveActionId <= input.MaxCorrectiveActionIdFilter)
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.CorrectiveActionCommentsFilter),  e => e.CorrectiveActionComments == input.CorrectiveActionCommentsFilter)
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.CorrectiveActionSignatureFilter),  e => e.CorrectiveActionSignature == input.CorrectiveActionSignatureFilter)
-                //.WhereIf(input.MinCorrectiveActionDateFilter != null, e => e.CorrectiveActionDate >= input.MinCorrectiveActionDateFilter)
-                //.WhereIf(input.MaxCorrectiveActionDateFilter != null, e => e.CorrectiveActionDate <= input.MaxCorrectiveActionDateFilter)
-                //.WhereIf(input.IsRequiredFilter > -1,  e => (input.IsRequiredFilter == 1 && e.IsRequired) || (input.IsRequiredFilter == 0 && !e.IsRequired) )
-                //.WhereIf(input.IsConcernedFilter > -1,  e => (input.IsConcernedFilter == 1 && e.IsConcerned) || (input.IsConcernedFilter == 0 && !e.IsConcerned) )
-                //.WhereIf(input.IsNotifiedFilter > -1,  e => (input.IsNotifiedFilter == 1 && e.IsNotified) || (input.IsNotifiedFilter == 0 && !e.IsNotified) )
-                //.WhereIf(input.IsEffectiveFilter > -1,  e => (input.IsEffectiveFilter == 1 && e.IsEffective) || (input.IsEffectiveFilter == 0 && !e.IsEffective) )
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.ActionSignatureFilter),  e => e.ActionSignature == input.ActionSignatureFilter)
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.NCSourceNameFilter), e => e.NCSourceFk != null && e.NCSourceFk.Name == input.NCSourceNameFilter)
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.InternalAuditScheduleAuditPurposeFilter), e => e.InternalAuditScheduleFk != null && e.InternalAuditScheduleFk.AuditPurpose == input.InternalAuditScheduleAuditPurposeFilter)
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.ProductionOrganizationUnitFk != null && e.ProductionOrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter)
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.DocumentManagementDocumentNameFilter), e => e.DocumentManagementFk != null && e.DocumentManagementFk.DocumentName == input.DocumentManagementDocumentNameFilter)
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayName2Filter), e => e.EquipmentOrganizationUnitFk != null && e.EquipmentOrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayName2Filter)
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.HRUserFk != null && e.HRUserFk.Name == input.UserNameFilter)
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayName3Filter), e => e.NCOrganizationUnitFk != null && e.NCOrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayName3Filter)
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.UserName2Filter), e => e.ReassignUserFk != null && e.ReassignUserFk.Name == input.UserName2Filter)
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.UserName3Filter), e => e.CorrectionAssignedToFk != null && e.CorrectionAssignedToFk.Name == input.UserName3Filter)
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.UserName4Filter), e => e.CorrectionVerificationUserFk != null && e.CorrectionVerificationUserFk.Name == input.UserName4Filter)
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.UserName5Filter), e => e.InvestigationUserFk != null && e.InvestigationUserFk.Name == input.UserName5Filter)
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.UserName6Filter), e => e.ReviewAndApproveUserFk != null && e.ReviewAndApproveUserFk.Name == input.UserName6Filter)
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.UserName7Filter), e => e.CorrectiveUserFk != null && e.CorrectiveUserFk.Name == input.UserName7Filter)
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.UserName8Filter), e => e.ReviewAndVerificationUserFk != null && e.ReviewAndVerificationUserFk.Name == input.UserName8Filter)
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.UserName9Filter), e => e.CorrectionActionTakekByFk != null && e.CorrectionActionTakekByFk.Name == input.UserName9Filter)
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.UserName10Filter), e => e.ReviewAndVerficationUserFk != null && e.ReviewAndVerficationUserFk.Name == input.UserName10Filter)
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.UserName11Filter), e => e.ReviewAndApprovedByFk != null && e.ReviewAndApprovedByFk.Name == input.UserName11Filter)
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.UserName12Filter), e => e.CorrectiveActionByFk != null && e.CorrectiveActionByFk.Name == input.UserName12Filter)
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.UserName13Filter), e => e.SentbackUserFk != null && e.SentbackUserFk.Name == input.UserName13Filter)
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.UserName14Filter), e => e.ActionVerfiedUserFk != null && e.ActionVerfiedUserFk.Name == input.UserName14Filter)
-                //.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayName4Filter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayName4Filter);
+                      .Include(e => e.InternalAuditScheduleFk)
+                      .Include(e => e.ProductionOrganizationUnitFk)
+                      .Include(e => e.DocumentManagementFk)
+                      .Include(e => e.EquipmentOrganizationUnitFk)
+                      .Include(e => e.HRUserFk)
+                      .Include(e => e.NCOrganizationUnitFk)
+                      .Include(e => e.ReassignUserFk)
+                      .Include(e => e.CorrectionAssignedToFk)
+                      .Include(e => e.CorrectionVerificationUserFk)
+                      .Include(e => e.InvestigationUserFk)
+                      .Include(e => e.ReviewAndApproveUserFk)
+                      .Include(e => e.CorrectiveUserFk)
+                      .Include(e => e.ReviewAndVerificationUserFk)
+                      .Include(e => e.CorrectionActionTakekByFk)
+                      .Include(e => e.ReviewAndVerficationUserFk)
+                      .Include(e => e.ReviewAndApprovedByFk)
+                      .Include(e => e.CorrectiveActionByFk)
+                      .Include(e => e.SentbackUserFk)
+                      .Include(e => e.ActionVerfiedUserFk)
+                      .Include(e => e.OrganizationUnitFk)
+                      .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.CustomerName.Contains(input.Filter) || e.CustomerRepresentative.Contains(input.Filter) || e.CustomerContact.Contains(input.Filter) || e.CustomerEmail.Contains(input.Filter) || e.ProcessDescription.Contains(input.Filter) || e.ProcessLocation.Contains(input.Filter) || e.ProductDescription.Contains(input.Filter) || e.BatchNo.Contains(input.Filter) || e.DesignDescription.Contains(input.Filter) || e.DesignFileNo.Contains(input.Filter) || e.CurrentVersion.Contains(input.Filter) || e.ServiceDescription.Contains(input.Filter) || e.ServiceLocation.Contains(input.Filter) || e.ServiceCustomer.Contains(input.Filter) || e.FieldStaff.Contains(input.Filter) || e.LegalIssue.Contains(input.Filter) || e.ExternalAuthority.Contains(input.Filter) || e.Jurisdiction.Contains(input.Filter) || e.CaseId.Contains(input.Filter) || e.SupplierName.Contains(input.Filter) || e.SupplierContact.Contains(input.Filter) || e.SupplierLocation.Contains(input.Filter) || e.POId.Contains(input.Filter) || e.EquipmentName.Contains(input.Filter) || e.EquipmentId.Contains(input.Filter) || e.EquipmentLocation.Contains(input.Filter) || e.SupplierEmail.Contains(input.Filter) || e.NCSubject.Contains(input.Filter) || e.NCDescription.Contains(input.Filter) || e.NCSignature.Contains(input.Filter) || e.IsAcceptedReason.Contains(input.Filter) || e.MRSignature.Contains(input.Filter) || e.CorrectionDescription.Contains(input.Filter) || e.CorrectionSingature.Contains(input.Filter) || e.ReviewAndVerficationDescription.Contains(input.Filter) || e.ReviewAndVerficationSignature.Contains(input.Filter) || e.InvestigationDescription.Contains(input.Filter) || e.ConclusionReason.Contains(input.Filter) || e.CorrectiveDescription.Contains(input.Filter) || e.RCASignature.Contains(input.Filter) || e.ReviewAndApprovedSignature.Contains(input.Filter) || e.CorrectiveActionComments.Contains(input.Filter) || e.CorrectiveActionSignature.Contains(input.Filter) || e.ActionSignature.Contains(input.Filter))
+                      .Where(c => c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Risk);
 
                 var pagedAndFilteredCorrectiveActions = filteredCorrectiveActions
                     .OrderBy(input.Sorting ?? "id asc")
@@ -771,20 +998,13 @@ namespace GRC.CAR
                     await correctiveActions.ToListAsync()
                 );
 
-            }
-            
-         }
 
-        public async Task<PagedResultDto<GetCorrectiveActionForViewDto>> GetAllIncident(GetAllCorrectiveActionsInput input)
-        {
-            //using (CurrentUnitOfWork.DisableFilter("PersonFilter", "personId", 42))
-            //{
-            //    var phones = _phoneRepository.GetAllList();
-            //    //...
-            //}
-            if (await UserManager.IsInRoleAsync(await UserManager.FindByIdAsync(AbpSession.UserId.ToString()), "Admin"))
+            }
+            else
             {
-                using (_unitOfWorkManager.Current.DisableFilter("MayHaveOrganizationUnit"))
+
+
+                using (_unitOfWorkManager.Current.EnableFilter("MayHaveOrganizationUnit"))
                 {
                     var filteredCorrectiveActions = _correctiveActionRepository.GetAll()
                            .Include(e => e.InternalAuditScheduleFk)
@@ -999,221 +1219,6 @@ namespace GRC.CAR
                     );
                 }
             }
-            else
-            {
-                var filteredCorrectiveActions = _correctiveActionRepository.GetAll()
-                             .Include(e => e.InternalAuditScheduleFk)
-                             .Include(e => e.ProductionOrganizationUnitFk)
-                             .Include(e => e.DocumentManagementFk)
-                             .Include(e => e.EquipmentOrganizationUnitFk)
-                             .Include(e => e.HRUserFk)
-                             .Include(e => e.NCOrganizationUnitFk)
-                             .Include(e => e.ReassignUserFk)
-                             .Include(e => e.CorrectionAssignedToFk)
-                             .Include(e => e.CorrectionVerificationUserFk)
-                             .Include(e => e.InvestigationUserFk)
-                             .Include(e => e.ReviewAndApproveUserFk)
-                             .Include(e => e.CorrectiveUserFk)
-                             .Include(e => e.ReviewAndVerificationUserFk)
-                             .Include(e => e.CorrectionActionTakekByFk)
-                             .Include(e => e.ReviewAndVerficationUserFk)
-                             .Include(e => e.ReviewAndApprovedByFk)
-                             .Include(e => e.CorrectiveActionByFk)
-                             .Include(e => e.SentbackUserFk)
-                             .Include(e => e.ActionVerfiedUserFk)
-                             .Include(e => e.OrganizationUnitFk)
-                             .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.CustomerName.Contains(input.Filter) || e.CustomerRepresentative.Contains(input.Filter) || e.CustomerContact.Contains(input.Filter) || e.CustomerEmail.Contains(input.Filter) || e.ProcessDescription.Contains(input.Filter) || e.ProcessLocation.Contains(input.Filter) || e.ProductDescription.Contains(input.Filter) || e.BatchNo.Contains(input.Filter) || e.DesignDescription.Contains(input.Filter) || e.DesignFileNo.Contains(input.Filter) || e.CurrentVersion.Contains(input.Filter) || e.ServiceDescription.Contains(input.Filter) || e.ServiceLocation.Contains(input.Filter) || e.ServiceCustomer.Contains(input.Filter) || e.FieldStaff.Contains(input.Filter) || e.LegalIssue.Contains(input.Filter) || e.ExternalAuthority.Contains(input.Filter) || e.Jurisdiction.Contains(input.Filter) || e.CaseId.Contains(input.Filter) || e.SupplierName.Contains(input.Filter) || e.SupplierContact.Contains(input.Filter) || e.SupplierLocation.Contains(input.Filter) || e.POId.Contains(input.Filter) || e.EquipmentName.Contains(input.Filter) || e.EquipmentId.Contains(input.Filter) || e.EquipmentLocation.Contains(input.Filter) || e.SupplierEmail.Contains(input.Filter) || e.NCSubject.Contains(input.Filter) || e.NCDescription.Contains(input.Filter) || e.NCSignature.Contains(input.Filter) || e.IsAcceptedReason.Contains(input.Filter) || e.MRSignature.Contains(input.Filter) || e.CorrectionDescription.Contains(input.Filter) || e.CorrectionSingature.Contains(input.Filter) || e.ReviewAndVerficationDescription.Contains(input.Filter) || e.ReviewAndVerficationSignature.Contains(input.Filter) || e.InvestigationDescription.Contains(input.Filter) || e.ConclusionReason.Contains(input.Filter) || e.CorrectiveDescription.Contains(input.Filter) || e.RCASignature.Contains(input.Filter) || e.ReviewAndApprovedSignature.Contains(input.Filter) || e.CorrectiveActionComments.Contains(input.Filter) || e.CorrectiveActionSignature.Contains(input.Filter) || e.ActionSignature.Contains(input.Filter))
-                             .Where(c => c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Risk);
-
-                var pagedAndFilteredCorrectiveActions = filteredCorrectiveActions
-                    .OrderBy(input.Sorting ?? "id asc")
-                    .PageBy(input);
-
-                var correctiveActions = from o in pagedAndFilteredCorrectiveActions
-                                            //join o1 in _lookup_ncSourceRepository.GetAll() on o.NCSourceId equals o1.Id into j1
-                                            //from s1 in j1.DefaultIfEmpty()
-
-                                        join o2 in _lookup_internalAuditScheduleRepository.GetAll() on o.InternalAuditScheduleId equals o2.Id into j2
-                                        from s2 in j2.DefaultIfEmpty()
-
-                                        join o3 in _lookup_organizationUnitRepository.GetAll() on o.ProductionOrganizationUnitId equals o3.Id into j3
-                                        from s3 in j3.DefaultIfEmpty()
-
-                                        join o4 in _lookup_documentManagementRepository.GetAll() on o.DocumentManagementId equals o4.Id into j4
-                                        from s4 in j4.DefaultIfEmpty()
-
-                                        join o5 in _lookup_organizationUnitRepository.GetAll() on o.EquipmentOrganizationUnitId equals o5.Id into j5
-                                        from s5 in j5.DefaultIfEmpty()
-
-                                        join o6 in _lookup_userRepository.GetAll() on o.HRUserId equals o6.Id into j6
-                                        from s6 in j6.DefaultIfEmpty()
-
-                                        join o7 in _lookup_organizationUnitRepository.GetAll() on o.NCOrganizationUnitId equals o7.Id into j7
-                                        from s7 in j7.DefaultIfEmpty()
-
-                                        join o8 in _lookup_userRepository.GetAll() on o.ReassignUserId equals o8.Id into j8
-                                        from s8 in j8.DefaultIfEmpty()
-
-                                        join o9 in _lookup_userRepository.GetAll() on o.CorrectionAssignedTo equals o9.Id into j9
-                                        from s9 in j9.DefaultIfEmpty()
-
-                                        join o10 in _lookup_userRepository.GetAll() on o.CorrectionVerificationUserID equals o10.Id into j10
-                                        from s10 in j10.DefaultIfEmpty()
-
-                                        join o11 in _lookup_userRepository.GetAll() on o.InvestigationUserId equals o11.Id into j11
-                                        from s11 in j11.DefaultIfEmpty()
-
-                                        join o12 in _lookup_userRepository.GetAll() on o.ReviewAndApproveUserId equals o12.Id into j12
-                                        from s12 in j12.DefaultIfEmpty()
-
-                                        join o13 in _lookup_userRepository.GetAll() on o.CorrectiveUserId equals o13.Id into j13
-                                        from s13 in j13.DefaultIfEmpty()
-
-                                        join o14 in _lookup_userRepository.GetAll() on o.ReviewAndVerificationUserId equals o14.Id into j14
-                                        from s14 in j14.DefaultIfEmpty()
-
-                                        join o15 in _lookup_userRepository.GetAll() on o.CorrectionActionTakekById equals o15.Id into j15
-                                        from s15 in j15.DefaultIfEmpty()
-
-                                        join o16 in _lookup_userRepository.GetAll() on o.ReviewAndVerficationUserId equals o16.Id into j16
-                                        from s16 in j16.DefaultIfEmpty()
-
-                                        join o17 in _lookup_userRepository.GetAll() on o.ReviewAndApprovedById equals o17.Id into j17
-                                        from s17 in j17.DefaultIfEmpty()
-
-                                        join o18 in _lookup_userRepository.GetAll() on o.CorrectiveActionById equals o18.Id into j18
-                                        from s18 in j18.DefaultIfEmpty()
-
-                                        join o19 in _lookup_userRepository.GetAll() on o.SentbackUserId equals o19.Id into j19
-                                        from s19 in j19.DefaultIfEmpty()
-
-                                        join o20 in _lookup_userRepository.GetAll() on o.ActionVerfiedUserId equals o20.Id into j20
-                                        from s20 in j20.DefaultIfEmpty()
-
-                                        join o21 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o21.Id into j21
-                                        from s21 in j21.DefaultIfEmpty()
-
-                                        select new GetCorrectiveActionForViewDto()
-                                        {
-                                            CorrectiveAction = new CorrectiveActionDto
-                                            {
-                                                AutoCode = o.AutoCode,
-                                                NCCategoryId = o.NCCategoryId,
-                                                CustomerName = o.CustomerName,
-                                                CustomerId = o.CustomerId,
-                                                CustomerRepresentative = o.CustomerRepresentative,
-                                                CustomerContact = o.CustomerContact,
-                                                CustomerEmail = o.CustomerEmail,
-                                                ProcessDescription = o.ProcessDescription,
-                                                ProcessLocation = o.ProcessLocation,
-                                                ProductDescription = o.ProductDescription,
-                                                BatchNo = o.BatchNo,
-                                                ProductionDate = o.ProductionDate,
-                                                DesignDescription = o.DesignDescription,
-                                                DesignFileNo = o.DesignFileNo,
-                                                CurrentVersion = o.CurrentVersion,
-                                                ServiceDescription = o.ServiceDescription,
-                                                ServiceLocation = o.ServiceLocation,
-                                                ServiceCustomer = o.ServiceCustomer,
-                                                DateOfService = o.DateOfService,
-                                                FieldStaff = o.FieldStaff,
-                                                LegalIssue = o.LegalIssue,
-                                                ExternalAuthority = o.ExternalAuthority,
-                                                Jurisdiction = o.Jurisdiction,
-                                                CaseId = o.CaseId,
-                                                SupplierName = o.SupplierName,
-                                                SupplierId = o.SupplierId,
-                                                SupplierContact = o.SupplierContact,
-                                                SupplierLocation = o.SupplierLocation,
-                                                POId = o.POId,
-                                                DateofProduct = o.DateofProduct,
-                                                EquipmentName = o.EquipmentName,
-                                                EquipmentId = o.EquipmentId,
-                                                EquipmentLocation = o.EquipmentLocation,
-                                                EquipmentIssueType = o.EquipmentIssueType,
-                                                HSEIssueType = o.HSEIssueType,
-                                                HSEIssueSubType = o.HSEIssueSubType,
-                                                EquipmentType = o.EquipmentType,
-                                                SupplierEmail = o.SupplierEmail,
-                                                NCSubject = o.NCSubject,
-                                                NCDescription = o.NCDescription,
-                                                NCSignature = o.NCSignature,
-                                                IsAccepted = o.IsAccepted,
-                                                IsAcceptedReason = o.IsAcceptedReason,
-                                                IsReassign = o.IsReassign,
-                                                MRSignature = o.MRSignature,
-                                                CorrectionDueDate = o.CorrectionDueDate,
-                                                CorrectionStatus = o.CorrectionStatus,
-                                                CorrectionVerificationDueDate = o.CorrectionVerificationDueDate,
-                                                CorrectionVerificationStatus = o.CorrectionVerificationStatus,
-                                                InvestigationDueDate = o.InvestigationDueDate,
-                                                InvestigationStatus = o.InvestigationStatus,
-                                                ReviewAndApproveDate = o.ReviewAndApproveDate,
-                                                ReviewAndApproveStatus = o.ReviewAndApproveStatus,
-                                                CorrectiveDate = o.CorrectiveDate,
-                                                CorrectiveStatus = o.CorrectiveStatus,
-                                                ReviewAndVerificationDate = o.ReviewAndVerificationDate,
-                                                ReviewAndVerificationStatus = o.ReviewAndVerificationStatus,
-                                                CorrectionDescription = o.CorrectionDescription,
-                                                CorrectionImplementationDate = o.CorrectionImplementationDate,
-                                                CorrectionSingature = o.CorrectionSingature,
-                                                ReviewAndVerficationDescription = o.ReviewAndVerficationDescription,
-                                                ReviewAndVerficationDate = o.ReviewAndVerficationDate,
-                                                ReviewAndVerficationSignature = o.ReviewAndVerficationSignature,
-                                                InvestigationDescription = o.InvestigationDescription,
-                                                RCAMethod = o.RCAMethod,
-                                                IsConclusion = o.IsConclusion,
-                                                ConclusionReason = o.ConclusionReason,
-                                                CorrectiveDescription = o.CorrectiveDescription,
-                                                IsProposedRequired = o.IsProposedRequired,
-                                                RCADate = o.RCADate,
-                                                RCASignature = o.RCASignature,
-                                                IsReviewAndApproved = o.IsReviewAndApproved,
-                                                ReviewAndApprovedSignature = o.ReviewAndApprovedSignature,
-                                                CorrectiveActionId = o.CorrectiveActionId,
-                                                CorrectiveActionComments = o.CorrectiveActionComments,
-                                                CorrectiveActionSignature = o.CorrectiveActionSignature,
-                                                CorrectiveActionDate = o.CorrectiveActionDate,
-                                                IsRequired = o.IsRequired,
-                                                IsConcerned = o.IsConcerned,
-                                                IsNotified = o.IsNotified,
-                                                IsEffective = o.IsEffective,
-                                                ActionSignature = o.ActionSignature,
-                                                Id = o.Id,
-                                                Status = o.Status,
-                                                CreationTime = o.CreationTime
-
-                                            },
-                                            InternalAuditScheduleAuditPurpose = s2 == null || s2.AuditPurpose == null ? "" : s2.AuditPurpose.ToString(),
-                                            OrganizationUnitDisplayName = s3 == null || s3.DisplayName == null ? "" : s3.DisplayName.ToString(),
-                                            DocumentManagementDocumentName = s4 == null || s4.DocumentName == null ? "" : s4.DocumentName.ToString(),
-                                            OrganizationUnitDisplayName2 = s5 == null || s5.DisplayName == null ? "" : s5.DisplayName.ToString(),
-                                            UserName = s6 == null || s6.Name == null ? "" : s6.Name.ToString(),
-                                            OrganizationUnitDisplayName3 = s7 == null || s7.DisplayName == null ? "" : s7.DisplayName.ToString(),
-                                            UserName2 = s8 == null || s8.Name == null ? "" : s8.Name.ToString(),
-                                            UserName3 = s9 == null || s9.Name == null ? "" : s9.Name.ToString(),
-                                            UserName4 = s10 == null || s10.Name == null ? "" : s10.Name.ToString(),
-                                            UserName5 = s11 == null || s11.Name == null ? "" : s11.Name.ToString(),
-                                            UserName6 = s12 == null || s12.Name == null ? "" : s12.Name.ToString(),
-                                            UserName7 = s13 == null || s13.Name == null ? "" : s13.Name.ToString(),
-                                            UserName8 = s14 == null || s14.Name == null ? "" : s14.Name.ToString(),
-                                            UserName9 = s15 == null || s15.Name == null ? "" : s15.Name.ToString(),
-                                            UserName10 = s16 == null || s16.Name == null ? "" : s16.Name.ToString(),
-                                            UserName11 = s17 == null || s17.Name == null ? "" : s17.Name.ToString(),
-                                            UserName12 = s18 == null || s18.Name == null ? "" : s18.Name.ToString(),
-                                            UserName13 = s19 == null || s19.Name == null ? "" : s19.Name.ToString(),
-                                            UserName14 = s20 == null || s20.Name == null ? "" : s20.Name.ToString(),
-                                            OrganizationUnitDisplayName4 = s21 == null || s21.DisplayName == null ? "" : s21.DisplayName.ToString()
-                                        };
-
-                var totalCount = await filteredCorrectiveActions.CountAsync();
-
-                return new PagedResultDto<GetCorrectiveActionForViewDto>(
-                    totalCount,
-                    await correctiveActions.ToListAsync()
-                );
-
-            }
           
         }
 
@@ -1355,8 +1360,7 @@ namespace GRC.CAR
 		 [AbpAuthorize(AppPermissions.Pages_CorrectiveActions_Edit)]
 		 public async Task<GetCorrectiveActionForEditOutput> GetCorrectiveActionForEdit(EntityDto input)
          {
-            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
-            {
+          
                 var correctiveAction = await _correctiveActionRepository.FirstOrDefaultAsync(input.Id);
 
                 var output = new GetCorrectiveActionForEditOutput { CorrectiveAction = ObjectMapper.Map<CreateOrEditCorrectiveActionDto>(correctiveAction) };
@@ -1499,15 +1503,14 @@ namespace GRC.CAR
                 //    }
                 //}
                 return output;
-            }
+            
           
          }
 
         [AbpAuthorize(AppPermissions.Pages_CorrectiveActions_Edit)]
         public async Task<GetCorrectiveActionForEditOutput> GetCorrectiveActionForEditRisk(EntityDto input)
         {
-            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
-            {
+          
                 var correctiveAction = await _correctiveActionRepository.FirstOrDefaultAsync(c => c.MasterRecordId == input.Id && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Risk);
 
                 var output = new GetCorrectiveActionForEditOutput { CorrectiveAction = ObjectMapper.Map<CreateOrEditCorrectiveActionDto>(correctiveAction) };
@@ -1640,7 +1643,7 @@ namespace GRC.CAR
                     }
                 }
                 return output;
-            }
+            
            
         }
 
@@ -1661,8 +1664,7 @@ namespace GRC.CAR
 		 [AbpAuthorize(AppPermissions.Pages_CorrectiveActions_Create)]
 		 protected virtual async Task<int> Create(CreateOrEditCorrectiveActionDto input)
          {
-            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
-            {
+           
                 var correctiveAction = ObjectMapper.Map<CorrectiveAction>(input);
 
 
@@ -1697,15 +1699,14 @@ namespace GRC.CAR
 
 
                 return Id;
-            }
+            
           
          }
 
 		 [AbpAuthorize(AppPermissions.Pages_CorrectiveActions_Edit)]
 		 protected virtual async Task<int> Update(CreateOrEditCorrectiveActionDto input)
          {
-            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
-            {
+           
                 var correctiveAction = await _correctiveActionRepository.FirstOrDefaultAsync((int)input.Id);
 
                 if (input.IsAccepted == 2 && (input.Status == (int?)Status.ModuleStatusNames.CAR.WaitingForApproval || input.Status == (int?)Status.ModuleStatusNames.CAR.Reassigned))
@@ -2028,28 +2029,25 @@ namespace GRC.CAR
 
                 ObjectMapper.Map(input, correctiveAction);
                 return (int)input.Id;
-            }
+            
          
          }
 
         public async Task Delete(EntityDto input)
         {
-            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
-            {
+           
                 await _correctiveActionRepository.DeleteAsync(input.Id);
 
-            }
         }
         [AbpAuthorize(AppPermissions.Pages_CorrectiveActions_Delete)]
          public async Task UpdateFive(CreateOrEditCorrectiveActionDto input)
          {
-            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
-            {
+          
                 var correctiveAction = await _correctiveActionRepository.FirstOrDefaultAsync((int)input.Id);
                 correctiveAction.FiveId = input.FiveId;
                 correctiveAction.RCAMethod = input.RCAMethod;
                 await _correctiveActionRepository.UpdateAsync(correctiveAction);
-            }
+            
            
          } 
 
@@ -2458,15 +2456,14 @@ namespace GRC.CAR
         }
         public async Task<List<CorrectiveActionUserLookupTableDto>> GetAllUserWithoutForTableDropdown()
         {
-            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
-            {
+          
                 return await _lookup_userRepository.GetAll()
                .Select(user => new CorrectiveActionUserLookupTableDto
                {
                    Id = user.Id,
                    DisplayName = user == null || user.FullName == null ? "" : user.FullName.ToString()
                }).ToListAsync();
-            }
+            
            
         }
 

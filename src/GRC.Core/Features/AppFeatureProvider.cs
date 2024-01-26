@@ -257,6 +257,16 @@ namespace GRC.Features
                 IsVisibleOnPricingTable = true,
                 TextHtmlColor = value => value == "true" ? "#5cb85c" : "#d9534f"
             };
+            moduleFeature.CreateChildFeature(
+               AppFeatures.Training,
+               defaultValue: "false",
+               displayName: L("Training"),
+               inputType: new CheckboxInputType()
+           )[FeatureMetadata.CustomFeatureKey] = new FeatureMetadata
+           {
+               IsVisibleOnPricingTable = true,
+               TextHtmlColor = value => value == "true" ? "#5cb85c" : "#d9534f"
+           };
         }
 
         private static ILocalizableString L(string name)

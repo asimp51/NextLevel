@@ -69,130 +69,132 @@ namespace GRC.RiskManagement
 
 			if (await UserManager.IsInRoleAsync(await UserManager.FindByIdAsync(AbpSession.UserId.ToString()), "Admin"))
 			{
-				using (_unitOfWorkManager.Current.DisableFilter("MayHaveOrganizationUnit"))
-				{
-					var filteredRisks = _riskRepository.GetAll()
-						.Include(e => e.OrganizationUnitFk)
-						.Include(e => e.UserFk)
-						.Include(e => e.RiskActivities)
-						 .ThenInclude(e => e.RiskHazards)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Title.Contains(input.Filter) || e.Description.Contains(input.Filter))
-						.WhereIf(!string.IsNullOrWhiteSpace(input.TitleFilter), e => e.Title == input.TitleFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter)
-						.WhereIf(input.MinRiskTypeFilter != null, e => e.RiskType >= input.MinRiskTypeFilter)
-						.WhereIf(input.MaxRiskTypeFilter != null, e => e.RiskType <= input.MaxRiskTypeFilter)
-						.WhereIf(input.MinRiskScopeFilter != null, e => e.RiskScope >= input.MinRiskScopeFilter)
-						.WhereIf(input.MaxRiskScopeFilter != null, e => e.RiskScope <= input.MaxRiskScopeFilter)
-						.WhereIf(input.MinDueDateFilter != null, e => e.NextRiskDate >= input.MinDueDateFilter)
-						.WhereIf(input.MaxDueDateFilter != null, e => e.NextRiskDate <= input.MaxDueDateFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter);
+                var filteredRisks = _riskRepository.GetAll()
+                    .Include(e => e.OrganizationUnitFk)
+                    .Include(e => e.UserFk)
+                    .Include(e => e.RiskActivities)
+                     .ThenInclude(e => e.RiskHazards)
+                    .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Title.Contains(input.Filter) || e.Description.Contains(input.Filter))
+                    .WhereIf(!string.IsNullOrWhiteSpace(input.TitleFilter), e => e.Title == input.TitleFilter)
+                    .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter)
+                    .WhereIf(input.MinRiskTypeFilter != null, e => e.RiskType >= input.MinRiskTypeFilter)
+                    .WhereIf(input.MaxRiskTypeFilter != null, e => e.RiskType <= input.MaxRiskTypeFilter)
+                    .WhereIf(input.MinRiskScopeFilter != null, e => e.RiskScope >= input.MinRiskScopeFilter)
+                    .WhereIf(input.MaxRiskScopeFilter != null, e => e.RiskScope <= input.MaxRiskScopeFilter)
+                    .WhereIf(input.MinDueDateFilter != null, e => e.NextRiskDate >= input.MinDueDateFilter)
+                    .WhereIf(input.MaxDueDateFilter != null, e => e.NextRiskDate <= input.MaxDueDateFilter)
+                    .WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter);
 
-					var pagedAndFilteredRisks = filteredRisks
-						.OrderBy(input.Sorting ?? "id asc")
-						.PageBy(input);
+                var pagedAndFilteredRisks = filteredRisks
+                    .OrderBy(input.Sorting ?? "id asc")
+                    .PageBy(input);
 
-					var risks = from o in pagedAndFilteredRisks
-								join o1 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o1.Id into j1
-								from s1 in j1.DefaultIfEmpty()
+                var risks = from o in pagedAndFilteredRisks
+                            join o1 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o1.Id into j1
+                            from s1 in j1.DefaultIfEmpty()
 
-								join o2 in _lookup_userRepository.GetAll() on o.ApprovalId equals o2.Id into j2
-								from s2 in j2.DefaultIfEmpty()
+                            join o2 in _lookup_userRepository.GetAll() on o.ApprovalId equals o2.Id into j2
+                            from s2 in j2.DefaultIfEmpty()
 
-								join o3 in _riskMatrixRepository.GetAll() on o.RiskMatrixToolId equals o3.Id into j3
-								from s3 in j3.DefaultIfEmpty()
+                            join o3 in _riskMatrixRepository.GetAll() on o.RiskMatrixToolId equals o3.Id into j3
+                            from s3 in j3.DefaultIfEmpty()
 
-								select new GetRiskForViewDto()
-								{
-									Risk = new RiskDto
-									{
-										AutoCode = o.AutoCode,
-										Title = o.Title,
-										Description = o.Description,
-										RiskType = o.RiskType,
-										RiskScope = o.RiskScope,
-										DueDate = o.DueDate,
-										Id = o.Id,
-										CreationTime = o.CreationTime,
-										ApprovalId = o.ApprovalId,
-										NextRiskDate = o.NextRiskDate,
-										RiskMatrixToolId = o.RiskMatrixToolId,
+                            select new GetRiskForViewDto()
+                            {
+                                Risk = new RiskDto
+                                {
+                                    AutoCode = o.AutoCode,
+                                    Title = o.Title,
+                                    Description = o.Description,
+                                    RiskType = o.RiskType,
+                                    RiskScope = o.RiskScope,
+                                    DueDate = o.DueDate,
+                                    Id = o.Id,
+                                    CreationTime = o.CreationTime,
+                                    ApprovalId = o.ApprovalId,
+                                    NextRiskDate = o.NextRiskDate,
+                                    RiskMatrixToolId = o.RiskMatrixToolId,
 
-									},
-									UserName = s2 == null || s2.FullName == null ? "" : s2.FullName.ToString(),
-									ToolName = s3 == null || s3.Name == null ? "" : s3.Name.ToString(),
-									OrganizationUnitDisplayName = s1 == null || s1.DisplayName == null ? "" : s1.DisplayName.ToString()
-								};
+                                },
+                                UserName = s2 == null || s2.FullName == null ? "" : s2.FullName.ToString(),
+                                ToolName = s3 == null || s3.Name == null ? "" : s3.Name.ToString(),
+                                OrganizationUnitDisplayName = s1 == null || s1.DisplayName == null ? "" : s1.DisplayName.ToString()
+                            };
 
-					var totalCount = await filteredRisks.CountAsync();
+                var totalCount = await filteredRisks.CountAsync();
 
-					return new PagedResultDto<GetRiskForViewDto>(
-						totalCount,
-						await risks.ToListAsync()
-					);
-				}
-			}
+                return new PagedResultDto<GetRiskForViewDto>(
+                    totalCount,
+                    await risks.ToListAsync()
+                );
+            }
 			else
 			{
-				var filteredRisks = _riskRepository.GetAll()
-						.Include(e => e.OrganizationUnitFk)
-						.Include(e => e.UserFk)
-						.Include(e => e.RiskActivities)
-						 .ThenInclude(e => e.RiskHazards)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Title.Contains(input.Filter) || e.Description.Contains(input.Filter))
-						.WhereIf(!string.IsNullOrWhiteSpace(input.TitleFilter), e => e.Title == input.TitleFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter)
-						.WhereIf(input.MinRiskTypeFilter != null, e => e.RiskType >= input.MinRiskTypeFilter)
-						.WhereIf(input.MaxRiskTypeFilter != null, e => e.RiskType <= input.MaxRiskTypeFilter)
-						.WhereIf(input.MinRiskScopeFilter != null, e => e.RiskScope >= input.MinRiskScopeFilter)
-						.WhereIf(input.MaxRiskScopeFilter != null, e => e.RiskScope <= input.MaxRiskScopeFilter)
-						.WhereIf(input.MinDueDateFilter != null, e => e.NextRiskDate >= input.MinDueDateFilter)
-						.WhereIf(input.MaxDueDateFilter != null, e => e.NextRiskDate <= input.MaxDueDateFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter);
+			
+                using (_unitOfWorkManager.Current.EnableFilter("MayHaveOrganizationUnit"))
+                {
+                    var filteredRisks = _riskRepository.GetAll()
+                        .Include(e => e.OrganizationUnitFk)
+                        .Include(e => e.UserFk)
+                        .Include(e => e.RiskActivities)
+                         .ThenInclude(e => e.RiskHazards)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Title.Contains(input.Filter) || e.Description.Contains(input.Filter))
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.TitleFilter), e => e.Title == input.TitleFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter)
+                        .WhereIf(input.MinRiskTypeFilter != null, e => e.RiskType >= input.MinRiskTypeFilter)
+                        .WhereIf(input.MaxRiskTypeFilter != null, e => e.RiskType <= input.MaxRiskTypeFilter)
+                        .WhereIf(input.MinRiskScopeFilter != null, e => e.RiskScope >= input.MinRiskScopeFilter)
+                        .WhereIf(input.MaxRiskScopeFilter != null, e => e.RiskScope <= input.MaxRiskScopeFilter)
+                        .WhereIf(input.MinDueDateFilter != null, e => e.NextRiskDate >= input.MinDueDateFilter)
+                        .WhereIf(input.MaxDueDateFilter != null, e => e.NextRiskDate <= input.MaxDueDateFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter);
 
-				var pagedAndFilteredRisks = filteredRisks
-					.OrderBy(input.Sorting ?? "id asc")
-					.PageBy(input);
+                    var pagedAndFilteredRisks = filteredRisks
+                        .OrderBy(input.Sorting ?? "id asc")
+                        .PageBy(input);
 
-				var risks = from o in pagedAndFilteredRisks
-							join o1 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o1.Id into j1
-							from s1 in j1.DefaultIfEmpty()
+                    var risks = from o in pagedAndFilteredRisks
+                                join o1 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o1.Id into j1
+                                from s1 in j1.DefaultIfEmpty()
 
-							join o2 in _lookup_userRepository.GetAll() on o.ApprovalId equals o2.Id into j2
-							from s2 in j2.DefaultIfEmpty()
+                                join o2 in _lookup_userRepository.GetAll() on o.ApprovalId equals o2.Id into j2
+                                from s2 in j2.DefaultIfEmpty()
 
-							join o3 in _riskMatrixRepository.GetAll() on o.RiskMatrixToolId equals o3.Id into j3
-							from s3 in j3.DefaultIfEmpty()
+                                join o3 in _riskMatrixRepository.GetAll() on o.RiskMatrixToolId equals o3.Id into j3
+                                from s3 in j3.DefaultIfEmpty()
 
-							select new GetRiskForViewDto()
-							{
-								Risk = new RiskDto
-								{
-									AutoCode = o.AutoCode,
-									Title = o.Title,
-									Description = o.Description,
-									RiskType = o.RiskType,
-									RiskScope = o.RiskScope,
-									DueDate = o.DueDate,
-									Id = o.Id,
-									CreationTime = o.CreationTime,
-									ApprovalId = o.ApprovalId,
-									NextRiskDate = o.NextRiskDate,
-									RiskMatrixToolId = o.RiskMatrixToolId,
+                                select new GetRiskForViewDto()
+                                {
+                                    Risk = new RiskDto
+                                    {
+                                        AutoCode = o.AutoCode,
+                                        Title = o.Title,
+                                        Description = o.Description,
+                                        RiskType = o.RiskType,
+                                        RiskScope = o.RiskScope,
+                                        DueDate = o.DueDate,
+                                        Id = o.Id,
+                                        CreationTime = o.CreationTime,
+                                        ApprovalId = o.ApprovalId,
+                                        NextRiskDate = o.NextRiskDate,
+                                        RiskMatrixToolId = o.RiskMatrixToolId,
 
-								},
-								UserName = s2 == null || s2.FullName == null ? "" : s2.FullName.ToString(),
-								ToolName = s3 == null || s3.Name == null ? "" : s3.Name.ToString(),
-								OrganizationUnitDisplayName = s1 == null || s1.DisplayName == null ? "" : s1.DisplayName.ToString()
-							};
+                                    },
+                                    UserName = s2 == null || s2.FullName == null ? "" : s2.FullName.ToString(),
+                                    ToolName = s3 == null || s3.Name == null ? "" : s3.Name.ToString(),
+                                    OrganizationUnitDisplayName = s1 == null || s1.DisplayName == null ? "" : s1.DisplayName.ToString()
+                                };
 
-				var totalCount = await filteredRisks.CountAsync();
+                    var totalCount = await filteredRisks.CountAsync();
 
-				return new PagedResultDto<GetRiskForViewDto>(
-					totalCount,
-					await risks.ToListAsync()
-				);
-			}
-		}
+                    return new PagedResultDto<GetRiskForViewDto>(
+                        totalCount,
+                        await risks.ToListAsync()
+                    );
+                }
+
+            }
+        }
 		 public async Task<GetRiskForViewDto> GetRiskForView(int id)
          {
             var risk = await _riskRepository.GetAsync(id);
@@ -267,8 +269,7 @@ namespace GRC.RiskManagement
 		[AbpAuthorize(AppPermissions.Pages_Risks_Edit)]
 		 public async Task<GetRiskForEditOutput> GetRiskForEdit(EntityDto input)
          {
-			using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
-			{
+			
 
 				var risk = await _riskRepository.FirstOrDefaultAsync(input.Id);
 
@@ -281,14 +282,12 @@ namespace GRC.RiskManagement
 				}
 
 				return output;
-			}
+			
          }
         [AbpAuthorize(AppPermissions.Pages_Risks_Edit)]
         public async Task<GetRiskForEditOutput> GetProjectRiskForEdit(EntityDto input)
         {
-			using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
-			{
-
+		
 				var risk = await _riskRepository.FirstOrDefaultAsync(c => c.MasterRecordId == input.Id);
 
 				var output = new GetRiskForEditOutput { Risk = ObjectMapper.Map<CreateOrEditRiskDto>(risk) };
@@ -300,7 +299,7 @@ namespace GRC.RiskManagement
 				//}
 
 				return output;
-			}
+			
         }
 
         public async Task<object> CreateOrEdit(CreateOrEditRiskDto input)
@@ -324,8 +323,7 @@ namespace GRC.RiskManagement
 		[AbpAuthorize(AppPermissions.Pages_Risks_Create)]
 		 protected virtual async Task<int> Create(CreateOrEditRiskDto input)
          {
-			using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
-			{
+			
 
 				var risk = ObjectMapper.Map<Risk>(input);
 
@@ -351,14 +349,13 @@ namespace GRC.RiskManagement
 					await _riskActivityRepository.InsertOrUpdateAsync(RiskActivity);
 				}
 				return id;
-			}
+			
 		}
 
 		 [AbpAuthorize(AppPermissions.Pages_Risks_Edit)]
 		 protected virtual async Task Update(CreateOrEditRiskDto input)
          {
-			using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
-			{
+			
 
 				var risk = await _riskRepository.FirstOrDefaultAsync((int)input.Id);
 				ObjectMapper.Map(input, risk);
@@ -374,17 +371,16 @@ namespace GRC.RiskManagement
 
 					await _riskActivityRepository.InsertOrUpdateAsync(RiskActivity);
 				}
-			}
+			
 		}
 
 		 [AbpAuthorize(AppPermissions.Pages_Risks_Delete)]
          public async Task Delete(EntityDto input)
          {
-			using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
-			{
+			
 
 				await _riskRepository.DeleteAsync(input.Id);
-			}
+			
          }
 		public async Task<IEnumerable<SelectListItem>> UserListWithDepartment()
 		{
@@ -444,9 +440,7 @@ namespace GRC.RiskManagement
 		}
         public async Task<GetRiskForViewDto> GetRiskReport(int Id)
 		{
-			using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
-			{
-
+		
 				var filteredRiskActivities = await _riskRepository.GetAll()
 							.Include(e => e.UserFk)
 							.Include(e => e.OrganizationUnitFk).Include(e => e.RiskActivities)
@@ -463,13 +457,12 @@ namespace GRC.RiskManagement
 
 				var output = new GetRiskForViewDto { Risks = ObjectMapper.Map<List<RiskDto>>(filteredRiskActivities), ToolName = toolname };
 				return output;
-			}
+			
 		}
 
 		public async Task <GetRiskForViewDto> RiskRegister(int[] id)
 		{
-			using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
-			{
+		
 
 				if (id.Count() == 0)
 				{
@@ -500,7 +493,7 @@ namespace GRC.RiskManagement
 					var output = new GetRiskForViewDto { Risks = ObjectMapper.Map<List<RiskDto>>(filteredRiskActivities) };
 					return output;
 				}
-			}
+			
 		}
 
 		public async Task<FileDto> GetRisksToExcel(GetAllRisksForExcelInput input)

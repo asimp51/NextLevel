@@ -25,6 +25,8 @@ namespace GRC.TrainingManagement
         [ForeignKey("RoleId")]
         public Role RoleFk { get; set; }
 
+        public virtual string RoleName { get; set; }
+
         public virtual int? LTDesignationId { get; set; }
 
         [ForeignKey("LTDesignationId")]

@@ -18,6 +18,7 @@
         public const string AuditManagement = "App.ModuleFeature.AuditManagement";
         public const string OKR = "App.ModuleFeature.OKR";
         public const string Risk = "App.ModuleFeature.RiskManagement";
+        public const string Training = "App.ModuleFeature.TrainingManagement";
 
         public const string IncidentsManagement = "App.ModuleFeature.IncidentsManagement";
         public const string KPIs = "App.ModuleFeature.KPIs";

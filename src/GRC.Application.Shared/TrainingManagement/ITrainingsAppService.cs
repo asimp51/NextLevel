@@ -10,6 +10,7 @@ namespace GRC.TrainingManagement
     public interface ITrainingsAppService : IApplicationService
     {
         Task<PagedResultDto<GetTrainingForViewDto>> GetAll(GetAllTrainingsInput input);
+        Task<PagedResultDto<GetTrainingForViewDto>> GetAllPersonnel(GetAllTrainingsInput input);
 
         Task<GetTrainingForViewDto> GetTrainingForView(int id);
 

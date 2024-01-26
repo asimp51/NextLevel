@@ -5,7 +5,7 @@ namespace GRC.TrainingManagement.Dtos
 {
     public class SkillSetTrainingDto : EntityDto
     {
-        public bool IsRequired { get; set; }
+        public int? IsRequired { get; set; }
 
         public DateTime? ExpiryDate { get; set; }
 

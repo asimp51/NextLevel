@@ -18,6 +18,12 @@ using GRC.Storage;
 using GRC.StoreProcedure;
 using Microsoft.Data.SqlClient;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using GRC.Analytics.Dtos;
+using GRC.Authorization.Users;
+using System.Text.RegularExpressions;
+using GRC.MRM;
+using GRC.Authorization.Roles;
+using System.Web.Helpers;
 
 namespace GRC.TrainingManagement
 {
@@ -29,20 +35,25 @@ namespace GRC.TrainingManagement
         private readonly IStoreProcedureRepository _storeProcedureRepository;
         private readonly IRepository<SkillSetRole> _skillSetRoleRepository;
         private readonly IRepository<SkillSetTraining> _skillSetTrainingRepository;
-
-        public SkillSetsAppService(IRepository<SkillSetTraining> skillSetTrainingRepository,IRepository<SkillSetRole> skillSetRoleRepository,IStoreProcedureRepository storeProcedureRepository, IRepository<SkillSet> skillSetRepository, ISkillSetsExcelExporter skillSetsExcelExporter)
+        private readonly IRepository<SkillsetCategory> _skillsetCategoryRepository;
+        private readonly IRepository<User, long> _lookup_userRepository;
+        public SkillSetsAppService(IRepository<User, long> lookup_userRepository,IRepository<SkillsetCategory> skillsetCategoryRepository,IRepository<SkillSetTraining> skillSetTrainingRepository,IRepository<SkillSetRole> skillSetRoleRepository,IStoreProcedureRepository storeProcedureRepository, IRepository<SkillSet> skillSetRepository, ISkillSetsExcelExporter skillSetsExcelExporter)
         {
             _skillSetRepository = skillSetRepository;
             _skillSetsExcelExporter = skillSetsExcelExporter;
             _storeProcedureRepository = storeProcedureRepository;
             _skillSetRoleRepository = skillSetRoleRepository;
             _skillSetTrainingRepository = skillSetTrainingRepository;
+            _skillsetCategoryRepository = skillsetCategoryRepository;
+            _lookup_userRepository = lookup_userRepository;
         }
 
         public async Task<PagedResultDto<GetSkillSetForViewDto>> GetAll(GetAllSkillSetsInput input)
         {
 
             var filteredSkillSets = _skillSetRepository.GetAll()
+                            .Include(e => e.SkillSetRoles)
+                            .Include(e => e.SkillSetTrainings)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Title.Contains(input.Filter))
                         .WhereIf(!string.IsNullOrWhiteSpace(input.TitleFilter), e => e.Title == input.TitleFilter)
                         .WhereIf(input.MinTargetFilter != null, e => e.Target >= input.MinTargetFilter)
@@ -55,13 +66,31 @@ namespace GRC.TrainingManagement
                 .PageBy(input);
 
             var skillSets = from o in pagedAndFilteredSkillSets
+                            join o1 in _skillsetCategoryRepository.GetAll() on o.SkillsetCategoryId equals o1.Id into j1
+                            from s1 in j1.DefaultIfEmpty()
+                          
+                            join o3 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o3.Id into j3
+                            from s3 in j3.DefaultIfEmpty()
+                            join o4 in _lookup_userRepository.GetAll() on o.LastModifierUserId equals o4.Id into j4
+                            from s4 in j4.DefaultIfEmpty()
                             select new
                             {
 
                                 o.Title,
                                 o.Target,
                                 o.TrainTo,
-                                Id = o.Id
+                                Id = o.Id,
+                                o.CompetencyMatrixId,
+                                CategoryName = s1 == null || s1.Title == null ? "" : s1.Title.ToString(),
+                                TrainingCount= o.SkillSetTrainings.Count,
+                                o.CreationTime,
+                                o.CreatorUserId,
+                                o.LastModificationTime,
+                                o.LastModifierUserId,
+                                CreatorName = s3 == null || s3.FullName == null ? "" : s3.FullName.ToString(),
+                                ModifierName = s4 == null || s4.FullName == null ? "" : s4.FullName.ToString(),
+
+
                             };
 
             var totalCount = await filteredSkillSets.CountAsync();
@@ -80,6 +109,15 @@ namespace GRC.TrainingManagement
                         Target = o.Target,
                         TrainTo = o.TrainTo,
                         Id = o.Id,
+                        TrainingCount= o.TrainingCount,
+                        CategoryName= o.CategoryName,
+                        CompetencyMatrixId = o.CompetencyMatrixId,
+                        CreationTime = o.CreationTime,
+                        CreatorUserId = o.CreatorUserId,
+                        LastModificationTime = o.LastModificationTime,
+                        LastModifierUserId = o.LastModifierUserId,
+                        CreatorName=o.CreatorName,
+                        ModifierName = o.ModifierName,
                     }
                 };
 
@@ -134,8 +172,69 @@ namespace GRC.TrainingManagement
                 skillSet.TenantId = (int?)AbpSession.TenantId;
             }
 
-            await _skillSetRepository.InsertAsync(skillSet);
+           var Id= await _skillSetRepository.InsertAndGetIdAsync(skillSet);
 
+            if(input.Role.Count > 0 && input.TrainTo==2)
+            {
+                foreach (var itm in input.Role)
+                {
+                    
+                  var role=  await UserManager.GetUsersInRoleAsync(itm);
+
+                    if (role.Count > 0)
+                    {
+                        foreach (var user in role)
+                        {
+                            var roles = await UserManager.GetRolesAsync(user);
+
+                            SkillSetRole Skillsetrole = new SkillSetRole();
+                            Skillsetrole.SkillSetId = Id;
+                            Skillsetrole.UserId = user.Id;
+                            if (roles.Contains(itm))
+                            {
+                                Skillsetrole.RoleId =  RoleManager.GetRoleByName(itm).Id;
+                            }
+                            Skillsetrole.LTDesignationId = user.DesignationId;
+                            Skillsetrole.RoleName = itm;
+                            if (AbpSession.TenantId != null)
+                            {
+                                Skillsetrole.TenantId = (int?)AbpSession.TenantId;
+                            }
+                            await _skillSetRoleRepository.InsertOrUpdateAsync(Skillsetrole);
+                        }
+                    }
+                }
+            }
+            else
+            {
+                foreach (var itm in input.User)
+                {
+                    var user = await UserManager.GetUserByIdAsync((long)itm);
+                    var role = await UserManager.GetRolesAsync(user);
+                    SkillSetRole Skillsetrole = new SkillSetRole();
+                    Skillsetrole.SkillSetId = Id;
+                    Skillsetrole.UserId = itm;
+                    Skillsetrole.RoleId = RoleManager.GetRoleByName(role.FirstOrDefault()).Id;
+                    Skillsetrole.LTDesignationId = user.DesignationId;
+                    Skillsetrole.RoleName = role.FirstOrDefault();
+                    if (AbpSession.TenantId != null)
+                    {
+                        Skillsetrole.TenantId = (int?)AbpSession.TenantId;
+                    }
+                    await _skillSetRoleRepository.InsertOrUpdateAsync(Skillsetrole);
+                }
+            }
+
+            foreach (var itm in input.SkillsetTraining)
+            {
+                itm.SkillSetId = Id;
+                var Training = ObjectMapper.Map<SkillSetTraining>(itm);
+                if (AbpSession.TenantId != null)
+                {
+                    Training.TenantId = (int?)AbpSession.TenantId;
+                }
+                await _skillSetTrainingRepository.InsertOrUpdateAsync(Training);
+            }
         }
 
         [AbpAuthorize(AppPermissions.Pages_SkillSets_Edit)]
@@ -183,44 +282,41 @@ namespace GRC.TrainingManagement
             var parameters = new SqlParameter[] {
                 new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
             };
-            var data = await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithRole", parameters);
+            var data = await _storeProcedureRepository.GetStoreProcedureService("GetAllRole", parameters);
             var selectListGroups = data
-                  .Select(i => i.Role)
-                  .Distinct()
-                  .ToDictionary(i => i,
-                      i => new SelectListGroup
-                      {
-                          Name = i
-                      });
+                         .Select(user => new SelectListItem
+                       {
+                           Value = user.Role.ToString(),
+                           Text = user == null || user.Role == null ? "" : user.Role.ToString(),
+                       });
+
+            return selectListGroups;
+        }
+
+        public async Task<IEnumerable<SelectListItem>> UserListWithDepartment()
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
+            var data = await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters);
+            var selectListGroups = data
+                    .Select(i => i.Department)
+                    .Distinct()
+                    .ToDictionary(i => i,
+                        i => new SelectListGroup
+                        {
+                            Name = i
+                        });
             return data
                        .Select(user => new SelectListItem
                        {
                            Value = user.Id.ToString(),
                            Text = user == null || user.FullName == null ? "" : user.FullName.ToString(),
-                           Group = selectListGroups[user.Role],
+                           Group = selectListGroups[user.Department],
                            Disabled = !user.ActivateLogin
                        });
 
-
         }
-
-        public async Task<IEnumerable<SelectListItem>> UserList()
-        {
-            var parameters = new SqlParameter[] {
-                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
-            };
-            var data = await _storeProcedureRepository.GetStoreProcedureService("GetAllUser", parameters);
-            return  data
-                       .Select(user => new SelectListItem
-                       {
-                           Value = user.Id.ToString(),
-                           Text = user == null || user.FullName == null ? "" : user.FullName.ToString(),
-                           Disabled = !user.ActivateLogin
-                       });
-
-
-        }
-
         public async Task<List<long?>> GetAllUserForTableDropdown(int skillId)
         {
                 return await (from ssr in _skillSetRoleRepository.GetAll()
@@ -256,6 +352,31 @@ namespace GRC.TrainingManagement
             var skillSetListDtos = await query.ToListAsync();
 
             return _skillSetsExcelExporter.ExportToFile(skillSetListDtos);
+        }
+
+        public async Task<List<AnalyticsTwelveHSESiteLookupTableDto>> GetAllCategoryForTableDropdown()
+        {
+            return await _skillsetCategoryRepository.GetAll()
+                .Select(hseSite => new AnalyticsTwelveHSESiteLookupTableDto
+                {
+                    Id = hseSite.Id,
+                    DisplayName = hseSite == null || hseSite.Title == null ? "" : hseSite.Title.ToString()
+                }).ToListAsync();
+        }
+
+        public async Task<List<AnalyticsTwelveHSESiteLookupTableDto>> GetAllSkillSetForTableDropdown()
+        {
+            return await _skillSetRepository.GetAll()
+                .Select(hseSite => new AnalyticsTwelveHSESiteLookupTableDto
+                {
+                    SId = hseSite.Title,
+                    DisplayName = hseSite == null || hseSite.Title == null ? "" : hseSite.Title.ToString()
+                }).ToListAsync();
+        }
+
+        public async Task<List<string>> GetAllSkillSetDropdown(string search)
+        {
+            return await _skillSetRepository.GetAll().Where(c=>c.Title.Contains(search)).Select(c=>c.Title).ToListAsync();
         }
 
     }

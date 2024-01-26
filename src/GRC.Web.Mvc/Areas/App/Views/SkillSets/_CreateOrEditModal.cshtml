@@ -18,61 +18,88 @@
 
 				
                 <div class="row">
-					<div class="col-md-12">
+                <div class="col-md-4">
                     <div class="form-group">
-                        <label for="SkillSet_Title">@L("Title")</label>
+                        <label for="SkillSet_Title" class="form-label">@L("SkillsetCategory") *</label>
+                        @Html.DropDownList("skillsetCategoryId", new SelectList(Model.SkillCategoryList, "Id", "DisplayName", (Model.IsEditMode ? Model.SkillSet.SkillsetCategoryId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control form-control-sm", @required = "required" })
+                    </div>
+
+                </div>
+					<div class="col-md-8">
+                    <div class="form-group">
+                        <label for="SkillSet_Title" class="form-label">@L("SkillsetDescription") *</label>
+@*                         @Html.DropDownList("title", new SelectList(Model.SkillSetList, "SId", "DisplayName", (Model.IsEditMode ? Model.SkillSet.Title.ToString() : "")), @L("SelectPlease"), new { @class = "form-control" ,@multiple="multiple" })
+ *@
                         <input class="form-control" id="SkillSet_Title" value="@Model.SkillSet.Title" type="text" name="title" required />
                     </div>
 
                     </div>
             </div>
 
+            <div class="row mt-3">
+                <div class="col-md-4 ">
+                    <div class="form-group">
+                        <label for="SkillSet_Target" class="form-label">@L("SkillsetLevel")</label>
+                        @Html.DropDownList("competencyMatrixId", new SelectList(Model.SkillLevel, "Value", "Text", (Model.IsEditMode ? Model.SkillSet.CompetencyMatrixId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control" })
 
-                <div class="row mt-2">
-                <div class="col-md-6">
-                    <label for="SkillSet_Target">@L("TrainTo")</label>
+                    </div>
+                </div>
+                <div class="col-md-1">
+                    <div class="form-group">
+                        <label for="SkillSet_Target" class="form-label">@L("Target")</label>
+                        <input class="form-control m-input" id="SkillSet_Target"  value="@Model.SkillSet.Target.ToString(CultureInfo.InvariantCulture)" type="number" name="target" />
+                    </div>
+                </div>
+                <div class="col-md-7">
+                    <label for="SkillSet_Target" class="form-label">@L("RequiredBy")</label>
 
                     <div class="frame-wrap">
                         <div class="custom-control custom-radio custom-control-inline">
-                            <input type="radio" class="custom-control-input" id="defaultInline1Radio" value="1" name="trainTo" @Html.Raw((Model.SkillSet.TrainTo == 1) ? "checked=\"checked\"" : "")>
-                            <label class="custom-control-label" for="defaultInline1Radio">Company</label>
+                            <input type="radio" class="custom-control-input" required id="defaultInline1Radio" value="1" name="trainTo" @Html.Raw((Model.SkillSet.TrainTo == 1) ? "checked=\"checked\"" : "")>
+                            <label class="custom-control-label" for="defaultInline1Radio">Company wide</label>
                         </div>
                         <div class="custom-control custom-radio custom-control-inline">
-                            <input type="radio" class="custom-control-input" id="defaultInline2Radio" value="2" name="trainTo" @Html.Raw((Model.SkillSet.TrainTo == 2) ? "checked=\"checked\"" : "")>
+                            <input type="radio" class="custom-control-input" required id="defaultInline2Radio" value="2" name="trainTo" @Html.Raw((Model.SkillSet.TrainTo == 2) ? "checked=\"checked\"" : "")>
                             <label class="custom-control-label" for="defaultInline2Radio">By Role</label>
                         </div>
                         <div class="custom-control custom-radio custom-control-inline">
-                            <input type="radio" class="custom-control-input" id="defaultInline4Radio" value="3" name="trainTo" @Html.Raw((Model.SkillSet.TrainTo == 3) ? "checked=\"checked\"" : "")>
-                            <label class="custom-control-label" for="defaultInline4Radio">By Department</label>
+                            <input type="radio" class="custom-control-input" required id="defaultInline4Radio" value="3" name="trainTo" @Html.Raw((Model.SkillSet.TrainTo == 3) ? "checked=\"checked\"" : "")>
+                            <label class="custom-control-label" for="defaultInline4Radio">By Individual</label>
                         </div>
-                     
+                        <div class="custom-control custom-radio custom-control-inline">
+                            <input type="radio" class="custom-control-input" required id="defaultInline5Radio" value="3" name="trainTo" @Html.Raw((Model.SkillSet.TrainTo == 4) ? "checked=\"checked\"" : "")>
+                            <label class="custom-control-label" for="defaultInline5Radio">By Department</label>
+                        </div>
                     </div>
                 </div>
-                <div class="col-md-5 mt-4" id="role" @Html.Raw((Model.SkillSet.TrainTo == 2 && Model.IsEditMode) ? "" : "style=display:none")>
-                  
-                 @Html.ListBoxFor(c=>c.Users,(IEnumerable<SelectListItem>)Model.SkillSetUserListByRole  , new { @class = "form-control select2-employee", @multiple = "multiple" ,@id = "SkillSetRoleUserID" })
 
-                </div>
-                <div class="col-md-5 mt-4" id="designation" @Html.Raw((Model.SkillSet.TrainTo == 3 && Model.IsEditMode) ? "" : "style=display:none")>
-                   
-                 
-                        @Html.ListBoxFor(c=>c.Users,(IEnumerable<SelectListItem>)Model.SkillSetUserListByDesignation  , new { @class = "form-control select2-employee",@multiple = "multiple" ,@id = "SkillSetDesignationUserID" })
+            </div>
+                <div class="row mt-2">
+                
+           
+            <div class="col-md-12 mt-4" id="role" @Html.Raw((Model.SkillSet.TrainTo == 2 && Model.IsEditMode) ? "" : "style=display:none")>
 
-                </div>
-                <div class="col-md-5 mt-4" id="company" @Html.Raw((Model.SkillSet.TrainTo==1 && Model.IsEditMode) ? "" : "style=display:none" )>
-                 
-                        @Html.ListBoxFor(c=>c.Users,(IEnumerable<SelectListItem>)Model.SkillSetUserList  , new { @class = "form-control select2-employee", @multiple = "multiple" ,@id = "SkillSetUserID" })
+                @Html.ListBoxFor(c=>c.Users,(IEnumerable<SelectListItem>)Model.SkillSetUserListByRole  , new { @class = "form-control", @multiple = "multiple" ,@id = "SkillSetRoleUserID" })
 
-                </div>
-               <div class="col-md-1"> 
-                   <div class="form-group">
-                    <label for="SkillSet_Target">@L("Target")</label>
-                    <input class="form-control m-input" id="SkillSet_Target" value="@Model.SkillSet.Target.ToString(CultureInfo.InvariantCulture)" type="number" name="target" />
-                </div>
+            </div>
+            <div class="col-md-12 mt-4" id="designation" @Html.Raw((Model.SkillSet.TrainTo == 3 && Model.IsEditMode) ? "" : "style=display:none")>
+
+
+                @Html.ListBoxFor(c=>c.Users,(IEnumerable<SelectListItem>)Model.SkillSetUserListByDesignation  , new { @class = "form-control select2-employee",@multiple = "multiple" ,@id = "SkillSetDesignationUserID" })
+
+            </div>
+            <div class="col-md-12 mt-4" id="company" @Html.Raw((Model.SkillSet.TrainTo==1 && Model.IsEditMode) ? "" : "style=display:none" )>
+
+                @Html.ListBoxFor(c=>c.Users,(IEnumerable<SelectListItem>)Model.SkillSetUserList  , new { @class = "form-control select2-employee", @multiple = "multiple" ,@id = "SkillSetUserID" })
+
+            </div>
+                <div class="col-md-12 mt-4" id="department" @Html.Raw((Model.SkillSet.TrainTo==4 && Model.IsEditMode) ? "" : "style=display:none" )>
+
+                    @Html.ListBoxFor(c=>c.Users,(IEnumerable<SelectListItem>)Model.SkillSetUserList  , new { @class = "form-control select2-employee", @multiple = "multiple" ,@id = "SkillSetUserID" })
+
                 </div>
             </div>
-
-                <div class="row">
+                <div class="row mt-3">
                     <div class="col-md-12 mb-3">
                         <div id="TrainingList">
 

@@ -82,7 +82,92 @@ namespace GRC.ObjectiveManagement
          {
             if (await UserManager.IsInRoleAsync(await UserManager.FindByIdAsync(AbpSession.UserId.ToString()), "Admin"))
             {
-                using (_unitOfWorkManager.Current.DisableFilter("MayHaveOrganizationUnit"))
+                var filteredObjectives = _objectiveRepository.GetAll()
+        .Include(e => e.ObjectiveLevelFk)
+        .Include(e => e.OrganizationUnitFk)
+        .Include(e => e.UserFk)
+        .Include(e => e.TeamFk)
+        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Description.Contains(input.Filter) || e.Score.Contains(input.Filter))
+        .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter)
+        .WhereIf(input.IsArchieveFilter > -1, e => (input.IsArchieveFilter == 1 && e.IsArchieve) || (input.IsArchieveFilter == 0 && !e.IsArchieve))
+        .WhereIf(!string.IsNullOrWhiteSpace(input.ScoreFilter), e => e.Score == input.ScoreFilter)
+        //.WhereIf(input.MinObjectivePeriodFilter != null, e => e.ObjectivePeriod >= input.MinObjectivePeriodFilter)
+        //.WhereIf(input.MaxObjectivePeriodFilter != null, e => e.ObjectivePeriod <= input.MaxObjectivePeriodFilter)
+        //.WhereIf(input.MinFromDateFilter != null, e => e.FromDate >= input.MinFromDateFilter)
+        //.WhereIf(input.MaxFromDateFilter != null, e => e.FromDate <= input.MaxFromDateFilter)
+        //.WhereIf(input.MinToDateFilter != null, e => e.ToDate >= input.MinToDateFilter)
+        //.WhereIf(input.MaxToDateFilter != null, e => e.ToDate <= input.MaxToDateFilter)
+        //.WhereIf(input.IsQuarterlyFilter > -1,  e => (input.IsQuarterlyFilter == 1 && e.IsQuarterly) || (input.IsQuarterlyFilter == 0 && !e.IsQuarterly) )
+        .WhereIf(input.MinProgressFilter != null, e => e.Progress >= input.MinProgressFilter)
+        .WhereIf(input.MaxProgressFilter != null, e => e.Progress <= input.MaxProgressFilter)
+        //.WhereIf(input.IsTeamFilter > -1,  e => (input.IsTeamFilter == 1 && e.IsTeam) || (input.IsTeamFilter == 0 && !e.IsTeam) )
+        .WhereIf(!string.IsNullOrWhiteSpace(input.ObjectiveLevelLevelNameFilter), e => e.ObjectiveLevelFk != null && e.ObjectiveLevelFk.LevelName == input.ObjectiveLevelLevelNameFilter)
+        .WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter)
+        .WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.UserFk != null && e.UserFk.Name == input.UserNameFilter)
+        .WhereIf(!string.IsNullOrWhiteSpace(input.TblTeamTeamNameFilter), e => e.TeamFk != null && e.TeamFk.TeamName == input.TblTeamTeamNameFilter);
+
+                var pagedAndFilteredObjectives = filteredObjectives
+                    .OrderBy(input.Sorting ?? "id desc")
+                    .PageBy(input);
+
+                var objectives = from o in pagedAndFilteredObjectives
+                                 join o1 in _lookup_objectiveLevelRepository.GetAll() on o.ObjectiveLevelId equals o1.Id into j1
+                                 from s1 in j1.DefaultIfEmpty()
+
+                                 join o2 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o2.Id into j2
+                                 from s2 in j2.DefaultIfEmpty()
+
+                                 join o3 in _lookup_userRepository.GetAll() on o.UserId equals o3.Id into j3
+                                 from s3 in j3.DefaultIfEmpty()
+
+                                 join o4 in _lookup_tblTeamRepository.GetAll() on o.TeamId equals o4.Id into j4
+                                 from s4 in j4.DefaultIfEmpty()
+
+                                 join o5 in _tblTeamMemberRepository.GetAll() on o.TeamId equals o5.Id into j5
+                                 from s5 in j5.DefaultIfEmpty()
+
+                                 join o6 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o6.Id into j6
+                                 from s6 in j6.DefaultIfEmpty()
+                                     // let team = 
+
+                                 select new GetObjectiveForViewDto()
+                                 {
+                                     Objective = new ObjectiveDto
+                                     {
+                                         AutoCode = o.AutoCode,
+                                         Description = StripHTML(o.Description),
+                                         IsArchieve = o.IsArchieve,
+                                         Score = o.Score,
+                                         ObjectivePeriod = o.ObjectivePeriod,
+                                         FromDate = o.FromDate,
+                                         ToDate = o.ToDate,
+                                         IsQuarterly = o.IsQuarterly,
+                                         Progress = o.Progress,
+                                         IsTeam = o.IsTeam,
+                                         Id = o.Id,
+                                         UserId = o.UserId,
+                                         CreationTime = o.CreationTime,
+                                         CreatorUserId = o.CreatorUserId
+                                     },
+                                     ObjectiveLevelLevelName = s1 == null || s1.LevelName == null ? "" : s1.LevelName.ToString(),
+                                     OrganizationUnitDisplayName = o.IsTeam.Value == 1 ? s2.DisplayName.ToString() : s4.TeamName.ToString(),
+                                     UserName3 = s6 == null || s6.FullName == null ? "" : s6.FullName.ToString(),
+                                     UserName = s3 == null || s3.Name == null ? "" : s3.Name.ToString(),
+                                     TblTeamTeamName = s4 == null || s4.TeamName == null ? "" : s4.TeamName.ToString(),
+                                     TblTeamId = (from u in _tblTeamMemberRepository.GetAll() where u.TblTeamId == o.TeamId select u.UserId).ToList()
+                                 };
+
+                var totalCount = await filteredObjectives.CountAsync();
+
+                return new PagedResultDto<GetObjectiveForViewDto>(
+                    totalCount,
+                    await objectives.ToListAsync()
+                );
+
+            }
+            else
+            {
+                using (_unitOfWorkManager.Current.EnableFilter("MayHaveOrganizationUnit"))
                 {
                     var filteredObjectives = _objectiveRepository.GetAll()
                                 .Include(e => e.ObjectiveLevelFk)
@@ -166,90 +251,7 @@ namespace GRC.ObjectiveManagement
                         await objectives.ToListAsync()
                     );
                 }
-            }
-            else
-            {
-                var filteredObjectives = _objectiveRepository.GetAll()
-                        .Include(e => e.ObjectiveLevelFk)
-                        .Include(e => e.OrganizationUnitFk)
-                        .Include(e => e.UserFk)
-                        .Include(e => e.TeamFk)
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Description.Contains(input.Filter) || e.Score.Contains(input.Filter))
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter)
-                        .WhereIf(input.IsArchieveFilter > -1, e => (input.IsArchieveFilter == 1 && e.IsArchieve) || (input.IsArchieveFilter == 0 && !e.IsArchieve))
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.ScoreFilter), e => e.Score == input.ScoreFilter)
-                        //.WhereIf(input.MinObjectivePeriodFilter != null, e => e.ObjectivePeriod >= input.MinObjectivePeriodFilter)
-                        //.WhereIf(input.MaxObjectivePeriodFilter != null, e => e.ObjectivePeriod <= input.MaxObjectivePeriodFilter)
-                        //.WhereIf(input.MinFromDateFilter != null, e => e.FromDate >= input.MinFromDateFilter)
-                        //.WhereIf(input.MaxFromDateFilter != null, e => e.FromDate <= input.MaxFromDateFilter)
-                        //.WhereIf(input.MinToDateFilter != null, e => e.ToDate >= input.MinToDateFilter)
-                        //.WhereIf(input.MaxToDateFilter != null, e => e.ToDate <= input.MaxToDateFilter)
-                        //.WhereIf(input.IsQuarterlyFilter > -1,  e => (input.IsQuarterlyFilter == 1 && e.IsQuarterly) || (input.IsQuarterlyFilter == 0 && !e.IsQuarterly) )
-                        .WhereIf(input.MinProgressFilter != null, e => e.Progress >= input.MinProgressFilter)
-                        .WhereIf(input.MaxProgressFilter != null, e => e.Progress <= input.MaxProgressFilter)
-                        //.WhereIf(input.IsTeamFilter > -1,  e => (input.IsTeamFilter == 1 && e.IsTeam) || (input.IsTeamFilter == 0 && !e.IsTeam) )
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.ObjectiveLevelLevelNameFilter), e => e.ObjectiveLevelFk != null && e.ObjectiveLevelFk.LevelName == input.ObjectiveLevelLevelNameFilter)
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter)
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.UserFk != null && e.UserFk.Name == input.UserNameFilter)
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.TblTeamTeamNameFilter), e => e.TeamFk != null && e.TeamFk.TeamName == input.TblTeamTeamNameFilter);
 
-                var pagedAndFilteredObjectives = filteredObjectives
-                    .OrderBy(input.Sorting ?? "id desc")
-                    .PageBy(input);
-
-                var objectives = from o in pagedAndFilteredObjectives
-                                 join o1 in _lookup_objectiveLevelRepository.GetAll() on o.ObjectiveLevelId equals o1.Id into j1
-                                 from s1 in j1.DefaultIfEmpty()
-
-                                 join o2 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o2.Id into j2
-                                 from s2 in j2.DefaultIfEmpty()
-
-                                 join o3 in _lookup_userRepository.GetAll() on o.UserId equals o3.Id into j3
-                                 from s3 in j3.DefaultIfEmpty()
-
-                                 join o4 in _lookup_tblTeamRepository.GetAll() on o.TeamId equals o4.Id into j4
-                                 from s4 in j4.DefaultIfEmpty()
-
-                                 join o5 in _tblTeamMemberRepository.GetAll() on o.TeamId equals o5.Id into j5
-                                 from s5 in j5.DefaultIfEmpty()
-
-                                 join o6 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o6.Id into j6
-                                 from s6 in j6.DefaultIfEmpty()
-                                     // let team = 
-
-                                 select new GetObjectiveForViewDto()
-                                 {
-                                     Objective = new ObjectiveDto
-                                     {
-                                         AutoCode = o.AutoCode,
-                                         Description = StripHTML(o.Description),
-                                         IsArchieve = o.IsArchieve,
-                                         Score = o.Score,
-                                         ObjectivePeriod = o.ObjectivePeriod,
-                                         FromDate = o.FromDate,
-                                         ToDate = o.ToDate,
-                                         IsQuarterly = o.IsQuarterly,
-                                         Progress = o.Progress,
-                                         IsTeam = o.IsTeam,
-                                         Id = o.Id,
-                                         UserId = o.UserId,
-                                         CreationTime = o.CreationTime,
-                                         CreatorUserId = o.CreatorUserId
-                                     },
-                                     ObjectiveLevelLevelName = s1 == null || s1.LevelName == null ? "" : s1.LevelName.ToString(),
-                                     OrganizationUnitDisplayName = o.IsTeam.Value == 1 ? s2.DisplayName.ToString() : s4.TeamName.ToString(),
-                                     UserName3 = s6 == null || s6.FullName == null ? "" : s6.FullName.ToString(),
-                                     UserName = s3 == null || s3.Name == null ? "" : s3.Name.ToString(),
-                                     TblTeamTeamName = s4 == null || s4.TeamName == null ? "" : s4.TeamName.ToString(),
-                                     TblTeamId = (from u in _tblTeamMemberRepository.GetAll() where u.TblTeamId == o.TeamId select u.UserId).ToList()
-                                 };
-
-                var totalCount = await filteredObjectives.CountAsync();
-
-                return new PagedResultDto<GetObjectiveForViewDto>(
-                    totalCount,
-                    await objectives.ToListAsync()
-                );
 
             }
 
@@ -259,9 +261,7 @@ namespace GRC.ObjectiveManagement
 		 [AbpAuthorize(AppPermissions.Pages_Objectives_Edit)]
 		 public async Task<GetObjectiveForEditOutput> GetObjectiveForEdit(EntityDto input)
          {
-            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
-            {
-
+           
                 var objective = await _objectiveRepository.FirstOrDefaultAsync(input.Id);
 
                 var output = new GetObjectiveForEditOutput { Objective = ObjectMapper.Map<CreateOrEditObjectiveDto>(objective) };
@@ -291,7 +291,7 @@ namespace GRC.ObjectiveManagement
                 }
 
                 return output;
-            }
+            
          }
 
 		 public async Task CreateOrEdit(CreateOrEditObjectiveDto input)
@@ -378,20 +378,18 @@ namespace GRC.ObjectiveManagement
 
         public async Task Update(ProgressObjectiveDto input)
         {
-            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
-            {
+        
 
                 var objective = await _objectiveRepository.FirstOrDefaultAsync((int)input.Id);
                 objective.Progress = input.Progress;
                 await _objectiveRepository.InsertOrUpdateAsync(objective);
-            }
+            
             //   ObjectMapper.Map(input, objective);
         }
 
         protected virtual async Task Update(CreateOrEditObjectiveDto input)
          {
-            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
-            {
+          
             
             var objective = await _objectiveRepository.FirstOrDefaultAsync((int)input.Id);
 
@@ -438,26 +436,23 @@ namespace GRC.ObjectiveManagement
                     }
 
                 }
-            }
+            
         }
 
 		public async Task<GetObjectiveForViewDto> LinkedObjective(int?[] id)
 		{
-            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
-            {
-
+         
                 var filteredRiskActivities = _objectiveRepository.GetAll()
                             .Where(e => id.Contains(e.Id));
 
                 var output = new GetObjectiveForViewDto { Objectives = ObjectMapper.Map<List<ObjectiveDto>>(filteredRiskActivities) };
                 return output;
-            }
+            
 
 		}
 		public async Task<GetObjectiveForViewDto> GetObjective(int? id)
 		{
-            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
-            {
+          
 
                 var filteredRiskActivities = (from o in _objectiveRepository.GetAll()
                                               join lo in _linkedObjectiveRepository.GetAll() on o.Id equals lo.LinkedObjectiveId
@@ -473,14 +468,12 @@ namespace GRC.ObjectiveManagement
                 var output = new GetObjectiveForViewDto { Objectives = filteredRiskActivities };
                 return output;
 
-            }
+            
 		}
 
 		public async Task<GetObjectiveForViewDto> GetObjective()
 		{
-            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
-            {
-
+           
                 var filteredRiskActivities = _objectiveRepository.GetAll().Include(c => c.KeyResults);
 
 
@@ -488,7 +481,7 @@ namespace GRC.ObjectiveManagement
 
                 var output = new GetObjectiveForViewDto { Objectives = ObjectMapper.Map<List<ObjectiveDto>>(filteredRiskActivities) };
                 return output;
-            }
+            
 
 
 		}
@@ -512,11 +505,9 @@ namespace GRC.ObjectiveManagement
 		[AbpAuthorize(AppPermissions.Pages_Objectives_Delete)]
          public async Task Delete(EntityDto input)
          {
-            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
-            {
-
+         
                 await _objectiveRepository.DeleteAsync(input.Id);
-            }
+            
          } 
 
 		public async Task<FileDto> GetObjectivesToExcel(GetAllObjectivesForExcelInput input)
@@ -619,16 +610,14 @@ namespace GRC.ObjectiveManagement
 							
 			public async Task<List<ObjectiveUserLookupTableDto>> GetAllUserForTableDropdown()
 			{
-            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
-            {
-
+           
                 return await _lookup_userRepository.GetAll()
                         .Select(user => new ObjectiveUserLookupTableDto
                         {
                             Id = user.Id,
                             DisplayName = user == null || user.FullName == null ? "" : user.FullName.ToString()
                         }).ToListAsync();
-            }
+            
 			}
 
 		public async Task<IEnumerable<SelectListItem>> UserListWithDepartment()

@@ -82,9 +82,7 @@ namespace GRC.WorkManagement
             //{
             //    var phones = _projectFileRepository.GetAllList(c=>c.TenantId==2 );
             //}
-            using (_unitOfWorkManager.Current.DisableFilter("MayHaveOrganizationUnit"))
-            {
-                var filteredProjectFiles = _projectFileRepository.GetAll()
+           var filteredProjectFiles = _projectFileRepository.GetAll()
                         .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.ContentType.Contains(input.Filter) || e.FileExtension.Contains(input.Filter) || e.FileName.Contains(input.Filter))
 
                         .WhereIf(!string.IsNullOrWhiteSpace(input.FilePathFilter), e => e.ContentType == input.FilePathFilter)
@@ -124,13 +122,12 @@ namespace GRC.WorkManagement
                     totalCount,
                     await projectFiles.ToListAsync()
                 );
-            }
+            
         }
 
         public async Task<PagedResultDto<GetProjectFileForViewDto>> MyApproval(GetAllProjectFilesInput input)
         {
-            using (_unitOfWorkManager.Current.DisableFilter("MayHaveOrganizationUnit"))
-            {
+          
                 var filteredProjectFiles = _projectFileRepository.GetAll()
                 .Include(c => c.ProjectFileWorkflows).ThenInclude(c => c.UserFk)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.ContentType.Contains(input.Filter) || e.FileExtension.Contains(input.Filter) || e.FileName.Contains(input.Filter))
@@ -173,14 +170,13 @@ namespace GRC.WorkManagement
                     totalCount,
                     await projectFiles.ToListAsync()
                 );
-            }
+            
         }
 
 
         public async Task<PagedResultDto<GetProjectFileForViewDto>> MyApprovalHistory(GetAllProjectFilesInput input)
         {
-            using (_unitOfWorkManager.Current.DisableFilter("MayHaveOrganizationUnit"))
-            {
+           
                 var filteredProjectFiles = _projectFileRepository.GetAll()
                         .Include(c => c.ProjectFileWorkflows).ThenInclude(c => c.UserFk)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.ContentType.Contains(input.Filter) || e.FileExtension.Contains(input.Filter) || e.FileName.Contains(input.Filter))
@@ -234,13 +230,12 @@ namespace GRC.WorkManagement
                     totalCount,
                     await projectFiles.ToListAsync()
                 );
-            }
+            
         }
 
         public async Task<PagedResultDto<GetManagementOfChangeForViewDto>> MyMOCApproval(GetAllManagementOfChangesInput input)
         {
-            using (_unitOfWorkManager.Current.DisableFilter("MayHaveOrganizationUnit"))
-            {
+          
                 var filteredManagementOfChanges = _managementOfChangeRepository.GetAll()
                        .Include(e => e.AssignedToFk)
                        .Include(e => e.ImplementedByFk)
@@ -334,16 +329,13 @@ namespace GRC.WorkManagement
                     totalCount,
                     await managementOfChanges.Distinct().ToListAsync()
                 );
-            }
+            
         }
 
 
         public async Task<GetProjectFileForViewDto> GetProjectFileForView(int id)
         {
-            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
-            {
-
-
+           
                 var projectFile = _projectFileRepository.GetAll() //|| (c.ActiveFile==false && c.Id == id && c.IsApproved == false && c.ApprovalDate != null)
                     .Include(c => c.ProjectFileWorkflows).ThenInclude(c => c.UserFk).Where(c => (c.ActiveFile == true && c.Id == id) || (c.ActiveFile == true && c.ParentId == id && c.IsApproved == true && c.ApprovalDate != null) || (c.ActiveFile == true && c.ParentId == id && c.IsApproved == false && c.ApprovalDate == null)).FirstOrDefault() ?? _projectFileRepository.GetAll()
                     .Include(c => c.ProjectFileWorkflows).ThenInclude(c => c.UserFk).Where(c => c.Id == id).FirstOrDefault();
@@ -413,7 +405,7 @@ namespace GRC.WorkManagement
                 //}
 
                 return output;
-            }
+            
         }
 
         public async Task<IEnumerable<SelectListItem>> UserListWithDepartment()
@@ -443,29 +435,24 @@ namespace GRC.WorkManagement
         }
         public int GetProjectFileWorkflowId(int Id)
         {
-            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
-            {
-
-
+         
                 return (from pf in _projectFileRepository.GetAll()
                         join pfw in _projectFileWorkflowRepository.GetAll() on pf.Id equals pfw.ProjectFileId
                         where pfw.ProjectFileId == Id && pfw.UserId == AbpSession.UserId
                         select pfw.Id).FirstOrDefault();
 
-            }
+            
         }
 
         public async Task<List<ProjectFileWorkflowDto>> GetSelectedUser(int? id)
         {
-            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
-            {
+          
 
                 return ObjectMapper.Map<List<ProjectFileWorkflowDto>>((from p in _projectFileRepository.GetAll()
                                                                        join pa in _projectFileWorkflowRepository.GetAll() on p.Id equals pa.ProjectFileId
                                                                        where p.Id == id
                                                                        select pa).ToList());
-            }
-
+           
         }
 
         public async Task CreateOrEdit(CreateOrEditProjectFileDto input)
@@ -482,9 +469,7 @@ namespace GRC.WorkManagement
 
         public async Task<GetProjectFileForEditOutput> GetProjectFileForEdit(EntityDto input)
         {
-            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
-            {
-
+          
                 var projectFile = _projectFileRepository.GetAll()
                              .Include(c => c.ProjectFileWorkflows).ThenInclude(c => c.UserFk).Where(c => c.Id == input.Id).FirstOrDefault();
                 var output = new GetProjectFileForEditOutput { ProjectFile = ObjectMapper.Map<CreateProjectFileDto>(projectFile) };
@@ -542,15 +527,12 @@ namespace GRC.WorkManagement
                 //}
 
                 return output;
-            }
+            
         }
 
         public async Task Create(CreateProjectFileDto input)
         {
-            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
-            {
-
-                var projectFile = ObjectMapper.Map<ProjectFile>(input);
+             var projectFile = ObjectMapper.Map<ProjectFile>(input);
 
 
                 if (AbpSession.TenantId != null)
@@ -716,15 +698,13 @@ namespace GRC.WorkManagement
 
 
                 }
-            }
+            
 
         }
 
         public async Task<int> Update(EditProjectFileDto input)
         {
-            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
-            {
-
+           
                 var projectFile = await _projectFileRepository.FirstOrDefaultAsync((int)input.Id);
                 if (input.ResolutionStatus == 4)
                 {
@@ -889,25 +869,23 @@ namespace GRC.WorkManagement
 
                 }
                 return (int)input.Id;
-            }
+            
         }
 
 
         public async Task<object> RetentoinUpdate(RetentionProjectFileDto input)
         {
-            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
-            {
+           
 
                 var projectFile = await _projectFileRepository.FirstOrDefaultAsync((int)input.Id);
                 ObjectMapper.Map(input, projectFile);
                 return input.Id;
-            }
+            
         }
 
         public async Task<GetProjectFileForViewDto> CurrentFile(int id)
         {
-            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
-            {
+           
 
                 var projectFile = _projectFileRepository.GetAll()
                    .Include(c => c.ProjectFileWorkflows).ThenInclude(c => c.UserFk).Where(c => c.Id == id).FirstOrDefault();
@@ -929,23 +907,21 @@ namespace GRC.WorkManagement
                 output.ProjectName = _lookupProject?.Name?.ToString();
 
                 return output;
-            }
+            
         }
 
         public async Task CurrentFile(CurrentProjectFileDto input)
         {
-            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
-            {
+           
 
                 var projectFile = await _projectFileRepository.FirstOrDefaultAsync((int)input.Id);
                 ObjectMapper.Map(input, projectFile);
-            }
+            
         }
 
         public async Task Delete(EntityDto input)
         {
-            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
-            {
+          
 
                 var projectFile = await _projectFileRepository.FirstOrDefaultAsync((int)input.Id);
                 if (projectFile.ResolutionStatus != 2)
@@ -964,14 +940,12 @@ namespace GRC.WorkManagement
                         await _projectFileRepository.UpdateAsync(ProjectFiles);
                     }
                 }
-            }
+            
         }
 
         public async Task<bool> DeleteWorkflow(EntityDto input)
         {
-            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
-            {
-
+         
                 var projectFile = _projectFileRepository.GetAll()
                   .Include(c => c.ProjectFileWorkflows).ThenInclude(c => c.UserFk).Where(c => c.Id == input.Id).FirstOrDefault();
                 if (projectFile.ProjectFileWorkflows.All(c => c.Status == null))
@@ -1031,7 +1005,7 @@ namespace GRC.WorkManagement
                 {
                     return false;
                 }
-            }
+            
         }
 
 

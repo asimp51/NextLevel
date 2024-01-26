@@ -98,87 +98,6 @@ namespace GRC.MRM
 		{
             if (await UserManager.IsInRoleAsync(await UserManager.FindByIdAsync(AbpSession.UserId.ToString()), "Admin"))
             {
-                using (_unitOfWorkManager.Current.DisableFilter("MayHaveOrganizationUnit"))
-                {
-                    var filteredManagementReviews = _managementReviewRepository.GetAll();
-                    //.Include(e => e.MeetingTypeFk)
-                    //.Include(e => e.OrganizationUnitFk)
-                    //.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.MeetingLocation.Contains(input.Filter))
-                    //.WhereIf(input.MinStartTimeFilter != null, e => e.StartTime >= input.MinStartTimeFilter)
-                    //.WhereIf(input.MaxStartTimeFilter != null, e => e.StartTime <= input.MaxStartTimeFilter)
-                    //.WhereIf(!string.IsNullOrWhiteSpace(input.MeetingLocationFilter), e => e.MeetingLocation == input.MeetingLocationFilter)
-                    //.WhereIf(input.MinEndTimeFilter != null, e => e.EndTime >= input.MinEndTimeFilter)
-                    //.WhereIf(input.MaxEndTimeFilter != null, e => e.EndTime <= input.MaxEndTimeFilter)
-                    //.WhereIf(input.IsNotifyFilter > -1, e => (input.IsNotifyFilter == 1 && e.IsNotify) || (input.IsNotifyFilter == 0 && !e.IsNotify))
-                    //.WhereIf(input.IsCompletedFilter > -1, e => (input.IsCompletedFilter == 1 && e.IsCompleted) || (input.IsCompletedFilter == 0 && !e.IsCompleted))
-                    //.WhereIf(input.MinNotificationDateFilter != null, e => e.NotificationDate >= input.MinNotificationDateFilter)
-                    //.WhereIf(input.MaxNotificationDateFilter != null, e => e.NotificationDate <= input.MaxNotificationDateFilter)
-                    //.WhereIf(input.MinCompletedDateFilter != null, e => e.CompletedDate >= input.MinCompletedDateFilter)
-                    //.WhereIf(input.MaxCompletedDateFilter != null, e => e.CompletedDate <= input.MaxCompletedDateFilter)
-                    //.WhereIf(input.IsCommunicatedFilter > -1, e => (input.IsCommunicatedFilter == 1 && e.IsCommunicated) || (input.IsCommunicatedFilter == 0 && !e.IsCommunicated))
-                    //.WhereIf(input.MinProgressFilter != null, e => e.Progress >= input.MinProgressFilter)
-                    //.WhereIf(input.MaxProgressFilter != null, e => e.Progress <= input.MaxProgressFilter)
-                    //.WhereIf(input.MinStatusFilter != null, e => e.Status >= input.MinStatusFilter)
-                    //.WhereIf(input.MaxStatusFilter != null, e => e.Status <= input.MaxStatusFilter)
-                    //.WhereIf(input.MinReminderTimeFilter != null, e => e.ReminderTime >= input.MinReminderTimeFilter)
-                    //.WhereIf(input.MaxReminderTimeFilter != null, e => e.ReminderTime <= input.MaxReminderTimeFilter)
-                    //.WhereIf(!string.IsNullOrWhiteSpace(input.LTMeetingTypeMeetingTypeNameFilter), e => e.MeetingTypeFk != null && e.MeetingTypeFk.MeetingTypeName == input.LTMeetingTypeMeetingTypeNameFilter)
-                    //.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter);
-
-                    var pagedAndFilteredManagementReviews = filteredManagementReviews
-                        .OrderBy(input.Sorting ?? "id asc")
-                        .PageBy(input);
-
-                    var managementReviews = from o in pagedAndFilteredManagementReviews
-                                            join o1 in _lookup_ltMeetingTypeRepository.GetAll() on o.MeetingTypeId equals o1.Id into j1
-                                            from s1 in j1.DefaultIfEmpty()
-
-                                            join o2 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o2.Id into j2
-                                            from s2 in j2.DefaultIfEmpty()
-
-                                            join o3 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o3.Id into j3
-                                            from s3 in j3.DefaultIfEmpty()
-
-                                            select new GetManagementReviewForViewDto()
-                                            {
-                                                ManagementReview = new ManagementReviewDto
-                                                {
-
-                                                    AutoCode = o.AutoCode,
-                                                    Objective = o.Objective,
-                                                    StartTime = o.StartTime,
-                                                    MeetingLocation = o.MeetingLocation,
-                                                    EndTime = o.EndTime,
-                                                    IsNotify = o.IsNotify,
-                                                    IsCompleted = o.IsCompleted,
-                                                    NotificationDate = o.NotificationDate,
-                                                    CompletedDate = o.CompletedDate,
-                                                    IsCommunicated = o.IsCommunicated,
-                                                    Progress = o.Progress,
-                                                    Status = o.Status.Value,
-                                                    ReminderTime = o.ReminderTime,
-                                                    Id = o.Id,
-                                                    CreationTime = o.CreationTime,
-                                                    CreatorUserId = o.CreatorUserId,
-
-                                                },
-                                                UserName = s3 == null || s3.FullName == null ? "" : s3.FullName.ToString(),
-
-                                                LTMeetingTypeMeetingTypeName = s1 == null || s1.MeetingTypeName == null ? "" : s1.MeetingTypeName.ToString(),
-                                                OrganizationUnitDisplayName = s2 == null || s2.DisplayName == null ? "" : s2.DisplayName.ToString(),
-                                                //LTMonitoringFrequencyFrequencyName = s3 == null || s3.FrequencyName == null ? "" : s3.FrequencyName.ToString()
-                                            };
-
-                    var totalCount = await filteredManagementReviews.CountAsync();
-
-                    return new PagedResultDto<GetManagementReviewForViewDto>(
-                        totalCount,
-                        await managementReviews.ToListAsync()
-                    );
-                }
-            }
-            else
-            {
                 var filteredManagementReviews = _managementReviewRepository.GetAll();
                 //.Include(e => e.MeetingTypeFk)
                 //.Include(e => e.OrganizationUnitFk)
@@ -256,6 +175,89 @@ namespace GRC.MRM
                 );
 
             }
+            else
+            {
+                using (_unitOfWorkManager.Current.EnableFilter("MayHaveOrganizationUnit"))
+                {
+                    var filteredManagementReviews = _managementReviewRepository.GetAll();
+                    //.Include(e => e.MeetingTypeFk)
+                    //.Include(e => e.OrganizationUnitFk)
+                    //.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.MeetingLocation.Contains(input.Filter))
+                    //.WhereIf(input.MinStartTimeFilter != null, e => e.StartTime >= input.MinStartTimeFilter)
+                    //.WhereIf(input.MaxStartTimeFilter != null, e => e.StartTime <= input.MaxStartTimeFilter)
+                    //.WhereIf(!string.IsNullOrWhiteSpace(input.MeetingLocationFilter), e => e.MeetingLocation == input.MeetingLocationFilter)
+                    //.WhereIf(input.MinEndTimeFilter != null, e => e.EndTime >= input.MinEndTimeFilter)
+                    //.WhereIf(input.MaxEndTimeFilter != null, e => e.EndTime <= input.MaxEndTimeFilter)
+                    //.WhereIf(input.IsNotifyFilter > -1, e => (input.IsNotifyFilter == 1 && e.IsNotify) || (input.IsNotifyFilter == 0 && !e.IsNotify))
+                    //.WhereIf(input.IsCompletedFilter > -1, e => (input.IsCompletedFilter == 1 && e.IsCompleted) || (input.IsCompletedFilter == 0 && !e.IsCompleted))
+                    //.WhereIf(input.MinNotificationDateFilter != null, e => e.NotificationDate >= input.MinNotificationDateFilter)
+                    //.WhereIf(input.MaxNotificationDateFilter != null, e => e.NotificationDate <= input.MaxNotificationDateFilter)
+                    //.WhereIf(input.MinCompletedDateFilter != null, e => e.CompletedDate >= input.MinCompletedDateFilter)
+                    //.WhereIf(input.MaxCompletedDateFilter != null, e => e.CompletedDate <= input.MaxCompletedDateFilter)
+                    //.WhereIf(input.IsCommunicatedFilter > -1, e => (input.IsCommunicatedFilter == 1 && e.IsCommunicated) || (input.IsCommunicatedFilter == 0 && !e.IsCommunicated))
+                    //.WhereIf(input.MinProgressFilter != null, e => e.Progress >= input.MinProgressFilter)
+                    //.WhereIf(input.MaxProgressFilter != null, e => e.Progress <= input.MaxProgressFilter)
+                    //.WhereIf(input.MinStatusFilter != null, e => e.Status >= input.MinStatusFilter)
+                    //.WhereIf(input.MaxStatusFilter != null, e => e.Status <= input.MaxStatusFilter)
+                    //.WhereIf(input.MinReminderTimeFilter != null, e => e.ReminderTime >= input.MinReminderTimeFilter)
+                    //.WhereIf(input.MaxReminderTimeFilter != null, e => e.ReminderTime <= input.MaxReminderTimeFilter)
+                    //.WhereIf(!string.IsNullOrWhiteSpace(input.LTMeetingTypeMeetingTypeNameFilter), e => e.MeetingTypeFk != null && e.MeetingTypeFk.MeetingTypeName == input.LTMeetingTypeMeetingTypeNameFilter)
+                    //.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter);
+
+                    var pagedAndFilteredManagementReviews = filteredManagementReviews
+                        .OrderBy(input.Sorting ?? "id asc")
+                        .PageBy(input);
+
+                    var managementReviews = from o in pagedAndFilteredManagementReviews
+                                            join o1 in _lookup_ltMeetingTypeRepository.GetAll() on o.MeetingTypeId equals o1.Id into j1
+                                            from s1 in j1.DefaultIfEmpty()
+
+                                            join o2 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o2.Id into j2
+                                            from s2 in j2.DefaultIfEmpty()
+
+                                            join o3 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o3.Id into j3
+                                            from s3 in j3.DefaultIfEmpty()
+
+                                            select new GetManagementReviewForViewDto()
+                                            {
+                                                ManagementReview = new ManagementReviewDto
+                                                {
+
+                                                    AutoCode = o.AutoCode,
+                                                    Objective = o.Objective,
+                                                    StartTime = o.StartTime,
+                                                    MeetingLocation = o.MeetingLocation,
+                                                    EndTime = o.EndTime,
+                                                    IsNotify = o.IsNotify,
+                                                    IsCompleted = o.IsCompleted,
+                                                    NotificationDate = o.NotificationDate,
+                                                    CompletedDate = o.CompletedDate,
+                                                    IsCommunicated = o.IsCommunicated,
+                                                    Progress = o.Progress,
+                                                    Status = o.Status.Value,
+                                                    ReminderTime = o.ReminderTime,
+                                                    Id = o.Id,
+                                                    CreationTime = o.CreationTime,
+                                                    CreatorUserId = o.CreatorUserId,
+
+                                                },
+                                                UserName = s3 == null || s3.FullName == null ? "" : s3.FullName.ToString(),
+
+                                                LTMeetingTypeMeetingTypeName = s1 == null || s1.MeetingTypeName == null ? "" : s1.MeetingTypeName.ToString(),
+                                                OrganizationUnitDisplayName = s2 == null || s2.DisplayName == null ? "" : s2.DisplayName.ToString(),
+                                                //LTMonitoringFrequencyFrequencyName = s3 == null || s3.FrequencyName == null ? "" : s3.FrequencyName.ToString()
+                                            };
+
+                    var totalCount = await filteredManagementReviews.CountAsync();
+
+                    return new PagedResultDto<GetManagementReviewForViewDto>(
+                        totalCount,
+                        await managementReviews.ToListAsync()
+                    );
+                }
+
+
+            }
            
 		}
 
@@ -289,8 +291,7 @@ namespace GRC.MRM
 		[AbpAuthorize(AppPermissions.Pages_ManagementReviews_Edit)]
 		public async Task<GetManagementReviewForEditOutput> GetManagementReviewForEdit(EntityDto input)
 		{
-            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
-            {
+          
                 var managementReview = await _managementReviewRepository.FirstOrDefaultAsync(input.Id);
 
                 var output = new GetManagementReviewForEditOutput { ManagementReview = ObjectMapper.Map<CreateOrEditManagementReviewDto>(managementReview) };
@@ -314,20 +315,19 @@ namespace GRC.MRM
                 //}
 
                 return output;
-            }
+            
            
 		}
 
 		public async Task<GetManagementReviewAgendaForViewDto> GetChartDataWithDepatment(int id)
 		{
-            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
-            {
+         
                 var managementReviewAgenda = await _managementReviewAgendaRepository.GetAsync(id);
 
                 var output = new GetManagementReviewAgendaForViewDto { ManagementReviewAgenda = ObjectMapper.Map<ManagementReviewAgendaDto>(managementReviewAgenda) };
 
                 return output;
-            }
+            
            
 		}
 
@@ -523,8 +523,7 @@ namespace GRC.MRM
         [AbpAuthorize(AppPermissions.Pages_ManagementReviews_Create)]
 		protected virtual async Task<int> Create(CreateOrEditManagementReviewDto input)
 		{
-			using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
-			{
+		
 
 				input.StartTime = DateTime.ParseExact(input.StartTimeS, "dd/MM/yyyy hh:mm tt", CultureInfo.InvariantCulture);
 				input.EndTime = DateTime.ParseExact(input.EndTimeS, "dd/MM/yyyy hh:mm tt", CultureInfo.InvariantCulture);
@@ -687,14 +686,13 @@ namespace GRC.MRM
 
 				}
 				return id;
-			}
+			
 		}
 
 		[AbpAuthorize(AppPermissions.Pages_ManagementReviews_Edit)]
 		protected virtual async Task<int> Update(CreateOrEditManagementReviewDto input)
 		{
-			using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
-			{
+			
 
 				var managementReview = await _managementReviewRepository.FirstOrDefaultAsync((int)input.Id);
 				input.StartTime = DateTime.ParseExact(input.StartTimeS, "dd/MM/yyyy hh:mm tt", CultureInfo.InvariantCulture);
@@ -763,13 +761,12 @@ namespace GRC.MRM
 				}
 
 				return (int)input.Id;
-			}
+			
 		}
 
         public async Task Renotify(int id)
         {
-			using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
-			{
+			
 
 				var managementReview = await _managementReviewRepository.FirstOrDefaultAsync((int)id);
 
@@ -805,13 +802,12 @@ namespace GRC.MRM
 
 				managementReview.NotificationDate = DateTime.Now;
 				await _managementReviewRepository.UpdateAsync(managementReview);
-			}
+			
         }
 
         public async Task<object> Update(EntityDto input)
         {
-			using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
-			{
+			
 
 				var managementReviewAgenda = await _managementReviewRepository.FirstOrDefaultAsync(input.Id);
 				var agenda = (from a in _managementReviewRepository.GetAll()
@@ -831,14 +827,13 @@ namespace GRC.MRM
 				await _managementReviewRepository.UpdateAsync(managementReviewAgenda);
 
 				return managementReviewAgenda;
-			}
+			
         }
 
         [AbpAuthorize(AppPermissions.Pages_ManagementReviews_Delete)]
 		public async Task Delete(EntityDto input)
 		{
-			using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
-			{
+			
 
 				var memberparticipent = (from mp in _managementReviewParticipantRepository.GetAll()
 										 where mp.ManagementReviewId == input.Id
@@ -869,7 +864,7 @@ namespace GRC.MRM
 
 
 				await _managementReviewRepository.DeleteAsync(input.Id);
-			}
+			
 		}
 		[AbpAuthorize(AppPermissions.Pages_ManagementReviews)]
 		public async Task<List<ManagementReviewLTMeetingTypeLookupTableDto>> GetAllLTMeetingTypeForTableDropdown()

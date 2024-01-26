@@ -6,6 +6,7 @@ using GRC.TrainingManagement.Dtos;
 using GRC.Dto;
 using System.Collections.Generic;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using GRC.Analytics.Dtos;
 
 namespace GRC.TrainingManagement
 {
@@ -14,7 +15,10 @@ namespace GRC.TrainingManagement
         Task<PagedResultDto<GetSkillSetForViewDto>> GetAll(GetAllSkillSetsInput input);
         Task<IEnumerable<SelectListItem>> UserListWithDesignation();
         Task<IEnumerable<SelectListItem>> UserListWithRole();
-        Task<IEnumerable<SelectListItem>> UserList();
+        Task<IEnumerable<SelectListItem>> UserListWithDepartment();
+        Task<List<string>> GetAllSkillSetDropdown(string search);
+        Task<List<AnalyticsTwelveHSESiteLookupTableDto>> GetAllCategoryForTableDropdown();
+        Task<List<AnalyticsTwelveHSESiteLookupTableDto>> GetAllSkillSetForTableDropdown();
 
         Task<List<long?>> GetAllUserForTableDropdown(int skillId);
         Task<GetSkillSetForViewDto> GetSkillSetForView(int id);

@@ -1694,6 +1694,9 @@
     <None Include="Areas\App\Views\Shared\Components\Syncfusion\Script\Default.cshtml" />
     <None Include="Areas\App\Views\Shared\Components\Syncfusion\Style\Default.cshtml" />
     <None Include="Areas\App\Views\Shared\Components\UserSignature\Default.cshtml" />
+    <None Include="Areas\App\Views\SkillsetCategories\Index.cshtml" />
+    <None Include="Areas\App\Views\SkillsetCategories\_CreateOrEditModal.cshtml" />
+    <None Include="Areas\App\Views\SkillsetCategories\_ViewSkillsetCategoryModal.cshtml" />
     <None Include="Areas\App\Views\SkillSets\Components\SkillsetTraining\Default.cshtml" />
     <None Include="Areas\App\Views\SkillSets\Index.cshtml" />
     <None Include="Areas\App\Views\SkillSets\_CreateOrEditModal.cshtml" />

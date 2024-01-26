@@ -51,8 +51,8 @@ namespace GRC.EntityFrameworkCore
              Configuration.EntityHistory.Selectors.Add("GRCEntities", EntityHistoryHelper.TrackedTypes);
              Configuration.CustomConfigProviders.Add(new EntityHistoryConfigProvider(Configuration));
 
-            Configuration.UnitOfWork.RegisterFilter("MayHaveOrganizationUnit", true);
-			//Configuration.UnitOfWork.RegisterFilter("MayHaveLocation", true);
+            Configuration.UnitOfWork.RegisterFilter("MayHaveOrganizationUnit", false);
+			Configuration.UnitOfWork.RegisterFilter("MayHaveLocation", false);
 
 		}
 

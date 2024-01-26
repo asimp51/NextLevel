@@ -6,6 +6,8 @@ namespace GRC.Analytics.Dtos
     {
 		public int Id { get; set; }
 
-		public string DisplayName { get; set; }
+        public string SId { get; set; }
+
+        public string DisplayName { get; set; }
     }
 }

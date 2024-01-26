@@ -8,6 +8,9 @@ using Abp.Threading;
 using Microsoft.AspNetCore.Identity;
 using GRC.Authorization.Users;
 using GRC.MultiTenancy;
+using Abp.Authorization.Roles;
+using GRC.Migrations.Seed.Tenants;
+using GRC.Authorization.Roles;
 
 namespace GRC
 {
@@ -16,9 +19,11 @@ namespace GRC
     /// </summary>
     public abstract class GRCAppServiceBase : ApplicationService
     {
-        public TenantManager TenantManager { get; set; }
+         public TenantManager TenantManager { get; set; }
 
         public UserManager UserManager { get; set; }
+
+        public RoleManager RoleManager { get; set; }
 
         protected GRCAppServiceBase()
         {
