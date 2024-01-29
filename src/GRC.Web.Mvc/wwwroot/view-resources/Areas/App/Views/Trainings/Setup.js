@@ -119,20 +119,20 @@
                 },
                 {
                     targets: 3,
-                    data: "training.roleCount",
-                    name: "description"
+                    data: "training.expiryFrequency",
+                    name: "expiryFrequency"
                 },
                 {
                     targets: 4,
-                    data: "training.roleCount",
+                    data: "roleCount",
                     name: "roleCount"
                 },
                 {
                     targets: 5,
-                    data: "training.personnelCount",
+                    data: "personnelCount",
                     name: "personnelCount"
                 },
-                
+
             ]
         });
 

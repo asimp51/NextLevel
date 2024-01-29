@@ -39,7 +39,7 @@ namespace GRC.TrainingManagement
 
             var filteredTrainingRegisters = _trainingRegisterRepository.GetAll()
                         .Include(e => e.TrainingFk)
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.TrainerInfo.Contains(input.Filter) || e.Location.Contains(input.Filter) || e.RenewalFrequency.Contains(input.Filter) || e.Notes.Contains(input.Filter) || e.TrainingProvider.Contains(input.Filter))
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.TrainerInfo.Contains(input.Filter) || e.Location.Contains(input.Filter) || e.RenewalFrequency.Contains(input.Filter) || e.Notes.Contains(input.Filter) || e.TrainingProvider.Contains(input.Filter) || e.SelfNotes.Contains(input.Filter) || e.ManagerNoted.Contains(input.Filter))
                         .WhereIf(input.MinTypeFilter != null, e => e.Type >= input.MinTypeFilter)
                         .WhereIf(input.MaxTypeFilter != null, e => e.Type <= input.MaxTypeFilter)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.TrainerInfoFilter), e => e.TrainerInfo == input.TrainerInfoFilter)
@@ -55,6 +55,12 @@ namespace GRC.TrainingManagement
                         .WhereIf(input.MinBookingDateFilter != null, e => e.BookingDate >= input.MinBookingDateFilter)
                         .WhereIf(input.MaxBookingDateFilter != null, e => e.BookingDate <= input.MaxBookingDateFilter)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.TrainingProviderFilter), e => e.TrainingProvider == input.TrainingProviderFilter)
+                        .WhereIf(input.MinSelfAssessmentIdFilter != null, e => e.SelfAssessmentId >= input.MinSelfAssessmentIdFilter)
+                        .WhereIf(input.MaxSelfAssessmentIdFilter != null, e => e.SelfAssessmentId <= input.MaxSelfAssessmentIdFilter)
+                        .WhereIf(input.MinManagerAssessmentIdFilter != null, e => e.ManagerAssessmentId >= input.MinManagerAssessmentIdFilter)
+                        .WhereIf(input.MaxManagerAssessmentIdFilter != null, e => e.ManagerAssessmentId <= input.MaxManagerAssessmentIdFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.SelfNotesFilter), e => e.SelfNotes == input.SelfNotesFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.ManagerNotedFilter), e => e.ManagerNoted == input.ManagerNotedFilter)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.TrainingTitleFilter), e => e.TrainingFk != null && e.TrainingFk.Title == input.TrainingTitleFilter);
 
             var pagedAndFilteredTrainingRegisters = filteredTrainingRegisters
@@ -78,6 +84,10 @@ namespace GRC.TrainingManagement
                                         o.Notes,
                                         o.BookingDate,
                                         o.TrainingProvider,
+                                        o.SelfAssessmentId,
+                                        o.ManagerAssessmentId,
+                                        o.SelfNotes,
+                                        o.ManagerNoted,
                                         Id = o.Id,
                                         TrainingTitle = s1 == null || s1.Title == null ? "" : s1.Title.ToString()
                                     };
@@ -104,6 +114,10 @@ namespace GRC.TrainingManagement
                         Notes = o.Notes,
                         BookingDate = o.BookingDate,
                         TrainingProvider = o.TrainingProvider,
+                        SelfAssessmentId = o.SelfAssessmentId,
+                        ManagerAssessmentId = o.ManagerAssessmentId,
+                        SelfNotes = o.SelfNotes,
+                        ManagerNoted = o.ManagerNoted,
                         Id = o.Id,
                     },
                     TrainingTitle = o.TrainingTitle
@@ -191,7 +205,7 @@ namespace GRC.TrainingManagement
 
             var filteredTrainingRegisters = _trainingRegisterRepository.GetAll()
                         .Include(e => e.TrainingFk)
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.TrainerInfo.Contains(input.Filter) || e.Location.Contains(input.Filter) || e.RenewalFrequency.Contains(input.Filter) || e.Notes.Contains(input.Filter) || e.TrainingProvider.Contains(input.Filter))
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.TrainerInfo.Contains(input.Filter) || e.Location.Contains(input.Filter) || e.RenewalFrequency.Contains(input.Filter) || e.Notes.Contains(input.Filter) || e.TrainingProvider.Contains(input.Filter) || e.SelfNotes.Contains(input.Filter) || e.ManagerNoted.Contains(input.Filter))
                         .WhereIf(input.MinTypeFilter != null, e => e.Type >= input.MinTypeFilter)
                         .WhereIf(input.MaxTypeFilter != null, e => e.Type <= input.MaxTypeFilter)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.TrainerInfoFilter), e => e.TrainerInfo == input.TrainerInfoFilter)
@@ -207,6 +221,12 @@ namespace GRC.TrainingManagement
                         .WhereIf(input.MinBookingDateFilter != null, e => e.BookingDate >= input.MinBookingDateFilter)
                         .WhereIf(input.MaxBookingDateFilter != null, e => e.BookingDate <= input.MaxBookingDateFilter)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.TrainingProviderFilter), e => e.TrainingProvider == input.TrainingProviderFilter)
+                        .WhereIf(input.MinSelfAssessmentIdFilter != null, e => e.SelfAssessmentId >= input.MinSelfAssessmentIdFilter)
+                        .WhereIf(input.MaxSelfAssessmentIdFilter != null, e => e.SelfAssessmentId <= input.MaxSelfAssessmentIdFilter)
+                        .WhereIf(input.MinManagerAssessmentIdFilter != null, e => e.ManagerAssessmentId >= input.MinManagerAssessmentIdFilter)
+                        .WhereIf(input.MaxManagerAssessmentIdFilter != null, e => e.ManagerAssessmentId <= input.MaxManagerAssessmentIdFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.SelfNotesFilter), e => e.SelfNotes == input.SelfNotesFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.ManagerNotedFilter), e => e.ManagerNoted == input.ManagerNotedFilter)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.TrainingTitleFilter), e => e.TrainingFk != null && e.TrainingFk.Title == input.TrainingTitleFilter);
 
             var query = (from o in filteredTrainingRegisters
@@ -227,6 +247,10 @@ namespace GRC.TrainingManagement
                                  Notes = o.Notes,
                                  BookingDate = o.BookingDate,
                                  TrainingProvider = o.TrainingProvider,
+                                 SelfAssessmentId = o.SelfAssessmentId,
+                                 ManagerAssessmentId = o.ManagerAssessmentId,
+                                 SelfNotes = o.SelfNotes,
+                                 ManagerNoted = o.ManagerNoted,
                                  Id = o.Id
                              },
                              TrainingTitle = s1 == null || s1.Title == null ? "" : s1.Title.ToString()

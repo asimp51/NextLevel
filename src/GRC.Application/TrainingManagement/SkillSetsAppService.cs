@@ -325,6 +325,14 @@ namespace GRC.TrainingManagement
        
         }
 
+        public async Task<List<string>> GetAllRoleForTableDropdown(int skillId)
+        {
+            return await (_skillSetRoleRepository.GetAll().Where(c=>c.SkillSetId== skillId)
+                          .Select(c => c.RoleFk.DisplayName).Distinct()).ToListAsync();
+                         
+
+        }
+
 
         public async Task<FileDto> GetSkillSetsToExcel(GetAllSkillSetsForExcelInput input)
         {

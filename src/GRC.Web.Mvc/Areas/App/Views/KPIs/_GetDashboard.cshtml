@@ -717,15 +717,18 @@
         var fd=$("#Fdp-"+widgetguid).val();
          var fda=fd.split("-");
           var sd=$("#Sdp-"+widgetguid).val();
+          if(sd!=undefined)
+          {
          var sda=sd.split("-");
+          }
          _kpiDashboardFiltersService.createOrEdit({
             dashboardGuid: widgetguid,
             id: $("#Id-"+widgetguid).val(),
             name: $("#Name-"+widgetguid).text().trim(),
             firstStartDateS: fda[0].trim(),
             firstEndDateS: fda[1].trim(),
-            secondStartDateS: (sda=="" ? "": sda[0].trim()),
-            secondEndDateS: (sda=="" ? "": sda[1].trim()),
+            secondStartDateS: (sd==undefined ? "": sda[0].trim()),
+            secondEndDateS: (sd==undefined ? "": sda[1].trim()),
             chartType: $('#Ctv-'+widgetguid).val(),
             userList: $('#Bu-'+widgetguid).find('option').map(function () { return (this.selected && this.value != "") ? this.value : null }).get().join(", "),
             frequency: $('#Bfv-'+widgetguid).val(),

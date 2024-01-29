@@ -1750,6 +1750,10 @@
     <None Include="Areas\App\Views\TodoStatuses\Index.cshtml" />
     <None Include="Areas\App\Views\TodoStatuses\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\TodoStatuses\_ViewTodoStatusModal.cshtml" />
+    <None Include="Areas\App\Views\TrainingRegisters\Index.cshtml" />
+    <None Include="Areas\App\Views\TrainingRegisters\_CreateOrEditModal.cshtml" />
+    <None Include="Areas\App\Views\TrainingRegisters\_ViewTrainingRegisterModal.cshtml" />
+    <None Include="Areas\App\Views\Trainings\GetTrainigsList.cshtml" />
     <None Include="Areas\App\Views\Trainings\Index.cshtml" />
     <None Include="Areas\App\Views\Trainings\Setup.cshtml" />
     <None Include="Areas\App\Views\Trainings\_CreateOrEditModal.cshtml" />

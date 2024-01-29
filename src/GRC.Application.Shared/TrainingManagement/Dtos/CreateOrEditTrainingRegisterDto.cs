@@ -27,6 +27,14 @@ namespace GRC.TrainingManagement.Dtos
 
         public string TrainingProvider { get; set; }
 
+        public int? SelfAssessmentId { get; set; }
+
+        public int? ManagerAssessmentId { get; set; }
+
+        public string SelfNotes { get; set; }
+
+        public string ManagerNoted { get; set; }
+
         public int? TrainingId { get; set; }
 
     }

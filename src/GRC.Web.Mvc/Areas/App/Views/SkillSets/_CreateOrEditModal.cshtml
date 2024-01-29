@@ -79,7 +79,7 @@
            
             <div class="col-md-12 mt-4" id="role" @Html.Raw((Model.SkillSet.TrainTo == 2 && Model.IsEditMode) ? "" : "style=display:none")>
 
-                @Html.ListBoxFor(c=>c.Users,(IEnumerable<SelectListItem>)Model.SkillSetUserListByRole  , new { @class = "form-control", @multiple = "multiple" ,@id = "SkillSetRoleUserID" })
+                @Html.ListBoxFor(c=>c.Roles,(IEnumerable<SelectListItem>)Model.SkillSetUserListByRole  , new { @class = "form-control", @multiple = "multiple" ,@id = "SkillSetRoleUserID" })
 
             </div>
             <div class="col-md-12 mt-4" id="designation" @Html.Raw((Model.SkillSet.TrainTo == 3 && Model.IsEditMode) ? "" : "style=display:none")>

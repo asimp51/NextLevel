@@ -73,6 +73,26 @@
 									<input class="form-control" id="TrainingRegister_TrainingProvider" value="@Model.TrainingRegister.TrainingProvider" type="text" name="trainingProvider"     />
 								</div>
 					
+								<div class="form-group">
+									<label for="TrainingRegister_SelfAssessmentId">@L("SelfAssessmentId")</label>
+									<input class="form-control m-input" id="TrainingRegister_SelfAssessmentId" value="@Model.TrainingRegister.SelfAssessmentId?.ToString(CultureInfo.InvariantCulture)" type="number" name="selfAssessmentId"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="TrainingRegister_ManagerAssessmentId">@L("ManagerAssessmentId")</label>
+									<input class="form-control m-input" id="TrainingRegister_ManagerAssessmentId" value="@Model.TrainingRegister.ManagerAssessmentId?.ToString(CultureInfo.InvariantCulture)" type="number" name="managerAssessmentId"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="TrainingRegister_SelfNotes">@L("SelfNotes")</label>
+									<input class="form-control" id="TrainingRegister_SelfNotes" value="@Model.TrainingRegister.SelfNotes" type="text" name="selfNotes"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="TrainingRegister_ManagerNoted">@L("ManagerNoted")</label>
+									<input class="form-control" id="TrainingRegister_ManagerNoted" value="@Model.TrainingRegister.ManagerNoted" type="text" name="managerNoted"     />
+								</div>
+					
                 
 
             </form>

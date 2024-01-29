@@ -45,7 +45,17 @@ namespace GRC.Web.Areas.App.Controllers
 
             return View(model);
         }
+        
+             public async Task<PartialViewResult> GetTrainigsList(int Id)
+             {
+            var data = await _trainingsAppService.GetTrainingList(Id);
+            //var model = new TrainingsViewModel
+            //{
+            //    FilterText = ""
+            //};
 
+            return PartialView("GetTrainigsList", data);
+        }
         [AbpMvcAuthorize(AppPermissions.Pages_Trainings_Create, AppPermissions.Pages_Trainings_Edit)]
         public async Task<PartialViewResult> CreateOrEditModal(int? id)
         {

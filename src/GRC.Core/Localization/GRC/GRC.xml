@@ -1,12 +1,17 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="SkillsetCategory">Skillset Category</text>
+  <texts>    <text name="SelfAssessmentId">Self assessment id</text>
+    <text name="ManagerAssessmentId">Manager assessment id</text>
+    <text name="SelfNotes">Self notes</text>
+    <text name="ManagerNoted">Manager noted</text>
+    <text name="SkillsetCategory">Skillset Category</text>
     <text name="SkillSetsHub">Skillsets Hub</text>
     <text name="TrainingHub">Training Hub</text>
     <text name="SkillsetDescription">Skillset Description</text>
     <text name="Personnel">Personnel</text>
      <text name="Mandatory">Mandatory</text>
-     <text name="TrainingCount">Training Count</text>
+
+    <text name="TrainingCount">Training Count</text>
 
     <text name="SkillsetLevel">Skillset Level</text>
 

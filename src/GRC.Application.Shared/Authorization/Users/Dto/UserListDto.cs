@@ -31,6 +31,10 @@ namespace GRC.Authorization.Users.Dto
 
         public List<UserListRoleDto> Roles { get; set; }
 
+        public virtual int RoleCount { get; set; }
+        public virtual int TrainingCount { get; set; }
+
+        public virtual int PersonnelCount { get; set; }
         public bool IsActive { get; set; }
 
         public DateTime CreationTime { get; set; }

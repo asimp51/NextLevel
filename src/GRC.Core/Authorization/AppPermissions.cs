@@ -6,6 +6,11 @@
     /// </summary>
     public static class AppPermissions
     {
+        //public const string Pages_TrainingRegisters = "Pages.TrainingRegisters";
+        //public const string Pages_TrainingRegisters_Create = "Pages.TrainingRegisters.Create";
+        //public const string Pages_TrainingRegisters_Edit = "Pages.TrainingRegisters.Edit";
+        //public const string Pages_TrainingRegisters_Delete = "Pages.TrainingRegisters.Delete";
+
         public const string Pages_SkillsetCategories = "Pages.SkillsetCategories";
         public const string Pages_SkillsetCategories_Create = "Pages.SkillsetCategories.Create";
         public const string Pages_SkillsetCategories_Edit = "Pages.SkillsetCategories.Edit";

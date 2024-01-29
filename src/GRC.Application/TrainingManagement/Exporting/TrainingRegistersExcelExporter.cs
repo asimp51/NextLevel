@@ -45,6 +45,10 @@ namespace GRC.TrainingManagement.Exporting
                         L("Notes"),
                         L("BookingDate"),
                         L("TrainingProvider"),
+                        L("SelfAssessmentId"),
+                        L("ManagerAssessmentId"),
+                        L("SelfNotes"),
+                        L("ManagerNoted"),
                         (L("Training")) + L("Title")
                         );
 
@@ -60,6 +64,10 @@ namespace GRC.TrainingManagement.Exporting
                         _ => _.TrainingRegister.Notes,
                         _ => _timeZoneConverter.Convert(_.TrainingRegister.BookingDate, _abpSession.TenantId, _abpSession.GetUserId()),
                         _ => _.TrainingRegister.TrainingProvider,
+                        _ => _.TrainingRegister.SelfAssessmentId,
+                        _ => _.TrainingRegister.ManagerAssessmentId,
+                        _ => _.TrainingRegister.SelfNotes,
+                        _ => _.TrainingRegister.ManagerNoted,
                         _ => _.TrainingTitle
                         );
 

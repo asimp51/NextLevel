@@ -59,7 +59,8 @@ namespace GRC.Web.Areas.App.Controllers
                 SkillSetUserList = await _skillSetsAppService.UserListWithDepartment(),
                 SkillCategoryList = await _skillSetsAppService.GetAllCategoryForTableDropdown(),
                 SkillSetList = await _skillSetsAppService.GetAllSkillSetForTableDropdown(),
-                Users = (getSkillSetForEditOutput.SkillSet.Id!=null ? await _skillSetsAppService.GetAllUserForTableDropdown(getSkillSetForEditOutput.SkillSet.Id.Value) : null)
+                Users = (getSkillSetForEditOutput.SkillSet.Id!=null ? await _skillSetsAppService.GetAllUserForTableDropdown(getSkillSetForEditOutput.SkillSet.Id.Value) : null),
+                Roles = (getSkillSetForEditOutput.SkillSet.Id != null ? await _skillSetsAppService.GetAllRoleForTableDropdown(getSkillSetForEditOutput.SkillSet.Id.Value) : null)
 
             };
 

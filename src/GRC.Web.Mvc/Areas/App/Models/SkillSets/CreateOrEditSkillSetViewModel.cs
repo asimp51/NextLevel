@@ -10,6 +10,7 @@ namespace GRC.Web.Areas.App.Models.SkillSets
     public class CreateOrEditSkillSetModalViewModel
     {
         public List<long?> Users { get; set; }
+        public List<string> Roles { get; set; }
 
         public CreateOrEditSkillSetDto SkillSet { get; set; }
         public IEnumerable<SelectListItem> SkillSetUserListByRole { get; set; }

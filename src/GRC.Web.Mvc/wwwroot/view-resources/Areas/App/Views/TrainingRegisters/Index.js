@@ -68,6 +68,12 @@
 					minBookingDateFilter:  getDateFilter($('#MinBookingDateFilterId')),
 					maxBookingDateFilter:  getMaxDateFilter($('#MaxBookingDateFilterId')),
 					trainingProviderFilter: $('#TrainingProviderFilterId').val(),
+					minSelfAssessmentIdFilter: $('#MinSelfAssessmentIdFilterId').val(),
+					maxSelfAssessmentIdFilter: $('#MaxSelfAssessmentIdFilterId').val(),
+					minManagerAssessmentIdFilter: $('#MinManagerAssessmentIdFilterId').val(),
+					maxManagerAssessmentIdFilter: $('#MaxManagerAssessmentIdFilterId').val(),
+					selfNotesFilter: $('#SelfNotesFilterId').val(),
+					managerNotedFilter: $('#ManagerNotedFilterId').val(),
 					trainingTitleFilter: $('#TrainingTitleFilterId').val()
                     };
                 }
@@ -201,6 +207,26 @@
 					},
 					{
 						targets: 12,
+						 data: "trainingRegister.selfAssessmentId",
+						 name: "selfAssessmentId"   
+					},
+					{
+						targets: 13,
+						 data: "trainingRegister.managerAssessmentId",
+						 name: "managerAssessmentId"   
+					},
+					{
+						targets: 14,
+						 data: "trainingRegister.selfNotes",
+						 name: "selfNotes"   
+					},
+					{
+						targets: 15,
+						 data: "trainingRegister.managerNoted",
+						 name: "managerNoted"   
+					},
+					{
+						targets: 16,
 						 data: "trainingTitle" ,
 						 name: "trainingFk.title" 
 					}
@@ -263,6 +289,12 @@
 					minBookingDateFilter:  getDateFilter($('#MinBookingDateFilterId')),
 					maxBookingDateFilter:  getMaxDateFilter($('#MaxBookingDateFilterId')),
 					trainingProviderFilter: $('#TrainingProviderFilterId').val(),
+					minSelfAssessmentIdFilter: $('#MinSelfAssessmentIdFilterId').val(),
+					maxSelfAssessmentIdFilter: $('#MaxSelfAssessmentIdFilterId').val(),
+					minManagerAssessmentIdFilter: $('#MinManagerAssessmentIdFilterId').val(),
+					maxManagerAssessmentIdFilter: $('#MaxManagerAssessmentIdFilterId').val(),
+					selfNotesFilter: $('#SelfNotesFilterId').val(),
+					managerNotedFilter: $('#ManagerNotedFilterId').val(),
 					trainingTitleFilter: $('#TrainingTitleFilterId').val()
 				})
                 .done(function (result) {

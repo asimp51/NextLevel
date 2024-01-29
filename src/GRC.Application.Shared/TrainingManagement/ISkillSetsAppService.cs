@@ -19,7 +19,7 @@ namespace GRC.TrainingManagement
         Task<List<string>> GetAllSkillSetDropdown(string search);
         Task<List<AnalyticsTwelveHSESiteLookupTableDto>> GetAllCategoryForTableDropdown();
         Task<List<AnalyticsTwelveHSESiteLookupTableDto>> GetAllSkillSetForTableDropdown();
-
+        Task<List<string>> GetAllRoleForTableDropdown(int skillId);
         Task<List<long?>> GetAllUserForTableDropdown(int skillId);
         Task<GetSkillSetForViewDto> GetSkillSetForView(int id);
 

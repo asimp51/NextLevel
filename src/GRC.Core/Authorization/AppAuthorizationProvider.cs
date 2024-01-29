@@ -30,6 +30,11 @@ namespace GRC.Authorization
 
             var pages = context.GetPermissionOrNull(AppPermissions.Pages) ?? context.CreatePermission(AppPermissions.Pages, L("Pages"));
 
+            //var trainingRegisters = pages.CreateChildPermission(AppPermissions.Pages_TrainingRegisters, L("TrainingRegisters"));
+            //trainingRegisters.CreateChildPermission(AppPermissions.Pages_TrainingRegisters_Create, L("CreateNewTrainingRegister"));
+            //trainingRegisters.CreateChildPermission(AppPermissions.Pages_TrainingRegisters_Edit, L("EditTrainingRegister"));
+            //trainingRegisters.CreateChildPermission(AppPermissions.Pages_TrainingRegisters_Delete, L("DeleteTrainingRegister"));
+
             var skillsetCategories = pages.CreateChildPermission(AppPermissions.Pages_SkillsetCategories, L("SkillsetCategories"));
             skillsetCategories.CreateChildPermission(AppPermissions.Pages_SkillsetCategories_Create, L("CreateNewSkillsetCategory"));
             skillsetCategories.CreateChildPermission(AppPermissions.Pages_SkillsetCategories_Edit, L("EditSkillsetCategory"));

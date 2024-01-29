@@ -2,8 +2,14 @@
     $(function () {
 
         var _$trainingsTable = $('#TrainingsTable');
+        var _$personnelTable = $('#PersonnelTable');
+        var _$roleTable = $('#RoleTable');
+        var _$designationTable = $('#DesignationTable');
+        var _$departmentTable = $('#DepartmentTable');
+
+
         var _trainingsService = abp.services.app.trainings;
-		
+
         $('.date-picker').datetimepicker({
             locale: abp.localization.currentLanguage.name,
             format: 'L'
@@ -15,113 +21,129 @@
             'delete': abp.auth.hasPermission('Pages.Trainings.Delete')
         };
 
-         var _createOrEditModal = new app.ModalManager({
-                    viewUrl: abp.appPath + 'App/Trainings/CreateOrEditModal',
-                    scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Trainings/_CreateOrEditModal.js',
-                    modalClass: 'CreateOrEditTrainingModal'
-                });
-                   
+        var _createOrEditModal = new app.XLModalManager({
+            viewUrl: abp.appPath + 'App/Trainings/GetTrainigsList',
+            //    scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Trainings/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditTrainingModal'
+        });
 
-		 var _viewTrainingModal = new app.ModalManager({
+
+        var _viewTrainingModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/Trainings/ViewtrainingModal',
             modalClass: 'ViewTrainingModal'
         });
 
-		
-		
+
+
 
         var getDateFilter = function (element) {
             if (element.data("DateTimePicker").date() == null) {
                 return null;
             }
-            return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z"); 
+            return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
         }
-        
+
         var getMaxDateFilter = function (element) {
             if (element.data("DateTimePicker").date() == null) {
                 return null;
             }
-            return element.data("DateTimePicker").date().format("YYYY-MM-DDT23:59:59Z"); 
+            return element.data("DateTimePicker").date().format("YYYY-MM-DDT23:59:59Z");
         }
 
-        var dataTable = _$trainingsTable.DataTable({
+        var dataTable = _$personnelTable.DataTable({
             paging: true,
             serverSide: true,
+            searching: false,
             processing: true,
+            responsive: true,
+
             listAction: {
-                ajaxFunction: _trainingsService.getAll,
+                ajaxFunction: _trainingsService.getAllPersonnel,
                 inputFilter: function () {
                     return {
-					filter: $('#TrainingsTableFilter').val(),
-					titleFilter: $('#TitleFilterId').val(),
-					descriptionFilter: $('#DescriptionFilterId').val()
+                        filter: $('#UsersTableFilter').val(),
                     };
                 }
             },
             columnDefs: [
+                //{
+                //    className: 'control responsive',
+                //    orderable: false,
+                //    render: function () {
+                //        return '';
+                //    },
+                //    targets: 0
+                //},
                 {
-                    className: 'control responsive',
-                    orderable: false,
-                    render: function () {
-                        return '';
-                    },
-                    targets: 0
-                },
-                {
-                    width: 120,
-                    targets: 1,
-                    data: null,
-                    orderable: false,
-                    autoWidth: false,
-                    defaultContent: '',
-                    rowAction: {
-                        cssClass: 'btn btn-brand dropdown-toggle',
-                        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
-                        items: [
-						{
-                                text: app.localize('View'),
-                                iconStyle: 'far fa-eye mr-2',
-                                action: function (data) {
-                                    _viewTrainingModal.open({ id: data.record.training.id });
-                                }
-                        },
-						{
-                            text: app.localize('Edit'),
-                            iconStyle: 'far fa-edit mr-2',
-                            visible: function () {
-                                return _permissions.edit;
-                            },
-                            action: function (data) {
-                            _createOrEditModal.open({ id: data.record.training.id });                                
-                            }
-                        }, 
-						{
-                            text: app.localize('Delete'),
-                            iconStyle: 'far fa-trash-alt mr-2',
-                            visible: function () {
-                                return _permissions.delete;
-                            },
-                            action: function (data) {
-                                deleteTraining(data.record.training);
-                            }
-                        }]
+                    targets: 0,
+                    data: "fullName",
+                    name: "userName",
+                    render: function (userName, type, row, meta) {
+                        var $container = $("<span/>");
+                        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.id + "&profilePictureId=" + row.profilePictureId;
+
+                        if (profilePicture) {
+                            var $link = $("<a/>").attr("href", profilePicture).attr("target", "_blank");
+                            var $img = $("<img height='24px'/>")
+                                .addClass("img-circle")
+                                .attr("src", profilePicture);
+
+                            $link.append($img);
+                            $container.append($link);
+                        }
+
+                        $container.append(userName);
+                        return $container[0].outerHTML;
                     }
                 },
-					{
-						targets: 2,
-						 data: "training.title",
-						 name: "title"   
-					},
-					{
-						targets: 3,
-						 data: "training.description",
-						 name: "description"   
-					}
+
+                {
+                    targets: 1,
+                    data: "department",
+                    render: function (department) {
+                        if (department == undefined)
+                            return ""
+                        else
+                            return department;
+                    }
+                },
+                {
+                    targets: 2,
+                    data: "designation",
+                    render: function (designation) {
+                        if (designation == undefined)
+                            return ""
+                        else
+                            return designation;
+                    }
+                },
+                {
+                    targets: 3,
+                    data: "roles",
+                    orderable: false,
+                    render: function (roles) {
+                        var roleNames = '';
+                        for (var j = 0; j < roles.length; j++) {
+                            if (roleNames.length) {
+                                roleNames = roleNames + ', ';
+                            }
+
+                            roleNames = roleNames + roles[j].roleName;
+                        }
+
+                        return roleNames;
+                    }
+                },
+                {
+                    targets: 4,
+                    data: "trainingCount"
+                },
             ]
         });
 
         function getTrainings() {
-            dataTable.ajax.reload();
+            dataTable.ajax.rel
+            oad();
         }
 
         function deleteTraining(training) {
@@ -141,7 +163,7 @@
             );
         }
 
-		$('#ShowAdvancedFiltersSpan').click(function () {
+        $('#ShowAdvancedFiltersSpan').click(function () {
             $('#ShowAdvancedFiltersSpan').hide();
             $('#HideAdvancedFiltersSpan').show();
             $('#AdvacedAuditFiltersArea').slideDown();
@@ -155,15 +177,15 @@
 
         $('#CreateNewTrainingButton').click(function () {
             _createOrEditModal.open();
-        });        
+        });
 
-		$('#ExportToExcelButton').click(function () {
+        $('#ExportToExcelButton').click(function () {
             _trainingsService
                 .getTrainingsToExcel({
-				filter : $('#TrainingsTableFilter').val(),
-					titleFilter: $('#TitleFilterId').val(),
-					descriptionFilter: $('#DescriptionFilterId').val()
-				})
+                    filter: $('#TrainingsTableFilter').val(),
+                    titleFilter: $('#TitleFilterId').val(),
+                    descriptionFilter: $('#DescriptionFilterId').val()
+                })
                 .done(function (result) {
                     app.downloadTempFile(result);
                 });
@@ -173,18 +195,18 @@
             getTrainings();
         });
 
-		$('#GetTrainingsButton').click(function (e) {
+        $('#GetTrainingsButton').click(function (e) {
             e.preventDefault();
             getTrainings();
         });
 
-		$(document).keypress(function(e) {
-		  if(e.which === 13) {
-			getTrainings();
-		  }
-		});
-		
-		
-		
+        $(document).keypress(function (e) {
+            if (e.which === 13) {
+                getTrainings();
+            }
+        });
+
+
+
     });
 })();

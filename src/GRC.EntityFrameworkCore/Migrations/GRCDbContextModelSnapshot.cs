@@ -15060,16 +15060,52 @@ namespace GRC.Migrations
                     b.Property<DateTime?>("EndDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<DateTime>("Expiry")
+                    b.Property<DateTime?>("Expiry")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Location")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<byte[]>("MBytes")
+                        .HasColumnType("varbinary(max)");
+
+                    b.Property<string>("MContentType")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("MFileExtension")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("MFileName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("ManagerAssessmentId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ManagerNoted")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Notes")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("RenewalFrequency")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<byte[]>("SBytes")
+                        .HasColumnType("varbinary(max)");
+
+                    b.Property<string>("SContentType")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SFileExtension")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SFileName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("SelfAssessmentId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SelfNotes")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime?>("StartDate")

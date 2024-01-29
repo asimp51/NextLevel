@@ -15,7 +15,7 @@ namespace GRC.TrainingManagement.Dtos
 
         public string Location { get; set; }
 
-        public DateTime Expiry { get; set; }
+        public DateTime? Expiry { get; set; }
 
         public string RenewalFrequency { get; set; }
 
@@ -24,6 +24,14 @@ namespace GRC.TrainingManagement.Dtos
         public DateTime? BookingDate { get; set; }
 
         public string TrainingProvider { get; set; }
+
+        public int? SelfAssessmentId { get; set; }
+
+        public int? ManagerAssessmentId { get; set; }
+
+        public string SelfNotes { get; set; }
+
+        public string ManagerNoted { get; set; }
 
         public int? TrainingId { get; set; }
 

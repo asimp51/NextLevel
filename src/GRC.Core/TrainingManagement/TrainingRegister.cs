@@ -22,7 +22,7 @@ namespace GRC.TrainingManagement
 
         public virtual string Location { get; set; }
 
-        public virtual DateTime Expiry { get; set; }
+        public virtual DateTime? Expiry { get; set; }
 
         public virtual string RenewalFrequency { get; set; }
 
@@ -32,10 +32,34 @@ namespace GRC.TrainingManagement
 
         public virtual string TrainingProvider { get; set; }
 
+        public virtual int? SelfAssessmentId { get; set; }
+
+        public virtual int? ManagerAssessmentId { get; set; }
+
+        public virtual string SelfNotes { get; set; }
+
+        public virtual string ManagerNoted { get; set; }
+
         public virtual int? TrainingId { get; set; }
 
         [ForeignKey("TrainingId")]
         public Training TrainingFk { get; set; }
+
+
+        public virtual byte[] SBytes { get; set; }
+
+        public virtual string SContentType { get; set; }
+
+        public virtual string SFileExtension { get; set; }
+
+        public virtual string SFileName { get; set; }
+        public virtual byte[] MBytes { get; set; }
+
+        public virtual string MContentType { get; set; }
+
+        public virtual string MFileExtension { get; set; }
+
+        public virtual string MFileName { get; set; }
 
     }
 }

@@ -1,0 +1,257 @@
+﻿@using System.Globalization
+@using GRC.TrainingManagement.Dtos;
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.Trainings
+@model List<GetTrainingForViewDto>
+@using Abp.Extensions
+@using GRC.Web.Areas.App.Views.SkillSets.Components.SkillSetTraining;
+@* @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel((L("EditSkillSet")) : L("CreateNewSkillSet")))
+ *@
+<div class="modal-body">
+    <div id="SkillSetInformationsTab">
+        <div class="row">
+            <div class="col-lg-6 col-xl-3 order-lg-1 order-xl-1">
+                <!-- profile summary -->
+                @foreach(var itm in Model)
+                {
+                    var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + @itm.Training.UserId ;
+
+                <div class="card mb-g rounded-top">
+                    <div class="row no-gutters row-grid">
+                        <div class="col-12">
+                            <div class="d-flex flex-column align-items-center justify-content-center p-4">
+                                    <img src=@(profilePicture) class="profile-image-sm rounded-circle" alt="">
+                                <h5 class="mb-0 fw-700 text-center mt-3">
+                                        @itm.Training.FullName
+@*                                     <small class="text-muted mb-0">Toronto, Canada</small>
+ *@                                </h5>
+                                <div class="mt-4 text-center demo">
+                                    <a href="javascript:void(0);" class="fs-xl" style="color:#3b5998">
+                                        <i class="fab fa-facebook"></i>
+                                    </a>
+                                    <a href="javascript:void(0);" class="fs-xl" style="color:#38A1F3">
+                                        <i class="fab fa-twitter"></i>
+                                    </a>
+                                    <a href="javascript:void(0);" class="fs-xl" style="color:#db3236">
+                                        <i class="fab fa-google-plus"></i>
+                                    </a>
+                                    <a href="javascript:void(0);" class="fs-xl" style="color:#0077B5">
+                                        <i class="fab fa-linkedin-in"></i>
+                                    </a>
+                                    <a href="javascript:void(0);" class="fs-xl" style="color:#000000">
+                                        <i class="fab fa-reddit-alien"></i>
+                                    </a>
+                                    <a href="javascript:void(0);" class="fs-xl" style="color:#00AFF0">
+                                        <i class="fab fa-skype"></i>
+                                    </a>
+                                    <a href="javascript:void(0);" class="fs-xl" style="color:#0063DC">
+                                        <i class="fab fa-flickr"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="text-center py-3">
+                                <h5 class="mb-0 fw-700">
+                                    764
+                                    <small class="text-muted mb-0">Connections</small>
+                                </h5>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="text-center py-3">
+                                <h5 class="mb-0 fw-700">
+                                    1,673
+                                    <small class="text-muted mb-0">Followers</small>
+                                </h5>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="p-3 text-center">
+                                <a href="javascript:void(0);" class="btn-link font-weight-bold">Follow</a> <span class="text-primary d-inline-block mx-3">●</span>
+                                <a href="javascript:void(0);" class="btn-link font-weight-bold">Message</a> <span class="text-primary d-inline-block mx-3">●</span>
+                                <a href="javascript:void(0);" class="btn-link font-weight-bold">Connect</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                break;
+                }
+               @*  <!-- photos -->
+                <div class="card mb-g">
+                    <div class="row row-grid no-gutters">
+                        <div class="col-12">
+                            <div class="p-3">
+                                <h2 class="mb-0 fs-xl">
+                                    Photos
+                                </h2>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <a href="javascript:void(0);" class="text-center px-3 py-4 d-flex position-relative height-10 border">
+                                <span class="position-absolute pos-top pos-left pos-right pos-bottom" style="background-image: url('img/demo/gallery/thumb/1.jpg');background-size: cover;"></span>
+                            </a>
+                        </div>
+                        <div class="col-4">
+                            <a href="javascript:void(0);" class="text-center px-3 py-4 d-flex position-relative height-10 border">
+                                <span class="position-absolute pos-top pos-left pos-right pos-bottom" style="background-image: url('img/demo/gallery/thumb/2.jpg');background-size: cover;"></span>
+                            </a>
+                        </div>
+                        <div class="col-4">
+                            <a href="javascript:void(0);" class="text-center px-3 py-4 d-flex position-relative height-10 border">
+                                <span class="position-absolute pos-top pos-left pos-right pos-bottom" style="background-image: url('img/demo/gallery/thumb/3.jpg');background-size: cover;"></span>
+                            </a>
+                        </div>
+                        <div class="col-4">
+                            <a href="javascript:void(0);" class="text-center px-3 py-4 d-flex position-relative height-10 border">
+                                <span class="position-absolute pos-top pos-left pos-right pos-bottom" style="background-image: url('img/demo/gallery/thumb/4.jpg');background-size: cover;"></span>
+                            </a>
+                        </div>
+                        <div class="col-4">
+                            <a href="javascript:void(0);" class="text-center px-3 py-4 d-flex position-relative height-10 border">
+                                <span class="position-absolute pos-top pos-left pos-right pos-bottom" style="background-image: url('img/demo/gallery/thumb/5.jpg');background-size: cover;"></span>
+                            </a>
+                        </div>
+                        <div class="col-4">
+                            <a href="javascript:void(0);" class="text-center px-3 py-4 d-flex position-relative height-10 border">
+                                <span class="position-absolute pos-top pos-left pos-right pos-bottom" style="background-image: url('img/demo/gallery/thumb/6.jpg');background-size: cover;"></span>
+                            </a>
+                        </div>
+                        <div class="col-4">
+                            <a href="javascript:void(0);" class="text-center px-3 py-4 d-flex position-relative height-10 border">
+                                <span class="position-absolute pos-top pos-left pos-right pos-bottom" style="background-image: url('img/demo/gallery/thumb/7.jpg');background-size: cover;"></span>
+                            </a>
+                        </div>
+                        <div class="col-4">
+                            <a href="javascript:void(0);" class="text-center px-3 py-4 d-flex position-relative height-10 border">
+                                <span class="position-absolute pos-top pos-left pos-right pos-bottom" style="background-image: url('img/demo/gallery/thumb/8.jpg');background-size: cover;"></span>
+                            </a>
+                        </div>
+                        <div class="col-4">
+                            <a href="javascript:void(0);" class="text-center px-3 py-4 d-flex position-relative height-10 border">
+                                <span class="position-absolute pos-top pos-left pos-right pos-bottom" style="background-image: url('img/demo/gallery/thumb/9.jpg');background-size: cover;"></span>
+                            </a>
+                        </div>
+                        <div class="col-12">
+                            <div class="p-3 text-center">
+                                <a href="javascript:void(0);" class="btn-link font-weight-bold">View all</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- contacts -->
+                <div class="card mb-g">
+                    <div class="row row-grid no-gutters">
+                        <div class="col-12">
+                            <div class="p-3">
+                                <h2 class="mb-0 fs-xl">
+                                    Contacts
+                                </h2>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <a href="javascript:void(0);" class="text-center p-3 d-flex flex-column hover-highlight">
+                                <span class="profile-image rounded-circle d-block m-auto" style="background-image:url('img/demo/avatars/avatar-b.png'); background-size: cover;"></span>
+                                <span class="d-block text-truncate text-muted fs-xs mt-1">Oliver Kopyov</span>
+                            </a>
+                        </div>
+                        <div class="col-4">
+                            <a href="javascript:void(0);" class="text-center p-3 d-flex flex-column hover-highlight">
+                                <span class="profile-image rounded-circle d-block m-auto" style="background-image:url('img/demo/avatars/avatar-c.png'); background-size: cover;"></span>
+                                <span class="d-block text-truncate text-muted fs-xs mt-1">Sesha Gray</span>
+                            </a>
+                        </div>
+                        <div class="col-4">
+                            <a href="javascript:void(0);" class="text-center p-3 d-flex flex-column hover-highlight">
+                                <span class="profile-image rounded-circle d-block m-auto" style="background-image:url('img/demo/avatars/avatar-a.png'); background-size: cover;"></span>
+                                <span class="d-block text-truncate text-muted fs-xs mt-1">Preny Amdaney</span>
+                            </a>
+                        </div>
+                        <div class="col-4">
+                            <a href="javascript:void(0);" class="text-center p-3 d-flex flex-column hover-highlight">
+                                <span class="profile-image rounded-circle d-block m-auto" style="background-image:url('img/demo/avatars/avatar-e.png'); background-size: cover;"></span>
+                                <span class="d-block text-truncate text-muted fs-xs mt-1">Dr. John Cook PhD</span>
+                            </a>
+                        </div>
+                        <div class="col-4">
+                            <a href="javascript:void(0);" class="text-center p-3 d-flex flex-column hover-highlight">
+                                <span class="profile-image rounded-circle d-block m-auto" style="background-image:url('img/demo/avatars/avatar-h.png'); background-size: cover;"></span>
+                                <span class="d-block text-truncate text-muted fs-xs mt-1">Sarah McBrook</span>
+                            </a>
+                        </div>
+                        <div class="col-4">
+                            <a href="javascript:void(0);" class="text-center p-3 d-flex flex-column hover-highlight">
+                                <span class="profile-image rounded-circle d-block m-auto" style="background-image:url('img/demo/avatars/avatar-i.png'); background-size: cover;"></span>
+                                <span class="d-block text-truncate text-muted fs-xs mt-1">Jimmy Fellan</span>
+                            </a>
+                        </div>
+                        <div class="col-4">
+                            <a href="javascript:void(0);" class="text-center p-3 d-flex flex-column hover-highlight">
+                                <span class="profile-image rounded-circle d-block m-auto" style="background-image:url('img/demo/avatars/avatar-j.png'); background-size: cover;"></span>
+                                <span class="d-block text-truncate text-muted fs-xs mt-1">Arica Grace</span>
+                            </a>
+                        </div>
+                        <div class="col-4">
+                            <a href="javascript:void(0);" class="text-center p-3 d-flex flex-column hover-highlight">
+                                <span class="profile-image rounded-circle d-block m-auto" style="background-image:url('img/demo/avatars/avatar-k.png'); background-size: cover;"></span>
+                                <span class="d-block text-truncate text-muted fs-xs mt-1">Jim Ketty</span>
+                            </a>
+                        </div>
+                        <div class="col-4">
+                            <a href="javascript:void(0);" class="text-center p-3 d-flex flex-column hover-highlight">
+                                <span class="profile-image rounded-circle d-block m-auto" style="background-image:url('img/demo/avatars/avatar-g.png'); background-size: cover;"></span>
+                                <span class="d-block text-truncate text-muted fs-xs mt-1">Ali Grey</span>
+                            </a>
+                        </div>
+                        <div class="col-12">
+                            <div class="p-3 text-center">
+                                <a href="javascript:void(0);" class="btn-link font-weight-bold">View all</a>
+                            </div>
+                        </div>
+                    </div>
+                </div> *@
+            </div>
+            <div class="col-lg-12 col-xl-9 order-lg-3 order-xl-2">
+                <div class="card border mb-g">
+                    <div class="card-body pl-4 pt-4 pr-4 pb-0">
+                        <table class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">
+                            <tr>
+                                <th>Name</th>
+                                <th>Expiry</th>
+                                <th>Notes</th>
+                                <th>Booking</th>
+                                <th>Action</th>
+
+                            </tr>
+                           @foreach(var itm in Model)
+                            {
+                                <tr>
+                                    <td>@itm.Training.Title</td>
+                                    <td>@itm.Training.Title</td>
+                                    <td>@itm.Training.Title</td>
+                                    <td>@itm.Training.Title</td>
+                                    <td>@itm.Training.Id</td>
+                                </tr>
+                            }
+                        </table>
+                    </div>
+                </div>
+                <!-- post comment -->
+                <div class="card mb-g">
+                    <div class="card-body pb-0 px-4">
+                        
+                    </div>
+                </div>
+                <!-- post comment - end -->
+                
+            </div>
+        </div>
+      @*   @foreach(Model.Count > 0)
+        {
+
+            
+        } *@
+    </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

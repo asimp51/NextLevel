@@ -791,10 +791,14 @@ namespace GRC.EntityFrameworkCore
         {
             base.OnModelCreating(modelBuilder);
 
-            modelBuilder.Entity<SkillsetCategory>(s =>
+            modelBuilder.Entity<TrainingRegister>(t =>
             {
-                s.HasIndex(e => new { e.TenantId });
+                t.HasIndex(e => new { e.TenantId });
             });
+            modelBuilder.Entity<SkillsetCategory>(s =>
+                       {
+                           s.HasIndex(e => new { e.TenantId });
+                       });
             modelBuilder.Entity<SkillSetTraining>(s =>
                        {
                            s.HasIndex(e => new { e.TenantId });

@@ -32,6 +32,16 @@ namespace GRC.TrainingManagement.Dtos
 
         public string TrainingProviderFilter { get; set; }
 
+        public int? MaxSelfAssessmentIdFilter { get; set; }
+        public int? MinSelfAssessmentIdFilter { get; set; }
+
+        public int? MaxManagerAssessmentIdFilter { get; set; }
+        public int? MinManagerAssessmentIdFilter { get; set; }
+
+        public string SelfNotesFilter { get; set; }
+
+        public string ManagerNotedFilter { get; set; }
+
         public string TrainingTitleFilter { get; set; }
 
     }

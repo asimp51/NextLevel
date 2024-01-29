@@ -18,13 +18,21 @@ namespace GRC.Web.Areas.App.Startup
             menu
                 .AddItem(new MenuItemDefinition(AppPageNames.Host.Dashboard, L("Dashboard"), url: "App/HostDashboard", icon: "fas fa-chart-line", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_Host_Dashboard)))
                 //.AddItem(new MenuItemDefinition(
-                //        AppPageNames.Common.SkillsetCategories,
-                //        L("SkillsetCategories"),
-                //        url: "App/SkillsetCategories",
+                //        AppPageNames.Common.TrainingRegisters,
+                //        L("TrainingRegisters"),
+                //        url: "App/TrainingRegisters",
                 //        icon: "flaticon-more",
-                //        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SkillsetCategories)
+                //        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TrainingRegisters)
                 //    )
                 //)
+                         //.AddItem(new MenuItemDefinition(
+                         //        AppPageNames.Common.SkillsetCategories,
+                         //        L("SkillsetCategories"),
+                         //        url: "App/SkillsetCategories",
+                         //        icon: "flaticon-more",
+                         //        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SkillsetCategories)
+                         //    )
+                         //)
 
                          //.AddItem(new MenuItemDefinition(
                          //        AppPageNames.Common.KPIRisks,
