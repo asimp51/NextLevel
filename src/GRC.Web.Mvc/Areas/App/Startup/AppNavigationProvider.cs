@@ -151,7 +151,7 @@ namespace GRC.Web.Areas.App.Startup
 
                 // .AddItem(new MenuItemDefinition(AppPageNames.Common.CorrectiveActions,L("CorrectiveActionsManagement"),url: "App/CorrectiveActions", icon: "fas fa-bug", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_CorrectiveActions)))
                 //.AddItem(new MenuItemDefinition(AppPageNames.Common.SkillSets, L("SkillSets"), url: "App/SkillSets", icon: "flaticon-more", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SkillSets)))
-                .AddItem(new MenuItemDefinition(AppPageNames.Common.Trainings, L("Trainings"), icon: "fas fa-users-class", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Trainings))
+                .AddItem(new MenuItemDefinition(AppPageNames.Common.Trainings, L("Trainings"), icon: "fas fa-users-class", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Trainings),featureDependency: new SimpleFeatureDependency(AppFeatures.Training))
                 .AddItem(new MenuItemDefinition(AppPageNames.Common.Trainings, L("Dashboard"), url: "App/Trainings", icon: "fas fa-users-class", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Trainings)))
                 .AddItem(new MenuItemDefinition(AppPageNames.Common.SkillSets, L("SkillSetsHub"), url: "App/SkillSets", icon: "fas fa-th", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SkillSets)))
                 .AddItem(new MenuItemDefinition(AppPageNames.Common.TrainingsSetup, L("TrainingHub"), url: "App/Trainings/Setup", icon: "fa fa-wrench")))

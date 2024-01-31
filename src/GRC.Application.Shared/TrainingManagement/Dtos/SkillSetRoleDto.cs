@@ -12,6 +12,10 @@ namespace GRC.TrainingManagement.Dtos
 
         public int? LTDesignationId { get; set; }
 
+        public int? OrganizationUnitId { get; set; }
+      
+
+
         public long? UserId { get; set; }
 
     }

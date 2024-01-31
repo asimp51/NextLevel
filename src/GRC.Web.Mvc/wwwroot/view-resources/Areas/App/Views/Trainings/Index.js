@@ -27,7 +27,19 @@
             modalClass: 'CreateOrEditTrainingModal'
         });
 
+        var _createOrEditModal1 = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/TrainingRegisters/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/TrainingRegisters/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditTrainingRegisterModal'
+        });
+        $(document).on("click", ".edit", function (e) {
+            debugger
+            _createOrEditModal1.open({ trainingId: this.id, isEdit: true })
+        });
+        $(document).on("click", ".bool", function (e) {
 
+            _createOrEditModal1.open({ trainingId: this.id, isEdit: false })
+        });
         var _viewTrainingModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/Trainings/ViewtrainingModal',
             modalClass: 'ViewTrainingModal'
@@ -54,7 +66,7 @@
             paging: true,
             serverSide: true,
             searching: false,
-            processing: true,
+            processing: false,
             responsive: true,
 
             listAction: {
@@ -117,30 +129,88 @@
                             return designation;
                     }
                 },
+                //{
+                //    targets: 3,
+                //    data: "roles",
+                //    orderable: false,
+                //    render: function (roles) {
+                //        var roleNames = '';
+                //        for (var j = 0; j < roles.length; j++) {
+                //            if (roleNames.length) {
+                //                roleNames = roleNames + ', ';
+                //            }
+
+                //            roleNames = roleNames + roles[j].roleName;
+                //        }
+
+                //        return roleNames;
+                //    }
+                //},
                 {
                     targets: 3,
-                    data: "roles",
-                    orderable: false,
-                    render: function (roles) {
-                        var roleNames = '';
-                        for (var j = 0; j < roles.length; j++) {
-                            if (roleNames.length) {
-                                roleNames = roleNames + ', ';
-                            }
-
-                            roleNames = roleNames + roles[j].roleName;
-                        }
-
-                        return roleNames;
-                    }
-                },
-                {
-                    targets: 4,
                     data: "trainingCount"
                 },
             ]
         });
 
+
+        $('#PersonnelTable').on('click', 'tbody tr', function () {
+            debugger
+            var row = dataTable.row($(this)).data();
+            _createOrEditModal.open({ Id: row.id });
+
+        });
+
+
+        var dataTable = _$designationTable.DataTable({
+            paging: true,
+            serverSide: true,
+            searching: false,
+            processing: false,
+            responsive: true,
+
+            listAction: {
+                ajaxFunction: _trainingsService.getAllDesignation,
+                inputFilter: function () {
+                    return {
+                        filter: $('#UsersTableFilter').val(),
+                    };
+                }
+            },
+            columnDefs: [
+                //{
+                //    className: 'control responsive',
+                //    orderable: false,
+                //    render: function () {
+                //        return '';
+                //    },
+                //    targets: 0
+                //},
+                {
+                    targets: 0,
+                    data: "ltDesignation.designationTitle",
+                    name: "designationTitle"
+                },
+                {
+                    targets: 1,
+                    data: "personnelCount",
+
+                },
+
+                {
+                    targets: 2,
+                    data: "trainingCount"
+                },
+            ]
+        });
+
+
+        $('#DesignationTable').on('click', 'tbody tr', function () {
+            debugger
+            var row = dataTable.row($(this)).data();
+            _createOrEditModal.open({ Id: row.id });
+
+        });
         function getTrainings() {
             dataTable.ajax.rel
             oad();

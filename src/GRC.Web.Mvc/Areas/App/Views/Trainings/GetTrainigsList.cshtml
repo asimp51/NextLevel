@@ -12,9 +12,9 @@
         <div class="row">
             <div class="col-lg-6 col-xl-3 order-lg-1 order-xl-1">
                 <!-- profile summary -->
-                @foreach(var itm in Model)
+                @foreach(var itm in Model.FirstOrDefault().Trainings)
                 {
-                    var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + @itm.Training.UserId ;
+                    var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + @itm.UserId ;
 
                 <div class="card mb-g rounded-top">
                     <div class="row no-gutters row-grid">
@@ -22,10 +22,10 @@
                             <div class="d-flex flex-column align-items-center justify-content-center p-4">
                                     <img src=@(profilePicture) class="profile-image-sm rounded-circle" alt="">
                                 <h5 class="mb-0 fw-700 text-center mt-3">
-                                        @itm.Training.FullName
+                                        @itm.FullName
 @*                                     <small class="text-muted mb-0">Toronto, Canada</small>
- *@                                </h5>
-                                <div class="mt-4 text-center demo">
+ *@                                </h5>                
+@*                                 <div class="mt-4 text-center demo">
                                     <a href="javascript:void(0);" class="fs-xl" style="color:#3b5998">
                                         <i class="fab fa-facebook"></i>
                                     </a>
@@ -48,21 +48,21 @@
                                         <i class="fab fa-flickr"></i>
                                     </a>
                                 </div>
+ *@                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="text-center py-3">
+                                <h5 class="mb-0 fw-700">
+                                    @itm.Designation
+                                     <small class="text-muted mb-0">@L("Designation")</small>
+                                 </h5>
                             </div>
                         </div>
                         <div class="col-6">
                             <div class="text-center py-3">
                                 <h5 class="mb-0 fw-700">
-                                    764
-                                    <small class="text-muted mb-0">Connections</small>
-                                </h5>
-                            </div>
-                        </div>
-                        <div class="col-6">
-                            <div class="text-center py-3">
-                                <h5 class="mb-0 fw-700">
-                                    1,673
-                                    <small class="text-muted mb-0">Followers</small>
+                                        @itm.DepartmentName
+                                        <small class="text-muted mb-0">@L("Department")</small>
                                 </h5>
                             </div>
                         </div>
@@ -212,46 +212,127 @@
                 </div> *@
             </div>
             <div class="col-lg-12 col-xl-9 order-lg-3 order-xl-2">
-                <div class="card border mb-g">
+                <div class="card  mb-g">
                     <div class="card-body pl-4 pt-4 pr-4 pb-0">
-                        <table class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">
-                            <tr>
-                                <th>Name</th>
-                                <th>Expiry</th>
-                                <th>Notes</th>
-                                <th>Booking</th>
-                                <th>Action</th>
 
-                            </tr>
-                           @foreach(var itm in Model)
-                            {
-                                <tr>
-                                    <td>@itm.Training.Title</td>
-                                    <td>@itm.Training.Title</td>
-                                    <td>@itm.Training.Title</td>
-                                    <td>@itm.Training.Title</td>
-                                    <td>@itm.Training.Id</td>
-                                </tr>
+                        <ul class="nav nav-tabs mt-3" role="tablist">
+                            @{
+                                int i = 1;
+                                int j = 1;
                             }
-                        </table>
+                            @foreach(var itm in Model)
+                            {
+                                if(i==1)
+                                {
+                                    <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#tab_direction-@j" role="tab" aria-selected="true">@itm.SkillSet</a></li>
+                                    i++;
+                                }
+                                else
+                                {
+                                    <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-@j" role="tab" aria-selected="true">@itm.SkillSet</a></li>
+
+                                }
+                                j++;
+                            }
+                        </ul>
+                        <div class="tab-content p-3">
+                            @{
+                                int k = 1;
+                                int l = 1;
+                            }
+                            @foreach(var itm in Model)
+                            {
+                                if (l == 1)
+                                {
+                                    <div class="tab-pane fade active show" id="tab_direction-@k" role="tabpanel">
+                                        <div id="panel-1" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
+                                            <div class="panel-content">
+                                                <table class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">
+    <tr>
+        <th>Name</th>
+        <th>Notes</th>
+        <th>Booking</th>
+        <th>Action</th>
+
+    </tr>
+    @foreach (var itm1 in itm.Trainings)
+    {
+        <tr>
+            <td>@itm1.TrainingTitle</td>
+            @*                                     <td>@itm.Training.ExpiryFrequency</td>
+        *@
+            <td>@itm1</td>
+            <td>@itm1.TrainingTitle</td>
+            <td>
+                <div class="input-group-append">
+                    <ul class="dropdown-menu">
+                        <li><a id="@itm1.Id" data-userId="@itm1.UserId" class="edit"><i class="fas fa-edit pr-2"></i>Edit</a></li>
+                        <li><a id="@itm1.Id" data-userId="@itm1.UserId" class="book"><i class="fas fa-print pr-2"></i>Book</a></li>
+                    </ul>
+                    <button class="btn1 btn-xs dropdown-toggle dropdown-toggle-split waves-effect waves-themed" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span></button>
+                </div>
+            </td>
+        </tr>
+    }
+</table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    l++;
+                                }
+                                else
+                                {
+                                    <div class="tab-pane fade" id="tab_direction-@k" role="tabpanel">
+                                        <div id="panel-2" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
+
+                                            <div class="panel-content">
+                                                <table class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">
+                                                    <tr>
+                                                        <th>Name</th>
+                                                        <th>Notes</th>
+                                                        <th>Booking</th>
+                                                        <th>Action</th>
+
+                                                    </tr>
+                                                    @foreach (var itm1 in itm.Trainings)
+                                                    {
+                                                        <tr>
+                                                            <td>@itm1.TrainingTitle</td>
+                                                            @*                                     <td>@itm.Training.ExpiryFrequency</td>
+                                                *@
+                                                            <td>@itm1</td>
+                                                            <td>@itm1.TrainingTitle</td>
+                                                            <td>
+                                                                <div class="input-group-append">
+                                                                    <ul class="dropdown-menu">
+                                                                        <li><a id="@itm1.Id" data-userId="@itm1.UserId" class="edit"><i class="fas fa-edit pr-2"></i>Edit</a></li>
+                                                                        <li><a id="@itm1.Id" data-userId="@itm1.UserId" class="book"><i class="fas fa-print pr-2"></i>Book</a></li>
+                                                                    </ul>
+                                                                    <button class="btn1 btn-xs dropdown-toggle dropdown-toggle-split waves-effect waves-themed" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span></button>
+                                                                </div>
+                                                            </td>
+                                                        </tr>
+                                                    }
+                                                </table>
+
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                }
+                                k++;
+                            }
+                        </div>
                     </div>
                 </div>
-                <!-- post comment -->
-                <div class="card mb-g">
-                    <div class="card-body pb-0 px-4">
-                        
-                    </div>
-                </div>
-                <!-- post comment - end -->
-                
+               
             </div>
         </div>
-      @*   @foreach(Model.Count > 0)
-        {
-
-            
-        } *@
+   
     </div>
 </div>
 
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")
+
+
+

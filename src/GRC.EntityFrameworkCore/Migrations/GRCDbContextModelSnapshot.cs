@@ -14882,16 +14882,16 @@ namespace GRC.Migrations
                     b.Property<long?>("LastModifierUserId")
                         .HasColumnType("bigint");
 
-                    b.Property<int?>("RoleId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("RoleName")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<long?>("OrganizationUnitId")
+                        .HasColumnType("bigint");
 
                     b.Property<int>("SkillSetId")
                         .HasColumnType("int");
 
                     b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TrainingId")
                         .HasColumnType("int");
 
                     b.Property<long?>("UserId")
@@ -14901,11 +14901,13 @@ namespace GRC.Migrations
 
                     b.HasIndex("LTDesignationId");
 
-                    b.HasIndex("RoleId");
+                    b.HasIndex("OrganizationUnitId");
 
                     b.HasIndex("SkillSetId");
 
                     b.HasIndex("TenantId");
+
+                    b.HasIndex("TrainingId");
 
                     b.HasIndex("UserId");
 
@@ -15086,6 +15088,9 @@ namespace GRC.Migrations
 
                     b.Property<string>("Notes")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("ParentId")
+                        .HasColumnType("int");
 
                     b.Property<string>("RenewalFrequency")
                         .HasColumnType("nvarchar(max)");
@@ -17311,15 +17316,19 @@ namespace GRC.Migrations
                         .WithMany()
                         .HasForeignKey("LTDesignationId");
 
-                    b.HasOne("GRC.Authorization.Roles.Role", "RoleFk")
+                    b.HasOne("Abp.Organizations.OrganizationUnit", "OrganizationUnitFk")
                         .WithMany()
-                        .HasForeignKey("RoleId");
+                        .HasForeignKey("OrganizationUnitId");
 
                     b.HasOne("GRC.TrainingManagement.SkillSet", "SkillSetFk")
                         .WithMany("SkillSetRoles")
                         .HasForeignKey("SkillSetId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.HasOne("GRC.TrainingManagement.Training", "TrainingFk")
+                        .WithMany()
+                        .HasForeignKey("TrainingId");
 
                     b.HasOne("GRC.Authorization.Users.User", "UserFk")
                         .WithMany()

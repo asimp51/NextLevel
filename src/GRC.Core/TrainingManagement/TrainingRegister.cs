@@ -39,6 +39,8 @@ namespace GRC.TrainingManagement
         public virtual string SelfNotes { get; set; }
 
         public virtual string ManagerNoted { get; set; }
+        public virtual int? ParentId { get; set; }
+
 
         public virtual int? TrainingId { get; set; }
 

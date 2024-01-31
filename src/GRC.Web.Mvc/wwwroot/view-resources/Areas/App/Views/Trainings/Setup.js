@@ -73,13 +73,13 @@
                         cssClass: '',
                         text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
                         items: [
-                            {
-                                text: app.localize('View'),
-                                iconStyle: 'far fa-eye mr-2',
-                                action: function (data) {
-                                    _viewTrainingModal.open({ id: data.record.training.id });
-                                }
-                            },
+                            //{
+                            //    text: app.localize('View'),
+                            //    iconStyle: 'far fa-eye mr-2',
+                            //    action: function (data) {
+                            //        _viewTrainingModal.open({ id: data.record.training.id });
+                            //    }
+                            //},
                             {
                                 text: app.localize('Edit'),
                                 iconStyle: 'far fa-edit mr-2',
@@ -120,13 +120,46 @@
                 {
                     targets: 3,
                     data: "training.expiryFrequency",
-                    name: "expiryFrequency"
+                    name: "expiryFrequency",
+                    render: function (data, type, row, meta) {
+                        // var $container = $("<span/>");
+                        // var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.risk.approvalId;
+                        var Category = {
+                            1:
+                            {
+                                'title': 'Day',
+                                'class': 'badge-warning'
+                            },
+                            2:
+                            {
+                                'title': 'Week',
+                                'class': 'badge-success'
+                            },
+                            3:
+                            {
+                                'title': 'Month',
+                                'class': 'badge-warning'
+                            },
+                            4:
+                            {
+                                'title': 'Year',
+                                'class': 'badge-warning'
+                            },
+
+
+                        };
+                        if (typeof Category[data] === 'undefined') {
+                            return '<span>Does not expire</span>';
+                        }
+                        return '<span>' + row.training.expiryNo + ' ' + Category[data].title + '</span>';
+                    }
                 },
                 {
                     targets: 4,
-                    data: "roleCount",
-                    name: "roleCount"
+                    data: "designationCount",
+                    name: "designationCount"
                 },
+
                 {
                     targets: 5,
                     data: "personnelCount",

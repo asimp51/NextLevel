@@ -174,66 +174,35 @@ namespace GRC.TrainingManagement
 
            var Id= await _skillSetRepository.InsertAndGetIdAsync(skillSet);
 
-            if(input.Role.Count > 0 && input.TrainTo==2)
+          
+            foreach (var itm1 in input.SkillsetTraining)
             {
-                foreach (var itm in input.Role)
-                {
-                    
-                  var role=  await UserManager.GetUsersInRoleAsync(itm);
-
-                    if (role.Count > 0)
-                    {
-                        foreach (var user in role)
-                        {
-                            var roles = await UserManager.GetRolesAsync(user);
-
-                            SkillSetRole Skillsetrole = new SkillSetRole();
-                            Skillsetrole.SkillSetId = Id;
-                            Skillsetrole.UserId = user.Id;
-                            if (roles.Contains(itm))
-                            {
-                                Skillsetrole.RoleId =  RoleManager.GetRoleByName(itm).Id;
-                            }
-                            Skillsetrole.LTDesignationId = user.DesignationId;
-                            Skillsetrole.RoleName = itm;
-                            if (AbpSession.TenantId != null)
-                            {
-                                Skillsetrole.TenantId = (int?)AbpSession.TenantId;
-                            }
-                            await _skillSetRoleRepository.InsertOrUpdateAsync(Skillsetrole);
-                        }
-                    }
-                }
-            }
-            else
-            {
-                foreach (var itm in input.User)
-                {
-                    var user = await UserManager.GetUserByIdAsync((long)itm);
-                    var role = await UserManager.GetRolesAsync(user);
-                    SkillSetRole Skillsetrole = new SkillSetRole();
-                    Skillsetrole.SkillSetId = Id;
-                    Skillsetrole.UserId = itm;
-                    Skillsetrole.RoleId = RoleManager.GetRoleByName(role.FirstOrDefault()).Id;
-                    Skillsetrole.LTDesignationId = user.DesignationId;
-                    Skillsetrole.RoleName = role.FirstOrDefault();
-                    if (AbpSession.TenantId != null)
-                    {
-                        Skillsetrole.TenantId = (int?)AbpSession.TenantId;
-                    }
-                    await _skillSetRoleRepository.InsertOrUpdateAsync(Skillsetrole);
-                }
-            }
-
-            foreach (var itm in input.SkillsetTraining)
-            {
-                itm.SkillSetId = Id;
-                var Training = ObjectMapper.Map<SkillSetTraining>(itm);
+                itm1.SkillSetId = Id;
+                var Training = ObjectMapper.Map<SkillSetTraining>(itm1);
                 if (AbpSession.TenantId != null)
                 {
                     Training.TenantId = (int?)AbpSession.TenantId;
                 }
-                await _skillSetTrainingRepository.InsertOrUpdateAsync(Training);
+               var Tid= await _skillSetTrainingRepository.InsertOrUpdateAndGetIdAsync(Training);
+
+                foreach (var itm in input.User)
+                    {
+                        var user = await UserManager.GetUserByIdAsync((long)itm);
+                        var role = await UserManager.GetRolesAsync(user);
+                        SkillSetRole Skillsetrole = new SkillSetRole();
+                        Skillsetrole.SkillSetId = Id;
+                        Skillsetrole.UserId = itm;
+                        Skillsetrole.LTDesignationId = user.DesignationId;
+                        Skillsetrole.OrganizationUnitId=user.OrganizationUnitId;
+                    Skillsetrole.TrainingId = Tid;
+                        if (AbpSession.TenantId != null)
+                        {
+                            Skillsetrole.TenantId = (int?)AbpSession.TenantId;
+                        }
+                        await _skillSetRoleRepository.InsertOrUpdateAsync(Skillsetrole);
+                    }
+                
+               
             }
         }
 
@@ -328,7 +297,7 @@ namespace GRC.TrainingManagement
         public async Task<List<string>> GetAllRoleForTableDropdown(int skillId)
         {
             return await (_skillSetRoleRepository.GetAll().Where(c=>c.SkillSetId== skillId)
-                          .Select(c => c.RoleFk.DisplayName).Distinct()).ToListAsync();
+                          .Select(c => c.OrganizationUnitFk.DisplayName).Distinct()).ToListAsync();
                          
 
         }

@@ -5,7 +5,9 @@
 @model CreateOrEditTrainingRegisterModalViewModel
 @using Abp.Extensions
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditTrainingRegister")) : L("CreateNewTrainingRegister")))
-
+@{
+	bool IsEdit = ViewBag.IsEdit;
+}
 <div class="modal-body">
         <div id="TrainingRegisterInformationsTab">
             <form name="TrainingRegisterInformationsForm" role="form" novalidate class="form-validation">
@@ -14,12 +16,10 @@
                 {
                     <input type="hidden" name="id" value="@Model.TrainingRegister.Id" />
                 }
+			    <input type="hidden" name="trainingId" value="@Model.TrainingRegister.TrainingId" />
 
 				            
-						<div class="form-group">
-							<label for="trainingId">@L("Training")</label>
-							@Html.DropDownList("trainingId", new SelectList(Model.TrainingRegisterTrainingList,"Id","DisplayName", (Model.IsEditMode ? Model.TrainingRegister.TrainingId.ToString() : "")),@L("SelectATraining"), new { @class = "form-control"   })
-						</div>
+						
 
                 
 				

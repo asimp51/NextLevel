@@ -9,20 +9,20 @@
         $(document).on('change', 'input:radio[name="trainTo"]', function (e) {
             debugger
             var id = this.value;
-            if (id == 2) {
-                $("#role").show();
+            if (id == 4) {
+                $("#department").show();
                 $("#designation").hide();
                 $("#company").hide();
 
             }
             else if (id == 3)
             {
-                $("#role").hide();
+                $("#department").hide();
                 $("#designation").show();
                 $("#company").hide();
             }
             else {
-                $("#role").hide();
+                $("#department").hide();
                 $("#designation").hide();
                 $("#company").show();
                         $('#SkillSetUserID').find('option').prop('selected', 'selected').end().trigger('change');
@@ -34,20 +34,90 @@
 
        
 		
-        function formatState(state) {
-            if (!state.id) {
-                return state.text;
+        function formatState(item) {
+            if (typeof item.children != 'undefined') {
+
+                var s = $(item.element).find('option').length - $(item.element).find('option:selected').length;
+                // My optgroup element
+                var el = $('<span class="my_select2_optgroup' + (s ? '' : ' my_select2_optgroup_selected') + '">' + item.text + '</span>');
+
+                // Click event
+                el.click(function () {
+                    // Select all optgroup child if there aren't, else deselect all
+                    $('#SkillSetDesignationUserID').find('optgroup[label="' + $(this).text() + '"] option').prop(
+                        'selected',
+                        $(item.element).find('option').length - $(item.element).find('option:selected').length
+                    );
+                    // Trigger change event + close dropdown
+                    $('#SkillSetDesignationUserID').change();
+                    $('#SkillSetDesignationUserID').select2('close');
+                });
+
+                // Hover events to properly manage display 
+                el.mouseover(function () {
+                    $('li.select2-results__option--highlighted').removeClass('select2-results__option--highlighted');
+                });
+                el.hover(function () {
+                    el.addClass('my_select2_optgroup_hovered');
+                }, function () {
+                    el.removeClass('my_select2_optgroup_hovered');
+                });
+                return el;
             }
-            var profileId = (state.element.title == "" ? null : state.element.title)
-            var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + state.id + "&profilePictureId=" + profileId;
+            if (!item.id) {
+                return item.text;
+            }
+            var profileId = (item.element.title == "" ? null : item.element.title)
+            var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + item.id + "&profilePictureId=" + profileId;
 
             var $state = $(
-                '<span><img src="' + profilePicture + '" class="profile-image-sm rounded-circle" /> ' + state.text + '</span>'
+                '<span><img src="' + profilePicture + '" class="profile-image-sm rounded-circle" /> ' + item.text + '</span>'
             );
             return $state;
 
         }
+        function formatState3(item) {
+            if (typeof item.children != 'undefined') {
 
+                var s = $(item.element).find('option').length - $(item.element).find('option:selected').length;
+                // My optgroup element
+                var el = $('<span class="my_select2_optgroup' + (s ? '' : ' my_select2_optgroup_selected') + '">' + item.text + '</span>');
+
+                // Click event
+                el.click(function () {
+                    // Select all optgroup child if there aren't, else deselect all
+                    $('#SkillSeDepartmentUserID').find('optgroup[label="' + $(this).text() + '"] option').prop(
+                        'selected',
+                        $(item.element).find('option').length - $(item.element).find('option:selected').length
+                    );
+                    // Trigger change event + close dropdown
+                    $('#SkillSeDepartmentUserID').change();
+                    $('#SkillSeDepartmentUserID').select2('close');
+                });
+
+                // Hover events to properly manage display 
+                el.mouseover(function () {
+                    $('li.select2-results__option--highlighted').removeClass('select2-results__option--highlighted');
+                });
+                el.hover(function () {
+                    el.addClass('my_select2_optgroup_hovered');
+                }, function () {
+                    el.removeClass('my_select2_optgroup_hovered');
+                });
+                return el;
+            }
+            if (!item.id) {
+                return item.text;
+            }
+            var profileId = (item.element.title == "" ? null : item.element.title)
+            var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + item.id + "&profilePictureId=" + profileId;
+
+            var $state = $(
+                '<span><img src="' + profilePicture + '" class="profile-image-sm rounded-circle" /> ' + item.text + '</span>'
+            );
+            return $state;
+
+        }
          function formatState2(state) {
                 if (!state.id) {
                     return state.text;
@@ -83,13 +153,38 @@
                 return $state;
 
             }
+        function formatState4(item) {
+        
+            if (!item.id) {
+                return item.text;
+            }
+            var profileId = (item.element.title == "" ? null : item.element.title)
+            var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + item.id + "&profilePictureId=" + profileId;
+
+            var $state = $(
+                '<span><img src="' + profilePicture + '" class="profile-image-sm rounded-circle" /> ' + item.text + '</span>'
+            );
+            return $state;
+
+        }
 
         //debugger;
-        $(".select2-employee").select2({
+        $("#SkillSeDepartmentUserID").select2({
+            templateResult: formatState3,
+            templateSelection: formatState3
+
+        });
+        $("#SkillSetDesignationUserID").select2({
             templateResult: formatState,
             templateSelection: formatState
 
         });
+        $("#SkillSetUserID").select2({
+            templateResult: formatState4,
+            templateSelection: formatState4
+
+        });
+        
          $("#competencyMatrixId").select2({
             templateResult: formatState2,
             templateSelection: formatState2
@@ -285,13 +380,13 @@
             debugger;
 
             var skillSet = _$skillSetInformationForm.serializeFormToObject();
-           var Role=[];
+         //  var Role=[];
            var User=[];
-            if ($("input[type='radio'][name='trainTo']:checked").val() == "2") {
+            if ($("input[type='radio'][name='trainTo']:checked").val() == "4") {
 
-                 $("#SkillSetRoleUserID :selected").each(function () {
+                 $("#SkillSetDepartmentUserID :selected").each(function () {
                   
-                    Role.push(this.value);
+                     User.push(this.value);
                 });
                 }
                 else if ($("input[type='radio'][name='trainTo']:checked").val() == "1") {
@@ -319,7 +414,7 @@
                 //if (riskHazard.Repeated1[i].description != "")
                    SkillsetTraining.push(json);
                 }
-			 skillSet.Role=Role;
+			// skillSet.Role=Role;
              skillSet.User=User;
              skillSet.SkillsetTraining=SkillsetTraining;
 

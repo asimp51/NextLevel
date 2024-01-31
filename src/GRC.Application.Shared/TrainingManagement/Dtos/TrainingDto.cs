@@ -6,6 +6,9 @@ namespace GRC.TrainingManagement.Dtos
     public class TrainingDto : EntityDto
     {
         public string Title { get; set; }
+        public string SkillsetTitle { get; set; }
+        public string TrainingTitle { get; set; }
+
         public string FullName { get; set; }
         public string RoleName { get; set; }
         public string DepartmentName { get; set; }

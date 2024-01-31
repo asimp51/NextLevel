@@ -33,10 +33,10 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         }
 
-        public async Task<PartialViewResult> CreateOrEditModal(int? id)
+        public async Task<PartialViewResult> CreateOrEditModal(int? id,int trainingId ,bool IsEdit)
         {
             GetTrainingRegisterForEditOutput getTrainingRegisterForEditOutput;
-
+            ViewBag.IsEdit= IsEdit;
             if (id.HasValue)
             {
                 getTrainingRegisterForEditOutput = await _trainingRegistersAppService.GetTrainingRegisterForEdit(new EntityDto { Id = (int)id });
@@ -45,12 +45,14 @@ namespace GRC.Web.Areas.App.Controllers
             {
                 getTrainingRegisterForEditOutput = new GetTrainingRegisterForEditOutput
                 {
-                    TrainingRegister = new CreateOrEditTrainingRegisterDto()
+                    TrainingRegister = new CreateOrEditTrainingRegisterDto{
+                        TrainingId = trainingId
+                    }
                 };
-                getTrainingRegisterForEditOutput.TrainingRegister.StartDate = DateTime.Now;
-                getTrainingRegisterForEditOutput.TrainingRegister.EndDate = DateTime.Now;
-                getTrainingRegisterForEditOutput.TrainingRegister.Expiry = DateTime.Now;
-                getTrainingRegisterForEditOutput.TrainingRegister.BookingDate = DateTime.Now;
+                //getTrainingRegisterForEditOutput.TrainingRegister.StartDate = DateTime.Now;
+                //getTrainingRegisterForEditOutput.TrainingRegister.EndDate = DateTime.Now;
+                //getTrainingRegisterForEditOutput.TrainingRegister.Expiry = DateTime.Now;
+                //getTrainingRegisterForEditOutput.TrainingRegister.BookingDate = DateTime.Now;
             }
 
             var viewModel = new CreateOrEditTrainingRegisterModalViewModel()

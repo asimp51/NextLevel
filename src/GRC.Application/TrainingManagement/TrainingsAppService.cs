@@ -25,6 +25,8 @@ using GRC.Authorization.Users.Dto;
 using Abp.Authorization.Users;
 using Microsoft.AspNetCore.Identity;
 using NUglify.Helpers;
+using GRC.LookUps.Dtos;
+using GRC.Organizations.Dto;
 
 namespace GRC.TrainingManagement
 {
@@ -41,8 +43,9 @@ namespace GRC.TrainingManagement
         private readonly IRepository<SkillSetTraining> _skillSetTrainingRepository;
         private readonly IRepository<LTDesignation> _ltDesignationRepository;
         private readonly IRepository<UserRole, long> _userRoleRepository;
+        private readonly IRepository<TrainingRegister> _trainingRegisterRepository;
 
-        public TrainingsAppService(IRepository<UserRole, long> userRoleRepository,IRepository<LTDesignation> ltDesignationRepository,IRepository<SkillSetTraining> skillSetTrainingRepository, IRepository<Role> roleRepository, IRepository<OrganizationUnit, long> organizationUnitRepository,IRepository<User, long> lookup_userRepository,IRepository<SkillSet> skillSetRepository,IRepository<SkillSetRole> skillSetRoleRepository,IRepository<Training> trainingRepository, ITrainingsExcelExporter trainingsExcelExporter)
+        public TrainingsAppService(IRepository<TrainingRegister> trainingRegisterRepository,IRepository<UserRole, long> userRoleRepository,IRepository<LTDesignation> ltDesignationRepository,IRepository<SkillSetTraining> skillSetTrainingRepository, IRepository<Role> roleRepository, IRepository<OrganizationUnit, long> organizationUnitRepository,IRepository<User, long> lookup_userRepository,IRepository<SkillSet> skillSetRepository,IRepository<SkillSetRole> skillSetRoleRepository,IRepository<Training> trainingRepository, ITrainingsExcelExporter trainingsExcelExporter)
         {
             _trainingRepository = trainingRepository;
             _trainingsExcelExporter = trainingsExcelExporter;
@@ -54,6 +57,7 @@ namespace GRC.TrainingManagement
             _skillSetTrainingRepository = skillSetTrainingRepository;
             _ltDesignationRepository = ltDesignationRepository;
             _userRoleRepository = userRoleRepository;
+            _trainingRegisterRepository = trainingRegisterRepository;
         }
 
         public async Task<PagedResultDto<GetTrainingForViewDto>> GetAll(GetAllTrainingsInput input)
@@ -69,13 +73,11 @@ namespace GRC.TrainingManagement
                 .PageBy(input);
 
             var trainings = from o in pagedAndFilteredTrainings
-                            let RoleCount = (from ss in _skillSetTrainingRepository.GetAll()
-                                             join sr in _skillSetRoleRepository.GetAll() on ss.SkillSetId equals sr.SkillSetId
-                                             where ss.TrainingId == o.Id
-                                             select sr).ToList()
-                            let PersonnelCount = (from ss in _skillSetTrainingRepository.GetAll()
-                                                  join sr in _skillSetRoleRepository.GetAll() on ss.SkillSetId equals sr.SkillSetId
-                                                  where ss.TrainingId == o.Id
+                            let DesignationCount = (from sr in _skillSetRoleRepository.GetAll() 
+                                             where sr.TrainingId == o.Id
+                                             select sr.LTDesignationId).Distinct().Count()
+                            let PersonnelCount = (from sr in _skillSetRoleRepository.GetAll() 
+                                                  where sr.TrainingId == o.Id
                                                   select sr.UserId).Count()
                             select new
                             {
@@ -86,7 +88,7 @@ namespace GRC.TrainingManagement
                                 o.TrainingProvider,
                                 o.ExpiryNo,
                                 o.ExpiryFrequency,
-                                SkillSetRole=RoleCount,
+                                DesignationCount= DesignationCount,
                                 PersonnelCount =PersonnelCount,
                             };
 
@@ -107,10 +109,10 @@ namespace GRC.TrainingManagement
                         Id = o.Id,
                         TrainingProvider = o.TrainingProvider,
                         ExpiryFrequency = o.ExpiryFrequency,
-                        ExpiryNo= o.ExpiryNo,
-                       
+                        ExpiryNo = o.ExpiryNo,
+
                     },
-                     RoleCount = o.SkillSetRole.GroupBy(c => new { c.RoleId }).Count(),
+                    DesignationCount = o.DesignationCount,//o.SkillSetRole.GroupBy(c => new { c.LTDesignationId }).Count(),
                     PersonnelCount = o.PersonnelCount,
                 };
 
@@ -129,9 +131,10 @@ namespace GRC.TrainingManagement
 
             var query = GetUsersFilteredQuery(input);
 
-            var userCount = (from u in query
-                             join ss in _skillSetRoleRepository.GetAll() on u.Id equals ss.UserId
-                             select u).Distinct().Count();//await query.CountAsync();
+            var userCount = await query.CountAsync();
+            //(from ss in _skillSetRoleRepository.GetAll()
+            //             join u in query on ss.UserId equals u.Id
+            //             select u).Distinct().Count();//
 
             var users = await query
                 .OrderBy(input.Sorting)
@@ -139,23 +142,25 @@ namespace GRC.TrainingManagement
                 .ToListAsync();
 
                 var userListDtos = ObjectMapper.Map<List<UserListDto>>(users);
-            await FillRoleNames(userListDtos);
-             userListDtos = (from u in userListDtos
-                             join ss in _skillSetRoleRepository.GetAll() on u.Id equals ss.UserId
-                                 let TrainingCount = (from sr in _skillSetRoleRepository.GetAll()
-                                                  where sr.UserId == u.Id
-                                                  select sr.UserId).Count()
-                                
-                                 select new UserListDto
-                                 {
-                                 Id= u.Id,
-                                 UserName= u.UserName,
-                                 Name= u.FullName,
-                                 Department=  u.OrganizationUnitFk.DisplayName,
-                                 Designation = u.LTDesignationFk.DesignationTitle,
-                                  Roles= u.Roles,
-                                  TrainingCount = TrainingCount
-                                 }).ToList();
+            //   await FillRoleNames(userListDtos);
+            userListDtos = (from u in userListDtos
+                            join ss in _skillSetRoleRepository.GetAll() on u.Id equals ss.UserId into j1
+                            from s1 in j1.DefaultIfEmpty()
+
+                            let TrainingCount = (from sr in _skillSetRoleRepository.GetAll()
+                                                 where sr.UserId == u.Id
+                                                 select sr).ToList() //remvoce the distinct for testing purpose
+
+                            select new UserListDto
+                            {
+                                Id = u.Id,
+                                UserName = u.UserName,
+                                Name = u.FullName,
+                                Department = u.OrganizationUnitFk.DisplayName,
+                                Designation = u.LTDesignationFk.DesignationTitle,
+                                //    Roles= u.Roles,
+                                TrainingCount = TrainingCount.DistinctBy(c => c.TrainingId).Count()
+                            }).ToList();
             
 
             return new PagedResultDto<UserListDto>(
@@ -165,229 +170,94 @@ namespace GRC.TrainingManagement
 
         }
 
-        //public async Task<PagedResultDto<GetTrainingForViewDto>> GetAllRole(GetAllTrainingsInput input)
+
+        public async Task<PagedResultDto<GetLTDesignationForViewDto>> GetAllDesignation(GetAllLTDesignationsInput input)
+        {
+
+            var filteredLTDesignations = _ltDesignationRepository.GetAll()
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.DesignationTitle.Contains(input.Filter))
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.DesignationTitleFilter), e => e.DesignationTitle == input.DesignationTitleFilter);
+
+            var pagedAndFilteredLTDesignations = filteredLTDesignations
+                .OrderBy(input.Sorting ?? "id asc")
+                .PageBy(input);
+
+            var DesignationListDtos = ObjectMapper.Map<List<LTDesignationDto>>(pagedAndFilteredLTDesignations);
+
+            var ltDesignations = (from o in DesignationListDtos
+                                  join ss in _skillSetRoleRepository.GetAll() on o.Id equals ss.LTDesignationId into j2
+                                 from s2 in j2.DefaultIfEmpty()
+                                
+                                 let DCount = (from sr in _skillSetRoleRepository.GetAll()
+                                                  // join u in _lookup_userRepository.GetAll() on sr.UserId equals u.Id
+                                              where sr.LTDesignationId == o.Id
+                                              select sr).ToList()
+                                 //let TrainingCount = (from sr in _skillSetRoleRepository.GetAll()
+                                 //                     where sr.LTDesignationId == o.Id
+                                 //                     select sr).ToList()
+                                 select new GetLTDesignationForViewDto()
+                                 {
+                                     LTDesignation = new LTDesignationDto
+                                     {
+                                         DesignationTitle = o.DesignationTitle,
+                                         Id = o.Id
+                                     },
+                                     SkillSetRoles = ObjectMapper.Map<List<SkillSetRoleDto>>(DCount),
+  
+                                     PersonnelCount = DCount.DistinctBy(c => c.UserId).Count(),
+
+                                     TrainingCount = DCount.DistinctBy(c => c.TrainingId).Count(),
+                                 }).ToList();
+
+            var totalCount = await filteredLTDesignations.CountAsync();
+
+            return new PagedResultDto<GetLTDesignationForViewDto>(
+                totalCount,
+                 ltDesignations.DistinctBy(c => c.LTDesignation.Id).ToList()
+            );
+
+        }
+
+        //public async Task<PagedResultDto<GetDepartmentForViewDto>> GetAllDepartment(GetAllDepartmentInput input)
         //{
 
-        //    var filteredSkillSets = _skillSetRepository.GetAll()
-        //                    .Include(e => e.SkillSetRoles)
-        //                    .Include(e => e.SkillSetTrainings);
-        //    //.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Title.Contains(input.Filter))
-        //    //.WhereIf(!string.IsNullOrWhiteSpace(input.TitleFilter), e => e.Title == input.TitleFilter)
-        //    //.WhereIf(input.MinTargetFilter != null, e => e.Target >= input.MinTargetFilter)
-        //    //.WhereIf(input.MaxTargetFilter != null, e => e.Target <= input.MaxTargetFilter)
-        //    //.WhereIf(input.MinTrainToFilter != null, e => e.TrainTo >= input.MinTrainToFilter)
-        //    //.WhereIf(input.MaxTrainToFilter != null, e => e.TrainTo <= input.MaxTrainToFilter);
-
-        //    var pagedAndFilteredSkillSets = filteredSkillSets
-        //        .OrderBy("id asc")
-        //        .PageBy(input);
-
-        //    var skillSets = from o in pagedAndFilteredSkillSets
-        //                    join o1 in _skillSetTrainingRepository.GetAll() on o.Id equals o1.SkillSetId
-        //                    join o2 in _skillSetRoleRepository.GetAll() on o.Id equals o2.SkillSetId
-        //                    join o3 in _lookup_userRepository.GetAll() on o2.UserId equals o3.Id// into j3
-        //                 //   from s3 in j3.DefaultIfEmpty()
-        //                    join o4 in _roleRepository.GetAll() on o2.RoleId equals o4.Id
-        //                    join o5 in _trainingRepository.GetAll() on o1.TrainingId equals o5.Id
-        //                     //let userCount =(from u in _lookup_userRepository.GetAll()
-        //                     //                join  )
-        //                    select new
-        //                    {
-
-        //                        RoleName = o4.DisplayName,
-        //                        Id = o.Id,
-        //                        o.CompetencyMatrixId,
-        //                        //    CategoryName = s1 == null || s1.Title == null ? "" : s1.Title.ToString(),
-        //                        TrainingCount = o.SkillSetTrainings.Count,
-        //                        PersonnelCount= 10,
-        //                        o.CreationTime,
-        //                        o.CreatorUserId,
-        //                        o.LastModificationTime,
-        //                        o.LastModifierUserId,
-        //                        //    CreatorName = o3 == null || o3.FullName == null ? "" : s3.FullName.ToString(),
-        //                        //     ModifierName = s4 == null || s4.FullName == null ? "" : s4.FullName.ToString(),
-
-
-        //                    };
-
-
-        //    var dbList = skillSets.DistinctBy(c => c.RoleName).ToList();
-        //    var totalCount = dbList.Count();
-
-        //    var results = new List<GetTrainingForViewDto>();
-
-        //    foreach (var o in dbList)
+        //    var organizationUnits = await _organizationUnitRepository.GetAllListAsync();
+        //    //this section need to fixed
+        //    Dictionary<long?, int> PersonnelCounts = new Dictionary<long?, int>();
+        //    Dictionary<long, int>  TrainingCounts = new Dictionary<long, int>();
+        //    if (organizationUnits.Count() != 0)
         //    {
-        //        var res = new GetTrainingForViewDto()
+        //        var organizationUnits = await _organizationUnitRepository.GetAllListAsync();
+        //        //this section need to fixed
+        //        Dictionary<long?, int> organizationUnitMemberCounts = new Dictionary<long?, int>();
+        //        Dictionary<long, int> organizationUnitRoleCounts = new Dictionary<long, int>();
+        //        if (organizationUnits.Count() != 0)
         //        {
-        //            Training = new TrainingDto
+        //            organizationUnitMemberCounts = await _userRepository.GetAll()
+        //                .GroupBy(x => x.OrganizationUnitId)
+        //                .Select(groupedUsers => new
+        //                {
+        //                    organizationUnitId = groupedUsers.Key,
+        //                    count = groupedUsers.Count()
+        //                }).ToDictionaryAsync(x => x.organizationUnitId, y => y.count);
+
+        //            organizationUnitRoleCounts = await _organizationUnitRoleRepository.GetAll()
+        //               .GroupBy(x => x.OrganizationUnitId)
+        //               .Select(groupedRoles => new
+        //               {
+        //                   organizationUnitId = groupedRoles.Key,
+        //                   count = groupedRoles.Count()
+        //               }).ToDictionaryAsync(x => x.organizationUnitId, y => y.count);
+        //        }
+        //        return new ListResultDto<OrganizationUnitDto>(
+        //            organizationUnits.Select(ou =>
         //            {
-
-        //                Id = o.Id,
-        //                Role = o.RoleName,
-                       
-        //            },
-        //            TrainingCount = o.TrainingCount,
-        //            PersonnelCount = o.PersonnelCount,
-        //            RoleCount = 10,
-        //        };
-
-        //        results.Add(res);
+        //                var organizationUnitDto = ObjectMapper.Map<OrganizationUnitDto>(ou);
+        //                organizationUnitDto.MemberCount = organizationUnitMemberCounts.ContainsKey(ou.Id) ? organizationUnitMemberCounts[ou.Id] : 0;
+        //                organizationUnitDto.RoleCount = organizationUnitRoleCounts.ContainsKey(ou.Id) ? organizationUnitRoleCounts[ou.Id] : 0;
+        //                return organizationUnitDto;
+        //            }).ToList());
         //    }
-
-        //    return new PagedResultDto<GetTrainingForViewDto>(
-        //        totalCount,
-        //        results
-        //    );
-
-        //}
-
-        //public async Task<PagedResultDto<GetTrainingForViewDto>> GetAllDesignation(GetAllTrainingsInput input)
-        //{
-
-        //    var filteredSkillSets = _skillSetRepository.GetAll()
-        //                    .Include(e => e.SkillSetRoles)
-        //                    .Include(e => e.SkillSetTrainings);
-        //    //.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Title.Contains(input.Filter))
-        //    //.WhereIf(!string.IsNullOrWhiteSpace(input.TitleFilter), e => e.Title == input.TitleFilter)
-        //    //.WhereIf(input.MinTargetFilter != null, e => e.Target >= input.MinTargetFilter)
-        //    //.WhereIf(input.MaxTargetFilter != null, e => e.Target <= input.MaxTargetFilter)
-        //    //.WhereIf(input.MinTrainToFilter != null, e => e.TrainTo >= input.MinTrainToFilter)
-        //    //.WhereIf(input.MaxTrainToFilter != null, e => e.TrainTo <= input.MaxTrainToFilter);
-
-        //    var pagedAndFilteredSkillSets = filteredSkillSets
-        //        .OrderBy("id asc")
-        //        .PageBy(input);
-
-        //    var skillSets = from o in pagedAndFilteredSkillSets
-        //                    join o2 in _skillSetRoleRepository.GetAll() on o.Id equals o2.SkillSetId
-        //                    join o3 in _lookup_userRepository.GetAll() on o2.UserId equals o3.Id
-        //                    join o4 in _roleRepository.GetAll() on o2.RoleId equals o4.Id
-        //                    select new
-        //                    {
-
-        //                        o3.FullName,
-        //                        RoleName = o4.DisplayName,
-        //                        Id = o.Id,
-        //                        o.CompetencyMatrixId,
-        //                        //    CategoryName = s1 == null || s1.Title == null ? "" : s1.Title.ToString(),
-        //                        TrainingCount = o.SkillSetTrainings.Count,
-
-        //                        o.CreationTime,
-        //                        o.CreatorUserId,
-        //                        o.LastModificationTime,
-        //                        o.LastModifierUserId,
-        //                        //    CreatorName = o3 == null || o3.FullName == null ? "" : s3.FullName.ToString(),
-        //                        //     ModifierName = s4 == null || s4.FullName == null ? "" : s4.FullName.ToString(),
-
-
-        //                    };
-
-
-        //    var dbList = skillSets.DistinctBy(c => c.FullName).ToList();
-        //    var totalCount = dbList.Count();
-
-        //    var results = new List<GetTrainingForViewDto>();
-
-        //    foreach (var o in dbList)
-        //    {
-        //        var res = new GetTrainingForViewDto()
-        //        {
-        //            Training = new TrainingDto
-        //            {
-
-        //                Title = o.FullName,
-        //                Id = o.Id,
-        //                Role = o.RoleName,
-                       
-        //            },
-        //            TrainingCount = o.TrainingCount,
-        //            RoleCount = 10,
-        //            PersonnelCount = 10,
-        //        };
-
-        //        results.Add(res);
-        //    }
-
-        //    return new PagedResultDto<GetTrainingForViewDto>(
-        //        totalCount,
-        //        results
-        //    );
-
-        //}
-
-        //public async Task<PagedResultDto<GetTrainingForViewDto>> GetAllDepartment(GetAllTrainingsInput input)
-        //{
-
-        //    var filteredSkillSets = _skillSetRepository.GetAll()
-        //                    .Include(e => e.SkillSetRoles)
-        //                    .Include(e => e.SkillSetTrainings);
-        //    //.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Title.Contains(input.Filter))
-        //    //.WhereIf(!string.IsNullOrWhiteSpace(input.TitleFilter), e => e.Title == input.TitleFilter)
-        //    //.WhereIf(input.MinTargetFilter != null, e => e.Target >= input.MinTargetFilter)
-        //    //.WhereIf(input.MaxTargetFilter != null, e => e.Target <= input.MaxTargetFilter)
-        //    //.WhereIf(input.MinTrainToFilter != null, e => e.TrainTo >= input.MinTrainToFilter)
-        //    //.WhereIf(input.MaxTrainToFilter != null, e => e.TrainTo <= input.MaxTrainToFilter);
-
-        //    var pagedAndFilteredSkillSets = filteredSkillSets
-        //        .OrderBy("id asc")
-        //        .PageBy(input);
-
-        //    var skillSets = from o in pagedAndFilteredSkillSets
-        //                    join o2 in _skillSetRoleRepository.GetAll() on o.Id equals o2.SkillSetId
-        //                    join o3 in _lookup_userRepository.GetAll() on o2.UserId equals o3.Id
-        //                    join o4 in _roleRepository.GetAll() on o2.RoleId equals o4.Id
-        //                    select new
-        //                    {
-
-        //                        o3.FullName,
-        //                        RoleName = o4.DisplayName,
-        //                        Id = o.Id,
-        //                        o.CompetencyMatrixId,
-        //                        //    CategoryName = s1 == null || s1.Title == null ? "" : s1.Title.ToString(),
-        //                        TrainingCount = o.SkillSetTrainings.Count,
-
-        //                        o.CreationTime,
-        //                        o.CreatorUserId,
-        //                        o.LastModificationTime,
-        //                        o.LastModifierUserId,
-        //                        //    CreatorName = o3 == null || o3.FullName == null ? "" : s3.FullName.ToString(),
-        //                        //     ModifierName = s4 == null || s4.FullName == null ? "" : s4.FullName.ToString(),
-
-
-        //                    };
-
-
-        //    var dbList = skillSets.DistinctBy(c => c.FullName).ToList();
-        //    var totalCount = dbList.Count();
-
-        //    var results = new List<GetTrainingForViewDto>();
-
-        //    foreach (var o in dbList)
-        //    {
-        //        var res = new GetTrainingForViewDto()
-        //        {
-        //            Training = new TrainingDto
-        //            {
-
-        //                Title = o.FullName,
-        //                Id = o.Id,
-        //                Role = o.RoleName,
-                       
-        //            },
-        //            TrainingCount = o.TrainingCount,
-        //            RoleCount = 10,
-        //            PersonnelCount = 10,
-        //        };
-
-        //        results.Add(res);
-        //    }
-
-        //    return new PagedResultDto<GetTrainingForViewDto>(
-        //        totalCount,
-        //        results
-        //    );
-
         //}
 
 
@@ -397,19 +267,22 @@ namespace GRC.TrainingManagement
                             join o1 in _skillSetTrainingRepository.GetAll() on o.Id equals o1.SkillSetId
                             join o2 in _skillSetRoleRepository.GetAll() on o.Id equals o2.SkillSetId
                             join o3 in _lookup_userRepository.GetAll() on o2.UserId equals o3.Id
-                            join o4 in _roleRepository.GetAll() on o2.RoleId equals o4.Id
                             join o5 in _trainingRepository.GetAll() on o1.TrainingId equals o5.Id
+                            join o8 in _trainingRegisterRepository.GetAll() on o5.Id equals o8.TrainingId into j8
+                            from s8 in j8.DefaultIfEmpty()
                             join o6 in _organizationUnitRepository.GetAll() on o3.OrganizationUnitId equals o6.Id
                             join o7 in _ltDesignationRepository.GetAll() on o2.LTDesignationId equals o7.Id
-                            where o3.Id== id
+                            //let UserRole=  RoleManager.GetRoleByIdAsync(o3.Id)
+            where o3.Id== id
                             select new
                             {
+                              SkillSetTitle=  o.Title,
                                 o.Target,
+                                o2.SkillSetId,
                                 o1.IsRequired,
 
                                 o3.FullName,
-                                RoleName = o4.DisplayName,
-                                o5.Title,
+                              TrainingTitle=  o5.Title,
                                 DepartmentName = o6.DisplayName,
                                 o7.DesignationTitle,
                                 Id = o.Id,
@@ -417,10 +290,7 @@ namespace GRC.TrainingManagement
                                 o.CompetencyMatrixId,
                                 //    CategoryName = s1 == null || s1.Title == null ? "" : s1.Title.ToString(),
                                 TrainingCount = o.SkillSetTrainings.Count,
-                                o.CreationTime,
-                                o.CreatorUserId,
-                                o.LastModificationTime,
-                                o.LastModifierUserId,
+                         
                                 //    CreatorName = o3 == null || o3.FullName == null ? "" : s3.FullName.ToString(),
                                 //     ModifierName = s4 == null || s4.FullName == null ? "" : s4.FullName.ToString(),
 
@@ -428,40 +298,50 @@ namespace GRC.TrainingManagement
                             };
 
 
-            var dbList = skillSets.DistinctBy(c => c.RoleName).ToList();
+            var dbList = skillSets.DistinctBy(m => new { m.SkillSetTitle, m.TrainingTitle }).ToList();
             var results = new List<GetTrainingForViewDto>();
 
-            foreach (var o in dbList)
+            foreach (var item in dbList.GroupBy(c=>c.SkillSetTitle))
             {
+
                 var res = new GetTrainingForViewDto()
                 {
-                    Training = new TrainingDto
+                    SkillSet = item.Key,
+                    Trainings = new List<TrainingDto>()
+                };
+                          foreach (var o in item)
+                       {
+                    var Training = new TrainingDto
                     {
 
-                               Target=  o.Target,
-                             IsRequired=   o.IsRequired,
-                               FullName=    o.FullName,
-                               RoleName = o.RoleName,
-                               Title= o.Title,
-                               DepartmentName = o.DepartmentName,
-                               Designation= o.DesignationTitle,
-                                Id = o.Id,
-                                UserId = o.UserId,
-                                //o.CompetencyMatrixId,
-                                ////    CategoryName = s1 == null || s1.Title == null ? "" : s1.Title.ToString(),
-                                //TrainingCount = o.SkillSetTrainings.Count,
-                                //o.CreationTime,
-                                //o.CreatorUserId,
-                                //o.LastModificationTime,
-                                //o.LastModifierUserId,
-                    }
-                };
-
+                        Target = o.Target,
+                        IsRequired = o.IsRequired,
+                        FullName = o.FullName,
+                        SkillsetTitle = o.SkillSetTitle,
+                        TrainingTitle = o.TrainingTitle,
+                        DepartmentName = o.DepartmentName,
+                        Designation = o.DesignationTitle,
+                        Id = o.Id,
+                        UserId = o.UserId,
+                        //o.CompetencyMatrixId,
+                        ////    CategoryName = s1 == null || s1.Title == null ? "" : s1.Title.ToString(),
+                        //TrainingCount = o.SkillSetTrainings.Count,
+                        //o.CreationTime,
+                        //o.CreatorUserId,
+                        //o.LastModificationTime,
+                        //o.LastModifierUserId,
+                    };
+                    res.Trainings.Add(Training);
+                 }
                 results.Add(res);
-            }
 
+            }
             return results;
+
+
         }
+
+    
 
         public async Task<GetTrainingForViewDto> GetTrainingForView(int id)
         {

@@ -5,6 +5,7 @@ using Abp.Application.Services.Dto;
 using GRC.TrainingManagement.Dtos;
 using GRC.Dto;
 using GRC.Authorization.Users.Dto;
+using GRC.LookUps.Dtos;
 
 namespace GRC.TrainingManagement
 {
@@ -14,9 +15,10 @@ namespace GRC.TrainingManagement
         Task<PagedResultDto<UserListDto>> GetAllPersonnel(GetUsersInput input);
         //Task<PagedResultDto<GetTrainingForViewDto>> GetAllRole(GetAllTrainingsInput input);
 
-        //Task<PagedResultDto<GetTrainingForViewDto>> GetAllDesignation(GetAllTrainingsInput input);
-        //Task<PagedResultDto<GetTrainingForViewDto>> GetAllDepartment(GetAllTrainingsInput input);
+        Task<PagedResultDto<GetLTDesignationForViewDto>> GetAllDesignation(GetAllLTDesignationsInput input);
+        //Task<PagedResultDto<GetDepartmentForViewDto>> GetAllDepartment(GetAllDepartmentInput input);
         Task<GetTrainingForViewDto> GetTrainingForView(int id);
+
         Task<dynamic> GetTrainingList(int id);
 
         Task<GetTrainingForEditOutput> GetTrainingForEdit(EntityDto input);

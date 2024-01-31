@@ -20,14 +20,14 @@
     <div class="col-lg-12">
 
         <ul class="nav nav-tabs mt-3" role="tablist">
-            <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#tab_direction-1" role="tab" aria-selected="true">@L("Personnel")</a></li>
-            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-2" role="tab" aria-selected="false">@L("Roles")</a></li>
-         <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-3" role="tab" aria-selected="false">@L("Designation")</a></li>
-                <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-3" role="tab" aria-selected="false">@L("Department")</a></li>
+            <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#tab_direction-110" role="tab" aria-selected="true">@L("Personnel")</a></li>
+@*             <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-210" role="tab" aria-selected="false">@L("Roles")</a></li>
+ *@         <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-310" role="tab" aria-selected="false">@L("Designation")</a></li>
+                <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-410" role="tab" aria-selected="false">@L("Department")</a></li>
 
      </ul>
         <div class="tab-content p-3">
-            <div class="tab-pane fade active show" id="tab_direction-1" role="tabpanel">
+            <div class="tab-pane fade active show" id="tab_direction-110" role="tabpanel">
                 <div id="panel-2" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
 
             <div class="panel-content">
@@ -74,8 +74,8 @@
 		                                   <th>@L("Name")</th>
                                         <th>@L("Department")</th>
                                         <th>@L("Designation")</th>
-                                        <th>@L("Roles")</th>
-                                      <th>@L("Trainings")</th>
+@*                                         <th>@L("Roles")</th>
+ *@                                      <th>@L("Trainings")</th>
                                
 @*                    <th>@L("Actions")</th>
  *@
@@ -88,7 +88,7 @@
         </div>
     </div>
 
-             <div class="tab-pane fade" id="tab_direction-2" role="tabpanel">
+             <div class="tab-pane fade" id="tab_direction-210" role="tabpanel">
                 <div id="panel-1" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
                        @* <div class="form-group row">
                                     <div class="col-md-3">
@@ -147,7 +147,7 @@
                 </div>
             </div>
           
-                         <div class="tab-pane fade" id="tab_direction-3" role="tabpanel">
+                         <div class="tab-pane fade" id="tab_direction-310" role="tabpanel">
                 <div id="panel-1" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
                        @* <div class="form-group row">
                                     <div class="col-md-3">
@@ -194,7 +194,7 @@
                             {
                                 <button style="float:left" id="CreateNewSkillsetCategoryButton" class="btn btn-sm btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewSkillsetCategory")</button>
                             } *@
-                            <table id="RoleTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">
+                    <table id="DesignationTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">
                                 <thead>
                                     <tr>
 					<th>@L("Designation")</th>
@@ -207,7 +207,7 @@
             </div>
 
 
-          <div class="tab-pane fade" id="tab_direction-3" role="tabpanel">
+          <div class="tab-pane fade" id="tab_direction-410" role="tabpanel">
                 <div id="panel-1" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
                        @* <div class="form-group row">
                                     <div class="col-md-3">
@@ -257,7 +257,7 @@
                             <table id="RoleTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">
                                 <thead>
                                     <tr>
-					<th>@L("OrgaizationUnit")</th>
+					<th>@L("Department")</th>
 					<th>@L("Personnel")</th>  
                       <th>@L("Trainings")</th>
                                     </tr>

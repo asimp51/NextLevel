@@ -7,6 +7,7 @@ using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Abp.Domain.Entities.Auditing;
 using Abp.Domain.Entities;
+using Abp.Organizations;
 
 namespace GRC.TrainingManagement
 {
@@ -20,13 +21,6 @@ namespace GRC.TrainingManagement
         [ForeignKey("SkillSetId")]
         public SkillSet SkillSetFk { get; set; }
 
-        public virtual int? RoleId { get; set; }
-
-        [ForeignKey("RoleId")]
-        public Role RoleFk { get; set; }
-
-        public virtual string RoleName { get; set; }
-
         public virtual int? LTDesignationId { get; set; }
 
         [ForeignKey("LTDesignationId")]
@@ -36,6 +30,16 @@ namespace GRC.TrainingManagement
 
         [ForeignKey("UserId")]
         public User UserFk { get; set; }
+
+        public virtual long? OrganizationUnitId { get; set; }
+
+        [ForeignKey("OrganizationUnitId")]
+        public OrganizationUnit OrganizationUnitFk { get; set; }
+
+        public virtual int? TrainingId { get; set; }
+
+        [ForeignKey("TrainingId")]
+        public Training TrainingFk { get; set; }
 
     }
 }

@@ -48,11 +48,9 @@ namespace GRC.TrainingManagement
 
             var filteredSkillSetRoles = _skillSetRoleRepository.GetAll()
                         .Include(e => e.SkillSetFk)
-                        .Include(e => e.RoleFk)
                         .Include(e => e.UserFk)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.SkillSetTitleFilter), e => e.SkillSetFk != null && e.SkillSetFk.Title == input.SkillSetTitleFilter)
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.RoleNameFilter), e => e.RoleFk != null && e.RoleFk.Name == input.RoleNameFilter)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.UserFk != null && e.UserFk.Name == input.UserNameFilter);
 
             var pagedAndFilteredSkillSetRoles = filteredSkillSetRoles
@@ -63,10 +61,7 @@ namespace GRC.TrainingManagement
                                 join o1 in _lookup_skillSetRepository.GetAll() on o.SkillSetId equals o1.Id into j1
                                 from s1 in j1.DefaultIfEmpty()
 
-                                join o2 in _lookup_roleRepository.GetAll() on o.RoleId equals o2.Id into j2
-                                from s2 in j2.DefaultIfEmpty()
-
-                              
+                                                            
 
                                 join o4 in _lookup_userRepository.GetAll() on o.UserId equals o4.Id into j4
                                 from s4 in j4.DefaultIfEmpty()
@@ -76,7 +71,6 @@ namespace GRC.TrainingManagement
 
                                     Id = o.Id,
                                     SkillSetTitle = s1 == null || s1.Title == null ? "" : s1.Title.ToString(),
-                                    RoleName = s2 == null || s2.Name == null ? "" : s2.Name.ToString(),
                                     UserName = s4 == null || s4.Name == null ? "" : s4.Name.ToString()
                                 };
 
@@ -95,7 +89,6 @@ namespace GRC.TrainingManagement
                         Id = o.Id,
                     },
                     SkillSetTitle = o.SkillSetTitle,
-                    RoleName = o.RoleName,
                     UserName = o.UserName
                 };
 
@@ -217,21 +210,15 @@ namespace GRC.TrainingManagement
 
             var filteredSkillSetRoles = _skillSetRoleRepository.GetAll()
                         .Include(e => e.SkillSetFk)
-                        .Include(e => e.RoleFk)
                         .Include(e => e.UserFk)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.SkillSetTitleFilter), e => e.SkillSetFk != null && e.SkillSetFk.Title == input.SkillSetTitleFilter)
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.RoleNameFilter), e => e.RoleFk != null && e.RoleFk.Name == input.RoleNameFilter)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.UserFk != null && e.UserFk.Name == input.UserNameFilter);
 
             var query = (from o in filteredSkillSetRoles
                          join o1 in _lookup_skillSetRepository.GetAll() on o.SkillSetId equals o1.Id into j1
                          from s1 in j1.DefaultIfEmpty()
 
-                         join o2 in _lookup_roleRepository.GetAll() on o.RoleId equals o2.Id into j2
-                         from s2 in j2.DefaultIfEmpty()
-
-                        
                          join o4 in _lookup_userRepository.GetAll() on o.UserId equals o4.Id into j4
                          from s4 in j4.DefaultIfEmpty()
 
@@ -242,7 +229,6 @@ namespace GRC.TrainingManagement
                                  Id = o.Id
                              },
                              SkillSetTitle = s1 == null || s1.Title == null ? "" : s1.Title.ToString(),
-                             RoleName = s2 == null || s2.Name == null ? "" : s2.Name.ToString(),
                              UserName = s4 == null || s4.Name == null ? "" : s4.Name.ToString()
                          });
 
