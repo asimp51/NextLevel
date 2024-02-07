@@ -4,11 +4,12 @@ using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Abp.Domain.Entities.Auditing;
 using Abp.Domain.Entities;
+using GRC.Authorization.Users;
 
 namespace GRC.TrainingManagement
 {
     [Table("TrainingRegisters")]
-    public class TrainingRegister : Entity, IMayHaveTenant
+    public class TrainingRegister : FullAuditedEntity, IMayHaveTenant
     {
         public int? TenantId { get; set; }
 
@@ -32,36 +33,26 @@ namespace GRC.TrainingManagement
 
         public virtual string TrainingProvider { get; set; }
 
-        public virtual int? SelfAssessmentId { get; set; }
+       
+		public virtual long? UserId { get; set; }
 
-        public virtual int? ManagerAssessmentId { get; set; }
-
-        public virtual string SelfNotes { get; set; }
-
-        public virtual string ManagerNoted { get; set; }
-        public virtual int? ParentId { get; set; }
-
-
-        public virtual int? TrainingId { get; set; }
+		[ForeignKey("UserId")]
+		public User UserFk { get; set; }
+		public virtual int? TrainingId { get; set; }
 
         [ForeignKey("TrainingId")]
         public Training TrainingFk { get; set; }
+        public virtual int? ParentId { get; set; }
 
+  
+        public virtual byte[] Bytes { get; set; }
 
-        public virtual byte[] SBytes { get; set; }
+        public virtual string ContentType { get; set; }
 
-        public virtual string SContentType { get; set; }
+        public virtual string FileExtension { get; set; }
 
-        public virtual string SFileExtension { get; set; }
+        public virtual string FileName { get; set; }
 
-        public virtual string SFileName { get; set; }
-        public virtual byte[] MBytes { get; set; }
-
-        public virtual string MContentType { get; set; }
-
-        public virtual string MFileExtension { get; set; }
-
-        public virtual string MFileName { get; set; }
 
     }
 }

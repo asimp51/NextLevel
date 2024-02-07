@@ -64,6 +64,10 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<TrainingRequired> TrainingRequireds { get; set; }
+
+        public virtual DbSet<SkillSetResult> SkillSetResults { get; set; }
+
         public virtual DbSet<SkillsetCategory> SkillsetCategories { get; set; }
 
         public virtual DbSet<TrainingRegister> TrainingRegisters { get; set; }
@@ -791,10 +795,18 @@ namespace GRC.EntityFrameworkCore
         {
             base.OnModelCreating(modelBuilder);
 
-            modelBuilder.Entity<TrainingRegister>(t =>
+            modelBuilder.Entity<TrainingRequired>(t =>
             {
                 t.HasIndex(e => new { e.TenantId });
             });
+            modelBuilder.Entity<SkillSetResult>(s =>
+                       {
+                           s.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<TrainingRegister>(t =>
+                       {
+                           t.HasIndex(e => new { e.TenantId });
+                       });
             modelBuilder.Entity<SkillsetCategory>(s =>
                        {
                            s.HasIndex(e => new { e.TenantId });

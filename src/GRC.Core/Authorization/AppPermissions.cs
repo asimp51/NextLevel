@@ -6,6 +6,16 @@
     /// </summary>
     public static class AppPermissions
     {
+        //public const string Pages_TrainingRequireds = "Pages.TrainingRequireds";
+        //public const string Pages_TrainingRequireds_Create = "Pages.TrainingRequireds.Create";
+        //public const string Pages_TrainingRequireds_Edit = "Pages.TrainingRequireds.Edit";
+        //public const string Pages_TrainingRequireds_Delete = "Pages.TrainingRequireds.Delete";
+
+        //public const string Pages_SkillSetResults = "Pages.SkillSetResults";
+        //public const string Pages_SkillSetResults_Create = "Pages.SkillSetResults.Create";
+        //public const string Pages_SkillSetResults_Edit = "Pages.SkillSetResults.Edit";
+        //public const string Pages_SkillSetResults_Delete = "Pages.SkillSetResults.Delete";
+
         //public const string Pages_TrainingRegisters = "Pages.TrainingRegisters";
         //public const string Pages_TrainingRegisters_Create = "Pages.TrainingRegisters.Create";
         //public const string Pages_TrainingRegisters_Edit = "Pages.TrainingRegisters.Edit";
@@ -66,10 +76,10 @@
         //public const string Pages_Administration_RecordPermissions_Edit = "Pages.Administration.RecordPermissions.Edit";
         //public const string Pages_Administration_RecordPermissions_Delete = "Pages.Administration.RecordPermissions.Delete";
 
-        public const string Pages_ProjectRisks = "Pages.ProjectRisks";
-        public const string Pages_ProjectRisks_Create = "Pages.ProjectRisks.Create";
-        public const string Pages_ProjectRisks_Edit = "Pages.ProjectRisks.Edit";
-        public const string Pages_ProjectRisks_Delete = "Pages.ProjectRisks.Delete";
+        //public const string Pages_ProjectRisks = "Pages.ProjectRisks";
+        //public const string Pages_ProjectRisks_Create = "Pages.ProjectRisks.Create";
+        //public const string Pages_ProjectRisks_Edit = "Pages.ProjectRisks.Edit";
+        //public const string Pages_ProjectRisks_Delete = "Pages.ProjectRisks.Delete";
 
         //public const string Pages_Administration_RiskTypeExamples = "Pages.Administration.RiskTypeExamples";
         //public const string Pages_Administration_RiskTypeExamples_Create = "Pages.Administration.RiskTypeExamples.Create";

@@ -36,10 +36,6 @@ namespace GRC.TrainingManagement
         [ForeignKey("OrganizationUnitId")]
         public OrganizationUnit OrganizationUnitFk { get; set; }
 
-        public virtual int? TrainingId { get; set; }
-
-        [ForeignKey("TrainingId")]
-        public Training TrainingFk { get; set; }
 
     }
 }

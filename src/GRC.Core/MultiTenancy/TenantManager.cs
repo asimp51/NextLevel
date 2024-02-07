@@ -23,6 +23,9 @@ using Abp.Runtime.Session;
 using Abp.UI;
 using GRC.MultiTenancy.Payments;
 using GRC.Common;
+using System.Collections.Generic;
+using Abp.Linq;
+using GRC.MRM;
 
 namespace GRC.MultiTenancy
 {
@@ -32,6 +35,11 @@ namespace GRC.MultiTenancy
     public class TenantManager : AbpTenantManager<Tenant, User>
     {
         public IAbpSession AbpSession { get; set; }
+        public IAsyncQueryableExecuter AsyncQueryableExecuter
+        {
+            get;
+            set;
+        }
 
         private readonly IUnitOfWorkManager _unitOfWorkManager;
         private readonly RoleManager _roleManager;
@@ -106,6 +114,7 @@ namespace GRC.MultiTenancy
 
             using (var uow = _unitOfWorkManager.Begin(TransactionScopeOption.RequiresNew))
             {
+
                 //Create tenant
                 var tenant = new Tenant(tenancyName, name)
                 {
@@ -118,6 +127,7 @@ namespace GRC.MultiTenancy
                     SectorId= SectorId,
                     ConnectionString = connectionString.IsNullOrWhiteSpace() ? null : SimpleStringCipher.Instance.Encrypt(connectionString)
                 };
+                tenant.Code = await GetNextChildCodeAsync(tenant.ParentId);
 
                 await CreateAsync(tenant);
                 await _unitOfWorkManager.Current.SaveChangesAsync(); //To get new tenant's id.
@@ -202,6 +212,49 @@ namespace GRC.MultiTenancy
 
             return newTenantId;
         }
+
+        public virtual async Task<string> GetNextChildCodeAsync(int? parentId)
+        {
+            Tenant Todolist = await GetLastChildOrNullAsync(parentId);
+            if (Todolist == null)
+            {
+                string parentCode = (!parentId.HasValue) ? null : (await GetCodeAsync((int)parentId.Value));
+                return Tenant.AppendCode(parentCode, Tenant.CreateCode(1));
+            }
+
+            return Tenant.CalculateNextCode(Todolist.Code);
+        }
+
+        public virtual async Task<Tenant> GetLastChildOrNullAsync(int? parentId)
+        {
+            IOrderedQueryable<Tenant> queryable = from ou in base.TenantRepository.GetAll()
+                                                    where ou.ParentId == parentId
+                                                    orderby ou.Code descending
+                                                    select ou;
+            return await AsyncQueryableExecuter.FirstOrDefaultAsync(queryable);
+        }
+
+        public async Task<List<Tenant>> FindChildrenAsync(int? parentId, bool recursive = false)
+        {
+            if (!recursive)
+            {
+                return await base.TenantRepository.GetAllListAsync((Tenant ou) => ou.ParentId == parentId);
+            }
+
+            if (!parentId.HasValue)
+            {
+                return await base.TenantRepository.GetAllListAsync();
+            }
+
+            string code = await GetCodeAsync(parentId.Value);
+            return await base.TenantRepository.GetAllListAsync((Tenant ou) => ou.Code.StartsWith(code) && ou.Id != parentId.Value);
+        }
+
+        public virtual async Task<string> GetCodeAsync(int id)
+        {
+            return (await base.TenantRepository.GetAsync(id)).Code;
+        }
+
 
         public async Task CheckEditionAsync(int? editionId, bool isInTrialPeriod)
         {

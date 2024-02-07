@@ -8,8 +8,11 @@ namespace GRC.TrainingManagement.Dtos
     {
 
         public int? Type { get; set; }
+		public  long? UserId { get; set; }
+		public int? ParentId { get; set; }
 
-        public string TrainerInfo { get; set; }
+
+		public string TrainerInfo { get; set; }
 
         public DateTime? StartDate { get; set; }
 

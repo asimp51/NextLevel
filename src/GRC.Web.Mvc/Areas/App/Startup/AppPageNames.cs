@@ -4,6 +4,8 @@
     {
         public static class Common
         {
+            public const string TrainingRequireds = "TrainingManagement.TrainingRequireds";
+            public const string SkillSetResults = "TrainingManagement.SkillSetResults";
             public const string SkillsetCategories = "TrainingManagement.SkillsetCategories";
             public const string TrainingRegisters = "TrainingManagement.TrainingRegisters";
             public const string SkillSetTrainings = "TrainingManagement.SkillSetTrainings";

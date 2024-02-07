@@ -33,11 +33,10 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         }
 
-        public async Task<PartialViewResult> CreateOrEditModal(int? id,int trainingId ,bool IsEdit)
+        public async Task<PartialViewResult> CreateOrEditModal(int? id,int? trainingId ,int? UserId, int? ParentId)
         {
             GetTrainingRegisterForEditOutput getTrainingRegisterForEditOutput;
-            ViewBag.IsEdit= IsEdit;
-            if (id.HasValue)
+            if (id!=0)
             {
                 getTrainingRegisterForEditOutput = await _trainingRegistersAppService.GetTrainingRegisterForEdit(new EntityDto { Id = (int)id });
             }
@@ -46,8 +45,10 @@ namespace GRC.Web.Areas.App.Controllers
                 getTrainingRegisterForEditOutput = new GetTrainingRegisterForEditOutput
                 {
                     TrainingRegister = new CreateOrEditTrainingRegisterDto{
-                        TrainingId = trainingId
-                    }
+                        TrainingId = trainingId,
+                        UserId = UserId,
+						ParentId= ParentId
+					}
                 };
                 //getTrainingRegisterForEditOutput.TrainingRegister.StartDate = DateTime.Now;
                 //getTrainingRegisterForEditOutput.TrainingRegister.EndDate = DateTime.Now;

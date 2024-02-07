@@ -20,6 +20,7 @@ namespace GRC.LookUps.Dtos
     public class GetAllDepartmentInput : PagedAndSortedResultRequestDto
     {
         public string Filter { get; set; }
+        public string TitleFilter { get; set; }
 
 
         public int? MaxParentIdFilter { get; set; }

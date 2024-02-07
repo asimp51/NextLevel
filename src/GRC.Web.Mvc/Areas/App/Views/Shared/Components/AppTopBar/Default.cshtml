@@ -53,14 +53,24 @@
         </a>
     </div>
     }
-    @*<div class="search">
+    <div class="search">
         <form class="app-forms hidden-xs-down" role="search" action="page_search.html" autocomplete="off">
-            <input type="text" id="search-field" placeholder="Search for anything" class="form-control" tabindex="1">
+            <div class="row">
+                <div class="col-md-4">
+                    <select type="text" id="search-field" placeholder="Search for anything" class="form-control" tabindex="1"></select>
+                </div>
+                <div class="col-md-4">
+                    <select type="text" id="search-field" placeholder="Search for anything" class="form-control" tabindex="1"></select>
+                </div><div class="col-md-4">
+                    <select type="text" id="search-field" placeholder="Search for anything" class="form-control" tabindex="1"></select>
+                </div>
+            </div>
+            @*  <input type="text" id="search-field" placeholder="Search for anything" class="form-control" tabindex="1">
             <a href="#" onclick="return false;" class="btn-danger btn-search-close js-waves-off d-none" data-action="toggle" data-class="mobile-search-on">
                 <i class="fal fa-times"></i>
-            </a>
+            </a> *@
         </form>
-    </div>*@
+    </div>
 <div class="ml-auto d-flex">
     <!-- activate app search icon (mobile) -->
     <div class="hidden-sm-up">

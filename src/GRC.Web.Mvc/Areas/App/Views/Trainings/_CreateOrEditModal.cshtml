@@ -43,14 +43,14 @@
                                     <i class="fas fa-calendar-times fs-xl"></i>
                                 </span>
                             </div>
-                            @Html.DropDownList("expiryNo", new SelectList(Model.ExpiryNo, "Value", "Text", (Model.IsEditMode ? Model.Training.ExpiryNo.ToString() : "")), @L("SelectPlease"), new { @class = "custom-select", @required = "required" })
+                            @Html.DropDownList("expiryNo", new SelectList(Model.ExpiryNo, "Value", "Text", (Model.IsEditMode ? Model.Training.ExpiryNo.ToString() : "")), @L("SelectPlease"), new { @class = "custom-select" })
 
                                                       <div class="input-group-append input-group-prepend">
                                 @* <span class="input-group-text">
                                     <i class="fal fa-exchange fs-xl"></i>
                                 </span> *@
                             </div>
-                            @Html.DropDownList("expiryFrequency", new SelectList(Model.Frequency, "Value", "Text", (Model.IsEditMode ? Model.Training.ExpiryFrequency.ToString() : "")), @L("SelectPlease"), new { @class = "custom-select", @required = "required" })
+                            @Html.DropDownList("expiryFrequency", new SelectList(Model.Frequency, "Value", "Text", (Model.IsEditMode ? Model.Training.ExpiryFrequency.ToString() : "")), @L("SelectPlease"), new { @class = "custom-select" })
 
                         </div>
                     </div>

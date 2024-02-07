@@ -95,7 +95,7 @@
             </div>
                 <div class="col-md-12 mt-4" id="department" @Html.Raw((Model.SkillSet.TrainTo==4 && Model.IsEditMode) ? "" : "style=display:none" )>
 
-                    @Html.ListBoxFor(c=>c.Users,(IEnumerable<SelectListItem>)Model.SkillSetUserList  , new { @class = "form-control select2-employee", @multiple = "multiple" ,@id = "SkillSeDepartmentUserID" })
+                    @Html.ListBoxFor(c=>c.Users,(IEnumerable<SelectListItem>)Model.SkillSetUserList  , new { @class = "form-control select2-employee", @multiple = "multiple" ,@id = "SkillSetDepartmentUserID" })
 
                 </div>
             </div>

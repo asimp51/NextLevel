@@ -30,6 +30,16 @@ namespace GRC.Authorization
 
             var pages = context.GetPermissionOrNull(AppPermissions.Pages) ?? context.CreatePermission(AppPermissions.Pages, L("Pages"));
 
+            //var trainingRequireds = pages.CreateChildPermission(AppPermissions.Pages_TrainingRequireds, L("TrainingRequireds"));
+            //trainingRequireds.CreateChildPermission(AppPermissions.Pages_TrainingRequireds_Create, L("CreateNewTrainingRequired"));
+            //trainingRequireds.CreateChildPermission(AppPermissions.Pages_TrainingRequireds_Edit, L("EditTrainingRequired"));
+            //trainingRequireds.CreateChildPermission(AppPermissions.Pages_TrainingRequireds_Delete, L("DeleteTrainingRequired"));
+
+            //var skillSetResults = pages.CreateChildPermission(AppPermissions.Pages_SkillSetResults, L("SkillSetResults"));
+            //skillSetResults.CreateChildPermission(AppPermissions.Pages_SkillSetResults_Create, L("CreateNewSkillSetResult"));
+            //skillSetResults.CreateChildPermission(AppPermissions.Pages_SkillSetResults_Edit, L("EditSkillSetResult"));
+            //skillSetResults.CreateChildPermission(AppPermissions.Pages_SkillSetResults_Delete, L("DeleteSkillSetResult"));
+
             //var trainingRegisters = pages.CreateChildPermission(AppPermissions.Pages_TrainingRegisters, L("TrainingRegisters"));
             //trainingRegisters.CreateChildPermission(AppPermissions.Pages_TrainingRegisters_Create, L("CreateNewTrainingRegister"));
             //trainingRegisters.CreateChildPermission(AppPermissions.Pages_TrainingRegisters_Edit, L("EditTrainingRegister"));

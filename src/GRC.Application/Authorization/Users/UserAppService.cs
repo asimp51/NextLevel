@@ -30,6 +30,10 @@ using GRC.Notifications;
 using GRC.Url;
 using GRC.Organizations.Dto;
 using GRC.LookUps;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.Data.SqlClient;
+using GRC.StoreProcedure;
+using GRC.EntityFrameworkCore.StoreProcedure;
 
 namespace GRC.Authorization.Users
 {
@@ -56,8 +60,9 @@ namespace GRC.Authorization.Users
         private readonly IRepository<UserOrganizationUnit, long> _userOrganizationUnitRepository;
         private readonly IRepository<OrganizationUnitRole, long> _organizationUnitRoleRepository;
         private readonly IRepository<LTDesignation> _ltDesignationRepository;
+		private readonly IStoreProcedureRepository _storeProcedureRepository;
 
-        public UserAppService(
+		public UserAppService(
             RoleManager roleManager,
             IUserEmailer userEmailer,
             IUserListExcelExporter userListExcelExporter,
@@ -75,7 +80,8 @@ namespace GRC.Authorization.Users
             UserManager userManager,
             IRepository<UserOrganizationUnit, long> userOrganizationUnitRepository,
             IRepository<OrganizationUnitRole, long> organizationUnitRoleRepository,
-            IRepository<LTDesignation> ltDesignationRepository)
+            IRepository<LTDesignation> ltDesignationRepository,
+			IStoreProcedureRepository storeProcedureRepository)
         {
             _roleManager = roleManager;
             _userEmailer = userEmailer;
@@ -95,7 +101,8 @@ namespace GRC.Authorization.Users
             _organizationUnitRoleRepository = organizationUnitRoleRepository;
             _roleRepository = roleRepository;
             _ltDesignationRepository = ltDesignationRepository;
-            AppUrlService = NullAppUrlService.Instance;
+            _storeProcedureRepository = storeProcedureRepository;
+			AppUrlService = NullAppUrlService.Instance;
         }
 
         public async Task<PagedResultDto<UserListDto>> GetUsers(GetUsersInput input)
@@ -504,8 +511,65 @@ namespace GRC.Authorization.Users
                 }).ToListAsync();
         }
 
+		public async Task<IEnumerable<SelectListItem>> UserListWithDepartment()
+		{
+			var parameters = new SqlParameter[] {
+				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+			};
+			var data = await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters);
+			var selectListGroups = data
+					.Select(i => i.Department)
+					.Distinct()
+					.ToDictionary(i => i,
+						i => new SelectListGroup
+						{
+							Name = i
+						});
+			return data
+					   .Select(user => new SelectListItem
+					   {
+						   Value = user.Id.ToString(),
+						   Text = user == null || user.FullName == null ? "" : user.FullName.ToString(),
+						   Group = selectListGroups[user.Department],
+						   Disabled = !user.ActivateLogin
+					   });
 
-        private IQueryable<User> GetUsersFilteredQuery(IGetUsersInput input)
+
+			//return data
+			//		   .Select(user => new SelectListItem
+			//		   {
+			//			   Value = user.Id.ToString(),
+			//			   Text = user == null || user.FullName == null ? "" : user.FullName.ToString(),
+			//			   Group = new SelectListGroup { Name = user.Department },
+			//			   Disabled = !user.ActivateLogin
+			//		   }).OrderBy(c=>c.Group.Name);
+			//var User = new List<SelectListItem>();
+
+			//         var department = data.GroupBy(x => x.Department); // group by department
+			//         foreach (var group in department)
+			//         {
+			//             // Create a SelectListGroup
+			//             var optionGroup = new SelectListGroup() { Name = group.Key };
+			//             // Add SelectListItem's
+			//             foreach (var user in group)
+			//             {
+			//		User.Add(new SelectListItem()
+			//		{
+			//			Value = user.Id.ToString(),
+			//			Text = user == null || user.FullName == null ? "" : user.FullName.ToString(),
+			//			Group = optionGroup,
+			//			Disabled = !user.ActivateLogin
+			//		});
+			//             }
+			//         }
+
+			//return User;
+
+
+		}
+
+
+		private IQueryable<User> GetUsersFilteredQuery(IGetUsersInput input)
         {
             var query = UserManager.Users
                 .Include(e=>e.LTDesignationFk)

@@ -24,20 +24,22 @@
             @if (Model.SkillSetTrainings.Count() > 0)
 
             {
-            
-            @foreach (var itm in Model.SkillSetTrainings)
+
+            @foreach (var itm in Model.SkillSetTrainings.GroupBy(c => c.TrainingId))
+            {
+                @foreach (var itm1 in itm)
                 {
                 <div data-repeater-item="">
-                    <input type="hidden" id="SkillSetTrainigId" name="SkillSetTrainigId" value="@itm.Id" />
+                    <input type="hidden" id="SkillSetTrainigId" name="SkillSetTrainigId" value="@itm1.Id" />
                     <div class="form-row">
                         <div class="col-md-4 mb-3">
                             <div class="form-group">
 
-                                @Html.DropDownList("trainingId", new SelectList(Model.TrainingList, "Id", "DisplayName", itm.TrainingId.ToString()), @L("SelectPlease"), new { @class = "form-control" })
+                                @Html.DropDownList("trainingId", new SelectList(Model.TrainingList, "Id", "DisplayName", itm1.TrainingId.ToString()), @L("SelectPlease"), new { @class = "form-control" })
 
                             </div>
                         </div>
-                     @*    <div class="col-md-4 mb-3">
+                        @*    <div class="col-md-4 mb-3">
                             <div class="form-group">
 
                                 <input class="form-control m-input date-picker" id="Risk_NextReviewDate" type="text" name="expiryDate" value="@itm.ExpiryDate" />
@@ -47,7 +49,7 @@
 
                         <div class="col-md-4 mt-2">
 
-                           @*  <div class="custom-control custom-switch">
+                            @*  <div class="custom-control custom-switch">
                                 <input id="IsRequired" class="custom-control-input" value="false" type="checkbox" name="isRequired" @Html.Raw(itm.IsRequired ? "checked=\"checked\"" : "")>
 
                                 <label class="custom-control-label" for="AgendaMinute_AssignTask">@L("IsRequired")</label>
@@ -55,14 +57,14 @@
                             <div class="frame-wrap">
                                 <div class="form-check-inline ml-auto">
                                     <div class="custom-control custom-radio">
-                                        <input type="radio" id="customRadio3@(itm.Id)" value="1" data-Id="@itm.Id" name="isRequired" class="custom-control-input" @Html.Raw(itm.IsRequired ==1 ? "checked=\"checked\"" : "")>
-                                        <label class="custom-control-label" for="customRadio3@(itm.Id)">@L("Mandatory")</label>
+                                        <input type="radio" id="customRadio3@(itm1.Id)" value="1" data-Id="@itm1.Id" name="isRequired" class="custom-control-input" @Html.Raw(itm1.IsRequired ==1 ? "checked=\"checked\"" : "")>
+                                        <label class="custom-control-label" for="customRadio3@(itm1.Id)">@L("Mandatory")</label>
                                     </div>
                                 </div>
                                 <div class="form-check-inline">
                                     <div class="custom-control custom-radio">
-                                        <input type="radio" id="customRadio4@(itm.Id)" value="2" data-Id="@itm.Id" name="isRequired" class="custom-control-input" @Html.Raw(itm.IsRequired ==2 ? "checked=\"checked\"" : "")>
-                                        <label class="custom-control-label" for="customRadio4@(itm.Id)">@L("Optional")</label>
+                                        <input type="radio" id="customRadio4@(itm1.Id)" value="2" data-Id="@itm1.Id" name="isRequired" class="custom-control-input" @Html.Raw(itm1.IsRequired ==2 ? "checked=\"checked\"" : "")>
+                                        <label class="custom-control-label" for="customRadio4@(itm1.Id)">@L("Optional")</label>
 
                                     </div>
                                 </div>
@@ -72,11 +74,11 @@
                         <div class="col-md-1 mb-3">
                             <div class="form-group">
 
-                                <div data-repeater-delete="" id="@itm.Id" class="btn btn-md btn-icon waves-effect waves-themed appId" style="color: #F64E60 ">
+                                <div data-repeater-delete="" id="@itm1.Id" class="btn btn-md btn-icon waves-effect waves-themed appId" style="color: #F64E60 ">
                                     <i class="fas fa-trash-alt"></i>
-                                        </div>
+                                </div>
 
-                                   
+
                             </div>
                         </div>
 
@@ -85,8 +87,9 @@
                     </div>
                 </div>
 
-                   
-                }
+            }
+            break;
+        }
             }
             else
             {

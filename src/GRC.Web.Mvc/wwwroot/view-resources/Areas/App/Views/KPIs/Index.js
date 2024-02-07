@@ -103,7 +103,7 @@
 
                     // Add category name to the <tr>. NOTE: Hardcoded colspan
                     return $('<tr/>')
-                        .append('<td colspan="13" style="font-weight:700;color:#000">' + (group == "" ? "No Category" : group )+ ' (' + rows.count() + ')</td>')
+                        .append('<td colspan="10" style="font-weight:700;color:#000">' + (group == "" ? "No Category" : group )+ ' (' + rows.count() + ')</td>')
                         .attr('data-name', group)
                         .toggleClass('collapsed', collapsed);
                 }
@@ -722,7 +722,7 @@ $("#save").click(function(){
 
         });
 
-
+     
 		$('#ExportToExcelButton').click(function () {
             _kpIsService
                 .getKPIsToExcel({

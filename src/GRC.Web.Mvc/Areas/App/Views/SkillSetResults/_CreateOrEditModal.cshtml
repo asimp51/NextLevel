@@ -1,0 +1,103 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.SkillSetResults
+@model CreateOrEditSkillSetResultModalViewModel
+@using Abp.Extensions
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("SkillSetAssessment")))
+
+<div class="modal-body">
+        <div id="SkillSetResultInformationsTab">
+            <form name="SkillSetResultInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.SkillSetResult.Id" />
+                }
+
+			<input type="hidden" name="skillSetId" value="@Model.SkillSetResult.SkillSetId" />
+			<input type="hidden" name="userId" value="@Model.SkillSetResult.UserId" />
+
+
+			<h5 class="fw-500 opacity-70">Self Assessment</h5>
+			
+					<div class="form-group">
+
+						<label for="SkillSet_Title" class="form-label">@L("Howwouldyouevaluateyourcurrentproficiencyin")*</label>
+
+						@Html.DropDownList("selfAssessmentId", new SelectList(Model.SkillLevel, "Value", "Text", (Model.IsEditMode ? Model.SkillSetResult.SelfAssessmentId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control" })
+					</div>
+
+			
+					<div class="form-group">
+
+						<label for="SkillSet_Title" class="form-label">@L("whatevidenceorexamplescanyouprovidetosupportyourselfassessment?")*</label>
+						<input type="file" class="form-control" />
+					</div>
+
+				
+					<div class="form-group">
+
+						<label for="SkillSet_Title" class="form-label">@L("Tofilloutanygapsbetweenthecurrentandtargetedskillsetswhatadditionaltraining(s)doyouneed?")*</label>
+						<textarea name="selfNotes" class="form-control" id="@Model.SkillSetResult.SelfNotes"></textarea>
+					</div>
+
+			
+
+			@if (Model.SkillSetResult.UserId != AbpSession.UserId)
+			{
+				<h5 class="fw-500 opacity-70">Manager's Assessment</h5>
+			
+						<div class="form-group">
+
+							<label for="SkillSet_Title" class="form-label">@L("Howwouldyouevaluate{0}currentproficiency")*</label>
+
+							@Html.DropDownList("managerAssessmentId", new SelectList(Model.SkillLevel, "Value", "Text", (Model.IsEditMode ? Model.SkillSetResult.ManagerAssessmentId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control" })
+						</div>
+
+				
+						<div class="form-group">
+
+							<label for="SkillSet_Title" class="form-label">@L("whatevidenceorexamplescanyouprovidetosupportyourselfassessment?")*</label>
+							<input type="file" class="form-control" />
+						</div>
+
+					
+						<div class="form-group">
+
+							<label for="SkillSet_Title" class="form-label">@L("TrainingNeeds")*</label>
+							<textarea name="managerNotes" class="form-control" id="@Model.SkillSetResult.ManagerNotes"></textarea>
+						</div>
+
+				
+
+			
+			}
+
+					@* 			<div class="form-group">
+									<label for="SkillSetResult_SelfNotes">@L("SelfNotes")</label>
+									<input class="form-control" id="SkillSetResult_SelfNotes" value="@Model.SkillSetResult.SelfNotes" type="text" name="selfNotes"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="SkillSetResult_ManagerNotes">@L("ManagerNotes")</label>
+									<input class="form-control" id="SkillSetResult_ManagerNotes" value="@Model.SkillSetResult.ManagerNotes" type="text" name="managerNotes"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="SkillSetResult_SelfAssessmentId">@L("SelfAssessmentId")</label>
+									<input class="form-control m-input" id="SkillSetResult_SelfAssessmentId" value="@Model.SkillSetResult.SelfAssessmentId?.ToString(CultureInfo.InvariantCulture)" type="number" name="selfAssessmentId"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="SkillSetResult_ManagerAssessmentId">@L("ManagerAssessmentId")</label>
+									<input class="form-control m-input" id="SkillSetResult_ManagerAssessmentId" value="@Model.SkillSetResult.ManagerAssessmentId?.ToString(CultureInfo.InvariantCulture)" type="number" name="managerAssessmentId"  />
+								</div>
+					 *@
+                
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

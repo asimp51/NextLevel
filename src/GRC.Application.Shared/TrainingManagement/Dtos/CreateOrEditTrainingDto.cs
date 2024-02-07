@@ -12,8 +12,8 @@ namespace GRC.TrainingManagement.Dtos
 
         public string Description { get; set; }
         public virtual string TrainingProvider { get; set; }
-        public virtual int ExpiryNo { get; set; }
-        public virtual int ExpiryFrequency { get; set; }
+        public virtual int? ExpiryNo { get; set; }
+        public virtual int? ExpiryFrequency { get; set; }
 
     }
 }

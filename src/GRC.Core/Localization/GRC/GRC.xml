@@ -1,6 +1,14 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="SelfAssessmentId">Self assessment id</text>
+  <texts>    <text name="SkillSetResult">Skill set result</text>
+    <text name="GRC.TrainingManagement.SkillSetResult">SkillSetResult</text>
+    <text name="ManagerNotes">Manager notes</text>
+    <text name="SkillSetResultsHeaderInfo">Skill set results header info</text>
+    <text name="CreateNewSkillSetResult">Create new skill set result</text>
+    <text name="EditSkillSetResult">Edit skill set result</text>
+    <text name="DeleteSkillSetResult">Delete skill set result</text>
+    <text name="SkillSetResults">Skill set results</text>
+    <text name="SelfAssessmentId">Self assessment id</text>
     <text name="ManagerAssessmentId">Manager assessment id</text>
     <text name="SelfNotes">Self notes</text>
     <text name="ManagerNoted">Manager noted</text>
@@ -10,8 +18,25 @@
     <text name="SkillsetDescription">Skillset Description</text>
     <text name="Personnel">Personnel</text>
      <text name="Mandatory">Mandatory</text>
+     <text name="Howwouldyouevaluateyourcurrentproficiencyin">How would you evaluate your current proficiency in [specific skill or competency]</text>
+     <text name="Pleaseprovideexamplesorevidencetosupportyourselfassessmentandspecifyanyadditionaltrainingyouneedtoenhanceyourskills.">Please provide examples or evidence to support your self-assessment, and specify any additional training you need to enhance your skills.</text>
+     <text name="Tofilloutanygapsbetweenthecurrentandtargetedskillsetswhatadditionaltraining(s)doyouneed?">To fill out any gaps between the current and targeted skill sets, what additional training(s) do you need?</text>
+     <text name="ImmediateSupervisor/ManagerAssessment">Immediate Supervisor/Manager Assessment</text>
+     <text name="Howwouldyouevaluate{0}currentproficiency{1}">How would you evaluate {0} current proficiency in {1}.</text>
+    <text name="Pleaseaddcommentstosupportyourassessmentof{0}on{1}">Please add comments to support your assessment of  {0} on {1}.</text>
+
+    <text name="TrainingNeeds">Training Needs (if any):</text>
+         <text name="CreateTrainingMatrix">Create Training Matrix</text>
+
 
     <text name="TrainingCount">Training Count</text>
+    <text name="RecordNewTraining">Record new training</text>
+    <text name="EditExistingTraining">Edit existing training</text>
+    <text name="AddBooking">Add booking</text>
+    <text name="AddAssessment">Add Assessment</text>
+        <text name="EditAssessment">Edit Assessment</text>
+
+    <text name="SkillSetAssessment">Skillset Assessment</text>
 
     <text name="SkillsetLevel">Skillset Level</text>
 

@@ -300,7 +300,7 @@ namespace GRC.Web.Areas.App.Controllers
                     Messages =
                 {
                    new ChatMessage(ChatRole.System, "You are an expert on all subject matters."),
-                    new ChatMessage(ChatRole.User, "You are an expert on all subject matters. A Risk Expert has asked you to list up to 10 critical controls that must be in place to minimize the risk of " + riskDescription + " in " + riskName + ".Please answer in a two-column table titled 'S/No' and 'Control Description with Title'. In each row make the control title bold and after that write a brief Control Description in the present tense (as if the control is already in place) with a space. Do not disclose that you are an AI. Start your answer with the HTML table. No need to write any paragraphs before or after the table."),
+                    new ChatMessage(ChatRole.User, "A Risk Expert has asked you to list up to 10 critical controls that must be in place to minimize the risk of " + riskDescription + " in " + riskName + ".Please answer in a two-column table titled 'S/No' and 'Control Description with Title'. In each row make the control title bold and after that write a brief Control Description in the present tense (as if the control is already in place) with a space. Do not disclose that you are an AI. Start your answer with the HTML table. No need to write any paragraphs before or after the table."),
                 },
                     MaxTokens = 300,
                     Temperature = (float)0.7,

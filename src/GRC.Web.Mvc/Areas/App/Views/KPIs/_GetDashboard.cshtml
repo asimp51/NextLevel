@@ -680,6 +680,38 @@
         return $('#PagesDiv').find('.active')
             .find('input[name="PageId"]').val();
     };
+       abp.event.on('app.refreshPagesSaved', function () {
+            refreshKPIPage();
+        });
+        var refreshKPIPage = function () {
+            $.ajax({
+                type: "POST",
+                url: abp.appPath + 'App/KPIs/GetDashboard',
+                dataType: "html",
+                //  data: { IsList: true },
+                async: false,
+                success: function (data) {
+                    //debugger
+                    abp.ui.clearBusy();
+
+                    $("#DashBoard").html("");
+                    $("#DashBoard").html(data);
+                    // activate Nestable for list 1
+
+                    //$('.dd').on('change', function () {
+                    //    return false;
+                    //});
+
+
+
+
+
+                },
+                error: function (data) {
+
+                },
+            });
+        };
     
     $(document).on("click", '.kpi-view', function (event) {
         debugger;
@@ -702,7 +734,7 @@
         }).done(function () {
             abp.notify.info(app.localize('AddedSuccessfully'));
 
-            abp.event.trigger('app.addWidgetModalSaved');
+            abp.event.trigger('app.refreshPagesSaved');
         }).always(function () {
 
         });
@@ -717,7 +749,7 @@
         var fd=$("#Fdp-"+widgetguid).val();
          var fda=fd.split("-");
           var sd=$("#Sdp-"+widgetguid).val();
-          if(sd!=undefined)
+          if(sd!=undefined && sd!="")
           {
          var sda=sd.split("-");
           }
@@ -727,8 +759,8 @@
             name: $("#Name-"+widgetguid).text().trim(),
             firstStartDateS: fda[0].trim(),
             firstEndDateS: fda[1].trim(),
-            secondStartDateS: (sd==undefined ? "": sda[0].trim()),
-            secondEndDateS: (sd==undefined ? "": sda[1].trim()),
+            secondStartDateS: ((sd==undefined || sd=="") ? "": sda[0].trim()),
+            secondEndDateS: ((sd==undefined || sd=="") ? "": sda[1].trim()),
             chartType: $('#Ctv-'+widgetguid).val(),
             userList: $('#Bu-'+widgetguid).find('option').map(function () { return (this.selected && this.value != "") ? this.value : null }).get().join(", "),
             frequency: $('#Bfv-'+widgetguid).val(),

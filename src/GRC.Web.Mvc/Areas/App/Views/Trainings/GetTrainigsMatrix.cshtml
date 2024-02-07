@@ -1,0 +1,20 @@
+﻿@using System.Globalization
+@using GRC.TrainingManagement.Dtos;
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.Trainings
+@model List<GetTrainingForViewDto>
+@using Abp.Extensions
+@using GRC.Web.Areas.App.Views.SkillSets.Components.SkillSetTraining;
+@* @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel((L("EditSkillSet")) : L("CreateNewSkillSet")))
+ *@
+<div class="modal-body">
+    <div id="SkillSetInformationsTab">
+        @foreach(var itm in Model)
+        {
+            
+        }
+    </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")
+

@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_ProjectRisks)]
     public class ProjectRisksController : GRCControllerBase
     {
         private readonly IProjectRisksAppService _projectRisksAppService;
@@ -34,7 +33,6 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         }
 
-        [AbpMvcAuthorize(AppPermissions.Pages_ProjectRisks_Create, AppPermissions.Pages_ProjectRisks_Edit)]
         public async Task<PartialViewResult> CreateOrEditModal(int? id)
         {
             GetProjectRiskForEditOutput getProjectRiskForEditOutput;

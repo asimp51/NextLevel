@@ -12,7 +12,10 @@ namespace GRC.TrainingManagement
 {
     public interface ISkillSetsAppService : IApplicationService
     {
+        
         Task<PagedResultDto<GetSkillSetForViewDto>> GetAll(GetAllSkillSetsInput input);
+        Task<PagedResultDto<GetSkillSetForViewDto>> GetAllUserSkillSets(GetAllSkillSetsInput input);
+
         Task<IEnumerable<SelectListItem>> UserListWithDesignation();
         Task<IEnumerable<SelectListItem>> UserListWithRole();
         Task<IEnumerable<SelectListItem>> UserListWithDepartment();

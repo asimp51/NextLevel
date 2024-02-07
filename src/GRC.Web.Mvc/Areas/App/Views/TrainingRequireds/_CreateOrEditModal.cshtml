@@ -1,0 +1,42 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.TrainingRequireds
+@model CreateOrEditTrainingRequiredModalViewModel
+@using Abp.Extensions
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditTrainingRequired")) : L("CreateNewTrainingRequired")))
+
+<div class="modal-body">
+        <div id="TrainingRequiredInformationsTab">
+            <form name="TrainingRequiredInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.TrainingRequired.Id" />
+                }
+
+				            
+						<div class="form-group">
+							<label for="userId">@L("User")</label>
+							@Html.DropDownList("userId", new SelectList(Model.TrainingRequiredUserList,"Id","DisplayName", (Model.IsEditMode ? Model.TrainingRequired.UserId.ToString() : "")),@L("SelectAUser"), new { @class = "form-control"   })
+						</div>
+
+                
+				
+								<div class="form-group">
+									<label for="TrainingRequired_Title">@L("Title")</label>
+									<input class="form-control" id="TrainingRequired_Title" value="@Model.TrainingRequired.Title" type="text" name="title"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="TrainingRequired_Description">@L("Description")</label>
+									<input class="form-control" id="TrainingRequired_Description" value="@Model.TrainingRequired.Description" type="text" name="description"     />
+								</div>
+					
+                
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

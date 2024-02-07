@@ -86,13 +86,13 @@
                 // Click event
                 el.click(function () {
                     // Select all optgroup child if there aren't, else deselect all
-                    $('#SkillSeDepartmentUserID').find('optgroup[label="' + $(this).text() + '"] option').prop(
+                    $('#SkillSetDepartmentUserID').find('optgroup[label="' + $(this).text() + '"] option').prop(
                         'selected',
                         $(item.element).find('option').length - $(item.element).find('option:selected').length
                     );
                     // Trigger change event + close dropdown
-                    $('#SkillSeDepartmentUserID').change();
-                    $('#SkillSeDepartmentUserID').select2('close');
+                    $('#SkillSetDepartmentUserID').change();
+                    $('#SkillSetDepartmentUserID').select2('close');
                 });
 
                 // Hover events to properly manage display 
@@ -169,7 +169,7 @@
         }
 
         //debugger;
-        $("#SkillSeDepartmentUserID").select2({
+        $("#SkillSetDepartmentUserID").select2({
             templateResult: formatState3,
             templateSelection: formatState3
 
@@ -411,7 +411,7 @@
                 json["Id"] = skillSet.Repeated[i].SkillSetTrainigId || '0';
                 json["TrainingId"] = skillSet.Repeated[i].trainingId;
                 json["IsRequired"] = skillSet.Repeated[i].isRequired;
-                //if (riskHazard.Repeated1[i].description != "")
+                if (skillSet.Repeated[i].trainingId != "")
                    SkillsetTraining.push(json);
                 }
 			// skillSet.Role=Role;

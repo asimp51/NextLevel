@@ -1,0 +1,35 @@
+﻿using System;
+using Abp.Application.Services.Dto;
+using System.ComponentModel.DataAnnotations;
+using System.Collections.Generic;
+using Microsoft.AspNetCore.Mvc.Rendering;
+
+namespace GRC.TrainingManagement.Dtos
+{
+    public class CreateOrEditSkillSetResultDto : EntityDto<int?>
+    {
+		public  int SkillSetId { get; set; }
+        public int? ParentId { get; set; }
+
+        public string SelfNotes { get; set; }
+		public long? UserId { get; set; }
+
+		public string ManagerNotes { get; set; }
+
+        public int? SelfAssessmentId { get; set; }
+
+        public int? ManagerAssessmentId { get; set; }
+
+		public List<SelectListItem> SkillLevel { get; private set; } = new List<SelectListItem>
+	{
+		new SelectListItem { Value = "1", Text = "Exempt from skill" },
+		 new SelectListItem { Value = "2", Text = "Not yet capable, but required to be skilled" },
+		 new SelectListItem { Value = "3", Text = "Some capability" },
+		new SelectListItem { Value = "4", Text = "Capable" },
+		new SelectListItem { Value = "5", Text = "Expert, can train others" },
+
+	};
+
+
+	}
+}

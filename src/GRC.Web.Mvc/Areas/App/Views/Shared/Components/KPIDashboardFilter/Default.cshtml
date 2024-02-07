@@ -915,7 +915,8 @@ else
 
         }
         else if (code[0] == "Fdl" || code[0] == "Sdl" || code[0] == "Bfv") {
-            GetChart(code[1], $("#chartType").val())
+          //  GetChart(code[1], $("#chartType").val())
+      GetChart(code[1], $("#Ctv-"+code[1]).val())
         }
         else
         {

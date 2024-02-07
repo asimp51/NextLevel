@@ -6,7 +6,6 @@
 @using Abp.Extensions
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditTrainingRegister")) : L("CreateNewTrainingRegister")))
 @{
-	bool IsEdit = ViewBag.IsEdit;
 }
 <div class="modal-body">
         <div id="TrainingRegisterInformationsTab">
@@ -17,10 +16,11 @@
                     <input type="hidden" name="id" value="@Model.TrainingRegister.Id" />
                 }
 			    <input type="hidden" name="trainingId" value="@Model.TrainingRegister.TrainingId" />
+			<input type="hidden" name="userId" value="@Model.TrainingRegister.UserId" />
+			<input type="hidden" name="parentId" value="@Model.TrainingRegister.ParentId" />
 
-				            
-						
 
+		
                 
 				
 								<div class="form-group">

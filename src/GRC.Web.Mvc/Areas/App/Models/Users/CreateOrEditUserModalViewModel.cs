@@ -16,8 +16,9 @@ namespace GRC.Web.Areas.App.Models.Users
         public List<DesignationLookupTableDto> DesignationList { get; set; }
         public List<DepartmentLookupTableDto> DepartmentList { get; set; }
 
+		public IEnumerable<SelectListItem> Manager { get; set; }
 
-        public int AssignedRoleCount
+		public int AssignedRoleCount
         {
             get { return Roles.Count(r => r.IsAssigned); }
         }

@@ -86,8 +86,8 @@
         <tbody id="tbKPIEntries" class="ui-sortable" style="">
             @foreach(var itm in Model.Entries)
             {
-               <input type="hidden" id="targetValue" value="@itm.TargetValue" />
-
+@*                <input type="hidden" id="targetValue@(itm.Id)" value="@itm.TargetValue" />
+ *@
                <tr data-kpi-id="@itm.Id" id="K@(itm.Id)" class="">
                 <td title="The id number is used for your excel imports and is unique to the KPI" class="kpi-id">
 @*                     @itm.Id

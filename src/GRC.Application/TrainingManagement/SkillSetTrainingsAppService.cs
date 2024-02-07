@@ -147,7 +147,7 @@ namespace GRC.TrainingManagement
         {
             var filteredRiskActivities = _skillSetTrainingRepository.GetAll()
                 .Where(e => e.SkillSetId == id);
-
+            //filteredRiskActivities= filteredRiskActivities.GroupBy(c => c.TrainingId).i;
 
             var output = new GetSkillSetTrainingForViewDto { SkillSetTrainings = ObjectMapper.Map<List<SkillSetTrainingDto>>(filteredRiskActivities) };
             return output;

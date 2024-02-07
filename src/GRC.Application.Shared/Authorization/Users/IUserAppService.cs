@@ -4,6 +4,7 @@ using Abp.Application.Services;
 using Abp.Application.Services.Dto;
 using GRC.Authorization.Users.Dto;
 using GRC.Dto;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GRC.Authorization.Users
 {
@@ -22,8 +23,10 @@ namespace GRC.Authorization.Users
         Task<GetUserPermissionsForEditOutput> GetUserPermissionsForEdit(EntityDto<long> input);
 
         Task ResetUserSpecificPermissions(EntityDto<long> input);
+		Task<IEnumerable<SelectListItem>> UserListWithDepartment();
 
-        Task UpdateUserPermissions(UpdateUserPermissionsInput input);
+
+		Task UpdateUserPermissions(UpdateUserPermissionsInput input);
 
         Task CreateOrUpdateUser(CreateOrUpdateUserInput input);
 

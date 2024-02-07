@@ -23,22 +23,29 @@
 
         var _createOrEditModal = new app.XLModalManager({
             viewUrl: abp.appPath + 'App/Trainings/GetTrainigsList',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Trainings/_GetTrainingList.js',
+            modalClass: 'CreateOrEditTrainingModal'
+        });
+
+        var _createOrEditModal2 = new app.FullScreenModalManager({
+            viewUrl: abp.appPath + 'App/Trainings/GetTrainigsMatrix',
             //    scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Trainings/_CreateOrEditModal.js',
             modalClass: 'CreateOrEditTrainingModal'
         });
 
-        var _createOrEditModal1 = new app.ModalManager({
-            viewUrl: abp.appPath + 'App/TrainingRegisters/CreateOrEditModal',
-            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/TrainingRegisters/_CreateOrEditModal.js',
-            modalClass: 'CreateOrEditTrainingRegisterModal'
-        });
-        $(document).on("click", ".edit", function (e) {
+
+        $(document).on("click", ".add", function (e) {
             debugger
             _createOrEditModal1.open({ trainingId: this.id, isEdit: true })
         });
-        $(document).on("click", ".bool", function (e) {
+        $(document).on("click", ".book", function (e) {
 
             _createOrEditModal1.open({ trainingId: this.id, isEdit: false })
+        });
+
+        $(document).on("click", "#GetTrainingMatrixButton", function (e) {
+
+            _createOrEditModal2.open()
         });
         var _viewTrainingModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/Trainings/ViewtrainingModal',
@@ -162,7 +169,7 @@
         });
 
 
-        var dataTable = _$designationTable.DataTable({
+        var dataTable1 = _$designationTable.DataTable({
             paging: true,
             serverSide: true,
             searching: false,
@@ -207,8 +214,61 @@
 
         $('#DesignationTable').on('click', 'tbody tr', function () {
             debugger
-            var row = dataTable.row($(this)).data();
-            _createOrEditModal.open({ Id: row.id });
+            var row = dataTable1.row($(this)).data();
+            _createOrEditModal1.open({ Id: row.id });
+
+        });
+
+
+
+
+        var dataTable2 = _$departmentTable.DataTable({
+            paging: true,
+            serverSide: true,
+            searching: false,
+            processing: false,
+            responsive: true,
+
+            listAction: {
+                ajaxFunction: _trainingsService.getAllDepartment,
+                inputFilter: function () {
+                    return {
+                        filter: $('#UsersTableFilter').val(),
+                    };
+                }
+            },
+            columnDefs: [
+                //{
+                //    className: 'control responsive',
+                //    orderable: false,
+                //    render: function () {
+                //        return '';
+                //    },
+                //    targets: 0
+                //},
+                {
+                    targets: 0,
+                    data: "department.displayName",
+                    name: "displayName"
+                },
+                {
+                    targets: 1,
+                    data: "personnelCount",
+
+                },
+
+                {
+                    targets: 2,
+                    data: "trainingCount"
+                },
+            ]
+        });
+
+
+        $('#DepartmentTable').on('click', 'tbody tr', function () {
+            debugger
+            var row = dataTable2.row($(this)).data();
+            _createOrEditModal2.open({ Id: row.id });
 
         });
         function getTrainings() {
