@@ -8,10 +8,13 @@ namespace GRC.TrainingManagement.Dtos
 {
     public class CreateOrEditSkillSetResultDto : EntityDto<int?>
     {
-		public  int SkillSetId { get; set; }
-        public int? ParentId { get; set; }
+		public virtual DateTime? NextAssessmentDate { get; set; }
 
-        public string SelfNotes { get; set; }
+		public int SkillSetId { get; set; }
+        public int? ParentId { get; set; }
+		public  long? ManagerId { get; set; }
+
+		public string SelfNotes { get; set; }
 		public long? UserId { get; set; }
 
 		public string ManagerNotes { get; set; }

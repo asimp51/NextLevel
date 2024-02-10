@@ -25,7 +25,7 @@
      <text name="Howwouldyouevaluate{0}currentproficiency{1}">How would you evaluate {0} current proficiency in {1}.</text>
     <text name="Pleaseaddcommentstosupportyourassessmentof{0}on{1}">Please add comments to support your assessment of  {0} on {1}.</text>
 
-    <text name="TrainingNeeds">Training Needs (if any):</text>
+    <text name="TrainingNeeds">Training Needs</text>
          <text name="CreateTrainingMatrix">Create Training Matrix</text>
 
 
@@ -423,6 +423,8 @@
     <text name="Predecessors">Predecessors</text>
     <text name="Assignee">Assignee</text>
     <text name="Share">Share</text>
+    <text name="LinkedTrainings">Linked Trainings</text>
+
     <text name="ShareWith">Share with</text>
 
     <text name="AddAssignee">Assign To (Primary Responsibility)</text>
@@ -1717,9 +1719,13 @@
         <text name="DocumentManagement_Approver">Approver</text>
     <text name="OtherStats">Other Stats</text>
     <text name="RiskOwner">Risk Owner</text>
+    <text name="AddTraining">Add Training</text>
 
     <text name="EffeciveDate">Effecive Date</text>
+    <text name="PrimaryResponsibility">Primary Responsibility</text>
+
     <text name="NextReviewDate">Next Review Date</text>
+    <text name="NextAssessmentDate">Next Assessment Date</text>
 
     <text name="DocumentVersion">Document Version</text>
 

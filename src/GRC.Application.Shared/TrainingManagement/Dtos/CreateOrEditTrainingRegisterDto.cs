@@ -8,7 +8,9 @@ namespace GRC.TrainingManagement.Dtos
     {
 
         public int? Type { get; set; }
-		public  long? UserId { get; set; }
+		public int? Duration { get; set; }
+
+		public long? UserId { get; set; }
 		public int? ParentId { get; set; }
 
 
@@ -20,7 +22,7 @@ namespace GRC.TrainingManagement.Dtos
 
         public string Location { get; set; }
 
-        public DateTime Expiry { get; set; }
+        public DateTime? Expiry { get; set; }
 
         public string RenewalFrequency { get; set; }
 

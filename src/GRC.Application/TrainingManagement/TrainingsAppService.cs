@@ -77,9 +77,12 @@ namespace GRC.TrainingManagement
                 .PageBy(input);
 
             var trainings = from o in pagedAndFilteredTrainings
-                            //let DataCount = (from st in _skillSetTrainingRepository.GetAll()
-                            //                 join sr in _skillSetRoleRepository.GetAll() on st.SkillSetId equals sr.SkillSetId into j8
-                            //                 from s8 in j8.DefaultIfEmpty()
+
+                           join st in _skillSetTrainingRepository.GetAll() on o.Id equals st.TrainingId into j1
+                           from s1 in j1.DefaultIfEmpty()
+
+                           join sr in _skillSetRoleRepository.GetAll() on s1.SkillSetId equals sr.SkillSetId into j2
+                           from s2 in j2.DefaultIfEmpty()
                             //                 where st.TrainingId == o.Id
                             //                        select s8).ToList()
                             //let PersonnelCount = (from sr in _skillSetRoleRepository.GetAll()
@@ -95,7 +98,7 @@ namespace GRC.TrainingManagement
                                 o.TrainingProvider,
                                 o.ExpiryNo,
                                 o.ExpiryFrequency,
-                                DesignationCount=0,// DataCount.DistinctBy(c=>c.LTDesignationId).Count(),
+                                SkillSetRole= s2.SkillSetFk.SkillSetRoles,// DataCount.DistinctBy(c=>c.LTDesignationId).Count(),
                                 PersonnelCount =0,// DataCount.Select(c=>c.UserId).Count(),
                             };
 
@@ -119,8 +122,8 @@ namespace GRC.TrainingManagement
                         ExpiryNo = o.ExpiryNo,
 
                     },
-                    DesignationCount = o.DesignationCount,//o.SkillSetRole.GroupBy(c => new { c.LTDesignationId }).Count(),
-                    PersonnelCount = o.PersonnelCount,
+                    DesignationCount = o.SkillSetRole.GroupBy(c => c.LTDesignationId).Count(),//o.SkillSetRole.GroupBy(c => new { c.LTDesignationId }).Count(),
+                    PersonnelCount = o.SkillSetRole.Select(c=>c.UserId).Count(),
                 };
 
                 results.Add(res);

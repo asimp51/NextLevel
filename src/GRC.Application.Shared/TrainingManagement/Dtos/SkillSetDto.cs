@@ -22,6 +22,8 @@ namespace GRC.TrainingManagement.Dtos
         public int UserSkillSetCount { get; set; }
 
         public int TrainingCount { get; set; }
+        public int DesignationCount { get; set; }
+        public int PersonnelCount { get; set; }
 
     }
 }

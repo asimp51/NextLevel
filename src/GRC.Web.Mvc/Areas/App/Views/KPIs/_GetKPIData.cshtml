@@ -490,7 +490,7 @@
                     var kpiId=$(this).data("kpiid");
                        var freq=$("#fre").val();
                     var actualentry =this.value;
-                       var target =this.nextElementSibling.value;
+                          var target =this.nextElementSibling == null ? 0 :this.nextElementSibling.value;
                     debugger;
                     if(actualentry!="")
                     {

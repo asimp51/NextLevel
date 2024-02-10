@@ -11,9 +11,55 @@
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/TrainingRegisters/_TrainingRegisterTrainingLookupTableModal.js',
             modalClass: 'TrainingLookupTableModal'
         });
-		
-		
+        function formatState(item) {
+            if (typeof item.children != 'undefined') {
 
+                var s = $(item.element).find('option').length - $(item.element).find('option:selected').length;
+                // My optgroup element
+                var el = $('<span class="my_select2_optgroup' + (s ? '' : ' my_select2_optgroup_selected') + '">' + item.text + '</span>');
+
+                // Click event
+                el.click(function () {
+                    // Select all optgroup child if there aren't, else deselect all
+                    $('#UserID').find('optgroup[label="' + $(this).text() + '"] option').prop(
+                        'selected',
+                        $(item.element).find('option').length - $(item.element).find('option:selected').length
+                    );
+                    // Trigger change event + close dropdown
+                    $('#UserID').change();
+                    $('#UserID').select2('close');
+                });
+
+                // Hover events to properly manage display 
+                el.mouseover(function () {
+                    $('li.select2-results__option--highlighted').removeClass('select2-results__option--highlighted');
+                });
+                el.hover(function () {
+                    el.addClass('my_select2_optgroup_hovered');
+                }, function () {
+                    el.removeClass('my_select2_optgroup_hovered');
+                });
+                return el;
+            }
+            if (!item.id) {
+                return item.text;
+            }
+            var profileId = (item.element.title == "" ? null : item.element.title)
+            var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + item.id + "&profilePictureId=" + profileId;
+
+            var $state = $(
+                '<span><img src="' + profilePicture + '" class="profile-image-sm rounded-circle" /> ' + item.text + '</span>'
+            );
+            return $state;
+
+        }
+
+		
+        $("#UserID").select2({
+            templateResult: formatState,
+            templateSelection: formatState
+
+        });
         this.init = function (modalManager) {
             _modalManager = modalManager;
 

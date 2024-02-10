@@ -19,81 +19,130 @@
 			<input type="hidden" name="userId" value="@Model.TrainingRegister.UserId" />
 			<input type="hidden" name="parentId" value="@Model.TrainingRegister.ParentId" />
 
+			<div class="row">
+				<div class="col-md-4">
+					<div class="form-group">
+						<label for="TrainingRegister_TrainingProvider">@L("TrainingProvider")</label>
+						<input class="form-control" id="TrainingRegister_TrainingProvider" value="@Model.TrainingRegister.TrainingProvider" type="text" name="trainingProvider" />
+					</div>
+				</div>
+				<div class="col-md-4">
+					<div class="form-group">
+						<label for="TrainingRegister_Type">@L("Type")</label>
+						<div class="frame-wrap">
+							<div class="custom-control custom-radio custom-control-inline">
+								<input type="radio" class="custom-control-input" value="1" id="defaultInline1Radio" name="type" @Html.Raw(@Model.TrainingRegister.Type == 1  ? "checked=\"checked\"" : "")>
+								<label class="custom-control-label" for="defaultInline1Radio">Online</label>
+							</div>
+							<div class="custom-control custom-radio custom-control-inline">
+								<input type="radio" class="custom-control-input" value="2" id="defaultInline2Radio" name="type" @Html.Raw(@Model.TrainingRegister.Type == 2 ? "checked=\"checked\"" : "")>
+								<label class="custom-control-label" for="defaultInline2Radio">In House</label>
+							</div>
+						
+							<div class="custom-control custom-radio custom-control-inline">
+								<input type="radio" class="custom-control-input" value="3" id="defaultInline3Radio" name="type" @Html.Raw(@Model.TrainingRegister.Type == 3 ? "checked=\"checked\"" : "")>
+								<label class="custom-control-label" for="defaultInline3Radio">External</label>
+							</div>
+						</div>
+					</div>
+				</div>
 
-		
-                
+				<div class="col-md-4">
+					<div class="form-group">
+						<label for="TrainingRegister_TrainerInfo">@L("TrainerInfo")</label>
+						<input class="form-control" id="TrainingRegister_TrainerInfo" value="@Model.TrainingRegister.TrainerInfo" type="text" name="trainerInfo" />
+					</div>
+				</div>
 				
-								<div class="form-group">
-									<label for="TrainingRegister_Type">@L("Type")</label>
-									<input class="form-control m-input" id="TrainingRegister_Type" value="@Model.TrainingRegister.Type?.ToString(CultureInfo.InvariantCulture)" type="number" name="type"  />
-								</div>
-					
-								<div class="form-group">
-									<label for="TrainingRegister_TrainerInfo">@L("TrainerInfo")</label>
-									<input class="form-control" id="TrainingRegister_TrainerInfo" value="@Model.TrainingRegister.TrainerInfo" type="text" name="trainerInfo"     />
-								</div>
-					
-								<div class="form-group">
-									<label for="TrainingRegister_StartDate">@L("StartDate")</label>
-									<input class="form-control m-input date-picker" id="TrainingRegister_StartDate" type="text" name="startDate" value="@Model.TrainingRegister.StartDate"/>
-								</div>
-					
-								<div class="form-group">
-									<label for="TrainingRegister_EndDate">@L("EndDate")</label>
-									<input class="form-control m-input date-picker" id="TrainingRegister_EndDate" type="text" name="endDate" value="@Model.TrainingRegister.EndDate"/>
-								</div>
-					
-								<div class="form-group">
-									<label for="TrainingRegister_Location">@L("Location")</label>
-									<input class="form-control" id="TrainingRegister_Location" value="@Model.TrainingRegister.Location" type="text" name="location"     />
-								</div>
-					
-								<div class="form-group">
-									<label for="TrainingRegister_Expiry">@L("Expiry")</label>
-									<input class="form-control m-input date-picker" id="TrainingRegister_Expiry" type="text" name="expiry" value="@Model.TrainingRegister.Expiry"/>
-								</div>
-					
-								<div class="form-group">
-									<label for="TrainingRegister_RenewalFrequency">@L("RenewalFrequency")</label>
-									<input class="form-control" id="TrainingRegister_RenewalFrequency" value="@Model.TrainingRegister.RenewalFrequency" type="text" name="renewalFrequency"     />
-								</div>
-					
-								<div class="form-group">
-									<label for="TrainingRegister_Notes">@L("Notes")</label>
-									<input class="form-control" id="TrainingRegister_Notes" value="@Model.TrainingRegister.Notes" type="text" name="notes"     />
-								</div>
-					
-								<div class="form-group">
-									<label for="TrainingRegister_BookingDate">@L("BookingDate")</label>
-									<input class="form-control m-input date-picker" id="TrainingRegister_BookingDate" type="text" name="bookingDate" value="@Model.TrainingRegister.BookingDate"/>
-								</div>
-					
-								<div class="form-group">
-									<label for="TrainingRegister_TrainingProvider">@L("TrainingProvider")</label>
-									<input class="form-control" id="TrainingRegister_TrainingProvider" value="@Model.TrainingRegister.TrainingProvider" type="text" name="trainingProvider"     />
-								</div>
-					
-								<div class="form-group">
-									<label for="TrainingRegister_SelfAssessmentId">@L("SelfAssessmentId")</label>
-									<input class="form-control m-input" id="TrainingRegister_SelfAssessmentId" value="@Model.TrainingRegister.SelfAssessmentId?.ToString(CultureInfo.InvariantCulture)" type="number" name="selfAssessmentId"  />
-								</div>
-					
-								<div class="form-group">
-									<label for="TrainingRegister_ManagerAssessmentId">@L("ManagerAssessmentId")</label>
-									<input class="form-control m-input" id="TrainingRegister_ManagerAssessmentId" value="@Model.TrainingRegister.ManagerAssessmentId?.ToString(CultureInfo.InvariantCulture)" type="number" name="managerAssessmentId"  />
-								</div>
-					
-								<div class="form-group">
-									<label for="TrainingRegister_SelfNotes">@L("SelfNotes")</label>
-									<input class="form-control" id="TrainingRegister_SelfNotes" value="@Model.TrainingRegister.SelfNotes" type="text" name="selfNotes"     />
-								</div>
-					
-								<div class="form-group">
-									<label for="TrainingRegister_ManagerNoted">@L("ManagerNoted")</label>
-									<input class="form-control" id="TrainingRegister_ManagerNoted" value="@Model.TrainingRegister.ManagerNoted" type="text" name="managerNoted"     />
-								</div>
-					
-                
+
+			</div>
+
+
+			<div class="row">
+				<div class="col-md-4">
+					<div class="form-group">
+						<label for="TrainingRegister_StartDate">@L("StartDate")</label>
+						<input class="form-control m-input date-picker" id="TrainingRegister_StartDate" type="text" name="startDate" value="@Model.TrainingRegister.StartDate" />
+					</div>
+				</div>
+				<div class="col-md-4">
+					<div class="form-group">
+						<label for="TrainingRegister_EndDate">@L("EndDate")</label>
+						<input class="form-control m-input date-picker" id="TrainingRegister_EndDate" type="text" name="endDate" value="@Model.TrainingRegister.EndDate" />
+					</div>
+				</div>
+
+				<div class="col-md-4">
+					<div class="form-group">
+						<label for="TrainingRegister_EndDate">@L("Duration")</label>
+						<input class="form-control" id="TrainingRegister_Duration" readonly type="text" name="duration" value="@Model.TrainingRegister.Duration" />
+					</div>
+				</div>
+
+
+			</div>
+
+
+
+			<div class="row">
+				<div class="col-md-4">
+					<div class="form-group">
+						<label for="TrainingRegister_Location">@L("Location")</label>
+						<input class="form-control" id="TrainingRegister_Location" value="@Model.TrainingRegister.Location" type="text" name="location" />
+					</div>
+				</div>
+				<div class="col-md-4">
+					<div class="form-group">
+						<label for="TrainingRegister_Expiry">@L("Expiry")</label>
+						<input class="form-control m-input date-picker" id="TrainingRegister_Expiry" type="text" name="expiry" value="@Model.TrainingRegister.Expiry" />
+					</div>
+				</div>
+
+				<div class="col-md-4">
+					<div class="form-group">
+						<label for="TrainingRegister_RenewalFrequency">@L("RenewalFrequency")</label>
+						<input class="form-control" id="TrainingRegister_RenewalFrequency" value="@Model.TrainingRegister.RenewalFrequency" type="text" name="renewalFrequency" />
+					</div>
+				</div>
+
+
+			</div>
+
+			<div class="row">
+				<div class="col-md-8">
+					<div class="form-group">
+						<label for="TrainingRegister_Notes">@L("Notes")</label>
+						<textarea class="form-control" id="TrainingRegister_Notes"  name="notes">@Model.TrainingRegister.Notes</textarea>
+					</div>
+				</div>
+				<div class="col-md-4">
+					<div class="form-group">
+						<label for="TrainingRegister_Notes">@L("Evidence")</label>
+						<input class="form-control" type="file" id="file" name="file" />
+					</div>
+				</div>
+			</div>
+
+			<div class="row">
+				<div class="col-md-12">
+					<div class="form-group">
+						<label for="TrainingRegister_Notes">@L("Paticipents")</label>
+						@Html.ListBoxFor(c=>c.Users,(IEnumerable<SelectListItem>)Model.UserList  , new { @class = "form-control select2-employee", @multiple = "multiple" ,@id = "UserID" })
+					</div>
+				</div>
+				
+			</div>
+
+			<div class="row">
+				<div class="col-md-4">
+					<div class="form-group">
+						<label for="TrainingRegister_BookingDate">@L("BookingDate")</label>
+						<input class="form-control m-input date-picker" id="TrainingRegister_BookingDate" type="text" name="bookingDate" value="@Model.TrainingRegister.BookingDate" />
+					</div>
+				</div>
+
+			</div>
+
 
             </form>
         </div>

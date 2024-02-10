@@ -9,6 +9,9 @@ namespace GRC.Web.Areas.App.Models.SkillSetResults
     public class CreateOrEditSkillSetResultModalViewModel
     {
         public CreateOrEditSkillSetResultDto SkillSetResult { get; set; }
+		public  long? ManagerId { get; set; }
+		public IEnumerable<SelectListItem> UserList { get; set; }
+
 		public List<SelectListItem> SkillLevel { get; private set; } = new List<SelectListItem>
 	{
 		new SelectListItem { Value = "1", Text = "Exempt from skill" },

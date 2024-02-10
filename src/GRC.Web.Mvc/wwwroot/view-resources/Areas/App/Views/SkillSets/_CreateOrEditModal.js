@@ -32,6 +32,29 @@
 
         });
 
+
+        $(document).on('change', '#competencyMatrixId', function (e) {
+            $("#SkillSet_Target").val((this.value - 1));
+            debugger;
+
+            if (this.value == 1) {
+                $("#SkillSet_Target").css({ "background":"rgb(167,166,167)","color":"white"});
+            }
+            else if (this.value == 2) {
+                $("#SkillSet_Target").css({"background":"rgb(181,7,7)","color":"white"});
+            }
+            else if (this.value == 3) {
+                $("#SkillSet_Target").css({"background": "rgb(233,144,19)","color": "white" });
+            }
+            else if (this.value == 4) {
+                $("#SkillSet_Target").css({ "background": "rgb(98,195,46)", "color": "white" });
+            }
+            else {
+                $("#SkillSet_Target").css({ "background": "rgb(106,50,156)", "color": "white" });
+
+            }
+         });
+
        
 		
         function formatState(item) {
@@ -122,26 +145,25 @@
                 if (!state.id) {
                     return state.text;
                 }
-                debugger;
                 var profileId;
                 if (state.id == 1) {
-                    profileId = '<span><i style="color: rgb(167,166,167)" class="fas fa-flag mr-1"></i> ' + state.text + '</span>'
+                    profileId = '<span><span style="background-color: rgb(167,166,167);color: white" class="badge1 mr-1">0</span> ' + state.text + '</span>'
 
                 }
                 else if (state.id == 2) {
-                    profileId = '<span> <i style="color: rgb(181,7,7)" class="fas fa-flag mr-1"></i>' + state.text + '</span>'
+                    profileId = '<span> <span style="background-color: rgb(181,7,7);color: white" class="badge1 mr-1">1</span>' + state.text + '</span>'
 
                 }
                 else if (state.id == 3) {
-                    profileId = '<span> <i style="color: rgb(233,144,19)" class="fas fa-flag mr-1"></i>' + state.text + '</span>'
+                    profileId = '<span> <span style="background-color: rgb(233,144,19);color: white" class="badge1 mr-1">2</span>' + state.text + '</span>'
 
                 }
                 else if (state.id == 4) {
-                    profileId = '<span> <i style="color: rgb(98,195,46)" class="fas fa-flag mr-1"></i>' + state.text + '</span>'
+                    profileId = '<span> <span style="background-color: rgb(98,195,46);color: white" class="badge1 mr-1">3</span>' + state.text + '</span>'
 
                 }
                 else if (state.id == 5) {
-                    profileId = '<span> <i style="color: rgb(106,50,156)" class="fas fa-flag mr-1"></i>' + state.text + '</span>'
+                    profileId = '<span> <span style="background-color: rgb(106,50,156);color: white" class="badge1 mr-1">4</span>' + state.text + '</span>'
 
                 }
                

@@ -15,6 +15,9 @@ using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Abp.UI;
 using GRC.Storage;
+using GRC.StoreProcedure;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.Data.SqlClient;
 
 namespace GRC.TrainingManagement
 {
@@ -22,13 +25,15 @@ namespace GRC.TrainingManagement
     {
         private readonly IRepository<SkillSetResult> _skillSetResultRepository;
         private readonly ISkillSetResultsExcelExporter _skillSetResultsExcelExporter;
+		private readonly IStoreProcedureRepository _storeProcedureRepository;
 
-        public SkillSetResultsAppService(IRepository<SkillSetResult> skillSetResultRepository, ISkillSetResultsExcelExporter skillSetResultsExcelExporter)
+		public SkillSetResultsAppService(IStoreProcedureRepository storeProcedureRepository,IRepository<SkillSetResult> skillSetResultRepository, ISkillSetResultsExcelExporter skillSetResultsExcelExporter)
         {
             _skillSetResultRepository = skillSetResultRepository;
             _skillSetResultsExcelExporter = skillSetResultsExcelExporter;
+            _storeProcedureRepository = storeProcedureRepository;
 
-        }
+		}
 
         public async Task<PagedResultDto<GetSkillSetResultForViewDto>> GetAll(GetAllSkillSetResultsInput input)
         {
@@ -96,7 +101,39 @@ namespace GRC.TrainingManagement
             return output;
         }
 
-        public async Task<GetSkillSetResultForEditOutput> GetSkillSetResultForEdit(EntityDto input)
+		public async Task<IEnumerable<SelectListItem>> UserListWithDepartment()
+		{
+			var parameters = new SqlParameter[] {
+				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+			};
+			var data = await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters);
+			var selectListGroups = data
+					.Select(i => i.Department)
+					.Distinct()
+					.ToDictionary(i => i,
+						i => new SelectListGroup
+						{
+							Name = i
+						});
+			return data
+					   .Select(user => new SelectListItem
+					   {
+						   Value = user.Id.ToString(),
+						   Text = user == null || user.FullName == null ? "" : user.FullName.ToString(),
+						   Group = selectListGroups[user.Department],
+						   Disabled = !user.ActivateLogin
+					   });
+
+		}
+
+		public async Task<long?> GetUserManagerId(long userId)
+		{
+			var UserData = await UserManager.FindByIdAsync(userId.ToString());
+
+
+			return UserData.ManagerId;
+		}
+		public async Task<GetSkillSetResultForEditOutput> GetSkillSetResultForEdit(EntityDto input)
         {
             var skillSetResult = await _skillSetResultRepository.FirstOrDefaultAsync(input.Id);
 

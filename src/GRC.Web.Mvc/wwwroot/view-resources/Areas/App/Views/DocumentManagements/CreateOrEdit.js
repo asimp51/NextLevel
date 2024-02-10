@@ -517,6 +517,7 @@
             uploadMultiple: false,
             parallelUploads: 1,
             maxFiles: 1,
+            maxFilesize: 20,
             paramName: name,
             addRemoveLinks: true,
             chunking: true,
@@ -990,7 +991,6 @@
             if (!_$documentManagementInformationForm.valid()) {
                 return;
             }
-            abp.ui.setBusy();
             let Form = new FormData($('form[name=DocumentManagementInformationsForm]')[0]);
 
             if ($("input[type='radio'][name='documentTemplateType']:checked").val() == "2") {
@@ -1041,37 +1041,67 @@
                 //  $('.RelatedR').html(htm);
 
                 Form.append('ProcessList', $("#documentProcessList").val());
+                Form.append("DocumentCategoryName", $("#documentCategoryId option:selected").text());
+                Form.append("DocumentTypeName", $("#documentTypeId option:selected").text());
 
+                Form.append("DepartmentName", $("#organizationUnitId option:selected").text());
+                abp.ui.setBusy();
+
+
+                $.ajax({
+                    method: 'POST',
+                    url: abp.appPath + "App/DocumentManagements/AddFile",
+                    datatype: 'Json',
+                    data: Form,
+                    processData: false,
+                    contentType: false,
+                }).done(function (response) {
+                    debugger;
+                    abp.ui.clearBusy();
+                    abp.notify.info(app.localize('SavedSuccessfully'));
+                    abp.event.trigger('app.OpenWorkflow', { id: response.result, isClose: false });
+                }).always(function () {
+                    abp.ui.clearBusy();
+                });
             }
             else {
                 //  myDropzone.processQueue();
                 myDropzone[0].dropzone.files.forEach((file, i) => {
                     //let { paramName } = myDropzone[0].dropzone.options;
-                    debugger
-                    Form.append("MyFile", file);
+                    if (file.size > myDropzone[0].dropzone.options.maxFilesize * 1024 * 1024) {
+
+                        abp.notify.warn(app.localize('File_SizeLimit_Error'));
+                        return false;
+                    }
+                    else {
+                        debugger
+                        Form.append("MyFile", file);
+                        Form.append("DocumentCategoryName", $("#documentCategoryId option:selected").text());
+                        Form.append("DocumentTypeName", $("#documentTypeId option:selected").text());
+
+                        Form.append("DepartmentName", $("#organizationUnitId option:selected").text());
+
+                        abp.ui.setBusy();
+
+                        $.ajax({
+                            method: 'POST',
+                            url: abp.appPath + "App/DocumentManagements/AddFile",
+                            datatype: 'Json',
+                            data: Form,
+                            processData: false,
+                            contentType: false,
+                        }).done(function (response) {
+                            debugger;
+                            abp.ui.clearBusy();
+                            abp.notify.info(app.localize('SavedSuccessfully'));
+                            abp.event.trigger('app.OpenWorkflow', { id: response.result, isClose: false });
+                        }).always(function () {
+                            abp.ui.clearBusy();
+                        });
+                    }
                 });
             }
-            Form.append("DocumentCategoryName", $("#documentCategoryId option:selected").text());
-            Form.append("DocumentTypeName", $("#documentTypeId option:selected").text());
 
-            Form.append("DepartmentName", $("#organizationUnitId option:selected").text());
-
-
-            $.ajax({
-                method: 'POST',
-                url: abp.appPath + "App/DocumentManagements/AddFile",
-                datatype: 'Json',
-                data: Form,
-                processData: false,
-                contentType: false,
-                success: function (response) {
-                    debugger;
-                    abp.ui.clearBusy();
-                    abp.notify.info(app.localize('SavedSuccessfully'));
-                    abp.event.trigger('app.OpenWorkflow', { id: response.result, isClose: false });
-
-                }
-            });
 
             //var options = {
             //    //beforeSerialize: function ($form, options) {

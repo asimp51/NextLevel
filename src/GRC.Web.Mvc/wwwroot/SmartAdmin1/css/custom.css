@@ -12660,6 +12660,26 @@ button, select {
   .kt-badge.kt-badge--danger {
     color: #ffffff;
     background: #fd397a; }
+    .kt-badge.kt-badge--1 {
+        color: #ffffff;
+        background: rgb(167,166,167);
+    }
+    .kt-badge.kt-badge--2 {
+        color: #ffffff;
+        background: rgb(181,7,7);
+    }
+    .kt-badge.kt-badge--3 {
+        color: #ffffff;
+        background: rgb(233,144,19);
+    }
+    .kt-badge.kt-badge--4 {
+        color: #ffffff;
+        background: rgb(98,195,46);
+    }
+    .kt-badge.kt-badge--5 {
+        color: #ffffff;
+        background: rgb(106,50,156);
+    }
   .kt-badge.kt-badge--outline.kt-badge--danger {
     background: transparent;
     color: #fd397a;

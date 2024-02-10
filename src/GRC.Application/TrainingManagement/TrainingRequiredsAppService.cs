@@ -17,6 +17,9 @@ using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Abp.UI;
 using GRC.Storage;
+using GRC.StoreProcedure;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.Data.SqlClient;
 
 namespace GRC.TrainingManagement
 {
@@ -25,14 +28,16 @@ namespace GRC.TrainingManagement
         private readonly IRepository<TrainingRequired> _trainingRequiredRepository;
         private readonly ITrainingRequiredsExcelExporter _trainingRequiredsExcelExporter;
         private readonly IRepository<User, long> _lookup_userRepository;
+		private readonly IStoreProcedureRepository _storeProcedureRepository;
 
-        public TrainingRequiredsAppService(IRepository<TrainingRequired> trainingRequiredRepository, ITrainingRequiredsExcelExporter trainingRequiredsExcelExporter, IRepository<User, long> lookup_userRepository)
+		public TrainingRequiredsAppService(IStoreProcedureRepository storeProcedureRepository,IRepository<TrainingRequired> trainingRequiredRepository, ITrainingRequiredsExcelExporter trainingRequiredsExcelExporter, IRepository<User, long> lookup_userRepository)
         {
             _trainingRequiredRepository = trainingRequiredRepository;
             _trainingRequiredsExcelExporter = trainingRequiredsExcelExporter;
             _lookup_userRepository = lookup_userRepository;
+            _storeProcedureRepository = storeProcedureRepository;
 
-        }
+		}
 
         public async Task<PagedResultDto<GetTrainingRequiredForViewDto>> GetAll(GetAllTrainingRequiredsInput input)
         {
@@ -105,7 +110,32 @@ namespace GRC.TrainingManagement
             return output;
         }
 
-        public async Task<GetTrainingRequiredForEditOutput> GetTrainingRequiredForEdit(EntityDto input)
+		public async Task<IEnumerable<SelectListItem>> UserListWithDepartment()
+		{
+			var parameters = new SqlParameter[] {
+				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+			};
+			var data = await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters);
+			var selectListGroups = data
+					.Select(i => i.Department)
+					.Distinct()
+					.ToDictionary(i => i,
+						i => new SelectListGroup
+						{
+							Name = i
+						});
+			return data
+					   .Select(user => new SelectListItem
+					   {
+						   Value = user.Id.ToString(),
+						   Text = user == null || user.FullName == null ? "" : user.FullName.ToString(),
+						   Group = selectListGroups[user.Department],
+						   Disabled = !user.ActivateLogin
+					   });
+
+		}
+
+		public async Task<GetTrainingRequiredForEditOutput> GetTrainingRequiredForEdit(EntityDto input)
         {
             var trainingRequired = await _trainingRequiredRepository.FirstOrDefaultAsync(input.Id);
 

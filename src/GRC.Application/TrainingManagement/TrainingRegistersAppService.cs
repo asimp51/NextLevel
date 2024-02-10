@@ -17,6 +17,9 @@ using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Abp.UI;
 using GRC.Storage;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.Data.SqlClient;
+using GRC.StoreProcedure;
 
 namespace GRC.TrainingManagement
 {
@@ -25,14 +28,16 @@ namespace GRC.TrainingManagement
         private readonly IRepository<TrainingRegister> _trainingRegisterRepository;
         private readonly ITrainingRegistersExcelExporter _trainingRegistersExcelExporter;
         private readonly IRepository<Training, int> _lookup_trainingRepository;
+		private readonly IStoreProcedureRepository _storeProcedureRepository;
 
-        public TrainingRegistersAppService(IRepository<TrainingRegister> trainingRegisterRepository, ITrainingRegistersExcelExporter trainingRegistersExcelExporter, IRepository<Training, int> lookup_trainingRepository)
+		public TrainingRegistersAppService(IStoreProcedureRepository storeProcedureRepository,IRepository<TrainingRegister> trainingRegisterRepository, ITrainingRegistersExcelExporter trainingRegistersExcelExporter, IRepository<Training, int> lookup_trainingRepository)
         {
             _trainingRegisterRepository = trainingRegisterRepository;
             _trainingRegistersExcelExporter = trainingRegistersExcelExporter;
             _lookup_trainingRepository = lookup_trainingRepository;
+            _storeProcedureRepository = storeProcedureRepository;
 
-        }
+		}
 
         public async Task<PagedResultDto<GetTrainingRegisterForViewDto>> GetAll(GetAllTrainingRegistersInput input)
         {
@@ -121,8 +126,32 @@ namespace GRC.TrainingManagement
             );
 
         }
+		public async Task<IEnumerable<SelectListItem>> UserListWithDepartment()
+		{
+			var parameters = new SqlParameter[] {
+				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+			};
+			var data = await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters);
+			var selectListGroups = data
+					.Select(i => i.Department)
+					.Distinct()
+					.ToDictionary(i => i,
+						i => new SelectListGroup
+						{
+							Name = i
+						});
+			return data
+					   .Select(user => new SelectListItem
+					   {
+						   Value = user.Id.ToString(),
+						   Text = user == null || user.FullName == null ? "" : user.FullName.ToString(),
+						   Group = selectListGroups[user.Department],
+						   Disabled = !user.ActivateLogin
+					   });
 
-        public async Task<GetTrainingRegisterForViewDto> GetTrainingRegisterForView(int id)
+		}
+
+		public async Task<GetTrainingRegisterForViewDto> GetTrainingRegisterForView(int id)
         {
             var trainingRegister = await _trainingRegisterRepository.GetAsync(id);
 

@@ -9,6 +9,7 @@ using GRC.TrainingManagement;
 using GRC.TrainingManagement.Dtos;
 using Abp.Application.Services.Dto;
 using Abp.Extensions;
+using GRC.Authorization.Users;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -49,7 +50,9 @@ namespace GRC.Web.Areas.App.Controllers
 					{
 						SkillSetId = skillSetId.Value,
 						UserId = UserId,
-                        pa
+                        ParentId= ParentId,
+                        ManagerId =await _skillSetResultsAppService.GetUserManagerId(UserId.Value),
+
 					}
 				};
             }
@@ -57,8 +60,9 @@ namespace GRC.Web.Areas.App.Controllers
             var viewModel = new CreateOrEditSkillSetResultModalViewModel()
             {
                 SkillSetResult = getSkillSetResultForEditOutput.SkillSetResult,
+				UserList = await _skillSetResultsAppService.UserListWithDepartment(),
 
-            };
+			};
 
             return PartialView("_CreateOrEditModal", viewModel);
         }

@@ -566,7 +566,7 @@ namespace GRC.Web.Areas.App.Controllers
                         throw new UserFriendlyException(L("File_Empty_Error"));
                     }
 
-                    if (file.Length > 10000000) //10MB
+                    if (file.Length > 20000000) //10MB
                     {
                         throw new UserFriendlyException(L("File_SizeLimit_Error"));
                     }

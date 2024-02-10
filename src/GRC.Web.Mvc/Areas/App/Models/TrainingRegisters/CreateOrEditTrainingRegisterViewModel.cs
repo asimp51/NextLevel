@@ -10,7 +10,10 @@ namespace GRC.Web.Areas.App.Models.TrainingRegisters
     {
         public CreateOrEditTrainingRegisterDto TrainingRegister { get; set; }
 
-        public string TrainingTitle { get; set; }
+		public List<long?> Users { get; set; }
+
+		public IEnumerable<SelectListItem> UserList{ get; set; }
+		public string TrainingTitle { get; set; }
 
         public List<TrainingRegisterTrainingLookupTableDto> TrainingRegisterTrainingList { get; set; }
 

@@ -44,11 +44,15 @@
             return element.data("DateTimePicker").date().format("YYYY-MM-DDT23:59:59Z");
         }
 
+        var collapsedGroups = {};
+
+
         var dataTable1 = _$skillSetsTable.DataTable({
             paging: true,
             serverSide: true,
             processing: true,
             bFilter: false,
+            order: [[1, 'asc']],
 
             listAction: {
                 ajaxFunction: _skillSetsService.getAll,
@@ -61,49 +65,158 @@
                         minTrainToFilter: $('#MinTrainToFilterId').val(),
                         maxTrainToFilter: $('#MaxTrainToFilterId').val()
                     };
+                },
+
+            },
+            "fnCreatedRow": function (nRow, aData, iDataIndex) {
+                $(nRow).attr('id', "Ss" + aData.skillSet.id);
+            },
+            rowGroup: {
+                // Uses the 'row group' plugin
+                dataSrc: "skillSet.categoryName",
+                startRender: function (rows, group) {
+                    debugger
+                    var collapsed = !!collapsedGroups[group];
+                    rows.nodes().each(function (r) {
+                        r.style.display = collapsed ? 'none' : '';
+
+                        //r.style.display = 'none';
+                        //if (collapsed) {
+                        //    r.style.display = '';
+                        //}
+                    });
+
+                    // Add category name to the <tr>. NOTE: Hardcoded colspan
+                    return $('<tr/>')
+                        .append('<td colspan="10" style="font-weight:700;color:#000">' + (group == "" ? "No Category" : group) + ' (' + rows.count() + ')</td>')
+                        .attr('data-name', group)
+                        .toggleClass('collapsed', collapsed);
                 }
             },
+            dom:
+                /*	--- Layout Structure 
+                    --- Options
+                    l	-	length changing input control
+                    f	-	filtering input
+                    t	-	The table!
+                    i	-	Table information summary
+                    p	-	pagination control
+                    r	-	processing display element
+                    B	-	buttons
+                    R	-	ColReorder
+                    S	-	Select
+
+                    --- Markup
+                    < and >				- div element
+                    <"class" and >		- div with a class
+                    <"#id" and >		- div with an ID
+                    <"#id.class" and >	- div with an ID and a class
+
+                    --- Further reading
+                    https://datatables.net/reference/option/dom
+                    --------------------------------------
+                 */
+                "<'row mb-3'<'col-sm-12 col-md-6 d-flex align-items-center justify-content-start'f><'col-sm-12 col-md-6 d-flex align-items-center justify-content-end'B>>" +
+                "<'row'<'col-sm-12'tr>>" +
+                "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
+            buttons: [
+                //{
+                //    text: app.localize('CreateNewDocument'),
+                //    titleAttr: app.localize('CreateNewDocument'),
+                //    className: 'btn btn-success btn-sm mr-1 create'
+                //},
+                {
+                    extend: 'colvis',
+                    text: 'Column Visibility',
+                    titleAttr: 'Col visibility',
+                    className: 'btn-outline-default'
+                },
+                {
+                    extend: 'pdfHtml5',
+                    text: 'PDF',
+                    titleAttr: 'Generate PDF',
+                    className: 'btn-outline-danger btn-sm mr-1'
+                },
+                {
+                    extend: 'excelHtml5',
+                    text: 'Excel',
+                    titleAttr: 'Generate Excel',
+                    className: 'btn-outline-success btn-sm mr-1'
+                },
+                //{
+                //    extend: 'csvHtml5',
+                //    text: 'CSV',
+                //    titleAttr: 'Generate CSV',
+                //    className: 'btn-outline-primary btn-sm mr-1'
+                //},
+                //{
+                //    extend: 'copyHtml5',
+                //    text: 'Copy',
+                //    titleAttr: 'Copy to clipboard',
+                //    className: 'btn-outline-primary btn-sm mr-1'
+                //},
+                {
+                    extend: 'print',
+                    text: 'Print',
+                    titleAttr: 'Print Table',
+                    className: 'btn-outline-primary btn-sm'
+                }
+
+            ],
             columnDefs: [
 
                 {
                     //width: 120,
-                    targets: 8,
+                    targets: 10,
                     data: null,
                     orderable: false,
                     autoWidth: false,
                     defaultContent: '',
-                    rowAction: {
-                        cssClass: '',
-                        text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
-                        items: [
-                            //{
-                            //                          text: app.localize('View'),
-                            //                          iconStyle: 'far fa-eye mr-2',
-                            //                          action: function (data) {
-                            //                              _viewSkillSetModal.open({ id: data.record.skillSet.id });
-                            //                          }
-                            //                  },
-                            {
-                                text: app.localize('Edit'),
-                                iconStyle: 'far fa-edit mr-2',
-                                visible: function () {
-                                    return _permissions.edit;
-                                },
-                                action: function (data) {
-                                    _createOrEditModal1.open({ id: data.record.skillSet.id });
-                                }
-                            },
-                            {
-                                text: app.localize('Delete'),
-                                iconStyle: 'far fa-trash-alt mr-2',
-                                visible: function () {
-                                    return _permissions.delete;
-                                },
-                                action: function (data) {
-                                    deleteSkillSet(data.record.skillSet);
-                                }
-                            }]
-                    }
+                    render: function (data, type, full, meta) {
+                        return '\
+                	<div class="input-group-append">\
+                                           <ul class="dropdown-menu">\
+                                       <li display="'+ _permissions.edit + '"><a id="' + full.skillSet.id + '" class="EditSkillSetButton"><i class="fas fa-edit pr-2"></i>' + app.localize('Edit') + '</a></li>\
+                                         <li display="'+ _permissions.delete + '"><a  class="deleteSkillSet" id=' + full.skillSet.id + '><i class="fas fa-trash-alt pr-2"></i>' + app.localize('Delete') + '</a></li>\
+                                        </ul >\
+                                    <button class="btn1 btn-xs dropdown-toggle dropdown-toggle-split waves-effect waves-themed" data-toggle="dropdown" aria-haspopup="false" aria-expanded="false">\
+                                    <i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>\
+                                       </button></div >\
+                ';
+                    },
+
+                    //              rowAction: {
+                    //                  cssClass: '',
+                    //                  text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
+                    //                  items: [
+                    ////{
+                    ////                          text: app.localize('View'),
+                    ////                          iconStyle: 'far fa-eye mr-2',
+                    ////                          action: function (data) {
+                    ////                              _viewSkillSetModal.open({ id: data.record.skillSet.id });
+                    ////                          }
+                    ////                  },
+                    //{
+                    //                      text: app.localize('Edit'),
+                    //                      iconStyle: 'far fa-edit mr-2',
+                    //                      visible: function () {
+                    //                          return _permissions.edit;
+                    //                      },
+                    //                      action: function (data) {
+                    //                      _createOrEditModal1.open({ id: data.record.skillSet.id });                                
+                    //                      }
+                    //                  }, 
+                    //{
+                    //                      text: app.localize('Delete'),
+                    //                      iconStyle: 'far fa-trash-alt mr-2',
+                    //                      visible: function () {
+                    //                          return _permissions.delete;
+                    //                      },
+                    //                      action: function (data) {
+                    //                          deleteSkillSet(data.record.skillSet);
+                    //                      }
+                    //                  }]
+                    //              }
                 },
                 {
                     targets: 0,
@@ -113,7 +226,8 @@
                 {
                     targets: 1,
                     data: "skillSet.categoryName",
-                    name: "categoryName"
+                    name: "skillsetCategoryFk.title",
+                    visible: false
                 },
                 {
                     targets: 2,
@@ -157,6 +271,16 @@
                 },
                 {
                     targets: 4,
+                    data: "skillSet.designationCount",
+                    name: "designationCount"
+                },
+                {
+                    targets: 5,
+                    data: "skillSet.personnelCount",
+                    name: "personnelCount"
+                },
+                {
+                    targets: 6,
                     data: "skillSet.creatorUserId",
                     name: "creatorUserId",
                     render: function (userName2, type, row, meta) {
@@ -179,7 +303,7 @@
 
                 },
                 {
-                    targets: 5,
+                    targets: 7,
                     data: "skillSet.creationTime",
                     name: "creationTime",
                     render: function (creationTime) {
@@ -187,7 +311,7 @@
                     }
                 },
                 {
-                    targets: 6,
+                    targets: 8,
                     data: "skillSet.lastModifierUserId",
                     name: "lastModifierUserId",
                     render: function (userName2, type, row, meta) {
@@ -215,7 +339,7 @@
 
                 },
                 {
-                    targets: 7,
+                    targets: 9,
                     data: "skillSet.lastModificationTime",
                     name: "lastModificationTime",
                     render: function (lastModificationTime) {
@@ -230,10 +354,20 @@
 
             ]
         });
+        $('#SkillSetsTable tbody').on('click', 'tr.dtrg-start', function () {
+            var name = $(this).data('name');
+            collapsedGroups[name] = !collapsedGroups[name];
+            dataTable1.draw(false);
+        });
 
         function getSkillSets() {
             dataTable1.ajax.reload();
         }
+
+        $(document).on("click", '.deleteSkillSet', function () {
+            debugger
+            deleteSkillSet(this.id)
+        });
 
         function deleteSkillSet(skillSet) {
             abp.message.confirm(
@@ -242,7 +376,7 @@
                 function (isConfirmed) {
                     if (isConfirmed) {
                         _skillSetsService.delete({
-                            id: skillSet.id
+                            id: skillSet
                         }).done(function () {
                             getSkillSets(true);
                             abp.notify.success(app.localize('SuccessfullyDeleted'));
@@ -267,7 +401,10 @@
         $('#CreateNewSkillSetButton').click(function () {
             _createOrEditModal1.open();
         });
-
+        $(document).on("click", '.EditSkillSetButton', function () {
+            debugger
+            _createOrEditModal1.open({ id: this.id });
+        });
         $('#ExportToExcelButton').click(function () {
             _skillSetsService
                 .getSkillSetsToExcel({

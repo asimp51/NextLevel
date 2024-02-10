@@ -58,6 +58,8 @@ namespace GRC.TrainingManagement
             var filteredSkillSets = _skillSetRepository.GetAll()
                             .Include(e => e.SkillSetRoles)
                             .Include(e => e.SkillSetTrainings)
+                            .Include(c => c.SkillsetCategoryFk)
+
                         .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Title.Contains(input.Filter))
                         .WhereIf(!string.IsNullOrWhiteSpace(input.TitleFilter), e => e.Title == input.TitleFilter)
                         .WhereIf(input.MinTargetFilter != null, e => e.Target >= input.MinTargetFilter)
@@ -87,6 +89,7 @@ namespace GRC.TrainingManagement
                                 o.CompetencyMatrixId,
                                 CategoryName = s1 == null || s1.Title == null ? "" : s1.Title.ToString(),
                                 TrainingCount= o.SkillSetTrainings.Count,
+                                SkillSetRoles = o.SkillSetRoles,
                                 o.CreationTime,
                                 o.CreatorUserId,
                                 o.LastModificationTime,
@@ -122,6 +125,8 @@ namespace GRC.TrainingManagement
                         LastModifierUserId = o.LastModifierUserId,
                         CreatorName=o.CreatorName,
                         ModifierName = o.ModifierName,
+                        DesignationCount= o.SkillSetRoles.GroupBy(c => c.LTDesignationId).Count(),
+                        PersonnelCount= o.SkillSetRoles.Select(c=>c.UserId).Count(),
                     }
                 };
 

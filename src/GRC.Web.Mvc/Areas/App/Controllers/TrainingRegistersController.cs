@@ -61,8 +61,9 @@ namespace GRC.Web.Areas.App.Controllers
                 TrainingRegister = getTrainingRegisterForEditOutput.TrainingRegister,
                 TrainingTitle = getTrainingRegisterForEditOutput.TrainingTitle,
                 TrainingRegisterTrainingList = await _trainingRegistersAppService.GetAllTrainingForTableDropdown(),
-
-            };
+				UserList = await _trainingRegistersAppService.UserListWithDepartment(),
+			//	Users = (getSkillSetForEditOutput.SkillSet.Id != null ? await _trainingRegistersAppService.GetAllUserForTableDropdown(getSkillSetForEditOutput.SkillSet.Id.Value) : null),
+			};
 
             return PartialView("_CreateOrEditModal", viewModel);
         }

@@ -35,6 +35,8 @@
                 modalClass: 'CreateOrEditTrainingRegisterModal'
             });
 
+            var collapsedGroups = {};
+
             var dataTable1 = _$skillSetTable.DataTable({
                 paging: true,
                 serverSide: true,
@@ -56,32 +58,33 @@
                         };
                     },
 
-                    //"fnCreatedRow": function (nRow, aData, iDataIndex) {
-                    //                debugger
-                    //    $(nRow).attr('id', "ss" + aData.skillSet.id);
-                    //},
-                    //rowGroup: {
-                    //    // Uses the 'row group' plugin
-                    //    dataSrc: "skillSet.categoryName",
-                    //    startRender: function (rows, group) {
-                    //        debugger;
-                    //        var collapsed = !!collapsedGroups[group];
-                    //        rows.nodes().each(function (r) {
-                    //            r.style.display = collapsed ? 'none' : '';
+                  
+                },
+                "fnCreatedRow": function (nRow, aData, iDataIndex) {
+                    debugger
+                    $(nRow).attr('id', "ss" + aData.skillSet.id);
+                },
+                rowGroup: {
+                    // Uses the 'row group' plugin
+                    dataSrc: "skillSet.categoryName",
+                    startRender: function (rows, group) {
+                        debugger;
+                        var collapsed = !!collapsedGroups[group];
+                        rows.nodes().each(function (r) {
+                            r.style.display = collapsed ? 'none' : '';
 
-                    //            //r.style.display = 'none';
-                    //            //if (collapsed) {
-                    //            //    r.style.display = '';
-                    //            //}
-                    //        });
+                            //r.style.display = 'none';
+                            //if (collapsed) {
+                            //    r.style.display = '';
+                            //}
+                        });
 
-                    //        // Add category name to the <tr>. NOTE: Hardcoded colspan
-                    //        return $('<tr/>')
-                    //            .append('<td colspan="5" style="font-weight:700;color:#000">' + (group == "" ? "No Category" : group) + ' (' + rows.count() + ')</td>')
-                    //            .attr('data-name', group)
-                    //            .toggleClass('collapsed', collapsed);
-                    //    }
-                    //},
+                        // Add category name to the <tr>. NOTE: Hardcoded colspan
+                        return $('<tr/>')
+                            .append('<td colspan="5" style="font-weight:700;color:#000">' + (group == "" ? "No Category" : group) + ' (' + rows.count() + ')</td>')
+                            .attr('data-name', group)
+                            .toggleClass('collapsed', collapsed);
+                    }
                 },
                 columnDefs: [
 
@@ -92,6 +95,19 @@
                         orderable: false,
                         autoWidth: false,
                         defaultContent: '',
+                //        render: function (data, type, full, meta) {
+                //            return '\
+                //	<div class="input-group-append">\
+                //                           <ul class="dropdown-menu">\
+                //                       <li display="'+ _permissions.edit + '"><a id="' + full.kpi.id + '" class="EditKPIButton"><i class="fas fa-edit pr-2"></i>' + app.localize('Edit') + '</a></li>\
+                //                         <li display="'+ _permissions.delete + '"><a  class="deleteKPI" id=' + full.kpi.id + '><i class="fas fa-trash-alt pr-2"></i>' + app.localize('Delete') + '</a></li>\
+                //                        </ul >\
+                //                    <button class="btn1 btn-xs dropdown-toggle dropdown-toggle-split waves-effect waves-themed" data-toggle="dropdown" aria-haspopup="false" aria-expanded="false">\
+                //                    <i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>\
+                //                       </button></div >\
+                //';
+                //        },
+
                         rowAction: {
                             cssClass: '',
                             text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
@@ -148,13 +164,52 @@
                         targets: 1,
                         data: "skillSet.categoryName",
                         name: "categoryName",
-                       // visible: false
+                        visible: false
 
                     },
                     {
                         targets: 2,
                         data: "skillSet.target",
-                        name: "target"
+                        name: "target",
+                        render: (data, type, row, meta) => {
+                            var Type = {
+                                0:
+                                {
+                                    'title': '0',
+                                    'class': 'label kt-badge kt-badge--1 kt-badge--inline'
+                                },
+                                1:
+                                {
+                                    'title': '1',
+                                    'class': 'label kt-badge kt-badge--2 kt-badge--inline'
+                                },
+                                2:
+                                {
+                                    'title': '2',
+                                    'class': 'label kt-badge kt-badge--3 kt-badge--inline'
+                                },
+                                3:
+                                {
+                                    'title': '3',
+                                    'class': 'label kt-badge kt-badge--4 kt-badge--inline'
+                                },
+                                4:
+                                {
+                                    'title': '4',
+                                    'class': 'label kt-badge kt-badge--5 kt-badge--inline'
+                                },
+
+
+
+                            };
+                            if (typeof Type[data] === 'undefined') {
+                                return '';
+                            }
+                            return '<span class="' + Type[data].class + '">' + Type[data].title + '</span>';
+
+
+                        }
+
                     },
                     {
                         targets: 3,
