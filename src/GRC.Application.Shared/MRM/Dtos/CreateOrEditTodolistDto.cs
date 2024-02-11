@@ -51,8 +51,9 @@ namespace GRC.MRM.Dtos
 		public string id { get; set; }
 		public string creatorid { get; set; }
 		public string title1 { get; set; }
+        public string createdon { get; set; }
 
-		public string title { get; set; }
+        public string title { get; set; }
 		public string @class { get; set; }
 
 		public string userid { get; set; }

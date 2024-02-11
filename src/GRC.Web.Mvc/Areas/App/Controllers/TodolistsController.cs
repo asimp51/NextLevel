@@ -182,7 +182,9 @@ namespace GRC.Web.Areas.App.Controllers
                                  StatusName = at?.StatusName ?? string.Empty,
                                  Id = at?.Id ?? null,
                                  Prioriy = tl == null ? null : tl.Priority == null ? null : tl.Priority,
-                                 Progress = tl == null ? null : tl.Progress == null ? null : tl.Progress
+                                 Progress = tl == null ? null : tl.Progress == null ? null : tl.Progress,
+                                 CreatedOn = tl == null ? null : tl.CreationTime.ToString("dd/MM/yyyy") == null ? null : tl.CreationTime.ToString("dd/MM/yyyy"),
+
                              }).OrderByDescending(c=>c.RId).AsQueryable();
             if (Assignedto != null)
             {
@@ -239,6 +241,7 @@ namespace GRC.Web.Areas.App.Controllers
                     kanban1.id = sta.RId.ToString();
                     kanban1.creatorid = sta.Creator.ToString();
                     kanban1.userid = sta.User.ToString();
+                    kanban1.createdon=sta.CreatedOn.ToString();
                     var profilePicture = sta.User==null ? "/Profile/GetDefaultProfilePicture" : "/Profile/GetProfilePictureByUser?userId=" + sta.User;
                     var profilePicture1 = "/Profile/GetProfilePictureByUser?userId=" + sta.Creator;
                     var user = _userManager.GetUserById(sta.Creator.Value);
@@ -272,7 +275,7 @@ namespace GRC.Web.Areas.App.Controllers
 
                                    "</div>" +
                                "</div>" + "<span style='white-space: nowrap;font-size: 12px;'>Assigned By: " + user.FullName + "</span>"+
-                               "<div class='panel-content rounded-bottom border-faded border-left-0 border-right-0 border-bottom-0 text-muted d-flex'>"+
+                               "<div class='panel-content rounded-bottom border-faded border-left-0 border-right-0  text-muted d-flex'>"+
                                             //<span class="badge badge-info fw-400 mr-2">
                                             //    Footer badge
                                             //</span>
@@ -286,7 +289,7 @@ namespace GRC.Web.Areas.App.Controllers
                                            "<div class='progress mt-2 ml-1' style='width: -webkit-fill-available;'><div class='progress-bar' role='progressbar' style='width:" + sta.Progress + "%;' aria-valuenow='" + sta.Progress + "' aria-valuemin='0' aria-valuemax='100'>" + sta.Progress + "%</div></div>" +
                                         //"<small class='mb-1 d-block'>Completion with:" + sta.Progress + "%</small>"<input class='js-range-slider' id=''  name='progress' />" +
                                         //   "<div class='js-easy-pie-chart color-info-500 position-relative d-inline-flex align-items-center justify-content-center' data-percent="+ sta.Progress + " ><span class='js-percent d-block text-dark'>"+ sta.Progress + "</span></div>" +
-                                        "</div><script> $('.js-easy-pie-chart').easyPieChart({animate: 2000,lineWidth:3, size:60, barColor:\"#1dc9b7\"    });</script>";
+                                        "</div><span style=\"white-space: nowrap;font-size: 12px;\">Assigned On: "+ kanban1.createdon + " </span><script> $('.js-easy-pie-chart').easyPieChart({animate: 2000,lineWidth:3, size:60, barColor:\"#1dc9b7\"    });</script>";
                     }
                     else
                     {
@@ -301,7 +304,8 @@ namespace GRC.Web.Areas.App.Controllers
                               (sta.Prioriy == null ? " " : sta.Prioriy == 1 ? "<span class='badge1 ml-2' style='background: rgb(216, 216, 216); color: rgb(35, 109, 56)'>Low</span>" : sta.Prioriy == 2 ? "<span class='badge1 ml-2' style='background: rgb(111, 221, 255); color: rgb(32, 68, 141)'>Medium</span>" : sta.Prioriy == 3 ? "<span class='badge1 ml-2' style='background: rgb(255, 204, 0); color: rgb(130, 96, 18)'>High</span>" : "<span class='badge1 ml-2' style='background: rgb(245, 0, 0); color: #fff'>Urgent</span>") +
 
                                  "</div>" +
-                               "</div>" + "<span style='white-space: nowrap;font-size: 12px;'>Assigned By: " + user.FullName + "</span>";
+                               "</div>" + "<span style='white-space: nowrap;font-size: 12px;'>Assigned By: " + user.FullName + "</span></br>" +
+                               "<span style=\"white-space: nowrap;font-size: 12px;\">Assigned On: "+ kanban1.createdon +  "</span>";
                     }
 
                     kanban1.userid = sta.User.ToString();

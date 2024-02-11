@@ -10,7 +10,7 @@
 
 <div id="kt_repeater_1">
     <div data-repeater-list="Repeated">
-        @if (Model.Count > 0)
+        @if ((Model.Count == 1  && Model.FirstOrDefault().Title!=null) || Model.Count > 1)
 
         {
 
@@ -24,7 +24,7 @@
 
                         <div>
                             <div class="input-group flex-nowrap">
-                                <input class="form-control" type="text" id="KeyResult_Title" value="@itm.Title" name="title" placeholder="Add a key result">
+                                <input class="form-control" type="text" id="KeyResult_Title" value="@itm.Title" name="title" required placeholder="Add a key result">
                                 <div class="input-group-append">
                                     <span class="input-group-text" style="color: #F64E60 "><i class="fas fa-trash-alt" data-repeater-delete=""></i></span>
                                 </div>
@@ -88,6 +88,7 @@
                 </div>
                 }
             }
+
         }
         else
         {
@@ -97,7 +98,7 @@
 
                     <div>
                         <div class="input-group flex-nowrap">
-                            <input class="form-control" type="text" id="KeyResult_Title" name="title" placeholder="Add a key result">
+                            <input class="form-control" type="text" id="KeyResult_Title" required name="title" placeholder="Add a key result">
                             <div class="input-group-append">
                                 <span class="input-group-text" style="color: #F64E60 "><i class="fas fa-trash-alt" data-repeater-delete=""></i></span>
                             </div>
@@ -148,7 +149,7 @@
 
                                         </select>*@
 @*                                         @Html.DropDownList("assignedTo", new SelectList(ViewBag.ObjectiveUserList, "Value", "Text", "", "Group.Name"), @L("SelectAUser"), new { @class = "form-control aprrover" })
-                                    *@ @Html.DropDownListFor(c=>c[i].UserId,(IEnumerable<SelectListItem>)ViewBag.ObjectiveUserList , @L("SelectAUser") , new { @class = "form-control approver" ,@id = "assignedTo" ,@Name ="userId"})
+                                    *@                                            @Html.DropDownListFor(c=>c[i].UserId,(IEnumerable<SelectListItem>)ViewBag.ObjectiveUserList , @L("SelectAUser") , new { @class = "form-control approver" ,@id = "assignedTo",@Name ="userId" })
                                     </div>
                                 </div>
 

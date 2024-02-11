@@ -321,6 +321,14 @@
 
 
             }
+            if (($("input[type='radio'][name='isTeam']:checked").val() == "1" && $("#organizationUnitId").val() == "")) {
+                abp.message.error(app.localize('{0}IsRequired', app.localize('OrganizationUnitDisplayName')));
+                return;
+            }
+            if (($("input[type='radio'][name='isTeam']:checked").val() == "2" && $("#teamId").val() == "")) {
+                abp.message.error(app.localize('{0}IsRequired', app.localize('TblTeam')));
+                return;
+            }
             var objective = _$objectiveInformationForm.serializeFormToObject();
             objective.userId = objective["Objective.UserId"]
             var checkboxes = $('#lnkobj').val();

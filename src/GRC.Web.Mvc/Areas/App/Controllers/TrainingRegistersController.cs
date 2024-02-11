@@ -33,8 +33,9 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         }
 
-        public async Task<PartialViewResult> CreateOrEditModal(int? id,int? trainingId ,int? UserId, int? ParentId)
+        public async Task<PartialViewResult> CreateOrEditModal(int? id,int? trainingId ,int? UserId, int? ParentId,string title , bool IsParticipants)
         {
+            ViewBag.IsParticipants = IsParticipants;
             GetTrainingRegisterForEditOutput getTrainingRegisterForEditOutput;
             if (id!=0)
             {
@@ -47,7 +48,8 @@ namespace GRC.Web.Areas.App.Controllers
                     TrainingRegister = new CreateOrEditTrainingRegisterDto{
                         TrainingId = trainingId,
                         UserId = UserId,
-						ParentId= ParentId
+						ParentId= ParentId,
+                        
 					}
                 };
                 //getTrainingRegisterForEditOutput.TrainingRegister.StartDate = DateTime.Now;
@@ -59,7 +61,7 @@ namespace GRC.Web.Areas.App.Controllers
             var viewModel = new CreateOrEditTrainingRegisterModalViewModel()
             {
                 TrainingRegister = getTrainingRegisterForEditOutput.TrainingRegister,
-                TrainingTitle = getTrainingRegisterForEditOutput.TrainingTitle,
+                TrainingTitle = getTrainingRegisterForEditOutput.TrainingTitle==null ?title : getTrainingRegisterForEditOutput.TrainingTitle,
                 TrainingRegisterTrainingList = await _trainingRegistersAppService.GetAllTrainingForTableDropdown(),
 				UserList = await _trainingRegistersAppService.UserListWithDepartment(),
 			//	Users = (getSkillSetForEditOutput.SkillSet.Id != null ? await _trainingRegistersAppService.GetAllUserForTableDropdown(getSkillSetForEditOutput.SkillSet.Id.Value) : null),

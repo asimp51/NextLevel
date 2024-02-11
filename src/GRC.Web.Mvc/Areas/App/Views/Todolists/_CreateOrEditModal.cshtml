@@ -13,6 +13,8 @@
     ViewBag.CurrentPageName = AppPageNames.Common.Todolists;
 }
 <style>
+
+    
     .modal-content2 .modal-body {
         padding-bottom: 0;
     }
@@ -57,6 +59,8 @@
     }
 
 </style>
+
+
 
 
   
@@ -207,8 +211,27 @@
                                             </div>
                                         </div>
                                     </div>
+
+                                    <div class="accordion accordion-clean" id="js_demo_accordion-1">
+                                                <div class="card">
+                                                    <div class="card-header">
+                                                        <a href="javascript:void(0);" class="card-title" data-toggle="collapse" data-target="#js_demo_accordion-1a" aria-expanded="true">
+                                                            <span class="mr-2">
+                                                                <span class="collapsed-reveal">
+                                                                    <i class="fal fa-minus fs-xl"></i>
+                                                                </span>
+                                                                <span class="collapsed-hidden">
+                                                                    <i class="fal fa-plus fs-xl"></i>
+                                                                </span>
+                                                            </span>
+                                                            Task Information
+                                                        </a>
+                                                    </div>
+                                                    <div id="js_demo_accordion-1a" class="collapse show" data-parent="#js_demo_accordion-1">
+                                                        <div class="card-body">
                                     @if (Model.IsEditMode || (!Model.IsEditMode && Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.Task))
                                     {
+
                                         <div class="form-row">
 
                                             <div class="col-md-12 mb-3">
@@ -282,6 +305,12 @@
                     </div>
                 </div>*@
                                     }
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                          
+                                             
+                                            </div>
 
                                 </div>
                             </form>
@@ -295,7 +324,24 @@
         
         @if (Model.IsEditMode)
         {
-            <section class="clock">
+            <div class="accordion accordion-clean" id="js_demo_accordion-2">
+                                                <div class="card">
+                                                    <div class="card-header">
+                                                        <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-2a" aria-expanded="false">
+                                                            <span class="mr-2">
+                                                                <span class="collapsed-reveal">
+                                                                    <i class="fal fa-minus fs-xl"></i>
+                                                                </span>
+                                                                <span class="collapsed-hidden">
+                                                                    <i class="fal fa-plus fs-xl"></i>
+                                                                </span>
+                                                            </span>
+                                                            Other Information
+                                                        </a>
+                                                    </div>
+                                                    <div id="js_demo_accordion-2a" class="collapse" data-parent="#js_demo_accordion-2">
+                                                        <div class="card-body">
+<section class="clock">
                 <div class="container">
                     <div class="row">
                         <div class="col-md-8 input-wrapper">
@@ -382,7 +428,13 @@
                         </div>
                     </div>
                 </div>
-            </div>
+            </div>                                                        </div>
+                                                    </div>
+                                                </div>
+                                          
+                                                
+                                            </div>
+            
         }
     }
     else
@@ -415,6 +467,8 @@
                                             </div>
                                         </div>
                                     </div>
+
+
                                     <div class="form-row">
 
                                         <div class="col-md-12 mb-3">

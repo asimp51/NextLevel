@@ -26,11 +26,15 @@
     <text name="Pleaseaddcommentstosupportyourassessmentof{0}on{1}">Please add comments to support your assessment of  {0} on {1}.</text>
 
     <text name="TrainingNeeds">Training Needs</text>
-         <text name="CreateTrainingMatrix">Create Training Matrix</text>
+    <text name="OpenDetails">Open details</text>
+
+    <text name="OpenTrainingPassport">Open training passport</text>
+
+    <text name="CreateTrainingMatrix">Create Training Matrix</text>
 
 
     <text name="TrainingCount">Training Count</text>
-    <text name="RecordNewTraining">Record new training</text>
+    <text name="LogNewTraining">Log new training</text>
     <text name="EditExistingTraining">Edit existing training</text>
     <text name="AddBooking">Add booking</text>
     <text name="AddAssessment">Add Assessment</text>

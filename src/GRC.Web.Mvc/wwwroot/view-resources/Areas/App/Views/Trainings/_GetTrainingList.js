@@ -96,11 +96,12 @@
                         autoWidth: false,
                         defaultContent: '',
                 //        render: function (data, type, full, meta) {
+                //            debugger;
                 //            return '\
                 //	<div class="input-group-append">\
                 //                           <ul class="dropdown-menu">\
-                //                       <li display="'+ _permissions.edit + '"><a id="' + full.kpi.id + '" class="EditKPIButton"><i class="fas fa-edit pr-2"></i>' + app.localize('Edit') + '</a></li>\
-                //                         <li display="'+ _permissions.delete + '"><a  class="deleteKPI" id=' + full.kpi.id + '><i class="fas fa-trash-alt pr-2"></i>' + app.localize('Delete') + '</a></li>\
+                //                       <li><a  onclick="AddFunction("' + full.skillSet + '"); return false;" class="AddSkillsetButton"><i class="fas fa-book-open pr-2"></i>' + app.localize('AddAssessment') + '</a></li>\
+                //                         <li><a style="'+ (full.skillSet.userSkillSetCount == 0 ? "display:none" : "display:inline")+ '" class="EditSkillsetButton" id=' + full.skillSet.id + '><i class="fas fa-edit pr-2"></i>' + app.localize('EditAssessment') + '</a></li>\
                 //                        </ul >\
                 //                    <button class="btn1 btn-xs dropdown-toggle dropdown-toggle-split waves-effect waves-themed" data-toggle="dropdown" aria-haspopup="false" aria-expanded="false">\
                 //                    <i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>\
@@ -262,6 +263,19 @@
                 collapsedGroups[name] = !collapsedGroups[name];
                 dataTable1.draw(false);
             });
+            //$(document).on('click','.AddSkillsetButton', function () {
+            //    var name = $(this);
+            //    alert(name);
+            //});
+            function AddFunction(data) {
+                if (data.skillSet.userSkillSetCount == 0)
+                            _createOrEditModal1.open({ id: data.skillSet.resultId, skillSetId: data.skillSet.id, userId: data.skillSet.userId, parentId: null });
+                          else {
+                               _createOrEditModal1.open({ id: data.skillSet.resultId, skillSetId: data.skillSet.id, userId: data.skillSet.userId, parentId: data.skillSet.resultId });
+                         }
+            }
+
+        //    _createOrEditModal1
 
             $('#SkillSetsTable tbody').on('click', 'tr.group-start', function () {
                 var name = $(this).data('name');
@@ -324,16 +338,16 @@
                             items: [
                             
                                 {
-                                    text: app.localize('RecordNewTraining'),
+                                    text: app.localize('LogNewTraining'),
                                     iconStyle: 'far fa-edit mr-2',
                                     //visible: function () {
                                     //    return _permissions.edit;
                                     //},
                                     action: function (data) {
                                         if (data.record.training.userTrainingCount == 0)
-                                            _createOrEditModal.open({ id: data.record.training.registerId, trainingId: data.record.training.id , userId: data.record.training.userId, parentId:null });
+                                            _createOrEditModal.open({ id: data.record.training.registerId, trainingId: data.record.training.id, userId: data.record.training.userId, parentId: null, title: data.record.training.title ,IsParticipants :false});
                                         else {
-                                            _createOrEditModal.open({ id: data.record.training.registerId, trainingId: data.record.training.id , userId: data.record.training.userId, parentId: data.record.training.registerId });
+                                            _createOrEditModal.open({ id: data.record.training.registerId, trainingId: data.record.training.id, userId: data.record.training.userId, parentId: data.record.training.registerId, title: data.record.training.title, IsParticipants: false });
                                         }
                                     }
                                 },
@@ -357,9 +371,9 @@
                                 {
                                     text: app.localize('AddBooking'),
                                     iconStyle: 'far fa-trash-alt mr-2',
-                                    //visible: function () {
-                                    //    return _permissions.delete;
-                                    //},
+                                    visible: function () {
+                                        return false;
+                                    },
                                     action: function (data) {
                                        // deleteSkillSet(data.record.skillSet);
                                     }

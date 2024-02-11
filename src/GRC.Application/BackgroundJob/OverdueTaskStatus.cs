@@ -33,7 +33,7 @@ namespace GRC.BackgroundJob
             using (CurrentUnitOfWork.DisableFilter(AbpDataFilters.MayHaveTenant))
             {
 
-                var TaskStatus = _todolistRepository.GetAllList(u => u.DueDate < DateTime.Now);
+                var TaskStatus = _todolistRepository.GetAllList(u => u.DueDate < DateTime.Now && u.Status !=4);
 
                 foreach (var status in TaskStatus)
                 {

@@ -6,6 +6,7 @@
 @using Abp.Extensions
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditTrainingRegister")) : L("CreateNewTrainingRegister")))
 @{
+	bool IsParticipants = ViewBag.IsParticipants;
 }
 <div class="modal-body">
         <div id="TrainingRegisterInformationsTab">
@@ -18,63 +19,55 @@
 			    <input type="hidden" name="trainingId" value="@Model.TrainingRegister.TrainingId" />
 			<input type="hidden" name="userId" value="@Model.TrainingRegister.UserId" />
 			<input type="hidden" name="parentId" value="@Model.TrainingRegister.ParentId" />
+			<div class="form-group">
+				<label class="form-label" for="TrainingRegister_Type">@L("Type")</label>
+				<div class="frame-wrap">
+					<div class="custom-control custom-radio custom-control-inline">
+						<input type="radio" class="custom-control-input" value="1" id="defaultInline1Radio" name="type" @Html.Raw(@Model.TrainingRegister.Type == 1 ? "checked=\"checked\"" : "")>
+						<label class="custom-control-label" for="defaultInline1Radio">Online</label>
+					</div>
+					<div class="custom-control custom-radio custom-control-inline">
+						<input type="radio" class="custom-control-input" value="2" id="defaultInline2Radio" name="type" @Html.Raw(@Model.TrainingRegister.Type == 2 ? "checked=\"checked\"" : "")>
+						<label class="custom-control-label" for="defaultInline2Radio">In House</label>
+					</div>
 
-			<div class="row">
-				<div class="col-md-4">
-					<div class="form-group">
-						<label for="TrainingRegister_TrainingProvider">@L("TrainingProvider")</label>
-						<input class="form-control" id="TrainingRegister_TrainingProvider" value="@Model.TrainingRegister.TrainingProvider" type="text" name="trainingProvider" />
+					<div class="custom-control custom-radio custom-control-inline">
+						<input type="radio" class="custom-control-input" value="3" id="defaultInline3Radio" name="type" @Html.Raw(@Model.TrainingRegister.Type == 3 ? "checked=\"checked\"" : "")>
+						<label class="custom-control-label" for="defaultInline3Radio">External</label>
 					</div>
 				</div>
-				<div class="col-md-4">
-					<div class="form-group">
-						<label for="TrainingRegister_Type">@L("Type")</label>
-						<div class="frame-wrap">
-							<div class="custom-control custom-radio custom-control-inline">
-								<input type="radio" class="custom-control-input" value="1" id="defaultInline1Radio" name="type" @Html.Raw(@Model.TrainingRegister.Type == 1  ? "checked=\"checked\"" : "")>
-								<label class="custom-control-label" for="defaultInline1Radio">Online</label>
-							</div>
-							<div class="custom-control custom-radio custom-control-inline">
-								<input type="radio" class="custom-control-input" value="2" id="defaultInline2Radio" name="type" @Html.Raw(@Model.TrainingRegister.Type == 2 ? "checked=\"checked\"" : "")>
-								<label class="custom-control-label" for="defaultInline2Radio">In House</label>
-							</div>
-						
-							<div class="custom-control custom-radio custom-control-inline">
-								<input type="radio" class="custom-control-input" value="3" id="defaultInline3Radio" name="type" @Html.Raw(@Model.TrainingRegister.Type == 3 ? "checked=\"checked\"" : "")>
-								<label class="custom-control-label" for="defaultInline3Radio">External</label>
-							</div>
-						</div>
-					</div>
-				</div>
-
-				<div class="col-md-4">
-					<div class="form-group">
-						<label for="TrainingRegister_TrainerInfo">@L("TrainerInfo")</label>
-						<input class="form-control" id="TrainingRegister_TrainerInfo" value="@Model.TrainingRegister.TrainerInfo" type="text" name="trainerInfo" />
-					</div>
-				</div>
-				
-
 			</div>
 
+					<div class="form-group">
+						<label class="form-label" for="TrainingRegister_TrainingProvider">@L("TrainingProvider")</label>
+						<input class="form-control" id="TrainingRegister_TrainingProvider" value="@Model.TrainingRegister.TrainingProvider" type="text" name="trainingProvider" />
+					</div>
 
-			<div class="row">
+					<div class="form-group">
+				<label class="form-label" for="TrainingRegister_TrainerInfo">@L("TrainerInfo")</label>
+						<input class="form-control" id="TrainingRegister_TrainerInfo" value="@Model.TrainingRegister.TrainerInfo" type="text" name="trainerInfo" />
+					</div>
+				
+
+
+
+			<div class="row mt-2">
 				<div class="col-md-4">
 					<div class="form-group">
-						<label for="TrainingRegister_StartDate">@L("StartDate")</label>
+						<label class="form-label" for="TrainingRegister_StartDate">@L("StartDate")</label>
 						<input class="form-control m-input date-picker" id="TrainingRegister_StartDate" type="text" name="startDate" value="@Model.TrainingRegister.StartDate" />
 					</div>
 				</div>
 				<div class="col-md-4">
 					<div class="form-group">
-						<label for="TrainingRegister_EndDate">@L("EndDate")</label>
+						<label class="form-label" for="TrainingRegister_EndDate">@L("EndDate")</label>
 						<input class="form-control m-input date-picker" id="TrainingRegister_EndDate" type="text" name="endDate" value="@Model.TrainingRegister.EndDate" />
 					</div>
 				</div>
 
 				<div class="col-md-4">
 					<div class="form-group">
-						<label for="TrainingRegister_EndDate">@L("Duration")</label>
+						<label class="form-label" for="TrainingRegister_EndDate">@L("Duration")</label>
 						<input class="form-control" id="TrainingRegister_Duration" readonly type="text" name="duration" value="@Model.TrainingRegister.Duration" />
 					</div>
 				</div>
@@ -84,23 +77,23 @@
 
 
 
-			<div class="row">
+			<div class="row mt-2">
 				<div class="col-md-4">
 					<div class="form-group">
-						<label for="TrainingRegister_Location">@L("Location")</label>
+						<label class="form-label" for="TrainingRegister_Location">@L("Location")</label>
 						<input class="form-control" id="TrainingRegister_Location" value="@Model.TrainingRegister.Location" type="text" name="location" />
 					</div>
 				</div>
 				<div class="col-md-4">
 					<div class="form-group">
-						<label for="TrainingRegister_Expiry">@L("Expiry")</label>
+						<label class="form-label" for="TrainingRegister_Expiry">@L("Expiry")</label>
 						<input class="form-control m-input date-picker" id="TrainingRegister_Expiry" type="text" name="expiry" value="@Model.TrainingRegister.Expiry" />
 					</div>
 				</div>
 
 				<div class="col-md-4">
 					<div class="form-group">
-						<label for="TrainingRegister_RenewalFrequency">@L("RenewalFrequency")</label>
+						<label class="form-label" for="TrainingRegister_RenewalFrequency">@L("RenewalFrequency")</label>
 						<input class="form-control" id="TrainingRegister_RenewalFrequency" value="@Model.TrainingRegister.RenewalFrequency" type="text" name="renewalFrequency" />
 					</div>
 				</div>
@@ -108,32 +101,43 @@
 
 			</div>
 
-			<div class="row">
-				<div class="col-md-8">
+			<div class="row mt-2">
+				<div class="col-md-12">
 					<div class="form-group">
-						<label for="TrainingRegister_Notes">@L("Notes")</label>
+						<label class="form-label" for="TrainingRegister_Notes">@L("Notes")</label>
 						<textarea class="form-control" id="TrainingRegister_Notes"  name="notes">@Model.TrainingRegister.Notes</textarea>
 					</div>
 				</div>
-				<div class="col-md-4">
-					<div class="form-group">
-						<label for="TrainingRegister_Notes">@L("Evidence")</label>
-						<input class="form-control" type="file" id="file" name="file" />
+					
+			</div>
+			@if (!IsParticipants)
+			{
+				<div class="form-group mt-2">
+					<label class="form-label" for="inputGroupFile01">@L("Evidence")</label>
+				<div class="input-group">
+					<div class="custom-file">
+						<input type="file" class="custom-file-input" id="inputGroupFile04" aria-describedby="inputGroupFileAddon04">
+						<label class="custom-file-label" for="inputGroupFile04">Choose file</label>
+					</div>
+					<div class="input-group-append">
+						<button class="btn btn-outline-default waves-effect waves-themed" type="button" id="inputGroupFileAddon04">View</button>
 					</div>
 				</div>
 			</div>
-
-			<div class="row">
-				<div class="col-md-12">
+			}
+			@if (IsParticipants)
+			{
+				<div class="row mt-2">
+					<div class="col-md-12">
 					<div class="form-group">
-						<label for="TrainingRegister_Notes">@L("Paticipents")</label>
+						<label class="form-label" for="TrainingRegister_Notes">@L("Participants")</label>
 						@Html.ListBoxFor(c=>c.Users,(IEnumerable<SelectListItem>)Model.UserList  , new { @class = "form-control select2-employee", @multiple = "multiple" ,@id = "UserID" })
 					</div>
 				</div>
 				
 			</div>
-
-			<div class="row">
+			}
+			@* 	<div class="row">
 				<div class="col-md-4">
 					<div class="form-group">
 						<label for="TrainingRegister_BookingDate">@L("BookingDate")</label>
@@ -141,7 +145,7 @@
 					</div>
 				</div>
 
-			</div>
+			</div> *@
 
 
             </form>
