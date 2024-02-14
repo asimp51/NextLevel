@@ -37,7 +37,7 @@ namespace GRC.Web.Areas.App.Controllers
         {
             ViewBag.IsParticipants = IsParticipants;
             GetTrainingRegisterForEditOutput getTrainingRegisterForEditOutput;
-            if (id!=0)
+            if (id!=0 && id!=null)
             {
                 getTrainingRegisterForEditOutput = await _trainingRegistersAppService.GetTrainingRegisterForEdit(new EntityDto { Id = (int)id });
             }

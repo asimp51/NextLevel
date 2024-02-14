@@ -116,6 +116,110 @@
 
                 </div>
                 <div class="col-md-12 mt-3">
+                        @if (Model.SelectedApproversId.Count > 0)
+
+                        {
+                            int hk = 0;
+
+                            @foreach (var itm in Model.SelectedApproversId.Where(c=>c.Status!=null))
+                            {
+                                <div class="row mb-2">
+                                    <div class="col-md-11">
+
+                                        <ul class="resolution-invitees" style="padding:0">
+
+
+                                            <li class="mt-2">
+
+                                                @if (itm.Status == 1)
+                                                {
+                                                    <input type="hidden" class="aprrover" value="@itm.UserId" />
+                                                    <div class="resolution-status-small"><span class="status-ball green" title="Approved"></span></div>
+                                                    <div class="resolution-invitee">
+                                                        <div class="resolution-invitee-name">
+                                                            <a href="#" class="btn-m-s selectedUser" title="@itm.UserFk.FullName">
+                                                                <img src="/Profile/GetProfilePictureByUser?userId=@itm.UserFk.Id" title="@itm.UserFk.FullName" class="profile-image-sm rounded-circle" alt="@itm.UserFk.FullName">
+                                                            </a>
+                                                            @itm.UserFk.EmailAddress     (@itm.UserFk.FullName)
+                                                        </div>
+                                                        @if (itm.LastModificationTime != null)
+                                                        {
+                                                            <div class="resolution-response mt-2">
+                                                                <div><img src="~/Images/resolution-invite-time.svg" alt="Resolution Time" class="logo"></div>
+                                                                <div class="ml-2">
+                                                                    @itm.LastModificationTime.Value.ToLocalTime().ToString("f")
+
+                                                                </div>
+                                                            </div>
+                                                        }
+                                                        @if (itm.Comment != null)
+                                                        {
+                                                            <div class="resolution-response mt-2">
+                                                                <div><img src="~/Images/resolution-invite-comment.svg" alt="Resolution Time" class="logo"></div>
+                                                                <div class="ml-2">@itm.Comment</div>
+                                                            </div>
+                                                        }
+                                                        @if (itm.FileName != null)
+                                                        {
+                                                            <div class="resolution-response mt-2">
+                                                                <div><img src="~/Images/resolution-invite-attachment.svg" alt="Resolution Time" class="logo"></div>
+                                                                <div class="ml-2"><a href="#">@itm.FileName</a></div>
+                                                            </div>
+                                                        }
+                                                    </div>
+
+                                                }
+                                                else
+                                                {
+                                                    <input type="hidden" class="aprrover" value="@itm.UserId" />
+
+                                                    <div class="resolution-status-small"><span class="status-ball red" title="Rejected"></span></div>
+                                                    <div class="resolution-invitee">
+                                                        <div class="resolution-invitee-name">
+                                                            <a href="#" class="btn-m-s selectedUser" title="@itm.UserFk.FullName">
+                                                                <img src="/Profile/GetProfilePictureByUser?userId=@itm.UserFk.Id" title="@itm.UserFk.FullName" class="profile-image-sm rounded-circle" alt="@itm.UserFk.FullName">
+                                                            </a>
+                                                            @itm.UserFk.EmailAddress     (@itm.UserFk.FullName)
+                                                        </div>
+                                                        @if (itm.LastModificationTime != null)
+                                                        {
+                                                            <div class="resolution-response mt-2">
+                                                                <div><img src="~/Images/resolution-invite-time.svg" alt="Resolution Time" class="logo"></div>
+                                                                <div class="ml-2">
+                                                                    @itm.LastModificationTime.Value.ToLocalTime().ToString("f")
+
+                                                                </div>
+                                                            </div>
+                                                        }
+                                                        @if (itm.Comment != null)
+                                                        {
+                                                            <div class="resolution-response mt-2">
+                                                                <div><img src="~/Images/resolution-invite-comment.svg" alt="Resolution Time" class="logo"></div>
+                                                                <div class="ml-2">@itm.Comment</div>
+                                                            </div>
+                                                        }
+                                                        @if (itm.FileName != null)
+                                                        {
+                                                            <div class="resolution-response mt-2">
+                                                                <div><img src="~/Images/resolution-invite-attachment.svg" alt="Resolution Time" class="logo"></div>
+                                                                <div class="ml-4"><a href="#">@itm.FileName</a></div>
+                                                            </div>
+                                                        }
+                                                    </div>
+                                                }
+                                            </li>
+
+
+
+                                        </ul>
+
+                                        
+                                    </div>
+                                </div>
+                                hk = hk + 1;
+
+                            }
+                        }
                     <div id="kt_repeater_1">
 
                         <div data-repeater-list="Repeated">
@@ -126,119 +230,30 @@
 
                                 @foreach (var itm in Model.SelectedApproversId)
                                 {
-                                    <div data-repeater-item="" class="row mb-2">
-                                        <input type="hidden" name="id" value="" />
-                                        <div class="col-md-11">
-                                             @if(itm.Status==null)
-                                             {
-                                            <div class="form-group">
+                                        if (itm.UserId == Model.SelectedApproversId[h].UserId && itm.Status==null)
+                                        {
+                                            <div data-repeater-item="" class="row mb-2">
+                                                <input type="hidden" name="id" value="" />
+                                                <div class="col-md-11">
 
-@*                                                         @Html.DropDownList("Approvees", new SelectList(Model.ProjectFileUserList, "Value", "Text", itm.UserId, "Group.Name"), @L("SelectAUser"), new { @class = "form-control aprrover", id = "ApproverId" })
+                                                    <div class="form-group">
+
+                                                        @*                                                         @Html.DropDownList("Approvees", new SelectList(Model.ProjectFileUserList, "Value", "Text", itm.UserId, "Group.Name"), @L("SelectAUser"), new { @class = "form-control aprrover", id = "ApproverId" })
                                         *@                                                        @Html.DropDownListFor(c=>c.SelectedApproversId[h].UserId,(IEnumerable<SelectListItem>)Model.ProjectFileUserList,@L("SelectAUser")  , new { @class = "form-control aprrover" ,@id = "ApproverId" })
 
                                                     </div>
-                                                }
-                                                else
-                                                {
-                                                    <ul class="resolution-invitees" style="padding:0">
-
-                                                      
-                                                            <li class="mt-2">
-                                                            
-                                                                @if(itm.Status == 1)
-                                                                {
-                                                                    <input type="hidden" class="aprrover" value="@itm.UserId"/>
-                                                                    <div class="resolution-status-small"><span class="status-ball green" title="Approved"></span></div>
-                                                                    <div class="resolution-invitee">
-                                                                        <div class="resolution-invitee-name">
-                                                                        <a href="#" class="btn-m-s selectedUser" title="@itm.UserFk.FullName">
-                                                                            <img src="/Profile/GetProfilePictureByUser?userId=@itm.UserFk.Id" title="@itm.UserFk.FullName" class="profile-image-sm rounded-circle" alt="@itm.UserFk.FullName">
-                                                                        </a>
-                                                                            @itm.UserFk.EmailAddress     (@itm.UserFk.FullName)
-                                                                        </div>
-                                                                        @if (itm.LastModificationTime != null)
-                                                                        {
-                                                                            <div class="resolution-response mt-2">
-                                                                                <div><img src="~/Images/resolution-invite-time.svg" alt="Resolution Time" class="logo"></div>
-                                                                                <div class="ml-2">
-                                                                                    @itm.LastModificationTime.Value.ToLocalTime().ToString("f")
-
-                                                                                </div>
-                                                                            </div>
-                                                                        }
-                                                                        @if (itm.Comment != null)
-                                                                        {
-                                                                            <div class="resolution-response mt-2">
-                                                                                <div><img src="~/Images/resolution-invite-comment.svg" alt="Resolution Time" class="logo"></div>
-                                                                                <div class="ml-2">@itm.Comment</div>
-                                                                            </div>
-                                                                        }
-                                                                        @if (itm.FileName != null)
-                                                                        {
-                                                                            <div class="resolution-response mt-2">
-                                                                                <div><img src="~/Images/resolution-invite-attachment.svg" alt="Resolution Time" class="logo"></div>
-                                                                                <div class="ml-2"><a href="#">@itm.FileName</a></div>
-                                                                            </div>
-                                                                        }
-                                                                    </div>
-
-                                                                }
-                                                                else
-                                                                {
-                                                                <input type="hidden" class="aprrover" value="@itm.UserId" />
-
-                                                                    <div class="resolution-status-small"><span class="status-ball red" title="Rejected"></span></div>
-                                                                    <div class="resolution-invitee">
-                                                                        <div class="resolution-invitee-name">
-                                                                        <a href="#" class="btn-m-s selectedUser" title="@itm.UserFk.FullName">
-                                                                            <img src="/Profile/GetProfilePictureByUser?userId=@itm.UserFk.Id" title="@itm.UserFk.FullName" class="profile-image-sm rounded-circle" alt="@itm.UserFk.FullName">
-                                                                        </a>
-                                                                            @itm.UserFk.EmailAddress     (@itm.UserFk.FullName)
-                                                                        </div>
-                                                                        @if (itm.LastModificationTime != null)
-                                                                        {
-                                                                            <div class="resolution-response mt-2">
-                                                                                <div><img src="~/Images/resolution-invite-time.svg" alt="Resolution Time" class="logo"></div>
-                                                                                <div class="ml-2">
-                                                                                    @itm.LastModificationTime.Value.ToLocalTime().ToString("f")
-
-                                                                                </div>
-                                                                            </div>
-                                                                        }
-                                                                        @if (itm.Comment != null)
-                                                                        {
-                                                                            <div class="resolution-response mt-2">
-                                                                                <div><img src="~/Images/resolution-invite-comment.svg" alt="Resolution Time" class="logo"></div>
-                                                                                <div class="ml-2">@itm.Comment</div>
-                                                                            </div>
-                                                                        }
-                                                                        @if (itm.FileName != null)
-                                                                        {
-                                                                            <div class="resolution-response mt-2">
-                                                                                <div><img src="~/Images/resolution-invite-attachment.svg" alt="Resolution Time" class="logo"></div>
-                                                                                <div class="ml-4"><a href="#">@itm.FileName</a></div>
-                                                                            </div>
-                                                                        }
-                                                                    </div>
-                                                                }
-                                                            </li>
-                                                        
-
-
-                                                    </ul>
-
-                                                }
-                                            </div>
-                                            @if (itm.Status == null)
-                                            {
-                                                <div class="col-md-1">
-                                                    <a href="javascript:void(0);" id="@itm.Id" data-repeater-delete="" class="btn btn-md btn-icon waves-effect waves-themed appId" style="color: #F64E60 ">
-                                                        <i class="fas fa-trash-alt"></i>
-                                                    </a>
 
                                                 </div>
-                                            }
-                                        </div>
+                                              
+                                                <div class="col-md-1">
+                                                        <a href="javascript:void(0);" id="@itm.Id" data-repeater-delete="" class="btn btn-md btn-icon waves-effect waves-themed appId" style="color: #F64E60 ">
+                                                            <i class="fas fa-trash-alt"></i>
+                                                        </a>
+
+                                                    </div>
+                                                
+                                            </div>
+                                        }
                                         h = h + 1;
 
                             }

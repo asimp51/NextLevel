@@ -15284,6 +15284,9 @@ namespace GRC.Migrations
                     b.Property<long?>("LastModifierUserId")
                         .HasColumnType("bigint");
 
+                    b.Property<int?>("SkillSetId")
+                        .HasColumnType("int");
+
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
 
@@ -15294,6 +15297,8 @@ namespace GRC.Migrations
                         .HasColumnType("bigint");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("SkillSetId");
 
                     b.HasIndex("TenantId");
 
@@ -17534,6 +17539,10 @@ namespace GRC.Migrations
 
             modelBuilder.Entity("GRC.TrainingManagement.TrainingRequired", b =>
                 {
+                    b.HasOne("GRC.TrainingManagement.SkillSet", "SkillSetFk")
+                        .WithMany()
+                        .HasForeignKey("SkillSetId");
+
                     b.HasOne("GRC.Authorization.Users.User", "UserFk")
                         .WithMany()
                         .HasForeignKey("UserId");

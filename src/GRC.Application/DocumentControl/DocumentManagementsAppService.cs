@@ -35,6 +35,10 @@ using GRC.MOC;
 using GRC.MOC.Dtos;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Abp.Domain.Uow;
+using Abp.Net.Mail;
+using GRC.Notifications;
+using GRC.LookUps.Dtos;
+using GRC.LookUps;
 
 namespace GRC.DocumentControl
 {
@@ -63,10 +67,22 @@ namespace GRC.DocumentControl
         private readonly IRepository<Project, int> _lookup_projectRepository;
         private readonly IRepository<ManagementOfChange> _managementOfChangeRepository;
 		private readonly IUnitOfWorkManager _unitOfWorkManager;
+        private readonly IRepository<ProjectAssignee> _projectAssigneeRepository;
+        private readonly IEmailSender _emailSender;
+        private readonly IUserEmailer _userEmailer;
+        private readonly IAppNotifier _appNotifier;
+        private readonly UserManager _userManager;
+        private readonly IRepository<MRM.TaskStatus> _taskStatusRepository;
+        private readonly IRepository<TaskPriority> _taskPriorityRepository;
+        private readonly IRepository<Weekday> _weekdayRepository;
 
-		public DocumentManagementsAppService(IUnitOfWorkManager unitOfWorkManager, IRepository<ManagementOfChange> managementOfChangeRepository, IRepository<Project, int> lookup_projectRepository,IRepository<ProjectFile> projectFileRepository,IRepository<ProjectFileWorkflow> projectFileWorkflowRepository,IRepository<Todolist> todolistRepository,IRepository<Role> roleRepository,IRepository<UserRole, long> userRoleRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<DocumentManagementReviewer> documentManagementReviewerRepository,IRepository<DocumentChangeRight> documentChangeRightRepository,IRepository<DocumentViewRight> documentViewRightRepository,IHttpContextAccessor httpContextAccessor,TenantManager tenantManager,IHostEnvironment env,IRepository<DocumentManagement> documentManagementRepository, IDocumentManagementsExcelExporter documentManagementsExcelExporter , IRepository<DisposalMethod, int> lookup_disposalMethodRepository, IRepository<DocumentType, int> lookup_documentTypeRepository, IRepository<DocumentCategory, int> lookup_documentCategoryRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<User, long> lookup_userRepository) 
+        public DocumentManagementsAppService(IRepository<Weekday> weekdayRepository,IRepository<ProjectAssignee> projectAssigneeRepository,IRepository<TaskPriority> taskPriorityRepository,IRepository<MRM.TaskStatus> taskStatusRepository,IUnitOfWorkManager unitOfWorkManager, IRepository<ManagementOfChange> managementOfChangeRepository, IRepository<Project, int> lookup_projectRepository,IRepository<ProjectFile> projectFileRepository,IRepository<ProjectFileWorkflow> projectFileWorkflowRepository,IRepository<Todolist> todolistRepository,IRepository<Role> roleRepository,IRepository<UserRole, long> userRoleRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<DocumentManagementReviewer> documentManagementReviewerRepository,IRepository<DocumentChangeRight> documentChangeRightRepository,IRepository<DocumentViewRight> documentViewRightRepository,IHttpContextAccessor httpContextAccessor,TenantManager tenantManager,IHostEnvironment env,IRepository<DocumentManagement> documentManagementRepository, IDocumentManagementsExcelExporter documentManagementsExcelExporter , IRepository<DisposalMethod, int> lookup_disposalMethodRepository, IRepository<DocumentType, int> lookup_documentTypeRepository, IRepository<DocumentCategory, int> lookup_documentCategoryRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<User, long> lookup_userRepository) 
 		  {
-			_documentManagementRepository = documentManagementRepository;
+            _weekdayRepository = weekdayRepository;
+            _taskStatusRepository = taskStatusRepository;
+            _taskPriorityRepository = taskPriorityRepository;
+            _projectAssigneeRepository = projectAssigneeRepository;
+            _documentManagementRepository = documentManagementRepository;
 			_documentManagementsExcelExporter = documentManagementsExcelExporter;
 			_lookup_disposalMethodRepository = lookup_disposalMethodRepository;
 		_lookup_documentTypeRepository = lookup_documentTypeRepository;
@@ -176,7 +192,7 @@ namespace GRC.DocumentControl
                                               Reviewers = ObjectMapper.Map<List<UserListDto>>(Reviewer),
                                           };
 
-                var totalCount = await documentManagements.CountAsync();
+                var totalCount = await filteredDocumentManagements.CountAsync();
 
                 return new PagedResultDto<GetDocumentManagementForViewDto>(
                     totalCount,
@@ -269,7 +285,7 @@ namespace GRC.DocumentControl
                                                   Reviewers = ObjectMapper.Map<List<UserListDto>>(Reviewer),
                                               };
 
-                    var totalCount = await documentManagements.CountAsync();
+                    var totalCount = await filteredDocumentManagements.CountAsync();
 
                     return new PagedResultDto<GetDocumentManagementForViewDto>(
                         totalCount,
@@ -382,7 +398,7 @@ namespace GRC.DocumentControl
 
                                           };
 
-                var totalCount = await documentManagements.CountAsync();
+                var totalCount = await filteredDocumentManagements.CountAsync();
 
                 return new PagedResultDto<GetDocumentManagementForViewDto>(
                     totalCount,
@@ -487,7 +503,7 @@ namespace GRC.DocumentControl
 
                                               };
 
-                    var totalCount = await documentManagements.CountAsync();
+                    var totalCount = await filteredDocumentManagements.CountAsync();
 
                     return new PagedResultDto<GetDocumentManagementForViewDto>(
                         totalCount,
@@ -732,7 +748,397 @@ namespace GRC.DocumentControl
             return id;
         }
 
-		 [AbpAuthorize(AppPermissions.Pages_DocumentManagements_Edit)]
+        public async Task<List<GetProjectForViewDto>> GetProjectChilds(int Id, int action, int? direction)
+        {
+
+            if (action == 1)
+            {
+                var parameters = new SqlParameter[] {
+                new  SqlParameter("@Id", Id),
+               new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+
+            };
+
+                var projects = ObjectMapper.Map<List<ProjectDto>>(await _storeProcedureRepository.GetStoreProcedureService("GetProjectChilds", parameters));
+                var data = from o in projects
+
+                           join o7 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o7.Id into j7
+                           from s7 in j7.DefaultIfEmpty()
+
+                           join o8 in _lookup_userRepository.GetAll() on o.AssignedTo equals o8.Id into j8
+                           from s8 in j8.DefaultIfEmpty()
+
+                           join o4 in _taskStatusRepository.GetAll() on o.Status equals o4.Id into j4
+                           from s4 in j4.DefaultIfEmpty()
+
+                           join o5 in _taskPriorityRepository.GetAll() on o.Priority equals o5.Id into j5
+                           from s5 in j5.DefaultIfEmpty()
+
+                           let Assignees = (from o7 in _projectAssigneeRepository.GetAll()
+                                            join o51 in _lookup_userRepository.GetAll() on o7.UserId equals o51.Id
+                                            where o.Id == o7.ProjectId
+                                            select o51).ToList()
+
+                           select new GetProjectForViewDto()
+                           {
+                               Project = new ProjectDto
+                               {
+                                   Name = o.Name,
+                                   Description = o.Description,
+                                   AccessType = o.AccessType,
+                                   Icon = o.Icon,
+                                   Color = o.Color,
+                                   Startdate = o.Startdate,
+                                   Enddate = o.Enddate,
+                                   Id = o.Id,
+                                   CreatorUserId = o.CreatorUserId,
+                                   Type = o.Type,
+                                   Status = o.Status,
+                                   Priority = o.Priority,
+                                   Progress = o.Progress,
+                                   ParentId = o.ParentId,
+                                   CreationTime = o.CreationTime,
+                                   Duration = o.Duration,
+                                   AssignedTo = o.AssignedTo,
+                                   Predecessor = o.Predecessor,
+                                   Hierarchy = o.Hierarchy
+                               },
+                               FullName = s7 == null || s7.FullName == null ? "" : s7.FullName.ToString(),
+                               AssingedToFullName = s8 == null || s8.FullName == null ? "" : s8.FullName.ToString(),
+                               Assignees = ObjectMapper.Map<List<UserListDto>>(Assignees),
+                               StatusName = s4 == null || s4.TaskName == null ? "" : s4.TaskName.ToString(),
+                               PriorityName = s5 == null || s5.PriorityName == null ? "" : s5.PriorityName.ToString(),
+                               StatusColor = s4 == null || s4.Color == null ? "" : s4.Color.ToString(),
+                               PriorityColor = s5 == null || s5.Color == null ? "" : s5.Color.ToString(),
+
+                               ProjectFiles = ObjectMapper.Map<List<ProjectFileDto>>(from p in _projectFileRepository.GetAll()
+                                                                                     where p.ProjectId == Id &&
+                                                                                     p.ActiveFile == true
+                                                                                     select new ProjectFileDto
+                                                                                     {
+                                                                                         Id = p.Id,
+                                                                                         Bytes = p.Bytes,
+                                                                                         ContentType = p.ContentType,
+                                                                                         CreationTime = p.CreationTime,
+                                                                                         CreatorUserId = p.CreatorUserId,
+                                                                                         DocumentNo = p.DocumentNo,
+                                                                                         FileExtension = p.FileExtension,
+                                                                                         FileName = p.FileName,
+                                                                                         FileSize = p.FileSize,
+                                                                                         LastModificationTime = p.LastModificationTime,
+                                                                                         ResolutionStatus = p.ResolutionStatus,
+                                                                                         DocumentName = p.DocumentName,
+                                                                                         ProjectFiles = ObjectMapper.Map<List<ProjectFileDto>>(_projectFileRepository.GetAll().Where(c => c.DocumentName == p.DocumentName && c.ProjectId == Id).ToList())
+                                                                                     }).ToList()
+                               //	 from p in _projectFileRepository.GetAll() select new { p.FileName, p.FileSize, ChildQuantity = _projectFileRepository.GetAll().Where(c => c.ParentId == p.Id).Count() };
+
+
+                           };
+                return data.ToList();
+
+            }
+
+            else if (action == 2)
+
+            {
+
+
+                List<ProjectDto> projects;
+
+                if (direction == 1)
+                {
+                    var Pf = await _lookup_projectRepository.FirstOrDefaultAsync((int)Id);
+                    var parameters = new SqlParameter[] {
+                new  SqlParameter("@Id", Pf.ParentId),
+               new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+
+            };
+                    projects = ObjectMapper.Map<List<ProjectDto>>(await _storeProcedureRepository.GetStoreProcedureService("GetHeirarchy", parameters));
+                    var data = from o in projects
+
+                               join o7 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o7.Id into j7
+                               from s7 in j7.DefaultIfEmpty()
+
+                               join o8 in _lookup_userRepository.GetAll() on o.AssignedTo equals o8.Id into j8
+                               from s8 in j8.DefaultIfEmpty()
+
+                               join o4 in _taskStatusRepository.GetAll() on o.Status equals o4.Id into j4
+                               from s4 in j4.DefaultIfEmpty()
+
+                               join o5 in _taskPriorityRepository.GetAll() on o.Priority equals o5.Id into j5
+                               from s5 in j5.DefaultIfEmpty()
+
+                               let Assignees = (from o7 in _projectAssigneeRepository.GetAll()
+                                                join o51 in _lookup_userRepository.GetAll() on o7.UserId equals o51.Id
+                                                where o.Id == o7.ProjectId
+                                                select o51).ToList()
+                               where o.ParentId == Pf.ParentId
+                               orderby o.Type descending
+                               select new GetProjectForViewDto()
+                               {
+                                   Project = new ProjectDto
+                                   {
+                                       Name = o.Name,
+                                       Description = o.Description,
+                                       AccessType = o.AccessType,
+                                       Icon = o.Icon,
+                                       Color = o.Color,
+                                       Startdate = o.Startdate,
+                                       Enddate = o.Enddate,
+                                       Id = o.Id,
+                                       CreatorUserId = o.CreatorUserId,
+                                       Type = o.Type,
+                                       Status = o.Status,
+                                       Priority = o.Priority,
+                                       Progress = o.Progress,
+                                       ParentId = o.ParentId,
+                                       CreationTime = o.CreationTime,
+                                       Duration = o.Duration,
+                                       AssignedTo = o.AssignedTo,
+                                       Predecessor = o.Predecessor,
+                                       Hierarchy = o.Hierarchy
+
+                                   },
+                                   FullName = s7 == null || s7.FullName == null ? "" : s7.FullName.ToString(),
+                                   AssingedToFullName = s8 == null || s8.FullName == null ? "" : s8.FullName.ToString(),
+                                   Assignees = ObjectMapper.Map<List<UserListDto>>(Assignees),
+                                   StatusName = s4 == null || s4.TaskName == null ? "" : s4.TaskName.ToString(),
+                                   PriorityName = s5 == null || s5.PriorityName == null ? "" : s5.PriorityName.ToString(),
+                                   StatusColor = s4 == null || s4.Color == null ? "" : s4.Color.ToString(),
+                                   PriorityColor = s5 == null || s5.Color == null ? "" : s5.Color.ToString(),
+                                   ProjectFiles = ObjectMapper.Map<List<ProjectFileDto>>(_projectFileRepository.GetAll().Where(c => c.ProjectId == Id && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Project).ToList())
+
+                               };
+                    return data.ToList();
+                }
+                else
+                {
+                    var parameters = new SqlParameter[] {
+                new  SqlParameter("@Id", Id),
+               new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+
+            };
+                    projects = ObjectMapper.Map<List<ProjectDto>>(await _storeProcedureRepository.GetStoreProcedureService("GetHeirarchy", parameters));
+                    var data = from o in projects
+
+                               join o7 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o7.Id into j7
+                               from s7 in j7.DefaultIfEmpty()
+
+                               join o8 in _lookup_userRepository.GetAll() on o.AssignedTo equals o8.Id into j8
+                               from s8 in j8.DefaultIfEmpty()
+
+                               join o4 in _taskStatusRepository.GetAll() on o.Status equals o4.Id into j4
+                               from s4 in j4.DefaultIfEmpty()
+
+                               join o5 in _taskPriorityRepository.GetAll() on o.Priority equals o5.Id into j5
+                               from s5 in j5.DefaultIfEmpty()
+
+                               let Assignees = (from o7 in _projectAssigneeRepository.GetAll()
+                                                join o51 in _lookup_userRepository.GetAll() on o7.UserId equals o51.Id
+                                                where o.Id == o7.ProjectId
+                                                select o51).ToList()
+                               where o.ParentId == Id
+                               orderby o.Type descending
+                               select new GetProjectForViewDto()
+                               {
+                                   Project = new ProjectDto
+                                   {
+                                       Name = o.Name,
+                                       Description = o.Description,
+                                       AccessType = o.AccessType,
+                                       Icon = o.Icon,
+                                       Color = o.Color,
+                                       Startdate = o.Startdate,
+                                       Enddate = o.Enddate,
+                                       Id = o.Id,
+                                       CreatorUserId = o.CreatorUserId,
+                                       Type = o.Type,
+                                       Status = o.Status,
+                                       Priority = o.Priority,
+                                       Progress = o.Progress,
+                                       ParentId = o.ParentId,
+                                       CreationTime = o.CreationTime,
+                                       Duration = o.Duration,
+                                       AssignedTo = o.AssignedTo,
+                                       Predecessor = o.Predecessor,
+                                       Hierarchy = o.Hierarchy
+
+                                   },
+                                   FullName = s7 == null || s7.FullName == null ? "" : s7.FullName.ToString(),
+                                   AssingedToFullName = s8 == null || s8.FullName == null ? "" : s8.FullName.ToString(),
+                                   Assignees = ObjectMapper.Map<List<UserListDto>>(Assignees),
+                                   StatusName = s4 == null || s4.TaskName == null ? "" : s4.TaskName.ToString(),
+                                   PriorityName = s5 == null || s5.PriorityName == null ? "" : s5.PriorityName.ToString(),
+                                   StatusColor = s4 == null || s4.Color == null ? "" : s4.Color.ToString(),
+                                   PriorityColor = s5 == null || s5.Color == null ? "" : s5.Color.ToString(),
+                                   ProjectFiles = ObjectMapper.Map<List<ProjectFileDto>>(_projectFileRepository.GetAll().Where(c => c.ProjectId == Id && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Project).ToList())
+
+                               };
+                    return data.ToList();
+                }
+
+
+            }
+            else
+            {
+                var parameters1 = new SqlParameter[] {
+                new  SqlParameter("@Id", Id),
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
+                var space = ObjectMapper.Map<List<ProjectDto>>(await _storeProcedureRepository.GetStoreProcedureService("GetSapceId", parameters1));
+
+                var data = from o in _lookup_projectRepository.GetAll()
+                           join o7 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o7.Id into j7
+                           from s7 in j7.DefaultIfEmpty()
+                           join o4 in _taskStatusRepository.GetAll() on o.Status equals o4.Id into j4
+                           from s4 in j4.DefaultIfEmpty()
+
+                           join o5 in _taskPriorityRepository.GetAll() on o.Priority equals o5.Id into j5
+                           from s5 in j5.DefaultIfEmpty()
+
+                           let Assignees = (from o7 in _projectAssigneeRepository.GetAll()
+                                            join o51 in _lookup_userRepository.GetAll() on o7.UserId equals o51.Id
+                                            where o.Id == o7.ProjectId
+                                            select o51).ToList()
+                           where o.ParentId == space.FirstOrDefault().Id
+                           select new GetProjectForViewDto()
+                           {
+                               Project = new ProjectDto
+                               {
+                                   Name = o.Name,
+                                   Description = o.Description,
+                                   AccessType = o.AccessType,
+                                   Icon = o.Icon,
+                                   Color = o.Color,
+                                   Startdate = o.Startdate,
+                                   Enddate = o.Enddate,
+                                   Id = o.Id,
+                                   CreatorUserId = o.CreatorUserId,
+                                   Type = o.Type,
+                                   Status = o.Status,
+                                   Priority = o.Priority,
+                                   Progress = o.Progress,
+                                   ParentId = o.ParentId,
+                                   CreationTime = o.CreationTime,
+                                   Duration = o.Duration,
+                                   AssignedTo = o.AssignedTo,
+                                   Predecessor = o.Predecessor,
+
+                               },
+
+                               Assignees = ObjectMapper.Map<List<UserListDto>>(Assignees),
+                               StatusName = s4 == null || s4.TaskName == null ? "" : s4.TaskName.ToString(),
+                               PriorityName = s5 == null || s5.PriorityName == null ? "" : s5.PriorityName.ToString(),
+                               StatusColor = s4 == null || s4.Color == null ? "" : s4.Color.ToString(),
+                               PriorityColor = s5 == null || s5.Color == null ? "" : s5.Color.ToString(),
+                               ProjectFiles = ObjectMapper.Map<List<ProjectFileDto>>(_projectFileRepository.GetAll().Where(c => c.ProjectId == Id && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Project).ToList())
+
+                           };
+                return data.ToList();
+            }
+
+        }
+
+        public async Task<List<UserListDto>> GetProjectUsers(int id)
+        {
+            return ObjectMapper.Map<List<UserListDto>>((from p in _lookup_projectRepository.GetAll()
+                                                        join pa in _projectAssigneeRepository.GetAll() on p.Id equals pa.ProjectId
+                                                        join u in _lookup_userRepository.GetAll() on pa.UserId equals u.Id
+                                                        where p.Id == id
+                                                        select u).ToList());
+
+
+        }
+
+
+        public async Task<GetProjectForEditOutput> GetProjectForEdit(EntityDto input)
+        {
+            var project = await _lookup_projectRepository.FirstOrDefaultAsync(e => e.Id == input.Id);
+            WeekdayDto[] WeekDay = null;
+            if (project.Type == (int)GRC.Status.ModuleStatusNames.ProjectType.Task)
+            {
+                var parameters1 = new SqlParameter[] {
+                new  SqlParameter("@Id", input.Id),
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
+                var Project = ObjectMapper.Map<List<ProjectDto>>(await _storeProcedureRepository.GetStoreProcedureService("GetProjectParents", parameters1));
+
+                WeekDay = ObjectMapper.Map<WeekdayDto[]>(await _weekdayRepository.GetAll().Where(e => e.ProjectId == Project.FirstOrDefault().Id).ToArrayAsync());
+            }
+            else if (project.Type == (int)GRC.Status.ModuleStatusNames.ProjectType.Project)
+            {
+                WeekDay = ObjectMapper.Map<WeekdayDto[]>(await _weekdayRepository.GetAll().Where(e => e.ProjectId == input.Id).ToArrayAsync());
+
+            }
+            var output = new GetProjectForEditOutput { Project = ObjectMapper.Map<CreateOrEditProjectDto>(project), WorkingDays = WeekDay };
+
+            return output;
+        }
+
+        public async Task<IEnumerable<SelectListItem>> UserListWithDepartment(int? Id, int? type)
+        {
+            if ((Id.HasValue && type != 4 && type != 1) || (type == 5 || type == 3 || type == 2))
+            {
+                var parameters1 = new SqlParameter[] {
+                new  SqlParameter("@Id", Id),
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
+                var projects = ObjectMapper.Map<List<ProjectDto>>(await _storeProcedureRepository.GetStoreProcedureService("GetSapceId", parameters1));
+
+                var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0),
+                new  SqlParameter("@ProjectId", projects.FirstOrDefault().Id)
+
+            };
+
+                var data = await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartmentForProject", parameters);
+                var selectListGroups = data
+                   .Select(i => i.Department)
+                   .Distinct()
+                   .ToDictionary(i => i,
+                       i => new SelectListGroup
+                       {
+                           Name = i
+                       });
+                return data
+                           .Select(user => new SelectListItem
+                           {
+                               Value = user.Id.ToString(),
+                               Text = user == null || user.FullName == null ? "" : user.FullName.ToString(),
+                               Group = selectListGroups[user.Department],
+                               Disabled = !user.ActivateLogin
+                           });
+
+            }
+            else
+            {
+                var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
+                var data = await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters);
+                var selectListGroups = data
+                   .Select(i => i.Department)
+                   .Distinct()
+                   .ToDictionary(i => i,
+                       i => new SelectListGroup
+                       {
+                           Name = i
+                       });
+                return data
+                           .Select(user => new SelectListItem
+                           {
+                               Value = user.Id.ToString(),
+                               Text = user == null || user.FullName == null ? "" : user.FullName.ToString(),
+                               Group = selectListGroups[user.Department],
+                               Disabled = !user.ActivateLogin
+                           });
+
+            }
+
+        }
+
+
+        [AbpAuthorize(AppPermissions.Pages_DocumentManagements_Edit)]
 		 protected virtual async Task Update(CreateOrEditDocumentManagementDto input)
          {
             var documentManagement = await _documentManagementRepository.FirstOrDefaultAsync((int)input.Id);

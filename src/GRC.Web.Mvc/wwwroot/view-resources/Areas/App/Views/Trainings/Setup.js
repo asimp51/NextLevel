@@ -21,6 +21,11 @@
             modalClass: 'CreateOrEditTrainingModal'
         });
 
+        var _createOrEditModal1 = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/TrainingRegisters/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/TrainingRegisters/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditTrainingRegisterModal'
+        });
 
         var _viewTrainingModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/Trainings/ViewtrainingModal',
@@ -99,13 +104,36 @@
                                 action: function (data) {
                                     deleteTraining(data.record.training);
                                 }
-                            }]
+                            },
+                            {
+                                text: app.localize('LogGroupTraining'),
+                                iconStyle: 'fas fa-users-medical mr-2',
+
+                                action: function (data) {
+                                    _createOrEditModal1.open({ trainingId: data.record.training.id, title: data.record.training.title, IsParticipants: true });
+
+                                }
+                            },
+
+                        ]
                     }
                 },
                 {
                     targets: 0,
                     data: "training.title",
-                    name: "title"
+                    name: "title",
+                    render: function (data, type, row, meta) {
+                        if (row.skillSetCount == 0) {
+                            return row.training.title + '    <span style="font-size: 1em; color: rgb(241, 9, 9);" id="RS18">' +
+                                '<i class="fas fa-flag"></i>' +
+                                ' </span>'
+                        }
+                        else {
+                            return '<span>' + row.training.title + '</span>';
+
+                        }
+                    }
+
                 },
                 {
                     targets: 1,

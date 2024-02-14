@@ -99,7 +99,7 @@ namespace GRC.TrainingManagement
                                 o.ExpiryNo,
                                 o.ExpiryFrequency,
                                 SkillSetRole= s2.SkillSetFk.SkillSetRoles,// DataCount.DistinctBy(c=>c.LTDesignationId).Count(),
-                                PersonnelCount =0,// DataCount.Select(c=>c.UserId).Count(),
+                                //PersonnelCount =0,// DataCount.Select(c=>c.UserId).Count(),
                             };
 
             var totalCount = await filteredTrainings.CountAsync();
@@ -124,6 +124,7 @@ namespace GRC.TrainingManagement
                     },
                     DesignationCount = o.SkillSetRole.GroupBy(c => c.LTDesignationId).Count(),//o.SkillSetRole.GroupBy(c => new { c.LTDesignationId }).Count(),
                     PersonnelCount = o.SkillSetRole.Select(c=>c.UserId).Count(),
+                    SkillSetCount=o.SkillSetRole.Count()
                 };
 
                 results.Add(res);

@@ -34,13 +34,15 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         }
 
-        public async Task<PartialViewResult> CreateOrEditModal(int? id, int? skillSetId, int? UserId, int? ParentId)
+        public async Task<PartialViewResult> CreateOrEditModal(int? id, int? skillSetId, int? UserId, int? ParentId, string title ,string UserName)
         {
             GetSkillSetResultForEditOutput getSkillSetResultForEditOutput;
 
             if (id!=0)
             {
                 getSkillSetResultForEditOutput = await _skillSetResultsAppService.GetSkillSetResultForEdit(new EntityDto { Id = (int)id });
+                getSkillSetResultForEditOutput.SkillSetResult.Title = title;
+                getSkillSetResultForEditOutput.SkillSetResult.Username = UserName;
             }
             else
             {
@@ -52,7 +54,8 @@ namespace GRC.Web.Areas.App.Controllers
 						UserId = UserId,
                         ParentId= ParentId,
                         ManagerId =await _skillSetResultsAppService.GetUserManagerId(UserId.Value),
-
+                        Username=UserName,
+                        Title=title,
 					}
 				};
             }

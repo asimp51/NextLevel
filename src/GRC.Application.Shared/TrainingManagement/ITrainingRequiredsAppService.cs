@@ -13,6 +13,7 @@ namespace GRC.TrainingManagement
         Task<PagedResultDto<GetTrainingRequiredForViewDto>> GetAll(GetAllTrainingRequiredsInput input);
 
         Task<GetTrainingRequiredForViewDto> GetTrainingRequiredForView(int id);
+        Task<GetTrainingRequiredForViewDto> GetTrainingRequired(int? id);
 
         Task<GetTrainingRequiredForEditOutput> GetTrainingRequiredForEdit(EntityDto input);
 

@@ -4,7 +4,7 @@
 @using GRC.Web.Areas.App.Models.TrainingRegisters
 @model CreateOrEditTrainingRegisterModalViewModel
 @using Abp.Extensions
-@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditTrainingRegister")) : L("CreateNewTrainingRegister")))
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.TrainingTitle))
 @{
 	bool IsParticipants = ViewBag.IsParticipants;
 }

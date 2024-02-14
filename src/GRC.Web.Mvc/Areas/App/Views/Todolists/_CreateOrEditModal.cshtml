@@ -236,7 +236,7 @@
 
                                             <div class="col-md-12 mb-3">
                                                 <label class="form-label" for="ManagementReview_MeetingType">@L("Description")</label>
-                                                <textarea class="form-control" id="AgendaTask_TaskDetail" value="@Model.Todolist.Description" type="text" name="description">@Model.Todolist.Description</textarea>
+                                                <textarea rows="7" class="form-control" id="AgendaTask_TaskDetail" value="@Model.Todolist.Description" type="text" name="description">@Model.Todolist.Description</textarea>
 
 
                                             </div>
@@ -336,7 +336,7 @@
                                                                     <i class="fal fa-plus fs-xl"></i>
                                                                 </span>
                                                             </span>
-                                                            Other Information
+                                                            Task Management
                                                         </a>
                                                     </div>
                                                     <div id="js_demo_accordion-2a" class="collapse" data-parent="#js_demo_accordion-2">
@@ -417,7 +417,7 @@
                                     </div>*@
                                 <div class="panel-container show" role="content">
 
-                                    @await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = @Model.Todolist.MasterRecordId, ModuleId = Model.Todolist.ModuleId })
+                                                    @await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = (@Model.Todolist.MasterRecordId==0 ? @Model.Todolist.Id :@Model.Todolist.MasterRecordId) , ModuleId = Model.Todolist.ModuleId })
 
 
                                 </div>

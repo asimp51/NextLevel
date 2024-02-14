@@ -182,6 +182,16 @@ namespace GRC.TrainingManagement
 
         }
 
+        public async Task<GetTrainingRequiredForViewDto> GetTrainingRequired(int? id)
+        {
+            var filteredRiskActivities = _trainingRequiredRepository
+                .GetAll()
+                .Where(e => e.SkillSetId == id);
+            //filteredRiskActivities= filteredRiskActivities.GroupBy(c => c.TrainingId).i;
+
+            var output = new GetTrainingRequiredForViewDto { TrainingRequireds = ObjectMapper.Map<List<TrainingRequiredDto>>(filteredRiskActivities) };
+            return output;
+        }
         public async Task Delete(EntityDto input)
         {
             await _trainingRequiredRepository.DeleteAsync(input.Id);

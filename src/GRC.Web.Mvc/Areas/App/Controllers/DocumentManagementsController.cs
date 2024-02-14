@@ -638,7 +638,7 @@ namespace GRC.Web.Areas.App.Controllers
             {
                 Project = getProjectForEditOutput.Project,
                 WorkingDays = getProjectForEditOutput.WorkingDays,
-                ProjectUserList = await _projectsAppService.UserListWithDepartment((int)DepartmentId, getProjectForEditOutput.Project.Type),
+                ProjectUserList = await _projectsAppService.UserListWithDepartment(Pid, getProjectForEditOutput.Project.Type),
                 Assignees = await _projectsAppService.GetProjectUsers((int)DepartmentId.Value)
 
             };

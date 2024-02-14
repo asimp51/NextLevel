@@ -17,6 +17,8 @@ using GRC.Authorization.Users;
 using System.Dynamic;
 using Abp.Domain.Repositories;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.VisualBasic;
+using OpenXmlPowerTools;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -134,7 +136,7 @@ namespace GRC.Web.Areas.App.Controllers
         }
         [HttpPost]
         //    [AbpAllowAnonymous]
-        public async Task<ActionResult> GetTasks(int? Assignedto, int? Status, int? Priority,DateTime? From,DateTime? To,bool? MyTask)
+        public async Task<ActionResult> GetTasks(int? Assignedto, int? Status, int? Priority,DateTime? From,DateTime? To, DateTime? DueTo, DateTime? DueFrom)
         {
             //  var TaskStatusList = _todoStatusRepository.GetAll();
             //        var viewModel = (from at in _todoStatusRepository.GetAll()
@@ -172,8 +174,8 @@ namespace GRC.Web.Areas.App.Controllers
                              select new {
                                  Title = tl == null ? string.Empty : tl.Title,
                                  AutoCode= tl == null ? string.Empty : tl.AutoCode,
-                                 DueDate = tl == null ? string.Empty : tl.DueDate == null ? "" : tl.DueDate.Value.ToLocalTime().ToString("dd/MM/yyyy"),
-                                 CreationDate= tl ==null ?  DateTime.Now : tl.CreationTime.ToLocalTime() ,
+                                 DueDate = tl == null ? null : tl.DueDate,
+                                 CreationDate= tl ==null ?  DateTime.Now : tl.CreationTime ,
                                  RId = tl == null ? 0 : tl.Id,
                                  Creator = tl == null ? null : tl.CreatorUserId == null ? null : tl.CreatorUserId,
                                  Assignee= tl == null ? null : tl.AssignedToFk == null ? null : String.Format("{0}{1}",tl.AssignedToFk.Name[0], tl.AssignedToFk.Surname[0]),
@@ -210,11 +212,15 @@ namespace GRC.Web.Areas.App.Controllers
                 viewModel = viewModel.Where(c => c.CreationDate <= To).AsQueryable();
 
             }
-            if (MyTask != null)
+            if (DueFrom != null && DueTo != null)
             {
-                viewModel = viewModel.Where(c => c.User == AbpSession.UserId).AsQueryable();
+                viewModel = viewModel.Where(c => c.DueDate >= DueFrom && c.DueDate <= DueTo).AsQueryable();
 
             }
+            //if (DueFrom != null)
+            //{
+            //    viewModel = viewModel.Where(c => c.DueDate == DueTo).AsQueryable();
+            //}
             var data = viewModel.GroupBy(x => new { x.StatusName, x.Id });
             var Datakanban = new List<TaskKanban>();
 
@@ -270,11 +276,12 @@ namespace GRC.Web.Areas.App.Controllers
                                   " <div class='d-flex flex-column align-items-start'>" +
                                        "<span class='text-dark-50 font-weight-bold mb-1' >" + sta.Title + "</span>" +
 
-                              (sta.DueDate=="" ? " " :"<span class='label label-inline label-light-primary font-weight-bold mb-1'>" + sta.DueDate + "</span>") +
+                              (sta.DueDate==null ? " " :"<span class='label label-inline label-light-primary font-weight-bold mb-1'>" + sta.DueDate.Value.ToString("dd/MM/yyyy") + "</span>") +
                               (sta.Prioriy == null ? " " : sta.Prioriy ==1 ? "<span class='badge1 ml-2' style='background: rgb(216, 216, 216); color: rgb(35, 109, 56)'>Low</span>" : sta.Prioriy == 2 ? "<span class='badge1 ml-2' style='background: rgb(111, 221, 255); color: rgb(32, 68, 141)'>Medium</span>" : sta.Prioriy == 3 ? "<span class='badge1 ml-2' style='background: rgb(255, 204, 0); color: rgb(130, 96, 18)'>High</span>" : "<span class='badge1 ml-2' style='background: rgb(245, 0, 0); color: #fff'>Urgent</span>") +
 
                                    "</div>" +
-                               "</div>" + "<span style='white-space: nowrap;font-size: 12px;'>Assigned By: " + user.FullName + "</span>"+
+                               "</div>" + "<span style='white-space: nowrap;font-size: 12px;'>Assigned By: " + user.FullName + "</span></br>"+
+                               "<span style=\"white-space: nowrap;font-size: 12px;\">Assigned On: "+ kanban1.createdon + " </span>"+
                                "<div class='panel-content rounded-bottom border-faded border-left-0 border-right-0  text-muted d-flex'>"+
                                             //<span class="badge badge-info fw-400 mr-2">
                                             //    Footer badge
@@ -289,7 +296,7 @@ namespace GRC.Web.Areas.App.Controllers
                                            "<div class='progress mt-2 ml-1' style='width: -webkit-fill-available;'><div class='progress-bar' role='progressbar' style='width:" + sta.Progress + "%;' aria-valuenow='" + sta.Progress + "' aria-valuemin='0' aria-valuemax='100'>" + sta.Progress + "%</div></div>" +
                                         //"<small class='mb-1 d-block'>Completion with:" + sta.Progress + "%</small>"<input class='js-range-slider' id=''  name='progress' />" +
                                         //   "<div class='js-easy-pie-chart color-info-500 position-relative d-inline-flex align-items-center justify-content-center' data-percent="+ sta.Progress + " ><span class='js-percent d-block text-dark'>"+ sta.Progress + "</span></div>" +
-                                        "</div><span style=\"white-space: nowrap;font-size: 12px;\">Assigned On: "+ kanban1.createdon + " </span><script> $('.js-easy-pie-chart').easyPieChart({animate: 2000,lineWidth:3, size:60, barColor:\"#1dc9b7\"    });</script>";
+                                        "</div><script> $('.js-easy-pie-chart').easyPieChart({animate: 2000,lineWidth:3, size:60, barColor:\"#1dc9b7\"    });</script>";
                     }
                     else
                     {
@@ -300,7 +307,7 @@ namespace GRC.Web.Areas.App.Controllers
                                   " <div class='d-flex flex-column align-items-start'>" +
                                        "<span class='text-dark-50 font-weight-bold mb-1 text-blur' >" + Encoding.UTF8.GetBytes(sta.Title) + "</span>" +
 
-                                 (sta.DueDate == "" ? "" : "<span class='label label-inline label-light-primary font-weight-bold mb-1'>" + sta.DueDate + "</span>") +
+                                 (sta.DueDate == null ? " " : "<span class='label label-inline label-light-primary font-weight-bold mb-1'>" + sta.DueDate.Value.ToString("dd/MM/yyyy") + "</span>") +
                               (sta.Prioriy == null ? " " : sta.Prioriy == 1 ? "<span class='badge1 ml-2' style='background: rgb(216, 216, 216); color: rgb(35, 109, 56)'>Low</span>" : sta.Prioriy == 2 ? "<span class='badge1 ml-2' style='background: rgb(111, 221, 255); color: rgb(32, 68, 141)'>Medium</span>" : sta.Prioriy == 3 ? "<span class='badge1 ml-2' style='background: rgb(255, 204, 0); color: rgb(130, 96, 18)'>High</span>" : "<span class='badge1 ml-2' style='background: rgb(245, 0, 0); color: #fff'>Urgent</span>") +
 
                                  "</div>" +

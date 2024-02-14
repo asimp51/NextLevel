@@ -129,9 +129,9 @@
                                     action: function (data) {
                                         debugger
                                         if (data.record.skillSet.userSkillSetCount == 0)
-                                            _createOrEditModal1.open({ id: data.record.skillSet.resultId, skillSetId: data.record.skillSet.id, userId: data.record.skillSet.userId, parentId: null });
+                                            _createOrEditModal1.open({ id: data.record.skillSet.resultId, skillSetId: data.record.skillSet.id, userId: data.record.skillSet.userId, parentId: null, title: data.record.skillSet.title, UserName: $("#TraineeName").text() });
                                         else {
-                                            _createOrEditModal1.open({ id: data.record.skillSet.resultId, skillSetId: data.record.skillSet.id, userId: data.record.skillSet.userId, parentId: data.record.skillSet.resultId });
+                                            _createOrEditModal1.open({ id: data.record.skillSet.resultId, skillSetId: data.record.skillSet.id, userId: data.record.skillSet.userId, parentId: data.record.skillSet.resultId, title: data.record.skillSet.title, UserName: $("#TraineeName").text() });
                                         }
                                     }
                                 },
@@ -165,7 +165,7 @@
                         targets: 1,
                         data: "skillSet.categoryName",
                         name: "categoryName",
-                        visible: false
+                       // visible: false
 
                     },
                     {

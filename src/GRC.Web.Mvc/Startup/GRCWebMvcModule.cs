@@ -24,11 +24,13 @@ using DevExpress.AspNetCore.Reporting.ReportDesigner;
 using DevExpress.AspNetCore.Reporting.WebDocumentViewer;
 using GRC.Web.Areas.App;
 using GRC.Web.Areas.App.Services;
+using Abp.Runtime.Caching.Redis;
 
 namespace GRC.Web.Startup
 {
     [DependsOn(
-        typeof(GRCWebCoreModule)
+        typeof(GRCWebCoreModule),
+        typeof(AbpRedisCacheModule)
     )]
     public class GRCWebMvcModule : AbpModule
     {
@@ -43,7 +45,15 @@ namespace GRC.Web.Startup
         {
             Configuration.Modules.AbpWebCommon().MultiTenancy.DomainFormat = _appConfiguration["App:WebSiteRootAddress"] ?? "https://localhost:44302/";
             Configuration.Modules.AspNetZero().LicenseCode = _appConfiguration["AbpZeroLicenseCode"];
-         //   Configuration.Modules.AbpWebCommon().SendAllExceptionsToClients = true;
+            Configuration.MultiTenancy.IgnoreFeatureCheckForHostUsers = true;
+
+            //Configuration.Caching.UseRedis(options =>
+            //{
+            //    options.ConnectionString = _appConfiguration["RedisCache:ConnectionString"];
+            //    options.DatabaseId = _appConfiguration.GetValue<int>("RedisCache:DatabaseId");
+            //});
+
+            //   Configuration.Modules.AbpWebCommon().SendAllExceptionsToClients = true;
             Configuration.Navigation.Providers.Add<AppNavigationProvider>();
          //   IocManager.Register(typeof(WebDocumentViewerController), DependencyLifeStyle.Transient);
             IocManager.Register(typeof(CustomQueryBuilderController), DependencyLifeStyle.Transient);

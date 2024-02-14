@@ -16,6 +16,10 @@ namespace GRC.TrainingManagement
 
         public virtual string Description { get; set; }
 
+        public virtual int? SkillSetId { get; set; }
+
+        [ForeignKey("SkillSetId")]
+        public SkillSet SkillSetFk { get; set; }
         public virtual long? UserId { get; set; }
 
         [ForeignKey("UserId")]

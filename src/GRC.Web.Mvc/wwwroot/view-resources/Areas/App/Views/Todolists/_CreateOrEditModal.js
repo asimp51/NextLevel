@@ -12,11 +12,12 @@
         });
         this.init = function (modalManager) {
             _modalManager = modalManager;
+            modalId = _modalManager.getModalId();
 
             var modal = _modalManager.getModal();
             modal.find('.date-picker').datetimepicker({
                 locale: abp.localization.currentLanguage.name,
-                format: 'L'
+                format: 'L',
             });
           
   
@@ -43,7 +44,6 @@
                 return $state;
 
             }
-            modalId = _modalManager.getModalId();
             modal.find(".select2-employee").select2({
                 templateResult: formatState,
                 templateSelection: formatState,

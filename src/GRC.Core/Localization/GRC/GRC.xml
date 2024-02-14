@@ -3,6 +3,8 @@
   <texts>    <text name="SkillSetResult">Skill set result</text>
     <text name="GRC.TrainingManagement.SkillSetResult">SkillSetResult</text>
     <text name="ManagerNotes">Manager notes</text>
+    <text name="LogGroupTraining">Log group training</text>
+
     <text name="SkillSetResultsHeaderInfo">Skill set results header info</text>
     <text name="CreateNewSkillSetResult">Create new skill set result</text>
     <text name="EditSkillSetResult">Edit skill set result</text>
@@ -10,7 +12,9 @@
     <text name="SkillSetResults">Skill set results</text>
     <text name="SelfAssessmentId">Self assessment id</text>
     <text name="ManagerAssessmentId">Manager assessment id</text>
+    <text name="Manager">Manager</text>
     <text name="SelfNotes">Self notes</text>
+
     <text name="ManagerNoted">Manager noted</text>
     <text name="SkillsetCategory">Skillset Category</text>
     <text name="SkillSetsHub">Skillsets Hub</text>
@@ -18,7 +22,7 @@
     <text name="SkillsetDescription">Skillset Description</text>
     <text name="Personnel">Personnel</text>
      <text name="Mandatory">Mandatory</text>
-     <text name="Howwouldyouevaluateyourcurrentproficiencyin">How would you evaluate your current proficiency in [specific skill or competency]</text>
+     <text name="Howwouldyouevaluateyourcurrentproficiencyin{0}">How would you evaluate your current proficiency in {0}</text>
      <text name="Pleaseprovideexamplesorevidencetosupportyourselfassessmentandspecifyanyadditionaltrainingyouneedtoenhanceyourskills.">Please provide examples or evidence to support your self-assessment, and specify any additional training you need to enhance your skills.</text>
      <text name="Tofilloutanygapsbetweenthecurrentandtargetedskillsetswhatadditionaltraining(s)doyouneed?">To fill out any gaps between the current and targeted skill sets, what additional training(s) do you need?</text>
      <text name="ImmediateSupervisor/ManagerAssessment">Immediate Supervisor/Manager Assessment</text>

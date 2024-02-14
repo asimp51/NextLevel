@@ -16,6 +16,8 @@ namespace GRC.TrainingManagement
         Task<GetSkillSetResultForViewDto> GetSkillSetResultForView(int id);
 		Task<long?> GetUserManagerId(long userId);
 		Task<IEnumerable<SelectListItem>> UserListWithDepartment();
+		Task<GetSkillSetResultForViewDto> GetSkillSetResult(int? id);
+
 
 		Task<GetSkillSetResultForEditOutput> GetSkillSetResultForEdit(EntityDto input);
 

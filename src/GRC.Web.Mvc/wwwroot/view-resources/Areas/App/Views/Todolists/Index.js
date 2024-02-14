@@ -182,12 +182,13 @@
         });
 
         $(document).on("change", "input[type='radio'][name='WorkingDays']", function () {
-            abp.ui.setBusy();
             debugger;
             var Kdata;
             if (this.value == 1) {
 
                 debugger;
+                abp.ui.setBusy();
+
                 $.ajax({
                     type: "POST",
                     url: abp.appPath + 'App/Todolists/GetTasks',
@@ -195,7 +196,7 @@
                     traditional: true,
                     async: false,
                     // contentType: "application/json; charset=utf-8",
-                    data: { MyTask: true },
+                    data: { Assignedto: abp.session.userId },
                     success: function (data) {
                         debugger;
                         abp.ui.clearBusy();
@@ -410,6 +411,8 @@
             }
             else if (this.value == 2) {
                 debugger;
+                abp.ui.setBusy();
+
                 $.ajax({
                     type: "POST",
                     url: abp.appPath + 'App/Todolists/GetTasks',
@@ -417,7 +420,7 @@
                     traditional: true,
                     async: false,
                     // contentType: "application/json; charset=utf-8",
-                    data: { From: new Date().toJSON().slice(0, 10) },
+                    data: { DueFrom: new Date().toJSON().slice(0, 10), DueTo: new Date().toJSON().slice(0, 10), Assignedto: abp.session.userId },
                     success: function (data) {
                         debugger;
                         abp.ui.clearBusy();
@@ -634,6 +637,8 @@
                 debugger;
                 var date = new Date();
                 date.setDate(date.getDate() + 1);
+                abp.ui.setBusy();
+
                 $.ajax({
                     type: "POST",
                     url: abp.appPath + 'App/Todolists/GetTasks',
@@ -641,7 +646,7 @@
                     traditional: true,
                     async: false,
                     // contentType: "application/json; charset=utf-8",
-                    data: { From: date.toJSON().slice(0, 10) },
+                    data: { DueFrom: date.toJSON().slice(0, 10), DueTo: date.toJSON().slice(0, 10), Assignedto: abp.session.userId },
                     success: function (data) {
                         debugger;
                         abp.ui.clearBusy();
@@ -867,6 +872,8 @@
                 const lastDay = new Date(
                     today.setDate(today.getDate() - today.getDay() + 6),
                 );
+                abp.ui.setBusy();
+
                 $.ajax({
                     type: "POST",
                     url: abp.appPath + 'App/Todolists/GetTasks',
@@ -874,7 +881,7 @@
                     traditional: true,
                     async: false,
                     // contentType: "application/json; charset=utf-8",
-                    data: { From: firstDay.toJSON().slice(0, 10), To: lastDay.toJSON().slice(0, 10) },
+                    data: { DueFrom: firstDay.toJSON().slice(0, 10), DueTo: lastDay.toJSON().slice(0, 10), Assignedto: abp.session.userId },
                     success: function (data) {
                         debugger;
                         abp.ui.clearBusy();
@@ -1090,6 +1097,8 @@
 
             else if (this.value == 5) {
                 debugger;
+                abp.ui.setBusy();
+
                 $.ajax({
                     type: "POST",
                     url: abp.appPath + 'App/Todolists/GetTasks',
@@ -1097,7 +1106,7 @@
                     traditional: true,
                     async: false,
                     // contentType: "application/json; charset=utf-8",
-                    data: { MyTask: null },
+                    // data: { MyTask: null },
                     success: function (data) {
                         debugger;
                         abp.ui.clearBusy();

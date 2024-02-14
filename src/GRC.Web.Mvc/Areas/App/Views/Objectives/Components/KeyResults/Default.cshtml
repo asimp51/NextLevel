@@ -78,7 +78,28 @@
                 }
                
                     <div class="panel-toolbar mt-3 ml-3 col-md-1">
-                         @if ((itm.KeyResult.UserId != null && itm.KeyResult.UserId == AbpSession.UserId) ||itm.KeyResult.CreatorUserId == AbpSession.UserId )
+                         <div class="input-group-append">
+                              @if (itm.KeyResult.CreatorUserId == AbpSession.UserId)
+                        {
+                            <ul class="dropdown-menu">
+                                @if ((itm.KeyResult.UserId != null && itm.KeyResult.UserId == AbpSession.UserId) || itm.KeyResult.CreatorUserId == AbpSession.UserId)
+                                {
+                                    <li><a data-template-id="@itm.KeyResult.Id"  class="editdetailplan"><i class="fas fa-edit pr-2"></i>Edit</a></li>
+                                }
+                                @if (itm.KeyResult.CreatorUserId == AbpSession.UserId)
+                                {
+                                    <li><a data-template-id="@itm.KeyResult.Id" class="js-delete"><i class="fas fa-trash pr-2"></i>Delete</a></li>
+                                }
+                                 @if (itm.KeyResult.UserId != null && itm.KeyResult.UserId == AbpSession.UserId) 
+                                {
+                                   <li><a  id="@itm.KeyResult.Id" class="addTask"><i class="fas fa-pen pr-2"></i> @L("AssignATask")</a></li>
+
+                                }
+                            </ul>
+                            <button class="btn1 btn-xs dropdown-toggle dropdown-toggle-split waves-effect waves-themed" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span></button>
+                        }
+                    </div>
+                    @*             @if ((itm.KeyResult.UserId != null && itm.KeyResult.UserId == AbpSession.UserId) ||itm.KeyResult.CreatorUserId == AbpSession.UserId )
                 {
                         <button data-template-id="@itm.KeyResult.Id" class="btn btn-sm  btn-icon btn-inline-block mr-1 editdetailplan">
                         <i class="fal fa-edit"></i>
@@ -89,7 +110,7 @@
                     <button data-template-id="@itm.KeyResult.Id" class="btn btn-sm  btn-icon btn-inline-block mr-1 js-delete">
                         <i class="fal fa-trash"></i>
                     </button>
-                }
+                } *@
                     @*<button class="btn btn-icon btn-sm btn-success shadow-0 rounded-circle waves-effect waves-themed">
                 <i class="fal fa-cog"></i>
             </button>*@
@@ -117,7 +138,7 @@
                                     <span class="badge badge-pill ml-2 badge-danger fw-400 l-h-n num-of-tasksi_34" id="taskC@(itm.KeyResult.Id)">
                                      </span>
                                 </a>
-                                                                <a href="#" id="@itm.KeyResult.Id" class="btn btn-outline-dark btn-pills waves-effect waves-themed float-right addTask"><i class="fal fa-pen"></i> @L("AssignATask")</a>
+                                                                @* <a href="#" id="@itm.KeyResult.Id" class="btn btn-outline-dark btn-pills waves-effect waves-themed float-right addTask"><i class="fal fa-pen"></i> @L("AssignATask")</a> *@
 
                                 }
                                 @*<button type="button" id="@itm.KeyResult.Id" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed float-right edittodo"><i class="fa fa-save"></i> </button>*@

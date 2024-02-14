@@ -15,7 +15,10 @@ namespace GRC.TrainingManagement.Dtos
 		public  long? ManagerId { get; set; }
 
 		public string SelfNotes { get; set; }
-		public long? UserId { get; set; }
+        public string Title { get; set; }
+        public string Username { get; set; }
+
+        public long? UserId { get; set; }
 
 		public string ManagerNotes { get; set; }
 

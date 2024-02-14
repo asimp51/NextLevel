@@ -72,7 +72,7 @@
                 defaultValues: {
                     'text-input': 'foo'
                 },
-                isFirstItemUndeletable: true,
+          //      isFirstItemUndeletable: true,
                 show: function () {
                     $(this).slideDown();
                     //   var repeaterItems = $("div[data-repeater-item] > div.col-md-11");
@@ -288,33 +288,43 @@
 
             });
             //$.each(projectFile.Repeated, function (i, val) {
-                
+
             //    console.log(val.Approvees);
             //    Approvers.push(val.Approvees);
             //});
+
             projectFile.Approvers = Approvers
-            abp.ui.setBusy("#" + modalId);
+            if (Approvers.length > 0) {
+                abp.ui.setBusy("#" + modalId);
 
-			 _projectFilesService.update(
-				projectFile
-			 ).done(function () {
-                 abp.notify.info(app.localize('SavedSuccessfully'));
-                 $(".approval").text(app.localize('ViewApprovalWorkflow'))
-                 $("#start").hide()
-                 $("#startAndcancel").show()
-                 debugger;
+                _projectFilesService.update(
+                    projectFile
+                ).done(function () {
+                    abp.notify.info(app.localize('SavedSuccessfully'));
+                    $(".approval").text(app.localize('ViewApprovalWorkflow'))
+                    $("#start").hide()
+                    $("#startAndcancel").show()
+                    debugger;
 
-                 var href = document.location.href;
-                 var lastPathSegment = href.substr(href.lastIndexOf('/') + 1);
-                 if (lastPathSegment == "DocumentManagements" || lastPathSegment == "DocumentManagements#")
-                 abp.event.trigger('app.createOrEditDocumentManagementModalSaved');
-                 else
-                 abp.event.trigger('app.OpenWorkflow', { isClose: true });
-               _modalManager.close();
+                    var href = document.location.href;
+                    var lastPathSegment = href.substr(href.lastIndexOf('/') + 1);
+                    if (lastPathSegment == "DocumentManagements" || lastPathSegment == "DocumentManagements#") {
+                        abp.event.trigger('app.createOrEditDocumentManagementModalSaved');
+                        abp.event.trigger('app.ReloadProjectFileApproverModel', { Id: $("#id").val() });
 
-			 }).always(function () {
-                 abp.ui.clearBusy("#" + modalId);
-             });
+                    }
+                    else
+                        abp.event.trigger('app.OpenWorkflow', { isClose: true });
+                    _modalManager.close();
+
+                }).always(function () {
+                    abp.ui.clearBusy("#" + modalId);
+                });
+            }
+            else {
+                abp.notify.warn("Select the atleast one approver");
+
+            }
         };
 
 

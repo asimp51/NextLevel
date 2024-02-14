@@ -7,6 +7,8 @@ using GRC.Dto;
 using System.Collections.Generic;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using GRC.WorkManagement.Dtos;
+using GRC.Authorization.Users.Dto;
 
 namespace GRC.DocumentControl
 {
@@ -15,8 +17,12 @@ namespace GRC.DocumentControl
         Task<PagedResultDto<GetDocumentManagementForViewDto>> GetAll(GetAllDocumentManagementsInput input);
 
         Task<GetDocumentManagementForViewDto> GetDocumentManagementForView(int id);
+        Task<List<GetProjectForViewDto>> GetProjectChilds(int id, int action, int? direction);
+        Task<List<UserListDto>> GetProjectUsers(int id);
+        Task<GetProjectForEditOutput> GetProjectForEdit(EntityDto input);
+        Task<IEnumerable<SelectListItem>> UserListWithDepartment(int? Id, int? type);
 
-		Task<GetDocumentManagementForEditOutput> GetDocumentManagementForEdit(EntityDto input);
+        Task<GetDocumentManagementForEditOutput> GetDocumentManagementForEdit(EntityDto input);
 
 		Task<object> CreateOrEdit(CreateOrEditDocumentManagementDto input);
 		Task UpdateApprover(CreateOrEditDocumentManagementDto input);
