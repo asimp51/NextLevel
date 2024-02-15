@@ -163,6 +163,33 @@
             
 
         };
+        function deleteProjectFileWorkflow(projectFileWorkflow) {
+            abp.message.confirm(
+                '',
+                app.localize('AreYouSure'),
+                function (isConfirmed) {
+                    if (isConfirmed) {
+                        _projectFileWorkflowsService.delete({
+                            id: projectFileWorkflow
+                        }).done(function () {
+                            abp.notify.success(app.localize('SuccessfullyDeleted'));
+                            abp.event.trigger('app.ReloadProjectFileApproverModel', { Id: $("#id").val() });
+                            _modalManager.close();
+
+                        });
+                    }
+                }
+            );
+        }
+
+
+        $(document).on("click", ".appId", function (event) {
+            event.stopImmediatePropagation()
+            deleteProjectFileWorkflow(this.id)
+
+
+        });
+
 
         $('#OpenProjectLookupTableButton').click(function () {
             debugger;
@@ -319,6 +346,8 @@
 
                 }).always(function () {
                     abp.ui.clearBusy("#" + modalId);
+                    _modalManager.close();
+
                 });
             }
             else {

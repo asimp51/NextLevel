@@ -387,10 +387,10 @@
                                     //if ((toNumbers.indexOf(abp.session.userId) > -1)) {
                                     //    alert("hello")
                                     //}
-                                    if ((($.inArray(abp.session.userId, toNumbers) != -1) || full.record.documentManagement.author == abp.session.userId) && full.record.documentManagement.creatorUserId != abp.session.userId) {
+                                    if ((($.inArray(abp.session.userId, toNumbers) != -1) || full.record.documentManagement.author == abp.session.userId) && full.record.documentManagement.creatorUserId != abp.session.userId || _permissions.edit == true) {
                                         return true
                                     }
-                                    else if (full.record.documentManagement.creatorUserId == abp.session.userId) {
+                                    else if (full.record.documentManagement.creatorUserId == abp.session.userId || _permissions.edit == true) {
                                         return true
                                     }
                                     else {
@@ -433,7 +433,7 @@
                                     if (full.record.documentManagement.isApproved == null && (($.inArray(abp.session.userId, toNumbers) != -1) || full.record.documentManagement.approver == abp.session.userId || full.record.documentManagement.author == abp.session.userId) && full.record.documentManagement.creatorUserId != abp.session.userId) {
                                         return false
                                     }
-                                    else if (full.record.documentManagement.creatorUserId == abp.session.userId || _permissions.delete==true) {
+                                    else if (full.record.documentManagement.creatorUserId == abp.session.userId || _permissions.delete == true) {
                                         return true
                                     }
                                     else {
@@ -739,9 +739,9 @@
                             //},
                             {
                                 text: app.localize('ManagementOfChange'),
-                                //visible: function () {
-                                //    return _permissions.edit;
-                                //},
+                                visible: function () {
+                                    return _permissions.edit;
+                                },
                                 action: function (data) {
                                     debugger;
                                     if (data.record.documentManagement.resolutionResult == 2) {
@@ -765,10 +765,10 @@
                                     //if ((toNumbers.indexOf(abp.session.userId) > -1)) {
                                     //    alert("hello")
                                     //}
-                                    if ((($.inArray(abp.session.userId, toNumbers) != -1) || ($.inArray(abp.session.userId, toNumbers1) != -1) || full.record.documentManagement.author == abp.session.userId) && full.record.documentManagement.creatorUserId != abp.session.userId) {
+                                    if ((($.inArray(abp.session.userId, toNumbers) != -1) || ($.inArray(abp.session.userId, toNumbers1) != -1) || full.record.documentManagement.author == abp.session.userId) && full.record.documentManagement.creatorUserId != abp.session.userId || _permissions.edit == true) {
                                         return true
                                     }
-                                    else if (full.record.documentManagement.creatorUserId == abp.session.userId) {
+                                    else if (full.record.documentManagement.creatorUserId == abp.session.userId || _permissions.edit == true) {
                                         return true
                                     }
                                     else {

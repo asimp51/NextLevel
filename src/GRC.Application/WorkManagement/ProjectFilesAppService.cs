@@ -961,9 +961,10 @@ namespace GRC.WorkManagement
                     await _projectFileRepository.UpdateAsync(projectFile);
                     var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
 
-                    foreach (var itm in projectFile.ProjectFileWorkflows)
+                foreach (var itm in projectFile.ProjectFileWorkflows)
+                {
+                    if (itm.Status == null && itm.ActivateFlow == true)
                     {
-
                         var user = await UserManager.GetUserByIdAsync((long)itm.UserId);
 
                         await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), projectFile.FileName + "is removed from your approvals", NotificationSeverity.Info);
@@ -997,7 +998,7 @@ namespace GRC.WorkManagement
                   );
                         }
                     }
-
+                }
 
                     return true;
                 }

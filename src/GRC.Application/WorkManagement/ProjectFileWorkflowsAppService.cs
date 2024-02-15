@@ -408,7 +408,7 @@ new ApprovalDetails { Message = projectFile.FileName + " need your approval", Us
          public async Task<bool> Delete(EntityDto input)
          {
             var projectFileWorkflow = await _projectFileWorkflowRepository.FirstOrDefaultAsync((int)input.Id);
-
+           
             if (projectFileWorkflow.Status == null)
             {
                 var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
@@ -416,7 +416,8 @@ new ApprovalDetails { Message = projectFile.FileName + " need your approval", Us
                 await _projectFileWorkflowRepository.DeleteAsync(input.Id);
                 await CurrentUnitOfWork.SaveChangesAsync();
 
-                var projectFile = await _lookup_projectFileRepository.FirstOrDefaultAsync(c => c.Id == projectFileWorkflow.ProjectFileId);
+                    var projectFile = _lookup_projectFileRepository.GetAll()
+               .Include(c => c.ProjectFileWorkflows).Where(c => c.Id == projectFileWorkflow.ProjectFileId.Value).FirstOrDefault();
 
                 await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), projectFile.FileName + "is removed from your approvals", NotificationSeverity.Info);
 
@@ -437,7 +438,8 @@ new ApprovalDetails { Message = projectFile.FileName + " need your approval", Us
                 {
                     await _chatCommunicator.UpdateApproverCount(clients, new ApprovalDetails { Message = projectFile.FileName + " is removed from your approvals", UserId = (long)projectFileWorkflow.UserId });
                 }
-               if(projectFile.FlowType==2)
+            
+                if (projectFile.FlowType==2)
                 { 
                 var userdata = projectFile.ProjectFileWorkflows.Where(c => c.Status == null).FirstOrDefault();
                 if (userdata != null)
@@ -479,7 +481,21 @@ new ApprovalDetails { Message = projectFile.FileName + " need your approval", Us
 new ApprovalDetails { Message = projectFile.FileName + " need your approval", UserId = userdata.UserId.Value });
                     }
                 }
-            }
+                }
+                await CurrentUnitOfWork.SaveChangesAsync();
+                var pwf = projectFile.ProjectFileWorkflows.Where(c => c.IsDeleted == false);
+                if (pwf.All(c=>c.Status==1))
+                {
+                    projectFile.CurrentFile = true;
+                    projectFile.ActiveFile= true;
+                    projectFile.ResolutionStatus = 2;
+                    projectFile.ApprovalDate = DateTime.Now;
+                    projectFile.IsApproved = true;
+
+                    await _lookup_projectFileRepository.UpdateAsync(projectFile);
+                }
+
+
                 return true;
             }
             else
