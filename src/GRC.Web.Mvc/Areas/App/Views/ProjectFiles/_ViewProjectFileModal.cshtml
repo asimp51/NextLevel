@@ -1,4 +1,5 @@
 ﻿
+@using GRC.Authorization;
 @using GRC.Web.Areas.App.Models.Common.Modals
 @using GRC.Web.Areas.App.Models.ProjectFiles
 @using GRC.Web.Areas.App.Views.Shared.Components.UserSignature
@@ -175,7 +176,7 @@
 
 
 
-            @if (Model.ProjectFile.CreatorUserId != AbpSession.UserId)
+            @if (Model.ProjectFile.CreatorUserId == AbpSession.UserId || IsGranted(AppPermissions.Pages_DocumentManagements_Edit))
             {
                 <div class="row">
                     <div class="col-lg-12 col-xl-9 order-lg-3 order-xl-2">
@@ -191,50 +192,55 @@
                                             @Model.ProjectFile.DocumentName
                                         </h3>
 
+
                                     </div>
                                 </a>
-                                <div class="col-12 mt-2">
+                                <div class="row">
 
-                                    <h6>@L("Notes") :@Model.ProjectFile.Notes</h6>
+                                    <label class="col-form-label col-lg-2 form-label ">      @L("Notes")   :</label>                                     <div class="col-lg-10 ">
+                                        <input class="form-control" id="ProjectFiles_Notes" value="@Model.ProjectFile.Notes" type="text" name="notes" />
+                                    </div>
+
                                 </div>
-
                             </div>
                         </div>
                         <div class="card mb-g">
                             <div class="card-body pb-0 px-4">
                                 @* <div class="form-group row">
-                                    <label class="col-form-label col-12 col-lg-3 form-label "> @L("Tags") :</label>
-                                    <div class="col-12 col-lg-6 ">
-                                        @Model.ProjectFile.Tags
-                                    </div>
-                                </div>
-                               <div class="form-group row">
-                                <label class="col-form-label col-12 col-lg-3 form-label ">@L("CreatedBy") :</label>
-                                <div class="col-12 col-lg-6 ">
-                                    @await Component.InvokeAsync(typeof(UserSignatureViewComponent), new { Id = Convert.ToInt32(Model.ProjectFile.CreatorUserId) })
-                                </div>
+                            <label class="col-form-label col-12 col-lg-1 form-label "> @L("Tags") :</label>
+                            <div class="col-12 col-lg-11 ">
+                            <input class="form-control" id="ProjectFiles_Tags" value="@Model.ProjectFile.Tags" type="text" name="tags" />
+
+
+                            </div>
+                            </div>
+                            @*<div class="form-group row">
+                            <label class="col-form-label col-12 col-lg-3 form-label ">@L("CreatedBy") :</label>
+                            <div class="col-12 col-lg-6 ">
+                            @await Component.InvokeAsync(typeof(UserSignatureViewComponent), new { Id = Convert.ToInt32(Model.ProjectFile.CreatorUserId) })
+                            </div>
                             </div>*@
                                 <div class="form-group row">
                                     <label class="col-form-label col-6 col-lg-3 form-label ">@L("DocumentID") :</label>
                                     <div class="col-6 col-lg-3 mt-2">
                                         @Model.ProjectFile.AutoCode
                                     </div>
-                                      <label class="col-form-label col-6 col-lg-2 form-label ">@L("DocumentNo") :</label>
+                                    <label class="col-form-label col-6 col-lg-2 form-label ">@L("DocumentNo") :</label>
                                     <div class="col-6 col-lg-3 mt-2">
                                         @Model.ProjectFile.DocumentNo
                                     </div>
-                                  
                                 </div>
-                                <div class="form-group row">
-                                      <label class="col-form-label col-6 col-lg-3 form-label ">@L("CreationTime") :</label>
+                                <div class="form-group row mb-2">
+                                    <label class="col-form-label col-6 col-lg-3 form-label ">@L("CreationTime") :</label>
                                     <div class="col-6 col-lg-3 mt-2">
                                         @Model.ProjectFile.CreationTime.ToLocalTime()
                                     </div>
                                     <label class="col-form-label col-6 col-lg-2 form-label ">@L("EffectiveDate") :</label>
                                     <div class="col-6 col-lg-3 mt-2">
-                                        @Model.ProjectFile.DueDate
+                                        <input class="form-control date-picker" id="ProjectFiles_DueDate" value="@Model.ProjectFile.DueDate" type="text" name="dueDate" @(Model.ProjectFile.IsApproved ? "" : "readonly") />
+
                                     </div>
-                                  
+
                                 </div>
 
                             </div>
@@ -249,7 +255,8 @@
                                         <tr>
                                             <th>@L("FileName")</th>
                                             <th>@L("CreationTime")</th>
-                                             <th>@L("Status")</th>
+                                            <th>@L("Status")</th>
+
                                             <th>@L("Restore")</th>
                                             <th>@L("Actions")</th>
 
@@ -263,14 +270,21 @@
                                                 <tr>
                                                     <td>
                                                         @if (itm.ResolutionStatus == 1)
-                                                        {<span class='status-ball yellow' title='pending'></span>}
+                                                        {
+                                                            <span class='status-ball yellow' title='pending'></span>
+                                                        }
                                                         else if (itm.ResolutionStatus == 2)
                                                         {
-                                                            <span class='status-ball green' title='Current'></span>}
+                                                            <span class='status-ball green' title='Current'></span>
+                                                        }
                                                         else if (itm.ResolutionStatus == 3)
-                                                        {<span class='status-ball red' title='Rejected'></span>}
-                                                         else if (itm.ResolutionStatus == 5)
-                                                        {<span class='status-ball dark' title='Obsolete'></span>}
+                                                        {
+                                                            <span class='status-ball red' title='Rejected'></span>
+                                                        }
+                                                        else if (itm.ResolutionStatus == 5)
+                                                        {
+                                                            <span class='status-ball dark' title='Obsolete'></span>
+                                                        }
                                                         @itm.DocumentName
 
                                                     </td>
@@ -279,29 +293,29 @@
                                                         @itm.CreationTime.ToLocalTime().ToString("f")
                                                     </td>
                                                     <td>
-                                                          @if (itm.ResolutionStatus == 1)
+                                                        @if (itm.ResolutionStatus == 1)
                                                         {
-                                                        <span class="label kt-badge kt-badge--warning kt-badge--inline">Pending</span>
+                                                            <span class="label kt-badge kt-badge--warning kt-badge--inline">Pending</span>
                                                         }
-                                                         else if (itm.ResolutionStatus == 2 && itm.CurrentFile==true && (itm.DueDate != null && itm.DueDate >= DateTime.Now))
+                                                        else if (itm.ResolutionStatus == 2 && itm.CurrentFile == true && (itm.DueDate != null && itm.DueDate >= DateTime.Now))
                                                         {
-                                                        <span class="label kt-badge kt-badge--success kt-badge--inline">Current</span>
+                                                            <span class="label kt-badge kt-badge--success kt-badge--inline">Current</span>
                                                         }
                                                         else if (itm.ResolutionStatus == 2)
                                                         {
-                                                        <span class="label kt-badge kt-badge--success kt-badge--inline">Approved</span>
+                                                            <span class="label kt-badge kt-badge--success kt-badge--inline">Approved</span>
                                                         }
                                                         else if (itm.ResolutionStatus == 3)
                                                         {
-                                                        <span class="label kt-badge kt-badge--danger kt-badge--inline">Rejected</span>
+                                                            <span class="label kt-badge kt-badge--danger kt-badge--inline">Rejected</span>
                                                         }
-                                                         else if (itm.ResolutionStatus == 4)
+                                                        else if (itm.ResolutionStatus == 4)
                                                         {
-                                                        <span class="label kt-badge kt-badge--Secondary kt-badge--inline">Draft</span>
+                                                            <span class="label kt-badge kt-badge--Secondary kt-badge--inline">Draft</span>
                                                         }
-                                                         else if (itm.ResolutionStatus == 5)
+                                                        else if (itm.ResolutionStatus == 5)
                                                         {
-                                                        <span class="label kt-badge kt-badge--dark kt-badge--inline">Obsolete</span>
+                                                            <span class="label kt-badge kt-badge--dark kt-badge--inline">Obsolete</span>
                                                         }
                                                     </td>
                                                     <!--end::Name=-->
@@ -314,8 +328,7 @@
                                                     </td>
 
                                                     <td>
-                                                 
-                                                        <a  asp-action="DownloadFile" asp-route-id="@itm.Id" target="_blank" class="mr-2"><i class="fas fa-download"></i></a>
+                                                        <a asp-action="DownloadFile" asp-route-id="@itm.Id" target="_blank" class="mr-2"><i class="fas fa-download"></i></a>
                                                         @if (itm.ParentId != null)
                                                         {
                                                             <a href="#" id="@itm.Id" class="delete"><i class="fas fa-trash-alt"></i></a>
@@ -359,10 +372,10 @@
                                 ],
                                 'language': {
                                     emptyTable: `<div class="d-flex flex-column flex-center">
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                    <img src="${abp.appPath}wwwroot/Images/5.png" class="mw-400px" />
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                    <div class="fs-1 fw-bolder text-dark mb-4">No items found.</div>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                    <div class="fs-6">Start creating new folders or uploading a new file!</div>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                </div>`
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                <img src="${abp.appPath}wwwroot/Images/5.png" class="mw-400px" />
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                <div class="fs-1 fw-bolder text-dark mb-4">No items found.</div>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                <div class="fs-6">Start creating new folders or uploading a new file!</div>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            </div>`
                                 },
                                 conditionalPaging: true
                             };
@@ -376,7 +389,6 @@
                                     <div class="col-12 mb-3">
                                         <h3 class="text-primary">@L("Reminders")</h3>
                                         <div id="reminder">
-
                                         </div>
                                         <a href="#" id="@Model.ProjectFile.Id" class="text-muted reminder"><span class="fas fa-bell mr-1"></span>@L("AddNewReminder")</a>
                                     </div>
@@ -388,7 +400,7 @@
                                         <h3 class="text-primary">@L("Retention")</h3>
                                         <a href="#" id="@Model.ProjectFile.Id" class="text-muted retention">
                                             <span class="fas fa-clock mr-1"></span>
-                                            @((Model.ProjectFile.RetentionType == 1 || Model.ProjectFile.RetentionType == 3) ? L("Infinite") : Model.ProjectFile.RetentionMoveTo == 1 ? (L("MovatoRecyclebin") +" on "+ Model.ProjectFile.RetentionDate) : (L("DeletePermanently") + " on " + Model.ProjectFile.RetentionDate))
+                                            @((Model.ProjectFile.RetentionType == 1 || Model.ProjectFile.RetentionType == 3) ? L("Infinite") : Model.ProjectFile.RetentionMoveTo == 1 ? (L("MovatoRecyclebin") + " on " + Model.ProjectFile.RetentionDate) : (L("DeletePermanently") + " on " + Model.ProjectFile.RetentionDate))
                                         </a>
                                     </div>
 
@@ -398,29 +410,34 @@
 
                         </div>
                         @*<button type="button" id="@Model.ProjectFile.Id" data-name="@Model.ProjectFile.FileName" class="btn btn-primary btn-sm btn-block waves-effect waves-themed lock">
-                        @L("LockFile")
+                    @L("LockFile")
                     </button>*@
-                    
-                       @* <button type="button" id="@(Model.ProjectFile.ParentId == null ? Model.ProjectFile.Id : Model.ProjectFile.ParentId)" class="btn btn-success btn-sm btn-block waves-effect waves-themed upload">
-                            @L("UploadNewVersion")
-                        </button>
-                    
+                        @*                        @if(Model.ProjectFile.ParentId==null && (Model.ProjectFiles.Count==0 || (Model.ProjectFiles.All(c=>c.ResolutionStatus==3) && Model.ProjectFiles.All(c=>c.ProjectFileWorkflows.All(l=>l.Status!=null))) ) && Model.ProjectFile.ProjectFileWorkflows.Count > 0 && Model.ProjectFile.ProjectFileWorkflows.Where(c=>c.Status == null).Count() ==0 && Model.ProjectFile.IsApproval==true)
+                    *@
+                        @if ((Model.ProjectFile.CurrentFile == true && (Model.ProjectFiles.Count == 0 && Model.ProjectFile.ResolutionStatus == 3) || (Model.ProjectFiles.Count == 0 && Model.ProjectFile.ResolutionStatus != 1 && Model.ProjectFile.ResolutionStatus != 4)) || (Model.ProjectFile.CurrentFile == true && Model.ProjectFile.ParentId != null && (Model.ProjectFile.ResolutionStatus != 2 && Model.ProjectFile.ResolutionStatus != 1 && Model.ProjectFile.ResolutionStatus != 4 && Model.ProjectFile.ResolutionStatus != 5)) || (Model.MOC != null && Model.MOC.IsApproved == 2))
+                        {
+                            <button type="button" id="@(Model.ProjectFile.ParentId == null ? Model.ProjectFile.Id : Model.ProjectFile.ParentId)" class="btn btn-success btn-sm btn-block waves-effect waves-themed upload">
+                                @L("UploadNewVersion")
+                            </button>
+                        }
                         <button type="button" id="@Model.ProjectFile.Id" data-approval="@(!Model.ProjectFile.IsApproval ? "approval" : "view") " class="btn btn-primary btn-sm btn-block waves-effect waves-themed approval">
                             @(!Model.ProjectFile.IsApproval ? L("StartApprovalWorkflow") : L("ViewApprovalWorkflow"))
-                        </button>*@
+                        </button>
                         <hr />
-                        <a   asp-action="ViewFile" asp-route-id="@Model.ProjectFile.Id" target="_blank" class="btn btn-default btn-sm btn-block waves-effect waves-themed ">
-                        @L("View")
-                    </a>
-                    <a  asp-action="DownloadFile" asp-route-id="@Model.ProjectFile.Id" target="_blank" class="btn btn-default btn-sm btn-block waves-effect waves-themed ">
-                        @L("Download")
-                    </a>
+                        <a asp-action="ViewFile" asp-route-id="@Model.ProjectFile.Id" target="_blank" class="btn btn-default btn-sm btn-block waves-effect waves-themed ">
+                            @L("View")
+                        </a>
+                        <a asp-action="DownloadFile" asp-route-id="@Model.ProjectFile.Id" target="_blank" class="btn btn-default btn-sm btn-block waves-effect waves-themed ">
+                            @L("Download")
+                        </a>
 
                     </div>
                 </div>
+
             }
             else
             {
+
                 <div class="row">
                     <div class="col-lg-12 col-xl-9 order-lg-3 order-xl-2">
                         <div class="card mb-2">
@@ -435,55 +452,50 @@
                                             @Model.ProjectFile.DocumentName
                                         </h3>
 
-
                                     </div>
                                 </a>
-                                <div class="row">
+                                <div class="col-12 mt-2">
 
-                                    <label class="col-form-label col-lg-2 form-label ">      @L("Notes")   :</label>                                     <div class="col-lg-10 ">
-                                        <input class="form-control" id="ProjectFiles_Notes" value="@Model.ProjectFile.Notes" type="text" name="notes" />
-                                    </div>
-
+                                    <h6>@L("Notes") :@Model.ProjectFile.Notes</h6>
                                 </div>
+
                             </div>
                         </div>
                         <div class="card mb-g">
                             <div class="card-body pb-0 px-4">
                                 @* <div class="form-group row">
-                                    <label class="col-form-label col-12 col-lg-1 form-label "> @L("Tags") :</label>
-                                    <div class="col-12 col-lg-11 ">
-                                        <input class="form-control" id="ProjectFiles_Tags" value="@Model.ProjectFile.Tags" type="text" name="tags" />
-
-
-                                    </div>
-                                </div>
-                                @*<div class="form-group row">
-                                <label class="col-form-label col-12 col-lg-3 form-label ">@L("CreatedBy") :</label>
-                                <div class="col-12 col-lg-6 ">
-                                    @await Component.InvokeAsync(typeof(UserSignatureViewComponent), new { Id = Convert.ToInt32(Model.ProjectFile.CreatorUserId) })
-                                </div>
+                            <label class="col-form-label col-12 col-lg-3 form-label "> @L("Tags") :</label>
+                            <div class="col-12 col-lg-6 ">
+                            @Model.ProjectFile.Tags
+                            </div>
+                            </div>
+                            <div class="form-group row">
+                            <label class="col-form-label col-12 col-lg-3 form-label ">@L("CreatedBy") :</label>
+                            <div class="col-12 col-lg-6 ">
+                            @await Component.InvokeAsync(typeof(UserSignatureViewComponent), new { Id = Convert.ToInt32(Model.ProjectFile.CreatorUserId) })
+                            </div>
                             </div>*@
                                 <div class="form-group row">
                                     <label class="col-form-label col-6 col-lg-3 form-label ">@L("DocumentID") :</label>
                                     <div class="col-6 col-lg-3 mt-2">
                                         @Model.ProjectFile.AutoCode
                                     </div>
-                                     <label class="col-form-label col-6 col-lg-2 form-label ">@L("DocumentNo") :</label>
+                                    <label class="col-form-label col-6 col-lg-2 form-label ">@L("DocumentNo") :</label>
                                     <div class="col-6 col-lg-3 mt-2">
                                         @Model.ProjectFile.DocumentNo
                                     </div>
+
                                 </div>
-                                <div class="form-group row mb-2">
+                                <div class="form-group row">
                                     <label class="col-form-label col-6 col-lg-3 form-label ">@L("CreationTime") :</label>
                                     <div class="col-6 col-lg-3 mt-2">
                                         @Model.ProjectFile.CreationTime.ToLocalTime()
                                     </div>
                                     <label class="col-form-label col-6 col-lg-2 form-label ">@L("EffectiveDate") :</label>
                                     <div class="col-6 col-lg-3 mt-2">
-                                        <input class="form-control date-picker" id="ProjectFiles_DueDate" value="@Model.ProjectFile.DueDate" type="text" name="dueDate" @(Model.ProjectFile.IsApproved ? "" : "readonly") />
-
+                                        @Model.ProjectFile.DueDate
                                     </div>
-                                   
+
                                 </div>
 
                             </div>
@@ -498,8 +510,7 @@
                                         <tr>
                                             <th>@L("FileName")</th>
                                             <th>@L("CreationTime")</th>
-                                                                                         <th>@L("Status")</th>
-
+                                            <th>@L("Status")</th>
                                             <th>@L("Restore")</th>
                                             <th>@L("Actions")</th>
 
@@ -535,30 +546,30 @@
                                                     <td>
                                                         @itm.CreationTime.ToLocalTime().ToString("f")
                                                     </td>
-                                                     <td>
-                                                          @if (itm.ResolutionStatus == 1)
+                                                    <td>
+                                                        @if (itm.ResolutionStatus == 1)
                                                         {
-                                                        <span class="label kt-badge kt-badge--warning kt-badge--inline">Pending</span>
+                                                            <span class="label kt-badge kt-badge--warning kt-badge--inline">Pending</span>
                                                         }
                                                         else if (itm.ResolutionStatus == 2 && itm.CurrentFile == true && (itm.DueDate != null && itm.DueDate >= DateTime.Now))
                                                         {
-                                                        <span class="label kt-badge kt-badge--success kt-badge--inline">Current</span>
+                                                            <span class="label kt-badge kt-badge--success kt-badge--inline">Current</span>
                                                         }
                                                         else if (itm.ResolutionStatus == 2)
                                                         {
-                                                        <span class="label kt-badge kt-badge--success kt-badge--inline">Approved</span>
+                                                            <span class="label kt-badge kt-badge--success kt-badge--inline">Approved</span>
                                                         }
                                                         else if (itm.ResolutionStatus == 3)
                                                         {
-                                                        <span class="label kt-badge kt-badge--danger kt-badge--inline">Rejected</span>
+                                                            <span class="label kt-badge kt-badge--danger kt-badge--inline">Rejected</span>
                                                         }
-                                                         else if (itm.ResolutionStatus == 4)
+                                                        else if (itm.ResolutionStatus == 4)
                                                         {
-                                                        <span class="label kt-badge kt-badge--Secondary kt-badge--inline">Draft</span>
+                                                            <span class="label kt-badge kt-badge--Secondary kt-badge--inline">Draft</span>
                                                         }
-                                                         else if (itm.ResolutionStatus == 5)
+                                                        else if (itm.ResolutionStatus == 5)
                                                         {
-                                                        <span class="label kt-badge kt-badge--dark kt-badge--inline">Obsolete</span>
+                                                            <span class="label kt-badge kt-badge--dark kt-badge--inline">Obsolete</span>
                                                         }
                                                     </td>
                                                     <!--end::Name=-->
@@ -571,11 +582,12 @@
                                                     </td>
 
                                                     <td>
-                                                        <a  asp-action="DownloadFile" asp-route-id="@itm.Id" target="_blank" class="mr-2"><i class="fas fa-download"></i></a>
-                                                     @if (itm.ParentId != null)
-                                            {
-                                                        <a href="#" id="@itm.Id" class="delete"><i class="fas fa-trash-alt"></i></a>
-                                            }
+
+                                                        <a asp-action="DownloadFile" asp-route-id="@itm.Id" target="_blank" class="mr-2"><i class="fas fa-download"></i></a>
+                                                        @if (itm.ParentId != null)
+                                                        {
+                                                            <a href="#" id="@itm.Id" class="delete"><i class="fas fa-trash-alt"></i></a>
+                                                        }
                                                     </td>
                                                     <!--end::Actions-->
                                                 </tr>
@@ -608,17 +620,17 @@
                                 'columns': [
                                     { data: 'filename' },
                                     { data: 'creationTime' },
-                                                                        { data: 'status' },
+                                    { data: 'status' },
 
                                     { data: 'restore' },
                                     { data: 'action' },
                                 ],
                                 'language': {
                                     emptyTable: `<div class="d-flex flex-column flex-center">
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                    <img src="${abp.appPath}wwwroot/Images/5.png" class="mw-400px" />
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                    <div class="fs-1 fw-bolder text-dark mb-4">No items found.</div>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                    <div class="fs-6">Start creating new folders or uploading a new file!</div>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                </div>`
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                <img src="${abp.appPath}wwwroot/Images/5.png" class="mw-400px" />
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                <div class="fs-1 fw-bolder text-dark mb-4">No items found.</div>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                <div class="fs-6">Start creating new folders or uploading a new file!</div>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            </div>`
                                 },
                                 conditionalPaging: true
                             };
@@ -632,7 +644,6 @@
                                     <div class="col-12 mb-3">
                                         <h3 class="text-primary">@L("Reminders")</h3>
                                         <div id="reminder">
-
                                         </div>
                                         <a href="#" id="@Model.ProjectFile.Id" class="text-muted reminder"><span class="fas fa-bell mr-1"></span>@L("AddNewReminder")</a>
                                     </div>
@@ -644,7 +655,7 @@
                                         <h3 class="text-primary">@L("Retention")</h3>
                                         <a href="#" id="@Model.ProjectFile.Id" class="text-muted retention">
                                             <span class="fas fa-clock mr-1"></span>
-                                            @((Model.ProjectFile.RetentionType == 1 || Model.ProjectFile.RetentionType == 3) ? L("Infinite") : Model.ProjectFile.RetentionMoveTo == 1 ? (L("MovatoRecyclebin") +" on "+ Model.ProjectFile.RetentionDate) : (L("DeletePermanently") + " on " + Model.ProjectFile.RetentionDate))
+                                            @((Model.ProjectFile.RetentionType == 1 || Model.ProjectFile.RetentionType == 3) ? L("Infinite") : Model.ProjectFile.RetentionMoveTo == 1 ? (L("MovatoRecyclebin") + " on " + Model.ProjectFile.RetentionDate) : (L("DeletePermanently") + " on " + Model.ProjectFile.RetentionDate))
                                         </a>
                                     </div>
 
@@ -654,25 +665,23 @@
 
                         </div>
                         @*<button type="button" id="@Model.ProjectFile.Id" data-name="@Model.ProjectFile.FileName" class="btn btn-primary btn-sm btn-block waves-effect waves-themed lock">
-                        @L("LockFile")
+                    @L("LockFile")
                     </button>*@
-@*                        @if(Model.ProjectFile.ParentId==null && (Model.ProjectFiles.Count==0 || (Model.ProjectFiles.All(c=>c.ResolutionStatus==3) && Model.ProjectFiles.All(c=>c.ProjectFileWorkflows.All(l=>l.Status!=null))) ) && Model.ProjectFile.ProjectFileWorkflows.Count > 0 && Model.ProjectFile.ProjectFileWorkflows.Where(c=>c.Status == null).Count() ==0 && Model.ProjectFile.IsApproval==true)
-*@            
-@if((Model.ProjectFile.CurrentFile==true && (Model.ProjectFiles.Count == 0 && Model.ProjectFile.ResolutionStatus==3) || (Model.ProjectFiles.Count == 0 && Model.ProjectFile.ResolutionStatus!=1 && Model.ProjectFile.ResolutionStatus!=4)) ||  (Model.ProjectFile.CurrentFile==true && Model.ProjectFile.ParentId!=null &&(Model.ProjectFile.ResolutionStatus!=2 && Model.ProjectFile.ResolutionStatus!=1 && Model.ProjectFile.ResolutionStatus!=4 && Model.ProjectFile.ResolutionStatus!=5)) || (Model.MOC!=null && Model.MOC.IsApproved==2 )) {
-                        <button type="button" id="@(Model.ProjectFile.ParentId == null ? Model.ProjectFile.Id : Model.ProjectFile.ParentId)" class="btn btn-success btn-sm btn-block waves-effect waves-themed upload">
-                            @L("UploadNewVersion")
-                        </button>
-                    }
-                        <button type="button" id="@Model.ProjectFile.Id" data-approval="@(!Model.ProjectFile.IsApproval ? "approval" : "view") " class="btn btn-primary btn-sm btn-block waves-effect waves-themed approval">
-                            @(!Model.ProjectFile.IsApproval ? L("StartApprovalWorkflow") : L("ViewApprovalWorkflow"))
-                        </button>
+
+                        @* <button type="button" id="@(Model.ProjectFile.ParentId == null ? Model.ProjectFile.Id : Model.ProjectFile.ParentId)" class="btn btn-success btn-sm btn-block waves-effect waves-themed upload">
+                    @L("UploadNewVersion")
+                    </button>
+
+                    <button type="button" id="@Model.ProjectFile.Id" data-approval="@(!Model.ProjectFile.IsApproval ? "approval" : "view") " class="btn btn-primary btn-sm btn-block waves-effect waves-themed approval">
+                    @(!Model.ProjectFile.IsApproval ? L("StartApprovalWorkflow") : L("ViewApprovalWorkflow"))
+                    </button>*@
                         <hr />
-                        <a   asp-action="ViewFile" asp-route-id="@Model.ProjectFile.Id" target="_blank" class="btn btn-default btn-sm btn-block waves-effect waves-themed ">
-                        @L("View")
-                    </a>
-                    <a  asp-action="DownloadFile" asp-route-id="@Model.ProjectFile.Id" target="_blank" class="btn btn-default btn-sm btn-block waves-effect waves-themed ">
-                        @L("Download")
-                    </a>
+                        <a asp-action="ViewFile" asp-route-id="@Model.ProjectFile.Id" target="_blank" class="btn btn-default btn-sm btn-block waves-effect waves-themed ">
+                            @L("View")
+                        </a>
+                        <a asp-action="DownloadFile" asp-route-id="@Model.ProjectFile.Id" target="_blank" class="btn btn-default btn-sm btn-block waves-effect waves-themed ">
+                            @L("Download")
+                        </a>
 
                     </div>
                 </div>

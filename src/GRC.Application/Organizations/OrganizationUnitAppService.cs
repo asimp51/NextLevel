@@ -145,6 +145,8 @@ namespace GRC.Organizations
           
             var project = new Project();
             project.Name = input.DisplayName;
+            project.Description = "This is Departmental Space for" + input.DisplayName + " _ " + organizationUnit.Id;
+            project.OrganizationUnitId = organizationUnit.Id;
             project.Icon = "fas fa-door-closed";
             if (AbpSession.TenantId != null)
             {
@@ -193,10 +195,11 @@ namespace GRC.Organizations
         public async Task<OrganizationUnitDto> UpdateOrganizationUnit(UpdateOrganizationUnitInput input)
         {
             var organizationUnit = await _organizationUnitRepository.GetAsync(input.Id);
-
+            var project = await _projectRepository.FirstOrDefaultAsync(c => c.OrganizationUnitId == input.Id);
             organizationUnit.DisplayName = input.DisplayName;
-
+            project.Name = input.DisplayName;
             await _organizationUnitManager.UpdateAsync(organizationUnit);
+            await _projectRepository.UpdateAsync(project);
 
             return await CreateOrganizationUnitDto(organizationUnit);
         }

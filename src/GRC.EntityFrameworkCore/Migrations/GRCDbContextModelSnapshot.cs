@@ -15453,6 +15453,9 @@ namespace GRC.Migrations
                     b.Property<string>("Name")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<long?>("OrganizationUnitId")
+                        .HasColumnType("bigint");
+
                     b.Property<int?>("ParentId")
                         .HasColumnType("int");
 
@@ -15483,6 +15486,8 @@ namespace GRC.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("AssignedTo");
+
+                    b.HasIndex("OrganizationUnitId");
 
                     b.HasIndex("ParentId");
 
@@ -17562,6 +17567,10 @@ namespace GRC.Migrations
                     b.HasOne("GRC.Authorization.Users.User", "AssignedToFk")
                         .WithMany()
                         .HasForeignKey("AssignedTo");
+
+                    b.HasOne("Abp.Organizations.OrganizationUnit", "OrganizationUnitFk")
+                        .WithMany()
+                        .HasForeignKey("OrganizationUnitId");
 
                     b.HasOne("GRC.WorkManagement.Project", "Parent")
                         .WithMany("Children")

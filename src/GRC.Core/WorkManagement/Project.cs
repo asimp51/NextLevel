@@ -9,6 +9,7 @@ using Abp.Collections.Extensions;
 using System.Text.Json.Serialization;
 using System.Collections.Generic;
 using GRC.Authorization.Users;
+using Abp.Organizations;
 
 namespace GRC.WorkManagement
 {
@@ -48,6 +49,11 @@ namespace GRC.WorkManagement
         public virtual int? Priority { get; set; }
 
         public virtual int? Status { get; set; }
+
+        public virtual long? OrganizationUnitId { get; set; }
+
+        [ForeignKey("OrganizationUnitId")]
+        public OrganizationUnit OrganizationUnitFk { get; set; }
 
         public virtual bool IsCompleted { get; set; }
         public virtual bool IsMilestone { get; set; }

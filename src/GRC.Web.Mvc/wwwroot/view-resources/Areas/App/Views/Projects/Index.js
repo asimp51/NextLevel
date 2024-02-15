@@ -110,8 +110,11 @@
                             },
                             {
                                 text: app.localize('Delete'),
-                                visible: function () {
-                                    return _permissions.delete;
+                                visible: function (data) {
+                                    if (data.record.project.organizationUnit == null || _permissions.delete == true)
+                                        return true;
+                                    else
+                                        return false;
                                 },
                                 action: function (data) {
                                     deleteProject(data.record.project);

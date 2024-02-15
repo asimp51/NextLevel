@@ -1262,7 +1262,7 @@ namespace GRC.DocumentControl
         {
           
                 return (from o in _lookup_organizationUnitRepository.GetAll()
-                        join p in _lookup_projectRepository.GetAll() on o.DisplayName equals p.Name
+                        join p in _lookup_projectRepository.GetAll() on o.Id equals p.OrganizationUnitId
                         where o.Id == Id
                         select p.Id).FirstOrDefault();
             

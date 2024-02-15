@@ -4455,7 +4455,7 @@ input[type=button].btn-block,input[type=reset].btn-block,input[type=submit].btn-
     }
 }
 .accordion>.card{
-    overflow:hidden
+    /* overflow:hidden; */
 }
 .accordion>.card:not(:last-of-type){
     border-bottom:0;
@@ -5376,7 +5376,7 @@ a.close.disabled{
     content:none
 }
 .modal-content{
-    position:relative;
+    /* position:relative; */
     display:-webkit-box;
     display:-ms-flexbox;
     display:flex;

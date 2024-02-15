@@ -68,6 +68,7 @@ namespace GRC.WorkManagement.Dtos
 
         public string Name { get; set; }
 
+        public long? OrganizationUnitId { get; set; }
 
 
         public int? SerialNo { get; set; }

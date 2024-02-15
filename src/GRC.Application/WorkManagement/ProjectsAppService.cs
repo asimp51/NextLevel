@@ -148,8 +148,9 @@ namespace GRC.WorkManagement
 									Enddate = o.Enddate,
 									Id = o.Id,
 									CreatorUserId = o.CreatorUserId,
-									CreationTime=o.CreationTime
-
+									CreationTime=o.CreationTime,
+									OrganizationUnitId=o.OrganizationUnitId,
+									
 								},
 								FullName = s7 == null || s7.FullName == null ? "" : s7.FullName.ToString(),
 								Assignees = ObjectMapper.Map<List<UserListDto>>(Assignees),
@@ -212,7 +213,8 @@ namespace GRC.WorkManagement
 									Id = o.Id,
 									CreatorUserId = o.CreatorUserId,
 									Type=o.Type,
-									CreationTime=o.CreationTime
+									CreationTime=o.CreationTime,
+									OrganizationUnitId=o.OrganizationUnitId,
 
 								},
 								FullName = s7 == null || s7.FullName == null ? "" : s7.FullName.ToString(),
