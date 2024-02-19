@@ -27,7 +27,7 @@
                     @if (@Model.AuditQuestion.QuestionId != 0 || Model.QuestionId != 0)
                     {
 
-                    <form class=" form-validation multisteps-form__form" name="AuditQuestionInformationsForm" role="form" novalidate>
+                        <form class=" form-validation multisteps-form__form" name="AuditQuestionInformationsForm@(Model.QuestionId)" role="form" novalidate>
                         <input type="hidden" name="id" id="Id" value="@Model.AuditQuestion.Id" />
                         <input type="hidden" name="questionId" id="QuestionId" value="@Model.QuestionId" />
                         <input type="hidden" name="checklistSubClauseId" id="ChecklistSubClauseId1" value="@Model.ChecklistSubClauseId" />
@@ -149,7 +149,7 @@
             var _auditFindingsService = abp.services.app.auditFindings;
             var _internalAuditSchedulesService = abp.services.app.internalAuditSchedules;
 
-            var _$auditQuestionInformationForm = $('form[name=AuditQuestionInformationsForm]');
+            var _$auditQuestionInformationForm = $('form[name="AuditQuestionInformationsForm'+ @(Model.QuestionId)+'"]');
             _$auditQuestionInformationForm.validate();
 
             abp.event.on('app.ChecklistProgress', function (data) {
@@ -205,7 +205,7 @@
 
 
 
-            function save(id) {
+            function save@(Model.QuestionId)(id) {
                 var ChecklistSubClauseId = @Model.ChecklistSubClauseId;
                 var InternalAuditPlanChecklistId = @Model.InternalAuditPlanChecklistId;
 
@@ -262,7 +262,7 @@
                 if (e.stopImmediatePropagation) e.stopImmediatePropagation();
                 var id = $("input[name='findingId']:checked").val();
                 if (id != undefined) {
-                    save(id);
+                    save@(Model.QuestionId)(id);
 
                 }
 
@@ -292,7 +292,7 @@
 
                 }
 
-                save(id);
+                save@(Model.QuestionId)(id);
             });
 
             $("button[name = 'isfinish']").click(function (e) {
@@ -338,7 +338,7 @@
 
 
             $('#saveAndNewBtn').click(function () {
-                save(function () {
+                save@(Model.QuestionId)(function () {
                     if (!$('input[name=id]').val()) {//if it is create page
                         clearForm();
                     }

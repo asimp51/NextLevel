@@ -1,5 +1,6 @@
 ﻿
 @using System.Globalization
+@using GRC.Authorization;
 @using GRC.Web.Areas.App.Models.Common.Modals
 @using GRC.Web.Areas.App.Models.ProjectFiles
 @model CreateOrEditProjectFileModalViewModel
@@ -65,7 +66,7 @@
             <div class="row">
                 <div class="col-md-12">
                     <div class="form-group">
-                        <label class="form-label" for="ProjectFile_Resolution">@L("Resolution")</label>
+                        <label class="form-label" for="ProjectFile_Resolution">@L("Resolution")*</label>
                         <textarea class="form-control panel-tag" required id="ProjectFile_Resolution" value="@Model.ProjectFile.Resolution" type="text" name="resolution">@Model.ProjectFile.Resolution</textarea>
                     </div>
                 </div>
@@ -474,7 +475,7 @@ else if(Model.ProjectFile.IsApproved == true)
             {
 
             }
-else if (Model.ProjectFile.CreatorUserId == AbpSession.UserId && Model.ProjectFile.ResolutionStatus == 1 && Model.ProjectFile.ProjectFileWorkflows.Any(c => c.Status != null))
+else if (IsGranted(AppPermissions.Pages_DocumentManagements_Edit) || Model.ProjectFile.CreatorUserId == AbpSession.UserId && Model.ProjectFile.ResolutionStatus == 1 && Model.ProjectFile.ProjectFileWorkflows.Any(c => c.Status != null))
 {
     <div id="startAndcancel">
         @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

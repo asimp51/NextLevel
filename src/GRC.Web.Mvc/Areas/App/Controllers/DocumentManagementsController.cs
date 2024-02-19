@@ -395,7 +395,7 @@ namespace GRC.Web.Areas.App.Controllers
 
         public async Task<PartialViewResult> TransferFile(int id, int Type)
         {
-            var getProjectForViewDto = await _projectsAppService.GetProjectChilds(id, Type,0);
+            var getProjectForViewDto = await _documentManagementsAppService.GetProjectChilds(id, Type,0);
             ViewBag.Type = Type;
             return PartialView("_TransferFile", getProjectForViewDto.Where(c => c.Project.Type != 4).ToList());
         }
@@ -478,9 +478,9 @@ namespace GRC.Web.Areas.App.Controllers
         }
         public async Task<PartialViewResult> FileExplorer(int id)
         {
-            var ProjectUserList = await _projectsAppService.GetProjectUsers(id); //await _projectsAppService.UserListWithDepartment();
+            var ProjectUserList = await _documentManagementsAppService.GetProjectUsers(id); //await _projectsAppService.UserListWithDepartment();
 
-            var getProjectForViewDto = await _projectsAppService.GetProjectChilds(id, 1,0);
+            var getProjectForViewDto = await _documentManagementsAppService.GetProjectChilds(id, 1,0);
             // var data = getProjectForViewDto.Where(c => c.Project.Type == 3 || c.ProjectFiles.Count!=0).ToList();
 
 
@@ -494,9 +494,9 @@ namespace GRC.Web.Areas.App.Controllers
 
             var Id = await _documentManagementsAppService.CreateOrEdit(obj);
             var Pid = (from pf in _projectRepository.GetAll()
-                       where pf.Name.Equals(obj.DepartmentName)
+                       where pf.OrganizationUnitId== obj.OrganizationUnitId
                        select pf.Id).FirstOrDefault();
-            var subfolders = await _projectsAppService.GetProjectChilds((int)Pid, 2,0);
+            var subfolders = await _documentManagementsAppService.GetProjectChilds((int)Pid, 2,0);
             ProjectFile Pf = new ProjectFile();
 
             if (obj.DocumentTemplateType == 2)
@@ -534,7 +534,7 @@ namespace GRC.Web.Areas.App.Controllers
                 Pf.OldProjectId = subfolders.FirstOrDefault().Project.Id;
                 Pf.Hierarchy = subfolders.FirstOrDefault().Project.Hierarchy;
                 Pf.ActiveFile = true;
-                Pf.CurrentFile = true;
+                Pf.CurrentFile = false;
                 Pf.DocumentTemplateType = obj.DocumentTemplateType;
                 Pf.OrganizationUnitId = obj.OrganizationUnitId;
                 Pf.DocumentCategoryId = obj.DocumentCategoryId;
@@ -593,7 +593,7 @@ namespace GRC.Web.Areas.App.Controllers
                     Pf.OldProjectId = subfolders.FirstOrDefault().Project.Id;
                     Pf.Hierarchy = subfolders.FirstOrDefault().Project.Hierarchy;
                     Pf.ActiveFile = true;
-                    Pf.CurrentFile = true;
+                    Pf.CurrentFile = false;
                     Pf.RetentionType = 1;
                     Pf.ResolutionStatus = 4;
                     Pf.DocumentNo = obj.DocumentNo;
@@ -621,7 +621,7 @@ namespace GRC.Web.Areas.App.Controllers
             var Pid = await _documentManagementsAppService.GetProjectId((int)DepartmentId);
             if (Pid != 0)
             {
-                getProjectForEditOutput = await _projectsAppService.GetProjectForEdit(new EntityDto { Id = (int)Pid });
+                getProjectForEditOutput = await _documentManagementsAppService.GetProjectForEdit(new EntityDto { Id = (int)Pid });
             }
             else
             {
@@ -638,8 +638,8 @@ namespace GRC.Web.Areas.App.Controllers
             {
                 Project = getProjectForEditOutput.Project,
                 WorkingDays = getProjectForEditOutput.WorkingDays,
-                ProjectUserList = await _projectsAppService.UserListWithDepartment(Pid, getProjectForEditOutput.Project.Type),
-                Assignees = await _projectsAppService.GetProjectUsers((int)DepartmentId.Value)
+                ProjectUserList = await _documentManagementsAppService.UserListWithDepartment(Pid, getProjectForEditOutput.Project.Type),
+                Assignees = await _documentManagementsAppService.GetProjectUsers((int)DepartmentId.Value)
 
             };
 

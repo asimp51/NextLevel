@@ -1938,7 +1938,7 @@
     <text name="Quarters">Quarters</text>
     <text name="AgendaMinuteNotes">Agenda minute notes</text>
     <text name="PickAgendaMinute">Pick agenda minute</text>
-    <text name="TaskStatus">Task status</text>
+    <text name="TaskStatus">Status</text>
     <text name="Tasks">Tasks</text>
     <text name="DocumentController">Document Controller</text>
 
@@ -1947,8 +1947,13 @@
 
     <text name="CompletedTasks">Completed Tasks</text>
 
-    <text name="TaskPriority">Task priority</text>
-    <text name="TaskTitle">Task title</text>
+    <text name="TaskPriority"> Priority</text>
+    <text name="TaskTitle"> Title</text>
+    <text name="ActionPlanTitle"> Action Plan Title</text>
+    <text name="HighLevelPlan">High Level Plan</text>
+    <text name="DetailActionPlan">Detail Action Plan</text>
+    <text name="AddActionPlan">Add Action Plan</text>
+
     <text name="ModuleId">Module id</text>
     <text name="TaskAssignee">Task assignee</text>
     <text name="GRC.MRM.TaskAssignee">TaskAssignee</text>

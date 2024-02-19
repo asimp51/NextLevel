@@ -53,11 +53,13 @@
         </a>
     </div>
     }
+    @if (Model.SubTenant != 0)
+    {
     <div class="search">
         <form class="app-forms hidden-xs-down" role="search" action="page_search.html" autocomplete="off">
             <div class="row">
                 <div class="col-md-4">
-                    <select type="text" id="search-field" placeholder="Search for anything" class="form-control" tabindex="1"></select>
+                    @Html.DropDownList("sectorId", new SelectList(Model.SectorList, "Id", "DisplayName"), new { @class = "form-control" })
                 </div>
                 <div class="col-md-4">
                     <select type="text" id="search-field" placeholder="Search for anything" class="form-control" tabindex="1"></select>
@@ -71,6 +73,7 @@
             </a> *@
         </form>
     </div>
+    }
 <div class="ml-auto d-flex">
     <!-- activate app search icon (mobile) -->
     <div class="hidden-sm-up">

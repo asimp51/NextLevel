@@ -21,6 +21,9 @@ using GRC.Migrations.Seed.Tenants;
 using Abp.Zero.EntityFrameworkCore;
 using GRC.EntityFrameworkCore;
 using GRC.Migrations.Seed;
+using GRC.Authorization.Users.Dto;
+using GRC.WorkManagement.Dtos;
+using Microsoft.AspNetCore.Authorization;
 
 namespace GRC.MultiTenancy
 {
@@ -43,6 +46,7 @@ namespace GRC.MultiTenancy
         {
             var query = TenantManager.Tenants
                 .Include(t => t.Edition)
+                .Include(t=>t.SectorFk)
                 .WhereIf(!input.Filter.IsNullOrWhiteSpace(), t => t.Name.Contains(input.Filter) || t.TenancyName.Contains(input.Filter))
                 .WhereIf(input.CreationDateStart.HasValue, t => t.CreationTime >= input.CreationDateStart.Value)
                 .WhereIf(input.CreationDateEnd.HasValue, t => t.CreationTime <= input.CreationDateEnd.Value)
@@ -58,6 +62,17 @@ namespace GRC.MultiTenancy
                 ObjectMapper.Map<List<TenantListDto>>(tenants)
                 );
         }
+
+        [AbpAllowAnonymous]
+        public async Task<int> GetTenant()
+        {
+            var subTenantCounts = await TenantManager.Tenants.Where(c => c.ParentId == AbpSession.TenantId).CountAsync();
+               
+           
+
+            return subTenantCounts;
+        }
+
 
         [AbpAuthorize(AppPermissions.Pages_Tenants_Create)]
         [UnitOfWork(IsDisabled = true)]

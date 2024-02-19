@@ -76,8 +76,6 @@ namespace GRC.InternalAudit
                 .PageBy(input);
 
 			var internalAuditActivities = from o in pagedAndFilteredInternalAuditActivities
-										  where o.InternalAuditPlanId==input.InternalAuditPlanIdFilter
-
 										  join o2 in _lookup_organizationUnitRepository.GetAll() on (long)o.Department equals o2.Id into j2
 										  from s2 in j2.DefaultIfEmpty()
 

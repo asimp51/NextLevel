@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Abp.Domain.Entities.Auditing;
 using Abp.Domain.Entities;
+using System.Collections.Generic;
 
 namespace GRC.InternalAudit
 {
@@ -40,7 +41,6 @@ namespace GRC.InternalAudit
 
 		public virtual DateTime Date { get; set; }
 		
-		[StringLength(InternalAuditScheduleConsts.MaxOrganizationNameLength, MinimumLength = InternalAuditScheduleConsts.MinOrganizationNameLength)]
 		public virtual string OrganizationName { get; set; }
 		
 		public virtual int? SupplierId { get; set; }
@@ -50,8 +50,11 @@ namespace GRC.InternalAudit
 		public virtual bool? IsFinish { get; set; }
 
 		public virtual string CancelReason { get; set; }
+        //[NotMapped]
+        public InternalAuditPlan  InternalAuditPlans { get; set; }
 
-		public virtual string AuditSummary { get; set; }
+        
+        public virtual string AuditSummary { get; set; }
 
 		public virtual string Confidentiality { get; set; }
 		public virtual string Observation { get; set; }

@@ -1028,7 +1028,10 @@
 
         });
 
+        abp.event.on('app.createOrEditProjectFileModal', function (data) {
+            _createOrEditModal1.open({ id: data.Id });
 
+        });
         abp.event.on('app.createOrEditDocumentManagementModalSaved', function () {
             getDocumentManagements();
             getDocumentManagements1();

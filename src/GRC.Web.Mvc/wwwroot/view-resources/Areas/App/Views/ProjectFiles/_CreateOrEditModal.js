@@ -172,9 +172,15 @@
                         _projectFileWorkflowsService.delete({
                             id: projectFileWorkflow
                         }).done(function () {
+                            _modalManager.close();
+
                             abp.notify.success(app.localize('SuccessfullyDeleted'));
                             abp.event.trigger('app.ReloadProjectFileApproverModel', { Id: $("#id").val() });
-                            _modalManager.close();
+                            abp.event.trigger('app.createOrEditDocumentManagementModalSaved');
+                            abp.event.trigger('app.createOrEditProjectFileModal', { Id: $("#id").val() });
+
+                        //    _createOrEditModal1.open({ id: $("#id").val() });
+
 
                         });
                     }
@@ -182,7 +188,11 @@
             );
         }
 
-
+        //var _createOrEditModal11 = new app.ModalManager({
+        //    viewUrl: abp.appPath + 'App/ProjectFiles/CreateOrEditModal',
+        //    scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ProjectFiles/_CreateOrEditModal.js',
+        //    modalClass: 'CreateOrEditProjectFileModal'
+        //});
         $(document).on("click", ".appId", function (event) {
             event.stopImmediatePropagation()
             deleteProjectFileWorkflow(this.id)

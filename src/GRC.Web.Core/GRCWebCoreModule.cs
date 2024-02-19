@@ -29,6 +29,7 @@ using GRC.Web.Authentication.TwoFactor;
 using GRC.Web.Chat.SignalR;
 using GRC.Web.Configuration;
 using GRC.Web.DashboardCustomization;
+using System.Diagnostics;
 
 namespace GRC.Web
 {
@@ -88,11 +89,17 @@ namespace GRC.Web
 
             //Uncomment this line to use Redis cache instead of in-memory cache.
             //See app.config for Redis configuration and connection string
+
             //Configuration.Caching.UseRedis(options =>
             //{
             //    options.ConnectionString = _appConfiguration["Abp:RedisCache:ConnectionString"];
             //    options.DatabaseId = _appConfiguration.GetValue<int>("Abp:RedisCache:DatabaseId");
             //});
+//#if DEBUG
+//            return debug conn str
+//#else
+//  return prod conn str
+//#endif
         }
 
         private void ConfigureTokenAuth()

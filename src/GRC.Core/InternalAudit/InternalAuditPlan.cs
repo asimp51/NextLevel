@@ -4,6 +4,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 using Abp.Domain.Entities.Auditing;
 using Abp.Domain.Entities;
 using System.Collections.Generic;
+using GRC.QMS.App.InternalAudit;
 
 namespace GRC.InternalAudit
 {
@@ -22,9 +23,13 @@ namespace GRC.InternalAudit
 		public virtual DateTime EndDate { get; set; }
 		public int? TotalActivities { get; set; }
 
-		public int? Progress { get; set; }
+        public virtual string TemplateMRM { get; set; }
 
-		public virtual List<InternalAuditActivity> InternalAuditActivities { get; set; }
+        public int? Progress { get; set; }
+		//[NotMapped]
+		public InternalAuditPlanChecklist InternalAuditPlanChecklists { get; set; }
+
+        public virtual List<InternalAuditActivity> InternalAuditActivities { get; set; }
 		public virtual List<InternalAuditPlanAuditor> InternalAuditPlanAuditors { get; set; }
 
 		public virtual List<InternalAuditPlanAuditTeam> InternalAuditPlanAuditTeams { get; set; }

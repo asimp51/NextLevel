@@ -12,9 +12,10 @@ namespace GRC.QMS.App.InternalAudit
 			public int? TenantId { get; set; }
 			
 
-		public virtual int InternalAuditPlanId { get; set; }
-		
-		public virtual int ChecklistId { get; set; }
+		public virtual int? InternalAuditPlanId { get; set; }
+        public virtual int? InternalAuditScheduleId { get; set; }
+
+        public virtual int ChecklistId { get; set; }
 		public virtual int? Type { get; set; }
 
 

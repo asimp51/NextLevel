@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+﻿using System.Collections.Generic;
+using System.Threading.Tasks;
 using Abp.Application.Services;
 using Abp.Application.Services.Dto;
 using GRC.MultiTenancy.Dto;
@@ -11,6 +12,7 @@ namespace GRC.MultiTenancy
 
         Task CreateTenant(CreateTenantInput input);
 
+        Task<int> GetTenant();
         Task<TenantEditDto> GetTenantForEdit(EntityDto input);
 
         Task UpdateTenant(TenantEditDto input);

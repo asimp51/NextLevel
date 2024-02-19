@@ -390,10 +390,14 @@
                 }
                 debugger;
                 //$('#Activity_InternalAuditScheduleId').val()
-                var MemberedActivityAuditor = [];// $('#MemberedOrganizationUnits').find('option').map(function () { return this.value }).get().join(", ");
+                var MemberedMemberedOrganizationUnits = [];// $('#MemberedOrganizationUnits').find('option').map(function () { return this.value }).get().join(", ");
                 var MemberedActivityAuditTeam = [];// $('#MemberedAuditCriteria').find('option').map(function () { return this.value }).get().join(", ");
+                var MemberedActivityAuditor = [];// $('#MemberedOrganizationUnits').find('option').map(function () { return this.value }).get().join(", ");
 
                 $("#MemberedActivityAuditor :selected").each(function () {
+                    MemberedActivityAuditor.push(this.value);
+                });
+                $("#MemberedOrganizationUnits :selected").each(function () {
                     MemberedActivityAuditor.push(this.value);
                 });
                 $("#MemberedActivityAuditTeam :selected").each(function () {
@@ -486,7 +490,7 @@
 
                         $('#InternalAuditActivity_StartTime,#InternalAuditActivity_EndTime').datetimepicker({
                             locale: abp.localization.currentLanguage.name,
-                            format: "hh:mm a"
+                            format: "HH:mm"
 
                         });
                         getInternalAuditActivities();

@@ -32,6 +32,7 @@ using GRC.MOC.Dtos;
 using GRC.HSE;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Abp.Domain.Uow;
+using PayPalCheckoutSdk.Orders;
 
 namespace GRC.WorkManagement
 {
@@ -778,6 +779,7 @@ namespace GRC.WorkManagement
                     else
                     {
                         int i = 1;
+                    var allApprovers = _projectFileWorkflowRepository.GetAll().Where(u => u.ProjectFileId == input.Id).ToList();
                         foreach (var itm in input.Approvers)
                         {
                             var checkUser = (from u in _projectFileWorkflowRepository.GetAll()
@@ -785,7 +787,7 @@ namespace GRC.WorkManagement
                                              select u).FirstOrDefault();
                             if (checkUser == null)
                             {
-                                if (i == 1)
+                                if (i == 1 && allApprovers.Count == 0)
                                 {
                                     var user = await UserManager.GetUserByIdAsync(itm);
 

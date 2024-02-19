@@ -16,6 +16,7 @@ using Microsoft.EntityFrameworkCore;
 using Abp.UI;
 using GRC.Storage;
 using GRC.RiskManagement.Dtos;
+using Microsoft.AspNetCore.Authorization;
 
 namespace GRC.Common
 {
@@ -31,6 +32,8 @@ namespace GRC.Common
             _sectorsExcelExporter = sectorsExcelExporter;
 
         }
+
+        [AbpAllowAnonymous]
         public async Task<List<RiskHazardRiskTypeLookupTableDto>> GetAllSector()
         {
             return await _sectorRepository.GetAll()
@@ -119,7 +122,6 @@ namespace GRC.Common
                 await Update(input);
             }
         }
-
         [AbpAuthorize(AppPermissions.Pages_Administration_Sectors_Create)]
         protected virtual async Task Create(CreateOrEditSectorDto input)
         {
@@ -128,7 +130,6 @@ namespace GRC.Common
             await _sectorRepository.InsertAsync(sector);
 
         }
-
         [AbpAuthorize(AppPermissions.Pages_Administration_Sectors_Edit)]
         protected virtual async Task Update(CreateOrEditSectorDto input)
         {

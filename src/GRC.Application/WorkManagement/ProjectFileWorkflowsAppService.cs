@@ -26,6 +26,7 @@ using Ical.Net.CalendarComponents;
 using GRC.MRM;
 using GRC.HSE;
 using PayPalCheckoutSdk.Orders;
+using Org.BouncyCastle.Asn1.Pkcs;
 
 namespace GRC.WorkManagement
 {
@@ -190,6 +191,7 @@ namespace GRC.WorkManagement
                 projectFile.ApprovalDate = DateTime.Now;
 
                 await _lookup_projectFileRepository.UpdateAsync(projectFile);
+       
                 if (projectFile.ProjectId == null || projectFile.ModuleId == (int?)GRC.Status.ModuleStatusNames.ChatModuleName.MOC)
                 {
                     var moc = await _managementOfChangeRepository.FirstOrDefaultAsync((int)projectFile.RecordId);
@@ -197,13 +199,16 @@ namespace GRC.WorkManagement
                     await _managementOfChangeRepository.UpdateAsync(moc);
 
                 }
+    
                 var projectFileWorkflow = await _projectFileWorkflowRepository.FirstOrDefaultAsync((int)input.Id);
                 ObjectMapper.Map(input, projectFileWorkflow);
                 await CurrentUnitOfWork.SaveChangesAsync();
+    
                 if (projectFile.FlowType == 2)
                 { 
                     var userdata = projectFile.ProjectFileWorkflows.Where(c => c.Status == null).FirstOrDefault();
-                if (userdata != null)
+              
+                    if (userdata != null)
                 {
                     userdata.ActivateFlow = true;
                     var user = await UserManager.GetUserByIdAsync((long)userdata.UserId);
@@ -302,7 +307,7 @@ new ApprovalDetails { Message = projectFile.FileName + " need your approval", Us
                 }
                 if (projectFile.FlowType == 2 && projectFile.ProjectFileWorkflows.All(c => c.Status != null) && projectFile.ProjectFileWorkflows.All(c => c.Status == 1))
                 {
-                    var pfc = _lookup_projectFileRepository.GetAll().Where(c => c.CurrentFile == true).FirstOrDefault();
+                    var pfc = _lookup_projectFileRepository.GetAll().Where(c => c.CurrentFile == true && c.Id==projectFile.Id).FirstOrDefault();
                     if (pfc != null && projectFile.ModuleId!= (int)GRC.Status.ModuleStatusNames.ChatModuleName.MOC)
                     {
                         pfc.CurrentFile = false;
@@ -314,6 +319,8 @@ new ApprovalDetails { Message = projectFile.FileName + " need your approval", Us
                     }
                     projectFile.ResolutionStatus = 2;
                     projectFile.IsApproved = true;
+                    projectFile.ApprovalDate = DateTime.Now;
+
                     if (projectFile.ModuleId != (int?)GRC.Status.ModuleStatusNames.ChatModuleName.MOC)
                     {
                         projectFile.CurrentFile = true;
@@ -366,6 +373,8 @@ new ApprovalDetails { Message = projectFile.FileName + " need your approval", Us
                     //}
                     projectFile.ResolutionStatus = 2;
 					projectFile.IsApproved = true;
+                    projectFile.ApprovalDate = DateTime.Now;
+
                     if (projectFile.ModuleId != (int?)GRC.Status.ModuleStatusNames.ChatModuleName.MOC)
                     {
                         projectFile.CurrentFile = true;
@@ -482,8 +491,19 @@ new ApprovalDetails { Message = projectFile.FileName + " need your approval", Us
                     }
                 }
                 }
-                await CurrentUnitOfWork.SaveChangesAsync();
+                var pfc = _lookup_projectFileRepository.GetAll().Where(c => c.CurrentFile == true && c.Id == projectFile.Id && c.ParentId!=null).FirstOrDefault();
                 var pwf = projectFile.ProjectFileWorkflows.Where(c => c.IsDeleted == false);
+
+                if (pfc != null && projectFile.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.MOC)
+                {
+                    pfc.CurrentFile = false;
+                    if (pfc.ResolutionStatus == 2)
+                        pfc.ResolutionStatus = 5;
+                    pfc.ActiveFile = false;
+                    await _lookup_projectFileRepository.UpdateAsync(pfc);
+                    await CurrentUnitOfWork.SaveChangesAsync();
+                }
+
                 if (pwf.All(c=>c.Status==1))
                 {
                     projectFile.CurrentFile = true;

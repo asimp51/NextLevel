@@ -518,7 +518,7 @@
             abp.ui.setBusy();
             _internalAuditPlansService.sendAndNotify({
                 id: $("#id").val(),
-                TemplateMRM: $('#templateMRM').val()
+                TemplateMRM: $('.templateMRM').val()
             }).done(function () {
                 debugger;
                 abp.notify.success(app.localize('AuditplanNotified'));

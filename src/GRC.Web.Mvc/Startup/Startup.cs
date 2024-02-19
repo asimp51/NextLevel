@@ -195,12 +195,14 @@ namespace GRC.Web.Startup
             services.AddMemoryCache();
             services.AddDataProtection();
              services.AddProgressiveWebApp();
+
             //services.AddProgressiveWebApp(new PwaOptions
             //{
+            //    RegisterServiceWorker = true,
             //    CacheId = "Worker " + 1.5,
-            //    Strategy = ServiceWorkerStrategy.CacheFirst,
-            //    RoutesToPreCache = "/Home/Contact, /Home/About",
-            //     OfflineRoute = "fallBack.html",
+            //    Strategy = ServiceWorkerStrategy.NetworkFirst,
+            ////    RoutesToPreCache = "/Home/Contact, /Home/About",
+            ////    OfflineRoute = "fallBack.html",
             //});
             //only for test site
             //  services.AddSameSiteCookiePolicy();

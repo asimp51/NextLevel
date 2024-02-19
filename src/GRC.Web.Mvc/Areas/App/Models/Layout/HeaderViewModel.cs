@@ -1,5 +1,7 @@
 ﻿using System.Collections.Generic;
+using System.Threading.Tasks;
 using Abp.Localization;
+using GRC.RiskManagement.Dtos;
 using GRC.Sessions.Dto;
 
 namespace GRC.Web.Areas.App.Models.Layout
@@ -7,7 +9,9 @@ namespace GRC.Web.Areas.App.Models.Layout
     public class HeaderViewModel
     {
         public GetCurrentLoginInformationsOutput LoginInformations { get; set; }
-
+        public List<RiskHazardRiskTypeLookupTableDto> SectorList { get; set; }
+         
+         public int SubTenant { get; set; }
         public IReadOnlyList<LanguageInfo> Languages { get; set; }
 
         public LanguageInfo CurrentLanguage { get; set; }

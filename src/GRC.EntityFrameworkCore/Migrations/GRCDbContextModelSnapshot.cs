@@ -9065,9 +9065,11 @@ namespace GRC.Migrations
                     b.Property<int?>("Department")
                         .HasColumnType("int");
 
+                    b.Property<string>("Departments")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Description")
-                        .HasColumnType("nvarchar(500)")
-                        .HasMaxLength(500);
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<TimeSpan>("EndTime")
                         .HasColumnType("time");
@@ -9187,6 +9189,9 @@ namespace GRC.Migrations
 
                     b.Property<DateTime>("StartDate")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("TemplateMRM")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
@@ -9337,8 +9342,7 @@ namespace GRC.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("OrganizationName")
-                        .HasColumnType("nvarchar(500)")
-                        .HasMaxLength(500);
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("Procedure")
                         .HasColumnType("int");
@@ -13142,7 +13146,10 @@ namespace GRC.Migrations
                     b.Property<long?>("CreatorUserId")
                         .HasColumnType("bigint");
 
-                    b.Property<int>("InternalAuditPlanId")
+                    b.Property<int?>("InternalAuditPlanId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("InternalAuditScheduleId")
                         .HasColumnType("int");
 
                     b.Property<int?>("TenantId")

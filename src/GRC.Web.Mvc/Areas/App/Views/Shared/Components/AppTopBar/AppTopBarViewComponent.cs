@@ -10,6 +10,8 @@ using GRC.Configuration;
 using GRC.Web.Areas.App.Models.Layout;
 using GRC.Web.Session;
 using GRC.Web.Views;
+using GRC.MultiTenancy;
+using GRC.Common;
 
 namespace GRC.Web.Areas.App.Views.Shared.Components.AppTopBar
 {
@@ -19,21 +21,29 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.AppTopBar
         private readonly IMultiTenancyConfig _multiTenancyConfig;
         private readonly IPerRequestSessionCache _sessionCache;
         private readonly IAbpSession _abpSession;
+        private readonly ITenantAppService _tenantAppService;
+        private readonly ISectorsAppService _sectorsAppService;
 
         public AppTopBarViewComponent(
             IMultiTenancyConfig multiTenancyConfig, 
             IAbpSession abpSession,
             ILanguageManager languageManager, 
-            IPerRequestSessionCache sessionCache)
+            IPerRequestSessionCache sessionCache,
+            ITenantAppService tenantAppService,
+            ISectorsAppService sectorsAppService
+            )
         {
             _multiTenancyConfig = multiTenancyConfig;
             _abpSession = abpSession;
             _languageManager = languageManager;
             _sessionCache = sessionCache;
+            _tenantAppService = tenantAppService;
+            _sectorsAppService = sectorsAppService;
         }
 
         public async Task<IViewComponentResult> InvokeAsync()
         {
+
             var headerModel = new HeaderViewModel
             {
                 LoginInformations = await _sessionCache.GetCurrentLoginInformationsAsync(),
@@ -41,6 +51,8 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.AppTopBar
                 CurrentLanguage = _languageManager.CurrentLanguage,
                 IsMultiTenancyEnabled = _multiTenancyConfig.IsEnabled,
                 IsImpersonatedLogin = _abpSession.ImpersonatorUserId.HasValue,
+                SectorList = await _sectorsAppService.GetAllSector(),
+                SubTenant = await _tenantAppService.GetTenant(),
                // HasUiCustomizationPagePermission = await PermissionChecker.IsGrantedAsync(AppPermissions.Pages_Administration_UiCustomization),
                 SubscriptionExpireNootifyDayCount = SettingManager.GetSettingValue<int>(AppSettings.TenantManagement.SubscriptionExpireNotifyDayCount)
             };

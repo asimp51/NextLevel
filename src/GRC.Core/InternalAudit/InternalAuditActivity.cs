@@ -17,11 +17,12 @@ namespace GRC.InternalAudit
 		
 		public virtual TimeSpan EndTime { get; set; }
 		
-		[StringLength(InternalAuditActivityConsts.MaxDescriptionLength, MinimumLength = InternalAuditActivityConsts.MinDescriptionLength)]
 		public virtual string Description { get; set; }
 		public virtual int? Department { get; set; }
 
-		public virtual int InternalAuditPlanId { get; set; }
+        public string Departments { get; set; }
+
+        public virtual int InternalAuditPlanId { get; set; }
 		[ForeignKey("InternalAuditPlanId")]
 		public InternalAuditPlan InternalAuditPlanFk { get; set; }
 

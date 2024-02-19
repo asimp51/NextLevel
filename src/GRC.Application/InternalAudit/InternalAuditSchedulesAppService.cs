@@ -69,6 +69,7 @@ namespace GRC.InternalAudit
          {
 			
 			var filteredInternalAuditSchedules = _internalAuditScheduleRepository.GetAll()
+				.Include(c=>c.InternalAuditPlans).ThenInclude(c=>c.InternalAuditPlanChecklists)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.AuditLocation.Contains(input.Filter) || e.AuditPurpose.Contains(input.Filter) || e.OrganizationName.Contains(input.Filter))
 						.WhereIf(input.MinAuditTypeIdFilter != null, e => e.AuditTypeId >= input.MinAuditTypeIdFilter)
 						.WhereIf(input.MaxAuditTypeIdFilter != null, e => e.AuditTypeId <= input.MaxAuditTypeIdFilter)
@@ -92,10 +93,10 @@ namespace GRC.InternalAudit
 							   select u).FirstOrDefault();
 
 			var internalAuditSchedules = from o in pagedAndFilteredInternalAuditSchedules
-										 join ia in _internalAuditPlanRepository.GetAll() on o.Id equals ia.InternalAuditScheduleId into ps1
-										 from ia in ps1.DefaultIfEmpty()
-										 join iac in _internalAuditPlanChecklistRepository.GetAll() on ia.Id equals iac.InternalAuditPlanId into ps2
-										 from iac in ps2.DefaultIfEmpty()
+										// join ia in _internalAuditPlanRepository.GetAll() on o.Id equals ia.InternalAuditScheduleId into ps1
+										// from ia in ps1.DefaultIfEmpty()
+										// join iac in _internalAuditPlanChecklistRepository.GetAll() on ia.Id equals iac.InternalAuditPlanId into ps2
+										// from iac in ps2.DefaultIfEmpty()
 										 let Department = (from o1 in _internalAuditScheduleDepartmentsRepository.GetAll()
 														   join o2 in _organizationUnitRepository.GetAll() on o1.OrganizationUnitId equals o2.Id
 														   where o.Id == o1.InternalAuditScheduleId
@@ -106,8 +107,8 @@ namespace GRC.InternalAudit
 														 select o2.AuditCriteriaName).ToList()
 										 // join o1 in _internalAuditScheduleDepartmentRepository.GetAll() on o.Id equals o1.InternalAuditScheduleId
 										 //join o2 in _internalAuditScheduleAuditCriteriaRepository.GetAll() on o.Id equals o2.InternalAuditScheduleId
-										 let InternalAuditPlans = ObjectMapper.Map<InternalAuditPlanDto>(ia)
-										 let InternalAuditPlansCheckList = ObjectMapper.Map<InternalAuditPlanChecklistDto>(iac)
+										 let InternalAuditPlans = ObjectMapper.Map<InternalAuditPlanDto>(o.InternalAuditPlans)
+										let InternalAuditPlansCheckList = ObjectMapper.Map<InternalAuditPlanChecklistDto>(o.InternalAuditPlans.InternalAuditPlanChecklists)
 										 select new GetInternalAuditScheduleForViewDto()
 										 {
 											 InternalAuditSchedule = new InternalAuditScheduleDto

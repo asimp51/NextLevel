@@ -136,7 +136,7 @@ namespace GRC.Web.Areas.App.Controllers
         }
         [HttpPost]
         //    [AbpAllowAnonymous]
-        public async Task<ActionResult> GetTasks(int? Assignedto, int? Status, int? Priority,DateTime? From,DateTime? To, DateTime? DueTo, DateTime? DueFrom)
+        public async Task<ActionResult> GetTasks(int? Assignedby,int? Assignedto, int? Status, int? Priority,DateTime? From,DateTime? To, DateTime? DueTo, DateTime? DueFrom)
         {
             //  var TaskStatusList = _todoStatusRepository.GetAll();
             //        var viewModel = (from at in _todoStatusRepository.GetAll()
@@ -191,6 +191,10 @@ namespace GRC.Web.Areas.App.Controllers
             if (Assignedto != null)
             {
                 viewModel = viewModel.Where(c => c.User == Assignedto).AsQueryable();
+            }
+            if (Assignedby != null)
+            {
+                viewModel = viewModel.Where(c => c.Creator == Assignedby).AsQueryable();
             }
             if (Status != null)
             {
