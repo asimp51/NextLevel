@@ -105,8 +105,15 @@
         }
     </div>
     <h3 class="modal-title" style="margin-left:150px">
+        @if (@Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.Objective)
+        {
+            <span><b>@Html.Raw(L("TaskTracker"))</b></span>
+        }
+        else
+        {
+            <span><b>@Html.Raw(L("ActionPlanTracker"))</b></span>
+        }
 
-        <span><b>@Html.Raw(L("TaskTracker"))</b></span>
     </h3>
    @if (Model.IsEditMode && @Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document)
 {
@@ -204,7 +211,7 @@
                                     <div class="form-row">
 
                                         <div class="col-md-12 mb-3">
-                                            <label for="Todolist_Title">@L("Task")*</label>
+                                            <label for="Todolist_Title">@(Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document ? @L("Task") :  @L("ActionPlanTitle"))*</label>
                                             <input class="form-control" id="Todolist_Title" value="@Model.Todolist.Title" type="text" name="title" required />
                                             <div class="valid-feedback">
                                                 Looks good!
@@ -235,7 +242,7 @@
                                         <div class="form-row">
 
                                             <div class="col-md-12 mb-3">
-                                                <label class="form-label" for="ManagementReview_MeetingType">@L("Description")</label>
+                                                <label class="form-label" for="ManagementReview_MeetingType">@(Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document ? @L("Description") : @L("ActionPlanDescription"))</label>
                                                 <textarea rows="7" class="form-control" id="AgendaTask_TaskDetail" value="@Model.Todolist.Description" type="text" name="description">@Model.Todolist.Description</textarea>
 
 
@@ -278,14 +285,14 @@
 
                                         <div class="form-row">
                                             <div class="col-md-6 mb-3">
-                                                <label class="form-label" for="ManagementReview_StartTime">@L("TaskStatus")</label>
+                                                <label class="form-label" for="ManagementReview_StartTime">@L("Status")</label>
                                                 @Html.DropDownList("status", new SelectList(Model.TaskStatus, "Value", "Text", (Model.IsEditMode ? Model.Todolist.Status.ToString() : "")), new { @class = "form-control status-input", @required = "required" })
 
 
 
                                             </div>
                                             <div class="col-md-6 mb-3">
-                                                <label class="form-label" for="ManagementReview_MeetingLocation">@L("TaskPriority")</label>
+                                                <label class="form-label" for="ManagementReview_MeetingLocation">@L("Priority")</label>
                                                 @Html.DropDownList("priority", new SelectList(Model.TaskPriority, "Value", "Text", (Model.IsEditMode ? Model.Todolist.Priority.ToString() : "")), new { @class = "form-control priority-input", @required = "required" })
 
 

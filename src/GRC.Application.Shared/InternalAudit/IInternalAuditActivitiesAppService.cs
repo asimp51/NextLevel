@@ -16,7 +16,7 @@ namespace GRC.InternalAudit
         Task<GetInternalAuditActivityForViewDto> GetInternalAuditActivityForView(int id);
 
 		Task<GetInternalAuditActivityForEditOutput> GetInternalAuditActivityForEdit(EntityDto input);
-        Task<List<AuditActivityOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown(int? id);
+        Task <IEnumerable<SelectListItem>> GetAllOrganizationUnitForTableDropdown(int? id);
 
         Task<object> CreateOrEdit(CreateOrEditInternalAuditActivityDto input);
         Task<IEnumerable<SelectListItem>> UserListWithDepartment();

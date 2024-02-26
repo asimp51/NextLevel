@@ -23,6 +23,13 @@ namespace GRC.InternalAudit
 
         Task Delete(EntityDto input);
         Task<IEnumerable<SelectListItem>> UserListWithDepartment();
+        Task<IEnumerable<SelectListItem>> Auditor();
+
+        Task<string> MemberedOrganizationUnits(int? id);
+
+        Task<string> MemberedAuditCriteria(int? id);
+
+
 
 
     }

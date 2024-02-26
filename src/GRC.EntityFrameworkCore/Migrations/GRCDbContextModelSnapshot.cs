@@ -9144,6 +9144,28 @@ namespace GRC.Migrations
                     b.ToTable("InternalAuditActivityAuditors");
                 });
 
+            modelBuilder.Entity("GRC.InternalAudit.InternalAuditActivityDepartment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<int>("InternalAuditActivityId")
+                        .HasColumnType("int");
+
+                    b.Property<long?>("OrganizationUnitId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InternalAuditActivityId");
+
+                    b.HasIndex("OrganizationUnitId");
+
+                    b.ToTable("InternalAuditActivityDepartments");
+                });
+
             modelBuilder.Entity("GRC.InternalAudit.InternalAuditPlan", b =>
                 {
                     b.Property<int>("Id")
@@ -9166,11 +9188,26 @@ namespace GRC.Migrations
                     b.Property<DateTime>("EndDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("FileExtension")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FileName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FilePath")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("FileSize")
+                        .HasColumnType("int");
+
                     b.Property<int>("InternalAuditScheduleId")
                         .HasColumnType("int");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
+
+                    b.Property<int?>("IsPlanUpload")
+                        .HasColumnType("int");
 
                     b.Property<DateTime?>("LastModificationTime")
                         .HasColumnType("datetime2");
@@ -17019,6 +17056,19 @@ namespace GRC.Migrations
                         .HasForeignKey("InternalAuditActivityId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("GRC.InternalAudit.InternalAuditActivityDepartment", b =>
+                {
+                    b.HasOne("GRC.InternalAudit.InternalAuditActivity", "InternalAuditActivityFk")
+                        .WithMany()
+                        .HasForeignKey("InternalAuditActivityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Abp.Organizations.OrganizationUnit", "OrganizationUnitFk")
+                        .WithMany()
+                        .HasForeignKey("OrganizationUnitId");
                 });
 
             modelBuilder.Entity("GRC.InternalAudit.InternalAuditPlanAuditTeam", b =>

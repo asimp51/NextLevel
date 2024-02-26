@@ -112,7 +112,7 @@ namespace GRC.QMS.App.InternalAudit
             return output;
          }
 		[UnitOfWork]
-		public async Task CreateOrEdit(CreateOrEditChecklistDetailDto input)
+        public async Task CreateOrEdit(CreateOrEditChecklistDetailDto input)
 		{
 			int cldId = 0;
 			int clmId = 0;
@@ -130,90 +130,82 @@ namespace GRC.QMS.App.InternalAudit
 					FilePath = input.FilePath
 
 				};
-			using (var unitOfWork = _unitOfWorkManager.Begin())
+			try
 			{
-
-				var checklisdetail = ObjectMapper.Map<ChecklistDetail>(checklistdetails);
-				if (AbpSession.TenantId != null)
+				using (var unitOfWork = _unitOfWorkManager.Begin())
 				{
-					checklisdetail.TenantId = (int?)AbpSession.TenantId;
-				}
-				cldId = await _checklistDetailRepository.InsertOrUpdateAndGetIdAsync(checklisdetail);
 
-				for (int i = 0; i < input.ChecklistMasters.Count; i++)
-				{
-					var checklistMaster = ObjectMapper.Map<ChecklistMaster>(input.ChecklistMasters[i]);
-					checklistMaster.ChecklistDetailId = cldId;
+					var checklisdetail = ObjectMapper.Map<ChecklistDetail>(checklistdetails);
 					if (AbpSession.TenantId != null)
 					{
-						checklistMaster.TenantId = (int?)AbpSession.TenantId;
+						checklisdetail.TenantId = (int?)AbpSession.TenantId;
 					}
-					clmId = await _checklistMasterRepository.InsertOrUpdateAndGetIdAsync(checklistMaster);
-					for (int j = 0; j < input.ChecklistMasters[i].ChecklistSubClauses.Count; j++)
+					cldId = await _checklistDetailRepository.InsertOrUpdateAndGetIdAsync(checklisdetail);
+
+					for (int i = 0; i < input.ChecklistMasters.Count; i++)
 					{
-
-
-						var ChecklistSubClause = ObjectMapper.Map<ChecklistSubClause>(input.ChecklistMasters[i].ChecklistSubClauses[j]);
-						ChecklistSubClause.ChecklistMasterId = clmId;
+						var checklistMaster = ObjectMapper.Map<ChecklistMaster>(input.ChecklistMasters[i]);
+						checklistMaster.ChecklistDetailId = cldId;
 						if (AbpSession.TenantId != null)
 						{
-							ChecklistSubClause.TenantId = (int?)AbpSession.TenantId;
+							checklistMaster.TenantId = (int?)AbpSession.TenantId;
 						}
-						cIsd = await _checklistSubClauseRepository.InsertOrUpdateAndGetIdAsync(ChecklistSubClause);
-						await CurrentUnitOfWork.SaveChangesAsync();
-
-						for (int k = 0; k < input.ChecklistMasters[i].ChecklistSubClauses[j].ChecklistQuestions.Count; k++)
+						clmId = await _checklistMasterRepository.InsertOrUpdateAndGetIdAsync(checklistMaster);
+						for (int j = 0; j < input.ChecklistMasters[i].ChecklistSubClauses.Count; j++)
 						{
 
-							var ChecklistQuestion = ObjectMapper.Map<ChecklistQuestion>(input.ChecklistMasters[i].ChecklistSubClauses[j].ChecklistQuestions[k]);
-							ChecklistQuestion.ChecklistSubClauseId = cIsd;
+
+							var ChecklistSubClause = ObjectMapper.Map<ChecklistSubClause>(input.ChecklistMasters[i].ChecklistSubClauses[j]);
+							ChecklistSubClause.ChecklistMasterId = clmId;
 							if (AbpSession.TenantId != null)
 							{
-								ChecklistQuestion.TenantId = (int?)AbpSession.TenantId;
+								ChecklistSubClause.TenantId = (int?)AbpSession.TenantId;
 							}
-							cIq = await _checklistQuestionRepository.InsertOrUpdateAndGetIdAsync(ChecklistQuestion);
+							cIsd = await _checklistSubClauseRepository.InsertOrUpdateAndGetIdAsync(ChecklistSubClause);
 							await CurrentUnitOfWork.SaveChangesAsync();
 
-							if (input.ChecklistMasters[i].ChecklistSubClauses[j].ChecklistQuestions[k].ChecklistQuestionOrganizationProcesses != null)
+							for (int k = 0; k < input.ChecklistMasters[i].ChecklistSubClauses[j].ChecklistQuestions.Count; k++)
 							{
-								for (int l = 0; l < input.ChecklistMasters[i].ChecklistSubClauses[j].ChecklistQuestions[k].ChecklistQuestionOrganizationProcesses.Count; l++)
+
+								var ChecklistQuestion = ObjectMapper.Map<ChecklistQuestion>(input.ChecklistMasters[i].ChecklistSubClauses[j].ChecklistQuestions[k]);
+								ChecklistQuestion.ChecklistSubClauseId = cIsd;
+
+								if (AbpSession.TenantId != null)
 								{
+									ChecklistQuestion.TenantId = (int?)AbpSession.TenantId;
+								}
+								cIq = await _checklistQuestionRepository.InsertOrUpdateAndGetIdAsync(ChecklistQuestion);
+								await CurrentUnitOfWork.SaveChangesAsync();
 
-									var SelectedChecklistQuestionOrganizationProcess = ObjectMapper.Map<ChecklistQuestionOrganizationProcess>(input.ChecklistMasters[i].ChecklistSubClauses[j].ChecklistQuestions[k].ChecklistQuestionOrganizationProcesses[l]);
-									SelectedChecklistQuestionOrganizationProcess.ChecklistQuestionId = cIq;
-
-									if (AbpSession.TenantId != null)
+								if (input.ChecklistMasters[i].ChecklistSubClauses[j].ChecklistQuestions[k].ChecklistQuestionOrganizationProcesses != null)
+								{
+									for (int l = 0; l < input.ChecklistMasters[i].ChecklistSubClauses[j].ChecklistQuestions[k].ChecklistQuestionOrganizationProcesses.Count; l++)
 									{
-										SelectedChecklistQuestionOrganizationProcess.TenantId = (int?)AbpSession.TenantId;
-									}
-									await _checklistQuestionOrganizationProcessRepository.InsertOrUpdateAndGetIdAsync(SelectedChecklistQuestionOrganizationProcess);
-									await CurrentUnitOfWork.SaveChangesAsync();
 
+										var SelectedChecklistQuestionOrganizationProcess = ObjectMapper.Map<ChecklistQuestionOrganizationProcess>(input.ChecklistMasters[i].ChecklistSubClauses[j].ChecklistQuestions[k].ChecklistQuestionOrganizationProcesses[l]);
+										SelectedChecklistQuestionOrganizationProcess.ChecklistQuestionId = cIq;
+
+										if (AbpSession.TenantId != null)
+										{
+											SelectedChecklistQuestionOrganizationProcess.TenantId = (int?)AbpSession.TenantId;
+										}
+										await _checklistQuestionOrganizationProcessRepository.InsertOrUpdateAndGetIdAsync(SelectedChecklistQuestionOrganizationProcess);
+										await CurrentUnitOfWork.SaveChangesAsync();
+
+									}
 								}
 							}
 						}
 					}
+					await _unitOfWorkManager.Current.SaveChangesAsync();
+
+					unitOfWork.Complete();
 				}
-				await _unitOfWorkManager.Current.SaveChangesAsync();
-
-				unitOfWork.Complete();
 			}
-				//foreach (var item in input.MemberedAuditTeam)
-				//{
-				//	var InternalAuditPlanAuditTeam = new InternalAuditPlanAuditTeam();
-				//	InternalAuditPlanAuditTeam.InternalAuditPlanId = id;
-				//	InternalAuditPlanAuditTeam.AuditTeamId = Convert.ToInt32(item);
-
-				//	await _internalAuditPlanAuditTeamRepository.InsertAsync(InternalAuditPlanAuditTeam);
-				//}
-				//}
-
-				//         if(input.Id == null){
-				//	await Create(input);
-				//}
-				//else{
-				//	await Update(input);
-				//}
+			catch(Exception ex)
+			{
+				throw ex;
+			}
 			
 		}
 		[AbpAuthorize(AppPermissions.Pages_ChecklistDetails_Create)]

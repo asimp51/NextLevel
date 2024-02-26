@@ -44,7 +44,7 @@ namespace GRC.InternalAudit.Dtos
 	{
 		new SelectListItem { Value = "1", Text = "Major NC" },
 		new SelectListItem { Value = "2", Text = "Minor NC" },
-		new SelectListItem { Value = "3", Text = "Observation" },
+	//	new SelectListItem { Value = "3", Text = "Observation" },
 		new SelectListItem { Value = "4", Text = "To be determined later" },
 
 

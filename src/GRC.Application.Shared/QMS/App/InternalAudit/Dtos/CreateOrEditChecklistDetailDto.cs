@@ -16,7 +16,9 @@ namespace GRC.QMS.App.InternalAudit.Dtos
 		
 		[Required]
 		public string Description { get; set; }
-		public string FilePath { get; set; }
+        public string Jsonstring { get; set; }
+
+        public string FilePath { get; set; }
 
 		public virtual bool IsProcess { get; set; }
 		public virtual bool IsClause { get; set; }

@@ -1,4 +1,4 @@
-﻿var CreateOrEditAuditActivityModal = (function ($) {
+﻿(function ($) {
     debugger;
     app.modals.CreateOrEditAuditActivityModal = function () {
 
@@ -384,21 +384,21 @@
 
 
             function save(successCallback) {
-                debugger;
-                if (!_$internalAuditActivityInformationForm.valid()) {
-                    return;
-                }
+                //debugger;
+                //if (!_$internalAuditActivityInformationForm.valid()) {
+                //    return;
+                //}
                 debugger;
                 //$('#Activity_InternalAuditScheduleId').val()
-                var MemberedMemberedOrganizationUnits = [];// $('#MemberedOrganizationUnits').find('option').map(function () { return this.value }).get().join(", ");
+                var MemberedOrganizationUnit = [];// $('#MemberedOrganizationUnits').find('option').map(function () { return this.value }).get().join(", ");
                 var MemberedActivityAuditTeam = [];// $('#MemberedAuditCriteria').find('option').map(function () { return this.value }).get().join(", ");
                 var MemberedActivityAuditor = [];// $('#MemberedOrganizationUnits').find('option').map(function () { return this.value }).get().join(", ");
 
                 $("#MemberedActivityAuditor :selected").each(function () {
                     MemberedActivityAuditor.push(this.value);
                 });
-                $("#MemberedOrganizationUnits :selected").each(function () {
-                    MemberedActivityAuditor.push(this.value);
+                $("#department :selected").each(function () {
+                    MemberedOrganizationUnit.push(this.value);
                 });
                 $("#MemberedActivityAuditTeam :selected").each(function () {
                     MemberedActivityAuditTeam.push(this.value);
@@ -417,7 +417,8 @@
                 internalAuditActivity.EndT = $("#InternalAuditActivity_EndTime").val();
                 internalAuditActivity.MemberedActivityAuditor = MemberedActivityAuditor;
                 internalAuditActivity.MemberedActivityAuditTeam = MemberedActivityAuditTeam;
-
+                internalAuditActivity.MemberedOrganizationUnit = MemberedOrganizationUnit;
+                
                 internalAuditActivity.DayDate = $("#hfInternalAuditPlanActivity_DayDate").val();
 
                 _modalManager.setBusy(true);
@@ -826,7 +827,6 @@
                       //  type: 'datetime',
                       //  format: 'h:mm A'
                         render: function (startTime) {
-                            debugger;
                             if (startTime) {
                                 return startTime.substring(0, 5); // 04:30:00
 
@@ -883,7 +883,6 @@
                         autoWidth: false,
                         defaultContent: '',
                         render: function (data, type, full, meta) {
-                            debugger
                             return `
                             <div class='d-flex demo'>
                             <a href='javascript:void(0);' class='btn btn-sm  btn-icon btn-inline-block mr-1 deletedata' data-id='${full.internalAuditActivity.id}'">
@@ -967,7 +966,7 @@
                 var id = button.attr("data-id");
                 deleteInternalAuditActivity(id);
             });
-            $("#InternalAuditActivitiesTable").on("click", ".editdata", function (e) {
+            $(document).on("click", ".editdata", function (e) {
                 e.preventDefault();
                 e.stopImmediatePropagation();
                 debugger;

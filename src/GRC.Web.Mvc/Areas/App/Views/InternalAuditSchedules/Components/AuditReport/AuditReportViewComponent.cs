@@ -216,7 +216,8 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
                             Q1.Question = itm1.Question;
                             Q1.Description = itm1.Description;
                             Q1.QuestionId = itm1.QuestionId;
-
+                            Q1.CreatorUserId = itm1.QCreator;
+                            Q1.AuditfindingId = itm1.auditfindingId;
                             Q1.Compliant = itm1.finding == null ? 0 : itm1.finding;
                             if (itm1.finding == 1 || itm1.finding == 2)
                             {
@@ -347,6 +348,8 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
                             Q1.Question = itm1.Question;
                             Q1.Description = itm1.Description;
                             Q1.QuestionId = itm1.QuestionId;
+                            Q1.CreatorUserId = itm1.QCreator;
+                            Q1.AuditfindingId = itm1.auditfindingId;
 
                             Q1.Compliant = itm1.finding == null ? 0 : itm1.finding;
                             if (itm1.finding == 1 || itm1.finding == 2)
@@ -434,6 +437,9 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
             public int? QuestionId { get; set; }
 
             public string Description { get; set; }
+            public long CreatorUserId { get; set; }
+            public int AuditfindingId { get; set; }
+
 
         }
         public class SubClasue

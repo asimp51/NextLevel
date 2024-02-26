@@ -125,6 +125,8 @@ namespace GRC
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditInternalAuditActivityDepartmentDto, InternalAuditActivityDepartment>().ReverseMap();
+            configuration.CreateMap<InternalAuditActivityDepartmentDto, InternalAuditActivityDepartment>().ReverseMap();
             configuration.CreateMap<CreateOrEditTrainingRequiredDto, TrainingRequired>().ReverseMap();
             configuration.CreateMap<TrainingRequiredDto, TrainingRequired>().ReverseMap();
             configuration.CreateMap<CreateOrEditSkillSetResultDto, SkillSetResult>().ReverseMap();

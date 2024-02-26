@@ -121,6 +121,12 @@ namespace GRC.QMS.InternalAudit.Question
         {
             var auditQuestion = await _auditQuestionRepository.FirstOrDefaultAsync((int)input.Id);
             input.CreatorUserId = auditQuestion.CreatorUserId;
+            input.CreationTime  = auditQuestion.CreationTime;
+            input.FindingId = auditQuestion.FindingId;
+            input.ReportFinding = auditQuestion.ReportFinding;
+            input.ChecklistSubClauseId = auditQuestion.ChecklistSubClauseId;
+            input.InternalAuditPlanChecklistId = auditQuestion.InternalAuditPlanChecklistId;
+            input.QuestionId = auditQuestion.QuestionId;
             ObjectMapper.Map(input, auditQuestion);
             return input.Id;
         }

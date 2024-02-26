@@ -247,24 +247,24 @@
             }
 
             debugger;
-            //var MemberedAuditor = [];// $('#MemberedOrganizationUnits').find('option').map(function () { return this.value }).get().join(", ");
-            //var MemberedAuditTeam = [];// $('#MemberedAuditCriteria').find('option').map(function () { return this.value }).get().join(", ");
+            var MemberedAuditor = [];// $('#MemberedOrganizationUnits').find('option').map(function () { return this.value }).get().join(", ");
+            var MemberedAuditTeam = [];// $('#MemberedAuditCriteria').find('option').map(function () { return this.value }).get().join(", ");
 
-            //$("#MemberedAuditor :selected").each(function () {
-            //    MemberedAuditor.push(this.value);
-            //});
-            //$("#MemberedAuditTeam :selected").each(function () {
-            //    MemberedAuditTeam.push(this.value);
-            //});
+            $("#MemberedAuditor :selected").each(function () {
+                MemberedAuditor.push(this.value);
+            });
+            $("#MemberedAuditTeam :selected").each(function () {
+                MemberedAuditTeam.push(this.value);
+            });
             var internalAuditPlan = _$internalAuditPlanInformationForm.serializeFormToObject();
             //internalAuditPlan.InternalAuditPlan_StartDate = $("#InternalAuditPlan_StartDate").val(),
             //    internalAuditPlan.InternalAuditPlan_EndDate = $("#InternalAuditPlan_EndDate").val(),
             //    internalAuditPlan.ManDays = $("#InternalAuditPlan_ManDays").val(),
 
-            //internalAuditPlan.MemberedAuditor = MemberedAuditor,
-            //internalAuditPlan.MemberedAuditTeam = MemberedAuditTeam,
+            internalAuditPlan.MemberedAuditor = MemberedAuditor,
+                internalAuditPlan.MemberedAuditTeam = MemberedAuditTeam,
 
-            abp.ui.setBusy();
+                abp.ui.setBusy();
             _internalAuditPlansService.createOrEdit(
                 internalAuditPlan
             ).done(function (data) {
@@ -329,9 +329,9 @@
                 );
 
             }
-            else if (!_$internalAuditPlanInformationForm.valid()) {
-                return;
-            }
+            //else if (!_$internalAuditPlanInformationForm.valid()) {
+            //    return;
+            //}
             else {
                 abp.ui.setBusy();
 
@@ -518,7 +518,7 @@
             abp.ui.setBusy();
             _internalAuditPlansService.sendAndNotify({
                 id: $("#id").val(),
-                TemplateMRM: $('.templateMRM').val()
+                TemplateMRM: $('.templateMRM').html()
             }).done(function () {
                 debugger;
                 abp.notify.success(app.localize('AuditplanNotified'));

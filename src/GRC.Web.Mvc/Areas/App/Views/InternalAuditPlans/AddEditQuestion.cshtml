@@ -256,7 +256,7 @@
                 _$auditQuestionInformationForm[0].reset();
             }
 
-            CKEDITOR.instances.description.on("blur", function (e) {
+     @*        CKEDITOR.instances.description.on("blur", function (e) {
                 if (!e) var e = window.event
                 e.cancelBubble = true;
                 if (e.stopImmediatePropagation) e.stopImmediatePropagation();
@@ -267,7 +267,7 @@
                 }
 
 
-            });
+            }); *@
             var _createOrEditModal = new app.ModalManager({
                 viewUrl: abp.appPath + 'App/AuditFindings/CreateOrEditModal',
                 scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/AuditFindings/_CreateOrEditModal.js',
@@ -337,13 +337,13 @@
 
 
 
-            $('#saveAndNewBtn').click(function () {
+          @*   $('#saveAndNewBtn').click(function () {
                 save@(Model.QuestionId)(function () {
                     if (!$('input[name=id]').val()) {//if it is create page
                         clearForm();
                     }
                 });
-            });
+            }); *@
 
             $(".js-btn-next").on('click', function () {
                 debugger;

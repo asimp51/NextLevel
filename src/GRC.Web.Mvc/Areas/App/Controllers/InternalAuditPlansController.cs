@@ -33,6 +33,7 @@ using Abp.Domain.Uow;
 using GRC.Authorization.Users.Dto;
 using GRC.Web.Session;
 using Abp.UI;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -73,8 +74,9 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IRepository<ChecklistQuestion> _checklistQuestionRepository;
         private readonly IRepository<ChecklistQuestionOrganizationProcess> _checklistQuestionOrganizationProcessRepository;
         private readonly IRepository<OrganizationProcess> _organizationProcessRepository;
+        private readonly IRepository<InternalAuditActivityDepartment> _internalAuditActivityDepartmentRepository;
 
-        public InternalAuditPlansController(IRepository<InternalAuditActivity> internalAuditActivityRepository,IRepository<InternalAuditActivityAuditTeam> internalAuditActivityAuditTeamRepository,IPerRequestSessionCache sessionCache,IUnitOfWorkManager unitOfWorkManager,IRepository<OrganizationProcess> organizationProcessRepository,IRepository<ChecklistQuestionOrganizationProcess> checklistQuestionOrganizationProcessRepository,IRepository<Role> roleRepository,IRepository<UserRole, long> userRoleRepository,IRepository<AuditQuestion> auditQuestionRepository,IRepository<InternalAuditPlanChecklist> internalAuditPlanChecklistRepository,IRepository<ChecklistDetail> checklistDetailRepository, IRepository<ChecklistQuestion> checklistQuestionRepository,IRepository<ChecklistSubClause> checklistSubClauseRepository,IRepository<ManagementSystemType> managementSystemTypeRepository,IRepository<ChecklistMaster> checklistMastersRepository,IRepository<InternalAuditPlanAuditTeam> internalAuditPlanAuditTeamRepository, IRepository<InternalAuditPlanAuditor> internalAuditPlanAuditorRepository, IRepository<User, long> userRepository, IRepository<LTAuditType> ltAuditTypeRepository, IRepository<InternalAuditSchedule> internalAuditScheduleRepository, IRepository<InternalAuditPlan> internalAuditPlanRepository, IInternalAuditPlansAppService internalAuditPlansAppService, IRepository<InternalAuditScheduleAuditCriterias> internalAuditScheduleAuditCriteriasRepository, IInternalAuditSchedulesAppService internalAuditSchedulesAppService, IRepository<OrganizationUnit, long> organizationUnitRepository, IRepository<InternalAuditScheduleDepartments> internalAuditScheduleDepartmentsRepository, IRepository<LTAuditCriteria> ltAuditCriteriaRepository, IRepository<LTAuditType, int> lookup_ltAuditTypeRepository)
+        public InternalAuditPlansController(IRepository<InternalAuditActivityDepartment> internalAuditActivityDepartmentRepository,IRepository<InternalAuditActivity> internalAuditActivityRepository,IRepository<InternalAuditActivityAuditTeam> internalAuditActivityAuditTeamRepository,IPerRequestSessionCache sessionCache,IUnitOfWorkManager unitOfWorkManager,IRepository<OrganizationProcess> organizationProcessRepository,IRepository<ChecklistQuestionOrganizationProcess> checklistQuestionOrganizationProcessRepository,IRepository<Role> roleRepository,IRepository<UserRole, long> userRoleRepository,IRepository<AuditQuestion> auditQuestionRepository,IRepository<InternalAuditPlanChecklist> internalAuditPlanChecklistRepository,IRepository<ChecklistDetail> checklistDetailRepository, IRepository<ChecklistQuestion> checklistQuestionRepository,IRepository<ChecklistSubClause> checklistSubClauseRepository,IRepository<ManagementSystemType> managementSystemTypeRepository,IRepository<ChecklistMaster> checklistMastersRepository,IRepository<InternalAuditPlanAuditTeam> internalAuditPlanAuditTeamRepository, IRepository<InternalAuditPlanAuditor> internalAuditPlanAuditorRepository, IRepository<User, long> userRepository, IRepository<LTAuditType> ltAuditTypeRepository, IRepository<InternalAuditSchedule> internalAuditScheduleRepository, IRepository<InternalAuditPlan> internalAuditPlanRepository, IInternalAuditPlansAppService internalAuditPlansAppService, IRepository<InternalAuditScheduleAuditCriterias> internalAuditScheduleAuditCriteriasRepository, IInternalAuditSchedulesAppService internalAuditSchedulesAppService, IRepository<OrganizationUnit, long> organizationUnitRepository, IRepository<InternalAuditScheduleDepartments> internalAuditScheduleDepartmentsRepository, IRepository<LTAuditCriteria> ltAuditCriteriaRepository, IRepository<LTAuditType, int> lookup_ltAuditTypeRepository)
         {
             _internalAuditPlansAppService = internalAuditPlansAppService;
             _internalAuditPlanRepository = internalAuditPlanRepository;
@@ -104,6 +106,7 @@ namespace GRC.Web.Areas.App.Controllers
             _sessionCache = sessionCache;
             _internalAuditActivityAuditTeamRepository = internalAuditActivityAuditTeamRepository;
             _internalAuditActivityRepository = internalAuditActivityRepository;
+            _internalAuditActivityDepartmentRepository = internalAuditActivityDepartmentRepository;
         }
 
         public ActionResult Index()
@@ -176,13 +179,11 @@ namespace GRC.Web.Areas.App.Controllers
             GetInternalAuditPlanForEditOutput getInternalAuditPlanForEditOutput;
             GetInternalAuditScheduleForEditOutput getInternalAuditScheduleForEditOutput = null;
             List<InternalAuditActivityDto> getInternalAuditActivityForEditOutput =null;
-            List<OrganizationUnit> OrganizationUnits = null;
-            List<LTAuditCriteriaLTAuditTypeLookupTableDto> AuditCriterias = null;
-            List<long> MemberedOrganizationUnits = null;
-            List<int> MemberedAuditCriteria = null;
-            List<long> MemberedAuditor = null;
+            string MemberedOrganizationUnits = null;
+            string MemberedAuditCriteria = null;
+            long? MemberedAuditor = null;
             List<long> MemberedAuditTeam = null;
-            List<User> Auditor = null;
+            IEnumerable<SelectListItem> Auditor = null;  
             List<User> AuditTeam = null;
             if (id.HasValue)
             {
@@ -209,67 +210,72 @@ namespace GRC.Web.Areas.App.Controllers
                 ////    //}
                 ////    getInternalAuditActivityForEditOutput.Add(activity);
                 //// }
-                OrganizationUnits = _organizationUnitRepository.GetAllList();
-                AuditCriterias = (from o in _ltAuditCriteriaRepository.GetAll()
-                                 // join o1 in _lookup_ltAuditTypeRepository.GetAll() on o.LTAuditTypeId equals o1.Id
-                                  where o.LTAuditTypeId == getInternalAuditScheduleForEditOutput.InternalAuditSchedule.AuditTypeId
-                                  select new LTAuditCriteriaLTAuditTypeLookupTableDto
-                                  {
-                                      Id = o.Id,
-                                      DisplayName = o.AuditCriteriaName
+            //    OrganizationUnits = _organizationUnitRepository.GetAllList();
+                //AuditCriterias = (from o in _ltAuditCriteriaRepository.GetAll()
+                //                 // join o1 in _lookup_ltAuditTypeRepository.GetAll() on o.LTAuditTypeId equals o1.Id
+                //                  where o.LTAuditTypeId == getInternalAuditScheduleForEditOutput.InternalAuditSchedule.AuditTypeId
+                //                  select new LTAuditCriteriaLTAuditTypeLookupTableDto
+                //                  {
+                //                      Id = o.Id,
+                //                      DisplayName = o.AuditCriteriaName
 
-                                  }).ToList();
+                //                  }).ToList();
 
-                MemberedAuditCriteria = (from o in _internalAuditScheduleAuditCriteriasRepository.GetAll()
+                MemberedAuditCriteria = String.Join(",",(from o in _internalAuditScheduleAuditCriteriasRepository.GetAll()
+                                         join ac in  _ltAuditCriteriaRepository.GetAll() on o.LTAuditCriteriaId equals ac.Id
                                          where o.InternalAuditScheduleId == InternalAuditScheduleId
-                                         select o.LTAuditCriteriaId).ToList();
+                                         select ac.AuditCriteriaName).ToList());
 
-                MemberedOrganizationUnits = (from o in _internalAuditScheduleDepartmentsRepository.GetAll()
-                                             where o.InternalAuditScheduleId == InternalAuditScheduleId
-                                             select o.OrganizationUnitId).ToList();
-                MemberedAuditor = (from o in _internalAuditPlanAuditorRepository.GetAllList()
+                MemberedOrganizationUnits = String.Join(",",(from o1 in _internalAuditScheduleDepartmentsRepository.GetAll()
+                                             join ou in _organizationUnitRepository.GetAll() on o1.OrganizationUnitId equals ou.Id
+                                             where o1.InternalAuditScheduleId == InternalAuditScheduleId
+                                             select ou.DisplayName).ToList());
+                MemberedAuditor = (from o in _internalAuditPlanAuditorRepository.GetAll()
                            where o.InternalAuditPlanId== id
-                           select (long)o.AuditorId).ToList();
+                           select (long)o.AuditorId).FirstOrDefault();
 
-                MemberedAuditTeam = (from o in _internalAuditPlanAuditTeamRepository.GetAllList()
+                MemberedAuditTeam = (from o in _internalAuditPlanAuditTeamRepository.GetAll()
                                      where o.InternalAuditPlanId == id
                                      select (long)o.AuditTeamId).ToList();
-                Auditor = (from u in _userRepository.GetAllList()
-                           join ur in _userRoleRepository.GetAllList() on u.Id equals ur.UserId
-                           join r in _roleRepository.GetAllList() on ur.RoleId equals r.Id
-                           where r.Name== StaticRoleNames.Tenants.Auditor
-                           select u).ToList();
+                //Auditor = (from user in _userRepository.GetAll()
+                //           join ur in _userRoleRepository.GetAll() on user.Id equals ur.UserId
+                //           join r in _roleRepository.GetAll() on ur.RoleId equals r.Id
+                //           where r.Name== StaticRoleNames.Tenants.Auditor
+                //           select new SelectListItem
+                //           {
+                //               Value = user.Id.ToString(),
+                //               Text = user == null || user.FullName == null ? "" : user.FullName.ToString(),
+                //           });
 
-               // AuditTeam = _userRepository.GetAllList();
+               
+
+
+                // AuditTeam = _userRepository.GetAllList();
             }
             else
             {
 
                 getInternalAuditScheduleForEditOutput = await _internalAuditSchedulesAppService.GetInternalAuditScheduleForEdit(new EntityDto { Id = (int)InternalAuditScheduleId });
-                OrganizationUnits = _organizationUnitRepository.GetAllList();
-                AuditCriterias = (from o in _ltAuditCriteriaRepository.GetAll()
-                                 // join o1 in _lookup_ltAuditTypeRepository.GetAll() on o.LTAuditTypeId equals o1.Id
-                                  where o.LTAuditTypeId == getInternalAuditScheduleForEditOutput.InternalAuditSchedule.AuditTypeId
-                                  select new LTAuditCriteriaLTAuditTypeLookupTableDto
-                                  {
-                                      Id = o.Id,
-                                      DisplayName = o.AuditCriteriaName
+                //OrganizationUnits = _organizationUnitRepository.GetAllList();
+                //AuditCriterias = (from o in _ltAuditCriteriaRepository.GetAll()
+                //                 // join o1 in _lookup_ltAuditTypeRepository.GetAll() on o.LTAuditTypeId equals o1.Id
+                //                  where o.LTAuditTypeId == getInternalAuditScheduleForEditOutput.InternalAuditSchedule.AuditTypeId
+                //                  select new LTAuditCriteriaLTAuditTypeLookupTableDto
+                //                  {
+                //                      Id = o.Id,
+                //                      DisplayName = o.AuditCriteriaName
 
-                                  }).ToList();
+                //                  }).ToList();
 
-                MemberedAuditCriteria = (from o in _internalAuditScheduleAuditCriteriasRepository.GetAll()
-                                         where o.InternalAuditScheduleId == InternalAuditScheduleId
-                                         select o.LTAuditCriteriaId).ToList();
+                MemberedAuditCriteria = String.Join(",", (from o in _internalAuditScheduleAuditCriteriasRepository.GetAll()
+                                                          join ac in _ltAuditCriteriaRepository.GetAll() on o.LTAuditCriteriaId equals ac.Id
+                                                          where o.InternalAuditScheduleId == InternalAuditScheduleId
+                                                          select ac.AuditCriteriaName).ToList());
 
-                MemberedOrganizationUnits = (from o in _internalAuditScheduleDepartmentsRepository.GetAll()
-                                             where o.InternalAuditScheduleId == InternalAuditScheduleId
-                                             select o.OrganizationUnitId).ToList();
-                Auditor = (from u in _userRepository.GetAllList()
-                           join ur in _userRoleRepository.GetAllList() on u.Id equals ur.UserId
-                           join r in _roleRepository.GetAllList() on ur.RoleId equals r.Id
-                           where r.Name == StaticRoleNames.Tenants.Auditor
-                           select u).ToList();
-
+                MemberedOrganizationUnits = String.Join(",", (from o in _internalAuditScheduleDepartmentsRepository.GetAll()
+                                                              join ou in _organizationUnitRepository.GetAll() on o.OrganizationUnitId equals ou.Id
+                                                              where o.InternalAuditScheduleId == InternalAuditScheduleId
+                                                              select ou.DisplayName).ToList());
                 //  AuditTeam = _userRepository.GetAllList();
                 //   var  getInternalAuditSchduleForEditOutput = await _internalAuditPlanDapperRepository.QueryAsync($"SELECT Id FROM internalauditplans  WHERE InternalAuditScheduleId = @InternalAuditScheduleId", new { InternalAuditScheduleId = InternalAuditScheduleId });
 
@@ -294,11 +300,9 @@ namespace GRC.Web.Areas.App.Controllers
            {
                InternalAuditPlan = getInternalAuditPlanForEditOutput.InternalAuditPlan,
                InternalAuditSchedule = getInternalAuditScheduleForEditOutput.InternalAuditSchedule,
-               AllOrganizationUnits = OrganizationUnits,
-               AuditCriteria = AuditCriterias,
                MemberedOrganizationUnits = MemberedOrganizationUnits,
                MemberedAuditCriteria = MemberedAuditCriteria,
-               Auditor= Auditor,
+               Auditor=await _internalAuditPlansAppService.Auditor(),
                AuditTeam= AuditTeam,
                MemberedAuditor= MemberedAuditor,
                MemberedAuditTeam= MemberedAuditTeam,
@@ -314,9 +318,10 @@ namespace GRC.Web.Areas.App.Controllers
 
             var data = (from a in _internalAuditActivityRepository.GetAll()
 
-                        let Department = (from ou in _organizationUnitRepository.GetAll()
-                                          where ou.Id == a.Department
-                                          select ou.DisplayName).FirstOrDefault()
+                        let Department = (from ad in _internalAuditActivityDepartmentRepository.GetAll()
+                                          join ou in _organizationUnitRepository.GetAll() on ad.OrganizationUnitId equals ou.Id
+                                          where ad.InternalAuditActivityId == a.Id
+                                          select ou.DisplayName).ToList()
 
                         let Team = ObjectMapper.Map<List<UserListDto>>((from o1 in _internalAuditActivityAuditTeamRepository.GetAll()
                                                                         join o2 in _userRepository.GetAll() on o1.AuditTeamId equals o2.Id
@@ -329,7 +334,7 @@ namespace GRC.Web.Areas.App.Controllers
                                                                         EndTime=a.EndTime,
                                                                         Description=a.Description,
                                                                         TeamDetailName=  Team,
-                                                                        DepartmentName= Department,
+                                                                        DepartmentName= string.Join(", ", Department),
                                                                         DayDate=a.DayDate
                                                                     }).ToList();
             var internalAuditSchedules = (from o in _internalAuditScheduleRepository.GetAll()
@@ -371,9 +376,9 @@ namespace GRC.Web.Areas.App.Controllers
             internalAuditSchedules.AuditTeam = GetAuditTeams(id).Result;
             internalAuditSchedules.LoginInformations = await _sessionCache.GetCurrentLoginInformationsAsync();
             ViewData["Detail"] = internalAuditSchedules;
-            var MR = (from u in _userRepository.GetAllList()
-                       join ur in _userRoleRepository.GetAllList() on u.Id equals ur.UserId
-                       join r in _roleRepository.GetAllList() on ur.RoleId equals r.Id
+            var MR = (from u in _userRepository.GetAll()
+                       join ur in _userRoleRepository.GetAll() on u.Id equals ur.UserId
+                       join r in _roleRepository.GetAll() on ur.RoleId equals r.Id
                        where r.Name == StaticRoleNames.Tenants.ManagementRepresentative
                       select u.FullName).FirstOrDefault();
             ViewBag.MR = MR;
@@ -1446,8 +1451,8 @@ namespace GRC.Web.Areas.App.Controllers
         public async Task<List<UserListDto>> GetAuditors(int id)
         {
 
-            var User = ObjectMapper.Map<List<UserListDto>>((from o1 in await _internalAuditPlanAuditorRepository.GetAllListAsync()
-                                                            join o2 in await _userRepository.GetAllListAsync() on o1.AuditorId equals o2.Id
+            var User = ObjectMapper.Map<List<UserListDto>>((from o1 in  _internalAuditPlanAuditorRepository.GetAll()
+                                                            join o2 in  _userRepository.GetAll() on o1.AuditorId equals o2.Id
                                                             where o1.InternalAuditPlanId == id
                                                             select o2).ToList());
             return User;
@@ -1455,8 +1460,8 @@ namespace GRC.Web.Areas.App.Controllers
         public async Task<List<UserListDto>> GetAuditTeams(int id)
         {
 
-            var User = ObjectMapper.Map<List<UserListDto>>((from o1 in await _internalAuditPlanAuditTeamRepository.GetAllListAsync()
-                                                            join o2 in await _userRepository.GetAllListAsync() on o1.AuditTeamId equals o2.Id
+            var User = ObjectMapper.Map<List<UserListDto>>((from o1 in  _internalAuditPlanAuditTeamRepository.GetAll()
+                                                            join o2 in  _userRepository.GetAll() on o1.AuditTeamId equals o2.Id
                                                             where o1.InternalAuditPlanId == id
                                                             select o2).ToList());
             return User;
@@ -1465,8 +1470,8 @@ namespace GRC.Web.Areas.App.Controllers
         public async Task<List<string>> GetDepartments(int id)
         {
 
-            var DepartmentsName = (from o1 in await _internalAuditScheduleDepartmentsRepository.GetAllListAsync()
-                                   join o2 in await _organizationUnitRepository.GetAllListAsync() on o1.OrganizationUnitId equals o2.Id
+            var DepartmentsName = (from o1 in  _internalAuditScheduleDepartmentsRepository.GetAll()
+                                   join o2 in  _organizationUnitRepository.GetAll() on o1.OrganizationUnitId equals o2.Id
                                    where o1.InternalAuditScheduleId == id
                                    select o2.DisplayName).ToList();
             return DepartmentsName;
@@ -1474,8 +1479,8 @@ namespace GRC.Web.Areas.App.Controllers
         public async Task<List<string>> GetCriteria(int id)
         {
 
-            var AuditCriteriaName = (from o1 in await _internalAuditScheduleAuditCriteriasRepository.GetAllListAsync()
-                                     join o2 in await _ltAuditCriteriaRepository.GetAllListAsync() on o1.LTAuditCriteriaId equals o2.Id
+            var AuditCriteriaName = (from o1 in  _internalAuditScheduleAuditCriteriasRepository.GetAll()
+                                     join o2 in  _ltAuditCriteriaRepository.GetAll() on o1.LTAuditCriteriaId equals o2.Id
                                      where o1.InternalAuditScheduleId == id
                                      select o2.AuditCriteriaName).ToList();
             return AuditCriteriaName;

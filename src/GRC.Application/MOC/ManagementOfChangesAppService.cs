@@ -66,7 +66,148 @@ namespace GRC.MOC
         {
             if (await UserManager.IsInRoleAsync(await UserManager.FindByIdAsync(AbpSession.UserId.ToString()), "Admin"))
             {
-                using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
+
+                var filteredManagementOfChanges = _managementOfChangeRepository.GetAll()
+                       .Include(e => e.AssignedToFk)
+                       .Include(e => e.ImplementedByFk)
+                       .Include(e => e.TypeOfChangeFk)
+                       .Include(e => e.OrganizationUnitFk)
+                       .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Description.Contains(input.Filter) || e.ModuleName.Contains(input.Filter) || e.Signature.Contains(input.Filter) || e.ImplementeeSignature.Contains(input.Filter) || e.AutoCode.Contains(input.Filter) || e.MitigationAction.Contains(input.Filter) || e.CustomerEmails.Contains(input.Filter))
+                       .WhereIf(input.MinChangeSourceFilter != null, e => e.ChangeSource >= input.MinChangeSourceFilter)
+                       .WhereIf(input.MaxChangeSourceFilter != null, e => e.ChangeSource <= input.MaxChangeSourceFilter)
+                       .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter)
+                       .WhereIf(input.MinIsRiskFilter != null, e => e.IsRisk >= input.MinIsRiskFilter)
+                       .WhereIf(input.MaxIsRiskFilter != null, e => e.IsRisk <= input.MaxIsRiskFilter)
+                       .WhereIf(input.MinModuleIdFilter != null, e => e.ModuleId >= input.MinModuleIdFilter)
+                       .WhereIf(input.MaxModuleIdFilter != null, e => e.ModuleId <= input.MaxModuleIdFilter)
+                       .WhereIf(!string.IsNullOrWhiteSpace(input.ModuleNameFilter), e => e.ModuleName == input.ModuleNameFilter)
+                       .WhereIf(input.MinRecordIdFilter != null, e => e.RecordId >= input.MinRecordIdFilter)
+                       .WhereIf(input.MaxRecordIdFilter != null, e => e.RecordId <= input.MaxRecordIdFilter)
+                       .WhereIf(input.MinIsApprovedFilter != null, e => e.IsApproved >= input.MinIsApprovedFilter)
+                       .WhereIf(input.MaxIsApprovedFilter != null, e => e.IsApproved <= input.MaxIsApprovedFilter)
+                       .WhereIf(!string.IsNullOrWhiteSpace(input.SignatureFilter), e => e.Signature == input.SignatureFilter)
+                       .WhereIf(input.MinImplementationDateFilter != null, e => e.ImplementationDate >= input.MinImplementationDateFilter)
+                       .WhereIf(input.MaxImplementationDateFilter != null, e => e.ImplementationDate <= input.MaxImplementationDateFilter)
+                       .WhereIf(!string.IsNullOrWhiteSpace(input.ImplementeeSignatureFilter), e => e.ImplementeeSignature == input.ImplementeeSignatureFilter)
+                       //.WhereIf(!string.IsNullOrWhiteSpace(input.MOCCodeFilter), e => e.MOCCode == input.MOCCodeFilter)
+                       .WhereIf(!string.IsNullOrWhiteSpace(input.MitigationActionFilter), e => e.MitigationAction == input.MitigationActionFilter)
+                       .WhereIf(input.IsCustomerFilter.HasValue && input.IsCustomerFilter > -1, e => (input.IsCustomerFilter == 1 && e.IsCustomer) || (input.IsCustomerFilter == 0 && !e.IsCustomer))
+                       .WhereIf(!string.IsNullOrWhiteSpace(input.CustomerEmailsFilter), e => e.CustomerEmails == input.CustomerEmailsFilter)
+                       .WhereIf(input.IsDocumentModifiedFilter.HasValue && input.IsDocumentModifiedFilter > -1, e => (input.IsDocumentModifiedFilter == 1 && e.IsDocumentModified) || (input.IsDocumentModifiedFilter == 0 && !e.IsDocumentModified))
+                       .WhereIf(input.IsPersonnelTrainedFilter.HasValue && input.IsPersonnelTrainedFilter > -1, e => (input.IsPersonnelTrainedFilter == 1 && e.IsPersonnelTrained) || (input.IsPersonnelTrainedFilter == 0 && !e.IsPersonnelTrained))
+                       .WhereIf(input.IsCustomerNotifiedFilter.HasValue && input.IsCustomerNotifiedFilter > -1, e => (input.IsCustomerNotifiedFilter == 1 && e.IsCustomerNotified) || (input.IsCustomerNotifiedFilter == 0 && !e.IsCustomerNotified))
+                       .WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.AssignedToFk != null && e.AssignedToFk.Name == input.UserNameFilter)
+                       .WhereIf(!string.IsNullOrWhiteSpace(input.UserName2Filter), e => e.ImplementedByFk != null && e.ImplementedByFk.Name == input.UserName2Filter)
+                       .WhereIf(!string.IsNullOrWhiteSpace(input.TypeOfChangeTitleFilter), e => e.TypeOfChangeFk != null && e.TypeOfChangeFk.Title == input.TypeOfChangeTitleFilter)
+                       .WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter);
+
+                var pagedAndFilteredManagementOfChanges = filteredManagementOfChanges
+                    .OrderBy(input.Sorting ?? "id asc")
+                    .PageBy(input);
+
+                var managementOfChanges = from o in pagedAndFilteredManagementOfChanges
+                                          join o1 in _lookup_userRepository.GetAll() on o.AssignedToId equals o1.Id into j1
+                                          from s1 in j1.DefaultIfEmpty()
+
+                                          join o2 in _lookup_userRepository.GetAll() on o.ImplementedById equals o2.Id into j2
+                                          from s2 in j2.DefaultIfEmpty()
+
+                                          join o3 in _lookup_typeOfChangeRepository.GetAll() on o.TypeOfChangeId equals o3.Id into j3
+                                          from s3 in j3.DefaultIfEmpty()
+
+                                          join o4 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o4.Id into j4
+                                          from s4 in j4.DefaultIfEmpty()
+
+                                          join o5 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o5.Id into j5
+                                          from s5 in j5.DefaultIfEmpty()
+
+                                              //join o6 in _projectFileRepository.GetAll() on new { Id=o.Id, MId=o.ModuleId} equals new { Id=o6.RecordId, MId=(int?)Status.ModuleStatusNames.ChatModuleName.MOC }  into j6
+                                              //from s6 in j6.DefaultIfEmpty()
+
+                                          select new
+                                          {
+
+                                              o.ChangeSource,
+                                              o.Description,
+                                              o.IsRisk,
+                                              o.ModuleId,
+                                              o.ModuleName,
+                                              o.RecordId,
+                                              o.IsApproved,
+                                              o.Signature,
+                                              o.ImplementationDate,
+                                              o.ImplementeeSignature,
+                                              o.AutoCode,
+                                              o.MitigationAction,
+                                              o.IsCustomer,
+                                              o.CustomerEmails,
+                                              o.IsDocumentModified,
+                                              o.IsPersonnelTrained,
+                                              o.IsCustomerNotified,
+                                              o.CreationTime,
+                                              o.CreatorUserId,
+                                              //   s6.FlowType,
+                                              Id = o.Id,
+                                              UserName = s1 == null || s1.FullName == null ? "" : s1.FullName.ToString(),
+                                              UserName3 = s5 == null || s5.FullName == null ? "" : s5.FullName.ToString(),
+                                              UserName2 = s2 == null || s2.FullName == null ? "" : s2.FullName.ToString(),
+                                              TypeOfChangeTitle = s3 == null || s3.Title == null ? "" : s3.Title.ToString(),
+                                              OrganizationUnitDisplayName = s4 == null || s4.DisplayName == null ? "" : s4.DisplayName.ToString()
+                                          };
+
+                var totalCount = await filteredManagementOfChanges.CountAsync();
+
+                var dbList = await managementOfChanges.ToListAsync();
+                var results = new List<GetManagementOfChangeForViewDto>();
+
+                foreach (var o in dbList)
+                {
+                    var res = new GetManagementOfChangeForViewDto()
+                    {
+                        ManagementOfChange = new ManagementOfChangeDto
+                        {
+
+                            ChangeSource = o.ChangeSource,
+                            Description = o.Description,
+                            IsRisk = o.IsRisk,
+                            ModuleId = o.ModuleId,
+                            ModuleName = o.ModuleName,
+                            RecordId = o.RecordId,
+                            IsApproved = o.IsApproved,
+                            Signature = o.Signature,
+                            ImplementationDate = o.ImplementationDate,
+                            ImplementeeSignature = o.ImplementeeSignature,
+                            AutoCode = o.AutoCode,
+                            MitigationAction = o.MitigationAction,
+                            IsCustomer = o.IsCustomer,
+                            CustomerEmails = o.CustomerEmails,
+                            IsDocumentModified = o.IsDocumentModified,
+                            IsPersonnelTrained = o.IsPersonnelTrained,
+                            IsCustomerNotified = o.IsCustomerNotified,
+                            Id = o.Id,
+                            //   FlowType=o.FlowType,
+                            CreationTime = o.CreationTime,
+                            CreatorUserId = o.CreatorUserId,
+                        },
+                        UserName = o.UserName,
+                        UserName2 = o.UserName2,
+                        UserName3 = o.UserName3,
+                        TypeOfChangeTitle = o.TypeOfChangeTitle,
+                        OrganizationUnitDisplayName = o.OrganizationUnitDisplayName
+                    };
+
+                    results.Add(res);
+                }
+
+                return new PagedResultDto<GetManagementOfChangeForViewDto>(
+                    totalCount,
+                    results
+                );
+
+            }
+            else
+            {
+                using (CurrentUnitOfWork.EnableFilter("MayHaveOrganizationUnit"))
                 {
                     var filteredManagementOfChanges = _managementOfChangeRepository.GetAll()
                        .Include(e => e.AssignedToFk)
@@ -206,145 +347,6 @@ namespace GRC.MOC
                     );
 
                 }
-            }
-            else
-            {
-                var filteredManagementOfChanges = _managementOfChangeRepository.GetAll()
-                       .Include(e => e.AssignedToFk)
-                       .Include(e => e.ImplementedByFk)
-                       .Include(e => e.TypeOfChangeFk)
-                       .Include(e => e.OrganizationUnitFk)
-                       .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Description.Contains(input.Filter) || e.ModuleName.Contains(input.Filter) || e.Signature.Contains(input.Filter) || e.ImplementeeSignature.Contains(input.Filter) || e.AutoCode.Contains(input.Filter) || e.MitigationAction.Contains(input.Filter) || e.CustomerEmails.Contains(input.Filter))
-                       .WhereIf(input.MinChangeSourceFilter != null, e => e.ChangeSource >= input.MinChangeSourceFilter)
-                       .WhereIf(input.MaxChangeSourceFilter != null, e => e.ChangeSource <= input.MaxChangeSourceFilter)
-                       .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter)
-                       .WhereIf(input.MinIsRiskFilter != null, e => e.IsRisk >= input.MinIsRiskFilter)
-                       .WhereIf(input.MaxIsRiskFilter != null, e => e.IsRisk <= input.MaxIsRiskFilter)
-                       .WhereIf(input.MinModuleIdFilter != null, e => e.ModuleId >= input.MinModuleIdFilter)
-                       .WhereIf(input.MaxModuleIdFilter != null, e => e.ModuleId <= input.MaxModuleIdFilter)
-                       .WhereIf(!string.IsNullOrWhiteSpace(input.ModuleNameFilter), e => e.ModuleName == input.ModuleNameFilter)
-                       .WhereIf(input.MinRecordIdFilter != null, e => e.RecordId >= input.MinRecordIdFilter)
-                       .WhereIf(input.MaxRecordIdFilter != null, e => e.RecordId <= input.MaxRecordIdFilter)
-                       .WhereIf(input.MinIsApprovedFilter != null, e => e.IsApproved >= input.MinIsApprovedFilter)
-                       .WhereIf(input.MaxIsApprovedFilter != null, e => e.IsApproved <= input.MaxIsApprovedFilter)
-                       .WhereIf(!string.IsNullOrWhiteSpace(input.SignatureFilter), e => e.Signature == input.SignatureFilter)
-                       .WhereIf(input.MinImplementationDateFilter != null, e => e.ImplementationDate >= input.MinImplementationDateFilter)
-                       .WhereIf(input.MaxImplementationDateFilter != null, e => e.ImplementationDate <= input.MaxImplementationDateFilter)
-                       .WhereIf(!string.IsNullOrWhiteSpace(input.ImplementeeSignatureFilter), e => e.ImplementeeSignature == input.ImplementeeSignatureFilter)
-                       //.WhereIf(!string.IsNullOrWhiteSpace(input.MOCCodeFilter), e => e.MOCCode == input.MOCCodeFilter)
-                       .WhereIf(!string.IsNullOrWhiteSpace(input.MitigationActionFilter), e => e.MitigationAction == input.MitigationActionFilter)
-                       .WhereIf(input.IsCustomerFilter.HasValue && input.IsCustomerFilter > -1, e => (input.IsCustomerFilter == 1 && e.IsCustomer) || (input.IsCustomerFilter == 0 && !e.IsCustomer))
-                       .WhereIf(!string.IsNullOrWhiteSpace(input.CustomerEmailsFilter), e => e.CustomerEmails == input.CustomerEmailsFilter)
-                       .WhereIf(input.IsDocumentModifiedFilter.HasValue && input.IsDocumentModifiedFilter > -1, e => (input.IsDocumentModifiedFilter == 1 && e.IsDocumentModified) || (input.IsDocumentModifiedFilter == 0 && !e.IsDocumentModified))
-                       .WhereIf(input.IsPersonnelTrainedFilter.HasValue && input.IsPersonnelTrainedFilter > -1, e => (input.IsPersonnelTrainedFilter == 1 && e.IsPersonnelTrained) || (input.IsPersonnelTrainedFilter == 0 && !e.IsPersonnelTrained))
-                       .WhereIf(input.IsCustomerNotifiedFilter.HasValue && input.IsCustomerNotifiedFilter > -1, e => (input.IsCustomerNotifiedFilter == 1 && e.IsCustomerNotified) || (input.IsCustomerNotifiedFilter == 0 && !e.IsCustomerNotified))
-                       .WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.AssignedToFk != null && e.AssignedToFk.Name == input.UserNameFilter)
-                       .WhereIf(!string.IsNullOrWhiteSpace(input.UserName2Filter), e => e.ImplementedByFk != null && e.ImplementedByFk.Name == input.UserName2Filter)
-                       .WhereIf(!string.IsNullOrWhiteSpace(input.TypeOfChangeTitleFilter), e => e.TypeOfChangeFk != null && e.TypeOfChangeFk.Title == input.TypeOfChangeTitleFilter)
-                       .WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter);
-
-                var pagedAndFilteredManagementOfChanges = filteredManagementOfChanges
-                    .OrderBy(input.Sorting ?? "id asc")
-                    .PageBy(input);
-
-                var managementOfChanges = from o in pagedAndFilteredManagementOfChanges
-                                          join o1 in _lookup_userRepository.GetAll() on o.AssignedToId equals o1.Id into j1
-                                          from s1 in j1.DefaultIfEmpty()
-
-                                          join o2 in _lookup_userRepository.GetAll() on o.ImplementedById equals o2.Id into j2
-                                          from s2 in j2.DefaultIfEmpty()
-
-                                          join o3 in _lookup_typeOfChangeRepository.GetAll() on o.TypeOfChangeId equals o3.Id into j3
-                                          from s3 in j3.DefaultIfEmpty()
-
-                                          join o4 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o4.Id into j4
-                                          from s4 in j4.DefaultIfEmpty()
-
-                                          join o5 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o5.Id into j5
-                                          from s5 in j5.DefaultIfEmpty()
-
-                                              //join o6 in _projectFileRepository.GetAll() on new { Id=o.Id, MId=o.ModuleId} equals new { Id=o6.RecordId, MId=(int?)Status.ModuleStatusNames.ChatModuleName.MOC }  into j6
-                                              //from s6 in j6.DefaultIfEmpty()
-
-                                          select new
-                                          {
-
-                                              o.ChangeSource,
-                                              o.Description,
-                                              o.IsRisk,
-                                              o.ModuleId,
-                                              o.ModuleName,
-                                              o.RecordId,
-                                              o.IsApproved,
-                                              o.Signature,
-                                              o.ImplementationDate,
-                                              o.ImplementeeSignature,
-                                              o.AutoCode,
-                                              o.MitigationAction,
-                                              o.IsCustomer,
-                                              o.CustomerEmails,
-                                              o.IsDocumentModified,
-                                              o.IsPersonnelTrained,
-                                              o.IsCustomerNotified,
-                                              o.CreationTime,
-                                              o.CreatorUserId,
-                                              //   s6.FlowType,
-                                              Id = o.Id,
-                                              UserName = s1 == null || s1.FullName == null ? "" : s1.FullName.ToString(),
-                                              UserName3 = s5 == null || s5.FullName == null ? "" : s5.FullName.ToString(),
-                                              UserName2 = s2 == null || s2.FullName == null ? "" : s2.FullName.ToString(),
-                                              TypeOfChangeTitle = s3 == null || s3.Title == null ? "" : s3.Title.ToString(),
-                                              OrganizationUnitDisplayName = s4 == null || s4.DisplayName == null ? "" : s4.DisplayName.ToString()
-                                          };
-
-                var totalCount = await filteredManagementOfChanges.CountAsync();
-
-                var dbList = await managementOfChanges.ToListAsync();
-                var results = new List<GetManagementOfChangeForViewDto>();
-
-                foreach (var o in dbList)
-                {
-                    var res = new GetManagementOfChangeForViewDto()
-                    {
-                        ManagementOfChange = new ManagementOfChangeDto
-                        {
-
-                            ChangeSource = o.ChangeSource,
-                            Description = o.Description,
-                            IsRisk = o.IsRisk,
-                            ModuleId = o.ModuleId,
-                            ModuleName = o.ModuleName,
-                            RecordId = o.RecordId,
-                            IsApproved = o.IsApproved,
-                            Signature = o.Signature,
-                            ImplementationDate = o.ImplementationDate,
-                            ImplementeeSignature = o.ImplementeeSignature,
-                            AutoCode = o.AutoCode,
-                            MitigationAction = o.MitigationAction,
-                            IsCustomer = o.IsCustomer,
-                            CustomerEmails = o.CustomerEmails,
-                            IsDocumentModified = o.IsDocumentModified,
-                            IsPersonnelTrained = o.IsPersonnelTrained,
-                            IsCustomerNotified = o.IsCustomerNotified,
-                            Id = o.Id,
-                            //   FlowType=o.FlowType,
-                            CreationTime = o.CreationTime,
-                            CreatorUserId = o.CreatorUserId,
-                        },
-                        UserName = o.UserName,
-                        UserName2 = o.UserName2,
-                        UserName3 = o.UserName3,
-                        TypeOfChangeTitle = o.TypeOfChangeTitle,
-                        OrganizationUnitDisplayName = o.OrganizationUnitDisplayName
-                    };
-
-                    results.Add(res);
-                }
-
-                return new PagedResultDto<GetManagementOfChangeForViewDto>(
-                    totalCount,
-                    results
-                );
 
             }
         }
@@ -376,13 +378,12 @@ namespace GRC.MOC
 
         public async Task<List<ProjectFileWorkflowDto>> GetSelectedUser(int? id)
         {
-            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
-            {
+           
                 return ObjectMapper.Map<List<ProjectFileWorkflowDto>>((from p in _projectFileRepository.GetAll()
                                                                        join pa in _projectFileWorkflowRepository.GetAll() on p.Id equals pa.ProjectFileId
                                                                        where p.RecordId == id && p.ModuleId == (int?)GRC.Status.ModuleStatusNames.ChatModuleName.MOC
                                                                        select pa).ToList());
-            }
+            
             
 
 
@@ -424,8 +425,7 @@ namespace GRC.MOC
         [AbpAuthorize(AppPermissions.Pages_ManagementOfChanges_Edit)]
         public async Task<GetManagementOfChangeForEditOutput> GetManagementOfChangeForEdit(EntityDto input)
         {
-            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
-            {
+           
                 var managementOfChange = await _managementOfChangeRepository.FirstOrDefaultAsync(input.Id);
                 var Pf = await _projectFileRepository.FirstOrDefaultAsync(c => c.RecordId == input.Id);
 
@@ -461,7 +461,7 @@ namespace GRC.MOC
                 }
 
                 return output;
-            }
+            
           
         }
 
@@ -486,8 +486,7 @@ namespace GRC.MOC
 
         public async Task<List<DocumentManagementUserLookupTableDto>> GetSelectedUserForDM(int Id)
         {
-            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
-            {
+          
                 return (from u in await _lookup_userRepository.GetAllListAsync()
 
                         join oc in await _todolistRepository.GetAllListAsync() on u.Id equals oc.AssignedTo into ps2
@@ -501,7 +500,7 @@ namespace GRC.MOC
                             Status = sub.Status,
                             Date = sub.CreationTime
                         }).ToList();
-            }
+            
             
         }
 
@@ -525,25 +524,23 @@ namespace GRC.MOC
         [AbpAuthorize(AppPermissions.Pages_ManagementOfChanges_Edit)]
         protected virtual async Task<int> Update(CreateOrEditManagementOfChangeDto input)
         {
-            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
-            {
+          
                 var managementOfChange = await _managementOfChangeRepository.FirstOrDefaultAsync((int)input.Id);
                 if (input.Communicated != null)
                     input.CommunicatedTo = string.Join(",", input.Communicated);
                 ObjectMapper.Map(input, managementOfChange);
                 return (int)input.Id;
-            }
+            
            
         }
 
         [AbpAuthorize(AppPermissions.Pages_ManagementOfChanges_Delete)]
         public async Task Delete(EntityDto input)
         {
-            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
-            {
+        
                 await _managementOfChangeRepository.DeleteAsync(input.Id);
 
-            }
+            
         }
 
         public async Task<FileDto> GetManagementOfChangesToExcel(GetAllManagementOfChangesForExcelInput input)
@@ -634,15 +631,14 @@ namespace GRC.MOC
         [AbpAuthorize(AppPermissions.Pages_ManagementOfChanges)]
         public async Task<List<ManagementOfChangeUserLookupTableDto>> GetAllUserForTableDropdown()
         {
-            using (CurrentUnitOfWork.DisableFilter("MayHaveOrganizationUnit"))
-            {
+           
                 return await _lookup_userRepository.GetAll()
                .Select(user => new ManagementOfChangeUserLookupTableDto
                {
                    Id = user.Id,
                    DisplayName = user == null || user.FullName == null ? "" : user.FullName.ToString()
                }).ToListAsync();
-            }
+            
            
         }
 

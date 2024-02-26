@@ -167,6 +167,7 @@
                                     }
                                 },
                                 action: function (full) {
+                                    debugger;
                                     var link = "/App/InternalAuditPlans/CreateOrEdit/?Id=" + (full.record.internalAuditPlan == null ? "" : full.record.internalAuditPlan.id) + "&InternalAuditScheduleId=" + full.record.internalAuditSchedule.id;
                                     if (full.record.internalAuditSchedule.isAuditor == false) {
                                         return false;
@@ -558,6 +559,8 @@
             var div = $('<div/>')
                 .addClass('loading')
                 .text('Loading...');
+            abp.ui.setBusy();
+
             $.ajax({
                 type: "POST",
                 url: abp.appPath + 'App/InternalAuditSchedules/GetCompliance/',
@@ -565,11 +568,14 @@
                 data: { auditPlanId: id },
                 async: false,
                 success: function (data) {
+                    abp.ui.clearBusy();
+
                     div.html(data).removeClass('loading');
 
 
                 },
                 error: function (data) {
+                    abp.ui.clearBusy();
 
                 },
             });

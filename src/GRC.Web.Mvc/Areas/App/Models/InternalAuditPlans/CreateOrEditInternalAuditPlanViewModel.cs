@@ -7,26 +7,25 @@ using Abp.Organizations;
 using GRC.LookUps.Dtos;
 using GRC.InternalAudit;
 using GRC.Sessions.Dto;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GRC.Web.Areas.App.Models.InternalAuditPlans
 {
     public class CreateOrEditInternalAuditPlanViewModel
     {
        public CreateOrEditInternalAuditPlanDto InternalAuditPlan { get; set; }
-        public List<OrganizationUnit> AllOrganizationUnits { get; set; }
         public CreateOrEditInternalAuditScheduleDto InternalAuditSchedule { get; set; }
         public List<InternalAuditActivityDto> InterAuditPlanActivity { get; set; }
 
-        public List<long> MemberedOrganizationUnits { get; set; }
+        public string MemberedOrganizationUnits { get; set; }
 
-        public List<LTAuditCriteriaLTAuditTypeLookupTableDto> AuditCriteria { get; set; }
 
-        public List<int> MemberedAuditCriteria { get; set; }
-        public List<User> Auditor { get; set; }
+        public string MemberedAuditCriteria { get; set; }
+        public IEnumerable<SelectListItem> Auditor { get; set; }
 
         public List<User> AuditTeam { get; set; }
 
-        public List<long> MemberedAuditor { get; set; }
+        public long? MemberedAuditor { get; set; }
 
         public List<long> MemberedAuditTeam { get; set; }
 

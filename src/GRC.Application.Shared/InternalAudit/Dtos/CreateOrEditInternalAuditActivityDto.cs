@@ -9,7 +9,9 @@ namespace GRC.InternalAudit.Dtos
     public class CreateOrEditInternalAuditActivityDto : EntityDto<int?>
     {
 		public int InternalAuditScheduleId { get; set; }
-		public bool? isFinished { get; set; }
+        public List<long> MemberedOrganizationUnit { get; set; }
+
+        public bool? isFinished { get; set; }
 
 		
 		public TimeSpan StartTime { get; set; }
@@ -20,11 +22,11 @@ namespace GRC.InternalAudit.Dtos
 		public string StartT { get; set; }
 
 		public virtual int? Department { get; set; }
+        public  string Departments { get; set; }
 
-		public string EndT { get; set; }
+        public string EndT { get; set; }
 
 
-		[StringLength(InternalAuditActivityConsts.MaxDescriptionLength, MinimumLength = InternalAuditActivityConsts.MinDescriptionLength)]
 		public string Description { get; set; }
 		
 		

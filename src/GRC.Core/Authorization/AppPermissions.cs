@@ -6,6 +6,16 @@
     /// </summary>
     public static class AppPermissions
     {
+        public const string Pages_InternalAuditActivityDepartments = "Pages.InternalAuditActivityDepartments";
+        public const string Pages_InternalAuditActivityDepartments_Create = "Pages.InternalAuditActivityDepartments.Create";
+        public const string Pages_InternalAuditActivityDepartments_Edit = "Pages.InternalAuditActivityDepartments.Edit";
+        public const string Pages_InternalAuditActivityDepartments_Delete = "Pages.InternalAuditActivityDepartments.Delete";
+
+        //public const string Pages_InternalAuditActivityDepartments = "Pages.InternalAuditActivityDepartments";
+        //public const string Pages_InternalAuditActivityDepartments_Create = "Pages.InternalAuditActivityDepartments.Create";
+        //public const string Pages_InternalAuditActivityDepartments_Edit = "Pages.InternalAuditActivityDepartments.Edit";
+        //public const string Pages_InternalAuditActivityDepartments_Delete = "Pages.InternalAuditActivityDepartments.Delete";
+
         //public const string Pages_TrainingRequireds = "Pages.TrainingRequireds";
         //public const string Pages_TrainingRequireds_Create = "Pages.TrainingRequireds.Create";
         //public const string Pages_TrainingRequireds_Edit = "Pages.TrainingRequireds.Edit";

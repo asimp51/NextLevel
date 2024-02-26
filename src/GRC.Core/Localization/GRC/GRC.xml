@@ -1,6 +1,16 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="SkillSetResult">Skill set result</text>
+  <texts>    <text name="InternalAuditActivityDepartment">Internal audit activity department</text>
+    <text name="GRC.InternalAudit.InternalAuditActivityDepartment">InternalAuditActivityDepartment</text>
+    <text name="InternalAuditActivityDepartmentsHeaderInfo">Internal audit activity departments header info</text>
+    <text name="CreateNewInternalAuditActivityDepartment">Create new internal audit activity department</text>
+    <text name="EditInternalAuditActivityDepartment">Edit internal audit activity department</text>
+    <text name="DeleteInternalAuditActivityDepartment">Delete internal audit activity department</text>
+    <text name="InternalAuditActivityDepartments">Internal audit activity departments</text>
+    <text name="InternalAuditActivityDescription">Internal audit activity description</text>
+    <text name="PickInternalAuditActivity">Pick internal audit activity</text>
+    <text name="SelectAInternalAuditActivity">Select a internal audit activity</text>
+    <text name="SkillSetResult">Skill set result</text>
     <text name="GRC.TrainingManagement.SkillSetResult">SkillSetResult</text>
     <text name="ManagerNotes">Manager notes</text>
     <text name="LogGroupTraining">Log group training</text>
@@ -1953,6 +1963,8 @@
     <text name="HighLevelPlan">High Level Plan</text>
     <text name="DetailActionPlan">Detail Action Plan</text>
     <text name="AddActionPlan">Add Action Plan</text>
+    <text name="ActionPlanTracker">Action Plan Tracker</text>
+    <text name="ActionPlanDescription">Action Plan Description</text>
 
     <text name="ModuleId">Module id</text>
     <text name="TaskAssignee">Task assignee</text>
@@ -2190,11 +2202,14 @@
     <text name="DeleteChecklistDetail">Delete checklist </text>
     <text name="ChecklistDetails">Checklists</text>
     <text name="Asset">Asset</text>
+    <text name="Problems">Problems</text>
+
+    <text name="Confidentiality">Confidentiality</text>
+
     <!--<text name="TblITAssetRegister">Tbl i t asset register</text>
     <text name="GRC.Asset.TblITAssetRegister">TblITAssetRegister</text>
     <text name="AssetName">Asset name</text>
     <text name="AssetClassification">Asset classification</text>
-    <text name="Confidentiality">Confidentiality</text>
     <text name="Integrity">Integrity</text>
     <text name="Availability">Availability</text>
     <text name="AssetValue">Asset value</text>

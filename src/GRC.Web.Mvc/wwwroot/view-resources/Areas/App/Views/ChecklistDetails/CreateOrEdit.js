@@ -219,7 +219,7 @@
                 return;
             }
             if (!(document.getElementById('IsProcess').checked) && !(document.getElementById('IsClause').checked)) {
-                abp.notify.warning(app.localize('SelecttheChecklistType'));
+                abp.notify.warn(app.localize('SelecttheChecklistType'));
 
                 return;
             }

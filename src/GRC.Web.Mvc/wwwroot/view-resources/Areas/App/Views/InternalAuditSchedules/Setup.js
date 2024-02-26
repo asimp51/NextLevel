@@ -458,6 +458,8 @@
 
 
         $('#btnupload').on('click', function () {
+            abp.ui.setBusy();
+
             var fileExtension = ['xls', 'xlsx'];
             var filename = $('#fileupload').val();
             if (filename.length == 0) {
@@ -487,6 +489,8 @@
                 contentType: false,
                 processData: false,
                 success: function (response) {
+                    abp.ui.clearBusy();
+
                     if (response)
                         window.location = "/App/ChecklistDetails/CreateOrEdit/";
                     else {
@@ -495,6 +499,8 @@
                     }
                 },
                 error: function (e) {
+                    abp.ui.clearBusy();
+
                     $('#divPrint').html(e.responseText);
                 }
             });

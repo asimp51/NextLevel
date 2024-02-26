@@ -35,6 +35,10 @@ using System.Net.Mail;
 using System.Net.Mime;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using GRC.MRM;
+using GRC.Authorization.Roles;
+using Abp.Authorization.Users;
+using Abp.Organizations;
+using GRC.LookUps;
 
 namespace GRC.InternalAudit
 {
@@ -51,10 +55,27 @@ namespace GRC.InternalAudit
 		private readonly IEmailSender _emailSender;
 		private readonly TenantManager _tenantManager;
 		private readonly IHostEnvironment _env;
+        private readonly IRepository<User, long> _userRepository;
+        private readonly IRepository<UserRole, long> _userRoleRepository;
+        private readonly IRepository<Role> _roleRepository;
+        private readonly IRepository<OrganizationUnit, long> _organizationUnitRepository;
+        private readonly IRepository<InternalAuditActivityDepartment> _internalAuditActivityDepartmentRepository;
+        private readonly IRepository<InternalAuditScheduleDepartments> _internalAuditScheduleDepartmentsRepository;
+        private readonly IRepository<LTAuditCriteria> _ltAuditCriteriaRepository;
+        private readonly IRepository<InternalAuditScheduleAuditCriterias> _internalAuditScheduleAuditCriteriasRepository;
 
-		public InternalAuditPlansAppService(IHostEnvironment env, TenantManager tenantManager, IEmailSender emailSender, UserManager userManager, IAppNotifier appNotifier, IUserEmailer userEmailer, IStoreProcedureRepository storeProcedureRepository,IRepository<InternalAuditSchedule> internalAuditScheduleRepository,IRepository<InternalAuditPlan> internalAuditPlanRepository , IRepository<InternalAuditPlanAuditor> internalAuditPlanAuditorRepository, IRepository<InternalAuditPlanAuditTeam> internalAuditPlanAuditTeamRepository) 
+        public InternalAuditPlansAppService(IRepository<InternalAuditScheduleAuditCriterias> internalAuditScheduleAuditCriteriasRepository,IRepository<LTAuditCriteria> ltAuditCriteriaRepository,IRepository<InternalAuditScheduleDepartments> internalAuditScheduleDepartmentsRepository,IRepository<InternalAuditActivityDepartment> internalAuditActivityDepartmentRepository,IRepository<OrganizationUnit, long> organizationUnitRepository,IRepository<Role> roleRepository,IRepository<UserRole, long> userRoleRepository,IRepository<User, long> userRepository,IHostEnvironment env, TenantManager tenantManager, IEmailSender emailSender, UserManager userManager, IAppNotifier appNotifier, IUserEmailer userEmailer, IStoreProcedureRepository storeProcedureRepository,IRepository<InternalAuditSchedule> internalAuditScheduleRepository,IRepository<InternalAuditPlan> internalAuditPlanRepository , IRepository<InternalAuditPlanAuditor> internalAuditPlanAuditorRepository, IRepository<InternalAuditPlanAuditTeam> internalAuditPlanAuditTeamRepository) 
 		  {
-			_internalAuditPlanRepository = internalAuditPlanRepository;
+            _internalAuditScheduleAuditCriteriasRepository = internalAuditScheduleAuditCriteriasRepository;
+            _ltAuditCriteriaRepository = ltAuditCriteriaRepository;
+            _internalAuditScheduleDepartmentsRepository = internalAuditScheduleDepartmentsRepository;
+            _internalAuditActivityDepartmentRepository = internalAuditActivityDepartmentRepository;
+            _organizationUnitRepository = organizationUnitRepository;
+            _internalAuditActivityDepartmentRepository = internalAuditActivityDepartmentRepository;
+            _roleRepository = roleRepository;
+            _userRepository = userRepository;
+            _userRoleRepository = userRoleRepository;
+            _internalAuditPlanRepository = internalAuditPlanRepository;
 			_internalAuditPlanAuditorRepository = internalAuditPlanAuditorRepository;
 			_internalAuditPlanAuditTeamRepository = internalAuditPlanAuditTeamRepository;
 			_internalAuditScheduleRepository = internalAuditScheduleRepository;
@@ -439,7 +460,46 @@ namespace GRC.InternalAudit
                        });
 
         }
-				public class Attendee
+
+
+        public async Task<IEnumerable<SelectListItem>> Auditor()
+        {
+          var data = await UserManager.GetUsersInRoleAsync(StaticRoleNames.Tenants.Auditor);
+            return data
+                       .Select(user => new SelectListItem
+                       {
+                           Value = user.Id.ToString(),
+                           Text = user == null || user.FullName == null ? "" : user.FullName.ToString(),
+                       });
+
+        }
+
+        public async Task<string> MemberedAuditCriteria(int? InternalAuditScheduleId)
+        {
+            return String.Join(",", (from o in _internalAuditScheduleAuditCriteriasRepository.GetAll()
+                                     join ac in _ltAuditCriteriaRepository.GetAll() on o.LTAuditCriteriaId equals ac.Id
+                                     where o.InternalAuditScheduleId == InternalAuditScheduleId
+                                     select ac.AuditCriteriaName).ToList());
+
+        }
+        public async Task<string> MemberedOrganizationUnits(int? InternalAuditScheduleId)
+        {
+            return String.Join(",", (from o1 in _internalAuditScheduleDepartmentsRepository.GetAll()
+                                     join ou in _organizationUnitRepository.GetAll() on o1.OrganizationUnitId equals ou.Id
+                                     where o1.InternalAuditScheduleId == InternalAuditScheduleId
+                                     select ou.DisplayName).ToList());
+
+        }
+        //public async Task<string> MemberedOrganizationUnits(int? InternalAuditScheduleId)
+        //{
+        //    return String.Join(",", (from o1 in _internalAuditScheduleDepartmentsRepository.GetAll()
+        //                             join ou in _organizationUnitRepository.GetAll() on o1.OrganizationUnitId equals ou.Id
+        //                             where o1.InternalAuditScheduleId == InternalAuditScheduleId
+        //                             select ou.DisplayName).ToList());
+
+        //}
+
+        public class Attendee
 		{
 			public string AttendeeName { get; set; }
 			public string AttendeeEmail { get; set; }

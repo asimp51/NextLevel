@@ -4,6 +4,7 @@
     {
         public static class Common
         {
+            public const string InternalAuditActivityDepartments = "InternalAudit.InternalAuditActivityDepartments";
             public const string TrainingRequireds = "TrainingManagement.TrainingRequireds";
             public const string SkillSetResults = "TrainingManagement.SkillSetResults";
             public const string SkillsetCategories = "TrainingManagement.SkillsetCategories";

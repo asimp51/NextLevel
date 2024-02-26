@@ -170,35 +170,59 @@
                 </div>
                 <div class="tab-pane fade" id="js_change_pill_justified-2" role="tabpanel">
                     <div id="Statement" class="mt-3">
-                        <h1>CONFIDENTIALITY STATEMENT: </h1>
-                        <p>This report is confidential and distribution is limited to the audit team, auditee and the company’s management. (This should be the pre populated text, however, the client can change it as per their needs) .</p>
+                        
+                        @if (AuditDetail.InternalAuditSchedule.Confidentiality == null)
+                        {
+                            <h1>CONFIDENTIALITY STATEMENT: </h1>
+                            <p>This report is confidential and distribution is limited to the audit team, auditee and the company’s management. (This should be the pre populated text, however, the client can change it as per their needs) .</p>
+                        }
+                        else
+                        {
+                            @Html.Raw(AuditDetail.InternalAuditSchedule.Confidentiality)
+                        }
                     </div>
                     @*<p><input class="btn btn-sm btn-primary" type="button" id="Statement" value="Save"></p>*@
 
                 </div>
                 <div class="tab-pane fade" id="js_change_pill_justified-3" role="tabpanel">
                     <div id="Objective" class="mt-3">
-                        <h1>Audit Objective: </h1>
-                        <p>The objectives of this audit included:</p>
-                        <p>&eth; determination of the extent of conformity of the management system to be audited, or parts of it,</p>
-                        <p>with audit criteria;</p>
-                        <p>&eth; evaluation of the effectiveness of the management system in meeting its intended results;</p>
-                        <p>&eth; identification of opportunities for potential improvement of the management system;</p>
-                        <p>&eth; evaluation of the suitability and adequacy of the management system with respect to the context</p>
-                        <p>and strategic direction of the auditee;</p>
-                        <p>&eth; evaluation of the capability of the management system to assist the organization in meeting</p>
-                        <p>relevant statutory and regulatory requirements and other requirements to which the organization</p>
-                        <p>is committed;</p>
-                        <p>&eth; evaluation of the capability of the management system to establish and achieve objectives and</p>
-                        <p>effectively address risks and opportunities, in a changing context, including the implementation of the related actions.</p>
-                    </div>
+                        
+                        @if (AuditDetail.InternalAuditSchedule.Objective == null)
+                        {
+                            <h1>Audit Objective: </h1>
+                            <p>The objectives of this audit included:</p>
+                            <p>&eth; determination of the extent of conformity of the management system to be audited, or parts of it,</p>
+                            <p>with audit criteria;</p>
+                            <p>&eth; evaluation of the effectiveness of the management system in meeting its intended results;</p>
+                            <p>&eth; identification of opportunities for potential improvement of the management system;</p>
+                            <p>&eth; evaluation of the suitability and adequacy of the management system with respect to the context</p>
+                            <p>and strategic direction of the auditee;</p>
+                            <p>&eth; evaluation of the capability of the management system to assist the organization in meeting</p>
+                            <p>relevant statutory and regulatory requirements and other requirements to which the organization</p>
+                            <p>is committed;</p>
+                            <p>&eth; evaluation of the capability of the management system to establish and achieve objectives and</p>
+                            <p>effectively address risks and opportunities, in a changing context, including the implementation of the related actions.</p>
+                        }
+                        else
+                        {
+                            @Html.Raw(AuditDetail.InternalAuditSchedule.Objective)
+                        }
+                      </div>
                 </div>
                 <div class="tab-pane fade" id="js_change_pill_justified-4" role="tabpanel">
                     <div id="Summary" class="mt-3">
-                        <h1>Audit Summary: </h1>
-                        <p>The audit team conducted a process-based audit focusing on significant aspects/risks/objectives required by the standard(s). The audit methods used were interviews, observation of activities and review of documentation and records. The structure of the audit was in accordance with the audit plan.</p>
-                        <p>Based on the audit evidence, the audit team concludes the following:</p>
-                    </div>
+                        
+                        @if (AuditDetail.InternalAuditSchedule.AuditSummary == null)
+                        {
+                            <h1>Audit Summary: </h1>
+                            <p>The audit team conducted a process-based audit focusing on significant aspects/risks/objectives required by the standard(s). The audit methods used were interviews, observation of activities and review of documentation and records. The structure of the audit was in accordance with the audit plan.</p>
+                            <p>Based on the audit evidence, the audit team concludes the following:</p>
+                        }
+                        else
+                        {
+                            @Html.Raw(AuditDetail.InternalAuditSchedule.AuditSummary)
+                        }
+                        </div>
                     <table class="table-sm  m-0">
                         <tbody>
                             <tr>
@@ -343,12 +367,23 @@
 
                                                                             <script>
 
-                                    var Statement = document.getElementById('P@(itm2.QuestionId)');
-                                    Statement.setAttribute('contenteditable', true);
+                                    var Question = document.getElementById('P@(itm2.QuestionId)');
+                                                                                Question.setAttribute('contenteditable', true);
 
-                                                                                var Statement1 = CKEDITOR.inline('P@(itm2.QuestionId)', {
+                                                                                var Question1 = CKEDITOR.inline('P@(itm2.QuestionId)', {
                                                                                //     height: '100px',
                                                                                 });
+                                                                                Question1.on('blur', function (event) {
+                                                                                    var data1 = event.editor.getData();
+                                                                                    _auditQuestionsService.createOrEdit({
+
+                                                                                        id: @itm2.AuditfindingId,
+                                                                          //              CreatorUserId: @itm2.CreatorUserId,
+                                                                                        Description: data1
+                                                                                    }).done(function (data) {
+                                                                                        abp.ui.clearBusy();
+                                                                                    });
+                                                                                })
 
                                                                             </script>
                                                                             k++;
@@ -1753,8 +1788,11 @@ else
 
     gauge.value = @f1;
     var _internalAuditSchedulesService = abp.services.app.internalAuditSchedules;
+    var _auditQuestionsService = abp.services.app.auditQuestions;
+
     debugger
     if ("@IsReport"=="False") {
+        debugger;
     var Statement = document.getElementById('Statement');
     Statement.setAttribute('contenteditable', true);
 

@@ -172,7 +172,7 @@ namespace GRC.Web.Areas.App.Controllers
 
                         int cellCount = headerRow.LastCellNum;
 
-                        sb.Append("<table id='checklist' class='table m-0 table-responsive-sm table-striped  table-bordered table-hover'><tr>");
+                        sb.Append("<table id='checklist' class='table m-0 table-responsive-sm table-striped  table-bordered table-hover'><thead>");
 
                         for (int j = 0; j < cellCount; j++)
 
@@ -217,7 +217,7 @@ namespace GRC.Web.Areas.App.Controllers
 
                         }
 
-                        sb.Append("</tr>");
+                        sb.Append("</thead>");
 
                         sb.AppendLine("<tr>");
 
@@ -513,7 +513,7 @@ namespace GRC.Web.Areas.App.Controllers
                     
                     int cellCount = headerRow.LastCellNum;
                     
-                    sb.Append("<table id='checklist' class='table m-0 table-responsive-sm table-striped  table-bordered table-hover'><tr>");
+                    sb.Append("<table id='checklist' class='table m-0 table-responsive-sm table-striped  table-bordered table-hover'><thead>");
                     
                     for (int j = 0; j < cellCount; j++)
                         
@@ -558,7 +558,7 @@ namespace GRC.Web.Areas.App.Controllers
 
                     }
 
-                    sb.Append("</tr>");
+                    sb.Append("</thead>");
                     
                     sb.AppendLine("<tr>");
                     

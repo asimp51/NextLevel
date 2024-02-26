@@ -30,7 +30,7 @@
         @if (Model.InternalAuditSchedule.AuditTypeId != 6)
         {
             
-                List<string> DepartmentList = new List<string>();
+            @*     List<string> DepartmentList = new List<string>();
             
             foreach (var flag in Model.AllOrganizationUnits)
             {
@@ -42,15 +42,15 @@
 
             }
             
-                var Department = string.Join(", ", DepartmentList);
+                var Department = string.Join(", ", DepartmentList); *@
             
             <p>
-                <label class="form-label">@L("Departments")</label>  :            @Department
+                <label class="form-label">@L("Departments")</label>  :            @Model.MemberedOrganizationUnits
             </p>
 
 
         }
-        @{
+      @*   @{
             List<string> AuditCriteriaList = new List<string>();
         }
         @foreach (var flag in Model.AuditCriteria)
@@ -64,8 +64,8 @@
         }
         @{
             var AuditCriteria = string.Join(", ", AuditCriteriaList);
-        }
-    <p><label class="form-label">@L("AuditCriteria")</label> :  @AuditCriteria</p>
+        } *@
+    <p><label class="form-label">@L("AuditCriteria")</label> :  @Model.MemberedAuditCriteria</p>
         
 
         <div class="row">
@@ -135,8 +135,9 @@
 
                         <div class="col-md-8 mb-3">
                             <label class="form-label" for="ManagementReview_StartTime">@L("LeadAuditor")<span class="text-danger">*</span></label>
+                          @Html.DropDownListFor(c=>c.MemberedAuditor,(IEnumerable<SelectListItem>)Model.Auditor , @L("SelectAUser") , new { @class = "form-control select2", @required = "required" ,@id = "MemberedAuditor" })
 
-                            <select id="MemberedAuditor" name="MemberedAuditor[]" class="form-control form-control-sm select2" required="required">
+@*                             <select id="MemberedAuditor" name="MemberedAuditor[]" class="form-control form-control-sm select2" required="required">
                                 <option value="">@L("SelectLeadAuditor")</option>
 
                                 @foreach (var flag in Model.Auditor)
@@ -154,13 +155,14 @@
 
                                 }
                             </select>
-                        </div>
+ *@                        </div>
                     </div>
                     <div class="form-row">
                         <div class="col-md-8 mb-3">
                             <label class="form-label" for="ManagementReview_StartTime">@L("AuditTeam")</label>
+                            @Html.ListBoxFor(c=>c.MemberedAuditTeam,(IEnumerable<SelectListItem>)Model.Auditor  , new { @class = "form-control participant" ,  @required = "required", @multiple = "multiple",@id = "MemberedAuditTeam" })
 
-                            <select id="MemberedAuditTeam" name="MemberedAuditTeam[]" class="select2" multiple>
+@*                             <select id="MemberedAuditTeam" name="MemberedAuditTeam[]" class="select2" multiple>
                                 @foreach (var flag in Model.Auditor)
                                 {
 
@@ -176,15 +178,40 @@
 
                                 }
                             </select>
-                        </div>
+ *@                        </div>
                     </div>
                     <input type="hidden" id="hfInternalAuditPlanActivity_DayDate" />
+                       <div class="form-row">
+                        <div class="col-md-8 mb-3">
+                          				<div class="frame-wrap">
+					<div class="custom-control custom-radio custom-control-inline">
+						<input type="radio" class="custom-control-input" value="1" id="defaultInline1Radio" name="isPlanUpload" @Html.Raw((@Model.InternalAuditPlan.IsPlanUpload == 1 || @Model.InternalAuditPlan.IsPlanUpload==null) ? "checked=\"checked\"" : "")>
+						<label class="custom-control-label" for="defaultInline1Radio">Make Audit Plan</label>
+					</div>
+					<div class="custom-control custom-radio custom-control-inline">
+						<input type="radio" class="custom-control-input" disabled value="1" id="defaultInline2Radio" name="isPlanUpload" @Html.Raw(@Model.InternalAuditPlan.IsPlanUpload == 2 ? "checked=\"checked\"" : "")>
+						<label class="custom-control-label" for="defaultInline2Radio">Upload Audit Plan (In progress)</label>
+					</div>
 
-                    <div id="planActivities">
+					
+				</div>
+
+                       </div>
+                    </div>
+                    <div id="planActivities" @Html.Raw((@Model.InternalAuditPlan.IsPlanUpload == 1|| @Model.InternalAuditPlan.IsPlanUpload==null ) ? "" : "style=display:none")>
                         @if (Model.IsEditMode)
                         {
 
                             @await Component.InvokeAsync("DayActivity", new { Startdate = Model.InternalAuditPlan.StartDate, Enddate = Model.InternalAuditPlan.EndDate, planId = Model.InternalAuditPlan.Id })
+                        }
+
+
+                    </div>
+
+                                        <div id="planActivitiesUpload"@Html.Raw(@Model.InternalAuditPlan.IsPlanUpload == 2 ? "" : "style=display:none") >
+                        @if (Model.IsEditMode)
+                        {
+                            <input type="file"  class="form-control"/>
                         }
 
 

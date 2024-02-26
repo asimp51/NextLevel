@@ -32,6 +32,16 @@ namespace GRC.Authorization
 
             var pages = context.GetPermissionOrNull(AppPermissions.Pages) ?? context.CreatePermission(AppPermissions.Pages, L("Pages"));
 
+            var internalAuditActivityDepartments = pages.CreateChildPermission(AppPermissions.Pages_InternalAuditActivityDepartments, L("InternalAuditActivityDepartments"));
+            internalAuditActivityDepartments.CreateChildPermission(AppPermissions.Pages_InternalAuditActivityDepartments_Create, L("CreateNewInternalAuditActivityDepartment"));
+            internalAuditActivityDepartments.CreateChildPermission(AppPermissions.Pages_InternalAuditActivityDepartments_Edit, L("EditInternalAuditActivityDepartment"));
+            internalAuditActivityDepartments.CreateChildPermission(AppPermissions.Pages_InternalAuditActivityDepartments_Delete, L("DeleteInternalAuditActivityDepartment"));
+
+            //var internalAuditActivityDepartments = pages.CreateChildPermission(AppPermissions.Pages_InternalAuditActivityDepartments, L("InternalAuditActivityDepartments"));
+            //internalAuditActivityDepartments.CreateChildPermission(AppPermissions.Pages_InternalAuditActivityDepartments_Create, L("CreateNewInternalAuditActivityDepartment"));
+            //internalAuditActivityDepartments.CreateChildPermission(AppPermissions.Pages_InternalAuditActivityDepartments_Edit, L("EditInternalAuditActivityDepartment"));
+            //internalAuditActivityDepartments.CreateChildPermission(AppPermissions.Pages_InternalAuditActivityDepartments_Delete, L("DeleteInternalAuditActivityDepartment"));
+
             //var trainingRequireds = pages.CreateChildPermission(AppPermissions.Pages_TrainingRequireds, L("TrainingRequireds"));
             //trainingRequireds.CreateChildPermission(AppPermissions.Pages_TrainingRequireds_Create, L("CreateNewTrainingRequired"));
             //trainingRequireds.CreateChildPermission(AppPermissions.Pages_TrainingRequireds_Edit, L("EditTrainingRequired"));
@@ -47,7 +57,7 @@ namespace GRC.Authorization
             //trainingRegisters.CreateChildPermission(AppPermissions.Pages_TrainingRegisters_Edit, L("EditTrainingRegister"));
             //trainingRegisters.CreateChildPermission(AppPermissions.Pages_TrainingRegisters_Delete, L("DeleteTrainingRegister"));
 
-            var skillsetCategories = pages.CreateChildPermission(AppPermissions.Pages_SkillsetCategories, L("SkillsetCategories"), featureDependency:new SimpleFeatureDependency(AppFeatures.Training));
+            var skillsetCategories = pages.CreateChildPermission(AppPermissions.Pages_SkillsetCategories, L("SkillsetCategories"), featureDependency: new SimpleFeatureDependency(AppFeatures.Training));
             skillsetCategories.CreateChildPermission(AppPermissions.Pages_SkillsetCategories_Create, L("CreateNewSkillsetCategory"));
             skillsetCategories.CreateChildPermission(AppPermissions.Pages_SkillsetCategories_Edit, L("EditSkillsetCategory"));
             skillsetCategories.CreateChildPermission(AppPermissions.Pages_SkillsetCategories_Delete, L("DeleteSkillsetCategory"));

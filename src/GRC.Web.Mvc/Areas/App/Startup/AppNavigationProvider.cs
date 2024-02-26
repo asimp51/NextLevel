@@ -17,14 +17,22 @@ namespace GRC.Web.Areas.App.Startup
 
             menu
                 .AddItem(new MenuItemDefinition(AppPageNames.Host.Dashboard, L("Dashboard"), url: "App/HostDashboard", icon: "fas fa-chart-line", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_Host_Dashboard)))
-                //.AddItem(new MenuItemDefinition(
-                //        AppPageNames.Common.TrainingRequireds,
-                //        L("TrainingRequireds"),
-                //        url: "App/TrainingRequireds",
-                //        icon: "flaticon-more",
-                //        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TrainingRequireds)
-                //    )
-                //)
+                         //.AddItem(new MenuItemDefinition(
+                         //        AppPageNames.Common.InternalAuditActivityDepartments,
+                         //        L("InternalAuditActivityDepartments"),
+                         //        url: "App/InternalAuditActivityDepartments",
+                         //        icon: "flaticon-more",
+                         //        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_InternalAuditActivityDepartments)
+                         //    )
+                         //)
+                         //.AddItem(new MenuItemDefinition(
+                         //        AppPageNames.Common.TrainingRequireds,
+                         //        L("TrainingRequireds"),
+                         //        url: "App/TrainingRequireds",
+                         //        icon: "flaticon-more",
+                         //        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TrainingRequireds)
+                         //    )
+                         //)
                          //.AddItem(new MenuItemDefinition(
                          //        AppPageNames.Common.SkillSetResults,
                          //        L("SkillSetResults"),

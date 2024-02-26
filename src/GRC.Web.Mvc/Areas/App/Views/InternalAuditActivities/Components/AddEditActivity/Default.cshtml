@@ -5,7 +5,6 @@
 @model CreateOrEditInternalAuditActivityViewModel
 
 
-<form name="InternalAuditActivityInformationsForm" role="form" novalidate class="form-validation">
 
     @if (Model.IsEditMode)
     {
@@ -17,14 +16,14 @@
     <div class="row">
 
 
-        <div class="col-md-4">
+        <div class="col-md-6">
             <label class="form-label" for="InternalAuditActivity_StartTime">@L("ActivityStartTime")*</label>
             <div class="input-group">
                 <input class="form-control form-control-sm" id="InternalAuditActivity_StartTime" type="text" required name="startDate" value="@Model.InternalAuditActivity.StartTime" />
                 <span class="input-group-addon"><i class="fas fa-clock"></i></span>
             </div>
         </div>
-        <div class="col-md-4">
+        <div class="col-md-6">
             <label class="form-label" for="InternalAuditActivity_EndTime">@L("ActivityEndTime")*</label>
             <div class="input-group">
                 <input class="form-control form-control-sm" id="InternalAuditActivity_EndTime" type="text" required name="endDate" value="@Model.InternalAuditActivity.EndTime" />
@@ -32,11 +31,7 @@
             </div>
         </div>
 
-        <div class="col-md-4">
-            <label class="form-label" for="ManagementReview_Department">@L("Department")@*<span class="text-danger">*</span>*@</label>
-            @Html.DropDownList("department", new SelectList(Model.AuditActivityOrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.InternalAuditActivity.Department.ToString() : "")), @L("SelectPlease"), new { @class = "form-control form-control-sm" })
-
-        </div>
+       
 
 
 
@@ -45,9 +40,23 @@
 
 
         <div class="col-md-12">
+            <label class="form-label" for="ManagementReview_Department">@L("Department")@*<span class="text-danger">*</span>*@</label>
+            @*             @Html.DropDownList("department", new SelectList(Model.AuditActivityOrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.InternalAuditActivity.Department.ToString() : "")), @L("SelectPlease"), new { @class = "form-control form-control-sm" })
+            *@            @Html.ListBoxFor(c=>c.MemberedOrganizationUnit,(IEnumerable<SelectListItem>)Model.AuditActivityOrganizationUnitList  , new { @class = "form-control select2", @required = "required" , @multiple = "multiple",@id = "department" })
+
+        </div>
+
+    </div>
+
+    <div class="row mt-2">
+
+
+        <div class="col-md-12">
             <label class="form-label" for="InternalAuditPlan_EndDate">@L("AuditTeam")</label>
 
-            <select id="MemberedActivityAuditTeam" name="MemberedActivityAuditTeam[]" class="form-control form-control-sm" multiple data-live-search="true">
+            @Html.ListBoxFor(c=>c.MemberedPlanAuditTeam,(IEnumerable<SelectListItem>)Model.AuditTeam  , new { @class = "form-control participant" ,  @required = "required", @multiple = "multiple",@id = "MemberedActivityAuditTeam" })
+
+@*             <select id="MemberedActivityAuditTeam" name="MemberedActivityAuditTeam[]" class="form-control form-control-sm" multiple data-live-search="true">
                 @foreach (var flag in Model.AuditTeam)
                 {
                     long id = flag.Id;
@@ -63,7 +72,7 @@
 
                 }
             </select>
-        </div>
+ *@        </div>
 
 
     </div>
@@ -234,4 +243,3 @@
         </div>*@
 
 
-</form>

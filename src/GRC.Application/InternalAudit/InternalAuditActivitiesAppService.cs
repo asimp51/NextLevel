@@ -20,6 +20,8 @@ using Abp.Organizations;
 using GRC.StoreProcedure;
 using Microsoft.Data.SqlClient;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using GRC.MOC;
+using GRC.LookUps;
 
 namespace GRC.InternalAudit
 {
@@ -39,10 +41,11 @@ namespace GRC.InternalAudit
 		private readonly IRepository<InternalAuditScheduleDepartments> _internalAuditScheduleDepartmentsRepository;
 		private readonly IRepository<User, long> _userRepository;
 		private readonly IStoreProcedureRepository _storeProcedureRepository;
-
-		public InternalAuditActivitiesAppService(IStoreProcedureRepository storeProcedureRepository,IRepository<User, long> userRepository,IRepository<InternalAuditScheduleDepartments> internalAuditScheduleDepartmentsRepository,IRepository<OrganizationUnit, long> lookup_organizationUnitRepository,UserManager userManager,IAppNotifier appNotifier, IUserEmailer userEmailer,IRepository<InternalAuditPlanAuditTeam> internalAuditPlanAuditTeamRepository,IRepository<InternalAuditPlanAuditor> internalAuditPlanAuditorRepository,IRepository<InternalAuditSchedule> internalAuditScheduleRepository,IRepository<InternalAuditPlan> internalAuditPlanRepository,IRepository<InternalAuditActivityAuditTeam> internalAuditActivityAuditTeamRepository,IRepository<InternalAuditActivityAuditor> internalAuditActivityAuditorRepository,IRepository<InternalAuditActivity> internalAuditActivityRepository ) 
+        private readonly IRepository<InternalAuditActivityDepartment> _internalAuditActivityDepartmentRepository;
+        
+        public InternalAuditActivitiesAppService(IRepository<InternalAuditActivityDepartment> internalAuditActivityDepartmentRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<User, long> userRepository,IRepository<InternalAuditScheduleDepartments> internalAuditScheduleDepartmentsRepository,IRepository<OrganizationUnit, long> lookup_organizationUnitRepository,UserManager userManager,IAppNotifier appNotifier, IUserEmailer userEmailer,IRepository<InternalAuditPlanAuditTeam> internalAuditPlanAuditTeamRepository,IRepository<InternalAuditPlanAuditor> internalAuditPlanAuditorRepository,IRepository<InternalAuditSchedule> internalAuditScheduleRepository,IRepository<InternalAuditPlan> internalAuditPlanRepository,IRepository<InternalAuditActivityAuditTeam> internalAuditActivityAuditTeamRepository,IRepository<InternalAuditActivityAuditor> internalAuditActivityAuditorRepository,IRepository<InternalAuditActivity> internalAuditActivityRepository ) 
 		  {
-			_internalAuditActivityRepository = internalAuditActivityRepository;
+            _internalAuditActivityRepository = internalAuditActivityRepository;
 			_internalAuditActivityAuditorRepository = internalAuditActivityAuditorRepository;
 			_internalAuditActivityAuditTeamRepository = internalAuditActivityAuditTeamRepository;
 			_internalAuditPlanRepository = internalAuditPlanRepository;
@@ -56,7 +59,9 @@ namespace GRC.InternalAudit
 			_internalAuditScheduleDepartmentsRepository = internalAuditScheduleDepartmentsRepository;
 			_userRepository = userRepository;
 			_storeProcedureRepository = storeProcedureRepository;
-		}
+			_internalAuditActivityDepartmentRepository = internalAuditActivityDepartmentRepository;
+
+        }
 
 		 public async Task<PagedResultDto<GetInternalAuditActivityForViewDto>> GetAll(GetAllInternalAuditActivitiesInput input)
          {
@@ -76,15 +81,22 @@ namespace GRC.InternalAudit
                 .PageBy(input);
 
 			var internalAuditActivities = from o in pagedAndFilteredInternalAuditActivities
-										  join o2 in _lookup_organizationUnitRepository.GetAll() on (long)o.Department equals o2.Id into j2
-										  from s2 in j2.DefaultIfEmpty()
+										  //join o2 in _lookup_organizationUnitRepository.GetAll() on (long)o.Department equals o2.Id into j2
+										  //from s2 in j2.DefaultIfEmpty()
 
 										  let Auditor = (from u in _userRepository.GetAll()
 														 join o1 in _internalAuditActivityAuditTeamRepository.GetAll() on u.Id equals o1.AuditTeamId
 														 where o1.InternalAuditActivityId == o.Id
 														 select u.FullName).ToList()
 
-										  select new GetInternalAuditActivityForViewDto() {
+
+										  let Department = (from ou in _lookup_organizationUnitRepository.GetAll() 
+										                    join o4 in _internalAuditActivityDepartmentRepository.GetAll() on ou.Id equals o4.OrganizationUnitId
+                                                            where o4.InternalAuditActivityId == o.Id
+                                                            select ou.DisplayName).ToList()
+
+
+                                          select new GetInternalAuditActivityForViewDto() {
 							InternalAuditActivity = new InternalAuditActivityDto
 							{
                                 StartTime = o.StartTime,
@@ -96,7 +108,7 @@ namespace GRC.InternalAudit
 								Department=o.Department
 								
 							},
-				             OrganizationUnit = s2 == null || s2.DisplayName == null ? "" : s2.DisplayName.ToString(),
+				             OrganizationUnit = string.Join(", ", Department),
 
 							 Auditors = string.Join(", ", Auditor),
 
@@ -128,8 +140,8 @@ namespace GRC.InternalAudit
             return output;
          }
 
-		 public async Task<object> CreateOrEdit(CreateOrEditInternalAuditActivityDto input)
-         {
+		public async Task<object> CreateOrEdit(CreateOrEditInternalAuditActivityDto input)
+		{
 			//         if(input.Id == null){
 			//	await Create(input);
 			//}
@@ -142,8 +154,8 @@ namespace GRC.InternalAudit
 				internalAuditSchedule.Status = 2;
 				await _internalAuditScheduleRepository.InsertOrUpdateAsync(internalAuditSchedule);
 			}
-			
-			input.StartTime= DateTime.ParseExact(input.StartT, "HH:mm", CultureInfo.InvariantCulture).TimeOfDay;
+
+			input.StartTime = DateTime.ParseExact(input.StartT, "HH:mm", CultureInfo.InvariantCulture).TimeOfDay;
 			input.EndTime = DateTime.ParseExact(input.EndT, "HH:mm", CultureInfo.InvariantCulture).TimeOfDay;
 
 			var internalAuditActivity = ObjectMapper.Map<InternalAuditActivity>(input);
@@ -153,18 +165,20 @@ namespace GRC.InternalAudit
 			{
 				internalAuditActivity.TenantId = (int?)AbpSession.TenantId;
 			}
+			//if (input.MemberedOrganizationUnit != null)
+			//    internalAuditActivity.Departments = string.Join(",", input.MemberedOrganizationUnit);
 			var Id = await _internalAuditActivityRepository.InsertOrUpdateAndGetIdAsync(internalAuditActivity);
 
-			if (input.isFinished !=null && input.isFinished.Value== true)
-            {
+			if (input.isFinished != null && input.isFinished.Value == true)
+			{
 				var activity = (from a in _internalAuditActivityRepository.GetAll()
 								where a.DayDate == input.DayDate
 								select a).ToList().LastOrDefault();
 				//foreach(var itm in activity)
-    //            {
-					var AuditActivity = await _internalAuditActivityRepository.FirstOrDefaultAsync((int)activity.Id);
-					AuditActivity.IsFinished = true;
-					await _internalAuditActivityRepository.InsertOrUpdateAsync(AuditActivity);
+				//            {
+				var AuditActivity = await _internalAuditActivityRepository.FirstOrDefaultAsync((int)activity.Id);
+				AuditActivity.IsFinished = true;
+				await _internalAuditActivityRepository.InsertOrUpdateAsync(AuditActivity);
 				//}
 
 				// This is commented by asim in 11/11/2021 beacuse it is now handle by a send notification button
@@ -182,7 +196,7 @@ namespace GRC.InternalAudit
 				////	Count = group.Count()
 				////});
 				////if( diff==group.Count())
-    ////            {
+				////            {
 				////	var internalAuditSchedule1 = await _internalAuditScheduleRepository.FirstOrDefaultAsync(input.InternalAuditScheduleId);
 				////	internalAuditSchedule1.Status = 3;
 
@@ -207,66 +221,90 @@ namespace GRC.InternalAudit
 				////		await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "Hello", NotificationSeverity.Info);
 
 				////	}
-			//	}
+				//	}
 			}
 
 
-			if (input.Id == null)
+			//if (input.Id == null)
+			//{
+			if (input.MemberedActivityAuditor.Count > 0)
 			{
-				foreach (var item in input.MemberedActivityAuditor)
+				await _internalAuditActivityAuditorRepository.DeleteAsync(c => c.InternalAuditActivityId == Id);
+
+                foreach (var item in input.MemberedActivityAuditor)
 				{
 					var InternalAuditPlanActivityAuditor = new InternalAuditActivityAuditor();
 					InternalAuditPlanActivityAuditor.InternalAuditActivityId = Id;
-					InternalAuditPlanActivityAuditor.AuditorId = Convert.ToInt64(item);
+					InternalAuditPlanActivityAuditor.AuditorId = item;
 
 					await _internalAuditActivityAuditorRepository.InsertAsync(InternalAuditPlanActivityAuditor);
 				}
-				foreach (var item in input.MemberedActivityAuditTeam)
+			}
+			if (input.MemberedActivityAuditTeam.Count > 0)
+			{
+                await _internalAuditActivityAuditTeamRepository.DeleteAsync(c => c.InternalAuditActivityId == Id);
+
+                foreach (var item in input.MemberedActivityAuditTeam)
 				{
 					var InternalAuditPlanActivityAuditTeam = new InternalAuditActivityAuditTeam();
 					InternalAuditPlanActivityAuditTeam.InternalAuditActivityId = Id;
-					InternalAuditPlanActivityAuditTeam.AuditTeamId = Convert.ToInt32(item);
+					InternalAuditPlanActivityAuditTeam.AuditTeamId = item;
 
 					await _internalAuditActivityAuditTeamRepository.InsertAsync(InternalAuditPlanActivityAuditTeam);
 				}
 			}
-			else
+            if (input.MemberedOrganizationUnit.Count > 0)
+            {
+
+                await _internalAuditActivityDepartmentRepository.DeleteAsync(c => c.InternalAuditActivityId == Id);
+
+                foreach (var item in input.MemberedOrganizationUnit)
 			{
+				var InternalAuditActivityDepartment = new InternalAuditActivityDepartment();
+				InternalAuditActivityDepartment.InternalAuditActivityId = Id;
+				InternalAuditActivityDepartment.OrganizationUnitId = item;
 
-				var InternalAuditPlanAuditors = (from a in _internalAuditActivityAuditorRepository.GetAll()
-												 join i in _internalAuditActivityRepository.GetAll() on a.InternalAuditActivityId equals i.Id
-												 where a.InternalAuditActivityId == input.Id
-												 select a).ToList();
-				foreach (var item in InternalAuditPlanAuditors)
-				{
-					_internalAuditActivityAuditorRepository.Delete(item);
-
-				}
-				var InternalAuditPlanAuditTeams = (from a in _internalAuditActivityAuditTeamRepository.GetAll()
-												   join i in _internalAuditActivityRepository.GetAll() on a.InternalAuditActivityId equals i.Id
-												   where a.InternalAuditActivityId == input.Id
-												   select a).ToList();
-				foreach (var item in InternalAuditPlanAuditTeams)
-				{
-					_internalAuditActivityAuditTeamRepository.Delete(item);
-				}
-				foreach (var item in input.MemberedActivityAuditor)
-				{
-					var InternalAuditPlanAuditor = new InternalAuditActivityAuditor();
-					InternalAuditPlanAuditor.InternalAuditActivityId = Id;
-					InternalAuditPlanAuditor.AuditorId = Convert.ToInt64(item);
-
-					await _internalAuditActivityAuditorRepository.InsertAsync(InternalAuditPlanAuditor);
-				}
-				foreach (var item in input.MemberedActivityAuditTeam)
-				{
-					var InternalAuditPlanAuditTeam = new InternalAuditActivityAuditTeam();
-					InternalAuditPlanAuditTeam.InternalAuditActivityId = Id;
-					InternalAuditPlanAuditTeam.AuditTeamId = Convert.ToInt64(item);
-
-					await _internalAuditActivityAuditTeamRepository.InsertAsync(InternalAuditPlanAuditTeam);
-				}
+				await _internalAuditActivityDepartmentRepository.InsertAsync(InternalAuditActivityDepartment);
 			}
+		}
+         //   }
+   //         else
+			//{
+
+			//	var InternalAuditPlanAuditors = (from a in _internalAuditActivityAuditorRepository.GetAll()
+			//									 join i in _internalAuditActivityRepository.GetAll() on a.InternalAuditActivityId equals i.Id
+			//									 where a.InternalAuditActivityId == input.Id
+			//									 select a).ToList();
+			//	foreach (var item in InternalAuditPlanAuditors)
+			//	{
+			//		_internalAuditActivityAuditorRepository.Delete(item);
+
+			//	}
+			//	var InternalAuditPlanAuditTeams = (from a in _internalAuditActivityAuditTeamRepository.GetAll()
+			//									   join i in _internalAuditActivityRepository.GetAll() on a.InternalAuditActivityId equals i.Id
+			//									   where a.InternalAuditActivityId == input.Id
+			//									   select a).ToList();
+			//	foreach (var item in InternalAuditPlanAuditTeams)
+			//	{
+			//		_internalAuditActivityAuditTeamRepository.Delete(item);
+			//	}
+			//	foreach (var item in input.MemberedActivityAuditor)
+			//	{
+			//		var InternalAuditPlanAuditor = new InternalAuditActivityAuditor();
+			//		InternalAuditPlanAuditor.InternalAuditActivityId = Id;
+			//		InternalAuditPlanAuditor.AuditorId = Convert.ToInt64(item);
+
+			//		await _internalAuditActivityAuditorRepository.InsertAsync(InternalAuditPlanAuditor);
+			//	}
+			//	foreach (var item in input.MemberedActivityAuditTeam)
+			//	{
+			//		var InternalAuditPlanAuditTeam = new InternalAuditActivityAuditTeam();
+			//		InternalAuditPlanAuditTeam.InternalAuditActivityId = Id;
+			//		InternalAuditPlanAuditTeam.AuditTeamId = Convert.ToInt64(item);
+
+			//		await _internalAuditActivityAuditTeamRepository.InsertAsync(InternalAuditPlanAuditTeam);
+			//	}
+			//}
 			return Id;
 		}
 
@@ -321,29 +359,29 @@ namespace GRC.InternalAudit
 
 		public async Task DeleteActivities(EntityDto input)
 		{
-			var activies = (from ap in _internalAuditPlanRepository.GetAll()
-							join aa in _internalAuditActivityRepository.GetAll() on ap.Id equals aa.InternalAuditPlanId
-							where ap.Id == input.Id
-							select aa).ToList();
-			foreach (var itm in activies)
-			{
-				await _internalAuditActivityRepository.DeleteAsync(itm.Id);
-			}
+			//var activies = (from ap in _internalAuditPlanRepository.GetAll()
+			//				join aa in _internalAuditActivityRepository.GetAll() on ap.Id equals aa.InternalAuditPlanId
+			//				where ap.Id == input.Id
+			//				select aa).ToList();
+			//foreach (var itm in activies)
+			//{
+				await _internalAuditActivityRepository.DeleteAsync(c=>c.InternalAuditPlanId== input.Id);
+		//	}
 		}
 
-		public async Task<List<AuditActivityOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown(int? id)
+		public async Task<IEnumerable<SelectListItem>> GetAllOrganizationUnitForTableDropdown(int? id)
 		{
-			(from o in _internalAuditScheduleDepartmentsRepository.GetAll()
-			 where o.InternalAuditScheduleId == id
-			 select o.OrganizationUnitId).ToList();
-			return await(from o in _internalAuditScheduleDepartmentsRepository.GetAll()
-				 join  ou in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals ou.Id
+			//(from o in _internalAuditScheduleDepartmentsRepository.GetAll()
+			// where o.InternalAuditScheduleId == id
+			// select o.OrganizationUnitId).ToList();
+			return from o in  await _internalAuditScheduleDepartmentsRepository.GetAllListAsync()
+				 join  ou in await _lookup_organizationUnitRepository.GetAllListAsync() on o.OrganizationUnitId equals ou.Id
 				 where o.InternalAuditScheduleId == id.Value
-				 select new AuditActivityOrganizationUnitLookupTableDto
-				{
-					Id = ou.Id,
-					DisplayName = ou.DisplayName  == null ? "" : ou.DisplayName.ToString()
-				}).ToListAsync();
-		}
+				 select  new SelectListItem
+                 {
+                     Value = ou.Id.ToString(),
+                     Text = ou.DisplayName 
+                 };
+        }
 	}
 }

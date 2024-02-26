@@ -1,0 +1,37 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.InternalAuditActivityDepartments
+@model CreateOrEditInternalAuditActivityDepartmentModalViewModel
+@using Abp.Extensions
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditInternalAuditActivityDepartment")) : L("CreateNewInternalAuditActivityDepartment")))
+
+<div class="modal-body">
+        <div id="InternalAuditActivityDepartmentInformationsTab">
+            <form name="InternalAuditActivityDepartmentInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.InternalAuditActivityDepartment.Id" />
+                }
+
+				            
+						<div class="form-group">
+							<label for="organizationUnitId">@L("OrganizationUnit")</label>
+							@Html.DropDownList("organizationUnitId", new SelectList(Model.InternalAuditActivityDepartmentOrganizationUnitList,"Id","DisplayName", (Model.IsEditMode ? Model.InternalAuditActivityDepartment.OrganizationUnitId.ToString() : "")),@L("SelectAOrganizationUnit"), new { @class = "form-control"   })
+						</div>
+            
+						<div class="form-group">
+							<label for="internalAuditActivityId">@L("InternalAuditActivity")</label>
+							@Html.DropDownList("internalAuditActivityId", new SelectList(Model.InternalAuditActivityDepartmentInternalAuditActivityList,"Id","DisplayName", (Model.IsEditMode ? Model.InternalAuditActivityDepartment.InternalAuditActivityId.ToString() : "")),@L("SelectAInternalAuditActivity"), new { @class = "form-control"   })
+						</div>
+
+                
+				
+                
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

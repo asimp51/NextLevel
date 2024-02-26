@@ -25,8 +25,18 @@ namespace GRC.InternalAudit
 
         public virtual string TemplateMRM { get; set; }
 
+        public int? IsPlanUpload { get; set; }
+        public virtual string FilePath { get; set; }
+
+        public virtual string FileExtension { get; set; }
+
+        public virtual string FileName { get; set; }
+
+        public virtual int? FileSize { get; set; }
+
         public int? Progress { get; set; }
-		//[NotMapped]
+
+	//	[NotMapped]
 		public InternalAuditPlanChecklist InternalAuditPlanChecklists { get; set; }
 
         public virtual List<InternalAuditActivity> InternalAuditActivities { get; set; }
