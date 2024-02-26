@@ -32,4 +32,42 @@ namespace GRC.QMS.InternalAudit.Question.Dtos
 
 
 	}
+
+    public class CreateOrEditAuditQuestionDto1 : EntityDto<int?>
+    {
+
+        public int? QuestionId { get; set; }
+
+
+        public int? FindingId { get; set; }
+
+
+        public string Description { get; set; }
+
+
+        public string FilePath { get; set; }
+
+
+        public bool ReportFinding { get; set; }
+
+
+        public int? InternalAuditPlanChecklistId { get; set; }
+
+
+        public int? ChecklistSubClauseId { get; set; }
+
+        public int? OrganizationProessId { get; set; }
+
+
+    }
+
+    public class CreateOrEditAuditQuestionDto2 : EntityDto<int?>
+    {
+
+
+        public string Description { get; set; }
+
+
+    }
+
 }

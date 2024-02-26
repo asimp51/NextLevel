@@ -403,6 +403,9 @@ namespace GRC
             configuration.CreateMap<CreateOrEditMeetingAttendeeDto, MeetingAttendee>().ReverseMap();
             configuration.CreateMap<MeetingAttendeeDto, MeetingAttendee>().ReverseMap();
             configuration.CreateMap<CreateOrEditAuditQuestionDto, AuditQuestion>().ReverseMap();
+            configuration.CreateMap<CreateOrEditAuditQuestionDto1, AuditQuestion>().ReverseMap();
+            configuration.CreateMap<CreateOrEditAuditQuestionDto2, AuditQuestion>().ReverseMap();
+
             configuration.CreateMap<AuditQuestionDto, AuditQuestion>().ReverseMap();
             configuration.CreateMap<CreateOrEditObjectiveHintDto, ObjectiveHint>().ReverseMap();
             configuration.CreateMap<ObjectiveHintDto, ObjectiveHint>().ReverseMap();

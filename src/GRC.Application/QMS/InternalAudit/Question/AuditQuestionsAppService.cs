@@ -89,7 +89,7 @@ namespace GRC.QMS.InternalAudit.Question
             return output;
         }
 
-        public async Task<object> CreateOrEdit(CreateOrEditAuditQuestionDto input)
+        public async Task<object> CreateOrEdit(CreateOrEditAuditQuestionDto1 input)
         {
             int? id;
             if (input.Id == null)
@@ -103,7 +103,14 @@ namespace GRC.QMS.InternalAudit.Question
             return id;
         }
 
-        protected virtual async Task<int?> Create(CreateOrEditAuditQuestionDto input)
+
+        public async Task UpdateQuestion(CreateOrEditAuditQuestionDto2 input)
+        {
+            var auditQuestion = await _auditQuestionRepository.FirstOrDefaultAsync((int)input.Id);
+            ObjectMapper.Map(input, auditQuestion);
+        }
+
+        protected virtual async Task<int?> Create(CreateOrEditAuditQuestionDto1 input)
         {
             var auditQuestion = ObjectMapper.Map<AuditQuestion>(input);
 
@@ -117,17 +124,10 @@ namespace GRC.QMS.InternalAudit.Question
            return await _auditQuestionRepository.InsertAndGetIdAsync(auditQuestion);
         }
 
-        protected virtual async Task<int?> Update(CreateOrEditAuditQuestionDto input)
+        protected virtual async Task<int?> Update(CreateOrEditAuditQuestionDto1 input)
         {
             var auditQuestion = await _auditQuestionRepository.FirstOrDefaultAsync((int)input.Id);
-            input.CreatorUserId = auditQuestion.CreatorUserId;
-            input.CreationTime  = auditQuestion.CreationTime;
-            input.FindingId = auditQuestion.FindingId;
-            input.ReportFinding = auditQuestion.ReportFinding;
-            input.ChecklistSubClauseId = auditQuestion.ChecklistSubClauseId;
-            input.InternalAuditPlanChecklistId = auditQuestion.InternalAuditPlanChecklistId;
-            input.QuestionId = auditQuestion.QuestionId;
-            ObjectMapper.Map(input, auditQuestion);
+             ObjectMapper.Map(input, auditQuestion);
             return input.Id;
         }
 

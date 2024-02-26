@@ -13,10 +13,12 @@ namespace GRC.QMS.InternalAudit.Question
         Task<PagedResultDto<GetAuditQuestionForViewDto>> GetAll(GetAllAuditQuestionsInput input);
 
         Task<GetAuditQuestionForViewDto> GetAuditQuestionForView(int id);
+        Task UpdateQuestion(CreateOrEditAuditQuestionDto2 input);
 
-		Task<GetAuditQuestionForEditOutput> GetAuditQuestionForEdit(EntityDto input);
 
-		Task<object> CreateOrEdit(CreateOrEditAuditQuestionDto input);
+        Task<GetAuditQuestionForEditOutput> GetAuditQuestionForEdit(EntityDto input);
+
+		Task<object> CreateOrEdit(CreateOrEditAuditQuestionDto1 input);
 
 		Task Delete(EntityDto input);
 

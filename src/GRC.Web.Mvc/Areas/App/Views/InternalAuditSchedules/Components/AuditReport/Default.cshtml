@@ -375,10 +375,9 @@
                                                                                 });
                                                                                 Question1.on('blur', function (event) {
                                                                                     var data1 = event.editor.getData();
-                                                                                    _auditQuestionsService.createOrEdit({
+                                                                                    _auditQuestionsService.updateQuestion({
 
                                                                                         id: @itm2.AuditfindingId,
-                                                                          //              CreatorUserId: @itm2.CreatorUserId,
                                                                                         Description: data1
                                                                                     }).done(function (data) {
                                                                                         abp.ui.clearBusy();
