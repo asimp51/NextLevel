@@ -68,6 +68,8 @@
                             <input type="hidden" id="id" name="id" value="@Model.ManagementReview.Id" />
                             <input type="hidden" id="IsEdit" value="true" />
                         }
+                        <input type="hidden" id="IsMeeting" value="@(Model.ManagementReview.IsMeeting ==true ? "true" : "false")" />
+
                         <input type="hidden" id="repeaterlength" name="repeaterlength" value="" />
                         <input name="progress" type="hidden" value="@Model.ManagementReview.Progress" />
 
@@ -144,11 +146,11 @@
                             <div class="col-md-6 mb-3">
 
 
-                                @if (!Model.IsEditMode)
+                                @if (!Model.IsEditMode || Model.ManagementReview.IsMeeting)
                                 {
                                     <label class="form-label" for="ManagementReview_MeetingLocation">@L("Invitees")</label>
 @*                                     @Html.DropDownList("Participant[]", new MultiSelectList(Model.Participant, "Value", "Text", "", "Group.Name"), @L("SelectInvitees"), new { @class = "form-control", @multiple = "multiple", id = "Participant",  @required = "required" })
-                                *@                                     @Html.ListBoxFor(c=>c.MemberedParticipant,(IEnumerable<SelectListItem>)Model.Participant  , new { @class = "form-control participant" ,  @required = "required", @multiple = "multiple",@id = "Participant" })
+                                *@                                     @Html.ListBoxFor(c=>c.Attendees,(IEnumerable<SelectListItem>)Model.Participant  , new { @class = "form-control participant" ,  @required = "required",@id = "Invitess" })
 
                                 }
                                 else
@@ -156,7 +158,8 @@
                                     <label class="form-label" for="ManagementReview_MeetingLocation">@L("Participants")</label>
 
 @*                                     @Html.DropDownList("Participant[]", new MultiSelectList(Model.Participant, "Value", "Text", Model.MemberedParticipant, "Group.Name"), @L("SelectInvitees"), new { @class = "form-control", @multiple = "multiple", id = "Participant",  @required = "required" })
- *@@Html.ListBoxFor(c=>c.MemberedParticipant,(IEnumerable<SelectListItem>)Model.Participant  , new { @class = "form-control participant" ,  @required = "required",@id = "Participant" })
+                                *@
+                                    @Html.ListBoxFor(c=>c.Attendees,(IEnumerable<SelectListItem>)Model.Participant  , new { @class = "form-control participant" ,  @required = "required",@id = "Participant" })
 
 
                                 }
@@ -182,7 +185,7 @@
                       
                     </div>
                     <div class="">
-                        @if (!Model.ManagementReview.IsCompleted && Model.IsEditMode)
+                        @if (!Model.ManagementReview.IsCompleted && Model.IsEditMode && || !Model.ManagementReview.IsMeeting)
                         {
                             <input type="hidden" name="isCompleted" id="IsCompleted" />
                             <p class="demo" style="float:right">

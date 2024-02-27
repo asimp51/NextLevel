@@ -21,7 +21,7 @@ namespace GRC.MRM
 		Task<IEnumerable<SelectListItem>> UserListWithDepartment();
 
 		Task Delete(EntityDto input);
-        Task Renotify(int Id);
+        Task Renotify(EntityDto input);
 
         //Task<object> GetChartDataWithStatus(EntityDto input);
 

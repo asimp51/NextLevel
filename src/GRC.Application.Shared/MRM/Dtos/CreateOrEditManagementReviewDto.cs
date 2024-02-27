@@ -13,14 +13,17 @@ namespace GRC.MRM.Dtos
 
 		public DateTime StartTime { get; set; }
 		public  string MRMCode { get; set; }
+        public string Notification { get; set; }
 
-		public string Objective { get; set; }
+        
+        public string Objective { get; set; }
 
 		public string MeetingLocation { get; set; }
 		public string Signature { get; set; }
 
-		
-		public DateTime EndTime { get; set; }
+        public bool IsMeeting { get; set; }
+
+        public DateTime EndTime { get; set; }
 
 
 		public bool IsNotify { get; set; }
@@ -60,9 +63,12 @@ namespace GRC.MRM.Dtos
 
 		public List<ManagementReviewAgendaDto> Agenda { get; set; }
 		public List<UserLoginInfoDto> Participants { get; set; }
+        public List<UserLoginInfoDto> Inviteess { get; set; }
 
-		public List<int> Participant { get; set; }
-		public string MeetingType { get; set; }
+        public List<long> Participant { get; set; }
+        public List<long> Invitess { get; set; }
+
+        public string MeetingType { get; set; }
 
 		public string OrganizationUnit { get; set; }
 		public GetCurrentLoginInformationsOutput LoginInformations { get; set; }

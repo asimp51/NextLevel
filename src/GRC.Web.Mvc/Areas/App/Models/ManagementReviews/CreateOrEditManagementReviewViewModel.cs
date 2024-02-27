@@ -12,12 +12,14 @@ namespace GRC.Web.Areas.App.Models.ManagementReviews
 
 	   		public string LTMeetingTypeMeetingTypeName { get; set;}
 
-		public string OrganizationUnitDisplayName { get; set;}
+        public string OrganizationUnitDisplayName { get; set;}
 
 		public string LTMonitoringFrequencyFrequencyName { get; set;}
 
         public IEnumerable<SelectListItem> Participant { get; set; }
-        public long[] MemberedParticipant { get; set; }
+        public long?[] MemberedParticipant { get; set; }
+        public long?[] Attendees { get; set; }
+
         public List<int> Minutes { get; set; }
 
         public List<long> MemberedAttendee { get; set; }

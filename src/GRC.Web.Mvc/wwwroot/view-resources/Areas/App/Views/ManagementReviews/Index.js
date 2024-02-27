@@ -178,17 +178,30 @@
                         cssClass: '',
                         text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
                         items: [
-                            //{
-                            //                          text: app.localize('View'),
-                            //                          action: function (data) {
-                            //                              window.location="/App/ManagementReviews/ViewManagementReview/" + data.record.managementReview.id;
-                            //                          }
-                            //                  },
+                            {
+                                                      text: app.localize('EditMeetingNotification'),
+                                                       visible: function (data) {
+                                                           if(data.record.managementReview.creatorUserId == abp.session.userId  || _permissions.edit==true)
+                                                          return true;
+                                                          else
+                                                          return false;
+                                },
+                                                      action: function (data) {
+                                                           if (data.record.managementReview.isCompleted)
+                                        abp.notify.success(app.localize('YouCannotOpenCompletedMeeting'));
+                                    else
+                                                        window.location="/App/ManagementReviews/CreateOrEdit/?Id=" + data.record.managementReview.id +"&IsMeeting=true";
+
+                                                      }
+                                              },
                             {
                                 text: app.localize('Gotomeeting'),
-                                visible: function () {
-                                    return _permissions.edit;
-                                },
+                                visible: function (data) {
+                                              if(data.record.managementReview.creatorUserId == abp.session.userId  || _permissions.edit==true)
+                                                          return true;
+                                                          else
+                                                          return false;     
+                                                      },
                                 action: function (data) {
                                     if (data.record.managementReview.isCompleted)
                                         abp.notify.success(app.localize('YouCannotOpenCompletedMeeting'));
@@ -231,14 +244,16 @@
                                 //    return _permissions.delete;
                                 //},
                                 action: function (data) {
+                                    var Id=data.record.managementReview.id;
                                     abp.message.confirm(
                                         '',
                                         app.localize('Doyouwanttorenotify'),
                                         function (isConfirmed) {
                                             if (isConfirmed) {
+                                                debugger
                                                 abp.ui.setBusy();
                                                 _managementReviewsService.renotify({
-                                                    id: data.record.managementReview.id
+                                                    id: Id
                                                 }).done(function (data) {
                                                     abp.notify.success(app.localize('NotificationHasBeenSent'));
 

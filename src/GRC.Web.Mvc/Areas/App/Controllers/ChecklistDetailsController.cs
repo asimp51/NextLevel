@@ -104,7 +104,7 @@ namespace GRC.Web.Areas.App.Controllers
                 // ViewBag.Data = JsonConvert.DeserializeObject<System.Data.DataTable>(TempData["checklistDetail"].ToString());
                 ViewBag.Data = JsonConvert.DeserializeObject<string>(TempData["checklistDetail"].ToString());
 
-                ViewBag.FilePath = JsonConvert.DeserializeObject<string>(TempData["FilePath"].ToString());
+             //   ViewBag.FilePath = JsonConvert.DeserializeObject<string>(TempData["FilePath"].ToString());
 
                    getChecklistDetailForEditOutput.ChecklistDetail = new CreateOrEditChecklistDetailDto();
                 //   getChecklistDetailForEditOutput.ChecklistDetail= JsonConvert.DeserializeObject<CreateOrEditChecklistDetailDto>(TempData["checklistDetail"].ToString());

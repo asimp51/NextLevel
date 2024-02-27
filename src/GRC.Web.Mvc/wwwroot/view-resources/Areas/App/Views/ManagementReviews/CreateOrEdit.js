@@ -24,7 +24,7 @@
                 format: 'DD/MM/YYYY hh:mm a'
             },
             ranges: {
-                'Today': [moment().local(), moment().local()],
+                'Today': [moment().utc(), moment().utc()],
 
             },
 
@@ -97,7 +97,48 @@
         }
 
 
+        function formatState1(item) {
+            if (typeof item.children != 'undefined') {
 
+                var s = $(item.element).find('option').length - $(item.element).find('option:selected').length;
+                // My optgroup element
+                var el = $('<span class="my_select2_optgroup' + (s ? '' : ' my_select2_optgroup_selected') + '">' + item.text + '</span>');
+
+                // Click event
+                el.click(function () {
+                    // Select all optgroup child if there aren't, else deselect all
+                    $('#Invitess').find('optgroup[label="' + $(this).text() + '"] option').prop(
+                        'selected',
+                        $(item.element).find('option').length - $(item.element).find('option:selected').length
+                    );
+                    // Trigger change event + close dropdown
+                    $('#Invitess').change();
+                    $('#Invitess').select2('close');
+                });
+
+                // Hover events to properly manage display 
+                el.mouseover(function () {
+                    $('li.select2-results__option--highlighted').removeClass('select2-results__option--highlighted');
+                });
+                el.hover(function () {
+                    el.addClass('my_select2_optgroup_hovered');
+                }, function () {
+                    el.removeClass('my_select2_optgroup_hovered');
+                });
+                return el;
+            }
+            if (!item.id) {
+                return item.text;
+            }
+            var profileId = (item.element.title == "" ? null : item.element.title)
+            var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + item.id + "&profilePictureId=" + profileId;
+
+            var $state = $(
+                '<span><img src="' + profilePicture + '" class="profile-image-sm rounded-circle" /> ' + item.text + '</span>'
+            );
+            return $state;
+
+        }
 
 
         $("#meetingTypeId").select2().on('select2:open', () => {
@@ -120,7 +161,14 @@
             placeholder: $("#IsEdit").val() == "true" ? app.localize('SelectAttendees') : app.localize('SelectInvitees')
 
         });
-        $('#Participant').on('select2:select', function (e) {
+         $("#Invitess").select2({
+            templateResult: formatState1,
+            templateSelection: formatState1,
+            placeholder: $("#IsEdit").val() == "true" ? app.localize('SelectAttendees') : app.localize('SelectInvitees')
+
+        });
+
+         $('#Participant').on('select2:select', function (e) {
 
             var data = e.params.data;
             if ($("#IsEdit").val() == "true") {
@@ -129,6 +177,29 @@
                 json["ManagementReviewId"] = $("#id").val();
                 abp.ui.setBusy();
                 _managementReviewParticipantsService.createOrEdit(
+                    json
+                ).done(function () {
+                    abp.notify.info(app.localize('SavedSuccessfully'));
+                    // abp.event.trigger('app.createOrEditMeetingAttendeeModalSaved');
+
+                    //if (typeof (successCallback) === 'function') {
+                    //    successCallback();
+                    //}
+                }).always(function () {
+                    abp.ui.clearBusy();
+                });
+            }
+
+        });
+        $('#Invitess').on('select2:select', function (e) {
+
+            var data = e.params.data;
+            if ($("#IsEdit").val() == "true") {
+                json = {};
+                json["UserId"] = data.id;
+                json["ManagementReviewId"] = $("#id").val();
+                abp.ui.setBusy();
+                _meetingAttendeesService.createOrEdit(
                     json
                 ).done(function () {
                     abp.notify.info(app.localize('SavedSuccessfully'));
@@ -160,6 +231,19 @@
             var data = e.params.data;
             if ($("#IsEdit").val() == "true") {
                 _managementReviewParticipantsService.delete({
+                    id: data.id
+                }).done(function () {
+                    //  getMeetingAttendees(true);
+                    abp.notify.success(app.localize('SuccessfullyDeleted'));
+                });
+            }
+        });
+
+         $('#Invitess').on('select2:unselect', function (e) {
+            debugger
+            var data = e.params.data;
+            if ($("#IsEdit").val() == "true") {
+                _meetingAttendeesService.delete({
                     id: data.id
                 }).done(function () {
                     //  getMeetingAttendees(true);
@@ -255,9 +339,9 @@
                         hide: function (deleteElement) {
                             debugger;
 
-                            // if (confirm('Are you sure you want to delete this element?')) {
-                            $(this).slideUp(deleteElement);
-                            //    }
+                           // if (confirm('Are you sure you want to delete this element?')) {
+                                $(this).slideUp(deleteElement);
+                        //    }
                             var repeaterItems = $(".repeat").find('span[id="increment"]').length;
 
                             for (let i = 0; i < repeaterItems; i++) {
@@ -449,9 +533,9 @@
                         },
 
                         hide: function (deleteElement) {
-                            //  if (confirm('Are you sure you want to delete this element?')) {
-                            $(this).slideUp(deleteElement);
-                            //   }
+                          //  if (confirm('Are you sure you want to delete this element?')) {
+                                $(this).slideUp(deleteElement);
+                         //   }
                             var repeaterItems = $(".repeat").find('span[id="increment"]').length;
 
                             for (let i = 0; i < repeaterItems; i++) {
@@ -612,8 +696,15 @@
             //$("#Participant :selected").each(function () {
             //    Participant.push(this.value);
             //});
-            managementReview.TemplateMRM = $('.templateMRM').html(),
-                managementReview.Participant = $('#Participant').val(),
+            managementReview.TemplateMRM = $('.templateMRM').html();
+            if($("#IsMeeting").val() == "true") {
+                managementReview.Invitess = $('#Invitess').val();
+                }
+                else
+                {
+                                    managementReview.Participant = $('#Participant').val();
+
+                }
                 Agenda = [];
             for (i in managementReview.Repeated) {
                 var json = {};
@@ -759,18 +850,34 @@
 
             var MR = _$managementReviewInformationForm.serializeFormToObject();
             var Participant = [];// $('#MemberedAuditCriteria').find('option').map(function () { return this.value }).get().join(", ");
+            var Invitess =[]
 
+            if($("#IsMeeting").val() == "true") {
+   $("#Invitess :selected").each(function () {
+                var json = {};
+                json["Id"] = this.value;
+                json["Name"] = this.text || '';
 
-            $("#Participant :selected").each(function () {
+                Invitess.push(json);
+            });
+            MR.Inviteess = Invitess;              
+        }
+                else
+                {
+                     $("#Participant :selected").each(function () {
                 var json = {};
                 json["Id"] = this.value;
                 json["Name"] = this.text || '';
 
                 Participant.push(json);
             });
+            MR.Participants = Participant;
+
+                }
+
+           
 
 
-            MR.Participants = Participant,
                 MR.MeetingTypeName = $("#meetingTypeId option:selected").html(),
                 MR.DepartmentName = $("#organizationUnitId option:selected").html(),
                 MR.Agenda = getAllTasks(MR.Repeated)

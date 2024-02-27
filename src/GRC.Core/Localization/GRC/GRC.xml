@@ -3052,6 +3052,8 @@
     <text name="NotificationSent">Notification Sent</text>
     <text name="MeetingCompleted">Meeting Completed</text>
     <text name="MeetingNotification">Meeting Notification</text>
+    <text name="EditMeetingNotification">Edit Meeting Notification</text>
+
     <text name="RiskDashboard">Risk Dashboard</text>
     <text name="Starttime">Start time</text>
     <text name="Endtime">End time</text>

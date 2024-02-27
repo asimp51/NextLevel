@@ -16,6 +16,8 @@ namespace GRC.MRM.Dtos
 
         public List<ManagementReviewAgendaDto> Agenda { get; set; }
         public List<UserLoginInfoDto> Participant { get; set; }
+        public List<UserLoginInfoDto> Invitee { get; set; }
+
         public List<AgendaMinuteDto> Minutes { get; set; }
         public List<AgendaTaskDto> Task { get; set; }
 		public GetCurrentLoginInformationsOutput LoginInformations { get; set; }

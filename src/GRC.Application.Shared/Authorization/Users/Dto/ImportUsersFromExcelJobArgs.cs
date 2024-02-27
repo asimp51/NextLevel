@@ -1,5 +1,7 @@
 ﻿using System;
+using System.Collections.Generic;
 using Abp;
+using GRC.MRM.Dtos;
 
 namespace GRC.Authorization.Users.Dto
 {
@@ -11,4 +13,16 @@ namespace GRC.Authorization.Users.Dto
 
         public UserIdentifier User { get; set; }
     }
+
+    public class EmailNotificationJobArgs
+    {
+        public int? TenantId { get; set; }
+
+        public List<long> UserIds { get; set; }
+
+        public long? UserId { get; set; }
+
+        public CreateOrEditManagementReviewDto ManagementReview { get; set; }
+}
+
 }

@@ -190,7 +190,7 @@
                         <label for="ManagementReview_StartTime"><strong> @L("Invitees"):</strong></label>
                     </div>
                     <div class="col-md-10">
-                        @foreach (var itm in Model.Participants)
+                        @foreach (var itm in Model.Inviteess)
                         {
                             var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + @itm.Id;
 
@@ -215,7 +215,7 @@
                         </p>
                     </div>
                 </div>
-                <div class="row">
+@*                 <div class="row">
                     <div class="col-sm-12 mt-3">
 
                         @await Component.InvokeAsync(typeof(UserSignatureViewComponent), new { Id = Convert.ToInt32(AbpSession.UserId) })
@@ -225,7 +225,7 @@
 
 
                 </div>
-
+ *@
             </div>
         </div>
 
