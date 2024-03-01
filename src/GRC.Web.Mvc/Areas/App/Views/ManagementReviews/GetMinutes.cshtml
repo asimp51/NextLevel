@@ -23,7 +23,7 @@
                         <div class="col-sm-12">
                             <div class="d-flex align-items-center mb-5">
                                 <h2 class="keep-print-font fw-500 mb-0 text-primary flex-1 position-relative">
-                                    <img src="https://mynextlevel.online/@(itm.GetLogoUrl(ApplicationPath, ""))" width="150" height="55" alt="Next Level">
+                                    <img src="@(itm.GetLogoUrl(ApplicationPath, ""))" width="150" height="55" alt="Next Level">
                                     <small class="text-muted mb-0 fs-xs">
                                     </small>
                                     <!-- barcode demo only -->
@@ -161,7 +161,7 @@
                     </div>
                     <div class="row">
                         <div class="col-sm-12">
-                            <div class="table-responsive">
+                            <div class="table">
                                 <table class="table mt-5">
                                     <thead class="bg-primary-500">
                                         <tr>
@@ -194,7 +194,45 @@
                             </div>
                         </div>
                     </div>
+                    @if(itm.Task.Count > 0)
+                    {
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="table">
+                                <table class="table mt-5">
+                                    <thead class="bg-primary-500">
+                                        <tr>
+                                            <th>@L("TaskTitle")</th>
+                                            <th>@L("TaskDetail")</th>
+                                            <th>@L("DueDate")</th>
 
+                                            <th>@L("TaskStatus")</th>
+                                            <th>@L("TaskPriority")</th>
+
+                                            <th>@L("AssignedTo")</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                       
+                                        @foreach (var itms in itm.Task)
+                                        {
+                                            <tr>
+                                                <td class=""><strong>@itms.Title</strong></td>
+                                                <td class="">@itms.Description</td>
+                                                <td class="">@itms.DueDate.Value.ToString("dd/MM/yyyy")</td>
+                                                <td class="">@(itms.Status == 1 ? "New" : itms.Status == 2 ? "In Progress" : itms.Status == 3 ? "On Hold" : "Completed")</td>
+                                                <td class="">@(itms.Priority == 1 ? "Low" : itms.Priority == 2 ? "Medium" : itms.Priority == 3 ? "High" : "Urgent")</td>
+                                                <td class="">@itms.AssignedToFk.FullName</td>
+
+                                            </tr>
+                                        }
+
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    }
                     <div class="row">
                         <div class="col-md-2">
                             <label for="ManagementReview_StartTime"><strong> @L("Attendees"):</strong></label>
@@ -202,11 +240,11 @@
                         <div class="col-md-10">
                             @foreach (var itma in itm.Participant)
                             {
-                                var profilePicture = "Profile/GetProfilePictureByUser?userId=" + @itma.Id + "&profilePictureId=" + @itma.ProfilePictureId;
+                                var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + @itma.Id + "&profilePictureId=" + @itma.ProfilePictureId;
 
                                 <a href="#" class="btn-m-s">
 
-                                    <img src="https://mynextlevel.online/@(profilePicture)" class="profile-image-sm rounded-circle" alt="aa" />@itma.Name @itma.Surname
+                                    <img src="@(profilePicture)" class="profile-image-sm rounded-circle" alt="aa" />@itma.Name @itma.Surname
                                 </a>
                             }
 
@@ -295,7 +333,7 @@
                         <div class="col-sm-12">
                             <div class="d-flex align-items-center mb-5">
                                 <h2 class="keep-print-font fw-500 mb-0 text-primary flex-1 position-relative">
-                                    <img src="https://mynextlevel.online/@(itm.GetLogoUrl(ApplicationPath, ""))" width="150" height="55" alt="Next Level">
+                                    <img src="@(itm.GetLogoUrl(ApplicationPath, ""))" width="150" height="55" alt="Next Level">
                                     <small class="text-muted mb-0 fs-xs">
                                     </small>
                                     <!-- barcode demo only -->
@@ -428,13 +466,13 @@
                             <label for="ManagementReview_StartTime"><strong> @L("Invitees"):</strong></label>
                         </div>
                         <div class="col-md-10">
-                            @foreach (var itma in itm.Participant)
+                            @foreach (var itma in itm.Invitee)
                             {
-                                var profilePicture = "Profile/GetProfilePictureByUser?userId=" + @itma.Id + "&profilePictureId=" + @itma.ProfilePictureId;
+                                var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + @itma.Id + "&profilePictureId=" + @itma.ProfilePictureId;
 
                                 <a href="#" class="btn-m-s">
 
-                                    <img src="https://mynextlevel.online/@(profilePicture)" class="profile-image-sm rounded-circle" alt="aa" />@itma.Name @itma.Surname
+                                    <img src="@(profilePicture)" class="profile-image-sm rounded-circle" alt="aa" />@itma.Name @itma.Surname
                                 </a>
                             }
 

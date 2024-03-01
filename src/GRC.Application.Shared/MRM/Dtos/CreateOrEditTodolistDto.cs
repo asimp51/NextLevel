@@ -3,6 +3,7 @@ using System;
 using Abp.Application.Services.Dto;
 using System.ComponentModel.DataAnnotations;
 using System.Collections.Generic;
+using GRC.Sessions.Dto;
 
 namespace GRC.MRM.Dtos
 {
@@ -39,10 +40,21 @@ namespace GRC.MRM.Dtos
 
 		public int? Status { get; set; }
 
+        public GetCurrentLoginInformationsOutput LoginInformations { get; set; }
+
+        public string GetLogoUrl(string appPath, string logoSkin)
+        {
+            if (LoginInformations?.Tenant?.LogoId == null)
+            {
+                return appPath + $"Common/Images/thinkproxlogo.png";
+            }
+
+            //id parameter is used to prevent caching only.
+            return appPath + "TenantCustomization/GetLogo?tenantId=" + LoginInformations?.Tenant?.Id;
+        }
 
 
-
-		public List<dynamic> TodolistUserList { get; set; }
+        public List<dynamic> TodolistUserList { get; set; }
 
 	}
 	public class TaskKanban

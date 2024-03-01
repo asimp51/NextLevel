@@ -25,4 +25,20 @@ namespace GRC.Authorization.Users.Dto
         public CreateOrEditManagementReviewDto ManagementReview { get; set; }
 }
 
+
+    public class TaskNotificationJobArgs
+    {
+        public int? TenantId { get; set; }
+
+        public List<long> UserIds { get; set; }
+
+        public int? NotificationType { get; set; }
+
+        public long? UserId { get; set; }
+        public long? SenderId { get; set; }
+
+        public CreateOrEditTodolistDto Task { get; set; }
+    }
+
+
 }

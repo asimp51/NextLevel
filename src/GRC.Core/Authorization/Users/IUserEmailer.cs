@@ -25,6 +25,7 @@ namespace GRC.Authorization.Users
         Task SendPasswordResetLinkAsync(User user, string link = null);
         Task<StringBuilder> RepalceBody(string Template, int? tenantId);
 
+        Task<StringBuilder> RepalceNotificationBody(int? type, int? tenantId);
         /// <summary>
         /// Sends an email for unread chat message to user's email.
         /// </summary>

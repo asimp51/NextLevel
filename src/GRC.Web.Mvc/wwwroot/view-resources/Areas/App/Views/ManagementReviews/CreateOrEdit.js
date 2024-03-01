@@ -24,7 +24,7 @@
                 format: 'DD/MM/YYYY hh:mm a'
             },
             ranges: {
-                'Today': [moment().utc(), moment().utc()],
+                'Today': [moment().local(), moment().local()],
 
             },
 
@@ -161,14 +161,14 @@
             placeholder: $("#IsEdit").val() == "true" ? app.localize('SelectAttendees') : app.localize('SelectInvitees')
 
         });
-         $("#Invitess").select2({
+        $("#Invitess").select2({
             templateResult: formatState1,
             templateSelection: formatState1,
             placeholder: $("#IsEdit").val() == "true" ? app.localize('SelectAttendees') : app.localize('SelectInvitees')
 
         });
 
-         $('#Participant').on('select2:select', function (e) {
+        $('#Participant').on('select2:select', function (e) {
 
             var data = e.params.data;
             if ($("#IsEdit").val() == "true") {
@@ -239,7 +239,7 @@
             }
         });
 
-         $('#Invitess').on('select2:unselect', function (e) {
+        $('#Invitess').on('select2:unselect', function (e) {
             debugger
             var data = e.params.data;
             if ($("#IsEdit").val() == "true") {
@@ -339,9 +339,9 @@
                         hide: function (deleteElement) {
                             debugger;
 
-                           // if (confirm('Are you sure you want to delete this element?')) {
-                                $(this).slideUp(deleteElement);
-                        //    }
+                            // if (confirm('Are you sure you want to delete this element?')) {
+                            $(this).slideUp(deleteElement);
+                            //    }
                             var repeaterItems = $(".repeat").find('span[id="increment"]').length;
 
                             for (let i = 0; i < repeaterItems; i++) {
@@ -533,9 +533,9 @@
                         },
 
                         hide: function (deleteElement) {
-                          //  if (confirm('Are you sure you want to delete this element?')) {
-                                $(this).slideUp(deleteElement);
-                         //   }
+                            //  if (confirm('Are you sure you want to delete this element?')) {
+                            $(this).slideUp(deleteElement);
+                            //   }
                             var repeaterItems = $(".repeat").find('span[id="increment"]').length;
 
                             for (let i = 0; i < repeaterItems; i++) {
@@ -697,15 +697,14 @@
             //    Participant.push(this.value);
             //});
             managementReview.TemplateMRM = $('.templateMRM').html();
-            if($("#IsMeeting").val() == "true") {
+            if ($("#IsMeeting").val() == "true") {
                 managementReview.Invitess = $('#Invitess').val();
-                }
-                else
-                {
-                                    managementReview.Participant = $('#Participant').val();
+            }
+            else {
+                managementReview.Participant = $('#Participant').val();
 
-                }
-                Agenda = [];
+            }
+            Agenda = [];
             for (i in managementReview.Repeated) {
                 var json = {};
                 json["Id"] = managementReview.Repeated[i].AgendaId || '0';
@@ -850,35 +849,34 @@
 
             var MR = _$managementReviewInformationForm.serializeFormToObject();
             var Participant = [];// $('#MemberedAuditCriteria').find('option').map(function () { return this.value }).get().join(", ");
-            var Invitess =[]
+            var Invitess = []
 
-            if($("#IsMeeting").val() == "true") {
-   $("#Invitess :selected").each(function () {
-                var json = {};
-                json["Id"] = this.value;
-                json["Name"] = this.text || '';
+            if ($("#IsMeeting").val() == "true") {
+                $("#Invitess :selected").each(function () {
+                    var json = {};
+                    json["Id"] = this.value;
+                    json["Name"] = this.text || '';
 
-                Invitess.push(json);
-            });
-            MR.Inviteess = Invitess;              
-        }
-                else
-                {
-                     $("#Participant :selected").each(function () {
-                var json = {};
-                json["Id"] = this.value;
-                json["Name"] = this.text || '';
+                    Invitess.push(json);
+                });
+                MR.Inviteess = Invitess;
+            }
+            else {
+                $("#Participant :selected").each(function () {
+                    var json = {};
+                    json["Id"] = this.value;
+                    json["Name"] = this.text || '';
 
-                Participant.push(json);
-            });
-            MR.Participants = Participant;
+                    Participant.push(json);
+                });
+                MR.Participants = Participant;
 
-                }
-
-           
+            }
 
 
-                MR.MeetingTypeName = $("#meetingTypeId option:selected").html(),
+
+
+            MR.MeetingTypeName = $("#meetingTypeId option:selected").html(),
                 MR.DepartmentName = $("#organizationUnitId option:selected").html(),
                 MR.Agenda = getAllTasks(MR.Repeated)
             _reportModal.open({

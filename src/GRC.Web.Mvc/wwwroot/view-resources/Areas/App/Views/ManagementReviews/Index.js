@@ -178,30 +178,30 @@
                         cssClass: '',
                         text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
                         items: [
-                            {
-                                                      text: app.localize('EditMeetingNotification'),
-                                                       visible: function (data) {
-                                                           if(data.record.managementReview.creatorUserId == abp.session.userId  || _permissions.edit==true)
-                                                          return true;
-                                                          else
-                                                          return false;
-                                },
-                                                      action: function (data) {
-                                                           if (data.record.managementReview.isCompleted)
-                                        abp.notify.success(app.localize('YouCannotOpenCompletedMeeting'));
-                                    else
-                                                        window.location="/App/ManagementReviews/CreateOrEdit/?Id=" + data.record.managementReview.id +"&IsMeeting=true";
+                            //{
+                            //                          text: app.localize('EditMeetingNotification'),
+                            //                           visible: function (data) {
+                            //                               if(data.record.managementReview.creatorUserId == abp.session.userId  || _permissions.edit==true)
+                            //                              return true;
+                            //                              else
+                            //                              return false;
+                            //    },
+                            //                          action: function (data) {
+                            //                               if (data.record.managementReview.isCompleted)
+                            //            abp.notify.success(app.localize('YouCannotOpenCompletedMeeting'));
+                            //        else
+                            //                            window.location="/App/ManagementReviews/CreateOrEdit/?Id=" + data.record.managementReview.id +"&IsMeeting=true";
 
-                                                      }
-                                              },
+                            //                          }
+                            //                  },
                             {
                                 text: app.localize('Gotomeeting'),
                                 visible: function (data) {
-                                              if(data.record.managementReview.creatorUserId == abp.session.userId  || _permissions.edit==true)
-                                                          return true;
-                                                          else
-                                                          return false;     
-                                                      },
+                                    if (data.record.managementReview.creatorUserId == abp.session.userId || _permissions.edit == true)
+                                        return true;
+                                    else
+                                        return false;
+                                },
                                 action: function (data) {
                                     if (data.record.managementReview.isCompleted)
                                         abp.notify.success(app.localize('YouCannotOpenCompletedMeeting'));
@@ -244,7 +244,7 @@
                                 //    return _permissions.delete;
                                 //},
                                 action: function (data) {
-                                    var Id=data.record.managementReview.id;
+                                    var Id = data.record.managementReview.id;
                                     abp.message.confirm(
                                         '',
                                         app.localize('Doyouwanttorenotify'),
@@ -338,7 +338,7 @@
                     name: "startTime",
                     render: function (startTime) {
                         if (startTime) {
-                            return moment(startTime).format('DD/MM/YYYY hh:mm');
+                            return moment(startTime).utc().format('DD/MM/YYYY hh:mm');
                         }
                         return "";
                     }
@@ -371,7 +371,7 @@
                     render: function (notificationDate) {
                         if (notificationDate) {
                             //  return moment.utc(notificationDate).local().format('DD/MM/YYYY hh:mm');
-                            return moment(notificationDate).format('DD/MM/YYYY hh:mm');
+                            return moment(notificationDate).utc().format('DD/MM/YYYY hh:mm');
 
                         }
                         return "";
@@ -384,7 +384,7 @@
                     name: "completedDate",
                     render: function (completedDate) {
                         if (completedDate) {
-                            return moment(completedDate).format('DD/MM/YYYY hh:mm');
+                            return moment(completedDate).utc().format('DD/MM/YYYY hh:mm');
                         }
                         return "";
                     }

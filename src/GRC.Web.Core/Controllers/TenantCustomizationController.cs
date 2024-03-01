@@ -151,7 +151,7 @@ namespace GRC.Web.Controllers
         [AllowAnonymous]
         public async Task<ActionResult> GetTenantLogo(string skin, int? tenantId)
         {
-            var defaultLogo = "/Common/Images/app-logo-on-" + skin + ".svg";
+            var defaultLogo = "/Common/Images/thinkproxlogo.png";
 
             if (tenantId == null)
             {

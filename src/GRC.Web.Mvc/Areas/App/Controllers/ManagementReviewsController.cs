@@ -23,6 +23,7 @@ using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Newtonsoft.Json;
 using static GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditStats.AuditStatsViewComponent;
 using OpenXmlPowerTools;
+using Microsoft.EntityFrameworkCore;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -42,14 +43,15 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IRepository<AgendaTask> _agendaTaskRepository;
         private readonly IRepository<OrganizationUnit, long> _organizationUnitRepository;
         private readonly IRepository<LTMeetingType> _ltMeetingTypeRepository;
+        private readonly IRepository<Todolist> _todolistRepository;
 
 
 
-        public ManagementReviewsController(IRepository<LTMeetingType> ltMeetingTypeRepository,IRepository<OrganizationUnit, long> organizationUnitRepository,IRepository<AgendaTask> agendaTaskRepository,IRepository<ManagementReview> managementReviewRepository,IRepository<AgendaMinute> agendaMinuteRepository,IRepository<MeetingAttendee> meetingAttendeeRepository,IRepository<ManagementReviewAgenda> managementReviewAgendaRepository, IRepository<MeetingAgendas> meetingAgendaRepository, IRepository<ManagementReviewParticipant> managementReviewParticipantRepository, IRepository<User, long> userRepository, IManagementReviewsAppService managementReviewsAppService)
+        public ManagementReviewsController(IRepository<Todolist> todolistRepository,IRepository<LTMeetingType> ltMeetingTypeRepository,IRepository<OrganizationUnit, long> organizationUnitRepository,IRepository<AgendaTask> agendaTaskRepository,IRepository<ManagementReview> managementReviewRepository,IRepository<AgendaMinute> agendaMinuteRepository,IRepository<MeetingAttendee> meetingAttendeeRepository,IRepository<ManagementReviewAgenda> managementReviewAgendaRepository, IRepository<MeetingAgendas> meetingAgendaRepository, IRepository<ManagementReviewParticipant> managementReviewParticipantRepository, IRepository<User, long> userRepository, IManagementReviewsAppService managementReviewsAppService)
         {
             _managementReviewsAppService = managementReviewsAppService;
-          
-            _userRepository = userRepository;
+            _todolistRepository = todolistRepository;
+              _userRepository = userRepository;
             _managementReviewParticipantRepository = managementReviewParticipantRepository;
             _meetingAgendaRepository = meetingAgendaRepository;
             _managementReviewAgendaRepository = managementReviewAgendaRepository;
@@ -90,8 +92,8 @@ namespace GRC.Web.Areas.App.Controllers
 					getManagementReviewForEditOutput = new GetManagementReviewForEditOutput{
 						ManagementReview = new CreateOrEditManagementReviewDto()
 					};
-                	getManagementReviewForEditOutput.ManagementReview.StartTime = DateTime.Now;
-                	getManagementReviewForEditOutput.ManagementReview.EndTime = DateTime.Now;
+                	getManagementReviewForEditOutput.ManagementReview.StartTime = DateTime.UtcNow;
+                	getManagementReviewForEditOutput.ManagementReview.EndTime = DateTime.UtcNow;
                 getManagementReviewForEditOutput.ManagementReview.IsMeeting = true;
 
 
@@ -273,7 +275,9 @@ namespace GRC.Web.Areas.App.Controllers
             }
             else
             {
-                var viewModel = (from o in _managementReviewRepository.GetAll()
+                var viewModel = (from o in _managementReviewRepository.GetAll().Include(c=>c.ManagementReviewAgendas)
+                               //  join o1 in _managementReviewAgendaRepository.GetAll() on o.Id equals o1.ManagementReviewId
+                                
                                  let Agenda = from a in _managementReviewAgendaRepository.GetAll()
                                               where a.ManagementReviewId == o.Id
                                               select a
@@ -286,8 +290,8 @@ namespace GRC.Web.Areas.App.Controllers
                                                where a.ManagementReviewId == o.Id //&& a.Id==m.AgendaId
                                                select m
                                  let Task = from a in _agendaMinuteRepository.GetAll()
-                                            join m in _agendaTaskRepository.GetAll() on a.Id equals m.MasterRecordId
-                                            where m.ModuleId == 1 && m.MasterRecordId == o.Id
+                                            join m in _todolistRepository.GetAll() on a.Id equals m.MasterRecordId
+                                            where m.ModuleId == 1 && m.MasterRecordId == a.Id && o.ManagementReviewAgendas.Any(c=>c.Id==a.AgendaId)
                                             select m
 
                                  where o.Id == id
@@ -305,7 +309,7 @@ namespace GRC.Web.Areas.App.Controllers
                                      Agenda = ObjectMapper.Map<List<ManagementReviewAgendaDto>>(Agenda),
                                      Participant = ObjectMapper.Map<List<UserLoginInfoDto>>(Participant),
                                      Minutes = ObjectMapper.Map<List<AgendaMinuteDto>>(Minutes),
-                                     Task= ObjectMapper.Map<List<AgendaTaskDto>>(Task)
+                                     Task= ObjectMapper.Map<List<TodolistDto>>(Task.Include(c=>c.AssignedToFk))
 
                                  }).ToList();
 

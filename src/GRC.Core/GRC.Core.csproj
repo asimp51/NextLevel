@@ -54,10 +54,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Remove="Net\Emailing\EmailTemplates\BASISSTYLE.html" />
     <None Remove="Net\Emailing\EmailTemplates\MeetingAgenda.html" />
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Net\Emailing\EmailTemplates\BASISSTYLE.html" />
     <EmbeddedResource Include="Net\Emailing\EmailTemplates\MeetingAgenda.html" />
   </ItemGroup>
 

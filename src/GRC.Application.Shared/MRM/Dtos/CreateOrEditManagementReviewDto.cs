@@ -15,7 +15,8 @@ namespace GRC.MRM.Dtos
 		public  string MRMCode { get; set; }
         public string Notification { get; set; }
 
-        
+        public virtual string AutoCode { get; set; }
+
         public string Objective { get; set; }
 
 		public string MeetingLocation { get; set; }

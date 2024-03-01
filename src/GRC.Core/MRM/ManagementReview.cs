@@ -6,6 +6,7 @@ using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Abp.Domain.Entities.Auditing;
 using Abp.Domain.Entities;
+using System.Collections.Generic;
 
 namespace GRC.MRM
 {
@@ -62,6 +63,12 @@ namespace GRC.MRM
 		
         [ForeignKey("LTMonitoringFrequencyId")]
 		public LTMonitoringFrequency LTMonitoringFrequencyFk { get; set; }
-		
+
+        public List<ManagementReviewAgenda> ManagementReviewAgendas { get; set; }
+
+        public List<MeetingAttendee> MeetingAttendees { get; set; }
+        public List<ManagementReviewParticipant> ManagementReviewParticipants { get; set; }
+
+
     }
 }

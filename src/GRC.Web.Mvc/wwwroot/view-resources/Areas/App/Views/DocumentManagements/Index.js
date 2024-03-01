@@ -539,7 +539,7 @@
                             },
                             4:
                             {
-                                'title': 'Default',
+                                'title': 'Draft',
                                 'class': 'label kt-badge kt-badge--secondary kt-badge--inline'
                             },
 

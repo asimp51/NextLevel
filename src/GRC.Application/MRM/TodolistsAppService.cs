@@ -31,6 +31,9 @@ using GRC.RiskManagement;
 using GRC.WorkManagement;
 using GRC.MOC;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Abp.BackgroundJobs;
+using GRC.Authorization.Users.Dto;
+using GRC.Authorization.Users.Importing;
 
 namespace GRC.MRM
 {
@@ -52,19 +55,21 @@ namespace GRC.MRM
 		private readonly IRepository<RiskHazard> _riskHazardRepository;
 		private readonly IRepository<RiskMitigation> _riskMitigationRepository;
         private readonly IRepository<ManagementOfChange> _managementOfChangeRepository;
+        protected readonly IBackgroundJobManager BackgroundJobManager;
 
         public IAsyncQueryableExecuter AsyncQueryableExecuter
 		{
 			get;
 			set;
 		}
-		public TodolistsAppService(IRepository<ManagementOfChange> managementOfChangeRepository,IRepository<ProjectFile> projectFileRepository,IRepository<RiskHazard> riskHazardRepository,IRepository<RiskMitigation> riskMitigationRepository,IRepository<GRC.DocumentControl.DocumentManagement> documentManagementRepository,IAppNotifier appNotifier, IUserEmailer userEmailer,IEmailSender emailSender, IStoreProcedureRepository storeProcedureRepository,IUnitOfWorkManager unitOfWorkManager,IHostEnvironment env,IRepository<Todolist> todolistRepository, ITodolistsExcelExporter todolistsExcelExporter , IRepository<User, long> lookup_userRepository) 
+		public TodolistsAppService(IBackgroundJobManager backgroundJobManager,IRepository<ManagementOfChange> managementOfChangeRepository,IRepository<ProjectFile> projectFileRepository,IRepository<RiskHazard> riskHazardRepository,IRepository<RiskMitigation> riskMitigationRepository,IRepository<GRC.DocumentControl.DocumentManagement> documentManagementRepository,IAppNotifier appNotifier, IUserEmailer userEmailer,IEmailSender emailSender, IStoreProcedureRepository storeProcedureRepository,IUnitOfWorkManager unitOfWorkManager,IHostEnvironment env,IRepository<Todolist> todolistRepository, ITodolistsExcelExporter todolistsExcelExporter , IRepository<User, long> lookup_userRepository) 
 		  {
 			_todolistRepository = todolistRepository;
 			_todolistsExcelExporter = todolistsExcelExporter;
 			_lookup_userRepository = lookup_userRepository;
 			_env = env;
-			_unitOfWorkManager = unitOfWorkManager;
+			BackgroundJobManager = backgroundJobManager;
+            _unitOfWorkManager = unitOfWorkManager;
 			_userEmailer = userEmailer;
 			_emailSender = emailSender;
 			_appNotifier = appNotifier;
@@ -181,9 +186,15 @@ namespace GRC.MRM
 				ObjectMapper.Map<TodolistDto>(todolist);
 				if (input.AssignedTo != null)
 				{
-					var user = await UserManager.GetUserByIdAsync(input.AssignedTo.Value);
-					await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), input.Title, NotificationSeverity.Info);
-				}
+				//	var user = await UserManager.GetUserByIdAsync(input.AssignedTo.Value);
+				//	await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), input.Title, NotificationSeverity.Info);
+                    await BackgroundJobManager.EnqueueAsync<TaskNotificationJob, TaskNotificationJobArgs>(new TaskNotificationJobArgs
+                    {
+                        TenantId = (int?)AbpSession.TenantId,
+                        Task = input,
+                        SenderId = AbpSession.UserId
+                    });
+                }
 				if (input.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Risk)
 				{
 

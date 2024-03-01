@@ -68,7 +68,7 @@
                             <input type="hidden" id="id" name="id" value="@Model.ManagementReview.Id" />
                             <input type="hidden" id="IsEdit" value="true" />
                         }
-                        <input type="hidden" id="IsMeeting" value="@(Model.ManagementReview.IsMeeting ==true ? "true" : "false")" />
+                        <input type="hidden" name="IsMeeting" id="IsMeeting" value="@(Model.ManagementReview.IsMeeting ==true ? "true" : "false")" />
 
                         <input type="hidden" id="repeaterlength" name="repeaterlength" value="" />
                         <input name="progress" type="hidden" value="@Model.ManagementReview.Progress" />
@@ -80,7 +80,7 @@
 
                             <div class="col-md-3 mb-3">
                                 <label class="form-label">@L("MRMCode") <span class="text-danger">*</span> </label>
-                                <input type="text" class="form-control form-control-sm" name="mRMCode" id="mRMCode" placeholder="Auto Generated Id" readonly value="@Model.ManagementReview.MRMCode">
+                                <input type="text" class="form-control form-control-sm" name="mRMCode" id="mRMCode" placeholder="Auto Generated Id" readonly value="@Model.ManagementReview.AutoCode">
 
                             </div>
                         </div>
@@ -185,7 +185,7 @@
                       
                     </div>
                     <div class="">
-                        @if (!Model.ManagementReview.IsCompleted && Model.IsEditMode && || !Model.ManagementReview.IsMeeting)
+                        @if (!Model.ManagementReview.IsCompleted && Model.IsEditMode && !Model.ManagementReview.IsMeeting)
                         {
                             <input type="hidden" name="isCompleted" id="IsCompleted" />
                             <p class="demo" style="float:right">

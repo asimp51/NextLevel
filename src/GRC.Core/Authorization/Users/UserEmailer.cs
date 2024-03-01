@@ -361,6 +361,13 @@ namespace GRC.Authorization.Users
             return emailTemplate;
         }
 
+        public async Task<StringBuilder> RepalceNotificationBody(int? type, int? tenantId)
+        {
+            var emailTemplate = new StringBuilder(_emailTemplateProvider.NotificationTemplate(type ,tenantId));
+
+            return emailTemplate;
+        }
+
         private async Task ReplaceBodyAndSend(string emailAddress, string subject, StringBuilder emailTemplate, StringBuilder mailMessage)
         {
             emailTemplate.Replace("{EMAIL_BODY}", mailMessage.ToString());

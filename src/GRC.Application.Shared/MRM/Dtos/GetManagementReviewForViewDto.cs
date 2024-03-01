@@ -19,7 +19,7 @@ namespace GRC.MRM.Dtos
         public List<UserLoginInfoDto> Invitee { get; set; }
 
         public List<AgendaMinuteDto> Minutes { get; set; }
-        public List<AgendaTaskDto> Task { get; set; }
+        public List<TodolistDto> Task { get; set; }
 		public GetCurrentLoginInformationsOutput LoginInformations { get; set; }
 
 		public string GetLogoUrl(string appPath, string logoSkin)

@@ -33,6 +33,7 @@ using GRC.MRM.Dtos;
 using Abp;
 using PayPalCheckoutSdk.Orders;
 using System.Net.Sockets;
+using System.Globalization;
 
 namespace GRC.Authorization.Users.Importing
 {
@@ -84,7 +85,7 @@ namespace GRC.Authorization.Users.Importing
         {
            // var users = GetUserListFromExcelOrNull(args);
            
-            CreateUsers(args);
+            SendEmailNotification(args);
         }
 
         //private List<ImportUserDto> GetUserListFromExcelOrNull(ImportUsersFromExcelJobArgs args)
@@ -110,28 +111,37 @@ namespace GRC.Authorization.Users.Importing
         //    }
         //}
 
-        private void CreateUsers(EmailNotificationJobArgs args)
+        private void SendEmailNotification(EmailNotificationJobArgs args)
         {
            
 
             foreach (var user in args.UserIds)
             {
-                               
-                            try
-                            {
-                                AsyncHelper.RunSync(() => SendNotificationAsync(user,args));
-                            }
-                            catch (UserFriendlyException exception)
-                            {
-                               // user.Exception = exception.Message;
-                             //   invalidUsers.Add(user);
-                            }
-                            catch (Exception exception)
-                            {
-                              //  user.Exception = exception.ToString();
-                              //  invalidUsers.Add(user);
-                            }
-                     
+                using (var uow = _unitOfWorkManager.Begin())
+                {
+                    using (CurrentUnitOfWork.SetTenantId(args.TenantId))
+                    {
+
+                        try
+                        {
+                            AsyncHelper.RunSync(() => SendNotificationAsync(user, args));
+                        }
+                        catch (UserFriendlyException exception)
+                        {
+                            // user.Exception = exception.Message;
+                            //   invalidUsers.Add(user);
+                        }
+                        catch (Exception exception)
+                        {
+                            //  user.Exception = exception.ToString();
+                            //  invalidUsers.Add(user);
+                        }
+
+                    }
+                  //  uow.Complete();
+
+                }
+
             }
 
          
@@ -139,6 +149,9 @@ namespace GRC.Authorization.Users.Importing
 
         private async Task SendNotificationAsync(long user ,EmailNotificationJobArgs args)
         {
+         //   var tenantId = CurrentUnitOfWork.GetTenantId();
+
+         //   await UserManager.InitializeOptionsAsync(tenantId);
             List<Attendee> Attendees = new List<Attendee>();
             using (var uow = _unitOfWorkManager.Begin())
             {
@@ -172,9 +185,9 @@ namespace GRC.Authorization.Users.Importing
                         Description = args.ManagementReview.Objective,
                         Location = args.ManagementReview.MeetingLocation,
                         // 15th of march 2021 12 o'clock.
-                        Start = new CalDateTime(args.ManagementReview.StartTime.ToLocalTime()),
+                        Start = new CalDateTime(DateTime.ParseExact(args.ManagementReview.StartTimeS, "dd/MM/yyyy hh:mm tt", CultureInfo.InvariantCulture)),
                         // Ends 3 hours later.
-                        End = new CalDateTime(args.ManagementReview.EndTime.ToLocalTime()),
+                        End = new CalDateTime(DateTime.ParseExact(args.ManagementReview.EndTimeS, "dd/MM/yyyy hh:mm tt", CultureInfo.InvariantCulture)),
                         Organizer = new Organizer()
                         {
                             CommonName = "Nexel Level Meeting",
@@ -263,7 +276,7 @@ namespace GRC.Authorization.Users.Importing
                             //avCal.LinkedResources.Add(inline);
                             mail.AlternateViews.Add(avCal);
 
-                            await _emailSender.SendAsync(mail);
+                            AsyncHelper.RunSync(() => _emailSender.SendAsync(mail));
                         }
                     }
                 }

@@ -305,12 +305,15 @@
                     targets: 6,
                     data: "",
                     render: function (userName2, type, row, meta) {
+                        debugger;
                         var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.objective.userId;
                         var html = '<a href="#" class="btn-m-s"><img src = "' + profilePicture + '"}" class="profile-image-sm rounded-circle">  </a >';
                         if (row.tblTeamId.length > 0) {
                             for (i = 0; i < row.tblTeamId.length; i++) {
-                                var profilePicture1 = "/Profile/GetProfilePictureByUser?userId=" + row.tblTeamId[i];
-                                html += '<a href="#" class="btn-m-s"><img src = "' + profilePicture1 + '"}" class="profile-image-sm rounded-circle">  </a >';
+                                if (row.tblTeamId[i] != row.objective.userId) {
+                                    var profilePicture1 = "/Profile/GetProfilePictureByUser?userId=" + row.tblTeamId[i];
+                                    html += '<a href="#" class="btn-m-s"><img src = "' + profilePicture1 + '"}" class="profile-image-sm rounded-circle">  </a >';
+                                }
                             }
                         }
                         `<div class="fs-sm d-flex align-items-center flex-row-reverse">

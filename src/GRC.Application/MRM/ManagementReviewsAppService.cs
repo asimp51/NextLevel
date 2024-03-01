@@ -42,6 +42,7 @@ using GRC.Authorization.Users.Dto;
 using GRC.DocumentControl.Dtos;
 using Abp.BackgroundJobs;
 using GRC.Authorization.Users.Importing;
+using PayPalCheckoutSdk.Orders;
 
 namespace GRC.MRM
 {
@@ -313,13 +314,33 @@ namespace GRC.MRM
                     output.OrganizationUnitDisplayName = _lookupOrganizationUnit?.DisplayName?.ToString();
                 }
 
-                //if (output.ManagementReview.MonitoringFrequencyId != null)
-                //{
-                //	var _lookupLTMonitoringFrequency = await _lookup_ltMonitoringFrequencyRepository.FirstOrDefaultAsync((int)output.ManagementReview.MonitoringFrequencyId);
-                //	output.LTMonitoringFrequencyFrequencyName = _lookupLTMonitoringFrequency?.FrequencyName?.ToString();
-                //}
+            //if (output.ManagementReview.MonitoringFrequencyId != null)
+            //{
+            //	var _lookupLTMonitoringFrequency = await _lookup_ltMonitoringFrequencyRepository.FirstOrDefaultAsync((int)output.ManagementReview.MonitoringFrequencyId);
+            //	output.LTMonitoringFrequencyFrequencyName = _lookupLTMonitoringFrequency?.FrequencyName?.ToString();
+            //}
 
-                return output;
+            var participants = await _managementReviewParticipantRepository.GetAllListAsync(c=>c.ManagementReviewId==input.Id);
+			if(participants.Count == 0)
+			{
+                var attendees = await _meetingAttendeeRepository.GetAllListAsync(c => c.ManagementReviewId == input.Id);
+				 
+				foreach(var attendee in attendees)
+				{
+
+                    var ManagementReviewParticipant = new ManagementReviewParticipant();
+                    if (AbpSession.TenantId != null)
+                    {
+                        ManagementReviewParticipant.TenantId = (int?)AbpSession.TenantId;
+                    }
+                    ManagementReviewParticipant.ManagementReviewId = (int)input.Id;
+                    ManagementReviewParticipant.ParticipantId = Convert.ToInt32(attendee.UserId);
+                    await _managementReviewParticipantRepository.InsertAsync(ManagementReviewParticipant);
+
+                }
+            }
+
+            return output;
             
            
 		}
@@ -569,14 +590,14 @@ namespace GRC.MRM
 				MeetingAttendee.UserId = itm;
 				await _meetingAttendeeRepository.InsertAsync(MeetingAttendee);
 			}
-            await BackgroundJobManager.EnqueueAsync<EmailNotificationJob, EmailNotificationJobArgs>(new EmailNotificationJobArgs
-            {
-                TenantId = (int?)AbpSession.TenantId,
-                UserIds = input.Invitess,
-				ManagementReview= input,
-                UserId = AbpSession.UserId
-            });
-            return id;
+			await BackgroundJobManager.EnqueueAsync<EmailNotificationJob, EmailNotificationJobArgs>(new EmailNotificationJobArgs
+			{
+				TenantId = (int?)AbpSession.TenantId,
+				UserIds = input.Invitess,
+				ManagementReview = input,
+				UserId = AbpSession.UserId
+			});
+			return id;
 			
 		}
 
@@ -589,10 +610,11 @@ namespace GRC.MRM
 				input.EndTime = DateTime.ParseExact(input.EndTimeS, "dd/MM/yyyy hh:mm tt", CultureInfo.InvariantCulture);
 				if (input.IsCompleted)
 				{
-					input.NotificationDate = DateTime.Now;
 					input.CompletedDate = DateTime.Now;
 				}
-				ObjectMapper.Map(input, managementReview);
+            input.NotificationDate = DateTime.Now;
+
+            ObjectMapper.Map(input, managementReview);
 
 				var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
 				var mailMessage = new StringBuilder();
