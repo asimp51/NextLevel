@@ -17,10 +17,17 @@ namespace GRC.QMS.InternalAudit.Question
 		public virtual int? FindingId { get; set; }
 		
 		public virtual string Description { get; set; }
-		
-		public virtual string FilePath { get; set; }
-		
-		public virtual bool ReportFinding { get; set; }
+
+        public virtual int? FileSize { get; set; }
+
+        public virtual string ContentType { get; set; }
+
+        public virtual string FileExtension { get; set; }
+
+        public virtual string FileName { get; set; }
+
+        public virtual string FilePath { get; set; }
+        public virtual bool ReportFinding { get; set; }
 		
 		public virtual int? InternalAuditPlanChecklistId { get; set; }
 		

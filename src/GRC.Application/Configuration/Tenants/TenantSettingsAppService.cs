@@ -382,7 +382,11 @@ namespace GRC.Configuration.Tenants
             await UpdateBillingSettingsAsync(input.Billing);
             await UpdateEmailSettingsAsync(input.Email);
             await UpdateExternalLoginSettingsAsync(input.ExternalLoginProviderSettings);
+          //  await UpdateFileStorageSettingsAsync(input.FileStorage);
             var tenant = await TenantManager.GetByIdAsync(AbpSession.GetTenantId());
+            tenant.ClientKeyId = tenant.TenancyName;
+            tenant.ClientKeySecret = input.FileStorage.ClientSecret.IsNullOrWhiteSpace() ? null : SimpleStringCipher.Instance.Encrypt(input.FileStorage.ClientSecret);
+
             tenant.FinancialYearMonth = input.Billing.FinancialYearMonth;
             tenant.StartDayOfWeek = input.Billing.StartDayOfWeek;
             await TenantManager.UpdateAsync(tenant);
@@ -428,6 +432,11 @@ namespace GRC.Configuration.Tenants
             await SettingManager.ChangeSettingForTenantAsync(AbpSession.GetTenantId(), AppSettings.TenantManagement.BillingLegalName, input.LegalName);
             await SettingManager.ChangeSettingForTenantAsync(AbpSession.GetTenantId(), AppSettings.TenantManagement.BillingAddress, input.Address);
             await SettingManager.ChangeSettingForTenantAsync(AbpSession.GetTenantId(), AppSettings.TenantManagement.BillingTaxVatNo, input.TaxVatNo);
+        }
+        private async Task UpdateFileStorageSettingsAsync(FileStorageSettingsEditDto input)
+        {
+            await SettingManager.ChangeSettingForTenantAsync(AbpSession.GetTenantId(), AppSettings.TenantManagement.ClientId, input.ClientId);
+            await SettingManager.ChangeSettingForTenantAsync(AbpSession.GetTenantId(), AppSettings.TenantManagement.ClientKey, input.ClientSecret);
         }
 
         private async Task UpdateLdapSettingsAsync(LdapSettingsEditDto input)

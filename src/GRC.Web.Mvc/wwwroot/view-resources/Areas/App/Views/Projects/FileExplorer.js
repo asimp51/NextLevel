@@ -45,7 +45,7 @@
             //chunking: true,
             //retryChunks: true,
             //parallelChunkUploads: true,
-            //   acceptedFiles: ".png,.jpg,.gif,.bmp,.jpeg,.pdf",// use this to restrict file type
+            acceptedFiles: "image/*,.pdf,.xlsx,.docx,.pptx",// use this to restrict file type
             previewsContainer: e + " .dropzone-items",
             clickable: e + " .dropzone-select"
         });

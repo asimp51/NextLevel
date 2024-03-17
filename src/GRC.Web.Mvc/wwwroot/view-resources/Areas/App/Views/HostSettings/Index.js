@@ -128,6 +128,7 @@
                 email: $('#EmailSmtpSettingsForm').serializeFormToObject(),
                 chat: $('#ChatSettingsForm').serializeFormToObject(),
                 billing: $('#BillingSettingsForm').serializeFormToObject(),
+                fileStorage: $('#FileStorageSettingsForm').serializeFormToObject(),
                 otherSettings: $('#OtherSettingsForm').serializeFormToObject(),
                 security: {
                     useDefaultPasswordComplexitySettings: $('#Setting_PasswordComplexity_UseDefaultSettings').is(":checked"),

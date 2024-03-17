@@ -52,7 +52,9 @@ namespace GRC.MRM
         [ForeignKey("AssignedTo")]
 		public User AssignedToFk { get; set; }
 
-		public virtual string FilePath { get; set; }
+        public virtual string ContentType { get; set; }
+
+        public virtual string FilePath { get; set; }
 
 		public virtual string FileExtension { get; set; }
 

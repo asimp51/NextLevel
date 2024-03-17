@@ -67,7 +67,7 @@ namespace GRC.Web.Areas.App.Controllers
             ViewBag.StartDayOfWeek = tenant.StartDayOfWeek;
             ViewBag.FileStorageProvider = tenant.FileStorageProvider;
             ViewBag.FileStorageSpace = tenant.FileStorageSpace;
-            ViewBag.ClientKeyId = tenant.ClientKeyId;
+            ViewBag.ClientKeyId = tenant.TenancyName;
             ViewBag.ClientKeySecret = tenant.ClientKeySecret;
 
             var model = new SettingsViewModel

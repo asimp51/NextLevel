@@ -10,6 +10,7 @@ namespace GRC.InternalAudit.Dtos
 		public int ChecklistSubClauseId { get; set; }
 
 		public string Question { get; set; }
+        public bool IsClauseQuestion { get; set; }
 
         public int Count { get; set; }
 

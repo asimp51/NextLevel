@@ -9,6 +9,7 @@ using Abp.Extensions;
 using Abp.Json;
 using Abp.Net.Mail;
 using Abp.Runtime.Security;
+using Abp.Runtime.Session;
 using Abp.Timing;
 using Abp.Zero.Configuration;
 using GRC.Authentication;
@@ -345,6 +346,7 @@ namespace GRC.Configuration.Host
             await UpdateSecuritySettingsAsync(input.Security);
             await UpdateEmailSettingsAsync(input.Email);
             await UpdateBillingSettingsAsync(input.Billing);
+            await UpdateFileStorageSettingsAsync(input.FileStorage);
             await UpdateOtherSettingsAsync(input.OtherSettings);
             await UpdateExternalLoginSettingsAsync(input.ExternalLoginProviderSettings);
         }
@@ -365,6 +367,11 @@ namespace GRC.Configuration.Host
                 input.Address);
         }
 
+        private async Task UpdateFileStorageSettingsAsync(FileStorageSettingsEditDto input)
+        {
+            await SettingManager.ChangeSettingForApplicationAsync(AppSettings.HostManagement.ClientId, "Host");
+            await SettingManager.ChangeSettingForApplicationAsync(AppSettings.HostManagement.ClientKey, input.ClientSecret.IsNullOrWhiteSpace() ? null : SimpleStringCipher.Instance.Encrypt(input.ClientSecret));
+        }
         private async Task UpdateGeneralSettingsAsync(GeneralSettingsEditDto settings)
         {
             if (Clock.SupportsMultipleTimezone)

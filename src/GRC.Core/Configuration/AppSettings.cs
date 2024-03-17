@@ -10,6 +10,8 @@
         {
             public const string BillingLegalName = "App.HostManagement.BillingLegalName";
             public const string BillingAddress = "App.HostManagement.BillingAddress";
+            public const string ClientId = "App.HostManagement.ClientId";
+            public const string ClientKey = "App.HostManagement.ClientKey";
         }
 
         public static class DashboardCustomization {
@@ -67,6 +69,8 @@
             public const string BillingLegalName = "App.TenantManagement.BillingLegalName";
             public const string BillingAddress = "App.TenantManagement.BillingAddress";
             public const string BillingTaxVatNo = "App.TenantManagement.BillingTaxVatNo";
+            public const string ClientId = "App.TenantManagement.ClientId";
+            public const string ClientKey = "App.TenantManagement.ClientKey";
         }
 
         public static class UserManagement

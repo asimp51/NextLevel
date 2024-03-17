@@ -1,10 +1,16 @@
-﻿using Abp.Dependency;
+﻿using Abp.BackgroundJobs;
+using Abp.Dependency;
 using Abp.Domain.Repositories;
 using Abp.Domain.Uow;
+using Abp.ObjectMapping;
+using Abp.Runtime.Session;
 using Abp.Threading.BackgroundWorkers;
 using Abp.Threading.Timers;
 using Abp.Timing;
+using GRC.Authorization.Users.Dto;
+using GRC.Authorization.Users.Importing;
 using GRC.MRM;
+using GRC.MRM.Dtos;
 using GRC.WorkManagement;
 using System;
 using System.Collections.Generic;
@@ -18,12 +24,16 @@ namespace GRC.BackgroundJob
     {
         private readonly IRepository<Todolist> _todolistRepository;
         private readonly IRepository<ProjectFile> _projectFileRepository;
+        protected readonly IBackgroundJobManager BackgroundJobManager;
+        private readonly IObjectMapper ObjectMapper;
 
-        public OverdueTaskStatus(AbpTimer timer, IRepository<Todolist> todolistRepository, IRepository<ProjectFile> projectFileRepository)
+        public OverdueTaskStatus(IObjectMapper objectMapper,IBackgroundJobManager backgroundJobManager,AbpTimer timer, IRepository<Todolist> todolistRepository, IRepository<ProjectFile> projectFileRepository)
             : base(timer)
         {
             _todolistRepository = todolistRepository;
             _projectFileRepository = projectFileRepository;
+            BackgroundJobManager = backgroundJobManager;
+            ObjectMapper = objectMapper;
             Timer.Period = 3600000; //5000 for 5 seconds (good for tests, but normally will be more)
         }
 
@@ -38,7 +48,12 @@ namespace GRC.BackgroundJob
                 foreach (var status in TaskStatus)
                 {
                     status.Status = 5;
-
+                    // BackgroundJobManager.Enqueue<TaskNotificationJob, TaskNotificationJobArgs>(new TaskNotificationJobArgs
+                    //{
+                    //    TenantId = null,
+                    //    Task = ObjectMapper.Map<CreateOrEditTodolistDto>(status),
+                    //    HostEmail = "noreply@mynextlevel.online"
+                    //});
                     Logger.Info(status + " task status is overdue.");
 
                 }

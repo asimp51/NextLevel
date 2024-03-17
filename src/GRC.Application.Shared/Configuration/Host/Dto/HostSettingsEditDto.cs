@@ -17,6 +17,8 @@ namespace GRC.Configuration.Host.Dto
 
         [Required]
         public TenantManagementSettingsEditDto TenantManagement { get; set; }
+        public FileStorageSettingsEditDto FileStorage { get; set; }
+
 
         [Required]
         public SecuritySettingsEditDto Security { get; set; }

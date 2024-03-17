@@ -40,6 +40,11 @@ namespace GRC.ObjectiveManagement
 		
         [ForeignKey("ObjectiveId")]
 		public Objective ObjectiveFk { get; set; }
-		
+
+        public virtual int? ParentId { get; set; }
+
+        public virtual int? Type { get; set; }
+
+
     }
 }

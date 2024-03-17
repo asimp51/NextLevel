@@ -6,7 +6,6 @@ using System;
 using System.Linq;
 using System.Linq.Dynamic.Core;
 using Abp.Linq.Extensions;
-using System.Collections.Generic;
 using System.Threading.Tasks;
 using Abp.Domain.Repositories;
 using GRC.Common.Exporting;
@@ -434,9 +433,9 @@ namespace GRC.Common
                       _onlineClientManager.GetAllByUserId(receiver),
                       UserComment
                       );
-                                var senderTenancyName = string.Empty; ;//sender.TenantId.HasValue ?
-                                                             //       _tenantCache.Get(sender.TenantId.Value).TenancyName :
-                                                             //       null;
+                                var senderTenancyName =sender.TenantId.HasValue ?
+                                                                    TenantManager.GetById(sender.TenantId.Value).TenancyName :
+                                                                   null;
                                 await _userEmailer.TryToSendCommentMessageMail(
                                       _userManager.GetUser(receiver),
                                       _userManager.GetUser(sender).UserName,
@@ -515,9 +514,9 @@ namespace GRC.Common
                       _onlineClientManager.GetAllByUserId(receiver),
                       UserComment
                       );
-                                var senderTenancyName = string.Empty; ;//sender.TenantId.HasValue ?
-                                                             //       _tenantCache.Get(sender.TenantId.Value).TenancyName :
-                                                             //       null;
+                                var senderTenancyName = sender.TenantId.HasValue ?
+                                                                    TenantManager.GetById(sender.TenantId.Value).TenancyName :
+                                                                    null;
                                 await _userEmailer.TryToSendCommentMessageMail(
                                       _userManager.GetUser(receiver),
                                       _userManager.GetUser(sender).UserName,
@@ -596,9 +595,9 @@ namespace GRC.Common
                       _onlineClientManager.GetAllByUserId(receiver),
                       UserComment
                       );
-                                var senderTenancyName = string.Empty; ;//sender.TenantId.HasValue ?
-                                                             //       _tenantCache.Get(sender.TenantId.Value).TenancyName :
-                                                             //       null;
+                                var senderTenancyName = sender.TenantId.HasValue ?
+                                                                  TenantManager.GetById(sender.TenantId.Value).TenancyName :
+                                                                    null;
                                 await _userEmailer.TryToSendCommentMessageMail(
                                       _userManager.GetUser(receiver),
                                       _userManager.GetUser(sender).UserName,
@@ -677,9 +676,9 @@ namespace GRC.Common
                       _onlineClientManager.GetAllByUserId(receiver),
                       UserComment
                       );
-                                var senderTenancyName = string.Empty; ;//sender.TenantId.HasValue ?
-                                                             //       _tenantCache.Get(sender.TenantId.Value).TenancyName :
-                                                             //       null;
+                                var senderTenancyName = sender.TenantId.HasValue ?
+                                                                    TenantManager.GetById(sender.TenantId.Value).TenancyName :
+                                                                    null;
                                 await _userEmailer.TryToSendCommentMessageMail(
                                       _userManager.GetUser(receiver),
                                       _userManager.GetUser(sender).UserName,

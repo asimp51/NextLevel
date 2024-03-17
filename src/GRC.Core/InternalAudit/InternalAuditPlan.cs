@@ -27,6 +27,7 @@ namespace GRC.InternalAudit
 
         public int? IsPlanUpload { get; set; }
         public virtual string FilePath { get; set; }
+        public virtual string ContentType { get; set; }
 
         public virtual string FileExtension { get; set; }
 

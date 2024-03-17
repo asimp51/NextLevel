@@ -33,6 +33,7 @@ using DocumentFormat.OpenXml.Office2010.Excel;
 using GRC.Authorization.Users.Dto;
 using OpenXmlPowerTools;
 using GRC.Web.Areas.App.Models.ProjectFileWorkflows;
+using Abp.Runtime.Security;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -453,18 +454,20 @@ namespace GRC.Web.Areas.App.Controllers
                         throw new UserFriendlyException(L("File_SizeLimit_Error"));
                     }
 
-                    byte[] fileBytes; 
-                    using (var stream = file.OpenReadStream())
-                    {
-                        fileBytes = stream.GetAllBytes();
-                        //long fileSizeibKbs = fileSizeibBytes / 1024;
-                        //long fileSizeibMbs = fileSizeibBytes / (1024 * 1024);
-                    }
+                    //byte[] fileBytes; 
+                    //using (var stream = file.OpenReadStream())
+                    //{
+                    //    fileBytes = stream.GetAllBytes();
+                    //    //long fileSizeibKbs = fileSizeibBytes / 1024;
+                    //    //long fileSizeibMbs = fileSizeibBytes / (1024 * 1024);
+                    //}
                     ProjectFile Pf = new ProjectFile();
+                    var URL = await _projectsAppService.UploadDocument(file, "ProjectManagement/" + Id);
+
                     Pf.FileExtension = Path.GetExtension(file.FileName);
-                    Pf.Bytes = fileBytes;
+                    Pf.FilePath = SimpleStringCipher.Instance.Encrypt(URL);
                     Pf.ContentType = file.ContentType;
-                    Pf.FileName = file.FileName;
+                    Pf.FileName = Path.GetFileNameWithoutExtension(file.FileName);
                     Pf.DocumentName = Path.GetFileNameWithoutExtension(file.FileName);
                     Pf.FileSize = file.Length;
                     Pf.RecordId = Convert.ToInt32(form["id"]);
@@ -579,10 +582,12 @@ namespace GRC.Web.Areas.App.Controllers
                 data.ActiveFile = false;
                await _projectFileRepository.UpdateAsync(data);
             }
-            if (Request.Form.Files.Count > 0)
+            if (filedata.ResolutionStatus == 3)
             {
+                if (Request.Form.Files.Count > 0)
+                {
 
-                
+
                     var file = Request.Form.Files[0];
 
                     //Check input
@@ -596,37 +601,83 @@ namespace GRC.Web.Areas.App.Controllers
                         throw new UserFriendlyException(L("File_SizeLimit_Error"));
                     }
 
-                    byte[] fileBytes;
-                    using (var stream = file.OpenReadStream())
+                    //byte[] fileBytes;
+                    //using (var stream = file.OpenReadStream())
+                    //{
+                    //    fileBytes = stream.GetAllBytes();
+                    //    //long fileSizeibKbs = fileSizeibBytes / 1024;
+                    //    //long fileSizeibMbs = fileSizeibBytes / (1024 * 1024);
+                    //}
+                    var URL = await _projectsAppService.UploadDocument(file, "ProjectManagement/" + Id);
+
+                    filedata.FileExtension = Path.GetExtension(file.FileName);
+                    filedata.ContentType = file.ContentType;
+                    filedata.FilePath = SimpleStringCipher.Instance.Encrypt(URL);
+                    filedata.FileName = Path.GetFileNameWithoutExtension(file.FileName);
+                    filedata.FileSize = file.Length;
+                    filedata.ResolutionStatus = 1;
+                    filedata.ActiveFile = true;
+
+                    Id = await _projectFileRepository.InsertOrUpdateAndGetIdAsync(filedata);
+                    await CurrentUnitOfWork.SaveChangesAsync();
+
+                }
+
+            }
+            else
+            {
+                if (Request.Form.Files.Count > 0)
+                {
+
+
+                    var file = Request.Form.Files[0];
+
+                    //Check input
+                    if (file == null)
                     {
-                        fileBytes = stream.GetAllBytes();
-                        //long fileSizeibKbs = fileSizeibBytes / 1024;
-                        //long fileSizeibMbs = fileSizeibBytes / (1024 * 1024);
+                        throw new UserFriendlyException(L("File_Empty_Error"));
                     }
+
+                    if (file.Length > 10000000) //10MB
+                    {
+                        throw new UserFriendlyException(L("File_SizeLimit_Error"));
+                    }
+
+                    //byte[] fileBytes;
+                    //using (var stream = file.OpenReadStream())
+                    //{
+                    //    fileBytes = stream.GetAllBytes();
+                    //    //long fileSizeibKbs = fileSizeibBytes / 1024;
+                    //    //long fileSizeibMbs = fileSizeibBytes / (1024 * 1024);
+                    //}
+                    var URL = await _projectsAppService.UploadDocument(file, "ProjectManagement" + Id);
+
                     ProjectFile Pf = new ProjectFile();
                     Pf.FileExtension = Path.GetExtension(file.FileName);
-                    Pf.Bytes = fileBytes;
                     Pf.ContentType = file.ContentType;
-                Pf.FileName = file.FileName;
-                Pf.DocumentName = filedata.DocumentName;
+                    Pf.FilePath = SimpleStringCipher.Instance.Encrypt(URL);
+                    Pf.FileName = Path.GetFileNameWithoutExtension(file.FileName);
+                    Pf.DocumentName = filedata.DocumentName;
                     Pf.FileSize = file.Length;
-                Pf.RecordId = filedata.ProjectId;
+                    Pf.RecordId = filedata.ProjectId;
 
-                Pf.ProjectId = filedata.ProjectId;
-                    Pf.ParentId= filedata.Id;
-                Pf.ProjectId = filedata.OldProjectId;
-                Pf.ResolutionStatus = 4;
+                    Pf.ProjectId = filedata.ProjectId;
+                    Pf.ParentId = filedata.Id;
+                    Pf.ProjectId = filedata.OldProjectId;
+                    Pf.ResolutionStatus = 4;
 
-                Pf.ActiveFile = true;
+                    Pf.ActiveFile = true;
                     Pf.RetentionType = 1;
                     Pf.ModuleId = (int?)GRC.Status.ModuleStatusNames.ChatModuleName.Project;
                     if (AbpSession.TenantId != null)
                     {
                         Pf.TenantId = (int?)AbpSession.TenantId;
                     }
-                Id= await _projectFileRepository.InsertAndGetIdAsync(Pf);
+                    Id = await _projectFileRepository.InsertAndGetIdAsync(Pf);
                     await CurrentUnitOfWork.SaveChangesAsync();
-                
+
+                }
+
             }
 
 

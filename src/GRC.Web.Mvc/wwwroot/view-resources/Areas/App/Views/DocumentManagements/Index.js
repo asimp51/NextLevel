@@ -738,23 +738,6 @@
                             //    }
                             //},
                             {
-                                text: app.localize('ManagementOfChange'),
-                                visible: function () {
-                                    return _permissions.edit;
-                                },
-                                action: function (data) {
-                                    debugger;
-                                    if (data.record.documentManagement.resolutionResult == 2) {
-                                        _createOrEditModalMOC.open({ id: data.record.documentManagement.id });
-
-                                    }
-                                    else {
-                                        _createOrEditModalMOC.open({ RecordId: data.record.documentManagement.id });
-
-                                    }
-                                }
-                            },
-                            {
                                 text: app.localize('View'),
                                 visible: function (full) {
 
@@ -786,19 +769,6 @@
                                     }
                                 },
                             },
-
-                            {
-                                text: app.localize('History'),
-                                visible: function () {
-                                    return entityHistoryIsEnabled();
-                                },
-                                action: function (data) {
-                                    _entityTypeHistoryModal.open({
-                                        entityTypeFullName: _entityTypeFullName,
-                                        entityId: data.record.documentManagement.id
-                                    });
-                                }
-                            },
                             {
                                 text: app.localize('SendForImplementation'),
                                 visible: function (full) {
@@ -816,6 +786,36 @@
                                     var Title = full.record.documentManagement.documentName;
                                     var Description = full.record.documentManagement.documentCode;
                                     _viewRiskModal.open({ Id: Id, Title: Title, Description: Description });
+                                }
+                            },
+
+                            {
+                                text: app.localize('History'),
+                                visible: function () {
+                                    return entityHistoryIsEnabled();
+                                },
+                                action: function (data) {
+                                    _entityTypeHistoryModal.open({
+                                        entityTypeFullName: _entityTypeFullName,
+                                        entityId: data.record.documentManagement.id
+                                    });
+                                }
+                            },
+                            {
+                                text: app.localize('ManagementOfChange'),
+                                visible: function () {
+                                    return _permissions.edit;
+                                },
+                                action: function (data) {
+                                    debugger;
+                                    if (data.record.documentManagement.resolutionResult == 2) {
+                                        _createOrEditModalMOC.open({ id: data.record.documentManagement.id });
+
+                                    }
+                                    else {
+                                        _createOrEditModalMOC.open({ RecordId: data.record.documentManagement.id });
+
+                                    }
                                 }
                             }]
                     }

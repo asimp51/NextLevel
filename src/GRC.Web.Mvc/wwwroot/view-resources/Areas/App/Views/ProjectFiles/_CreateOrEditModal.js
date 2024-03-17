@@ -288,6 +288,21 @@
             );
 
         });
+
+        $('.Review-button').on('click', function () {
+           
+            _projectFilesService.review({
+                id: this.id
+                        }).done(function (result) {
+                                abp.notify.success(app.localize('RequestIsSent'));
+                               abp.event.trigger('app.ReloadProjectFileApproverModel', { Id: $("#id").val() });
+                             //   abp.event.trigger('app.createOrEditDocumentManagementModalSaved');
+
+                           
+                        });
+               
+        });
+
         $(document).on('change', 'input:radio[name="moveAfterradioId"]', function (e) {
             debugger;
             $("#MoveAfterId").val(this.value)
@@ -331,7 +346,7 @@
             //});
 
             projectFile.Approvers = Approvers
-            if (Approvers.length > 0) {
+            if (Approvers.length > 0 || projectFile.isApproved== "true") {
                 abp.ui.setBusy("#" + modalId);
 
                 _projectFilesService.update(

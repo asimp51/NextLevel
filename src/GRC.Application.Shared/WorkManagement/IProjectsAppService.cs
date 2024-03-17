@@ -11,6 +11,7 @@ using GRC.Authorization.Users.Dto;
 using GRC.DocumentControl.Dtos;
 using GRC.LookUps.Dtos;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Http;
 
 namespace GRC.WorkManagement
 {
@@ -21,6 +22,7 @@ namespace GRC.WorkManagement
         Task<List<ProjectDto>> GetBreadcrumb(int id);
         Task<object> GetProjectTreeForView(int? id);
         Task<GetProjectForEditOutput> GetSpaceId(int? id);
+        Task<string> UploadDocument(IFormFile files, string documentFolder);
 
         Task<List<DocumentManagementUserLookupTableDto>> GetSharedWith(int? Id);
         Task<ListResultDto<ProjectDto>> GetProjects(EntityDto input);

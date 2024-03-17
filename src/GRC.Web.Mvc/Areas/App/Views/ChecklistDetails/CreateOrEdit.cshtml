@@ -7,7 +7,7 @@
 
 @{
     ViewBag.CurrentPageName = AppPageNames.Application.AuditSetup;
-    string FilePath = ViewBag.FilePath ?? Model.ChecklistDetail.FilePath;
+    string json = ViewBag.Data;
 }
 
 @section Scripts
@@ -61,7 +61,7 @@
             {
                 <input type="hidden" name="id" value="@Model.ChecklistDetail.Id" />
             }
-            <input type="hidden" name="filePath" value="@FilePath" />
+            <input type="hidden" name="jsonstring" value="@json" />
 
             <div class="frame-wrap">
 
@@ -77,10 +77,14 @@
             @Html.Raw(@ViewBag.Data)
 
 
+            @if (!Model.IsEditMode)
+            {
             <footer class="mt-3">
                 <button type="button" id="saveBtn" class="btn btn-primary"><i class="fa fa-save"></i> @L("Save")</button>
 
-            </footer>
+            </footer>        
+            }
+          
 
 
         </form>

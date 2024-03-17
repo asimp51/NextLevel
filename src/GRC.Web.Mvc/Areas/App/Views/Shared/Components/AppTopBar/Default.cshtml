@@ -59,7 +59,7 @@
         <form class="app-forms hidden-xs-down" role="search" action="page_search.html" autocomplete="off">
             <div class="row">
                 <div class="col-md-4">
-                    @Html.DropDownList("sectorId", new SelectList(Model.SectorList, "Id", "DisplayName"), new { @class = "form-control" })
+                    @Html.DropDownList("sectorId", new SelectList(Model.SectorList, "Id", "DisplayName"),@L("PleaseSelect") ,new { @class = "form-control" })
                 </div>
                 <div class="col-md-4">
                     <select type="text" id="search-field" placeholder="Search for anything" class="form-control" tabindex="1"></select>

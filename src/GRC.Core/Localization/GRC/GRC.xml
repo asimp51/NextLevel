@@ -1499,6 +1499,10 @@
     <text name="CorrectiveActionDateRange">Corrective action date range</text>
 
     <text name="CAR">CA</text>
+    <text name="RequestIsSent">Request is sent</text>
+
+    <text name="UploadNewFile">Upload New File</text>
+
     <text name="NCSource">Source</text>
     <text name="GRC.CAR.NCSource">Source</text>
     <text name="NCSourcesHeaderInfo">N c sources header info</text>
@@ -1506,7 +1510,7 @@
     <text name="EditNCSource">Edit n c source</text>
     <text name="DeleteNCSource">Delete n c source</text>
     <text name="NCSources">N c sources</text>
-    <text name="Tester">Tester</text>
+    <text name="CreateActionPlan">Create Action Plan</text>
     <text name="CostEstimation">Cost Estimation</text>
     <text name="TaskManagement">Task Management</text>
     <text name="ObjectiveAndKeyResults">Objective And Key Results</text>
@@ -1607,7 +1611,7 @@
     <text name="GRC.RiskManagement.RiskHazard">RiskHazard</text>
     <text name="IsLegelConcern">Is there a legel concern</text>
     <text name="ExistingControls">Existing Controls</text>
-    <text name="BaseRiskRatingName">Base Risk Rating</text>
+    <text name="BaseRiskRatingName">Inherent Risk Rating</text>
     <text name="BaseRiskRatingColor">Base risk rating color</text>
     <text name="BaseRiskMatrixToolId">Base risk matrix tool id</text>
     <text name="IsRiskAcceptable">Is risk acceptable</text>
@@ -1746,6 +1750,7 @@
     <text name="NextAssessmentDate">Next Assessment Date</text>
 
     <text name="DocumentVersion">Document Version</text>
+    <text name="Version">Version</text>
 
     <text name="DayId">Day id</text>
     <text name="CurrencyName">Currency name</text>
@@ -2013,6 +2018,13 @@
     <text name="MediumHighRisk">Medium-High Risk</text>
     <text name="HighRisk">High Risk</text>
     <text name="TotalRisk">Total Risks</text>
+    
+    <text name="LowAppetite">Low Appetite</text>
+    <text name="LowMediumAppetite">Low-Medium Appetite</text>
+    <text name="MediumAppetite">Medium Appetite</text>
+    <text name="MediumHighAppetite">Medium-High Appetite</text>
+    <text name="HighAppetite">High Appetite</text>
+    <text name="TotalAppetite">Total Appetite</text>
 
 
     <text name="ClicktoSign">Click to Sign</text>
@@ -4704,6 +4716,10 @@
     <text name="AppId">App Id</text>
     <text name="AppSecret">App Secret</text>
     <text name="ClientId">Client Id</text>
+    <text name="StorageProvider">Storage Provider</text>
+    <text name="ContainerName">Container Name</text>
+    <text name="ConnectionString">Connection String</text>
+
     <text name="ClientSecret">Client Secret</text>
     <text name="UserInfoEndpoint">User Info Endpoint</text>
     <text name="ConsumerKey">Consumer Key</text>

@@ -33,6 +33,7 @@ using GRC.HSE;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Abp.Domain.Uow;
 using PayPalCheckoutSdk.Orders;
+using GRC.FileStorage;
 
 namespace GRC.WorkManagement
 {
@@ -54,9 +55,10 @@ namespace GRC.WorkManagement
         private readonly IRepository<ManagementOfChange> _managementOfChangeRepository;
         private readonly IRepository<TypeOfChange, int> _lookup_typeOfChangeRepository;
         private readonly IUnitOfWorkManager _unitOfWorkManager;
+        private readonly IBlobMethods _blobMethods;
 
 
-        public ProjectFilesAppService(IUnitOfWorkManager unitOfWorkManager, IRepository<TypeOfChange, int> lookup_typeOfChangeRepository,IRepository<ManagementOfChange> managementOfChangeRepository,IOnlineClientManager<ChatChannel> onlineClientManager,IChatCommunicator chatCommunicator,IRepository<GRC.DocumentControl.DocumentManagement> documentManagementRepository,IRepository<User, long> lookup_userRepository,UserManager userManager,IAppNotifier appNotifier, IUserEmailer userEmailer, IEmailSender emailSender,IRepository<ProjectFileWorkflow> projectFileWorkflowRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<ProjectFile> projectFileRepository, IProjectFilesExcelExporter projectFilesExcelExporter, IRepository<Project, int> lookup_projectRepository)
+        public ProjectFilesAppService(IBlobMethods blobMethods,IUnitOfWorkManager unitOfWorkManager, IRepository<TypeOfChange, int> lookup_typeOfChangeRepository,IRepository<ManagementOfChange> managementOfChangeRepository,IOnlineClientManager<ChatChannel> onlineClientManager,IChatCommunicator chatCommunicator,IRepository<GRC.DocumentControl.DocumentManagement> documentManagementRepository,IRepository<User, long> lookup_userRepository,UserManager userManager,IAppNotifier appNotifier, IUserEmailer userEmailer, IEmailSender emailSender,IRepository<ProjectFileWorkflow> projectFileWorkflowRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<ProjectFile> projectFileRepository, IProjectFilesExcelExporter projectFilesExcelExporter, IRepository<Project, int> lookup_projectRepository)
         {
             _projectFileRepository = projectFileRepository;
             _chatCommunicator = chatCommunicator;
@@ -74,7 +76,7 @@ namespace GRC.WorkManagement
             _managementOfChangeRepository = managementOfChangeRepository;
             _lookup_typeOfChangeRepository = lookup_typeOfChangeRepository;
             _unitOfWorkManager = unitOfWorkManager;
-
+            _blobMethods = blobMethods;
         }
 
         public async Task<PagedResultDto<GetProjectFileForViewDto>> GetAll(GetAllProjectFilesInput input)
@@ -476,58 +478,66 @@ namespace GRC.WorkManagement
                 var output = new GetProjectFileForEditOutput { ProjectFile = ObjectMapper.Map<CreateProjectFileDto>(projectFile) };
                 var _lookupProject = await _lookup_projectRepository.FirstOrDefaultAsync((int)projectFile.ProjectId);
                 output.ProjectName = _lookupProject?.Name?.ToString();
-                //if (output.ProjectFile.RecordId != null && output.ProjectFile.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Project)
-                //{
-                //    var _lookupProject = await _lookup_projectRepository.FirstOrDefaultAsync((int)output.ProjectFile.RecordId);
-                //    output.ProjectName = _lookupProject?.Name?.ToString();
-                //}
-                //else if (output.ProjectFile.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document)
-                //{
-                //    var _lookupProject = await _lookup_projectRepository.FirstOrDefaultAsync((int)output.ProjectFile.RecordId);
-                //    output.ProjectName = _lookupProject?.Name?.ToString();
-                //}
-                //else if (output.ProjectFile.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Project)
-                //{
-                //    var _lookupProject = await _lookup_projectRepository.FirstOrDefaultAsync((int)output.ProjectFile.RecordId);
-                //    output.ProjectName = _lookupProject?.Name?.ToString();
-                //}
-                //else if (output.ProjectFile.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Project)
-                //{
-                //    var _lookupProject = await _lookup_projectRepository.FirstOrDefaultAsync((int)output.ProjectFile.RecordId);
-                //    output.ProjectName = _lookupProject?.Name?.ToString();
-                //}
-                //else if (output.ProjectFile.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Project)
-                //{
-                //    var _lookupProject = await _lookup_projectRepository.FirstOrDefaultAsync((int)output.ProjectFile.RecordId);
-                //    output.ProjectName = _lookupProject?.Name?.ToString();
-                //}
-                //else if (output.ProjectFile.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Project)
-                //{
-                //    var _lookupProject = await _lookup_projectRepository.FirstOrDefaultAsync((int)output.ProjectFile.RecordId);
-                //    output.ProjectName = _lookupProject?.Name?.ToString();
-                //}
-                //else if (output.ProjectFile.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Project)
-                //{
-                //    var _lookupProject = await _lookup_projectRepository.FirstOrDefaultAsync((int)output.ProjectFile.RecordId);
-                //    output.ProjectName = _lookupProject?.Name?.ToString();
-                //}
-                //else if (output.ProjectFile.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Project)
-                //{
-                //    var _lookupProject = await _lookup_projectRepository.FirstOrDefaultAsync((int)output.ProjectFile.RecordId);
-                //    output.ProjectName = _lookupProject?.Name?.ToString();
-                //}
-                //else if (output.ProjectFile.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Project)
-                //{
-                //    var _lookupProject = await _lookup_projectRepository.FirstOrDefaultAsync((int)output.ProjectFile.RecordId);
-                //    output.ProjectName = _lookupProject?.Name?.ToString();
-                //}
-                //else if (output.ProjectFile.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Project)
-                //{
-                //    var _lookupProject = await _lookup_projectRepository.FirstOrDefaultAsync((int)output.ProjectFile.RecordId);
-                //    output.ProjectName = _lookupProject?.Name?.ToString();
-                //}
+            if(output.ProjectFile.Bytes==null)
+            {
+                var container = await _blobMethods.SetUpContainer();
 
-                return output;
+                output.ProjectFile.Bytes = await _blobMethods.DownloadToByteArray(container, "DocumentManagement/" + projectFile.RecordId + "/", projectFile.FileName + projectFile.FileExtension);
+
+            }
+
+            //if (output.ProjectFile.RecordId != null && output.ProjectFile.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Project)
+            //{
+            //    var _lookupProject = await _lookup_projectRepository.FirstOrDefaultAsync((int)output.ProjectFile.RecordId);
+            //    output.ProjectName = _lookupProject?.Name?.ToString();
+            //}
+            //else if (output.ProjectFile.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document)
+            //{
+            //    var _lookupProject = await _lookup_projectRepository.FirstOrDefaultAsync((int)output.ProjectFile.RecordId);
+            //    output.ProjectName = _lookupProject?.Name?.ToString();
+            //}
+            //else if (output.ProjectFile.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Project)
+            //{
+            //    var _lookupProject = await _lookup_projectRepository.FirstOrDefaultAsync((int)output.ProjectFile.RecordId);
+            //    output.ProjectName = _lookupProject?.Name?.ToString();
+            //}
+            //else if (output.ProjectFile.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Project)
+            //{
+            //    var _lookupProject = await _lookup_projectRepository.FirstOrDefaultAsync((int)output.ProjectFile.RecordId);
+            //    output.ProjectName = _lookupProject?.Name?.ToString();
+            //}
+            //else if (output.ProjectFile.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Project)
+            //{
+            //    var _lookupProject = await _lookup_projectRepository.FirstOrDefaultAsync((int)output.ProjectFile.RecordId);
+            //    output.ProjectName = _lookupProject?.Name?.ToString();
+            //}
+            //else if (output.ProjectFile.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Project)
+            //{
+            //    var _lookupProject = await _lookup_projectRepository.FirstOrDefaultAsync((int)output.ProjectFile.RecordId);
+            //    output.ProjectName = _lookupProject?.Name?.ToString();
+            //}
+            //else if (output.ProjectFile.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Project)
+            //{
+            //    var _lookupProject = await _lookup_projectRepository.FirstOrDefaultAsync((int)output.ProjectFile.RecordId);
+            //    output.ProjectName = _lookupProject?.Name?.ToString();
+            //}
+            //else if (output.ProjectFile.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Project)
+            //{
+            //    var _lookupProject = await _lookup_projectRepository.FirstOrDefaultAsync((int)output.ProjectFile.RecordId);
+            //    output.ProjectName = _lookupProject?.Name?.ToString();
+            //}
+            //else if (output.ProjectFile.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Project)
+            //{
+            //    var _lookupProject = await _lookup_projectRepository.FirstOrDefaultAsync((int)output.ProjectFile.RecordId);
+            //    output.ProjectName = _lookupProject?.Name?.ToString();
+            //}
+            //else if (output.ProjectFile.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Project)
+            //{
+            //    var _lookupProject = await _lookup_projectRepository.FirstOrDefaultAsync((int)output.ProjectFile.RecordId);
+            //    output.ProjectName = _lookupProject?.Name?.ToString();
+            //}
+
+            return output;
             
         }
 
@@ -872,6 +882,52 @@ namespace GRC.WorkManagement
                 }
                 return (int)input.Id;
             
+        }
+
+
+        public async Task  Review(EntityDto input)
+        {
+
+            var projectFileWorkflow = await _projectFileWorkflowRepository.FirstOrDefaultAsync((int)input.Id);
+          
+            var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
+            var user = await UserManager.GetUserByIdAsync(projectFileWorkflow.UserId.Value);
+             projectFileWorkflow.Status = null;
+            await _projectFileWorkflowRepository.UpdateAsync(projectFileWorkflow);
+            var projectFile = await _projectFileRepository.FirstOrDefaultAsync((int)projectFileWorkflow.ProjectFileId);
+
+            await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), projectFile.FileName + " need your approval", NotificationSeverity.Info);
+
+                            MailMessage mail = new MailMessage
+                            {
+                                Subject = "File that need your approval",
+                                Body = "hello",//mailMessage.ToString(),
+                                IsBodyHtml = true,
+                                To = { user.EmailAddress },
+                                From = new MailAddress(usermain.EmailAddress)
+                            };
+                            await _emailSender.SendAsync(mail);
+                            var receiver = new UserIdentifier((int?)AbpSession.TenantId, user.Id);
+                            var sender = new UserIdentifier(AbpSession.TenantId, AbpSession.UserId.Value);
+
+                            var clients = _onlineClientManager.GetAllByUserId(receiver);
+                            if (clients.Any())
+                            {
+                                await _chatCommunicator.UpdateApproverCount(clients, new ApprovalDetails { Message = projectFile.FileName + " need your approval", UserId = user.Id });
+                            }
+                            else
+                            {
+                                await _chatCommunicator.UpdateApproverCount(
+                       _onlineClientManager.GetAllByUserId(sender),
+                       new ApprovalDetails { Message = projectFile.FileName + " need your approval", UserId = user.Id }
+                       );
+                                await _chatCommunicator.UpdateApproverCount(
+                      _onlineClientManager.GetAllByUserId(receiver),
+                      new ApprovalDetails { Message = projectFile.FileName + " need your approval", UserId = user.Id }
+                      );
+                            }
+              
+
         }
 
 

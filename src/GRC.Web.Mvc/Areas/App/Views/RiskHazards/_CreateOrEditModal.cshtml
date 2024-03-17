@@ -1529,6 +1529,8 @@
                                 <input type="hidden" id="BaseOrResidual" />
 
                                 <script>
+                                    debugger
+                                    // CKEDITOR.replace('RiskHazard_ContigencyPlan"'id", { height: 100 });
 
                                                 $(document).on("click", ".AIbutton1", function (e) {
                 debugger;
@@ -2178,7 +2180,7 @@
                                                 title: $(this).parent().parent().parent().parent().find('textarea').val(),
                                                 status:1
                                                         };
-                                            save($(this).attr("data-id"),taskObj);
+                                            save@(itm.Id)($(this).attr("data-id"),taskObj);
                                             
                                                
                                             }
@@ -2545,7 +2547,7 @@
                                                                                e.stopImmediatePropagation();
                                         debugger;
                                         _riskChangeReason.close();
-                                           save($("#crid").val());
+                                           save@(itm.Id)($("#crid").val());
 
                                         
                                     });
@@ -2575,7 +2577,7 @@
                                         }
                                         else
                                         {
-                                           save(id);
+                                                                   save@(itm.Id)(id);
 
                                         }
                                     });
@@ -2607,6 +2609,94 @@
                                         _createOrEditModalRT.open({ id: $("#RiskHazard_ResidualRiskMatrixToolId" + id).val() });
 
                                     });
+
+
+                                           function save@(itm.Id)(id,taskObj) {
+                                        debugger;
+                                        _$riskHazardInformationForm@(itm.Id) = $('form[name="RiskHazardInformationsForm' + id + '"]');
+                                        _$riskHazardInformationForm@(itm.Id).validate();
+                                        if (!_$riskHazardInformationForm@(itm.Id).valid()) {
+                                            return;
+                                        }
+                                        var riskHazard@(itm.Id) = _$riskHazardInformationForm@(itm.Id).serializeFormToObject();
+                                        var Participants = [];
+                                        $('#Participant'+id).find("option:selected").each(function () {
+                                            debugger;
+                                            Participants.push(this.value);
+                                        });
+                                       // taskAssigned
+                                        riskHazard@(itm.Id).MemberedParticipant = Participants;//$('#Participant'+id).find("option:selected").toArray().map(item => item.value).join(",");
+                                            Mitigation = [];
+                                        for (i in riskHazard@(itm.Id).Repeated) {
+                                            debugger
+                                            var json = {};
+                                            json["Id"] = riskHazard@(itm.Id).Repeated[i].MitigationId || '0';
+                                            json["ControlId"] = riskHazard@(itm.Id).Repeated[i].controlId || '0';
+                                            json["Description"] = riskHazard@(itm.Id).Repeated[i].description || '';
+                                            json["TaskAssigned"] = riskHazard@(itm.Id).Repeated[i].taskAssigned=="True" ? true :false;
+                                            json["ControlLimit"] = riskHazard@(itm.Id).Repeated[i].controlLimit || '0';
+                                            if(riskHazard@(itm.Id).Repeated[i].description!="")
+                                            Mitigation.push(json);
+                                        }
+                                        Control = [];
+                                        for (i in riskHazard@(itm.Id).Repeated1) {
+                                            var json = {};
+                                            json["Id"] = riskHazard@(itm.Id).Repeated1[i].ControlId || '0';
+                                            json["ControlLimit"] = riskHazard@(itm.Id).Repeated1[i].controlLimit || '0';
+                                            json["Description"] = riskHazard@(itm.Id).Repeated1[i].description || '';
+                                           if(riskHazard@(itm.Id).Repeated1[i].description!="")
+                                            Control.push(json);
+                                        }
+                                        Control = Control.filter(function (elem, index, self) {
+                                                           return index === self.indexOf(elem);
+                                                             });
+                                        riskHazard@(itm.Id).Control = Control;
+
+                                        Mitigation = Mitigation.filter(function (elem, index, self) {
+                                            return index === self.indexOf(elem);
+                                        });
+                                        riskHazard@(itm.Id).Mitigation = Mitigation;
+                                        riskHazard@(itm.Id).riskOwner = $("#riskOwner"+id).val();
+
+                                        abp.ui.setBusy();
+                                        _riskHazardsService.update(
+                                            riskHazard@(itm.Id)
+                                        ).done(function (data) {
+                                            abp.notify.info(app.localize('SavedSuccessfully'));
+                                            debugger;
+                                            if(taskObj!=null)
+                                            {
+                                              @*   abp.event.trigger('app.AddTask', {
+                                                 MasterRecordId: taskObj.MasterRecordId,
+                                                ModuleId: taskObj.ModuleId,
+                                                title: taskObj.title,
+                                                status:taskObj.status
+                                                 }); *@
+
+                                                  _todolistsService.createOrEdit({
+                                                MasterRecordId: taskObj.MasterRecordId,
+                                                ModuleId: taskObj.ModuleId,
+                                                title: taskObj.title,
+                                                status:taskObj.status
+                                            }).done(function () {
+                                                abp.event.off('app.AddTask', AddTask)
+
+                                                abp.notify.info(app.localize('SavedSuccessfully'));
+                                                debugger;
+
+                                                abp.event.trigger('app.createOrEditTodolist' + $('#hazardId').val());
+
+
+                                            }).always(function () {
+                                                                       //       abp.event.on('app.AddTask', AddTask)
+
+                                            });
+
+                                          }
+                                        }).always(function () {
+                                            abp.ui.clearBusy();
+                                        });
+                                    };
 
                                 </script>
                                 j = j + 1;
@@ -2676,6 +2766,7 @@
             viewUrl: abp.appPath + 'App/RiskHazards/GetControlSuggestions',
             modalClass: 'OpenAIModal'
         });
+
         $(document).on("click", ".AIbutton2", function (e) {
             abp.ui.setBusy();
             debugger
@@ -2809,91 +2900,6 @@
                                     }
 
 
-                                     function save(id,taskObj) {
-                                        debugger;
-                                        _$riskHazardInformationForm = $('form[name="RiskHazardInformationsForm' + id + '"]');
-                                        _$riskHazardInformationForm.validate();
-                                        if (!_$riskHazardInformationForm.valid()) {
-                                            return;
-                                        }
-                                        var riskHazard = _$riskHazardInformationForm.serializeFormToObject();
-                                        var Participants = [];
-                                        $('#Participant'+id).find("option:selected").each(function () {
-                                            debugger;
-                                            Participants.push(this.value);
-                                        });
-                                       // taskAssigned
-                                        riskHazard.MemberedParticipant = Participants;//$('#Participant'+id).find("option:selected").toArray().map(item => item.value).join(",");
-                                            Mitigation = [];
-                                        for (i in riskHazard.Repeated) {
-                                            debugger
-                                            var json = {};
-                                            json["Id"] = riskHazard.Repeated[i].MitigationId || '0';
-                                            json["ControlId"] = riskHazard.Repeated[i].controlId || '0';
-                                            json["Description"] = riskHazard.Repeated[i].description || '';
-                                            json["TaskAssigned"] = riskHazard.Repeated[i].taskAssigned=="True" ? true :false;
-                                            json["ControlLimit"] = riskHazard.Repeated[i].controlLimit || '0';
-                                            if(riskHazard.Repeated[i].description!="")
-                                            Mitigation.push(json);
-                                        }
-                                        Control = [];
-                                        for (i in riskHazard.Repeated1) {
-                                            var json = {};
-                                            json["Id"] = riskHazard.Repeated1[i].ControlId || '0';
-                                            json["ControlLimit"] = riskHazard.Repeated1[i].controlLimit || '0';
-                                            json["Description"] = riskHazard.Repeated1[i].description || '';
-                                           if(riskHazard.Repeated1[i].description!="")
-                                            Control.push(json);
-                                        }
-                                        Control = Control.filter(function (elem, index, self) {
-                                                           return index === self.indexOf(elem);
-                                                             });
-                                        riskHazard.Control = Control;
-
-                                        Mitigation = Mitigation.filter(function (elem, index, self) {
-                                            return index === self.indexOf(elem);
-                                        });
-                                        riskHazard.Mitigation = Mitigation;
-                                        riskHazard.riskOwner = $("#riskOwner"+id).val();
-
-                                        abp.ui.setBusy();
-                                        _riskHazardsService.update(
-                                            riskHazard
-                                        ).done(function (data) {
-                                            abp.notify.info(app.localize('SavedSuccessfully'));
-                                            debugger;
-                                            if(taskObj!=null)
-                                            {
-                                              @*   abp.event.trigger('app.AddTask', {
-                                                 MasterRecordId: taskObj.MasterRecordId,
-                                                ModuleId: taskObj.ModuleId,
-                                                title: taskObj.title,
-                                                status:taskObj.status
-                                                 }); *@
-
-                                                  _todolistsService.createOrEdit({
-                                                MasterRecordId: taskObj.MasterRecordId,
-                                                ModuleId: taskObj.ModuleId,
-                                                title: taskObj.title,
-                                                status:taskObj.status
-                                            }).done(function () {
-                                                abp.event.off('app.AddTask', AddTask)
-
-                                                abp.notify.info(app.localize('SavedSuccessfully'));
-                                                debugger;
-
-                                                abp.event.trigger('app.createOrEditTodolist' + $('#hazardId').val());
-
-
-                                            }).always(function () {
-                                                                       //       abp.event.on('app.AddTask', AddTask)
-
-                                            });
-
-                                          }
-                                        }).always(function () {
-                                            abp.ui.clearBusy();
-                                        });
-                                    };
+                              
 </script>
 @*@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")*@

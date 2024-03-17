@@ -39,16 +39,21 @@ namespace GRC.TrainingManagement
 
         public virtual byte[] SBytes { get; set; }
 
+        public virtual string SFilePath { get; set; }
+
         public virtual string SContentType { get; set; }
+        public virtual int? SFileSize { get; set; }
 
         public virtual string SFileExtension { get; set; }
 
         public virtual string SFileName { get; set; }
         public virtual byte[] MBytes { get; set; }
+        public virtual string MFilePath { get; set; }
 
         public virtual string MContentType { get; set; }
 
         public virtual string MFileExtension { get; set; }
+        public virtual int? MFileSize { get; set; }
 
         public virtual string MFileName { get; set; }
 

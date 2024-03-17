@@ -4,6 +4,9 @@ using Abp.Reflection.Extensions;
 using Abp.Threading.BackgroundWorkers;
 using GRC.BackgroundJob;
 using GRC.Authorization;
+using Castle.MicroKernel.Registration;
+using GRC.FileStorage;
+using Abp.Dependency;
 
 namespace GRC
 {
@@ -12,7 +15,9 @@ namespace GRC
     /// </summary>
     [DependsOn(
         typeof(GRCApplicationSharedModule),
-        typeof(GRCCoreModule)
+        typeof(GRCCoreModule),
+        typeof(GRCFileStorageModule)
+
         )]
     public class GRCApplicationModule : AbpModule
     {
@@ -25,6 +30,15 @@ namespace GRC
             Configuration.Modules.AbpAutoMapper().Configurators.Add(CustomDtoMapper.CreateMappings);
             Configuration.BackgroundJobs.IsJobExecutionEnabled = true;
 
+            Configuration.ReplaceService(typeof(IBlobMethods), () =>
+            {
+                IocManager.IocContainer.Register(
+                    Component.For(typeof(IBlobMethods))
+                        .ImplementedBy(typeof(GRC.FileStorage.BlobMethods))
+                        .LifestyleTransient()
+                    );
+            });
+
         }
         public override void PostInitialize()
         {
@@ -34,6 +48,8 @@ namespace GRC
         public override void Initialize()
         {
             IocManager.RegisterAssemblyByConvention(typeof(GRCApplicationModule).GetAssembly());
+         //   IocManager.Register(typeof(GRC.FileStorage.BlobMethods), DependencyLifeStyle.Transient);
+
         }
     }
 }

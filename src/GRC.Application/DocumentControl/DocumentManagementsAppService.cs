@@ -39,6 +39,11 @@ using Abp.Net.Mail;
 using GRC.Notifications;
 using GRC.LookUps.Dtos;
 using GRC.LookUps;
+using Abp.Timing;
+using Microsoft.WindowsAzure.Storage.Blob;
+using System.Collections;
+using GRC.FileStorage;
+using System.Net.Http.Headers;
 
 namespace GRC.DocumentControl
 {
@@ -54,6 +59,8 @@ namespace GRC.DocumentControl
 		 private readonly IRepository<User,long> _lookup_userRepository;
         private readonly TenantManager _tenantManager;
         private readonly IHostEnvironment _env;
+        private readonly IBlobMethods _blobMethods;
+
         private readonly IHttpContextAccessor _httpContextAccessor;
         private readonly IRepository<DocumentViewRight> _documentViewRightRepository;
         private readonly IRepository<DocumentChangeRight> _documentChangeRightRepository;
@@ -76,8 +83,9 @@ namespace GRC.DocumentControl
         private readonly IRepository<TaskPriority> _taskPriorityRepository;
         private readonly IRepository<Weekday> _weekdayRepository;
 
-        public DocumentManagementsAppService(IRepository<Weekday> weekdayRepository,IRepository<ProjectAssignee> projectAssigneeRepository,IRepository<TaskPriority> taskPriorityRepository,IRepository<MRM.TaskStatus> taskStatusRepository,IUnitOfWorkManager unitOfWorkManager, IRepository<ManagementOfChange> managementOfChangeRepository, IRepository<Project, int> lookup_projectRepository,IRepository<ProjectFile> projectFileRepository,IRepository<ProjectFileWorkflow> projectFileWorkflowRepository,IRepository<Todolist> todolistRepository,IRepository<Role> roleRepository,IRepository<UserRole, long> userRoleRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<DocumentManagementReviewer> documentManagementReviewerRepository,IRepository<DocumentChangeRight> documentChangeRightRepository,IRepository<DocumentViewRight> documentViewRightRepository,IHttpContextAccessor httpContextAccessor,TenantManager tenantManager,IHostEnvironment env,IRepository<DocumentManagement> documentManagementRepository, IDocumentManagementsExcelExporter documentManagementsExcelExporter , IRepository<DisposalMethod, int> lookup_disposalMethodRepository, IRepository<DocumentType, int> lookup_documentTypeRepository, IRepository<DocumentCategory, int> lookup_documentCategoryRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<User, long> lookup_userRepository) 
+        public DocumentManagementsAppService(IBlobMethods blobMethods,IRepository<Weekday> weekdayRepository,IRepository<ProjectAssignee> projectAssigneeRepository,IRepository<TaskPriority> taskPriorityRepository,IRepository<MRM.TaskStatus> taskStatusRepository,IUnitOfWorkManager unitOfWorkManager, IRepository<ManagementOfChange> managementOfChangeRepository, IRepository<Project, int> lookup_projectRepository,IRepository<ProjectFile> projectFileRepository,IRepository<ProjectFileWorkflow> projectFileWorkflowRepository,IRepository<Todolist> todolistRepository,IRepository<Role> roleRepository,IRepository<UserRole, long> userRoleRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<DocumentManagementReviewer> documentManagementReviewerRepository,IRepository<DocumentChangeRight> documentChangeRightRepository,IRepository<DocumentViewRight> documentViewRightRepository,IHttpContextAccessor httpContextAccessor,TenantManager tenantManager,IHostEnvironment env,IRepository<DocumentManagement> documentManagementRepository, IDocumentManagementsExcelExporter documentManagementsExcelExporter , IRepository<DisposalMethod, int> lookup_disposalMethodRepository, IRepository<DocumentType, int> lookup_documentTypeRepository, IRepository<DocumentCategory, int> lookup_documentCategoryRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<User, long> lookup_userRepository) 
 		  {
+            _blobMethods = blobMethods;
             _weekdayRepository = weekdayRepository;
             _taskStatusRepository = taskStatusRepository;
             _taskPriorityRepository = taskPriorityRepository;
@@ -202,8 +210,8 @@ namespace GRC.DocumentControl
             }
             else
             {
-                using (_unitOfWorkManager.Current.EnableFilter("MayHaveOrganizationUnit"))
-                {
+                //using (_unitOfWorkManager.Current.EnableFilter("MayHaveOrganizationUnit"))
+                //{
                     var filteredDocumentManagements = _projectFileRepository.GetAll()
                          .Include(e => e.DisposalMethodFk)
                          .Include(e => e.DocumentTypeFk)
@@ -216,7 +224,7 @@ namespace GRC.DocumentControl
                          .WhereIf(input.DocumentTypeDocumentTypeNameFilter != null, e => e.DocumentTypeId == input.DocumentTypeDocumentTypeNameFilter)
                          .WhereIf(input.DocumentCategoryDocumentCategoryNameFilter != null, e => e.DocumentCategoryId == input.DocumentCategoryDocumentCategoryNameFilter)
                          .WhereIf(input.OrganizationUnitDisplayNameFilter != null, e => e.OrganizationUnitId == input.OrganizationUnitDisplayNameFilter)
-        .Where(c => c.IsApproved == false && c.ResolutionStatus != 2 && c.ActiveFile == true && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document);
+        .Where(c => c.IsApproved == false && c.ResolutionStatus != 2 && c.ActiveFile == true && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document  || (c.CreatorUserId == AbpSession.UserId && c.ResolutionStatus != 2 && c.ActiveFile == true) || (c.ProjectFileWorkflows != null && c.ResolutionStatus != 2 && c.ActiveFile == true && c.ProjectFileWorkflows.Any(c => c.UserId == AbpSession.UserId)));
 
 
                     var pagedAndFilteredDocumentManagements = filteredDocumentManagements
@@ -291,7 +299,7 @@ namespace GRC.DocumentControl
                         totalCount,
                         await documentManagements.ToListAsync()
                     );
-                }
+              //  }
 
 
 			}
@@ -408,8 +416,8 @@ namespace GRC.DocumentControl
             }
             else
             {
-                using (_unitOfWorkManager.Current.EnableFilter("MayHaveOrganizationUnit"))
-                {
+                //using (_unitOfWorkManager.Current.EnableFilter("MayHaveOrganizationUnit"))
+                //{
                     var filteredDocumentManagements = _projectFileRepository.GetAll()
                         .Include(e => e.DisposalMethodFk)
                         .Include(e => e.DocumentTypeFk)
@@ -422,7 +430,7 @@ namespace GRC.DocumentControl
                         .WhereIf(input.DocumentTypeDocumentTypeNameFilter != null, e => e.DocumentTypeId == input.DocumentTypeDocumentTypeNameFilter)
                         .WhereIf(input.DocumentCategoryDocumentCategoryNameFilter != null, e => e.DocumentCategoryId == input.DocumentCategoryDocumentCategoryNameFilter)
                         .WhereIf(input.OrganizationUnitDisplayNameFilter != null, e => e.OrganizationUnitId == input.OrganizationUnitDisplayNameFilter)
-                        .Where(c => c.IsApproved == true && c.ResolutionStatus == 2 && c.CurrentFile == true && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document);
+                        .Where(c => c.IsApproved == true  && c.ResolutionStatus == 2 && c.CurrentFile == true && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document || (c.CreatorUserId == AbpSession.UserId && c.ResolutionStatus == 2 && c.CurrentFile == true) || (c.ProjectFileWorkflows != null && c.ResolutionStatus == 2 && c.CurrentFile == true && c.ProjectFileWorkflows.Any(c => c.UserId == AbpSession.UserId)));
 
 
                     var pagedAndFilteredDocumentManagements = filteredDocumentManagements
@@ -509,7 +517,7 @@ namespace GRC.DocumentControl
                         totalCount,
                         await documentManagements.ToListAsync()
                     );
-                }
+             //   }
 
 
             }
@@ -731,23 +739,58 @@ namespace GRC.DocumentControl
             {
                 throw ex;
             }
-            if (input.ReviewRights != null)
-            {
-                foreach (var itm in input.ReviewRights)
-                {
-                    DocumentManagementReviewer Reviewer = new DocumentManagementReviewer();
-                    Reviewer.DocumentManagementId = id;
-                    Reviewer.ReviewerId = Convert.ToInt64(itm);
-                    if (AbpSession.TenantId != null)
-                    {
-                        Reviewer.TenantId = (int?)AbpSession.TenantId;
-                    }
-                    await _documentManagementReviewerRepository.InsertAsync(Reviewer);
-                }
-            }
+           
             return id;
         }
 
+        public async Task<string> UploadDocument(IFormFile files, string documentFolder)
+        {
+            var URL = "";
+
+            //https://developer.telerik.com/products/kendo-ui/file-uploads-azure-asp-angular/
+            // Connect to Azure
+            var container = await _blobMethods.SetUpContainer();
+
+            if (files.Length > 0)
+            {
+                //process file
+                using (var ms = new MemoryStream())
+                {
+                    var FileName = files.FileName;
+                    //take out the timestamp
+                  //  var Timestamp = FindTextBetween(FileName, "[", "]");
+                 //   FileName = FileName.Replace("[" + Timestamp + "]", "");
+
+                    var FileNameWithoutExtension = Path.GetFileNameWithoutExtension(FileName);
+                    var Extension = Path.GetExtension(FileName);
+                    //put the timestamp back in
+                    //   FileName = documentFolder + "/" + FileNameWithoutExtension + "[" + GetTimestamp() + "]" + Extension;
+
+                    FileName = documentFolder + "/" + FileNameWithoutExtension + Extension;
+
+                    var DisplayString = L("DocumentUploadedBy", UserManager.GetUserById((long)AbpSession.UserId).FullName, Clock.Now.ToLocalTime().ToString("ddd d MMM yyyy H:mm"));
+                    var MediaType = files.ContentType;
+
+                    files.CopyTo(ms);
+                    var fileBytes = ms.ToArray();
+
+                    // post to BlobStorage
+                    var metaData = new Dictionary<string, string>();
+                    metaData.Add("MediaType", MediaType);
+                    metaData.Add("TenantId", AbpSession.TenantId.ToString());
+                    metaData.Add("UserId", AbpSession.UserId.ToString());
+                    metaData.Add("DisplayString", DisplayString);
+                    metaData.Add("DocumentFolder", documentFolder);
+
+                    var blob = await _blobMethods.UploadFromByteArray(fileBytes, FileName, MediaType, metaData, "no-cache");
+
+                    // Get a reference to a blob  
+                    CloudBlockBlob blockBlob = container.GetBlockBlobReference(files.FileName);
+                    URL = blob.Uri.ToString();
+                }
+            }
+            return URL;
+        }
         public async Task<List<GetProjectForViewDto>> GetProjectChilds(int Id, int action, int? direction)
         {
 

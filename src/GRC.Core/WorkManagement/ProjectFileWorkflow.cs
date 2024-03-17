@@ -35,8 +35,9 @@ namespace GRC.WorkManagement
 		public string ContentType { get; set; }
 
 		public string FileExtension { get; set; }
+        public virtual string FilePath { get; set; }
 
-		public string FileName { get; set; }
+        public string FileName { get; set; }
 
 		public  long? FileSize { get; set; }
 		public  bool ActivateFlow { get; set; }

@@ -52,6 +52,8 @@ namespace GRC.Web.Areas.App.Controllers
             var user = await _userManager.GetUserAsync(AbpSession.ToUserIdentifier());
 
             ViewBag.CurrentUserEmail = user.EmailAddress;
+            ViewBag.ClientKeyId = await SettingManager.GetSettingValueForApplicationAsync(AppSettings.HostManagement.ClientId) ?? "Host" ;
+            ViewBag.ClientKeySecret = await SettingManager.GetSettingValueForApplicationAsync(AppSettings.HostManagement.ClientKey) ?? string.Empty;
 
             var model = new HostSettingsViewModel
             {

@@ -14,8 +14,10 @@ namespace GRC.InternalAudit
 			
 
 		public virtual int ChecklistSubClauseId { get; set; }
-		
-		[StringLength(ChecklistQuestionConsts.MaxQuestionLength, MinimumLength = ChecklistQuestionConsts.MinQuestionLength)]
+
+        public  bool IsClauseQuestion { get; set; }
+
+        [StringLength(ChecklistQuestionConsts.MaxQuestionLength, MinimumLength = ChecklistQuestionConsts.MinQuestionLength)]
 		public virtual string Question { get; set; }
 
 		[ForeignKey("ChecklistSubClauseId")]

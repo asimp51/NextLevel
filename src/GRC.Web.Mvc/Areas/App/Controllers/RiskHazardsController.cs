@@ -180,10 +180,12 @@ namespace GRC.Web.Areas.App.Controllers
                     DeploymentName = "MyNextLevelAIDeployment", //This must match the custom deployment name you chose for your model
                     Messages =
                 {
-                   new ChatMessage(ChatRole.System, "You are the worlds' best risk consultant who is familiar with all risk assessment models and methodologies."),
-                    new ChatMessage(ChatRole.User, "Identify the most critical / top risks related to " + Activityname + ". Provide your response in a list format. Do not write anything before and after your answer, However your answer should be comprehensive and concise. Limit the list to 8 items maximum."),
+                  new ChatMessage(ChatRole.System, "assistant is an enterprise risk management specialist familiar with all risk assessment models and methodologies."),
+                    new ChatMessage(ChatRole.User, "When asked about critical risk identification, answer in a comprehensive and concise manner in a list format of up to 8 items. Do not use *"),
+
+                        new ChatMessage(ChatRole.User, "Identify most critical risks related to " + Activityname + "."),
                 },
-                    MaxTokens = 300,
+                    MaxTokens = 400,
                     Temperature = (float)0.7,
 
                     NucleusSamplingFactor = (float)0.95,
@@ -299,10 +301,11 @@ namespace GRC.Web.Areas.App.Controllers
                     DeploymentName = "MyNextLevelAIDeployment", //This must match the custom deployment name you chose for your model
                     Messages =
                 {
-                   new ChatMessage(ChatRole.System, "You are an expert on all subject matters."),
-                    new ChatMessage(ChatRole.User, "A Risk Expert has asked you to list up to 10 critical controls that must be in place to minimize the risk of " + riskDescription + " in " + riskName + ".Please answer in a two-column table titled 'S/No' and 'Control Description with Title'. In each row make the control title bold and after that write a brief Control Description in the present tense (as if the control is already in place) with a space. Do not disclose that you are an AI. Start your answer with the HTML table. No need to write any paragraphs before or after the table."),
+                  new ChatMessage(ChatRole.System, "assistant is an enterprise risk management specialist familiar with all risk assessment models and methodologies."),
+                  new ChatMessage(ChatRole.User, "When asked about critical controls, please answer in a two-column table titled 'S/No' and 'Control Description with Title'. In each row make the control title bold and after that write a brief Control Description in the present tense (as if the control is already in place) with a space. Do not disclose that you are an AI. Start your answer with the HTML table. No need to write any paragraphs before or after the table."),
+                   new ChatMessage(ChatRole.User, "List up to 8 critical controls that must be in place to minimize the risk of  " + riskDescription + " in " + riskName + "."),
                 },
-                    MaxTokens = 300,
+                    MaxTokens = 500,
                     Temperature = (float)0.7,
 
                     NucleusSamplingFactor = (float)0.95,
@@ -483,10 +486,11 @@ namespace GRC.Web.Areas.App.Controllers
                 DeploymentName = "MyNextLevelAIDeployment", //This must match the custom deployment name you chose for your model
                 Messages =
                 {
-                   new ChatMessage(ChatRole.System, "You are a risk specialist with vast knowledge and experience in business contingency planning."),
-                    new ChatMessage(ChatRole.User, "Make a contingency plan that has to be followed in the event of " + Hazard + " from " + Activity + " process/activity. Provide your answer in list format. Do not provide any additional information before or after your response except for a title \"Contingency Plan\""),
+                   new ChatMessage(ChatRole.System, "assistant is an enterprise risk management specialist familiar with all risk assessment models and methodologies."),
+                  new ChatMessage(ChatRole.User, "When asked about creating a contingency plan, please make it in list format and make the headings bold and start with a title \\\"Contingency Plan\\\" in bold and bigger fonts."),
+                    new ChatMessage(ChatRole.User, "Make a contingency plan that must be followed in the event of " + Hazard + " from " + Activity + " process/activity. Provide your answer in list format."),
                 },
-                MaxTokens = 300,
+                MaxTokens = 350,
                 Temperature = (float)0.7,
 
                 NucleusSamplingFactor = (float)0.95,

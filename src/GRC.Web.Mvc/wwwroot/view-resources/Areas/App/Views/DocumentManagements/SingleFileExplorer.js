@@ -4,17 +4,17 @@
 
         var _modalManager;
         var _$projectInformationForm = null;
-       
 
-       
+
+
         this.init = function (modalManager) {
             _modalManager = modalManager;
 
             var modal = _modalManager.getModal();
             var modalId = _modalManager.getModalId();
-           
-           
-           
+
+
+
         };
 
         const e = "#myDropzone",
@@ -48,7 +48,7 @@
             //chunking: true,
             //retryChunks: true,
             //parallelChunkUploads: true,
-            //   acceptedFiles: ".png,.jpg,.gif,.bmp,.jpeg,.pdf",// use this to restrict file type
+            acceptedFiles: "image/*,.pdf,.xlsx,.docx,.pptx",// use this to restrict file type
             previewsContainer: e + " .dropzone-items",
             clickable: e + " .dropzone-select"
         });
@@ -111,31 +111,38 @@
         }))
 
         this.save = function () {
-           
+
             debugger;
-           
-            let Form = new FormData($('form[name=ProjectsForm]')[0]);
-          //  Form.append('Id', $("id").val());
-            r.files.forEach((file, i) => {
+            r.options.autoProcessQueue = true;
+            r.processQueue();
+            setTimeout(function () {
+                let Form = new FormData($('form[name=ProjectsForm]')[0]);
+                //  Form.append('Id', $("id").val());
+                r.files.forEach((file, i) => {
                     //let { paramName } = myDropzone[0].dropzone.options;
                     debugger
                     Form.append("MyFile", file);
                 });
-            
-            $.ajax({
-                method: 'POST',
-                url: abp.appPath + "App/DocumentManagements/AddSingleFile",
-                datatype: 'Json',
-                data: Form,
-                processData: false,
-                contentType: false,
-                success: function (response) {
-                    abp.event.trigger('app.ReloadProjectFileApproverModel', { Id: response.result });
-                    _modalManager.close();
-                }
-            });
+
+                $.ajax({
+                    method: 'POST',
+                    url: abp.appPath + "App/DocumentManagements/AddSingleFile",
+                    datatype: 'Json',
+                    data: Form,
+                    processData: false,
+                    contentType: false,
+                    success: function (response) {
+
+                        abp.event.trigger('app.ReloadProjectFileApproverModel', { Id: response.result });
+                        abp.event.trigger('app.createOrEditDocumentManagementModalSaved');
+
+                        _modalManager.close();
+                    }
+                });
+            }, 2000);
+
         };
-		
-    
-	};
-}) (jQuery);
+
+
+    };
+})(jQuery);

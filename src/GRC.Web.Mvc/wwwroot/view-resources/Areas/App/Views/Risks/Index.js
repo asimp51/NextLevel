@@ -21,6 +21,10 @@
             viewUrl: abp.appPath + 'App/Risks/GetReport',
             modalClass: 'ViewRiskModal'
         });
+         var _viewRiskSummaryModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/Risks/GetSummaryModal',
+            modalClass: 'ViewRiskSummaryModal'
+        });
         var _viewTreeModal = new app.XLModalManager({
             viewUrl: abp.appPath + 'App/Risks/GetRiskAssessment',
             modalClass: 'ViewTreeModal'
@@ -44,6 +48,36 @@
             _viewRiskModal.open({ Id: this.id });
         });
 
+          $(document).on("click", ".AIbutton", function (e) {
+                debugger;
+                abp.ui.setBusy();
+                var id = this.id;
+                var hazard = $("#h" + id).text();
+                var inherent = $("#i"+ id).text();
+                 var residual = $("#r" + id).text();
+                var trend = $("#t" + id +"> i").attr("class");
+                 var control = $("#c" + id+"> div:nth-child(1)").text();
+                var task = $("#t" + id+"> span").text();
+
+                e.stopImmediatePropagation();
+                $.ajax({
+                    method: 'POST',
+                    url: abp.appPath + "App/Risks/GetSummary",
+                    datatype: 'json',
+                    async: true,
+                    data: { Hazard : hazard, Inherent : inherent, Residual : residual, Trend :trend , Control : control, Task :task },
+                    success: function (response) {
+                        abp.ui.clearBusy();
+                        debugger;
+                                    _viewRiskSummaryModal.open({ Summary: response.result });
+
+                        
+
+                    }
+                }).always(function () {
+                    abp.ui.clearBusy();
+                });;
+            });
         var getDateFilter = function (element) {
             if (element.data("DateTimePicker").date() == null) {
                 return null;

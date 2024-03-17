@@ -148,15 +148,25 @@ namespace GRC.Authorization.Users.Importing
 
         private async Task SendNotificationAsync(TaskNotificationJobArgs args)
         {
-         //   var tenantId = CurrentUnitOfWork.GetTenantId();
+            //   var tenantId = CurrentUnitOfWork.GetTenantId();
 
-         //   await UserManager.InitializeOptionsAsync(tenantId);
+            //   await UserManager.InitializeOptionsAsync(tenantId);
+             GRC.Authorization.Users.User usermain =new User();
             List<Attendee> Attendees = new List<Attendee>();
             using (var uow = _unitOfWorkManager.Begin())
             {
                 using (CurrentUnitOfWork.SetTenantId(args.TenantId))
                 {
-                    var usermain = await UserManager.GetUserByIdAsync(args.SenderId.Value);
+                    if(args.SenderId == null)
+                    {
+                        usermain = await UserManager.GetUserByIdAsync(args.SenderId.Value);
+
+                    }
+                    else
+                    {
+                        usermain = await UserManager.FindByEmailAsync(args.HostEmail);
+
+                    }
 
                     var userInfo = await UserManager.GetUserByIdAsync(args.Task.AssignedTo.Value);
 

@@ -13,6 +13,8 @@ namespace GRC.QMS.App.InternalAudit
     {
 			public int? TenantId { get; set; }
 
+        public int? ParentId { get; set; }
+
         [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
         public virtual string AutoCode { get; set; }
         [Required]

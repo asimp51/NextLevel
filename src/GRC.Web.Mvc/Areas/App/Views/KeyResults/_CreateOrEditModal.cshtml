@@ -42,9 +42,9 @@
                             <input class="form-control" id="KeyResult_Title" value="@Model.KeyResult.Title" type="text" name="title" required />
                         </div>
                         <div class="col-md-2 mb-3">
-                            <label class="form-label">@L("ResultType")</label>
+                            <label class="form-label">@L("ResultType") *</label>
 
-                            @Html.DropDownList("resultType", new SelectList(Model.KeyResult.ResultTypeList, "Value", "Text", (Model.IsEditMode ? Model.KeyResult.ResultType.ToString() : "")), @L("SelectAUser"), new { @class = "form-control" })
+                        @Html.DropDownList("resultType", new SelectList(Model.KeyResult.ResultTypeList, "Value", "Text", (Model.IsEditMode ? Model.KeyResult.ResultType.ToString() : "")), @L("SelectAUser"), new { @class = "form-control", @required = "required" })
 
 
                         </div>
@@ -54,20 +54,20 @@
 
                         </div>
                         <div class="col-md-2 mb-3">
-                            <label class="form-label">@L("StartValue")</label>
-                            <input class="form-control input-sm" id="AgendaTask_StartValue" type="number" name="startValue" value="@Model.KeyResult.StartValue" />
+                            <label class="form-label">@L("StartValue") *</label>
+                            <input class="form-control input-sm" id="AgendaTask_StartValue" required type="number" name="startValue" value="@Model.KeyResult.StartValue" />
 
                         </div>
                         <div class="col-md-2 mb-3">
 
-                            <label class="form-label">@L("TargetValue")</label>
-                            <input class="form-control input-sm" id="AgendaTask_TargetValue" type="number" name="targetValue" value="@Model.KeyResult.TargetValue" />
+                            <label class="form-label">@L("TargetValue") *</label>
+                            <input class="form-control input-sm" id="AgendaTask_TargetValue" required type="number" name="targetValue" value="@Model.KeyResult.TargetValue" />
 
 
                         </div>
                         <div class="col-md-4 mb-3">
                             <div class="form-group">
-                                <label for="userId">@L("AssignedTo")</label>
+                                <label for="userId">@L("AssignedTo") *</label>
 @*                                 @Html.DropDownList("userId", new SelectList(Model.KeyResultUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.KeyResult.UserId.ToString() : "")), @L("SelectAUser"), new { @class = "form-control select2-employee", @required = "required" })
  *@                            @Html.DropDownListFor(c=>c.KeyResult.UserId,(IEnumerable<SelectListItem>)Model.KeyResultUserList , @L("SelectAUser") , new { @class = "form-control select2-employee", @required = "required" ,@id = "userId" })
 

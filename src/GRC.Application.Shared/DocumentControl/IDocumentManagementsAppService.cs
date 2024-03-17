@@ -29,8 +29,9 @@ namespace GRC.DocumentControl
 		Task<IEnumerable<SelectListItem>> UserListWithDepartment();
 		Task<int> GetProjectId(int? Id);
 
+        Task<string> UploadDocument(IFormFile files, string documentFolder);
 
-		Task Delete(EntityDto input);
+        Task Delete(EntityDto input);
 
 		Task<FileDto> GetDocumentManagementsToExcel(GetAllDocumentManagementsForExcelInput input);
 

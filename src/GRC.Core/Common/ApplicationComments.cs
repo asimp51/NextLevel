@@ -26,8 +26,9 @@ namespace GRC.Common
 		public virtual byte[] Bytes { get; set; }
 
 		public virtual string ContentType { get; set; }
+        public virtual string FilePath { get; set; }
 
-		public virtual string FileExtension { get; set; }
+        public virtual string FileExtension { get; set; }
 
 		public virtual string FileName { get; set; }
 

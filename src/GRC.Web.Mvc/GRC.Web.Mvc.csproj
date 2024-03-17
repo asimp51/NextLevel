@@ -1606,6 +1606,7 @@
     <None Include="Areas\App\Views\RiskChangeReasons\_ViewRiskTypeModal.cshtml" />
     <None Include="Areas\App\Views\Risks\RiskAppetite.cshtml" />
     <None Include="Areas\App\Views\Risks\_Dashbaord.cshtml" />
+    <None Include="Areas\App\Views\Risks\_GetSummaryModal.cshtml" />
     <None Include="Areas\App\Views\Risks\_LinkedProjectModal.cshtml" />
     <None Include="Areas\App\Views\SampleReport\Index.cshtml" />
     <None Include="Areas\App\Views\Sectors\Index.cshtml" />

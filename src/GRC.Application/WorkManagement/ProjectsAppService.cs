@@ -37,6 +37,11 @@ using Abp.Notifications;
 using System.Globalization;
 using static Abp.Zero.Configuration.AbpZeroSettingNames;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Abp.Timing;
+using Microsoft.AspNetCore.Http;
+using Microsoft.WindowsAzure.Storage.Blob;
+using System.IO;
+using GRC.FileStorage;
 
 namespace GRC.WorkManagement
 {
@@ -60,16 +65,18 @@ namespace GRC.WorkManagement
 		private readonly IRepository<ProjectDependency> _projectDependencyRepository;
 		private readonly IRepository<ApplicationComments> _applicationCommentsRepository;
 		private readonly IRepository<Weekday> _weekdayRepository;
+        private readonly IBlobMethods _blobMethods;
 
-		public IAsyncQueryableExecuter AsyncQueryableExecuter
+        public IAsyncQueryableExecuter AsyncQueryableExecuter
 		{
 			get;
 			set;
 		}
 
-		public ProjectsAppService(UserManager userManager,IRepository<Weekday> weekdayRepository ,IRepository<ApplicationComments> applicationCommentsRepository,IRepository<ProjectDependency> projectDependencyRepository,IRepository<ProjectTag> projectTagRepository,IRepository<ProjectFile> projectFileRepository,IRepository<TaskPriority> taskPriorityRepository,IRepository<MRM.TaskStatus> taskStatusRepository,IAppNotifier appNotifier,IUserEmailer userEmailer,IEmailSender emailSender,IRepository<Todolist> todolistRepository,IRepository<User, long> lookup_userRepository,IRepository<ProjectAssignee> projectAssigneeRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<Project> projectRepository, IProjectsExcelExporter projectsExcelExporter ) 
+		public ProjectsAppService(IBlobMethods blobMethods,UserManager userManager,IRepository<Weekday> weekdayRepository ,IRepository<ApplicationComments> applicationCommentsRepository,IRepository<ProjectDependency> projectDependencyRepository,IRepository<ProjectTag> projectTagRepository,IRepository<ProjectFile> projectFileRepository,IRepository<TaskPriority> taskPriorityRepository,IRepository<MRM.TaskStatus> taskStatusRepository,IAppNotifier appNotifier,IUserEmailer userEmailer,IEmailSender emailSender,IRepository<Todolist> todolistRepository,IRepository<User, long> lookup_userRepository,IRepository<ProjectAssignee> projectAssigneeRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<Project> projectRepository, IProjectsExcelExporter projectsExcelExporter ) 
 		  {
-			_projectRepository = projectRepository;
+			_blobMethods = blobMethods;
+            _projectRepository = projectRepository;
 			_projectsExcelExporter = projectsExcelExporter;
 			_storeProcedureRepository = storeProcedureRepository;
 			_projectAssigneeRepository = projectAssigneeRepository;
@@ -829,7 +836,57 @@ namespace GRC.WorkManagement
 			
 		}
 
-		public async Task<object> GetProjectTreeForView(int? id)
+
+        public async Task<string> UploadDocument(IFormFile files, string documentFolder)
+        {
+            var URL = "";
+
+            //https://developer.telerik.com/products/kendo-ui/file-uploads-azure-asp-angular/
+            // Connect to Azure
+            var container = await _blobMethods.SetUpContainer();
+
+            if (files.Length > 0)
+            {
+                //process file
+                using (var ms = new MemoryStream())
+                {
+                    var FileName = files.FileName;
+                    //take out the timestamp
+                    //  var Timestamp = FindTextBetween(FileName, "[", "]");
+                    //   FileName = FileName.Replace("[" + Timestamp + "]", "");
+
+                    var FileNameWithoutExtension = Path.GetFileNameWithoutExtension(FileName);
+                    var Extension = Path.GetExtension(FileName);
+                    //put the timestamp back in
+                    //   FileName = documentFolder + "/" + FileNameWithoutExtension + "[" + GetTimestamp() + "]" + Extension;
+
+                    FileName = documentFolder + "/" + FileNameWithoutExtension + Extension;
+
+                    var DisplayString = L("DocumentUploadedBy", UserManager.GetUserById((long)AbpSession.UserId).FullName, Clock.Now.ToLocalTime().ToString("ddd d MMM yyyy H:mm"));
+                    var MediaType = files.ContentType;
+
+                    files.CopyTo(ms);
+                    var fileBytes = ms.ToArray();
+
+                    // post to BlobStorage
+                    var metaData = new Dictionary<string, string>();
+                    metaData.Add("MediaType", MediaType);
+                    metaData.Add("TenantId", AbpSession.TenantId.ToString());
+                    metaData.Add("UserId", AbpSession.UserId.ToString());
+                    metaData.Add("DisplayString", DisplayString);
+                    metaData.Add("DocumentFolder", documentFolder);
+
+                    var blob = await _blobMethods.UploadFromByteArray(fileBytes, FileName, MediaType, metaData, "no-cache");
+
+                    // Get a reference to a blob  
+                    CloudBlockBlob blockBlob = container.GetBlockBlobReference(files.FileName);
+                    URL = blob.Uri.ToString();
+                }
+            }
+            return URL;
+        }
+
+        public async Task<object> GetProjectTreeForView(int? id)
 		{
 			var parameters = new SqlParameter[] {
 			 new  SqlParameter("@Id", id),

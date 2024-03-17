@@ -168,6 +168,84 @@ namespace GRC.WorkManagement.Dtos
     }
 
 
+    public class UpdateProjectFileDto : EntityDto<int?>
+    {
+
+        public virtual string DocumentCode { get; set; }
+        public virtual string Version { get; set; }
+        public virtual DateTime? ApprovalDate { get; set; }
+        public virtual DateTime? NextReviewDate { get; set; }
+        public bool CurrentFile { get; set; }
+        public bool ActiveFile { get; set; }
+
+        public virtual string Purpose { get; set; }
+        public virtual string Scope { get; set; }
+        public virtual string Statement { get; set; }
+
+        public virtual string ProcessOwner { get; set; }
+        public int? Progress { get; set; }
+
+
+        public virtual int? DisposalMethodId { get; set; }
+
+
+        public virtual int? DocumentTypeId { get; set; }
+
+
+        public virtual int? DocumentCategoryId { get; set; }
+
+
+        public virtual int? DocumentTemplateType { get; set; }
+
+        public virtual long? OrganizationUnitId { get; set; }
+
+
+        public long[] Approvers { get; set; }
+
+
+
+
+
+        public String Tags { get; set; }
+        public String DocumentNo { get; set; }
+        public String Notes { get; set; }
+        public String OCRLanguage { get; set; }
+        public bool IsLock { get; set; }
+        public bool IsApproval { get; set; }
+        public bool IsApproved { get; set; }
+
+        public String DocumentName { get; set; }
+
+        public String Resolution { get; set; }
+
+        public int? ResolutionStatus { get; set; }
+
+        public int? RetentionType { get; set; }
+        public int? FlowType { get; set; }
+        public bool MoveAfter { get; set; }
+        public int? MoveAfterId { get; set; }
+        public int? ProjectId { get; set; }
+        public String Hierarchy { get; set; }
+
+        public virtual int? OldProjectId { get; set; }
+        public string MoveAfterName { get; set; }
+
+        public bool? ShowMetadata { get; set; }
+        public int? ParentId { get; set; }
+
+        public DateTime? RetentionDate { get; set; }
+        public int? RetentionMoveTo { get; set; }
+
+        public DateTime? DueDate { get; set; }
+        public virtual int? ModuleId { get; set; }
+
+        public virtual int? RecordId { get; set; }
+        public virtual List<ProjectFileWorkflowDto> ProjectFileWorkflows { get; set; }
+
+
+    }
+
+
     public class RetentionProjectFileDto : EntityDto<int?>
 	{
 

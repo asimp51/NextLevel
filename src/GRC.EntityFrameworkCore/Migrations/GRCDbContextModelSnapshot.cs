@@ -3016,6 +3016,9 @@ namespace GRC.Migrations
                     b.Property<string>("FileName")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("FilePath")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<long>("FileSize")
                         .HasColumnType("bigint");
 
@@ -8813,6 +8816,9 @@ namespace GRC.Migrations
                     b.Property<int?>("Classification")
                         .HasColumnType("int");
 
+                    b.Property<string>("ContentType")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("datetime2");
 
@@ -8958,6 +8964,9 @@ namespace GRC.Migrations
 
                     b.Property<long?>("CreatorUserId")
                         .HasColumnType("bigint");
+
+                    b.Property<bool>("IsClauseQuestion")
+                        .HasColumnType("bit");
 
                     b.Property<DateTime?>("LastModificationTime")
                         .HasColumnType("datetime2");
@@ -9172,6 +9181,9 @@ namespace GRC.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<string>("ContentType")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("datetime2");
@@ -11105,6 +11117,8 @@ namespace GRC.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("ManagementReviewId");
+
                     b.HasIndex("TenantId");
 
                     b.ToTable("ManagementReviewAgendas");
@@ -11148,6 +11162,8 @@ namespace GRC.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ManagementReviewId");
 
                     b.HasIndex("TenantId");
 
@@ -11587,6 +11603,9 @@ namespace GRC.Migrations
 
                     b.Property<DateTime?>("Completiondate")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("ContentType")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("datetime2");
@@ -13157,6 +13176,9 @@ namespace GRC.Migrations
                     b.Property<long?>("LastModifierUserId")
                         .HasColumnType("bigint");
 
+                    b.Property<int?>("ParentId")
+                        .HasColumnType("int");
+
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
 
@@ -13212,6 +13234,9 @@ namespace GRC.Migrations
                     b.Property<int?>("ChecklistSubClauseId")
                         .HasColumnType("int");
 
+                    b.Property<string>("ContentType")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("datetime2");
 
@@ -13221,8 +13246,17 @@ namespace GRC.Migrations
                     b.Property<string>("Description")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("FileExtension")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FileName")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("FilePath")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("FileSize")
+                        .HasColumnType("int");
 
                     b.Property<int?>("FindingId")
                         .HasColumnType("int");
@@ -14342,6 +14376,9 @@ namespace GRC.Migrations
                     b.Property<string>("Code")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("ContentType")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("ContigencyPlan")
                         .HasColumnType("nvarchar(max)");
 
@@ -14935,6 +14972,12 @@ namespace GRC.Migrations
                     b.Property<string>("MFileName")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("MFilePath")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("MFileSize")
+                        .HasColumnType("int");
+
                     b.Property<int?>("ManagerAssessmentId")
                         .HasColumnType("int");
 
@@ -14964,6 +15007,12 @@ namespace GRC.Migrations
 
                     b.Property<string>("SFileName")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SFilePath")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("SFileSize")
+                        .HasColumnType("int");
 
                     b.Property<int?>("SelfAssessmentId")
                         .HasColumnType("int");
@@ -15252,6 +15301,12 @@ namespace GRC.Migrations
 
                     b.Property<string>("FileName")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FilePath")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("FileSize")
+                        .HasColumnType("int");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
@@ -15705,6 +15760,9 @@ namespace GRC.Migrations
                     b.Property<string>("FileName")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("FilePath")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<long>("FileSize")
                         .HasColumnType("bigint");
 
@@ -15870,6 +15928,9 @@ namespace GRC.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("FileName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FilePath")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<long?>("FileSize")
@@ -17209,6 +17270,24 @@ namespace GRC.Migrations
                         .HasForeignKey("OrganizationUnitId");
                 });
 
+            modelBuilder.Entity("GRC.MRM.ManagementReviewAgenda", b =>
+                {
+                    b.HasOne("GRC.MRM.ManagementReview", null)
+                        .WithMany("ManagementReviewAgendas")
+                        .HasForeignKey("ManagementReviewId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("GRC.MRM.ManagementReviewParticipant", b =>
+                {
+                    b.HasOne("GRC.MRM.ManagementReview", null)
+                        .WithMany("ManagementReviewParticipants")
+                        .HasForeignKey("ManagementReviewId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("GRC.MRM.MeetingAgendas", b =>
                 {
                     b.HasOne("GRC.LookUps.LTMeetingType", "LTMeetingTypeFk")
@@ -17221,7 +17300,7 @@ namespace GRC.Migrations
             modelBuilder.Entity("GRC.MRM.MeetingAttendee", b =>
                 {
                     b.HasOne("GRC.MRM.ManagementReview", "ManagementReviewFk")
-                        .WithMany()
+                        .WithMany("MeetingAttendees")
                         .HasForeignKey("ManagementReviewId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();

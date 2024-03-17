@@ -65,7 +65,7 @@
                 Pending
             </div>
         }
-        else if (Model.ProjectFile.ResolutionStatus == 2 && Model.ProjectFile.CurrentFile == true && (Model.ProjectFile.DueDate != null && Model.ProjectFile.DueDate >= DateTime.Now))
+        else if (Model.ProjectFile.ResolutionStatus == 2 && Model.ProjectFile.CurrentFile == true && (Model.ProjectFile.DueDate != null && Model.ProjectFile.DueDate <= DateTime.Now))
         {
             <div class="ribbon-target">
 
@@ -221,13 +221,17 @@
                             </div>
                             </div>*@
                                 <div class="form-group row">
-                                    <label class="col-form-label col-6 col-lg-3 form-label ">@L("DocumentID") :</label>
-                                    <div class="col-6 col-lg-3 mt-2">
+                                    <label class="col-form-label col-4 col-lg-2 form-label ">@L("DocumentID")</label>
+                                    <div class="col-6 col-lg-2 mt-2">
                                         @Model.ProjectFile.AutoCode
                                     </div>
-                                    <label class="col-form-label col-6 col-lg-2 form-label ">@L("DocumentNo") :</label>
-                                    <div class="col-6 col-lg-3 mt-2">
+                                    <label class="col-form-label col-4 col-lg-2 form-label ">@L("DocumentNo") :</label>
+                                    <div class="col-4 col-lg-2 mt-2">
                                         @Model.ProjectFile.DocumentNo
+                                    </div>
+                                     <label class="col-form-label col-4 col-lg-2 form-label ">@L("Version") :</label>
+                                    <div class="col-4 col-lg-2 mt-2">
+                                        <input class="form-control" id="ProjectFiles_Version" value="@Model.ProjectFile.Version" type="text" name="version" @(Model.ProjectFile.IsApproved ? "" : "readonly") />
                                     </div>
                                 </div>
                                 <div class="form-group row mb-2">
@@ -416,9 +420,19 @@
                     *@
                         @if ((Model.ProjectFile.CurrentFile == true && (Model.ProjectFiles.Count == 0 && Model.ProjectFile.ResolutionStatus == 3) || (Model.ProjectFiles.Count == 0 && Model.ProjectFile.ResolutionStatus != 1 && Model.ProjectFile.ResolutionStatus != 4)) || (Model.ProjectFile.CurrentFile == true && Model.ProjectFile.ParentId != null && (Model.ProjectFile.ResolutionStatus != 2 && Model.ProjectFile.ResolutionStatus != 1 && Model.ProjectFile.ResolutionStatus != 4 && Model.ProjectFile.ResolutionStatus != 5)) || (Model.MOC != null && Model.MOC.IsApproved == 2))
                         {
-                            <button type="button" id="@(Model.ProjectFile.ParentId == null ? Model.ProjectFile.Id : Model.ProjectFile.ParentId)" class="btn btn-success btn-sm btn-block waves-effect waves-themed upload">
+                            if(Model.ProjectFile.ResolutionStatus == 3)
+                            {
+                                <button type="button" id="@(Model.ProjectFile.ParentId == null ? Model.ProjectFile.Id : Model.ProjectFile.ParentId)" class="btn btn-success btn-sm btn-block waves-effect waves-themed upload">
+                                    @L("UploadNewFile")
+                            </button>  
+                            }
+                            else
+                            {
+                                  <button type="button" id="@(Model.ProjectFile.ParentId == null ? Model.ProjectFile.Id : Model.ProjectFile.ParentId)" class="btn btn-success btn-sm btn-block waves-effect waves-themed upload">
                                 @L("UploadNewVersion")
                             </button>
+                            }
+                          
                         }
                         <button type="button" id="@Model.ProjectFile.Id" data-approval="@(!Model.ProjectFile.IsApproval ? "approval" : "view") " class="btn btn-primary btn-sm btn-block waves-effect waves-themed approval">
                             @(!Model.ProjectFile.IsApproval ? L("StartApprovalWorkflow") : L("ViewApprovalWorkflow"))
@@ -476,15 +490,18 @@
                             </div>
                             </div>*@
                                 <div class="form-group row">
-                                    <label class="col-form-label col-6 col-lg-3 form-label ">@L("DocumentID") :</label>
-                                    <div class="col-6 col-lg-3 mt-2">
+                                    <label class="col-form-label col-4 col-lg-2 form-label ">@L("DocumentID") :</label>
+                                    <div class="col-4 col-lg-2 mt-2">
                                         @Model.ProjectFile.AutoCode
                                     </div>
-                                    <label class="col-form-label col-6 col-lg-2 form-label ">@L("DocumentNo") :</label>
-                                    <div class="col-6 col-lg-3 mt-2">
+                                    <label class="col-form-label col-4 col-lg-2 form-label ">@L("DocumentNo") :</label>
+                                    <div class="col-4 col-lg-2 mt-2">
                                         @Model.ProjectFile.DocumentNo
                                     </div>
-
+                                     <label class="col-form-label col-4 col-lg-2 form-label ">@L("Version") :</label>
+                                    <div class="col-4 col-lg-2 mt-2">
+                                        @Model.ProjectFile.Version
+                                    </div>
                                 </div>
                                 <div class="form-group row">
                                     <label class="col-form-label col-6 col-lg-3 form-label ">@L("CreationTime") :</label>

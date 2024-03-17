@@ -13,6 +13,10 @@ using Abp.Domain.Uow;
 using System.Collections.Generic;
 using GRC.Web.Areas.App.Models.RiskHazards;
 using GRC.Web.Session;
+using Azure.AI.OpenAI;
+using Azure;
+using Microsoft.Extensions.Configuration;
+using GRC.Configuration;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -25,14 +29,17 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IPerRequestSessionCache _sessionCache;
         private readonly IRiskTypesAppService _riskTypesAppService;
         private readonly IUnitOfWorkManager _unitOfWorkManager;
+        private readonly IConfigurationRoot _appConfiguration;
 
-        public RisksController(IUnitOfWorkManager unitOfWorkManager,IRiskTypesAppService riskTypesAppService,IPerRequestSessionCache sessionCache,IRisksAppService risksAppService, IRiskHazardsAppService riskHazardsAppService)
+        public RisksController(IAppConfigurationAccessor configurationAccessor,IUnitOfWorkManager unitOfWorkManager,IRiskTypesAppService riskTypesAppService,IPerRequestSessionCache sessionCache,IRisksAppService risksAppService, IRiskHazardsAppService riskHazardsAppService)
         {
             _risksAppService = risksAppService;
             _riskHazardsAppService = riskHazardsAppService;
             _sessionCache = sessionCache;
             _riskTypesAppService = riskTypesAppService;
             _unitOfWorkManager = unitOfWorkManager;
+            _appConfiguration = configurationAccessor.Configuration;
+
         }
 
         public ActionResult Index()
@@ -218,6 +225,56 @@ namespace GRC.Web.Areas.App.Controllers
             
             return PartialView("_Report", model);
         }
+
+        public async Task<PartialViewResult> GetSummaryModal(string Summary)
+        {
+
+          
+            return PartialView("_GetSummaryModal", Summary);
+        }
+        [HttpPost]
+        public async Task<JsonResult> GetSummary(string Hazard, string Inherent, string Residual, string Trend,string Control, string Task)
+        {
+
+            List<string> apiresult = new List<string>();
+            List<string> data = new List<string>();
+
+
+            string endpoint = _appConfiguration["AzureOpenAI:EndPoint"];
+            string key = _appConfiguration["AzureOpenAI:Key"];
+            OpenAIClient client = null;
+
+            try
+            {
+                client = new OpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
+            }
+            catch (Exception ex)
+            {
+
+            }
+            var chatCompletionsOptions = new ChatCompletionsOptions()
+            {
+                DeploymentName = "MyNextLevelAIDeployment", //This must match the custom deployment name you chose for your model
+                Messages =
+                {
+                  new ChatMessage(ChatRole.User, "Write a brief 'Management Summary' (maximum 5-6 lines) along with some recommendations about the following risk: Risk Concern: "+ Hazard.Trim() +", Base Risk Rating: "+ Inherent +",Residual Risk Rating: "+ Residual+" ,Trend: "+ (Trend=="fal fa-arrow-alt-up" ? "Upward" :Trend=="fal fa-arrow-alt-down" ? "Downward" : "Neutral")+",Control Effectiveness: "+Control.Trim() +",Open Tasks: "+Task.Trim() +"")
+                },
+                MaxTokens = 250,
+                Temperature = (float)0.7,
+
+                NucleusSamplingFactor = (float)0.95,
+                FrequencyPenalty = 0,
+                PresencePenalty = 0,
+            };
+
+            Response<ChatCompletions> response = client.GetChatCompletions(chatCompletionsOptions);
+            var result = response.Value.Choices[0].Message.Content;
+
+
+            return Json(string.Join("\n", result));
+        }
+
+
 
         public async Task<PartialViewResult> Dashbaord(int Id)
         {

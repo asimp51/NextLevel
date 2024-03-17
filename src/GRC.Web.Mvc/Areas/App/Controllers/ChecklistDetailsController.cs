@@ -115,153 +115,14 @@ namespace GRC.Web.Areas.App.Controllers
             {
                 getChecklistDetailForEditOutput = await _checklistDetailsAppService.GetChecklistDetailForEdit(new EntityDto { Id = (int)id });
 
-                ////////////////////// AjaxBased ///////////////////////////////
-                var Username = _userManager.FindByIdAsync(AbpSession.GetUserId().ToString()).Result.FullName;
-
-                string tenant = "Next Level";
-
-                if (AbpSession.TenantId != null)
-                {
-                    tenant = _tenantManager.GetByIdAsync(AbpSession.GetTenantId()).Result.TenancyName;
-                }
-                string DirPath = "/Clients/" + tenant + "/" + Username + "/Files/Checklists/";
-
-                string filePath = _checklistDetailRepository.Get((int)id).FilePath;
-
-                ViewBag.FilePath = filePath;
-                TempData["FilePath"] = filePath;
-                var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant +  "\\Files\\Checklists");
-
-                StringBuilder sb = new StringBuilder();
-
-               
-                    string fileExt = Path.GetExtension(filePath);
-                string fileName = Path.GetFileName(filePath);
-                filePath = Path.Combine(dir, fileName);
-
-                ISheet sheet;
-
-                using (var stream = System.IO.File.Open(filePath, FileMode.Open, FileAccess.Read))
-                {
-                   
-
-                        stream.Position = 0;
-
-                        if (fileExt == ".xls")
-
-                        {
-
-                            HSSFWorkbook hssfwb = new HSSFWorkbook(stream); //This will read the Excel 97-2000 formats  
-
-                            sheet = hssfwb.GetSheetAt(0); //get first sheet from workbook  
-                            hssfwb.MissingCellPolicy = MissingCellPolicy.CREATE_NULL_AS_BLANK;
-
-                        }
-
-                        else
-
-                        {
-
-                            XSSFWorkbook hssfwb = new XSSFWorkbook(stream); //This will read 2007 Excel format  
-
-                            sheet = hssfwb.GetSheetAt(0); //get first sheet from workbook   
-                            hssfwb.MissingCellPolicy = MissingCellPolicy.CREATE_NULL_AS_BLANK;
-                        }
-
-                        IRow headerRow = sheet.GetRow(0); //Get Header Row
-
-                        int cellCount = headerRow.LastCellNum;
-
-                        sb.Append("<table id='checklist' class='table m-0 table-responsive-sm table-striped  table-bordered table-hover'><thead>");
-
-                        for (int j = 0; j < cellCount; j++)
-
-                        {
-
-                            NPOI.SS.UserModel.ICell cell = headerRow.GetCell(j);
-                            List<int> Orpr = new List<int>();
-                            if (cell == null || string.IsNullOrWhiteSpace(cell.ToString())) continue;
-                            if (j > 4)
-                            {
-                                var isExist = (from op in _organizationProcessRepository.GetAll()
-                                               where op.OrganizationProcessName == cell.ToString()
-                                               select op).FirstOrDefault();
-                                if (isExist == null)
-                                {
-                                    OrganizationProcess organizationProcess = new OrganizationProcess();
-                                    organizationProcess.OrganizationProcessName = cell.ToString();
-                                    if (AbpSession.TenantId != null)
-                                    {
-                                        organizationProcess.TenantId = (int?)AbpSession.TenantId;
-                                    }
-                                    var Oid = await _organizationProcessRepository.InsertAndGetIdAsync(organizationProcess);
-                                    await CurrentUnitOfWork.SaveChangesAsync();
-                                    Orpr.Add(Oid);
-                                    sb.Append("<th contenteditable='true' id='j-" + j + "' data-id='" + Oid + "'>" + cell.ToString() + "</th>");
-
-                                }
-                                else
-                                {
-
-                                    Orpr.Add(isExist.Id);
-
-                                    sb.Append("<th contenteditable='true' id='j-" + j + "' data-id='" + isExist.Id + "'>" + cell.ToString() + "</th>");
-                                }
-                            }
-                            else
-                            {
-
-                                sb.Append("<th contenteditable='true'>" + cell.ToString() + "</th>");
-                            }
-
-
-                        }
-
-                        sb.Append("</thead>");
-
-                        sb.AppendLine("<tr>");
-
-                        for (int i = (sheet.FirstRowNum + 1); i <= sheet.LastRowNum; i++) //Read Excel File
-
-                        {
-
-
-                            IRow row = sheet.GetRow(i);
-
-                            if (row == null) continue;
-
-                            if (row.Cells.All(d => d.CellType == CellType.Blank)) continue;
-                            for (int colNumber = 0; colNumber < cellCount; colNumber++)
-                            {
-                                ICell cell = row.GetCell(colNumber, MissingCellPolicy.CREATE_NULL_AS_BLANK);
-
-                                sb.Append("<td contenteditable='true'>" + cell.ToString() + "</td>");
-                            }
-
-                            //for (int j = row.FirstCellNum; j < cellCount; j++)
-
-                            //{
-
-                            //    if (row.GetCell(j) != null)
-
-                            //        sb.Append("<td>" + row.GetCell(j).ToString() + "</td>");
-
-                            //}
-
-                            sb.AppendLine("</tr>");
-
-                        }
-
-                        sb.Append("</table>");
-
-                    }
+     
 
                 
 
        
 
                 ////////////////////////////////////////////////////////////////////////////////////
-                TempData["checklistDetail"] = JsonConvert.SerializeObject(sb.ToString());
+                TempData["checklistDetail"] = JsonConvert.SerializeObject(getChecklistDetailForEditOutput.ChecklistDetail.FilePath);
                 ViewBag.Data = JsonConvert.DeserializeObject<string>(TempData["checklistDetail"].ToString());
 
                 //commented on 5-3-2022
@@ -448,156 +309,161 @@ namespace GRC.Web.Areas.App.Controllers
         {
 
             ////////////////////// AjaxBased ///////////////////////////////
-            var Username = _userManager.FindByIdAsync(AbpSession.GetUserId().ToString()).Result.FullName;
+            //var Username = _userManager.FindByIdAsync(AbpSession.GetUserId().ToString()).Result.FullName;
 
-            string tenant = "Next Level";
+            //string tenant = "Next Level";
 
-            if (AbpSession.TenantId != null)
-            {
-                tenant = _tenantManager.GetByIdAsync(AbpSession.GetTenantId()).Result.TenancyName;
-            }
+            //if (AbpSession.TenantId != null)
+            //{
+            //    tenant = _tenantManager.GetByIdAsync(AbpSession.GetTenantId()).Result.TenancyName;
+            //}
 
-            string filePath = string.Empty;
-            string DirPath = "/Clients/" + tenant + "/" + Username + "/Files/Checklists/";
+            //string filePath = string.Empty;
+            //string DirPath = "/Clients/" + tenant + "/" + Username + "/Files/Checklists/";
             string fileName = string.Empty;
 
-            var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant + "\\Files\\Checklists");
-            if (!Directory.Exists(dir))
-            {
-                Directory.CreateDirectory(dir);
-            }
+            //var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant + "\\Files\\Checklists");
+            //if (!Directory.Exists(dir))
+            //{
+            //    Directory.CreateDirectory(dir);
+            //}
             var file = Request.Form.Files.First();
             StringBuilder sb = new StringBuilder();
 
             if (file.Length > 0)
             {
-                var uniqueFileName = GetUniqueFileName(file.FileName);
-                filePath = Path.Combine(dir, uniqueFileName);
-                string fileExt = Path.GetExtension(filePath);
+              //  var uniqueFileName = GetUniqueFileName(file.FileName);
+                // filePath = Path.Combine(dir, uniqueFileName);
+                string fileExt = Path.GetExtension(file.FileName);
                 ISheet sheet;
 
-                TempData["FilePath"] = JsonConvert.SerializeObject(DirPath + uniqueFileName);
+                //  TempData["FilePath"] = JsonConvert.SerializeObject(DirPath + uniqueFileName);
 
                 fileName = Path.GetFileNameWithoutExtension(file.FileName);
-                
-                using (var stream = new FileStream(filePath, FileMode.Create))
-                    
+
+                byte[] fileBytes;
+                using (var stream = file.OpenReadStream())
                 {
-                    
-                    file.CopyTo(stream);
-                    
+
+               //     file.CopyTo(stream);
+
                     stream.Position = 0;
-                    
+
                     if (fileExt == ".xls")
-                        
+
                     {
 
-                       HSSFWorkbook hssfwb = new HSSFWorkbook(stream); //This will read the Excel 97-2000 formats  
-                        
+                        HSSFWorkbook hssfwb = new HSSFWorkbook(stream); //This will read the Excel 97-2000 formats  
+
                         sheet = hssfwb.GetSheetAt(0); //get first sheet from workbook  
                         hssfwb.MissingCellPolicy = MissingCellPolicy.CREATE_NULL_AS_BLANK;
 
                     }
 
                     else
-                        
+
                     {
-                        
+
                         XSSFWorkbook hssfwb = new XSSFWorkbook(stream); //This will read 2007 Excel format  
-                        
+
                         sheet = hssfwb.GetSheetAt(0); //get first sheet from workbook   
                         hssfwb.MissingCellPolicy = MissingCellPolicy.CREATE_NULL_AS_BLANK;
                     }
-                    
-                    IRow headerRow = sheet.GetRow(0); //Get Header Row
-                    
-                    int cellCount = headerRow.LastCellNum;
-                    
-                    sb.Append("<table id='checklist' class='table m-0 table-responsive-sm table-striped  table-bordered table-hover'><thead>");
-                    
-                    for (int j = 0; j < cellCount; j++)
-                        
+                }
+                IRow headerRow = sheet.GetRow(0); //Get Header Row
+
+                int cellCount = headerRow.LastCellNum;
+                int cellActualCount = 0;
+
+                sb.Append("<table id='checklist' class='table m-0 table-responsive-sm table-striped  table-bordered table-hover'><thead>");
+
+                for (int j = 0; j < cellCount; j++)
+
+                {
+
+                    NPOI.SS.UserModel.ICell cell = headerRow.GetCell(j);
+                    List<int> Orpr = new List<int>();
+                    if (cell == null || string.IsNullOrWhiteSpace(cell.ToString())) continue;
+                    if (j > 5)
                     {
-                        
-                        NPOI.SS.UserModel.ICell cell = headerRow.GetCell(j);
-                        List<int> Orpr = new List<int>();
-                        if (cell == null || string.IsNullOrWhiteSpace(cell.ToString())) continue;
-                        if (j > 4)
+                        var isExist = (from op in _organizationProcessRepository.GetAll()
+                                       where op.OrganizationProcessName == cell.ToString()
+                                       select op).FirstOrDefault();
+                        if (isExist == null)
                         {
-                            var isExist = (from op in _organizationProcessRepository.GetAll()
-                                           where op.OrganizationProcessName == cell.ToString()
-                                           select op).FirstOrDefault();
-                            if (isExist == null)
+                            OrganizationProcess organizationProcess = new OrganizationProcess();
+                            organizationProcess.OrganizationProcessName = cell.ToString();
+                            if (AbpSession.TenantId != null)
                             {
-                                OrganizationProcess organizationProcess = new OrganizationProcess();
-                                organizationProcess.OrganizationProcessName = cell.ToString();
-                                if (AbpSession.TenantId != null)
-                                {
-                                    organizationProcess.TenantId = (int?)AbpSession.TenantId;
-                                }
-                                var id = await _organizationProcessRepository.InsertAndGetIdAsync(organizationProcess);
-                                await CurrentUnitOfWork.SaveChangesAsync();
-                                Orpr.Add(id);
-                                sb.Append("<th id='j-" + j + "' data-id='" + id + "'>" + cell.ToString() + "</th>");
-
+                                organizationProcess.TenantId = (int?)AbpSession.TenantId;
                             }
-                            else
-                            {
-
-                                Orpr.Add(isExist.Id);
-
-                                sb.Append("<th id='j-" + j + "' data-id='" + isExist.Id + "'>" + cell.ToString() + "</th>");
-                            }
+                            var id = await _organizationProcessRepository.InsertAndGetIdAsync(organizationProcess);
+                            await CurrentUnitOfWork.SaveChangesAsync();
+                            Orpr.Add(id);
+                            sb.Append("<th id='j-" + j + "' data-id='" + id + "'>" + cell.ToString() + "</th>");
+                            cellActualCount += 1;
                         }
                         else
                         {
 
-                            sb.Append("<th>" + cell.ToString() + "</th>");
+                            Orpr.Add(isExist.Id);
+
+                            sb.Append("<th id='j-" + j + "' data-id='" + isExist.Id + "'>" + cell.ToString() + "</th>");
+                            cellActualCount += 1;
+
                         }
 
-
                     }
-
-                    sb.Append("</thead>");
-                    
-                    sb.AppendLine("<tr>");
-                    
-                    for (int i = (sheet.FirstRowNum + 1); i <= sheet.LastRowNum; i++) //Read Excel File
-                        
+                    else
                     {
-                       
 
-                        IRow row = sheet.GetRow(i);
-                        
-                        if (row == null) continue;
-                        
-                        if (row.Cells.All(d => d.CellType == CellType.Blank)) continue;
-                        for (int colNumber = 0; colNumber < cellCount; colNumber++)
-                        {
-                            ICell cell = row.GetCell(colNumber, MissingCellPolicy.CREATE_NULL_AS_BLANK);
+                        sb.Append("<th id='j-" + j + "'>" + cell.ToString() + "</th>");
+                        cellActualCount += 1;
 
-                            sb.Append("<td contenteditable='true'>" + cell.ToString() + "</td>");
-                        }
-
-                        //for (int j = row.FirstCellNum; j < cellCount; j++)
-
-                        //{
-
-                        //    if (row.GetCell(j) != null)
-
-                        //        sb.Append("<td>" + row.GetCell(j).ToString() + "</td>");
-
-                        //}
-
-                        sb.AppendLine("</tr>");
-                        
                     }
-                    
-                    sb.Append("</table>");
-                    
+
                 }
-                
+
+                sb.Append("</thead>");
+
+
+                for (int i = (sheet.FirstRowNum + 1); i <= sheet.LastRowNum; i++) //Read Excel File
+
+                {
+                    sb.AppendLine("<tr id='tr-" + i + "'>");
+
+
+                    IRow row = sheet.GetRow(i);
+
+                    if (row == null) continue;
+
+                    if (row.Cells.All(d => d.CellType == CellType.Blank)) continue;
+                    for (int colNumber = 0; colNumber < cellActualCount; colNumber++)
+                    {
+                        ICell cell = row.GetCell(colNumber, MissingCellPolicy.CREATE_NULL_AS_BLANK);
+
+                        sb.Append("<td id='td-" + colNumber + "' contenteditable='true'>" + cell.ToString() + "</td>");
+                    }
+
+                    //for (int j = row.FirstCellNum; j < cellCount; j++)
+
+                    //{
+
+                    //    if (row.GetCell(j) != null)
+
+                    //        sb.Append("<td>" + row.GetCell(j).ToString() + "</td>");
+
+                    //}
+
+                    sb.AppendLine("</tr>");
+
+                }
+
+                sb.Append("</table>");
+
             }
+         
+         
 
             //System.IO.File.Delete(filePath);
 
@@ -648,44 +514,44 @@ namespace GRC.Web.Areas.App.Controllers
 
             ////////////////////////////////////////////////////////////////////////////////////
             TempData["checklistDetail"] = JsonConvert.SerializeObject(sb.ToString());
-            
-           //     var uniqueFileName = GetUniqueFileName(file.FileName);
+            ViewBag.Data = JsonConvert.SerializeObject(sb.ToString());
+            //     var uniqueFileName = GetUniqueFileName(file.FileName);
 
-           // filePath = Path.Combine(dir, uniqueFileName);
-           // fileName = Path.GetFileNameWithoutExtension(postedFile.FileName);
-           // using (FileStream stream = new FileStream(filePath, FileMode.Create))
-           // {
-           //     postedFile.CopyTo(stream);
-           // }
-           //System.Data.DataTable  dt = new System.Data.DataTable();
-           // using (XLWorkbook workBook = new XLWorkbook(filePath))
-           // {
-           //     IXLWorksheet workSheet = workBook.Worksheet(1);
-           //     bool firstRow = true;
-           //     foreach (IXLRow row in workSheet.Rows())
-           //     {
-           //         if (firstRow)
-           //         {
-           //             foreach (IXLCell cell in row.Cells())
-           //             {
-           //                 dt.Columns.Add(cell.Value.ToString());
-           //             }
-           //             firstRow = false;
-           //         }
-           //         else
-           //         {
-           //             dt.Rows.Add();
-           //             int i = 0;
-           //             foreach (IXLCell cell in row.Cells())
-           //             {
-           //                 dt.Rows[dt.Rows.Count - 1][i] = cell.Value.ToString();
-           //                 i++;
-           //             }
-           //         }
-           //     }
-           // }
-           // //  TempData["checklistDetail"] = JsonConvert.SerializeObject(checkListDetail);
-           // TempData["checklistDetail"] = JsonConvert.SerializeObject(dt);
+            // filePath = Path.Combine(dir, uniqueFileName);
+            // fileName = Path.GetFileNameWithoutExtension(postedFile.FileName);
+            // using (FileStream stream = new FileStream(filePath, FileMode.Create))
+            // {
+            //     postedFile.CopyTo(stream);
+            // }
+            //System.Data.DataTable  dt = new System.Data.DataTable();
+            // using (XLWorkbook workBook = new XLWorkbook(filePath))
+            // {
+            //     IXLWorksheet workSheet = workBook.Worksheet(1);
+            //     bool firstRow = true;
+            //     foreach (IXLRow row in workSheet.Rows())
+            //     {
+            //         if (firstRow)
+            //         {
+            //             foreach (IXLCell cell in row.Cells())
+            //             {
+            //                 dt.Columns.Add(cell.Value.ToString());
+            //             }
+            //             firstRow = false;
+            //         }
+            //         else
+            //         {
+            //             dt.Rows.Add();
+            //             int i = 0;
+            //             foreach (IXLCell cell in row.Cells())
+            //             {
+            //                 dt.Rows[dt.Rows.Count - 1][i] = cell.Value.ToString();
+            //                 i++;
+            //             }
+            //         }
+            //     }
+            // }
+            // //  TempData["checklistDetail"] = JsonConvert.SerializeObject(checkListDetail);
+            // TempData["checklistDetail"] = JsonConvert.SerializeObject(dt);
             //ChecklistDetailDto checkListDetail = new ChecklistDetailDto();
             //checkListDetail.ChecklistMasters= new List<ChecklistMasterDto>();
 

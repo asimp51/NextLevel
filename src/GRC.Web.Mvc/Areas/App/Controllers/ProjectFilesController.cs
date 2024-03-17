@@ -82,9 +82,9 @@ namespace GRC.Web.Areas.App.Controllers
         public async Task<IActionResult> ViewFile(int id)
         {
             var getProjectFileForEditOutput = await _projectFilesAppService.GetProjectFileForEdit(new EntityDto { Id = (int)id });
+            
             if (getProjectFileForEditOutput.ProjectFile.FileExtension == ".docx" || getProjectFileForEditOutput.ProjectFile.FileExtension == ".xlsx" || getProjectFileForEditOutput.ProjectFile.FileExtension == ".pptx")
             {
-                byte[] bytes = getProjectFileForEditOutput.ProjectFile.Bytes;
                 string tenant = "Next Level";
 
                 if (AbpSession.TenantId != null)
@@ -96,12 +96,12 @@ namespace GRC.Web.Areas.App.Controllers
                 {
                     Directory.CreateDirectory(dir);
                 }
-                string filePath = Path.Combine(dir, getProjectFileForEditOutput.ProjectFile.FileName);
+                string filePath = Path.Combine(dir, (getProjectFileForEditOutput.ProjectFile.FileName + getProjectFileForEditOutput.ProjectFile.FileExtension));
                 using var stream = System.IO.File.Create(filePath);
-                stream.Write(bytes, 0, bytes.Length);
+                stream.Write(getProjectFileForEditOutput.ProjectFile.Bytes, 0, getProjectFileForEditOutput.ProjectFile.Bytes.Length);
                 //Uri siteUri = new Uri("http://www.contoso.com/");
 
-                string url = "https://mynextlevel.online/Clients/" + $"{tenant}/{getProjectFileForEditOutput.ProjectFile.FileName}";
+                string url = "https://mynextlevel.online/Clients/"  + $"{tenant}/{getProjectFileForEditOutput.ProjectFile.FileName + getProjectFileForEditOutput.ProjectFile.FileExtension}";
                 return View(model: url);
             }
             else
@@ -115,8 +115,7 @@ namespace GRC.Web.Areas.App.Controllers
         {
             var getProjectFileForEditOutput = await _projectFilesAppService.GetProjectFileForEdit(new EntityDto { Id = (int)id });
 
-            byte[] bytes = getProjectFileForEditOutput.ProjectFile.Bytes;
-            return File(bytes, getProjectFileForEditOutput.ProjectFile.ContentType, getProjectFileForEditOutput.ProjectFile.FileName);
+            return File(getProjectFileForEditOutput.ProjectFile.Bytes, getProjectFileForEditOutput.ProjectFile.ContentType, getProjectFileForEditOutput.ProjectFile.FileName+ getProjectFileForEditOutput.ProjectFile.FileExtension);
         }
         public async Task<PartialViewResult> ViewProjectFileModal(int id)
         {

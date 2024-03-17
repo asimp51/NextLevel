@@ -34,6 +34,7 @@
                     <th>@L("Trend")</th>
                     <th>@L("ControlEffectiveness")</th>
                     <th>@L("OpenTask")</th>
+                     <th>@L("Summary")</th>
 
                 </tr>
             </thead>
@@ -52,13 +53,13 @@
                             <td rowspan="@Model.RiskActivities[j].RiskHazards.Count">@itm.Activity</td>
                         }
 
-                    <td>
+                    <td id="h@(Model.RiskActivities[j].RiskHazards[i].Id)">
                         @itm1.Description 
                         <span style="font-size: 1em; color: #f10909; display: none" id="RS@(Model.RiskActivities[j].RiskHazards[i].Id)">
                             <i class="fas fa-flag"></i>
                         </span>
                                         </td>
-                        <td align="center" class="demo">
+                    <td align="center" class="demo">
                             @if (itm1.RiskControls.Count() > 0)
                             {
                                 <span class="badge1 border border-dark text-dark">@itm1.RiskControls.Count()</span>
@@ -70,18 +71,18 @@
                             }
                         </td>
 
-                        <td><span class="color-d mr-2" style="background-color:@itm1.BaseRiskRatingColor"></span>@itm1.BaseRiskRatingName</td>
+                        <td id="i@(Model.RiskActivities[j].RiskHazards[i].Id)"><span class="color-d mr-2" style="background-color:@itm1.BaseRiskRatingColor"></span>@itm1.BaseRiskRatingName</td>
                         @if (itm1.IsBaseRiskAcceptable == 1)
                         {
-                            <td><span class="color-d mr-2" style="background-color:@itm1.BaseRiskRatingColor"></span>@itm1.BaseRiskRatingName</td>
+                            <td id="r@(Model.RiskActivities[j].RiskHazards[i].Id)"><span class="color-d mr-2" style="background-color:@itm1.BaseRiskRatingColor"></span>@itm1.BaseRiskRatingName</td>
 
                         }
                         else
                         {
-                            <td><span class="color-d mr-2" style="background-color:@itm1.ResidualRiskRatingColor"></span>@itm1.ResidualRiskRatingName</td>
+                            <td id="r@(Model.RiskActivities[j].RiskHazards[i].Id)"><span class="color-d mr-2" style="background-color:@itm1.ResidualRiskRatingColor"></span>@itm1.ResidualRiskRatingName</td>
 
                         }
-                        <td>
+                        <td id="t@(Model.RiskActivities[j].RiskHazards[i].Id)">
                             @if (itm1.BaseMatrixScore > itm1.ResidualMatrixScore && itm1.BaseRiskRatingColor != itm1.ResidualRiskRatingColor)
                             {
                                 <i class="fal fa-arrow-alt-down"></i>
@@ -96,7 +97,7 @@
                                 <i class="fal fa-arrow-alt-right"></i>
                             }
                         </td>
-                        <td>
+                        <td id="c@(Model.RiskActivities[j].RiskHazards[i].Id)">
                              @if (itm1.RiskControls.Count() > 0)
 
                             {
@@ -160,12 +161,17 @@
                             </div>
                          </td>
 
-                        <td>
+                        <td id="t@(Model.RiskActivities[j].RiskHazards[i].Id)">
                             @await Component.InvokeAsync(typeof(AppTodoViewComponent), new { Hazard = Model.RiskActivities[j].RiskHazards[i].Id, IsRisk = true })
 
 
                         </td>
-
+                          <td>
+                              @if (itm1.RiskControls.Count() > 0)
+                            {
+                            <a href="#" id="@Model.RiskActivities[j].RiskHazards[i].Id" class="ml-3 badge1 border border-secondary text-secondary AIbutton"><i class="fas fa-book-reader"></i></a>
+                            }
+                        </td>
                     </tr>
                     i = i + 1;
                 }

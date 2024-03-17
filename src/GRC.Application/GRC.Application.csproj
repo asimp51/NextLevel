@@ -58,6 +58,7 @@
     <ProjectReference Include="..\GRC.Application.Shared\GRC.Application.Shared.csproj" />
     <ProjectReference Include="..\GRC.Core\GRC.Core.csproj" />
     <ProjectReference Include="..\GRC.EntityFrameworkCore\GRC.EntityFrameworkCore.csproj" />
+    <ProjectReference Include="..\GRC.FileStorage\GRC.FileStorage.csproj" />
   </ItemGroup>
 
   <ItemGroup>

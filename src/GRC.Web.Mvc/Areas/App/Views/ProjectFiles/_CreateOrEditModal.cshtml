@@ -7,6 +7,7 @@
 
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("ApprovalWorkflowfor") + " " + Model.ProjectFile.DocumentName))
 
+
 <div class="modal-body" id="ProjectFileInformationsModal">
     <div id="ProjectFileInformationsTab">
         @if (Model.ProjectFile.ResolutionStatus == 1 || Model.ProjectFile.ResolutionStatus == null || Model.ProjectFile.ResolutionStatus == 4)
@@ -72,7 +73,7 @@
                 </div>
                 <div class="col-md-8 mt-2">
                     <label class="form-label" for="ProjectFile_Resolution">@L("Type")</label>
-                       @if(Model.ProjectFile.ProjectFileWorkflows.Count==1)
+                       @if(Model.ProjectFile.ProjectFileWorkflows.Count ==1)
                         {
                             <div class="frame-wrap">
                                 <div class="form-check-inline ml-auto">
@@ -247,6 +248,9 @@
                                                                 <div class="ml-4"><a href="#">@itm.FileName</a></div>
                                                             </div>
                                                         }
+                                                        <div class="resolution-response mt-2">
+                                                            <div class="ml-2"><button type="button" id="@itm.Id" class="btn btn-sm btn-secondary Review-button" >Ask for Review</button></div>
+                                                        </div>
                                                     </div>
                                                 }
                                             </li>
@@ -471,13 +475,16 @@ else if (Model.ProjectFile.ResolutionStatus == 1 && Model.ProjectFile.IsApproval
     @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithStartAndCancel.cshtml")
 
 }
-else if(Model.ProjectFile.IsApproved == true)
-            {
 
-            }
-else if (IsGranted(AppPermissions.Pages_DocumentManagements_Edit) || Model.ProjectFile.CreatorUserId == AbpSession.UserId && Model.ProjectFile.ResolutionStatus == 1 && Model.ProjectFile.ProjectFileWorkflows.Any(c => c.Status != null))
+else if ((IsGranted(AppPermissions.Pages_DocumentManagements_Edit) || Model.ProjectFile.CreatorUserId == AbpSession.UserId) && Model.ProjectFile.ResolutionStatus == 1 && Model.ProjectFile.ProjectFileWorkflows.Any(c => c.Status != null))
 {
     <div id="startAndcancel">
         @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")
+    </div>
+}
+else
+{
+    <div id="cancel">
+        @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
     </div>
 }

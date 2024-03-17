@@ -784,21 +784,21 @@
                                                 <h5>File Storage</h5>
                                                  <label for="Setting_FileStorage_UseHostSettings" class="kt-checkbox">
                                         <input id="Setting_FileStorage_UseHostSettings" type="checkbox" name="FileStorage_UseHostSettings" value="true"
-                                        @(string.IsNullOrWhiteSpace(@ViewBag.ClientKeyId) ? "checked=\"checked\"" : "")>
+                                        @(string.IsNullOrWhiteSpace(@ViewBag.ClientKeySecret) ? "checked=\"checked\"" : "")>
                                                     @L("UseHostSettings")
                                                     <span></span>
                                                 </label>
-                                                <div class="collapse @(string.IsNullOrWhiteSpace(@ViewBag.ClientKeyId) ? "" : "show")">
+                                                <div class="collapse @(string.IsNullOrWhiteSpace(@ViewBag.ClientKeySecret) ? "" : "show")">
                                                        <div class="form-group">
-                                        <label for="TaxVatNo">@L("Startofyourfinancialyear")</label>
+                                        <label for="TaxVatNo">@L("StorageProvider")</label>
                                             @Html.DropDownList("fileStorageCategory", new SelectList(Model.Settings.Billing.FileStorageCategory,"Value", "Text", @ViewBag.FileStorageProvider), new { @class = "form-control status-input" })
                                     </div>
                                                     <div class="form-group">
-                                                        <label for="Setting_FileStorage_ClientId">@L("ClientId")*</label>
-                                            <input id="Setting_FileStorage_ClientId" type="text" class="form-control" name="ClientId" value="@ViewBag.ClientKeyId">
+                                                        <label for="Setting_FileStorage_ClientId">@L("ContainerName")*</label>
+                                            <input id="Setting_FileStorage_ClientId" type="text" readonly class="form-control" name="ClientId" value="@ViewBag.ClientKeyId">
                                                     </div>
                                                     <div class="form-group">
-                                                        <label for="Setting_FileStorage_ClientSecret">@L("ClientSecret")*</label>
+                                            <label for="Setting_FileStorage_ClientSecret">@L("ConnectionString")*</label>
                                                         <div class="input-group">
                                                             <input id="Setting_FileStorage_ClientSecret" type="password" class="form-control" name="ClientSecret" value="@ViewBag.ClientKeySecret">
                                                             <div class="input-group-append">
