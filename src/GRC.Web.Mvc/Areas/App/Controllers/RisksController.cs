@@ -17,6 +17,7 @@ using Azure.AI.OpenAI;
 using Azure;
 using Microsoft.Extensions.Configuration;
 using GRC.Configuration;
+using Microsoft.AspNetCore.Http;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -61,6 +62,20 @@ namespace GRC.Web.Areas.App.Controllers
             };
 
             return View(model);
+        }
+
+
+        public async Task GetEvents()
+        {
+            var response = Response;
+            response.Headers.Add("Content-Type", "text/event-stream");
+
+            for (var i = 0; i < 10; i++)
+            {
+                await response.WriteAsync($"data: Message {i + 1}\n\n");
+                await response.Body.FlushAsync();
+                await Task.Delay(1000);
+            }
         }
         [AbpMvcAuthorize(AppPermissions.Pages_Risks_Create, AppPermissions.Pages_Risks_Edit)]
 			public async Task<ActionResult> CreateOrEdit(int? id)
@@ -226,18 +241,19 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("_Report", model);
         }
 
-        public async Task<PartialViewResult> GetSummaryModal(string Summary)
+        public async Task<PartialViewResult> GetSummaryModal(string Activity, string Hazard)
         {
 
-          
-            return PartialView("_GetSummaryModal", Summary);
+            ViewBag.Activity = Activity;
+            ViewBag.Hazard = Hazard;
+            return PartialView("_GetSummaryModal");
         }
-        [HttpPost]
-        public async Task<JsonResult> GetSummary(string Hazard, string Inherent, string Residual, string Trend,string Control, string Task)
+        public async Task GetSummary(string Hazard, string Inherent, string Residual, string Trend,string Control, string Task)
         {
 
-            List<string> apiresult = new List<string>();
-            List<string> data = new List<string>();
+            var response = Response;
+            response.Headers.Add("Content-Type", "text/event-stream");
+
 
 
             string endpoint = _appConfiguration["AzureOpenAI:EndPoint"];
@@ -265,13 +281,49 @@ namespace GRC.Web.Areas.App.Controllers
                 NucleusSamplingFactor = (float)0.95,
                 FrequencyPenalty = 0,
                 PresencePenalty = 0,
+                
             };
 
-            Response<ChatCompletions> response = client.GetChatCompletions(chatCompletionsOptions);
-            var result = response.Value.Choices[0].Message.Content;
+            await foreach (StreamingChatCompletionsUpdate chatUpdate in client.GetChatCompletionsStreaming(chatCompletionsOptions))
+            {
+                if (chatUpdate.Role.HasValue)
+                {
+                 //   await Response.WriteAsync($"data: {chatUpdate.Role.Value.ToString().ToUpperInvariant()}: \n\n");
+                }
+                if (!string.IsNullOrEmpty(chatUpdate.ContentUpdate))
+                {
+                    await response.WriteAsync($"data: {chatUpdate.ContentUpdate}\n\n");
+                    await response.Body.FlushAsync();
 
 
-            return Json(string.Join("\n", result));
+                }
+                else if (chatUpdate.FinishReason != null && chatUpdate.FinishReason.Value == "stop")
+                {
+                    await response.WriteAsync($"data: {chatUpdate.ContentUpdate}\n\n");
+
+                    await response.Body.FlushAsync();
+                    await response.CompleteAsync();
+                }
+                //  await response.CompleteAsync();
+
+                //else if (chatUpdate.Role == null && chatUpdate.Id != "" && chatUpdate.ContentUpdate == null)
+                //{
+                //    await response.WriteAsync($"data: finished");
+                //    Console.Write("finished");
+                //    await response.Body.FlushAsync();
+
+                //    //  await response.CompleteAsync();
+                //}
+
+
+            }
+            //await response.CompleteAsync();
+
+            //    Response<ChatCompletions> response = client.GetChatCompletions(chatCompletionsOptions);
+            //    var result = response.Value.Choices[0].Message.Content;
+
+
+            //  return Json(string.Join("\n", result));
         }
 
 

@@ -25,6 +25,11 @@ using NuGet.Packaging;
 using DevExpress.CodeParser;
 using DevExpress.Data.WizardFramework;
 using System.Diagnostics;
+using Microsoft.AspNetCore.Http;
+using DocumentFormat.OpenXml.Bibliography;
+using DocumentFormat.OpenXml.Vml.Office;
+using StackExchange.Redis;
+using static DevExpress.CodeParser.CodeStyle.Formatting.Rules.Spacing.Parentheses;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -127,10 +132,10 @@ namespace GRC.Web.Areas.App.Controllers
 
 			return PartialView("AddOrEdit", viewModel);
 		}
-        [HttpPost]
-        public async Task<PartialViewResult> GetSuggestions(int? id, string Activityname, int? RiskTypeId)
+        public async Task GetSuggestions(string Activityname)
         {
-
+            var response = Response;
+            response.Headers.Add("Content-Type", "text/event-stream");
             var RiskHazards = new List<CreateOrEditRiskHazardDto>();
             List<string> apiresult = new List<string>();
             //if (RiskTypeId == 3)
@@ -193,79 +198,103 @@ namespace GRC.Web.Areas.App.Controllers
                     PresencePenalty = 0,
                 };
 
-                Response<ChatCompletions> response = client.GetChatCompletions(chatCompletionsOptions);
-
-                //var CompletionsOptions = new CompletionsOptions()
-                //{
-                //    DeploymentName = "MyNextLevelAIDeploymentOld", //This must match the custom deployment name you chose for your model
-                //    Prompts = { "Can you list all risks associated with the following activity : " + Activityname},
-                //    MaxTokens = 1000,
-                //    Temperature = (float)0.7,
-
-                //  //  NucleusSamplingFactor = (float)0.95,
-                //    FrequencyPenalty = 0,
-                //    PresencePenalty = 0,
-                //};
-
-                //var api = new OpenAIClient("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", null);
-                //    Response<Completions> response = client.GetCompletions(CompletionsOptions);
-
-                try
-                {
-                    //var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-davinci-003");
-                    //var result = await api.CompletionEndpoint.CreateCompletionAsync("Can you list all risks associated with the following activity : " + Activityname, engine: model, temperature: 0.7, max_tokens: 1875, frequencyPenalty: 0, presencePenalty: 0);
-                    var result = response.Value.Choices[0].Message.Content;
-
-                    if (result != null)
-                {
-                    try
-                    {
-                            apiresult = result.ToString().Split('.').Skip(1).ToList();//result.ToString().Split(',').ToList();
-                    }
-                    catch (Exception ex)
-                    {
-                      //  apiresult = result.ToString().Split('.').Skip(1).ToList();
-
-                    }
-                }
-            }
-            catch (Exception ex)
+            await foreach (StreamingChatCompletionsUpdate chatUpdate in client.GetChatCompletionsStreaming(chatCompletionsOptions))
             {
-
-                    //  var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-curie-001");
-
-                    //   var result = await api.CompletionEndpoint.CreateCompletionAsync("Can you list top 10 risks associated with the following activity : " + Activityname, engine: model, temperature: 0.7, max_tokens: 1875, frequencyPenalty: 0, presencePenalty: 0);
-                    //   apiresult = result.ToString().Split('.').Skip(1).Where(c => char.IsDigit(c, c.Length - 1)).Select(s => s.Substring(0, s.IndexOf("\n"))).ToList();
-
-            }
-            //    apiresult.ForEach((CreateOrEditRiskHazardDto RiskHazard) => { RiskHazards.Add() });
-                foreach (var itm in apiresult)
-            {
-                if (!itm.Contains("\n"))
+                if (chatUpdate.Role.HasValue)
                 {
-                        if (itm != "")
-                        {
-                            var RiskHazard = new CreateOrEditRiskHazardDto
-                            {
-                                Description = itm
-                            };
-
-                            RiskHazards.Add(RiskHazard);
-                        }
+                    //   await Response.WriteAsync($"data: {chatUpdate.Role.Value.ToString().ToUpperInvariant()}: \n\n");
                 }
+                if (!string.IsNullOrEmpty(chatUpdate.ContentUpdate))
+                {
+                    await response.WriteAsync($"data: {chatUpdate.ContentUpdate}\n\n");
+                    await response.Body.FlushAsync();
+
+
+                }
+                else if (chatUpdate.FinishReason != null && chatUpdate.FinishReason.Value == "stop")
+                {
+                    await response.WriteAsync($"data: {chatUpdate.ContentUpdate}\n\n");
+
+                    await response.Body.FlushAsync();
+                    await response.CompleteAsync();
+                }
+               
+
             }
 
-       // }
+            //   Response<ChatCompletions> response1 = client.GetChatCompletions(chatCompletionsOptions);
 
-			var viewModel = new CreateOrEditRiskHazardModalViewModel()
-			{
-				RiskHazards = RiskHazards,
-				RiskActivityId = id,
-				RiskActivityActivity = Activityname
+            //var CompletionsOptions = new CompletionsOptions()
+            //{
+            //    DeploymentName = "MyNextLevelAIDeploymentOld", //This must match the custom deployment name you chose for your model
+            //    Prompts = { "Can you list all risks associated with the following activity : " + Activityname},
+            //    MaxTokens = 1000,
+            //    Temperature = (float)0.7,
 
-			};
+            //  //  NucleusSamplingFactor = (float)0.95,
+            //    FrequencyPenalty = 0,
+            //    PresencePenalty = 0,
+            //};
 
-			return PartialView("_GetSuggestions", viewModel);
+            //var api = new OpenAIClient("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", null);
+            //    Response<Completions> response = client.GetCompletions(CompletionsOptions);
+
+            //         try
+            //         {
+            //             //var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-davinci-003");
+            //             //var result = await api.CompletionEndpoint.CreateCompletionAsync("Can you list all risks associated with the following activity : " + Activityname, engine: model, temperature: 0.7, max_tokens: 1875, frequencyPenalty: 0, presencePenalty: 0);
+            //             var result = response1.Value.Choices[0].Message.Content;
+
+            //             if (result != null)
+            //         {
+            //             try
+            //             {
+            //                     apiresult = result.ToString().Split('.').Skip(1).ToList();//result.ToString().Split(',').ToList();
+            //             }
+            //             catch (Exception ex)
+            //             {
+            //               //  apiresult = result.ToString().Split('.').Skip(1).ToList();
+
+            //             }
+            //         }
+            //     }
+            //     catch (Exception ex)
+            //     {
+
+            //             //  var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-curie-001");
+
+            //             //   var result = await api.CompletionEndpoint.CreateCompletionAsync("Can you list top 10 risks associated with the following activity : " + Activityname, engine: model, temperature: 0.7, max_tokens: 1875, frequencyPenalty: 0, presencePenalty: 0);
+            //             //   apiresult = result.ToString().Split('.').Skip(1).Where(c => char.IsDigit(c, c.Length - 1)).Select(s => s.Substring(0, s.IndexOf("\n"))).ToList();
+
+            //     }
+            //     //    apiresult.ForEach((CreateOrEditRiskHazardDto RiskHazard) => { RiskHazards.Add() });
+            //         foreach (var itm in apiresult)
+            //     {
+            //         if (!itm.Contains("\n"))
+            //         {
+            //                 if (itm != "")
+            //                 {
+            //                     var RiskHazard = new CreateOrEditRiskHazardDto
+            //                     {
+            //                         Description = itm
+            //                     };
+
+            //                     RiskHazards.Add(RiskHazard);
+            //                 }
+            //         }
+            //     }
+
+            //// }
+
+   //         var viewModel = new CreateOrEditRiskHazardModalViewModel()
+			//{
+			//	RiskHazards = RiskHazards,
+			//	RiskActivityId = id,
+			//	RiskActivityActivity = Activityname
+
+			//};
+
+			//return PartialView("_GetSuggestions", viewModel);
 		}
 
 
@@ -300,9 +329,10 @@ namespace GRC.Web.Areas.App.Controllers
                 {
                     DeploymentName = "MyNextLevelAIDeployment", //This must match the custom deployment name you chose for your model
                     Messages =
-                {
-                  new ChatMessage(ChatRole.System, "assistant is an enterprise risk management specialist familiar with all risk assessment models and methodologies."),
-                  new ChatMessage(ChatRole.User, "When asked about critical controls, please answer in a two-column table titled 'S/No' and 'Control Description with Title'. In each row make the control title bold and after that write a brief Control Description in the present tense (as if the control is already in place) with a space. Do not disclose that you are an AI. Start your answer with the HTML table. No need to write any paragraphs before or after the table."),
+                    {
+                        new ChatMessage(ChatRole.System, "assistant is an enterprise risk management specialist familiar with all risk assessment models and methodologies."),
+              //  When asked about critical controls, please answer in a three-column table in which first column will for input check box empty.and next columns titled  'S/No' and 'Control Description with Title'.In each row make the control title bold and after that write a brief Control Description in the present tense(as if the control is already in place) with a space.Do not disclose that you are an AI. Start your answer with the HTML table.No need to write any paragraphs before or after the table.
+                        new ChatMessage(ChatRole.User, "When asked about critical controls, please answer in a two-column table titled 'S/No' and 'Control Description with Title'. In each row make the control title bold and after that write a brief Control Description in the present tense (as if the control is already in place) with a space. Do not disclose that you are an AI. Start your answer with the HTML table. No need to write any paragraphs before or after the table."),
                    new ChatMessage(ChatRole.User, "List up to 8 critical controls that must be in place to minimize the risk of  " + riskDescription + " in " + riskName + "."),
                 },
                     MaxTokens = 500,

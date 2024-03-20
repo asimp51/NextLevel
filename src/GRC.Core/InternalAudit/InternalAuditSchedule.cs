@@ -50,7 +50,7 @@ namespace GRC.InternalAudit
 		public virtual bool? IsFinish { get; set; }
 
 		public virtual string CancelReason { get; set; }
-        //[NotMapped]
+        [NotMapped]
         public InternalAuditPlan  InternalAuditPlans { get; set; }
 
         

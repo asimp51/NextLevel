@@ -12161,6 +12161,9 @@ namespace GRC.Migrations
                     b.Property<int?>("ObjectiveId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("ParentId")
+                        .HasColumnType("int");
+
                     b.Property<decimal?>("Progress")
                         .HasColumnType("decimal(18,2)");
 
@@ -12184,6 +12187,9 @@ namespace GRC.Migrations
 
                     b.Property<string>("Title")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("Type")
+                        .HasColumnType("int");
 
                     b.Property<long?>("UserId")
                         .HasColumnType("bigint");

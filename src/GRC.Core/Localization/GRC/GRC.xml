@@ -3299,6 +3299,8 @@
     <text name="New">New</text>
     <text name="GeneralInformation">General Information</text>
     <text name="Summary">Summary</text>
+    <text name="AIGeneratedRiskSummary">AI Generated Risk Summary</text>
+
     <text name="Trail">Trail</text>
     <text name="Findings">Findings</text>
     <text name="ObservationsandOpportunitiesforImprovement">Observations</text>

@@ -4,15 +4,30 @@
 @using GRC.Web.Areas.App.Models.LTAuditCriterias
 @using GRC.Web.Areas.App.Startup
 @model string
+@{
+    string Activity = @ViewBag.Activity;
+    string Hazard = @ViewBag.Hazard;
 
-@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("Summary")))
+}
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("AIGeneratedRiskSummary")))
 <style>
+    .cke_top {
+        display: none !important
+    }
+
     .text-wrap {
   position: relative;
 /*   background-color: #eee;
- */  padding: 2em;
+   padding: 2em;*/
 }
-
+/* .code-example .copy-icon {
+    align-self: center;
+    cursor: pointer;
+    margin-top: -0.1rem;
+    -webkit-mask-image: url(/static/media/clippy.92fffda….svg);
+    mask-image: url(/static/media/clippy.92fffda….svg);
+} */
 textarea {
   min-width: 20vw;
   max-width: 80vw;
@@ -37,8 +52,8 @@ textarea::-webkit-scrollbar-thumb:hover {
 
 .clipboard.icon {
   position: absolute;
-    top: 2.3em;
-    right: 2.5em;
+    top: .3em;
+    right: 1.8em;
   margin-top: 4px;
   margin-left: 4px;
   width: 11px;
@@ -70,11 +85,16 @@ textarea::-webkit-scrollbar-thumb:hover {
 }
 </style>
 <div class="modal-body">
-	
+	<div class="flex-fill">
+                                                    <span class="h4">Activity:</span>
+@Activity                                                </div>
+<div class="flex-fill">
+                                                    <span class="h4">Risk:</span>
+@Hazard    
 
-    <div class="text-wrap">
+    <div class="text-wrap mt-2">
 
-        <textarea rows="15" class="form-control" id="Summary" value="@Model" type="text" name="meetingTypeName">@Model</textarea>
+        <textarea rows="15" class="form-control" id="Summary" value="@Model" type="text" name="Summary">@Model</textarea>
          <div id="copyToClipboard-a" class="clipboard icon"></div>
 
         @*  <div class="input-group-prepend">
@@ -84,11 +104,26 @@ textarea::-webkit-scrollbar-thumb:hover {
 
 </div>
  <script>
+       var editor =CKEDITOR.replace("Summary", {removePlugins: 'toolbar', height: 350 });
+
    document.getElementById('copyToClipboard-a').addEventListener('click', function() {
-  
-  var text = document.getElementById('Summary');
-  text.select();
-  document.execCommand('copy');
+  debugger
+  editor.focus();
+editor.once( 'selectionChange', function() {
+    editor.execCommand( 'copy' );
+});
+editor.execCommand( 'selectAll' );
+  // var text = CKEDITOR.instances.Summary.getData();
+  // text.select();
+  // document.execCommand('copy');
+//   const button = document.querySelector("button");
+// const evtSource = new EventSource("sse.php");
+
+// button.onclick = () => {
+//   console.log("Connection closed");
+//   evtSource.close();
+// };
+
 
 })
   </script>

@@ -50,7 +50,9 @@
                     <tr>
                         @if (i == 0)
                         {
-                            <td rowspan="@Model.RiskActivities[j].RiskHazards.Count">@itm.Activity</td>
+
+                            <td id="a@(j)" rowspan="@(Model.RiskActivities[j].RiskHazards.Count)">@itm.Activity</td>
+
                         }
 
                     <td id="h@(Model.RiskActivities[j].RiskHazards[i].Id)">
@@ -169,7 +171,7 @@
                           <td>
                               @if (itm1.RiskControls.Count() > 0)
                             {
-                            <a href="#" id="@Model.RiskActivities[j].RiskHazards[i].Id" class="ml-3 badge1 border border-secondary text-secondary AIbutton"><i class="fas fa-book-reader"></i></a>
+                            <a href="#" data-row="@j" id="@Model.RiskActivities[j].RiskHazards[i].Id" class="ml-3 badge1 border border-secondary text-secondary AIbutton"><i class="fas fa-book-reader"></i></a>
                             }
                         </td>
                     </tr>

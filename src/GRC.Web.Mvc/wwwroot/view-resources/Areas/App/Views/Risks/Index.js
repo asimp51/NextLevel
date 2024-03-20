@@ -50,33 +50,66 @@
 
           $(document).on("click", ".AIbutton", function (e) {
                 debugger;
-                abp.ui.setBusy();
+             //   abp.ui.setBusy();
                 var id = this.id;
+                var rowId=this.dataset.row;
                 var hazard = $("#h" + id).text();
+                 var activity = $("#a" + rowId).text();
                 var inherent = $("#i"+ id).text();
                  var residual = $("#r" + id).text();
                 var trend = $("#t" + id +"> i").attr("class");
                  var control = $("#c" + id+"> div:nth-child(1)").text();
                 var task = $("#t" + id+"> span").text();
 
+                _viewRiskSummaryModal.open({ Activity : activity, Hazard : hazard });
+
                 e.stopImmediatePropagation();
-                $.ajax({
-                    method: 'POST',
-                    url: abp.appPath + "App/Risks/GetSummary",
-                    datatype: 'json',
-                    async: true,
-                    data: { Hazard : hazard, Inherent : inherent, Residual : residual, Trend :trend , Control : control, Task :task },
-                    success: function (response) {
-                        abp.ui.clearBusy();
-                        debugger;
-                                    _viewRiskSummaryModal.open({ Summary: response.result });
+                  var source = new EventSource(abp.appPath + "App/Risks/GetSummary?Activity="+activity+"&Hazard="+hazard+"&Inherent="+inherent+"&Residual="+residual+"&Trend="+trend+"&Control="+control+"&Task="+task);
+       
+        source.onmessage = function (event) {
+            debugger;
+            if (event.data == "" || event.data == '') {
+        source.close(); // stop retry
+    }
+                        if(event.data==":")
+                        {
+                           CKEDITOR.instances['Summary'].insertHtml(event.data)
 
-                        
+                          //  CKEDITOR.instances['Summary'].insertHtml("<br>");
+                          CKEDITOR.instances['Summary'].insertHtml("<br>");
 
-                    }
-                }).always(function () {
-                    abp.ui.clearBusy();
-                });;
+                        }
+                         else if(event.data.indexOf("Recomme") != -1)
+                        {
+                           CKEDITOR.instances['Summary'].insertHtml("<br>");
+                           CKEDITOR.instances['Summary'].insertHtml("<br>");
+
+                           CKEDITOR.instances['Summary'].insertHtml(event.data)
+
+                        }
+                         else if($.isNumeric(event.data))
+                        {
+                          CKEDITOR.instances['Summary'].insertHtml("<br>");
+
+                           CKEDITOR.instances['Summary'].insertHtml(event.data)
+
+                        }
+                        else
+                        {
+                          CKEDITOR.instances['Summary'].insertHtml(event.data)
+
+                        }
+
+   //                     var e = CKEDITOR.instances['Summary'];
+    //  if(e){
+     //       e.value += event.data;
+     // }
+             // document.getElementById("Summary").innerHTML+=e.data 
+           
+        }
+
+     
+         
             });
         var getDateFilter = function (element) {
             if (element.data("DateTimePicker").date() == null) {
