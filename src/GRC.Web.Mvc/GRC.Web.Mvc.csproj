@@ -1430,6 +1430,7 @@
     <None Include="Areas\App\Views\Objectives\UNLinkedObjective.cshtml" />
     <None Include="Areas\App\Views\Objectives\ViewObjective.cshtml" />
     <None Include="Areas\App\Views\Objectives\_AddTeam.cshtml" />
+    <None Include="Areas\App\Views\Objectives\_GetActionPlanModal.cshtml" />
     <None Include="Areas\App\Views\Objectives\_GetComments.cshtml" />
     <None Include="Areas\App\Views\Objectives\_GetKR.cshtml" />
     <None Include="Areas\App\Views\Objectives\_GetTree.cshtml" />
@@ -1580,6 +1581,7 @@
     <None Include="Areas\App\Views\RiskHazards\RiskMatrixTool.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\ViewRiskHazard.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\_CreateOrEditModal.cshtml" />
+    <None Include="Areas\App\Views\RiskHazards\_GetControlSuggestionsModal.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\_GetSuggestions.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\_RiskChangeReason.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\_ViewRiskHazardModal.cshtml" />
@@ -1748,6 +1750,7 @@
     <None Include="Areas\App\Views\Todolists\ViewTodolist.cshtml" />
     <None Include="Areas\App\Views\Todolists\_CreateOrEdit.cshtml" />
     <None Include="Areas\App\Views\Todolists\_CreateOrEditModal.cshtml" />
+    <None Include="Areas\App\Views\Todolists\_GetActionPlanModal.cshtml" />
     <None Include="Areas\App\Views\Todolists\_subTaskList.cshtml" />
     <None Include="Areas\App\Views\Todolists\_TaskByUserStatusChart.cshtml" />
     <None Include="Areas\App\Views\TodoPriorities\Index.cshtml" />

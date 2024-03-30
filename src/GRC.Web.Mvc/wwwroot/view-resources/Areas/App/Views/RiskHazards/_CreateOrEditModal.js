@@ -160,12 +160,16 @@
                        
      if($.isNumeric(event.data))
      name ="Repeated["+ (parseInt(event.data) -1)+"][description]";
-                         if($.isNumeric(event.data) && event.data!="1")
+                         if($.isNumeric(event.data) && event.data!="1" && event.data!=' "')
                         {
                               $("#addHazard10").trigger("click");
-                             
+                             if ($.isNumeric(event.data) || event.data == ".") {
 
-                            document.getElementsByName(name)[0].value +=event.data;
+                             }
+                             else {
+                                 document.getElementsByName(name)[0].value += event.data;
+
+                             }
 
 
 
@@ -176,11 +180,18 @@
                             if(event.data=="1")
                             {
 
-                            document.getElementsByName(name)[0].value =event.data;
+                        //    document.getElementsByName(name)[0].value =event.data;
                             }
+                            else if (event.data == ".") {
+
+                                 //    document.getElementsByName(name)[0].value =event.data;
+                             }
                             else
                             {
+                                if(document.getElementsByName(name)[0].value!="")
                              document.getElementsByName(name)[0].value +=event.data;
+                             else
+                             document.getElementsByName(name)[0].value = $.trim(event.data);
 
                             }
 

@@ -19,6 +19,11 @@ using Abp.Domain.Repositories;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.VisualBasic;
 using OpenXmlPowerTools;
+using Azure.AI.OpenAI;
+using Azure;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Configuration;
+using GRC.Configuration;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -29,9 +34,12 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly ITodolistsAppService _todolistsAppService;
         private readonly UserManager _userManager;
         private readonly IRepository<TodoStatus> _todoStatusRepository;
+        private readonly IConfigurationRoot _appConfiguration;
 
-        public TodolistsController(IRepository<TodoStatus> todoStatusRepository, ITodolistsAppService todolistsAppService, UserManager userManager)
+        public TodolistsController(IAppConfigurationAccessor configurationAccessor,IRepository<TodoStatus> todoStatusRepository, ITodolistsAppService todolistsAppService, UserManager userManager)
         {
+            _appConfiguration = configurationAccessor.Configuration;
+
             _todolistsAppService = todolistsAppService;
             _userManager = userManager;
             _todoStatusRepository = todoStatusRepository;
@@ -134,6 +142,78 @@ namespace GRC.Web.Areas.App.Controllers
 
             return ViewComponent("AppTodo", new { TaskId = TaskId , ModuleId = ModuleId });
         }
+
+        public async Task<PartialViewResult> GetActionPlanModal()
+        {
+
+
+            return PartialView("_GetActionPlanModal");
+        }
+        public async Task GetActionPlan(string Task)
+        {
+
+            var response = Response;
+            response.Headers.Add("Content-Type", "text/event-stream");
+
+
+
+            string endpoint = _appConfiguration["AzureOpenAI:EndPoint"];
+            string key = _appConfiguration["AzureOpenAI:Key"];
+            OpenAIClient client = null;
+
+            try
+            {
+                client = new OpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
+            }
+            catch (Exception ex)
+            {
+
+            }
+            var chatCompletionsOptions = new ChatCompletionsOptions()
+            {
+                DeploymentName = "MyNextLevelAIDeployment", //This must match the custom deployment name you chose for your model
+                Messages =
+                {
+    //new ChatMessage(ChatRole.User, "please answer in a two-column table in which first column will for input checkbox with incremental value with no title. Start your answer with the HTML table.No need to write any paragraphs before or after the table."),
+
+                        new ChatMessage(ChatRole.User, "Create an action plan list of 8 (titles only ) for the following task " + Task + "."),                },
+                MaxTokens = 250,
+                Temperature = (float)0.7,
+
+                NucleusSamplingFactor = (float)0.95,
+                FrequencyPenalty = 0,
+                PresencePenalty = 0,
+
+            };
+
+            await foreach (StreamingChatCompletionsUpdate chatUpdate in client.GetChatCompletionsStreaming(chatCompletionsOptions))
+            {
+                if (chatUpdate.Role.HasValue)
+                {
+                    //   await Response.WriteAsync($"data: {chatUpdate.Role.Value.ToString().ToUpperInvariant()}: \n\n");
+                }
+                if (!string.IsNullOrEmpty(chatUpdate.ContentUpdate) && chatUpdate.ContentUpdate != "\n")
+                {
+                    await response.WriteAsync($"data: {chatUpdate.ContentUpdate}\n\n");
+                    await response.Body.FlushAsync();
+
+
+                }
+                else if (chatUpdate.FinishReason != null && chatUpdate.FinishReason.Value == "stop")
+                {
+                    await response.WriteAsync($"data: {chatUpdate.ContentUpdate}\n\n");
+
+                    await response.Body.FlushAsync();
+                    await response.CompleteAsync();
+                }
+
+
+
+            }
+
+        }
+
+
         [HttpPost]
         //    [AbpAllowAnonymous]
         public async Task<ActionResult> GetTasks(int? Assignedby,int? Assignedto, int? Status, int? Priority,DateTime? From,DateTime? To, DateTime? DueTo, DateTime? DueFrom)

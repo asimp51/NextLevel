@@ -26,6 +26,11 @@ using System.Globalization;
 using Newtonsoft.Json;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Azure.AI.OpenAI;
+using Azure;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Configuration;
+using GRC.Configuration;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -44,9 +49,11 @@ namespace GRC.Web.Areas.App.Controllers
 		private readonly IRepository<LinkedCorporateObjective> _linkedCorporateObjectiveRepository;
 		private readonly IRepository<KeyResult> _keyResultRepository;
 		private readonly IRepository<LinkedObjective> _linkedObjectiveRepository;
+        private readonly IConfigurationRoot _appConfiguration;
 
-		public ObjectivesController(IRepository<LinkedObjective> linkedObjectiveRepository,IRepository<KeyResult> keyResultRepository,IRepository<LinkedCorporateObjective> linkedCorporateObjectiveRepository,IRepository<CorporateObjective> corporateObjectiveRepository,ITodolistsAppService todolistsAppService,IApplicationCommentsesAppService applicationCommentsesAppService,IHostEnvironment env, IRepository<User, long> lookup_userRepository, IRepository<ApplicationComments> applicationCommentsRepository,IRepository<AgendaTask> agendaTaskRepository,IObjectivesAppService objectivesAppService)
+        public ObjectivesController(IAppConfigurationAccessor configurationAccessor, IRepository<LinkedObjective> linkedObjectiveRepository,IRepository<KeyResult> keyResultRepository,IRepository<LinkedCorporateObjective> linkedCorporateObjectiveRepository,IRepository<CorporateObjective> corporateObjectiveRepository,ITodolistsAppService todolistsAppService,IApplicationCommentsesAppService applicationCommentsesAppService,IHostEnvironment env, IRepository<User, long> lookup_userRepository, IRepository<ApplicationComments> applicationCommentsRepository,IRepository<AgendaTask> agendaTaskRepository,IObjectivesAppService objectivesAppService)
         {
+            _appConfiguration = configurationAccessor.Configuration;
             _objectivesAppService = objectivesAppService;
 			_agendaTaskRepository = agendaTaskRepository;
 			_applicationCommentsRepository = applicationCommentsRepository;
@@ -241,7 +248,80 @@ namespace GRC.Web.Areas.App.Controllers
 			return ViewComponent("KeyResults", new { MasterRecordId = id });
 		}
 
-		[HttpPost]
+        public async Task<PartialViewResult> GetActionPlanModal()
+        {
+
+        
+            return PartialView("_GetActionPlanModal");
+        }
+        public async Task GetActionPlan(string Task)
+        {
+
+            var response = Response;
+            response.Headers.Add("Content-Type", "text/event-stream");
+
+
+
+            string endpoint = _appConfiguration["AzureOpenAI:EndPoint"];
+            string key = _appConfiguration["AzureOpenAI:Key"];
+            OpenAIClient client = null;
+
+            try
+            {
+                client = new OpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
+            }
+            catch (Exception ex)
+            {
+
+            }
+            var chatCompletionsOptions = new ChatCompletionsOptions()
+            {
+                DeploymentName = "MyNextLevelAIDeployment", //This must match the custom deployment name you chose for your model
+                Messages =
+                {
+    //new ChatMessage(ChatRole.User, "please answer in a two-column table in which first column will for input checkbox with incremental value with no title. Start your answer with the HTML table.No need to write any paragraphs before or after the table."),
+
+                        new ChatMessage(ChatRole.User, "Create an action plan list of 8 (titles only ) for the following task " + Task + "."),                },
+                MaxTokens = 250,
+                Temperature = (float)0.7,
+
+                NucleusSamplingFactor = (float)0.95,
+                FrequencyPenalty = 0,
+                PresencePenalty = 0,
+
+            };
+
+            await foreach (StreamingChatCompletionsUpdate chatUpdate in client.GetChatCompletionsStreaming(chatCompletionsOptions))
+            {
+                if (chatUpdate.Role.HasValue)
+                {
+                    //   await Response.WriteAsync($"data: {chatUpdate.Role.Value.ToString().ToUpperInvariant()}: \n\n");
+                }
+                if (!string.IsNullOrEmpty(chatUpdate.ContentUpdate) && chatUpdate.ContentUpdate!="\n")
+                {
+                    await response.WriteAsync($"data: {chatUpdate.ContentUpdate}\n\n");
+                    await response.Body.FlushAsync();
+
+
+                }
+                else if (chatUpdate.FinishReason != null && chatUpdate.FinishReason.Value == "stop")
+                {
+                    await response.WriteAsync($"data: {chatUpdate.ContentUpdate}\n\n");
+
+                    await response.Body.FlushAsync();
+                    await response.CompleteAsync();
+                }
+             
+
+
+            }
+         
+        }
+
+
+
+
+        [HttpPost]
 		public async Task<ViewComponentResult> GetTeamPic(int? id)
 		{
 

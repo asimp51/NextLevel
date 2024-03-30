@@ -1,0 +1,20 @@
+﻿@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.LTAuditCriterias
+@using GRC.Web.Areas.App.Startup
+
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("AIGeneratedActionPlan")))
+
+<div class="modal-body">
+	
+
+    <div id="actionplan">
+
+      
+    </div>
+
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

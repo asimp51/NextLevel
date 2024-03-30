@@ -1534,28 +1534,57 @@
 
                                                 $(document).on("click", ".AIbutton1", function (e) {
                 debugger;
-                abp.ui.setBusy();
+          //      abp.ui.setBusy();
                 var id = $(this).data("val");
                 var hazard = $("#Hdesc" + id).val();
                 var activity = $("#PId").val();
 
                 e.stopImmediatePropagation();
-                $.ajax({
-                    method: 'POST',
-                    url: abp.appPath + "App/RiskHazards/GetPlan",
-                    datatype: 'json',
-                    async: true,
-                    data: { Hazard: hazard, Activity: activity },
-                    success: function (response) {
-                        abp.ui.clearBusy();
+                 var source = new EventSource(abp.appPath + "App/RiskHazards/GetPlan?Hazard="+hazard+"&Activity="+activity);
 
-                        $("#RiskHazard_ContigencyPlan" + id).val("")
-                        $("#RiskHazard_ContigencyPlan" + id).val(response.result)
+        source.onmessage = function (event) {
+                                                if (event.data == "" || event.data == '') {
+                                                                                                    debugger;
 
-                    }
-                }).always(function () {
-                    abp.ui.clearBusy();
-                });;
+//abp.ui.clearBusy();
+        source.close(); // stop retry
+
+    }
+    debugger;
+   var name ="RiskHazard_ContigencyPlan" + id;
+                        
+                        
+                        if($.isNumeric(event.data) || event.data==" -")
+                        {
+                            document.getElementById(name).value +="\n";
+
+                            document.getElementById(name).value +=event.data;
+
+                        }
+                        else
+                        {
+                                                                document.getElementById(name).value +=event.data;
+
+                        }
+
+
+        }
+                // $.ajax({
+                //     method: 'POST',
+                //     url: abp.appPath + "App/RiskHazards/GetPlan",
+                //     datatype: 'json',
+                //     async: true,
+                //     data: { Hazard: hazard, Activity: activity },
+                //     success: function (response) {
+                //         abp.ui.clearBusy();
+
+                //         $("#RiskHazard_ContigencyPlan" + id).val("")
+                //         $("#RiskHazard_ContigencyPlan" + id).val(response.result)
+
+                //     }
+                // }).always(function () {
+                //     abp.ui.clearBusy();
+                // });;
             });
 
                                     var url = abp.appPath + 'App/ApplicationCommentses/UploadFile';
@@ -2763,7 +2792,7 @@
 
 
                var _OpenAIModal = new app.ModalManager({
-            viewUrl: abp.appPath + 'App/RiskHazards/GetControlSuggestions',
+                viewUrl: abp.appPath + 'App/RiskHazards/GetControlSuggestionsModal',
             modalClass: 'OpenAIModal'
         });
 
@@ -2773,13 +2802,59 @@
             var Id=this.id
              data=[];
               data1=[];
-
+              var risk=$("#PId").val();
+              var description =$("#Hdesc" + Id).val().trim();
             $("#controlhazardId").val(Id);
             e.stopImmediatePropagation();
 
-            _OpenAIModal.open({ id: Id, riskName: $("#PId").val()  , riskDescription: $("#Hdesc" + Id).val().trim() });
-                        @*if (localStorage.getItem("ControlsData") === null) {
-                        }*@
+            _OpenAIModal.open();
+               var source = new EventSource(abp.appPath + "App/RiskHazards/GetControlSuggestions?id="+Id+"&riskName="+risk+"&riskDescription="+description);
+       
+       source.onmessage = function (event) {
+            debugger;
+                        if (event.data == "" || event.data == '') {
+                    source.close(); // stop retry
+    }
+                                debugger;
+                                              var eventList = document.getElementById("actionplan");
+
+                                if($.isNumeric(event.data))
+                        {
+                              let   linebreak = document.createElement("br");
+                                                        eventList.appendChild(linebreak);
+
+                             let checkbox = document.createElement('input');
+ 
+            // Assigning the attributes to created checkbox
+            checkbox.type = "checkbox";
+            checkbox.name = "name";
+            checkbox.value = event.data;
+            checkbox.id = event.data;
+              eventList.appendChild(checkbox);
+
+                                 newElement = document.createElement("label");
+                                             newElement.classList.add('form-label ml-2');
+               if(!$.isNumeric(event.data) && event.data != "." && event.data != ' "' )
+{
+  newElement.textContent = `${event.data}`;
+  eventList.appendChild(newElement);
+}
+
+            // document.getElementById('actionplan').innerHTML += event.data;
+                        }
+                        else{
+               if(!$.isNumeric(event.data) && event.data != "." && event.data != ' "' )
+                newElement.textContent += `${event.data}`;
+                else
+                  eventList.appendChild(newElement);
+
+                        }
+
+                        }
+
+  
+     
+         
             });
 
         $(document).on('change', ".form-check-input", function (e) {

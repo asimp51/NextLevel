@@ -2871,6 +2871,8 @@
     <text name="DeleteFollowUp">Delete follow up</text>
     <text name="FollowUps">Follow ups</text>
     <text name="NextFollowUpDateRange">Next follow up date range</text>
+    <text name="ActionPlan">Action Plan</text>
+
     <!--<text name="ActionPlanResposibility">Action plan resposibility</text>
     <text name="GRC.ObjectiveManagement.ActionPlanResposibility">ActionPlanResposibility</text>
     <text name="ActionPlanId">Action plan id</text>
@@ -3300,6 +3302,10 @@
     <text name="GeneralInformation">General Information</text>
     <text name="Summary">Summary</text>
     <text name="AIGeneratedRiskSummary">AI Generated Risk Summary</text>
+    <text name="AIGeneratedActionPlan">AI Generated Action Plan</text>
+    <text name="AIGeneratedControls">AI Generated Controls</text>
+
+    
 
     <text name="Trail">Trail</text>
     <text name="Findings">Findings</text>

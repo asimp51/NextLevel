@@ -19,7 +19,70 @@
                 locale: abp.localization.currentLanguage.name,
                 format: 'L',
             });
+
+              var _viewActionPlanModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/Todolists/GetActionPlanModal',
+            modalClass: 'ViewActionPlanModal'
+        });
           
+              var newElement;
+                      $(document).on("click",".AIbutton", function (e) {
+             //   abp.ui.setBusy();
+                var id = this.id;
+               
+
+                _viewActionPlanModal.open();
+
+                e.stopImmediatePropagation();
+                  var source = new EventSource(abp.appPath + "App/Objectives/GetActionPlan?Task="+id);
+       
+       source.onmessage = function (event) {
+            debugger;
+                        if (event.data == "" || event.data == '') {
+                    source.close(); // stop retry
+    }
+                                debugger;
+                                              var eventList = document.getElementById("actionplan");
+
+                                if($.isNumeric(event.data))
+                        {
+                              let   linebreak = document.createElement("br");
+                                                        eventList.appendChild(linebreak);
+
+                             let checkbox = document.createElement('input');
+ 
+            // Assigning the attributes to created checkbox
+            checkbox.type = "checkbox";
+            checkbox.name = "name";
+            checkbox.value = event.data;
+            checkbox.id = event.data;
+              eventList.appendChild(checkbox);
+
+                                 newElement = document.createElement("label");
+                                             newElement.classList.add('form-label ml-2');
+               if(!$.isNumeric(event.data) && event.data != "." && event.data != ' "' )
+{
+  newElement.textContent = `${event.data}`;
+  eventList.appendChild(newElement);
+}
+
+            // document.getElementById('actionplan').innerHTML += event.data;
+                        }
+                        else{
+               if(!$.isNumeric(event.data) && event.data != "." && event.data != ' "' )
+                newElement.textContent += `${event.data}`;
+                else
+                  eventList.appendChild(newElement);
+
+                        }
+
+                        }
+
+  
+     
+         
+            });
+
   
             //modal.find(".Prog").ionRangeSlider({
             //    min: 0,
