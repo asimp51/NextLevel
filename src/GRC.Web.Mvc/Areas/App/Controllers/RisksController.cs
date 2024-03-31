@@ -241,11 +241,13 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("_Report", model);
         }
 
-        public async Task<PartialViewResult> GetSummaryModal(string Activity, string Hazard)
+        public async Task<PartialViewResult> GetSummaryModal(string Activity, string Hazard,string Rating)
         {
 
             ViewBag.Activity = Activity;
             ViewBag.Hazard = Hazard;
+            ViewBag.Rating = Rating;
+
             return PartialView("_GetSummaryModal");
         }
         public async Task GetSummary(string Hazard, string Inherent, string Residual, string Trend,string Control, string Task)

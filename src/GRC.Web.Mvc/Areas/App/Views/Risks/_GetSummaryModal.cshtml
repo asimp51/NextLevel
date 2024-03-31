@@ -7,11 +7,28 @@
 @{
     string Activity = @ViewBag.Activity;
     string Hazard = @ViewBag.Hazard;
+        string Rating = @ViewBag.Rating;
 
 }
 
-@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("AIGeneratedRiskSummary")))
-<style>
+@* @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("AIGeneratedRiskSummary")))
+ *@
+ 
+ <div class="modal-header">
+     <img src="~/Images/microchip.png" class="mr-3"/>
+    <h3 class="modal-title">
+        <span><b>@Html.Raw(L("AIGeneratedRiskSummary"))</b></span>
+    </h3>
+    
+    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">x</button>
+
+</div>
+ 
+ <style>
+     .cke_bottom {
+        display: none !important
+    }
+
     .cke_top {
         display: none !important
     }
@@ -90,8 +107,11 @@ textarea::-webkit-scrollbar-thumb:hover {
 @Activity                                                </div>
 <div class="flex-fill">
                                                     <span class="h4">Risk:</span>
-@Hazard    
-
+@Hazard    </div>
+    <div class="flex-fill">
+        <span class="h4">Residual Risk Rating:</span>
+        @Rating
+    </div>
     <div class="text-wrap mt-2">
 
         <textarea rows="15" class="form-control" id="Summary" value="@Model" type="text" name="Summary">@Model</textarea>
@@ -103,6 +123,12 @@ textarea::-webkit-scrollbar-thumb:hover {
     </div>
 
 </div>
+
+
+
+   
+</div>
+
  <script>
        var editor =CKEDITOR.replace("Summary", {removePlugins: 'toolbar', height: 350 });
 

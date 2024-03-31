@@ -61,7 +61,7 @@
                  var control = $("#c" + id+"> div:nth-child(1)").text();
                 var task = $("#t" + id+"> span").text();
 
-                _viewRiskSummaryModal.open({ Activity : activity, Hazard : hazard });
+                _viewRiskSummaryModal.open({ Activity : activity, Hazard : hazard,Rating : residual});
 
                 e.stopImmediatePropagation();
                   var source = new EventSource(abp.appPath + "App/Risks/GetSummary?Activity="+activity+"&Hazard="+hazard+"&Inherent="+inherent+"&Residual="+residual+"&Trend="+trend+"&Control="+control+"&Task="+task);

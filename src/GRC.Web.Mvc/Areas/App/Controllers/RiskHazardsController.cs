@@ -338,7 +338,7 @@ namespace GRC.Web.Areas.App.Controllers
                     {
                         new ChatMessage(ChatRole.System, "assistant is an enterprise risk management specialist familiar with all risk assessment models and methodologies."),
               //  When asked about critical controls, please answer in a three-column table in which first column will for input check box empty.and next columns titled  'S/No' and 'Control Description with Title'.In each row make the control title bold and after that write a brief Control Description in the present tense(as if the control is already in place) with a space.Do not disclose that you are an AI. Start your answer with the HTML table.No need to write any paragraphs before or after the table.
-                        new ChatMessage(ChatRole.User, "When asked about critical controls, please answer  'Control Description with Title'. In each row make the control title bold and after that write a brief Control Description in the present tense (as if the control is already in place) with a space. Do not disclose that you are an AI. No need to write any paragraphs before or after the table."),
+                        new ChatMessage(ChatRole.User, "When asked about critical controls, please answer 'Control Description with Title In Numbered List'. In each row make the control title bold and after that write a brief Control Description in the present tense (as if the control is already in place) with a space. Do not disclose that you are an AI. No need to write any paragraphs before or after the table."),
                    new ChatMessage(ChatRole.User, "List up to 8 critical controls that must be in place to minimize the risk of  " + riskDescription + " in " + riskName + "."),
                 },
                     MaxTokens = 500,
@@ -490,7 +490,7 @@ namespace GRC.Web.Areas.App.Controllers
                   new ChatMessage(ChatRole.User, "When asked about creating a contingency plan, please make it in list format and make the headings bold and start with a title \\\"Contingency Plan\\\" in bold and bigger fonts."),
                     new ChatMessage(ChatRole.User, "Make a contingency plan that must be followed in the event of " + Hazard + " from " + Activity + " process/activity. Provide your answer in list format."),
                 },
-                MaxTokens = 250,
+                MaxTokens = 150,
                 Temperature = (float)0.7,
 
                 NucleusSamplingFactor = (float)0.95,

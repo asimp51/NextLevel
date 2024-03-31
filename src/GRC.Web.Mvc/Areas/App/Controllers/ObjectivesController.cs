@@ -248,10 +248,10 @@ namespace GRC.Web.Areas.App.Controllers
 			return ViewComponent("KeyResults", new { MasterRecordId = id });
 		}
 
-        public async Task<PartialViewResult> GetActionPlanModal()
+        public async Task<PartialViewResult> GetActionPlanModal(int? MasterId)
         {
+			ViewBag.MasterId= MasterId;
 
-        
             return PartialView("_GetActionPlanModal");
         }
         public async Task GetActionPlan(string Task)

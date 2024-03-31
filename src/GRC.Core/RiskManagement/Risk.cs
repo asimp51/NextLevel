@@ -25,7 +25,9 @@ namespace GRC.RiskManagement
 		public virtual int? RiskType { get; set; }
 
 		public virtual int? Progress { get; set; }
-		public virtual int? IsDeparment { get; set; }
+        public virtual int? ParentId { get; set; }
+
+        public virtual int? IsDeparment { get; set; }
 
 
 		public virtual int? RiskScope { get; set; }

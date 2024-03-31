@@ -28,10 +28,13 @@
               var newElement;
                       $(document).on("click",".AIbutton", function (e) {
              //   abp.ui.setBusy();
-                var id = this.id;
-               
+                                                   data=[];
 
-                _viewActionPlanModal.open();
+                var id = this.id;
+                var MasterId= $(this).attr("data-id")
+
+                _viewActionPlanModal.open({MasterId: MasterId});
+
 
                 e.stopImmediatePropagation();
                   var source = new EventSource(abp.appPath + "App/Objectives/GetActionPlan?Task="+id);
@@ -49,21 +52,28 @@
                               let   linebreak = document.createElement("br");
                                                         eventList.appendChild(linebreak);
 
+                                div = document.createElement('div');
+                           
+                                               div.classList.add('custom-control','custom-checkbox');
+                                           eventList.appendChild(div);
                              let checkbox = document.createElement('input');
+                                  checkbox.classList.add('custom-control-input','form-check-input');
  
             // Assigning the attributes to created checkbox
             checkbox.type = "checkbox";
             checkbox.name = "name";
             checkbox.value = event.data;
-            checkbox.id = event.data;
-              eventList.appendChild(checkbox);
+            checkbox.id = "default"+event.data;
+               div.appendChild(checkbox);
 
                                  newElement = document.createElement("label");
-                                             newElement.classList.add('form-label ml-2');
+                                                  newElement.setAttribute("for", "default"+event.data);
+                                                                                               newElement.classList.add('custom-control-label');
+
                if(!$.isNumeric(event.data) && event.data != "." && event.data != ' "' )
 {
   newElement.textContent = `${event.data}`;
-  eventList.appendChild(newElement);
+  div.appendChild(newElement);
 }
 
             // document.getElementById('actionplan').innerHTML += event.data;
@@ -72,7 +82,7 @@
                if(!$.isNumeric(event.data) && event.data != "." && event.data != ' "' )
                 newElement.textContent += `${event.data}`;
                 else
-                  eventList.appendChild(newElement);
+                  div.appendChild(newElement);
 
                         }
 
@@ -83,7 +93,52 @@
          
             });
 
-  
+    $(document).on('change', ".form-check-input", function (e) {
+       debugger
+                       e.stopImmediatePropagation();
+ if(this.checked)
+            {
+                    var currentRow=$(this).closest("div"); 
+                    var col3=currentRow.find("label").text(); // get current row 3rd TD
+                     let task = {
+                        ParentId: $("#MasterId").val(),
+                        Title:col3, 
+                        MasterRecordId: $("#MasterId").val(),
+                        ModuleId: $('#ModuleId').val(),
+                        Status: 1                     
+                     };
+                    data.push(task)
+            }
+            else{
+                 var currentRow=$(this).closest("div"); 
+                    var col3=currentRow.find("label").text(); // get current row 3rd TD
+                     let task = {
+                        ParentId: $("#MasterId").val(),
+                        Title:col3, 
+                        MasterRecordId: $("#MasterId").val(),
+                        ModuleId: $('#ModuleId').val(),
+                        Status: 1                     
+                     };
+                    data.pop(task)
+            }
+          
+        });
+           $(document).on('click', ".save-plan", function (e) {
+        debugger
+                abp.ui.setBusy();
+                              e.stopImmediatePropagation();
+_todolistsService.createList(data).done(function () {
+    _viewActionPlanModal.close();
+    abp.event.trigger('app.UpdateTodoVC', { TaskId: $("#MasterId").val(), ModuleId: $('#ModuleId').val() });
+                             abp.event.trigger('app.updateDatatable' + $("#MasterId").val());
+                                             
+
+                                            }).always(function () {
+
+                                            });
+              
+        });
+
             //modal.find(".Prog").ionRangeSlider({
             //    min: 0,
             //    max: 100,

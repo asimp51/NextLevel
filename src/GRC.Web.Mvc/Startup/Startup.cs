@@ -71,6 +71,7 @@ using DevExpress.XtraReports.Web.WebDocumentViewer;
 using GRC.Web.Areas.App.Services;
 using DevExpress.XtraReports.Web.ReportDesigner.Services;
 using GRC.Web.Areas.App.DataSources;
+using Microsoft.AspNetCore.Http.Features;
 
 namespace GRC.Web.Startup
 {
@@ -121,6 +122,16 @@ namespace GRC.Web.Startup
                 configurator.ConfigureWebDocumentViewer(viewerConfigurator => {
                     viewerConfigurator.UseCachedReportSourceBuilder();
                 });
+            });
+
+            services.Configure<FormOptions>(options =>
+            {
+                options.ValueLengthLimit = int.MaxValue;
+                options.MultipartBodyLengthLimit = int.MaxValue;
+                options.MultipartHeadersLengthLimit = int.MaxValue;
+                options.KeyLengthLimit = int.MaxValue;
+                options.ValueCountLimit = int.MaxValue;
+
             });
             //  services.AddScoped<ReportStorageWebExtension, CustomReportStorageWebExtension>();
             //services.ConfigureReportingServices(configurator => {

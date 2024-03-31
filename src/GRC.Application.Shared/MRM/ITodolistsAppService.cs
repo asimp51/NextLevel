@@ -15,8 +15,10 @@ namespace GRC.MRM
 
         Task<GetTodolistForViewDto> GetTodolistForView(int id);
 		Task<List<TodolistDto>> GetTasks();
+        Task CreateList(List<CreateOrEditTodolistDto> input);
 
-		Task<object> GetAllTodo(int TaskId, int ModuleId);
+
+        Task<object> GetAllTodo(int TaskId, int ModuleId);
 
 		Task<IEnumerable<SelectListItem>> UserListWithDepartment();
 

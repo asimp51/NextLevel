@@ -23,7 +23,7 @@
 
     {
         int j = 0;
-        <table class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 table-responsive-sm table-responsive-ms table-responsive-lg table-responsive-xl">
+        <table id="RiskList" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 table-responsive-sm table-responsive-ms table-responsive-lg table-responsive-xl">
             <thead style="background-color: #cbc3c7f7">
                 <tr>
                     <th>@L("Activity")</th>
@@ -47,7 +47,7 @@
                      var ctrlScore = 0;
                                 var TotalctrlScore = 0;
                                 var ctrlCount = 0;
-                    <tr>
+                    <tr id="@Model.RiskActivities[j].Id" data-title="@itm.Activity">
                         @if (i == 0)
                         {
 

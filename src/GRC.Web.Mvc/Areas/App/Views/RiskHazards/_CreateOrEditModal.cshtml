@@ -2194,7 +2194,7 @@
 
                                     $(document).on("click", ".custom-control-input", function (e) {
                                         debugger;
-                                        if (this.checked && this.name != "clType"  &&  this.name != "isBaseRiskAcceptable" && this.name != "isResidualRiskAcceptable" && this.name != "isContigencyPlan" && this.name != "isLegelConcern" && this.name.indexOf("controlLimit") == -1 ) {
+                                        if (this.checked && this.name != "clType" && this.name != "name"  &&  this.name != "isBaseRiskAcceptable" && this.name != "isResidualRiskAcceptable" && this.name != "isContigencyPlan" && this.name != "isLegelConcern" && this.name.indexOf("controlLimit") == -1 ) {
                                             e.stopImmediatePropagation();
                                             $("#hazardId").val($(this).attr("data-id"))
                                             var id=this.id;
@@ -2816,28 +2816,37 @@
                     source.close(); // stop retry
     }
                                 debugger;
+                              
                                               var eventList = document.getElementById("actionplan");
-
+                                             
                                 if($.isNumeric(event.data))
                         {
                               let   linebreak = document.createElement("br");
-                                                        eventList.appendChild(linebreak);
-
+                                                       eventList.appendChild(linebreak);
+                            
+                                 div = document.createElement('div');
+                           
+                                               div.classList.add('custom-control','custom-checkbox');
+                                           eventList.appendChild(div);
                              let checkbox = document.createElement('input');
- 
+                                  checkbox.classList.add('custom-control-input','form-check-input');
+
             // Assigning the attributes to created checkbox
             checkbox.type = "checkbox";
             checkbox.name = "name";
             checkbox.value = event.data;
-            checkbox.id = event.data;
-              eventList.appendChild(checkbox);
+            checkbox.id = "default"+event.data;
+                  div.appendChild(checkbox);
 
                                  newElement = document.createElement("label");
-                                             newElement.classList.add('form-label ml-2');
+                                                  newElement.setAttribute("for", "default"+event.data);
+                                               //   label.htmlFor = 'some-input-id';
+
+                                             newElement.classList.add('custom-control-label');
                if(!$.isNumeric(event.data) && event.data != "." && event.data != ' "' )
 {
   newElement.textContent = `${event.data}`;
-  eventList.appendChild(newElement);
+  div.appendChild(newElement);
 }
 
             // document.getElementById('actionplan').innerHTML += event.data;
@@ -2846,7 +2855,7 @@
                if(!$.isNumeric(event.data) && event.data != "." && event.data != ' "' )
                 newElement.textContent += `${event.data}`;
                 else
-                  eventList.appendChild(newElement);
+                  div.appendChild(newElement);
 
                         }
 
@@ -2865,36 +2874,36 @@
             if(this.checked)
             {
                 if (radioValue == 1) { 
-                    var currentRow=$(this).closest("tr"); 
-                    var col3=currentRow.find("td:eq(2)").text(); // get current row 3rd TD
+                    var currentRow=$(this).closest("div"); 
+                    var col3=currentRow.find("label").text(); // get current row 3rd TD
 
                     data.push(col3)
-            $(this).closest('tr').css('background-color', 'lightgrey');
+            $(this).closest('div').css('background-color', 'lightgrey');
                 }
                 else
                 {
-                var currentRow = $(this).closest("tr");
-                var col3 = currentRow.find("td:eq(2)").text(); // get current row 3rd TD
+                var currentRow = $(this).closest("div");
+                var col3 = currentRow.find("label").text(); // get current row 3rd TD
 
                 data1.push(col3)
-                $(this).closest('tr').css('background-color', '#E1F0DE');
+                $(this).closest('div').css('background-color', '#E1F0DE');
                 }
 
             }
             else
             {
                  if (radioValue == 1) { 
-                 var currentRow=$(this).closest("tr"); 
-                    var col3=currentRow.find("td:eq(2)").text(); // get current row 3rd TD
-                    $(this).closest('tr').css('background-color', '');
+                 var currentRow=$(this).closest("div"); 
+                    var col3=currentRow.find("label").text(); // get current row 3rd TD
+                    $(this).closest('div').css('background-color', '');
 
                     data.pop(col3)
                  }
                  else
                  {
-                var currentRow = $(this).closest("tr");
-                var col3 = currentRow.find("td:eq(2)").text(); // get current row 3rd TD
-                $(this).closest('tr').css('background-color', '');
+                var currentRow = $(this).closest("div");
+                var col3 = currentRow.find("label").text(); // get current row 3rd TD
+                $(this).closest('div').css('background-color', '');
 
                 data1.pop(col3)
                  }
@@ -2902,7 +2911,7 @@
           
         });
            $(document).on('click', ".save-control", function (e) {
-           
+        debugger
                 abp.ui.setBusy();
                               e.stopImmediatePropagation();
 

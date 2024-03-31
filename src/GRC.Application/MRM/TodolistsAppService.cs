@@ -426,7 +426,25 @@ namespace GRC.MRM
 			return Tasks;
 		}
 
-        
+
+        public  async Task CreateList(List<CreateOrEditTodolistDto> input)
+        {
+			foreach (var obj in input)
+			{
+				var todolist = ObjectMapper.Map<Todolist>(obj);
+
+
+				if (AbpSession.TenantId != null)
+				{
+					todolist.TenantId = (int?)AbpSession.TenantId;
+				}
+                todolist.Code = await GetNextChildCodeAsync(todolist.ParentId);
+
+
+                await _todolistRepository.InsertAsync(todolist);
+			}
+        }
+
         public async Task<FileDto> GetTodolistsToExcel(GetAllTodolistsForExcelInput input)
          {
 			

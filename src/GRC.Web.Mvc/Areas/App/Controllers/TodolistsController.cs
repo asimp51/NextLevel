@@ -143,9 +143,9 @@ namespace GRC.Web.Areas.App.Controllers
             return ViewComponent("AppTodo", new { TaskId = TaskId , ModuleId = ModuleId });
         }
 
-        public async Task<PartialViewResult> GetActionPlanModal()
+        public async Task<PartialViewResult> GetActionPlanModal(int? MasterId)
         {
-
+            ViewBag.MasterId = MasterId;
 
             return PartialView("_GetActionPlanModal");
         }
