@@ -15,7 +15,7 @@ namespace GRC.MRM
 
         Task<GetTodolistForViewDto> GetTodolistForView(int id);
 		Task<List<TodolistDto>> GetTasks();
-        Task CreateList(List<CreateOrEditTodolistDto> input);
+        Task CreateList(List<CreateOrEditTodolistDto1> input);
 
 
         Task<object> GetAllTodo(int TaskId, int ModuleId);
@@ -25,14 +25,14 @@ namespace GRC.MRM
 
 		Task<GetTodolistForEditOutput> GetTodolistForEdit(EntityDto input);
 
-		Task<object> CreateOrEdit(CreateOrEditTodolistDto input);
+		Task<object> CreateOrEdit(CreateOrEditTodolistDto1 input);
 
 		Task Delete(EntityDto input);
 
-		Task Update(CreateOrEditTodolistDto input);
-        Task UpdateProgress(CreateOrEditTodolistDto input);
+		Task Update(CreateOrEditTodolistDto1 input);
+        Task UpdateProgress(CreateOrEditTodolistDto1 input);
 
-        Task AddDocTask(CreateOrEditTodolistDto input);
+        Task AddDocTask(CreateOrEditTodolistDto1 input);
 
 
 		Task<FileDto> GetTodolistsToExcel(GetAllTodolistsForExcelInput input);

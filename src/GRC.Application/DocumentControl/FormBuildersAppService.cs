@@ -313,7 +313,7 @@ namespace GRC.DocumentControl
                                    join o2 in _recordGroupTypeRepository.GetAll() on o.RecordGroupTypeId equals o2.Id into j2
                                    from s2 in j2.DefaultIfEmpty()
 
-                                   where o.RecordGroupTypeId == Id && o.ModuleId == 14
+                                   where o.RecordGroupTypeId == Id //&& o.ModuleId == 14
                                    select new
                                    {
                                        o.AutoCode,

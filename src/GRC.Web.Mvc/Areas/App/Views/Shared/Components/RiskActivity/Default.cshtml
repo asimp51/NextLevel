@@ -55,13 +55,13 @@
 
                         }
 
-                    <td id="h@(Model.RiskActivities[j].RiskHazards[i].Id)">
+                        <td id="h@(Model.RiskActivities[j].RiskHazards[i].Id)" data-rId="@itm1.Id">
                         @itm1.Description 
                         <span style="font-size: 1em; color: #f10909; display: none" id="RS@(Model.RiskActivities[j].RiskHazards[i].Id)">
                             <i class="fas fa-flag"></i>
                         </span>
                                         </td>
-                    <td align="center" class="demo">
+                    <td align="center" class="demo" data-rId="@itm1.Id">
                             @if (itm1.RiskControls.Count() > 0)
                             {
                                 <span class="badge1 border border-dark text-dark">@itm1.RiskControls.Count()</span>

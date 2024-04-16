@@ -72,13 +72,20 @@ using GRC.Web.Areas.App.Services;
 using DevExpress.XtraReports.Web.ReportDesigner.Services;
 using GRC.Web.Areas.App.DataSources;
 using Microsoft.AspNetCore.Http.Features;
-
+using GRC.Web.Areas.App;
+using DevExpress.DashboardAspNetCore;
+using DevExpress.DashboardWeb;
+using GRC.Web.Areas.App.Configuration;
+using Microsoft.Extensions.FileProviders;
+using Microsoft.Extensions.Hosting.Internal;
 namespace GRC.Web.Startup
 {
     public class Startup
     {
         private readonly IConfigurationRoot _appConfiguration;
         private readonly IWebHostEnvironment _hostingEnvironment;
+        public IFileProvider FileProvider { get; }
+
         //public static string WebRootPath { get; private set; }
 
         //public static string MapPath(string path, string basePath = null)
@@ -96,6 +103,8 @@ namespace GRC.Web.Startup
         {
             _appConfiguration = env.GetAppConfiguration();
             _hostingEnvironment = env;
+            FileProvider = _hostingEnvironment.ContentRootFileProvider;
+
         }
 
         public IServiceProvider ConfigureServices(IServiceCollection services)
@@ -122,6 +131,32 @@ namespace GRC.Web.Startup
                 configurator.ConfigureWebDocumentViewer(viewerConfigurator => {
                     viewerConfigurator.UseCachedReportSourceBuilder();
                 });
+            });
+
+
+            services.AddScoped<DashboardConfigurator>((System.IServiceProvider serviceProvider) => {
+                DashboardConfigurator configurator = new DashboardConfigurator();
+                // Create and configure a dashboard storage.
+
+                configurator.SetDashboardStorage(new DashboardFileStorage(Path.Combine(_hostingEnvironment.WebRootPath, "Data/Dashboards")));
+                // Create and configure a data source storage.
+
+                DataSourceInMemoryStorage dataSourceStorage = new DataSourceInMemoryStorage();
+
+              //  SqlDataSourceConfigurator.ConfigureDataSource(dataSourceStorage);
+                ExcelDataSourceConfigurator.ConfigureDataSource(configurator, dataSourceStorage, FileProvider);
+                ObjectDataSourceConfigurator.ConfigureDataSource(configurator, dataSourceStorage);
+             //   EFDataSourceConfigurator.ConfigureDataSource(dataSourceStorage);
+             //   JsonDataSourceConfigurator.ConfigureDataSource(configurator, dataSourceStorage, FileProvider);
+             //   ExtractDataSourceConfigurator.ConfigureDataSource(configurator, dataSourceStorage, FileProvider);
+              //  OlapDataSourceConfigurator.ConfigureDataSource(configurator, dataSourceStorage);
+              //  XpoDataSourceConfigurator.ConfigureDataSource(dataSourceStorage);
+
+                configurator.SetDataSourceStorage(dataSourceStorage);
+                // Uncomment the next line to allow users to create new data sources based on predefined connection strings.
+
+            //    configurator.SetConnectionStringsProvider(new DashboardConnectionStringsProvider(_appConfiguration));
+                return configurator;
             });
 
             services.Configure<FormOptions>(options =>
@@ -395,6 +430,11 @@ namespace GRC.Web.Startup
            // app.UseWordPress();
             app.UseStaticFiles();
             app.UseCookiePolicy();
+
+            app.UseAbpRequestLocalization(opts =>
+            {
+                opts.RequestCultureProviders.Insert(0, new MyRequestCultureProvider());
+            });
             // ELSA
             //app.UseHttpActivities();
             var reportingLogger = loggerFactory.CreateLogger("DXReporting");
@@ -466,6 +506,7 @@ namespace GRC.Web.Startup
             {
                 endpoints.MapHub<AbpCommonHub>("/signalr");
                 endpoints.MapHub<ChatHub>("/signalr-chat");
+                EndpointRouteBuilderExtension.MapDashboardRoute(endpoints, "api/dashboard", "DefaultDashboard");
 
                 endpoints.MapControllerRoute("defaultWithArea", "{area}/{controller=Home}/{action=Index}/{id?}");
                 endpoints.MapControllerRoute("default", "{controller=Home}/{action=Index}/{id?}");

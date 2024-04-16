@@ -7,7 +7,7 @@ using GRC.Sessions.Dto;
 
 namespace GRC.MRM.Dtos
 {
-    public class CreateOrEditTodolistDto : EntityDto<int?>
+    public class CreateOrEditTodolistDto : AuditedEntityDto<int?>
     {
 
 		public string Title { get; set; }
@@ -57,7 +57,59 @@ namespace GRC.MRM.Dtos
         public List<dynamic> TodolistUserList { get; set; }
 
 	}
-	public class TaskKanban
+
+    public class CreateOrEditTodolistDto1 : EntityDto<int?>
+    {
+
+        public string Title { get; set; }
+
+        public int? ParentId { get; set; }
+
+        public string Description { get; set; }
+
+
+        public DateTime? DueDate { get; set; }
+
+
+        public int TaskId { get; set; }
+
+
+        public int Progress { get; set; }
+
+
+        public bool IsCompleted { get; set; }
+
+
+        public long? AssignedTo { get; set; }
+        public List<long> UserIds { get; set; }
+
+
+        public int? ModuleId { get; set; }
+        public int? MasterRecordId { get; set; }
+        public virtual int? Priority { get; set; }
+
+
+        public int? Status { get; set; }
+
+        public GetCurrentLoginInformationsOutput LoginInformations { get; set; }
+
+        public string GetLogoUrl(string appPath, string logoSkin)
+        {
+            if (LoginInformations?.Tenant?.LogoId == null)
+            {
+                return appPath + $"Common/Images/thinkproxlogo.png";
+            }
+
+            //id parameter is used to prevent caching only.
+            return appPath + "TenantCustomization/GetLogo?tenantId=" + LoginInformations?.Tenant?.Id;
+        }
+
+
+        public List<dynamic> TodolistUserList { get; set; }
+
+    }
+
+    public class TaskKanban
 	{
 
 		public string id { get; set; }

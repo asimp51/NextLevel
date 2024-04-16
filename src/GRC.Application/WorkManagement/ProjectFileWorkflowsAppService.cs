@@ -338,7 +338,7 @@ new ApprovalDetails { Message = projectFile.FileName + " need your approval", Us
                         var moc = await _managementOfChangeRepository.FirstOrDefaultAsync((int)projectFile.RecordId);
                         moc.IsApproved = 2;
                         await _managementOfChangeRepository.UpdateAsync(moc);
-                        CreateOrEditTodolistDto task = new CreateOrEditTodolistDto
+                        CreateOrEditTodolistDto1 task = new CreateOrEditTodolistDto1
                         {
 							Title = L("MOCneedtoimplement"),
 							MasterRecordId = moc.Id,
@@ -391,7 +391,7 @@ new ApprovalDetails { Message = projectFile.FileName + " need your approval", Us
                         var moc = await _managementOfChangeRepository.FirstOrDefaultAsync((int)projectFile.RecordId);
                         moc.IsApproved = 2;
                         await _managementOfChangeRepository.UpdateAsync(moc);
-                        CreateOrEditTodolistDto task = new CreateOrEditTodolistDto
+                        CreateOrEditTodolistDto1 task = new CreateOrEditTodolistDto1
                         {
                             Title = L("MOCneedtoimplement"),
                             MasterRecordId = moc.Id,

@@ -14892,7 +14892,7 @@ namespace GRC.Migrations
                         .HasColumnType("int")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
-                    b.Property<int>("CompetencyMatrixId")
+                    b.Property<int?>("CompetencyMatrixId")
                         .HasColumnType("int");
 
                     b.Property<DateTime>("CreationTime")
@@ -14919,7 +14919,7 @@ namespace GRC.Migrations
                     b.Property<int?>("SkillsetCategoryId")
                         .HasColumnType("int");
 
-                    b.Property<int>("Target")
+                    b.Property<int?>("Target")
                         .HasColumnType("int");
 
                     b.Property<int?>("TenantId")
@@ -14929,7 +14929,7 @@ namespace GRC.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("TrainTo")
+                    b.Property<int?>("TrainTo")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
@@ -15087,6 +15087,9 @@ namespace GRC.Migrations
                         .HasColumnType("bigint");
 
                     b.Property<int>("SkillSetId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("Target")
                         .HasColumnType("int");
 
                     b.Property<int?>("TenantId")

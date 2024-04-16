@@ -1,0 +1,85 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Dashboard>
+  <Title Text="Sample Dashboard" />
+  <DataSources>
+    <ExcelDataSource Name="Excel Data Source" ComponentName="excelDataSource1" ConnectionName="excelDataConnection">
+      <Options Type="DevExpress.DataAccess.Excel.ExcelSourceOptions" SkipEmptyRows="true" UseFirstRowAsHeader="true" SkipHiddenColumns="true" SkipHiddenRows="true">
+        <ImportSettings Type="DevExpress.DataAccess.Excel.ExcelWorksheetSettings" WorksheetName="Sheet1" />
+      </Options>
+      <Schema />
+      <ResultSchema />
+    </ExcelDataSource>
+    <ExtractFileDataSource ComponentName="extractFileDataSource1" Name="Extract Data Source" ConnectionName="dataExtract">
+      <Parameters />
+    </ExtractFileDataSource>
+    <SqlDataSource Name="SQL Data Source" ComponentName="sqlDataSource1" DataProcessingMode="Client">
+      <Connection Name="NWindConnectionString" FromAppConfig="true" />
+      <Query Type="SelectQuery" Name="Products_Categories">
+        <Tables>
+          <Table Name="Categories" />
+          <Table Name="Products" />
+          <Relation Type="Inner" Parent="Categories" Nested="Products">
+            <KeyColumn Parent="CategoryID" Nested="CategoryID" />
+          </Relation>
+        </Tables>
+        <Columns>
+          <AllColumns Table="Products" />
+        </Columns>
+      </Query>
+      <ConnectionOptions CloseConnection="true" />
+    </SqlDataSource>
+    <EFDataSource Name="EF Data Source" Source="WebDashboardDataSources.OrdersContext, WebDashboardDataSources, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null" ComponentName="eFDataSource1" />
+    <ObjectDataSource Name="Object Data Source" ComponentName="objectDataSource1" DataId="objectDataSource" />
+    <OLAPDataSource ComponentName="oLAPDataSource1" Name="OLAP Data Source" ConnectionName="olapConnection" />
+    <XPObjectSource ComponentName="xPObjectSource1">
+      <Name>XPO Data Source</Name>
+      <ConnectionStringName>NWindConnectionString</ConnectionStringName>
+      <TopRecords>0</TopRecords>
+      <SkipRecords>0</SkipRecords>
+      <EntityType>WebDashboardDataSources.Category,WebDashboardDataSources</EntityType>
+      <Parameters />
+      <Sorting />
+      <Properties />
+    </XPObjectSource>
+    <JsonDataSource Name="JSON Data Source (URL)" ConnectionName="jsonUrlConnection" RootElement="Customers" ComponentName="jsonDataSource1" />
+    <JsonDataSource Name="JSON Data Source (File)" ConnectionName="jsonFileConnection" RootElement="Customers" ComponentName="jsonDataSource2" />
+    <JsonDataSource Name="JSON Data Source (String)" RootElement="Customers" ComponentName="jsonDataSource3">
+      <Source SourceType="DevExpress.DataAccess.Json.CustomJsonSource" Json="{&quot;Customers&quot;:[{&quot;Id&quot;:&quot;ALFKI&quot;,&quot;CompanyName&quot;:&quot;Alfreds Futterkiste&quot;,&quot;ContactName&quot;:&quot;Maria Anders&quot;,&quot;ContactTitle&quot;:&quot;Sales Representative&quot;,&quot;Address&quot;:&quot;Obere Str. 57&quot;,&quot;City&quot;:&quot;Berlin&quot;,&quot;PostalCode&quot;:&quot;12209&quot;,&quot;Country&quot;:&quot;Germany&quot;,&quot;Phone&quot;:&quot;030-0074321&quot;,&quot;Fax&quot;:&quot;030-0076545&quot;}],&quot;ResponseStatus&quot;:{}}" />
+    </JsonDataSource>
+  </DataSources>
+  <Items>
+    <TreeView ComponentName="treeViewDashboardItem1" Name="Tree View 1" DataSource="extractFileDataSource1">
+      <DataItems>
+        <Dimension DataMember="CategoryName" DefaultId="DataItem0" />
+      </DataItems>
+      <FilterDimensions>
+        <Dimension DefaultId="DataItem0" />
+      </FilterDimensions>
+    </TreeView>
+    <Grid ComponentName="gridDashboardItem1" Name="Grid 1" DataSource="extractFileDataSource1">
+      <DataItems>
+        <Dimension DataMember="ProductName" DefaultId="DataItem0" />
+        <Measure DataMember="Extended Price" DefaultId="DataItem1" />
+        <Measure DataMember="Quantity" DefaultId="DataItem2" />
+      </DataItems>
+      <GridColumns>
+        <GridDimensionColumn>
+          <Dimension DefaultId="DataItem0" />
+        </GridDimensionColumn>
+        <GridMeasureColumn>
+          <Measure DefaultId="DataItem1" />
+        </GridMeasureColumn>
+        <GridMeasureColumn>
+          <Measure DefaultId="DataItem2" />
+        </GridMeasureColumn>
+      </GridColumns>
+      <GridOptions />
+    </Grid>
+  </Items>
+  <LayoutTree>
+    <LayoutGroup Weight="100">
+      <LayoutItem DashboardItem="treeViewDashboardItem1" Weight="6.934910391471081" />
+      <LayoutItem DashboardItem="gridDashboardItem1" Weight="27.94042961730776" />
+    </LayoutGroup>
+  </LayoutTree>
+</Dashboard>

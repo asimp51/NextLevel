@@ -133,6 +133,10 @@
     background-color: #18a499;
 }
 
+.cl4 .custom-control-label::before {
+    background-color: red;
+}
+
 .label-radiobox {
     clear: both;
     display: block;

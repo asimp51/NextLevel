@@ -3301,6 +3301,10 @@
     <text name="New">New</text>
     <text name="GeneralInformation">General Information</text>
     <text name="Summary">Summary</text>
+    <text name="EnvironmentalScan">Environmental Scan</text>
+    <text name="StrategicObjectives">Strategic Objectives</text>
+    <text name="DepartmentalObjectives">Departmental Objectives</text>
+
     <text name="AIGeneratedRiskSummary">AI Generated Risk Summary</text>
     <text name="AIGeneratedActionPlan">AI Generated Action Plan</text>
     <text name="AIGeneratedControls">AI Generated Controls</text>

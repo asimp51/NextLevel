@@ -36,6 +36,8 @@ namespace GRC.TrainingManagement
         [ForeignKey("OrganizationUnitId")]
         public OrganizationUnit OrganizationUnitFk { get; set; }
 
+        public virtual int? Target { get; set; }
+
 
     }
 }

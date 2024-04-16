@@ -140,7 +140,7 @@ namespace GRC.Web.Host.Controllers
         private ConsentViewModel CreateConsentViewModel(
             string returnUrl,
             Client client,
-            Resources resources,
+           IdentityServer4.Models.Resources resources,
             ConsentInputModel model = null)
         {
             var vm = new ConsentViewModel

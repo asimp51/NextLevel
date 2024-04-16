@@ -19,14 +19,20 @@
     <div class="@(await GetContainerClass())">
         <div class="card card-custom gutter-b">
             <div class="card-body">
+                @(Html.DevExpress().Dashboard("clientDashboardControl1")
+                    .ControllerName("DefaultDashboard")
+                    .WorkingMode(WorkingMode.Designer)
+                    .Width("100%")
+                    .Height("1000")
+                    )
             @*     @(Html.DevExpress().ReportDesigner("reportDesigner")
     .Height("1000px")
                 .Bind(new SampleReport()))*@
-                @(Html.DevExpress().WebDocumentViewer("DocumentViewer")
+             @*    @(Html.DevExpress().WebDocumentViewer("DocumentViewer")
                     .Height("1000px")
               //  .MobileMode(true)
                     .Bind(new MeetingReport())
-                ) 
+                )  *@
                @*  @{
                     var viewerRender = Html.DevExpress().WebDocumentViewer("DocumentViewer")
                     .Height("1000px")

@@ -777,12 +777,14 @@ namespace GRC.Web.Areas.App.Controllers
 
 
         //Rewritten code with comments
-        public async Task<JsonResult> GetSuggestions(int id, string Activityname)
+        public async Task GetSuggestions(int id, string Activityname)
         {
             //Declare two lists to store the API result and the data
             List<string> apiresult = new List<string>();
             List<string> data = new List<string>();
             string testresult = string.Empty;
+            var response = Response;
+            response.Headers.Add("Content-Type", "text/event-stream");
 
             ////Create an instance of the OpenAIClient
             //var api = new OpenAIClient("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", null);
@@ -831,9 +833,40 @@ namespace GRC.Web.Areas.App.Controllers
                     PresencePenalty = 0,
                 };
 
-                Response<ChatCompletions> response = client.GetChatCompletions(chatCompletionsOptions);
-                var result = response.Value.Choices[0].Message.Content;
-                return Json(result);
+                await foreach (StreamingChatCompletionsUpdate chatUpdate in client.GetChatCompletionsStreaming(chatCompletionsOptions))
+                {
+                    if (chatUpdate.Role.HasValue)
+                    {
+                        //   await Response.WriteAsync($"data: {chatUpdate.Role.Value.ToString().ToUpperInvariant()}: \n\n");
+                    }
+                    if (!string.IsNullOrEmpty(chatUpdate.ContentUpdate))
+                    {
+                        await response.WriteAsync($"data: {chatUpdate.ContentUpdate}\n\n");
+                        await response.Body.FlushAsync();
+
+
+                    }
+                    else if (chatUpdate.FinishReason != null && chatUpdate.FinishReason.Value == "stop")
+                    {
+                        await response.WriteAsync($"data: {chatUpdate.ContentUpdate}\n\n");
+
+                        await response.Body.FlushAsync();
+                        await response.CompleteAsync();
+                    }
+                    //  await response.CompleteAsync();
+
+                    //else if (chatUpdate.Role == null && chatUpdate.Id != "" && chatUpdate.ContentUpdate == null)
+                    //{
+                    //    await response.WriteAsync($"data: finished");
+                    //    Console.Write("finished");
+                    //    await response.Body.FlushAsync();
+
+                    //    //  await response.CompleteAsync();
+                    //}
+
+
+                }
+
             }
             //Check if the id parameter is equal to 5
             else if (id == 5)
@@ -864,9 +897,40 @@ namespace GRC.Web.Areas.App.Controllers
                     PresencePenalty = 0,
                 };
 
-                Response<ChatCompletions> response = client.GetChatCompletions(chatCompletionsOptions);
-                var result = response.Value.Choices[0].Message.Content;
-                return Json(result);
+                await foreach (StreamingChatCompletionsUpdate chatUpdate in client.GetChatCompletionsStreaming(chatCompletionsOptions))
+                {
+                    if (chatUpdate.Role.HasValue)
+                    {
+                        //   await Response.WriteAsync($"data: {chatUpdate.Role.Value.ToString().ToUpperInvariant()}: \n\n");
+                    }
+                    if (!string.IsNullOrEmpty(chatUpdate.ContentUpdate))
+                    {
+                        await response.WriteAsync($"data: {chatUpdate.ContentUpdate}\n\n");
+                        await response.Body.FlushAsync();
+
+
+                    }
+                    else if (chatUpdate.FinishReason != null && chatUpdate.FinishReason.Value == "stop")
+                    {
+                        await response.WriteAsync($"data: {chatUpdate.ContentUpdate}\n\n");
+
+                        await response.Body.FlushAsync();
+                        await response.CompleteAsync();
+                    }
+                    //  await response.CompleteAsync();
+
+                    //else if (chatUpdate.Role == null && chatUpdate.Id != "" && chatUpdate.ContentUpdate == null)
+                    //{
+                    //    await response.WriteAsync($"data: finished");
+                    //    Console.Write("finished");
+                    //    await response.Body.FlushAsync();
+
+                    //    //  await response.CompleteAsync();
+                    //}
+
+
+                }
+
 
             }
             //If the id parameter is not equal to 1 or 5
@@ -897,9 +961,40 @@ namespace GRC.Web.Areas.App.Controllers
                     PresencePenalty = 0,
                 };
 
-                Response<ChatCompletions> response = client.GetChatCompletions(chatCompletionsOptions);
-                var result = response.Value.Choices[0].Message.Content;
-                return Json(result);
+                await foreach (StreamingChatCompletionsUpdate chatUpdate in client.GetChatCompletionsStreaming(chatCompletionsOptions))
+                {
+                    if (chatUpdate.Role.HasValue)
+                    {
+                        //   await Response.WriteAsync($"data: {chatUpdate.Role.Value.ToString().ToUpperInvariant()}: \n\n");
+                    }
+                    if (!string.IsNullOrEmpty(chatUpdate.ContentUpdate))
+                    {
+                        await response.WriteAsync($"data: {chatUpdate.ContentUpdate}\n\n");
+                        await response.Body.FlushAsync();
+
+
+                    }
+                    else if (chatUpdate.FinishReason != null && chatUpdate.FinishReason.Value == "stop")
+                    {
+                        await response.WriteAsync($"data: {chatUpdate.ContentUpdate}\n\n");
+
+                        await response.Body.FlushAsync();
+                        await response.CompleteAsync();
+                    }
+                    //  await response.CompleteAsync();
+
+                    //else if (chatUpdate.Role == null && chatUpdate.Id != "" && chatUpdate.ContentUpdate == null)
+                    //{
+                    //    await response.WriteAsync($"data: finished");
+                    //    Console.Write("finished");
+                    //    await response.Body.FlushAsync();
+
+                    //    //  await response.CompleteAsync();
+                    //}
+
+
+                }
+
             }
 
         }

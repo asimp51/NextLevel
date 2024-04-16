@@ -13,7 +13,7 @@
         this.init = function (modalManager) {
             _modalManager = modalManager;
             modalId = _modalManager.getModalId();
-
+            debugger;
             var modal = _modalManager.getModal();
             modal.find('.date-picker').datetimepicker({
                 locale: abp.localization.currentLanguage.name,

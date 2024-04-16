@@ -10,6 +10,9 @@ using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
 using System.IO;
 using GRC.EntityFrameworkCore;
+using DevExpress.DashboardAspNetCore;
+using DevExpress.DashboardWeb;
+using Microsoft.AspNetCore.DataProtection;
 
 namespace GRC.Web.Areas.App
 {
@@ -32,6 +35,17 @@ namespace GRC.Web.Areas.App
 		public CustomQueryBuilderController(IQueryBuilderMvcControllerService controllerService)
 			: base(controllerService) { }
 	}
+
+    [IgnoreAntiforgeryToken]
+    public class DefaultDashboardController : DashboardController
+    {
+        public DefaultDashboardController(DashboardConfigurator configurator, IDataProtectionProvider dataProtectionProvider = null)
+            : base(configurator, dataProtectionProvider)
+        {
+
+        }
+
+    }
 
 
 

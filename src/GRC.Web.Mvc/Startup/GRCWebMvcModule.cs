@@ -63,6 +63,7 @@ namespace GRC.Web.Startup
            // IocManager.Register(typeof(CustomReportStorageWebExtension), DependencyLifeStyle.Transient);
           //  IocManager.Register(typeof(ObjectDataSourceWizardCustomTypeProvider), DependencyLifeStyle.Transient);
             IocManager.Register(typeof(CustomWebDocumentViewerController), DependencyLifeStyle.Transient);
+            IocManager.Register(typeof(DefaultDashboardController), DependencyLifeStyle.Transient);
 
             // ELSA AutoMapper
             //Configuration.Modules.AbpAutoMapper().Configurators.Add(config =>

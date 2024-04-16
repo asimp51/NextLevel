@@ -226,6 +226,7 @@ namespace GRC.Web.Startup
                 app.UseHangfireServer();
             }
 
+           
             if (bool.Parse(_appConfiguration["Payment:Stripe:IsActive"]))
             {
                 StripeConfiguration.ApiKey = _appConfiguration["Payment:Stripe:SecretKey"];

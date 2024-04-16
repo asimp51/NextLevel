@@ -37,7 +37,7 @@ namespace GRC.InternalAudit
 
         public int? Progress { get; set; }
 
-		//[NotMapped]
+	//	[NotMapped]
 		public InternalAuditPlanChecklist InternalAuditPlanChecklists { get; set; }
 
         public virtual List<InternalAuditActivity> InternalAuditActivities { get; set; }

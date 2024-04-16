@@ -8,7 +8,9 @@
 @using GRC.Web.Areas.App.Models.Common.Modals
 @using GRC.Web.Areas.App.Models.RiskHazards
 @model CreateOrEditRiskHazardModalViewModel
-
+@{
+    int? rId = ViewBag.rId;
+}
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.RiskActivityActivity.ToString()))
 
 <input type="hidden" id="hazardId" />
@@ -55,7 +57,7 @@
                             @foreach (var itm in Model.RiskHazards)
                             {
                                 
-                                    <a class="nav-link @(i==1 ? "active" :"")" id="v-pills-@(i)" data-Id="@itm.Id" data-toggle="pill" href="#v-pills-H@(i)" role="tab" aria-controls="v-pills-@(i)" aria-selected="true">
+                                    <a class="nav-link @(rId==null ? (i==1  ? "active" :"") :(rId==itm.Id ? "active" :""))" id="v-pills-@(i)" data-Id="@itm.Id" data-toggle="pill" href="#v-pills-H@(i)" role="tab" aria-controls="v-pills-@(i)" aria-selected="true">
                                         <i class="fal fa-exclamation-triangle"></i>
                                         <span class="hidden-sm-down ml-1"> @L("Hazard") @i</span>
                                 </a>
@@ -85,7 +87,7 @@
 
 
                                     <input type="hidden" id="tagText@(j)" value="@itm.Description" />
-                                    <div class="tab-pane fade @(j==1 ? "active show" :"")" id="v-pills-H@(j)" role="tabpanel" aria-labelledby="v-pills-@(i)">
+                                    <div class="tab-pane fade @(rId==null ? (j==1  ? "active show" :"") :(rId==itm.Id ? "active show" :""))" id="v-pills-H@(j)" role="tabpanel" aria-labelledby="v-pills-@(i)">
                                         <div class="panel-content">
                                             <div class="row mb-2">
                                                 <div class="col-md-9">
@@ -108,7 +110,10 @@
                                                     </a>
                                                         
                                                        
-                                                            <a href="javascript:void(0);" class="border btn d-inline-block width-6 height-4 p-0 ml-1">
+                                                            <a href="javascript:void(0);" class="border btn d-inline-block width-6 height-4 p-0 ml-1" data-toggle="tooltip" data-placement="auto" title="" data-original-title="Ineffective (0%): The control is non-existent or does not perform its intended function at all. No reduction in risk is achieved.
+Partially Effective (33%): The control is implemented but has significant deficiencies. It provides a minimal reduction in risk but is not reliable or consistent.
+Moderately Effective (67%): The control is in place and functioning as intended most of the time. It reduces risk to a considerable extent but may have minor shortcomings.
+Effective (100%): The control is fully implemented, operates as designed, and consistently manages the risk effectively with no known deficiencies.">
                                                                 <p class="mt-2"><strong id="CT@(itm.Id)" style="font-weight:500;font-size:1.2em"></strong></p>
                                                             </a>
                                                     <a href="javascript:void(0);" class="border btn d-inline-block width-6 height-4 p-0 ml-1  has-popover" data-animation="true" data-toggle="popover" data-title='@L("OurRiskAppetiteAndTolerance")' data-html='true' data-placement="auto" data-content="<div id='pop@(itm.Id)'>Loading...</div>" id="id@(itm.Id)">
@@ -275,18 +280,18 @@
                                                                                                 <div class="col-md-2">
                                                                                                     <div class="d-flex flex-wrap js-update-hdr-color radiobx">
 
-                                                                                                    <div class="col-md-2 custom-control custom-radio radio radiobtn cl1" data-toggle="tooltip" data-placement="auto" title="" data-original-title="Partially Effective : A control is partially effective if it is able to reduce the risk associated with the control, but not to the extent that it was intended">
+                                                                                                    <div class="col-md-2 custom-control custom-radio radio radiobtn cl1" data-toggle="tooltip" data-placement="auto" title="" data-original-title="Partially Effective (33%): The control is implemented but has significant deficiencies. It provides a minimal reduction in risk but is not reliable or consistent.">
                                                                                                             <input  type="radio" id="customRadio1@(itm.Id)@(it.Id)" name="controlLimit" value="3" data-Id="@itm.Id" class="custom-control-input ctrl" @Html.Raw(it.ControlLimit == 3 ? "checked=\"checked\"" : "")>
                                                                                                             <label class="custom-control-label" for="customRadio1@(itm.Id)@(it.Id)"></label>
                                                                                                         </div>
 
-                                                                                                        <div class="col-md-2 custom-control custom-radio radio radiobtn cl2"  data-toggle="tooltip" data-placement="auto" title="" data-original-title="Effective : A control is effective if it is able to reduce the likelihood, frequency, or severity of the risks associated with the control">
+                                                                                                        <div class="col-md-2 custom-control custom-radio radio radiobtn cl2"  data-toggle="tooltip" data-placement="auto" title="" data-original-title="Moderately Effective (66%): The control is in place and functioning as intended most of the time. It reduces risk to a considerable extent but may have minor shortcomings.">
                                                                                                             <input  type="radio" id="customRadio2@(itm.Id)@(it.Id)" name="controlLimit" value="2" data-Id="@itm.Id" class="custom-control-input ctrl" @Html.Raw(it.ControlLimit == 2 ? "checked=\"checked\"" : "")>
                                                                                                             <label class="custom-control-label" for="customRadio2@(itm.Id)@(it.Id)"></label>
                                                                                                         </div>
 
 
-                                                                                                        <div class="col-md-2 custom-control custom-radio radio radiobtn cl3" data-toggle="tooltip" data-placement="auto" title="" data-original-title="Highly Effective : A control is highly effective if it is able to prevent, reduce, avoid, or mitigate the risks associated with the control">
+                                                                                                        <div class="col-md-2 custom-control custom-radio radio radiobtn cl3" data-toggle="tooltip" data-placement="auto" title="" data-original-title="Effective (100%): The control is fully implemented, operates as designed, and consistently manages the risk effectively with no known deficiencies.">
                                                                                                         <input  type="radio" id="customRadio3@(itm.Id)@(it.Id)" name="controlLimit" value="1" data-Id="@itm.Id" class="custom-control-input ctrl" @Html.Raw(it.ControlLimit == 1 ? "checked=\"checked\"" : "")>
                                                                                                             <label class="custom-control-label" for="customRadio3@(itm.Id)@(it.Id)"></label>
                                                                                                         </div>
@@ -500,17 +505,17 @@
                                                                                             <div class="col-md-2">
                                                                                                 <div class="d-flex flex-wrap js-update-hdr-color radiobx">
 
-                                                                                                <div class="col-md-2 custom-control custom-radio radio radiobtn cl1" data-toggle="tooltip" data-placement="auto" title="" data-original-title="Partially Effective : A control is partially effective if it is able to reduce the risk associated with the control, but not to the extent that it was intended">
+                                                                                                <div class="col-md-2 custom-control custom-radio radio radiobtn cl1" data-toggle="tooltip" data-placement="auto" title="" data-original-title="Partially Effective (33%): The control is implemented but has significant deficiencies. It provides a minimal reduction in risk but is not reliable or consistent.">
                                                                                                         <input type="radio" id="customRadio1@(itm.Id)" name="controlLimit" value="3" data-Id="@itm.Id" class="custom-control-input ctrl">
                                                                                                         <label class="custom-control-label" for="customRadio1@(itm.Id)"></label>
                                                                                                     </div>
 
-                                                                                                    <div class="col-md-2 custom-control custom-radio radio radiobtn cl2"  data-toggle="tooltip" data-placement="auto" title="" data-original-title="Effective : A control is effective if it is able to reduce the likelihood, frequency, or severity of the risks associated with the control">
+                                                                                                    <div class="col-md-2 custom-control custom-radio radio radiobtn cl2"  data-toggle="tooltip" data-placement="auto" title="" data-original-title="Moderately Effective (66%): The control is in place and functioning as intended most of the time. It reduces risk to a considerable extent but may have minor shortcomings.">
                                                                                                         <input type="radio" id="customRadio2@(itm.Id)" name="controlLimit" value="2" data-Id="@itm.Id" class="custom-control-input ctrl">
                                                                                                         <label class="custom-control-label" for="customRadio2@(itm.Id)"></label>
                                                                                                     </div>
 
-                                                                                                    <div class="col-md-2 custom-control custom-radio radio radiobtn cl3" data-toggle="tooltip" data-placement="auto" title="" data-original-title="Highly Effective : A control is highly effective if it is able to prevent, reduce, avoid, or mitigate the risks associated with the control">
+                                                                                                    <div class="col-md-2 custom-control custom-radio radio radiobtn cl3" data-toggle="tooltip" data-placement="auto" title="" data-original-title="Effective (100%): The control is fully implemented, operates as designed, and consistently manages the risk effectively with no known deficiencies.">
                                                                                                         <input type="radio" id="customRadio3@(itm.Id)" name="controlLimit" value="1" data-Id="@itm.Id" class="custom-control-input ctrl">
                                                                                                         <label class="custom-control-label" for="customRadio3@(itm.Id)"></label>
                                                                                                     </div>
@@ -848,18 +853,18 @@
                                                                                            <div class="col-md-2">
                                                                                                     <div class="d-flex flex-wrap js-update-hdr-color radiobx">
 
-                                                                                                        <div class="col-md-2 custom-control custom-radio radio radiobtn cl1" data-toggle="tooltip" data-placement="auto" title="" data-original-title="Partially Effective : A control is partially effective if it is able to reduce the risk associated with the control, but not to the extent that it was intended">
+                                                                                                        <div class="col-md-2 custom-control custom-radio radio radiobtn cl1" data-toggle="tooltip" data-placement="auto" title="" data-original-title="Partially Effective (33%): The control is implemented but has significant deficiencies. It provides a minimal reduction in risk but is not reliable or consistent.">
                                                                                                             <input type="radio" id="customRadio4@(itm.Id)@(it.Id)" name="controlLimit" value="3" data-Id="@itm.Id" class="custom-control-input ctrl" @Html.Raw(it.ControlLimit == 3 ? "checked=\"checked\"" : "")>
                                                                                                             <label class="custom-control-label" for="customRadio4@(itm.Id)@(it.Id)"></label>
                                                                                                         </div>
 
-                                                                                                        <div class="col-md-2 custom-control custom-radio radio radiobtn cl2"  data-toggle="tooltip" data-placement="auto" title="" data-original-title="Effective : A control is effective if it is able to reduce the likelihood, frequency, or severity of the risks associated with the control">
+                                                                                                        <div class="col-md-2 custom-control custom-radio radio radiobtn cl2"  data-toggle="tooltip" data-placement="auto" title="" data-original-title="Moderately Effective (67%): The control is in place and functioning as intended most of the time. It reduces risk to a considerable extent but may have minor shortcomings.">
                                                                                                             <input type="radio" id="customRadio5@(itm.Id)@(it.Id)" name="controlLimit" value="2" data-Id="@itm.Id" class="custom-control-input ctrl" @Html.Raw(it.ControlLimit == 2 ? "checked=\"checked\"" : "")>
                                                                                                             <label class="custom-control-label" for="customRadio5@(itm.Id)@(it.Id)"></label>
                                                                                                         </div>
 
 
-                                                                                                        <div class="col-md-2 custom-control custom-radio radio radiobtn cl3" data-toggle="tooltip" data-placement="auto" title="" data-original-title="Highly Effective : A control is highly effective if it is able to prevent, reduce, avoid, or mitigate the risks associated with the control">
+                                                                                                        <div class="col-md-2 custom-control custom-radio radio radiobtn cl3" data-toggle="tooltip" data-placement="auto" title="" data-original-title="Effective (100%): The control is fully implemented, operates as designed, and consistently manages the risk effectively with no known deficiencies.">
                                                                                                             <input type="radio" id="customRadio6@(itm.Id)@(it.Id)" name="controlLimit" value="1" data-Id="@itm.Id" class="custom-control-input ctrl" @Html.Raw(it.ControlLimit == 1 ? "checked=\"checked\"" : "")>
                                                                                                             <label class="custom-control-label" for="customRadio6@(itm.Id)@(it.Id)"></label>
                                                                                                         </div>
@@ -1085,18 +1090,18 @@
                                                                                     <div class="col-md-2">
                                                                                                     <div class="d-flex flex-wrap js-update-hdr-color radiobx">
 
-                                                                                    <div class="col-md-2 custom-control custom-radio radio radiobtn cl1" data-toggle="tooltip" data-placement="auto" title="" data-original-title="Partially Effective : A control is partially effective if it is able to reduce the risk associated with the control, but not to the extent that it was intended">
+                                                                                    <div class="col-md-2 custom-control custom-radio radio radiobtn cl1" data-toggle="tooltip" data-placement="auto" title="" data-original-title="Partially Effective (33%): The control is implemented but has significant deficiencies. It provides a minimal reduction in risk but is not reliable or consistent.">
                                                                                                             <input type="radio" id="customRadio4@(itm.Id)" name="controlLimit" value="3" data-Id="@itm.Id" class="custom-control-input ctrl" @*@Html.Raw(it.ControlLimit == 3 ? "checked=\"checked\"" : "")*@>
                                                                                                             <label class="custom-control-label" for="customRadio4@(itm.Id)"></label>
                                                                                                         </div>
 
-                                                                                    <div class="col-md-2 custom-control custom-radio radio radiobtn cl2" data-toggle="tooltip" data-placement="auto" title="" data-original-title="Effective : A control is effective if it is able to reduce the likelihood, frequency, or severity of the risks associated with the control">
+                                                                                    <div class="col-md-2 custom-control custom-radio radio radiobtn cl2" data-toggle="tooltip" data-placement="auto" title="" data-original-title="Moderately Effective (67%): The control is in place and functioning as intended most of the time. It reduces risk to a considerable extent but may have minor shortcomings.">
                                                                                                             <input type="radio" id="customRadio5@(itm.Id)" name="controlLimit" value="2" data-Id="@itm.Id" class="custom-control-input ctrl" @*@Html.Raw(it.ControlLimit == 2 ? "checked=\"checked\"" : "")*@>
                                                                                                             <label class="custom-control-label" for="customRadio5@(itm.Id)"></label>
                                                                                                         </div>
 
 
-                                                                                                        <div class="col-md-2 custom-control custom-radio radio radiobtn cl3" data-toggle="tooltip" data-placement="auto" title="" data-original-title="Highly Effective : A control is highly effective if it is able to prevent, reduce, avoid, or mitigate the risks associated with the control">
+                                                                                                        <div class="col-md-2 custom-control custom-radio radio radiobtn cl3" data-toggle="tooltip" data-placement="auto" title="" data-original-title="Effective (100%): The control is fully implemented, operates as designed, and consistently manages the risk effectively with no known deficiencies.">
                                                                                                             <input type="radio" id="customRadio6@(itm.Id)" name="controlLimit" value="1" data-Id="@itm.Id" class="custom-control-input ctrl" @*@Html.Raw(it.ControlLimit == 1 ? "checked=\"checked\"" : "")*@>
                                                                                                             <label class="custom-control-label" for="customRadio6@(itm.Id)"></label>
                                                                                                         </div>
@@ -1534,7 +1539,7 @@
 
                                                 $(document).on("click", ".AIbutton1", function (e) {
                 debugger;
-          //      abp.ui.setBusy();
+                abp.ui.setBusy();
                 var id = $(this).data("val");
                 var hazard = $("#Hdesc" + id).val();
                 var activity = $("#PId").val();
@@ -1546,7 +1551,7 @@
                                                 if (event.data == "" || event.data == '') {
                                                                                                     debugger;
 
-//abp.ui.clearBusy();
+abp.ui.clearBusy();
         source.close(); // stop retry
 
     }

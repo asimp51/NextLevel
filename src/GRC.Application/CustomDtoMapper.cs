@@ -399,6 +399,7 @@ namespace GRC
             configuration.CreateMap<CreateOrEditTaskAssigneeDto, TaskAssignee>().ReverseMap();
             configuration.CreateMap<TaskAssigneeDto, TaskAssignee>().ReverseMap();
             configuration.CreateMap<CreateOrEditTodolistDto, Todolist>().ReverseMap();
+            configuration.CreateMap<CreateOrEditTodolistDto1, Todolist>().ReverseMap();
             configuration.CreateMap<TodolistDto, Todolist>().ReverseMap();
             configuration.CreateMap<CreateOrEditMeetingAttendeeDto, MeetingAttendee>().ReverseMap();
             configuration.CreateMap<MeetingAttendeeDto, MeetingAttendee>().ReverseMap();

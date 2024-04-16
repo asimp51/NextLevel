@@ -48,7 +48,7 @@
             _viewRiskModal.open({ Id: this.id });
         });
 
-          $(document).on("click", ".AIbutton", function (e) {
+          $(document).on('click focus', '#RiskList td .AIbutton' , function (e) {
                 debugger;
              //   abp.ui.setBusy();
                 var id = this.id;
@@ -536,8 +536,26 @@
             $('#ShowAdvancedFiltersSpan').show();
             $('#AdvacedAuditFiltersArea').slideUp();
         });
+         var _createOrEditRModal = new app.XL1ModalManager({
+            viewUrl: abp.appPath + 'App/RiskHazards/CreateOrEditModal',
+            //  scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/RiskHazards/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditRiskHazardModal'
+        });
+
+       $(document).on('click focus', '#RiskList tr', function(event) {
+   // alert($(this).closest('tr').attr('id'));
+   debugger;
+   var rId;
+             var id = this.id;
+            var activity = $(this).data("title");
+           rId =$(this).find('td:nth-child(2)').attr("data-rId");
+       //     if(rId==undefined)
+       //      rId=$(this).find('td:nth-child(1)').attr("data-rId");
 
 
+               _createOrEditRModal.open({ id: id, Activityname: activity,rId :rId });
+
+  });
 
         $('#ExportToExcelButton').click(function () {
             _risksService

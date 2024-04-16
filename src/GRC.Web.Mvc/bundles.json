@@ -14,7 +14,9 @@
         "node_modules/@devexpress/analytics-core/dist/js/dx-analytics-core.js",
         "node_modules/devexpress-reporting/dist/js/dx-webdocumentviewer.js",
         "node_modules/@devexpress/analytics-core/dist/js/dx-querybuilder.min.js",
-        "node_modules/devexpress-reporting/dist/js/dx-reportdesigner.min.js"
+        "node_modules/devexpress-reporting/dist/js/dx-reportdesigner.min.js",
+        "node_modules/devexpress-dashboard/dist/js/dx-dashboard.min.js"
+
       ]
     },
     {
@@ -431,7 +433,8 @@
         "node_modules/@devexpress/analytics-core/dist/css/dx-analytics.light.css",
         "node_modules/devexpress-reporting/dist/css/dx-webdocumentviewer.css",
         "node_modules/@devexpress/analytics-core/dist/css/dx-querybuilder.css",
-        "node_modules/devexpress-reporting/dist/css/dx-reportdesigner.css"
+        "node_modules/devexpress-reporting/dist/css/dx-reportdesigner.css",
+        "node_modules/devexpress-dashboard/dist/css/dx-dashboard.light.min.css"
       ]
     },
     {

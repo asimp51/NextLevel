@@ -478,7 +478,7 @@ namespace GRC.WorkManagement
                 var output = new GetProjectFileForEditOutput { ProjectFile = ObjectMapper.Map<CreateProjectFileDto>(projectFile) };
                 var _lookupProject = await _lookup_projectRepository.FirstOrDefaultAsync((int)projectFile.ProjectId);
                 output.ProjectName = _lookupProject?.Name?.ToString();
-            if(output.ProjectFile.Bytes==null)
+            if(output.ProjectFile.Bytes.Length==0)
             {
                 var container = await _blobMethods.SetUpContainer();
 

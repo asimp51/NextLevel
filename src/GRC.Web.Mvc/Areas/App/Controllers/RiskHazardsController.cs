@@ -72,13 +72,14 @@ namespace GRC.Web.Areas.App.Controllers
             ViewBag.ChangeReasonList = await _riskHazardsAppService.GetAllChangeReason();
             return PartialView("_RiskChangeReason");
         }
-        public async Task<PartialViewResult> CreateOrEditModal(int? id, string Activityname)
+        public async Task<PartialViewResult> CreateOrEditModal(int? id, string Activityname,int? rId)
 			{
 				GetRiskHazardForEditOutput getRiskHazardForEditOutput;
-			//List<User> Participants = null;
-			//Participants = _userRepository.GetAllList();
+            //List<User> Participants = null;
+            //Participants = _userRepository.GetAllList();
+            ViewBag.rId = rId;
 
-			if (id.HasValue){
+            if (id.HasValue){
 					getRiskHazardForEditOutput = await _riskHazardsAppService.GetAllRiskHazard(new EntityDto { Id = (int) id });
 				}
 				else {
@@ -341,7 +342,7 @@ namespace GRC.Web.Areas.App.Controllers
                         new ChatMessage(ChatRole.User, "When asked about critical controls, please answer 'Control Description with Title In Numbered List'. In each row make the control title bold and after that write a brief Control Description in the present tense (as if the control is already in place) with a space. Do not disclose that you are an AI. No need to write any paragraphs before or after the table."),
                    new ChatMessage(ChatRole.User, "List up to 8 critical controls that must be in place to minimize the risk of  " + riskDescription + " in " + riskName + "."),
                 },
-                    MaxTokens = 500,
+                    MaxTokens = 400,
                     Temperature = (float)0.7,
 
                     NucleusSamplingFactor = (float)0.95,

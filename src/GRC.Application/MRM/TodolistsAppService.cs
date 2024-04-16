@@ -167,7 +167,7 @@ namespace GRC.MRM
             return output;
          }
 
-		 public async Task<object> CreateOrEdit(CreateOrEditTodolistDto input)
+		 public async Task<object> CreateOrEdit(CreateOrEditTodolistDto1 input)
          {
 			int Id = 0;
 			
@@ -263,7 +263,7 @@ namespace GRC.MRM
 		}
 
 		 [AbpAuthorize(AppPermissions.Pages_Todolists_Create)]
-		 protected virtual async Task Create(CreateOrEditTodolistDto input)
+		 protected virtual async Task Create(CreateOrEditTodolistDto1 input)
          {
             var todolist = ObjectMapper.Map<Todolist>(input);
 
@@ -277,7 +277,7 @@ namespace GRC.MRM
             await _todolistRepository.InsertAsync(todolist);
          }
 
-		 public async Task Update(CreateOrEditTodolistDto input)
+		 public async Task Update(CreateOrEditTodolistDto1 input)
          {
             var todolist = await _todolistRepository.FirstOrDefaultAsync((int)input.Id);
 
@@ -344,7 +344,7 @@ namespace GRC.MRM
 
         }
 
-        public async Task UpdateProgress(CreateOrEditTodolistDto input)
+        public async Task UpdateProgress(CreateOrEditTodolistDto1 input)
         {
             var todolist = await _todolistRepository.FirstOrDefaultAsync((int)input.Id);
 			 todolist.Progress = input.Progress;
@@ -362,7 +362,7 @@ namespace GRC.MRM
         }
 
 
-        public async Task AddDocTask(CreateOrEditTodolistDto input)
+        public async Task AddDocTask(CreateOrEditTodolistDto1 input)
 		{
 			foreach(var itm in input.UserIds)
             {
@@ -395,9 +395,20 @@ namespace GRC.MRM
 				}
 
 			}
+            var total = (from td in _todolistRepository.GetAll()
+                         where td.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document && td.MasterRecordId == input.MasterRecordId
+                         select td).Count();
+            var comp = (from td in _todolistRepository.GetAll()
+                        where td.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document && td.MasterRecordId == input.MasterRecordId && td.IsCompleted == true
+                        select td).Count();
+            var progress = (comp * 100) / total;
+            var documentManagement = (from pf in _projectFileRepository.GetAll()
+                                      where pf.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document && pf.Id == (int)input.MasterRecordId
+                                      select pf).FirstOrDefault();
+            documentManagement.Progress = progress;
+            await _projectFileRepository.UpdateAsync(documentManagement);
 
-			
-		}
+        }
 
 
 		[AbpAuthorize(AppPermissions.Pages_Todolists_Delete)]
@@ -427,7 +438,7 @@ namespace GRC.MRM
 		}
 
 
-        public  async Task CreateList(List<CreateOrEditTodolistDto> input)
+        public  async Task CreateList(List<CreateOrEditTodolistDto1> input)
         {
 			foreach (var obj in input)
 			{

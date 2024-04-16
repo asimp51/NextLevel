@@ -16,10 +16,10 @@ namespace GRC.TrainingManagement
         [Required]
         public virtual string Title { get; set; }
 
-        public virtual int Target { get; set; }
+        public virtual int? Target { get; set; }
 
-        public virtual int TrainTo { get; set; }
-        public virtual int CompetencyMatrixId { get; set; }
+        public virtual int? TrainTo { get; set; }
+        public virtual int? CompetencyMatrixId { get; set; }
 
 
         public virtual int? SkillsetCategoryId { get; set; }
