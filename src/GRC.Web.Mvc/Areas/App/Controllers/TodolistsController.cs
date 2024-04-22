@@ -24,6 +24,7 @@ using Azure;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using GRC.Configuration;
+using DevExpress.DashboardWeb;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -148,6 +149,16 @@ namespace GRC.Web.Areas.App.Controllers
             ViewBag.MasterId = MasterId;
 
             return PartialView("_GetActionPlanModal");
+        }
+
+
+        public async Task<ActionResult> TaskDashboard()
+        {
+            HttpContext.Session.SetString("PageName", "Task");
+            string workingModeString = Request.Query["mode"];
+            var workingMode = !string.IsNullOrEmpty(workingModeString) && workingModeString == "designer" ? WorkingMode.Designer : WorkingMode.Viewer;
+
+            return View(workingMode);
         }
         public async Task GetActionPlan(string Task)
         {

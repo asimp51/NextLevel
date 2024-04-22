@@ -212,9 +212,14 @@ namespace GRC.MRM
 				if(input.IsCompleted)
 				{
 					input.Status = 4;
+					input.Completiondate= DateTime.Now;
 				}
 				if (input.Status == 4)
+				{
 					input.Progress = 100;
+                    input.Completiondate = DateTime.Now;
+
+                }
                 var todolist = await _todolistRepository.FirstOrDefaultAsync((int)input.Id);
                 ObjectMapper.Map(input, todolist);
 				await CurrentUnitOfWork.SaveChangesAsync();
@@ -236,7 +241,9 @@ namespace GRC.MRM
 					var user = await UserManager.GetUserByIdAsync(todolist.CreatorUserId.Value);
 
 					todolist.IsCompleted = true;
-					await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), todolist.Title + " (This task is completed)", NotificationSeverity.Info);
+                    todolist.Completiondate = DateTime.Now;
+
+                    await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), todolist.Title + " (This task is completed)", NotificationSeverity.Info);
 
 				}
 				Id = input.Id.Value;
@@ -352,6 +359,8 @@ namespace GRC.MRM
 			{
 				todolist.IsCompleted = true;
 				todolist.Status = 4;
+                todolist.Completiondate = DateTime.Now;
+
                 var user = await UserManager.GetUserByIdAsync(todolist.CreatorUserId.Value);
                  await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), todolist.Title + " (This task is completed)", NotificationSeverity.Info);
 

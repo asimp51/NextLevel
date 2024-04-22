@@ -10,6 +10,8 @@ namespace GRC.MRM.Dtos
 		public string Title { get; set; }
         public  string AutoCode { get; set; }
 
+        public virtual DateTime? Completiondate { get; set; }
+
         public string Description { get; set; }
 
 		public DateTime? DueDate { get; set; }
@@ -39,4 +41,31 @@ namespace GRC.MRM.Dtos
 		public UserEditDto AssignedToFk { get; set; }
 
 	}
+
+
+    public class DashboardTodolistDto 
+    {
+        public string Title { get; set; }
+
+        public string Description { get; set; }
+
+        public DateTime? DueDate { get; set; }
+        public DateTime? Completiondate { get; set; }
+        public DateTime? CreationDate { get; set; }
+
+        public string Priority { get; set; }
+
+
+        public int? Progress { get; set; }
+        public string Status { get; set; }
+
+
+
+        public string AssignedTo { get; set; }
+        public string AssignedBy { get; set; }
+
+
+
+    }
+
 }

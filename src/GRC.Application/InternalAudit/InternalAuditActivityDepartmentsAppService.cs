@@ -21,7 +21,6 @@ using GRC.Storage;
 
 namespace GRC.InternalAudit
 {
-    [AbpAuthorize(AppPermissions.Pages_InternalAuditActivityDepartments)]
     public class InternalAuditActivityDepartmentsAppService : GRCAppServiceBase, IInternalAuditActivityDepartmentsAppService
     {
         private readonly IRepository<InternalAuditActivityDepartment> _internalAuditActivityDepartmentRepository;
@@ -116,7 +115,6 @@ namespace GRC.InternalAudit
             return output;
         }
 
-        [AbpAuthorize(AppPermissions.Pages_InternalAuditActivityDepartments_Edit)]
         public async Task<GetInternalAuditActivityDepartmentForEditOutput> GetInternalAuditActivityDepartmentForEdit(EntityDto input)
         {
             var internalAuditActivityDepartment = await _internalAuditActivityDepartmentRepository.FirstOrDefaultAsync(input.Id);
@@ -150,7 +148,6 @@ namespace GRC.InternalAudit
             }
         }
 
-        [AbpAuthorize(AppPermissions.Pages_InternalAuditActivityDepartments_Create)]
         protected virtual async Task Create(CreateOrEditInternalAuditActivityDepartmentDto input)
         {
             var internalAuditActivityDepartment = ObjectMapper.Map<InternalAuditActivityDepartment>(input);
@@ -161,7 +158,6 @@ namespace GRC.InternalAudit
 
         }
 
-        [AbpAuthorize(AppPermissions.Pages_InternalAuditActivityDepartments_Edit)]
         protected virtual async Task Update(CreateOrEditInternalAuditActivityDepartmentDto input)
         {
             var internalAuditActivityDepartment = await _internalAuditActivityDepartmentRepository.FirstOrDefaultAsync((int)input.Id);
@@ -169,7 +165,6 @@ namespace GRC.InternalAudit
 
         }
 
-        [AbpAuthorize(AppPermissions.Pages_InternalAuditActivityDepartments_Delete)]
         public async Task Delete(EntityDto input)
         {
             await _internalAuditActivityDepartmentRepository.DeleteAsync(input.Id);
@@ -207,7 +202,6 @@ namespace GRC.InternalAudit
             return _internalAuditActivityDepartmentsExcelExporter.ExportToFile(internalAuditActivityDepartmentListDtos);
         }
 
-        [AbpAuthorize(AppPermissions.Pages_InternalAuditActivityDepartments)]
         public async Task<List<InternalAuditActivityDepartmentOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown()
         {
             return await _lookup_organizationUnitRepository.GetAll()
@@ -218,7 +212,6 @@ namespace GRC.InternalAudit
                 }).ToListAsync();
         }
 
-        [AbpAuthorize(AppPermissions.Pages_InternalAuditActivityDepartments)]
         public async Task<List<InternalAuditActivityDepartmentInternalAuditActivityLookupTableDto>> GetAllInternalAuditActivityForTableDropdown()
         {
             return await _lookup_internalAuditActivityRepository.GetAll()

@@ -25,6 +25,7 @@ using DevExpress.AspNetCore.Reporting.WebDocumentViewer;
 using GRC.Web.Areas.App;
 using GRC.Web.Areas.App.Services;
 using Abp.Runtime.Caching.Redis;
+using GRC.Common;
 
 namespace GRC.Web.Startup
 {
@@ -64,6 +65,8 @@ namespace GRC.Web.Startup
           //  IocManager.Register(typeof(ObjectDataSourceWizardCustomTypeProvider), DependencyLifeStyle.Transient);
             IocManager.Register(typeof(CustomWebDocumentViewerController), DependencyLifeStyle.Transient);
             IocManager.Register(typeof(DefaultDashboardController), DependencyLifeStyle.Transient);
+
+            IocManager.Register(typeof(IDashboardsAppService), DependencyLifeStyle.Transient);
 
             // ELSA AutoMapper
             //Configuration.Modules.AbpAutoMapper().Configurators.Add(config =>

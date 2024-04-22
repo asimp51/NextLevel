@@ -57,7 +57,7 @@ namespace GRC.BackgroundJob
                     Logger.Info(status + " task status is overdue.");
 
                 }
-                var DocStatus = _projectFileRepository.GetAllList(u => u.DueDate < DateTime.Now || u.RetentionDate < DateTime.Now);
+                var DocStatus = _projectFileRepository.GetAllList(u => u.RetentionDate < DateTime.Now);
 
                 foreach (var status in DocStatus)
                 {

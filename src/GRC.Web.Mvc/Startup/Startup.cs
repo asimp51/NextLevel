@@ -78,6 +78,10 @@ using DevExpress.DashboardWeb;
 using GRC.Web.Areas.App.Configuration;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting.Internal;
+using DevExpress.DashboardCommon;
+using DevExpress.DataAccess.ConnectionParameters;
+using GRC.Common;
+using DevExpress.Data.Filtering;
 namespace GRC.Web.Startup
 {
     public class Startup
@@ -103,7 +107,9 @@ namespace GRC.Web.Startup
         {
             _appConfiguration = env.GetAppConfiguration();
             _hostingEnvironment = env;
-            FileProvider = _hostingEnvironment.ContentRootFileProvider;
+            FileProvider = _hostingEnvironment.WebRootFileProvider;
+
+            //      DashboardExportSettings.CompatibilityMode = DashboardExportCompatibilityMode.Restricted;
 
         }
 
@@ -118,8 +124,8 @@ namespace GRC.Web.Startup
 
             services.AddSingleton(typeof(IConverter), new SynchronizedConverter(new PdfTools()));
             services.AddDevExpressControls();
-            services.AddScoped<ReportStorageWebExtension, CustomReportStorageWebExtension>();
             services.AddScoped<IObjectDataSourceInjector, ObjectDataSourceInjector>();
+            services.AddScoped<ReportStorageWebExtension, CustomReportStorageWebExtension>();
             services.AddScoped<IWebDocumentViewerReportResolver, CustomWebDocumentViewerReportResolver>();
             services.AddScoped<PreviewReportCustomizationService, CustomPreviewReportCustomizationService>();
             services.ConfigureReportingServices(configurator => {
@@ -133,31 +139,43 @@ namespace GRC.Web.Startup
                 });
             });
 
+             services.AddSingleton<DashboardConfigurator, MultiTenantDashboardConfigurator>();
 
-            services.AddScoped<DashboardConfigurator>((System.IServiceProvider serviceProvider) => {
-                DashboardConfigurator configurator = new DashboardConfigurator();
-                // Create and configure a dashboard storage.
+            //services.AddScoped<DashboardConfigurator>((System.IServiceProvider serviceProvider) =>
+            //{
+            //    DashboardConfigurator configurator = new DashboardConfigurator();
+            //    // Create and configure a dashboard storage.
 
-                configurator.SetDashboardStorage(new DashboardFileStorage(Path.Combine(_hostingEnvironment.WebRootPath, "Data/Dashboards")));
-                // Create and configure a data source storage.
+            // ////   configurator.SetDashboardStorage(new DashboardFileStorage(Path.Combine(_hostingEnvironment.WebRootPath, "Data/Dashboards")));
+            //    // Create and configure a data source storage.
 
-                DataSourceInMemoryStorage dataSourceStorage = new DataSourceInMemoryStorage();
+            //    DataSourceInMemoryStorage dataSourceStorage = new DataSourceInMemoryStorage();
 
-              //  SqlDataSourceConfigurator.ConfigureDataSource(dataSourceStorage);
-                ExcelDataSourceConfigurator.ConfigureDataSource(configurator, dataSourceStorage, FileProvider);
-                ObjectDataSourceConfigurator.ConfigureDataSource(configurator, dataSourceStorage);
-             //   EFDataSourceConfigurator.ConfigureDataSource(dataSourceStorage);
-             //   JsonDataSourceConfigurator.ConfigureDataSource(configurator, dataSourceStorage, FileProvider);
-             //   ExtractDataSourceConfigurator.ConfigureDataSource(configurator, dataSourceStorage, FileProvider);
-              //  OlapDataSourceConfigurator.ConfigureDataSource(configurator, dataSourceStorage);
-              //  XpoDataSourceConfigurator.ConfigureDataSource(dataSourceStorage);
+            //    //  SqlDataSourceConfigurator.ConfigureDataSource(dataSourceStorage);
+            //    //     ExcelDataSourceConfigurator.ConfigureDataSource(configurator, dataSourceStorage, FileProvider);
+            //    ObjectDataSourceConfigurator.ConfigureDataSource(configurator, dataSourceStorage);
+            //    //   EFDataSourceConfigurator.ConfigureDataSource(dataSourceStorage);
+            //    //    JsonDataSourceConfigurator.ConfigureDataSource(configurator, dataSourceStorage, FileProvider);
+            //    //   ExtractDataSourceConfigurator.ConfigureDataSource(configurator, dataSourceStorage, FileProvider);
+            //    //  OlapDataSourceConfigurator.ConfigureDataSource(configurator, dataSourceStorage);
+            //    //  XpoDataSourceConfigurator.ConfigureDataSource(dataSourceStorage);
 
-                configurator.SetDataSourceStorage(dataSourceStorage);
-                // Uncomment the next line to allow users to create new data sources based on predefined connection strings.
+            //    configurator.SetDataSourceStorage(dataSourceStorage);
+            //    // Uncomment the next line to allow users to create new data sources based on predefined connection strings.
 
-            //    configurator.SetConnectionStringsProvider(new DashboardConnectionStringsProvider(_appConfiguration));
-                return configurator;
-            });
+            //    //   configurator.SetConnectionStringsProvider(new DashboardConnectionStringsProvider(_appConfiguration));
+            //    var dataBaseDashboardStorage = new DataBaseEditaleDashboardStorage(_appConfiguration["ConnectionStrings:Default"].ToString());
+            //    configurator.SetDashboardStorage(dataBaseDashboardStorage);
+
+            //    configurator.CustomExport += (s, e) =>
+            //    {
+
+            //        ChartLineOptionsExtension.UpdateExportControl(e);
+            //    };
+            //    // Use the ConnectionStringProvider instance as the SetConnectionStringsProvider method's parameter.
+            //    //   configurator.SetConnectionStringsProvider(new ConnectionStringProvider());
+            //    return configurator;
+            //});
 
             services.Configure<FormOptions>(options =>
             {
@@ -622,6 +640,24 @@ namespace GRC.Web.Startup
         }
 
 
+    }
+
+
+    public class ConnectionStringProvider : IDataSourceWizardConnectionStringsStorage
+    {
+        readonly Dictionary<string, DataConnectionParametersBase> storage = new Dictionary<string, DataConnectionParametersBase>();
+        public Dictionary<string, string> GetConnectionDescriptions()
+        {
+            return storage.ToDictionary(p => p.Key, p => p.Key);
+        }
+        public DataConnectionParametersBase GetDataConnectionParameters(string name)
+        {
+            return storage[name];
+        }
+        public void SaveDataConnectionParameters(string name, DataConnectionParametersBase connectionParameters, bool saveCredentials)
+        {
+            storage[name] = connectionParameters;
+        }
     }
 
     //public class ElsaResultFilter : IResultFilter, ITransientDependency

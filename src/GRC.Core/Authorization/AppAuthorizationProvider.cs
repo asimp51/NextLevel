@@ -32,10 +32,15 @@ namespace GRC.Authorization
 
             var pages = context.GetPermissionOrNull(AppPermissions.Pages) ?? context.CreatePermission(AppPermissions.Pages, L("Pages"));
 
-            var internalAuditActivityDepartments = pages.CreateChildPermission(AppPermissions.Pages_InternalAuditActivityDepartments, L("InternalAuditActivityDepartments"));
-            internalAuditActivityDepartments.CreateChildPermission(AppPermissions.Pages_InternalAuditActivityDepartments_Create, L("CreateNewInternalAuditActivityDepartment"));
-            internalAuditActivityDepartments.CreateChildPermission(AppPermissions.Pages_InternalAuditActivityDepartments_Edit, L("EditInternalAuditActivityDepartment"));
-            internalAuditActivityDepartments.CreateChildPermission(AppPermissions.Pages_InternalAuditActivityDepartments_Delete, L("DeleteInternalAuditActivityDepartment"));
+            //var dashboards = pages.CreateChildPermission(AppPermissions.Pages_Dashboards, L("Dashboards"));
+            //dashboards.CreateChildPermission(AppPermissions.Pages_Dashboards_Create, L("CreateNewDashboard"));
+            //dashboards.CreateChildPermission(AppPermissions.Pages_Dashboards_Edit, L("EditDashboard"));
+            //dashboards.CreateChildPermission(AppPermissions.Pages_Dashboards_Delete, L("DeleteDashboard"));
+
+            //var internalAuditActivityDepartments = pages.CreateChildPermission(AppPermissions.Pages_InternalAuditActivityDepartments, L("InternalAuditActivityDepartments"));
+            //internalAuditActivityDepartments.CreateChildPermission(AppPermissions.Pages_InternalAuditActivityDepartments_Create, L("CreateNewInternalAuditActivityDepartment"));
+            //internalAuditActivityDepartments.CreateChildPermission(AppPermissions.Pages_InternalAuditActivityDepartments_Edit, L("EditInternalAuditActivityDepartment"));
+            //internalAuditActivityDepartments.CreateChildPermission(AppPermissions.Pages_InternalAuditActivityDepartments_Delete, L("DeleteInternalAuditActivityDepartment"));
 
             //var internalAuditActivityDepartments = pages.CreateChildPermission(AppPermissions.Pages_InternalAuditActivityDepartments, L("InternalAuditActivityDepartments"));
             //internalAuditActivityDepartments.CreateChildPermission(AppPermissions.Pages_InternalAuditActivityDepartments_Create, L("CreateNewInternalAuditActivityDepartment"));

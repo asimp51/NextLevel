@@ -4,6 +4,7 @@
     {
         public static class Common
         {
+            public const string Dashboards = "Common.Dashboards";
             public const string InternalAuditActivityDepartments = "InternalAudit.InternalAuditActivityDepartments";
             public const string TrainingRequireds = "TrainingManagement.TrainingRequireds";
             public const string SkillSetResults = "TrainingManagement.SkillSetResults";
@@ -161,6 +162,8 @@
             public const string Quarters = "ObjectiveManagement.Quarters";
             public const string TaskAssignees = "MRM.TaskAssignees";
             public const string Todolists = "MRM.Todolists";
+            public const string TaskDashboard = "Todolists.TaskDashboard";
+
             public const string MeetingAttendees = "MRM.MeetingAttendees";
             public const string AuditQuestions = "Question.AuditQuestions";
             public const string ObjectiveHints = "ObjectiveManagement.ObjectiveHints";

@@ -14,6 +14,8 @@ namespace GRC.StoreProcedure
         Task<List<dynamic>> GetStoreProcedureService(string query, SqlParameter[] Parameters);
         Task SetStoreProcedureService(string query);
 
+        List<dynamic> GetStoreProcedureService1(string query, SqlParameter[] Parameters);
+
         // Task<List<dynamic>> GetConsultancyService(string query);
 
 

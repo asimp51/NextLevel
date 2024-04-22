@@ -3136,6 +3136,59 @@ namespace GRC.Migrations
                     b.ToTable("ApplicationReminders");
                 });
 
+            modelBuilder.Entity("GRC.Common.Dashboard", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<byte[]>("DashboardData")
+                        .HasColumnType("varbinary(max)");
+
+                    b.Property<long?>("DeleterUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DeletionTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("LastModifierUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PageName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.Property<long?>("UserId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Dashboards");
+                });
+
             modelBuilder.Entity("GRC.Common.KPIRisk", b =>
                 {
                     b.Property<int>("Id")
@@ -9250,6 +9303,9 @@ namespace GRC.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("InternalAuditScheduleId")
+                        .IsUnique();
+
                     b.ToTable("InternalAuditPlans");
                 });
 
@@ -13225,6 +13281,10 @@ namespace GRC.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("InternalAuditPlanId")
+                        .IsUnique()
+                        .HasFilter("[InternalAuditPlanId] IS NOT NULL");
+
                     b.HasIndex("TenantId");
 
                     b.ToTable("InternalAuditPlanChecklists");
@@ -16508,6 +16568,13 @@ namespace GRC.Migrations
                         .HasForeignKey("TblTeamId");
                 });
 
+            modelBuilder.Entity("GRC.Common.Dashboard", b =>
+                {
+                    b.HasOne("GRC.Authorization.Users.User", "UserFk")
+                        .WithMany()
+                        .HasForeignKey("UserId");
+                });
+
             modelBuilder.Entity("GRC.Common.KPIRisk", b =>
                 {
                     b.HasOne("GRC.KPIManagement.KPI", "KPIFk")
@@ -17144,6 +17211,15 @@ namespace GRC.Migrations
                         .HasForeignKey("OrganizationUnitId");
                 });
 
+            modelBuilder.Entity("GRC.InternalAudit.InternalAuditPlan", b =>
+                {
+                    b.HasOne("GRC.InternalAudit.InternalAuditSchedule", null)
+                        .WithOne("InternalAuditPlans")
+                        .HasForeignKey("GRC.InternalAudit.InternalAuditPlan", "InternalAuditScheduleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("GRC.InternalAudit.InternalAuditPlanAuditTeam", b =>
                 {
                     b.HasOne("GRC.InternalAudit.InternalAuditPlan", "InternalAuditPlanFk")
@@ -17514,6 +17590,13 @@ namespace GRC.Migrations
                     b.HasOne("GRC.OrganizationContext.IssueCategory", "IssueCategoryFk")
                         .WithMany()
                         .HasForeignKey("IssueCategoryId");
+                });
+
+            modelBuilder.Entity("GRC.QMS.App.InternalAudit.InternalAuditPlanChecklist", b =>
+                {
+                    b.HasOne("GRC.InternalAudit.InternalAuditPlan", null)
+                        .WithOne("InternalAuditPlanChecklists")
+                        .HasForeignKey("GRC.QMS.App.InternalAudit.InternalAuditPlanChecklist", "InternalAuditPlanId");
                 });
 
             modelBuilder.Entity("GRC.QMS.Master.Audit.TblQMSAuditCriteria", b =>

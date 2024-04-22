@@ -64,6 +64,16 @@ namespace GRC.EntityFrameworkCore.StoreProcedure
                 await connection.OpenAsync();
             }
         }
+
+        private void EnsureConnectionOpen()
+        {
+            var connection = Context.Database.GetDbConnection();
+
+            if (connection.State != ConnectionState.Open)
+            {
+                 connection.Open();
+            }
+        }
         private async Task EnsureConnectionCloseAsync()
         {
             var connection = Context.Database.GetDbConnection();
@@ -71,6 +81,16 @@ namespace GRC.EntityFrameworkCore.StoreProcedure
             if (connection.State == ConnectionState.Open)
             {
                 await connection.CloseAsync();
+            }
+        }
+
+        private void EnsureConnectionClose()
+        {
+            var connection = Context.Database.GetDbConnection();
+
+            if (connection.State == ConnectionState.Open)
+            {
+                 connection.Close();
             }
         }
 
@@ -139,6 +159,39 @@ namespace GRC.EntityFrameworkCore.StoreProcedure
                 expandoObject.Add(reader.GetName(i), reader[i] == DBNull.Value ? null : reader[i]);
 
             return expandoObject;
+        }
+
+
+        public List<dynamic> GetStoreProcedureService1(string query, SqlParameter[] Parameters)
+        {
+            EnsureConnectionOpen();
+            try
+            {
+                using (var command = CreateCommand(query, CommandType.StoredProcedure, Parameters))
+                {
+                    using (var dataReader =  command.ExecuteReader())
+                    {
+                        var result = new List<dynamic>();
+
+                        while (dataReader.Read())
+                        {
+                            result.Add(SqlDataReaderToExpando(dataReader));
+                        }
+                        dataReader.NextResult();
+
+                        while (dataReader.Read())
+                        {
+                            result.Add(SqlDataReaderToExpando(dataReader));
+                        }
+
+                        return result;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                return null;
+            }
         }
 
 

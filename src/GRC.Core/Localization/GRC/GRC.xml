@@ -1,6 +1,12 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="InternalAuditActivityDepartment">Internal audit activity department</text>
+  <texts>    <text name="GRC.Common.Dashboard">Dashboard</text>
+    <text name="DashboardsHeaderInfo">Dashboards header info</text>
+    <text name="CreateNewDashboard">Create new dashboard</text>
+    <text name="EditDashboard">Edit dashboard</text>
+    <text name="DeleteDashboard">Delete dashboard</text>
+    <text name="Dashboards">Dashboards</text>
+    <text name="InternalAuditActivityDepartment">Internal audit activity department</text>
     <text name="GRC.InternalAudit.InternalAuditActivityDepartment">InternalAuditActivityDepartment</text>
     <text name="InternalAuditActivityDepartmentsHeaderInfo">Internal audit activity departments header info</text>
     <text name="CreateNewInternalAuditActivityDepartment">Create new internal audit activity department</text>

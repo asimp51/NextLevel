@@ -25,6 +25,7 @@ namespace GRC.EntityHistory
 
         public static readonly Type[] HostSideTrackedTypes =
         {
+            typeof(Dashboard),
             typeof(KPIEntry),
             typeof(KPI),
             typeof(ApplicationReminder),
@@ -63,6 +64,7 @@ namespace GRC.EntityHistory
 
         public static readonly Type[] TenantSideTrackedTypes =
         {
+            typeof(Dashboard),
             typeof(KPIEntry),
             typeof(KPI),
            typeof(ApplicationReminder),
