@@ -4055,6 +4055,8 @@
     <text name="ApplicationLogo">Application Logo</text>
     <text name="CustomCSS">Custom CSS</text>
     <text name="Upload">Upload</text>
+    <text name="Home">Home</text>
+
     <text name="Filesthatneedmyapproval">Files that need my approval</text>
     <text name="MOCsthatneedmyapproval">MOCs that need my approval</text>
     <text name="MOCneedtoimplement">MOC that need to implement</text>

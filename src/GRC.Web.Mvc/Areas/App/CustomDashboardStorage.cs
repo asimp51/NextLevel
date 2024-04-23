@@ -122,7 +122,7 @@ public class CustomDashboardStorage : IEditableDashboardStorage {
             stream.Position = 0;
 
             SqlCommand InsertCommand = new SqlCommand(
-                "UPDATE Dashboards Set DashboardData = @DashboardData " +
+                "UPDATE Dashboards Set DashboardData = @DashboardData , LastModificationTime = @LastModificationTime , LastModifierUserId = @LastModifierUserId " +
                 "WHERE ID = @ID");
             InsertCommand.Parameters.Add("ID", SqlDbType.Int).Value = Convert.ToInt32(dashboardID);
             InsertCommand.Parameters.Add("DashboardData", SqlDbType.VarBinary).Value = stream.ToArray();

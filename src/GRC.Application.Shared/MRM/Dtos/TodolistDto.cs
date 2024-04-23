@@ -1,5 +1,6 @@
 ﻿
 using System;
+using System.ComponentModel.DataAnnotations;
 using Abp.Application.Services.Dto;
 using GRC.Authorization.Users.Dto;
 
@@ -49,8 +50,11 @@ namespace GRC.MRM.Dtos
 
         public string Description { get; set; }
 
+        [Display(Name = "Due Date")]
         public DateTime? DueDate { get; set; }
+        [Display(Name = "Completion Date")]
         public DateTime? Completiondate { get; set; }
+        [Display(Name = "Creation Date")]
         public DateTime? CreationDate { get; set; }
 
         public string Priority { get; set; }
@@ -60,8 +64,9 @@ namespace GRC.MRM.Dtos
         public string Status { get; set; }
 
 
-
+        [Display(Name = "Assigned To")]
         public string AssignedTo { get; set; }
+        [Display(Name = "Assigned By")]
         public string AssignedBy { get; set; }
 
 

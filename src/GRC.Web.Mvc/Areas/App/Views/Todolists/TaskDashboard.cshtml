@@ -44,7 +44,9 @@
 <script src="~/SmartAdmin1/Content/online-map-item.js" asp-append-version="true"></script>
 <script src="~/SmartAdmin1/Content/webpage-item.js" asp-append-version="true"></script>
 <!--          Custom API                      -->
-<script src="~/SmartAdmin1/Content/save-as-extension.js" asp-append-version="true"></script>
+    <script src="~/SmartAdmin1/Content/SaveAsExtension.js" asp-append-version="true"></script>
+    <script src="~/SmartAdmin1/Content/DeleteExtension.js" asp-append-version="true"></script>
+
     <script src="~/SmartAdmin1/Content/scripts.js" asp-append-version="true"></script>
 
 }
@@ -94,7 +96,7 @@
                     .Height("1000")
                     .Extensions(extensions =>
                     {
-                        @* extensions.UrlState(urlState =>
+                        extensions.UrlState(urlState =>
                         {
                             urlState.IncludeDashboardIdToUrl(true);
                             urlState.IncludeDashboardStateToUrl(true);
@@ -111,7 +113,7 @@
                         extensions.DataSourceWizard(dataSourceWizard =>
                         {
                             dataSourceWizard.AllowCreateNewJsonConnection(true);
-                        }); *@
+                        });
                     })
                     .OnBeforeRender("onBeforeRender")
                     .OnDashboardInitializing("onDashboardChanged")
@@ -122,7 +124,19 @@
         </div>
     </div>
 </div>
+<script type="text/html" id="dx-save-as-form">
+    <div>Dashboard Name:</div>
+    <div style="margin: 10px 0" data-bind="dxTextBox: { value: newName }"></div>
+    <div data-bind="dxButton: { text: 'Save', onClick: saveAs }"></div>
+</script>
 <script>
+
+    // function onBeforeRender(sender) {
+    //     var clientDashboardControl = sender;
+    //     clientDashboardControl.registerExtension(new SaveAsDashboardExtension(clientDashboardControl));
+    //     clientDashboardControl.registerExtension(new DeleteDashboardExtension(clientDashboardControl));
+    // }
+
   function getDashboardControl() {
         return clientDashboardControl;
     }

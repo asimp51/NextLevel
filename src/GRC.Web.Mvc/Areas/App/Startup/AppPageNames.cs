@@ -5,6 +5,7 @@
         public static class Common
         {
             public const string Dashboards = "Common.Dashboards";
+
             public const string InternalAuditActivityDepartments = "InternalAudit.InternalAuditActivityDepartments";
             public const string TrainingRequireds = "TrainingManagement.TrainingRequireds";
             public const string SkillSetResults = "TrainingManagement.SkillSetResults";
