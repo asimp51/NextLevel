@@ -135,6 +135,28 @@ public class CustomDashboardStorage : IEditableDashboardStorage {
         }
     }
 
+    public void DeleteDashboard(string dashboardID)
+    {
+        var page = _contextAccessor.HttpContext.Session.GetString("PageName");
+
+
+        using (SqlConnection connection = new SqlConnection(_appConfiguration["ConnectionStrings:Default"].ToString()))
+        {
+            connection.Open();
+            SqlCommand GetCommand = new SqlCommand("DELETE FROM Dashboards WHERE ID=@ID and TenantId=@TenantId and UserId=@UserId and PageName=@PageName");
+            GetCommand.Parameters.Add("ID", SqlDbType.Int).Value = Convert.ToInt32(dashboardID);
+            GetCommand.Parameters.Add("TenantId", SqlDbType.Int).Value = _session.TenantId;
+            GetCommand.Parameters.Add("UserId", SqlDbType.BigInt).Value = _session.UserId;
+            GetCommand.Parameters.Add("PageName", SqlDbType.NVarChar).Value = page;
+
+            GetCommand.Connection = connection;
+            GetCommand.ExecuteNonQuery();
+
+            connection.Close();
+        }
+    }
+
+
     //public IEnumerable<DashboardInfo> GetAvailableDashboardsInfo() {
     //    var dashboardInfos = new List<DashboardInfo>();
 

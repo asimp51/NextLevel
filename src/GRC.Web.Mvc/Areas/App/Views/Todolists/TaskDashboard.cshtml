@@ -51,10 +51,7 @@
 
 }
 
-@section Scripts
-{
-    <script abp-src="/view-resources/Areas/App/Views/Dashboards/Index.js" asp-append-version="true"></script>
-}
+
 <div class="content d-flex flex-column flex-column-fluid">
 
     <div class="@(await GetContainerClass())">
@@ -65,7 +62,7 @@
                         <svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 32 32" style="enable-background:new 0 0 32 32;" xml:space="preserve">
                         <style type="text/css">
                             .editDashboardIcon {
-                                fill: #000;
+                                fill: #000 !important;
                             }
 </style>
                         <g>
@@ -131,11 +128,14 @@
 </script>
 <script>
 
-    // function onBeforeRender(sender) {
-    //     var clientDashboardControl = sender;
-    //     clientDashboardControl.registerExtension(new SaveAsDashboardExtension(clientDashboardControl));
-    //     clientDashboardControl.registerExtension(new DeleteDashboardExtension(clientDashboardControl));
-    // }
+  //   function onBeforeRender(sender) {
+  //       var clientDashboardControl = sender;
+  //       clientDashboardControl.registerExtension(new SaveAsDashboardExtension(clientDashboardControl));
+  //       clientDashboardControl.registerExtension(new DeleteDashboardExtension(clientDashboardControl));
+  //       var extension = new DevExpress.Dashboard.DashboardPanelExtension(clientDashboardControl);
+  //      // extension.allowSwitchToDesigner(true);
+  //       clientDashboardControl.registerExtension(extension);
+  //   }
 
   function getDashboardControl() {
         return clientDashboardControl;

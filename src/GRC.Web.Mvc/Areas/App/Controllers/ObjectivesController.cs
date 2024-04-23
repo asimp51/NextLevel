@@ -430,17 +430,17 @@ namespace GRC.Web.Areas.App.Controllers
 
 			return ViewComponent("ObjectiveStats");
 		}
-		[HttpPost]
-		public async Task<ActionResult> GetTree(int LevelId,string timeline)
-		{
-			var getObjectiveForViewDto = await _objectivesAppService.GetObjective();
-			var model = new ObjectiveViewModel()
-			{
-				Objectives = getObjectiveForViewDto.Objectives
+		//[HttpPost]
+		//public async Task<ActionResult> GetTree(int LevelId,string timeline)
+		//{
+		//	var getObjectiveForViewDto = await _objectivesAppService.GetObjective();
+		//	var model = new ObjectiveViewModel()
+		//	{
+		//		Objectives = getObjectiveForViewDto.Objectives
 
-			};
-			return PartialView("_GetTree", model);
-		}
+		//	};
+		//	return PartialView("_GetTree", model);
+		//}
 
 		public static object[] ChartData(dynamic chartdata)
 		{

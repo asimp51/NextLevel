@@ -18,7 +18,7 @@ DeleteDashboardExtension.prototype.deleteDashboard = function () {
             var dashboardid = this._dashboardControl.dashboardContainer().id;
             this._toolbox.menuVisible(false);
             $.ajax({
-                url: 'Home/DeleteDashboard',
+                url: abp.appPath + 'App/Todolists/DeleteDashboard',
                 data: { DashboardID: dashboardid },
                 type: 'POST',
                 success: (function () { this._dashboardControl.unloadDashboard(); }).bind(this)

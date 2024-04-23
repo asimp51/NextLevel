@@ -48,6 +48,8 @@ namespace GRC.MultiTenancy
 
         [MaxLength(MaxDescriptionLength)]
         public virtual string Mission { get; set; }
+        [MaxLength(MaxDescriptionLength)]
+        public virtual string Values { get; set; }
 
         [MaxLength(MaxDescriptionLength)]
         public virtual string QualityPolicy { get; set; }

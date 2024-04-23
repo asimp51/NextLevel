@@ -25,6 +25,9 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using GRC.Configuration;
 using DevExpress.DashboardWeb;
+using Microsoft.Extensions.Hosting.Internal;
+using Abp.Runtime.Session;
+using Microsoft.AspNetCore.Hosting;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -32,18 +35,24 @@ namespace GRC.Web.Areas.App.Controllers
     [AbpMvcAuthorize(AppPermissions.Pages_Todolists)]
     public class TodolistsController : GRCControllerBase
     {
+
         private readonly ITodolistsAppService _todolistsAppService;
         private readonly UserManager _userManager;
         private readonly IRepository<TodoStatus> _todoStatusRepository;
         private readonly IConfigurationRoot _appConfiguration;
+        private readonly IHttpContextAccessor _contextAccessor;
+        private readonly IAbpSession _session;
+        private readonly IWebHostEnvironment _hostingEnvironment;
 
-        public TodolistsController(IAppConfigurationAccessor configurationAccessor,IRepository<TodoStatus> todoStatusRepository, ITodolistsAppService todolistsAppService, UserManager userManager)
+        public TodolistsController(IWebHostEnvironment hostingEnvironment,IAbpSession session,IHttpContextAccessor contextAccessor,IAppConfigurationAccessor configurationAccessor,IRepository<TodoStatus> todoStatusRepository, ITodolistsAppService todolistsAppService, UserManager userManager)
         {
             _appConfiguration = configurationAccessor.Configuration;
-
+            _contextAccessor = contextAccessor;
+            _session = session;
             _todolistsAppService = todolistsAppService;
             _userManager = userManager;
             _todoStatusRepository = todoStatusRepository;
+            _hostingEnvironment = hostingEnvironment;
         }
 
         public async Task<ActionResult> Index()
@@ -159,6 +168,13 @@ namespace GRC.Web.Areas.App.Controllers
             var workingMode = !string.IsNullOrEmpty(workingModeString) && workingModeString == "designer" ? WorkingMode.Designer : WorkingMode.Viewer;
 
             return View(workingMode);
+        }
+
+        public ActionResult DeleteDashboard(string DashboardID)
+        {
+            CustomDashboardStorage newDashboardStorage = new CustomDashboardStorage(_session, _hostingEnvironment, _contextAccessor);
+            newDashboardStorage.DeleteDashboard(DashboardID);
+            return new EmptyResult();
         }
         public async Task GetActionPlan(string Task)
         {

@@ -150,6 +150,8 @@ function onBeforeRender(dashboardControl) {
     });
 
     var panelExtension = new DevExpress.Dashboard.DashboardPanelExtension(dashboardControl, { dashboardThumbnail: "./Content/DashboardThumbnail/{0}.png" });
+    dashboardControl.registerExtension(new SaveAsDashboardExtension(dashboardControl));
+    dashboardControl.registerExtension(new DeleteDashboardExtension(dashboardControl));
     dashboardControl.registerExtension(panelExtension);
     panelExtension.allowSwitchToDesigner(false);
 

@@ -25,7 +25,7 @@ namespace GRC.ObjectiveManagement
 
 		Task<GetObjectiveForViewDto> LinkedObjective(int?[] id);
 		Task<GetObjectiveForViewDto> GetObjective(int? id);
-		Task<GetObjectiveForViewDto> GetObjective();
+		//Task<GetObjectiveForViewDto> GetObjective();
 
 
 		Task Delete(EntityDto input);

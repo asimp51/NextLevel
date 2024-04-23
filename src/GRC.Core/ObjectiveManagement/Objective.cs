@@ -1,7 +1,6 @@
 ﻿using GRC.LookUps;
 using Abp.Organizations;
 using GRC.Authorization.Users;
-using GRC.LookUps;
 using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -59,9 +58,33 @@ namespace GRC.ObjectiveManagement
 		
         [ForeignKey("TeamId")]
 		public TblTeam TeamFk { get; set; }
+        public virtual string Title { get; set; }
 
-		public List<LinkedObjective> LinkedObjectives { get; set; }
-		public virtual List<KeyResult> KeyResults { get; set; }
+        public virtual int? ResultType { get; set; }
+
+        public virtual string ResultTypeName { get; set; }
+
+        public virtual string StartValue { get; set; }
+
+        public virtual string TargetValue { get; set; }
+
+        public virtual int? Status { get; set; }
+
+
+        public virtual DateTime? DueDate { get; set; }
+
+
+        public virtual long? AssignedTo { get; set; }
+
+        [ForeignKey("AssignedTo")]
+        public User AssignedToFk { get; set; }
+
+       
+
+        public virtual int? ParentId { get; set; }
+
+
+        public List<LinkedObjective> LinkedObjectives { get; set; }
 
 
 	}

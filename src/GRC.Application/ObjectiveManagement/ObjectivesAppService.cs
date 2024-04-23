@@ -471,20 +471,20 @@ namespace GRC.ObjectiveManagement
             
 		}
 
-		public async Task<GetObjectiveForViewDto> GetObjective()
-		{
+		//public async Task<GetObjectiveForViewDto> GetObjective()
+		//{
            
-                var filteredRiskActivities = _objectiveRepository.GetAll().Include(c => c.KeyResults);
+  //              var filteredRiskActivities = _objectiveRepository.GetAll().Include(c => c.KeyResults);
 
 
 
 
-                var output = new GetObjectiveForViewDto { Objectives = ObjectMapper.Map<List<ObjectiveDto>>(filteredRiskActivities) };
-                return output;
+  //              var output = new GetObjectiveForViewDto { Objectives = ObjectMapper.Map<List<ObjectiveDto>>(filteredRiskActivities) };
+  //              return output;
             
 
 
-		}
+		//}
 
 
 
